@@ -792,6 +792,9 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
  .gdSip.gn .gnTrR .chip.tram,.gdSip.gn .gnTrR .chip.nt,.gdSip.gn .gnTrR .chip.circle,.gdSip.gn .gnTrR .chip.rail{width:calc(var(--gs)*1.3)!important}
  .gnTrR .dh{font-size:1em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gnTrR .ds:empty{display:none}.gnTrR .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:7em;font-size:.85em;color:var(--sM)}.gnTrR .dt{text-align:right;white-space:nowrap}.gnTrR .dpo{white-space:nowrap}
 }
+/* mSIP: nazwy kolejnych przystanków wielkości kierunków w przesiadkach (mniejsze niż kierunek na górnym pasku) */
+.gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.8)}
+@media (orientation:portrait) and (max-width:900px){.gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.88)}.gdSip.gn .gnTrR .dh{font-size:calc(var(--gs)*.88)!important}}
 /* mSIP na telefonie: czas i nazwa aktualnego przystanku na wysokości kropki (napis „Następny przystanek” nad nazwą), przesiadki
    nieco niżej, numery słupków w jednej kolumnie */
 @media (orientation:portrait) and (max-width:900px){
@@ -1954,7 +1957,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795962891;
+const APP_BUILD=1795964488;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
