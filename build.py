@@ -45,7 +45,7 @@ SOURCES = {
     'nl':    'https://gtfs.ovapi.nl/nl/gtfs-nl.zip',
     'osl':   'https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_rut-aggregated-gtfs.zip',
     'brn':   'https://kordis-jmk.cz/gtfs/gtfs.zip',
-    'ost':   'https://data.jr.ggu.cz/results/latest/JDF_merged_GTFS.zip',
+    'ost':   'tangero:mhd',   # (Ostrawa: GTFS z CIS JŘ od tangero – właściwe rodzaje linii; JrUtil w ostateczności)
 }
 XAREAS = ('ams', 'haa', 'osl', 'brn', 'ost')   # (miasta dodane później: w tych samych miejscach co Bratysława i GZM)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,9 +54,32 @@ EMBED = '--embed' in sys.argv
 OUT = ARGS[0] if ARGS else os.path.join(HERE, 'data')
 SCR = tempfile.mkdtemp(prefix='rozklady-')
 
+def tangero_zip(part, dest):
+    # najnowsze wydanie (tag data-RRRR-MM-DD): jeden ZIP z katalogami data/mhd, data/regional, data/merged; stop_times jako .gz –
+    # przepakowane do zwykłego pliku GTFS z jednego katalogu
+    import gzip
+    req = urllib.request.Request('https://api.github.com/repos/tangero/jizdni-rady-czech-republic/releases/latest', headers={'User-Agent': 'rozklady-trojmiasto/1.0', 'Accept': 'application/vnd.github+json'})
+    with urllib.request.urlopen(req, timeout=60) as r: rel = json.load(r)
+    a = next(x for x in rel['assets'] if x['name'].endswith('.zip'))
+    raw = dest + '.src'
+    req = urllib.request.Request(a['browser_download_url'], headers={'User-Agent': 'rozklady-trojmiasto/1.0'})
+    with urllib.request.urlopen(req, timeout=600) as r, open(raw, 'wb') as f: shutil.copyfileobj(r, f)
+    pre = 'data/%s/' % part
+    with zipfile.ZipFile(raw) as zi, zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as zo:
+        for n in zi.namelist():
+            if not n.startswith(pre) or n.endswith('/'): continue
+            b = n[len(pre):]
+            if b.endswith('.gz'):
+                with zi.open(n) as g, gzip.open(g) as src, zo.open(b[:-3], 'w', force_zip64=True) as out: shutil.copyfileobj(src, out)
+            else:
+                with zi.open(n) as src, zo.open(b, 'w', force_zip64=True) as out: shutil.copyfileobj(src, out)
+    os.remove(raw)
+
 def fetch(url, dest):
     if url == 'zbiorkom:pkp':
         import kolej_zb; kolej_zb.build(dest); return
+    if url.startswith('tangero:'):   # (GTFS Czech z CIS JŘ – github.com/tangero/jizdni-rady-czech-republic, CC BY 4.0, Patrick Zandl)
+        tangero_zip(url.split(':', 1)[1], dest); return
     req = urllib.request.Request(url, headers={'User-Agent': 'rozklady-trojmiasto/1.0'})
     with urllib.request.urlopen(req, timeout=300) as r, open(dest, 'wb') as f: shutil.copyfileobj(r, f)
 
@@ -77,6 +100,7 @@ SOURCES_ALT = {
     'ham': 'https://files.mobilitydatabase.org/mdb-3362/latest.zip',
     'waw': 'https://mkuran.pl/gtfs/warsaw.zip',   # (mkuran.pl: ostateczność)
     'rail': 'https://mkuran.pl/gtfs/polish_trains.zip',   # (mkuran.pl: ostateczność)
+    'ost': 'https://data.jr.ggu.cz/results/latest/JDF_merged_GTFS.zip',
 }
 
 # nowy plik przewoźnika obowiązujący dopiero od jakiejś daty (np. DPB Bratysława: plik z 27.11 od 1.12): do tego dnia kursy

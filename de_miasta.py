@@ -23,7 +23,7 @@ CITIES = {
     'brn': {'agencies': None, 'stop_prefix': None,
             'route': lambda r: r['route_type'] in ('0', '800', '11', '3') and re.fullmatch(r'\d{1,2}|N\d{2}|[EePpHhXx]\d{1,2}', r['route_short_name'].strip())},
     # Ostrava (DPO): krajowe dane CIS JŘ (Ministerstwo Dopravy ČR) w GTFS z JrUtil (data.jr.ggu.cz); linie DPO
-    'ost': {'agencies': {'JDFA-61974757-1'}, 'stop_prefix': None},
+    'ost': {'agencies': None, 'stop_prefix': None, 'agency_name': ('DPO', 'Dopravní podnik Ostrava a.s.')},   # (tangero: AG_… zmienne – po nazwie; JrUtil: JDFA-61974757-1)
 }
 HVV_SEARCH = ('https://suche.transparenz.hamburg.de/api/3/action/package_search?q=hvv%20Rohdaten%20GTFS'
               '&sort=metadata_modified%20desc&rows=5')
@@ -50,6 +50,8 @@ def cut(src_zip, out, area, log=print):
         if not rows: return
         with open(os.path.join(out, name), 'w', encoding='utf-8', newline='') as f:
             w = csv.DictWriter(f, fieldnames=fields or list(rows[0].keys()), extrasaction='ignore'); w.writeheader(); w.writerows(rows)
+    if C.get('agency_name'):
+        C = dict(C, agencies={a['agency_id'] for a in rd('agency.txt') if a.get('agency_name', '').strip() in C['agency_name'] or a.get('agency_id') == 'JDFA-61974757-1'})
     routes = [r for r in rd('routes.txt') if (C['agencies'] is None or r.get('agency_id') in C['agencies']) and (not C.get('route') or C['route'](r))]
     rids = {r['route_id'] for r in routes}
     trips = [t for t in rd('trips.txt') if t['route_id'] in rids]

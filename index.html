@@ -1998,7 +1998,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795989844;
+const APP_BUILD=1795989932;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2401,7 +2401,7 @@ function weekDate(day){if(day==='x')return XD_CUR;if(day==='p')return XP_CUR;con
 // the note under a timetable: only where it comes from, "Źródło: ZTM Gdańsk", the name a link to the source's page
 const SRC_OF=[[o=>o==='ZTM Gdańsk','ZTM Gdańsk','https://ckan.multimediagdansk.pl/dataset/tristar'],[o=>o==='ZKM Gdynia','ZKM Gdynia','https://zkmgdynia.pl'],
   [o=>o==='ZDMiKP Bydgoszcz','mkuran.pl','https://mkuran.pl/gtfs/'],[o=>o==='ZTM Poznań','ZTM Poznań','https://www.ztm.poznan.pl/pl/dla-deweloperow/'],
-  [o=>o==='MPK Łódź','ZDiT Łódź','https://otwarte.miasto.lodz.pl'],[o=>o==='MPK Wrocław'||o==='ZTM Lublin','zbiorkom.live','https://zbiorkom.live'],[o=>o==='DPB Bratislava','DPB (data.bratislava.sk)','https://data.bratislava.sk/pages/gtfs_navod'],[o=>o==='GVB Amsterdam'||o==='HTM Den Haag','OVapi','https://gtfs.ovapi.nl/'],[o=>o==='Ruter Oslo','Entur','https://developer.entur.org/'],[o=>o==='DPMB Brno','KORDIS JMK (data.brno.cz)','https://data.brno.cz/datasets/379d2e9a7907460c8ca7fda1f3e84328/about'],[o=>o==='DPO Ostrava','CIS JŘ (JrUtil)','https://data.jr.ggu.cz/'],[o=>o==='PID Praha','PID','https://pid.cz/o-systemu/opendata/'],
+  [o=>o==='MPK Łódź','ZDiT Łódź','https://otwarte.miasto.lodz.pl'],[o=>o==='MPK Wrocław'||o==='ZTM Lublin','zbiorkom.live','https://zbiorkom.live'],[o=>o==='DPB Bratislava','DPB (data.bratislava.sk)','https://data.bratislava.sk/pages/gtfs_navod'],[o=>o==='GVB Amsterdam'||o==='HTM Den Haag','OVapi','https://gtfs.ovapi.nl/'],[o=>o==='Ruter Oslo','Entur','https://developer.entur.org/'],[o=>o==='DPMB Brno','KORDIS JMK (data.brno.cz)','https://data.brno.cz/datasets/379d2e9a7907460c8ca7fda1f3e84328/about'],[o=>o==='DPO Ostrava','CIS JŘ – Patrick Zandl (CC BY 4.0)','https://github.com/tangero/jizdni-rady-czech-republic'],[o=>o==='PID Praha','PID','https://pid.cz/o-systemu/opendata/'],
   [o=>o==='Aktiv Bus Flensburg','gtfs.de','https://gtfs.de'],[o=>o==='VBB Berlin','VBB','https://www.vbb.de/vbb-services/api-open-data/datensaetze/'],[o=>o==='hvv Hamburg','hvv (Transparenzportal Hamburg)','https://suche.transparenz.hamburg.de/?q=hvv%20gtfs'],[o=>o==='MZK Wejherowo','mkuran.pl','https://mkuran.pl/gtfs/'],
   [o=>o==='ZTP Kraków','ZTP Kraków','https://gtfs.ztp.krakow.pl'],[o=>o==='ZTM Warszawa','zbiorkom.live','https://zbiorkom.live'],
   [o=>o==='MPK Nowy Sącz','MPK Nowy Sącz','https://www.mpk.nowysacz.pl'],[o=>/^Zapopradzie/.test(o),'Zapopradzie','https://zapopradzie.pl'],
