@@ -1998,7 +1998,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795977354;
+const APP_BUILD=1795977609;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8470,6 +8470,16 @@ async function mkRcSt(mode){const B=document.getElementById('tdMk'),P=B&&B.query
   if(!R._names){const c=IDX.stops[R.ps[0]]||[0,0,0,0],N=new Set();Object.values(IDX.stops).forEach(x=>{if(x&&x[0]&&Math.abs(x[2]-c[2])<.3&&Math.abs(x[3]-c[3])<.5)N.add(x[0])});R._names=[...N].sort((a,b)=>a.localeCompare(b,'pl'))}
   const ST=g==='tri'?await dtStreets():null,SN=ST?[...new Set(Object.values(ST).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl')):[];
   const F={a:k0,st:[],end:null,back:null,f:'a',q:''};
+  // sieć połączeń linii tego rodzaju (tramwaj – tylko tory) z połączonymi słupkami jednego przystanku; nowy kraniec tylko spośród
+  // przystanków osiągalnych z początku objazdu, najbliższe pierwsze (wcześniej: wszystkie nazwy z okolicy, alfabetycznie, do 60)
+  let G=null,G2=null,REACH=null;
+  const net=async()=>{if(G2)return G2;try{G=await dtGraph(g,dtKind(R.r))}catch(e){}if(!G)return null;
+    const byN=new Map();for(const id of G.keys()){const X=IDX.stops[id];if(X){const k=X[0];if(!byN.has(k))byN.set(k,[]);byN.get(k).push(id)}}
+    return G2={get:u=>{const X=IDX.stops[u],o=new Set(G.get(u)||[]);if(X)(byN.get(X[0])||[]).forEach(v=>{const Y=IDX.stops[v];if(v!==u&&Y&&distM(X[2],X[3],Y[2],Y[3])<300){o.add(v);(G.get(v)||[]).forEach(w=>o.add(w))}});return o},has:u=>G.has(u)}};
+  const reach=()=>{if(!G2)return null;const a=String(R.ps[F.a]),seen=new Set([a]),Q0=[a],N=[],nn=new Set();
+    while(Q0.length){const u=Q0.shift();const n_=nm(u);if(n_&&!nn.has(n_)&&u!==a){nn.add(n_);N.push(n_)}for(const v of G2.get(u))if(!seen.has(v)){seen.add(v);Q0.push(v)}}
+    return N};
+  net().then(()=>{REACH=reach();if(F.f==='end')draw()});
   const T=mode===4?'Zmiana trasy ze zmianą krańca i obsługą wszystkich przystanków':'Zmiana trasy bez zmiany krańca';
   const lbl={a:'Początek objazdu',st:'Ulice',end:'Nowy kraniec',back:'Powrót na trasę'},keys=['a','st',mode===4?'end':'back'];
   P.innerHTML=`<div class="mkMH"><h3>${esc(trS(T))}</h3></div><div class="mkKbW mkRcW"><div class="mkKbL" role="listbox"></div>
@@ -8478,27 +8488,25 @@ async function mkRcSt(mode){const B=document.getElementById('tdMk'),P=B&&B.query
     <button type="button" class="mkRcGo" aria-label="${esc(trS('Zastosuj'))}" title="${esc(trS('Zastosuj'))}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></button></div></div>`;
   const L=P.querySelector('.mkKbL'),Q=P.querySelector('.mkKbQ'),E=P.querySelector('.mkRcErr'),GO=P.querySelector('.mkRcGo');
   const val=k=>k==='a'?nm(R.ps[F.a]):k==='st'?F.st.join(', '):k==='end'?F.end||'':F.back!=null?nm(R.ps[F.back]):'';
-  const list=(items,on)=>{L.innerHTML=items.slice(0,60).map((t,i)=>`<button type="button" class="mkSB" data-li="${i}"><span>${esc(t[0])}</span></button>`).join('');L.querySelectorAll('[data-li]').forEach(b=>b.onclick=()=>on(items[+b.dataset.li][1]))};
+  const list=(items,on)=>{L.innerHTML=items.slice(0,300).map((t,i)=>`<button type="button" class="mkSB" data-li="${i}"><span>${esc(t[0])}</span></button>`).join('');L.querySelectorAll('[data-li]').forEach(b=>b.onclick=()=>on(items[+b.dataset.li][1]))};
   const draw=()=>{P.querySelectorAll('[data-rf]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.rf===F.f));b.querySelector('b').textContent=val(b.dataset.rf)});
     Q.hidden=!(F.f==='st'||F.f==='end');Q.value=F.q;P.querySelector('.mkKeys2').hidden=Q.hidden;
     const q=fold(F.q.trim());
-    if(F.f==='a')list(R.ps.slice(k0,R.ps.length-1).map((id,i)=>[nm(id),k0+i]),v=>{F.a=v;if(F.back!=null&&F.back<=v)F.back=null;F.f='st';draw()});
+    if(F.f==='a')list(R.ps.slice(k0,R.ps.length-1).map((id,i)=>[nm(id),k0+i]),v=>{F.a=v;if(F.back!=null&&F.back<=v)F.back=null;REACH=reach();if(F.end&&REACH&&!REACH.includes(F.end))F.end=null;F.f='st';draw()});
     else if(F.f==='back')list(R.ps.slice(F.a+1).map((id,i)=>[nm(id),F.a+1+i]),v=>{F.back=v;draw()});
-    else if(F.f==='end'){const M=q?R._names.filter(n=>fold(n).includes(q)).sort((a,b)=>fold(b).startsWith(q)-fold(a).startsWith(q)):R._names;list(M.map(n=>[n,n]),v=>{F.end=v;F.q='';draw()})}
+    else if(F.f==='end'){const B0=REACH||R._names,M=q?B0.filter(n=>fold(n).includes(q)).sort((a,b)=>fold(b).startsWith(q)-fold(a).startsWith(q)):B0;list(M.map(n=>[n,n]),v=>{F.end=v;F.q='';draw()})}
     else{const M=q?SN.filter(n=>fold(n).includes(q)).sort((a,b)=>fold(b).startsWith(q)-fold(a).startsWith(q)):[];const it=M.map(n=>[n,n]);if(q&&!M.some(n=>fold(n)===q))it.push([F.q.trim(),F.q.trim()]);
       list(it,v=>{if(!F.st.includes(v))F.st.push(v);F.q='';draw()})}
-    GO.disabled=!(F.st.length||mode===4)||(mode===4?!F.end:F.back==null);E.textContent=''};
-  P.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{F.f=b.dataset.rf;F.q='';draw()});
+    GO.disabled=!(F.st.length||F.q.trim()&&F.f==='st'||mode===4)||(mode===4?!F.end:F.back==null);E.textContent=''};
+  const takeSt=()=>{const v=F.q.trim();if(F.f==='st'&&v){const m=SN.find(n=>fold(n)===fold(v))||SN.find(n=>fold(n).startsWith(fold(v)))||v;if(!F.st.includes(m))F.st.push(m);F.q=''}};   // (ulica wpisana, a nie wybrana z listy: przyjęta przy przejściu do innego pola i przy zatwierdzaniu)
+  P.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{takeSt();F.f=b.dataset.rf;F.q='';draw()});
   mkKbBind(P,k=>{if(k==='bs'){if(!F.q&&F.f==='st')F.st.pop();else F.q=F.q.slice(0,-1)}else F.q=(F.q+k).replace(/^\s+/,'');draw()});
-  GO.onclick=async()=>{GO.disabled=true;E.textContent=trS('Wyznaczanie trasy…');let G=null;try{G=await dtGraph(g,dtKind(R.r))}catch(e){}
-    if(!G){E.textContent=trS('Brak sieci połączeń dla tego miasta');GO.disabled=false;return}
-    // (słupki tego samego przystanku połączone ze sobą: objazd może zacząć się skrętem, którego żadna linia nie wykonuje)
-    const byN=new Map();for(const id of G.keys()){const X=IDX.stops[id];if(X){const k=X[0];if(!byN.has(k))byN.set(k,[]);byN.get(k).push(id)}}
-    const G2={get:u=>{const X=IDX.stops[u],o=new Set(G.get(u)||[]);if(X)(byN.get(X[0])||[]).forEach(v=>{const Y=IDX.stops[v];if(v!==u&&Y&&distM(X[2],X[3],Y[2],Y[3])<300){o.add(v);(G.get(v)||[]).forEach(w=>o.add(w))}});return o},has:u=>G.has(u)};
+  GO.onclick=async()=>{takeSt();draw();GO.disabled=true;E.textContent=trS('Wyznaczanie trasy…');await net();
+    if(!G2){E.textContent=trS('Brak sieci połączeń dla tego miasta');GO.disabled=false;return}
     const a=String(R.ps[F.a]),onSt=id=>F.st.some(v=>dtOnSt(id,ST,v));let path=null;
-    if(mode===4){const avoid=new Set(R.ps.slice(F.a+1).map(String).filter(id=>!onSt(id)));
+    if(mode===4){const avoid=new Set();   // (nowy kraniec: dojazd może częściowo biec dotychczasową trasą – ulice wskazują drogę)
       Object.entries(IDX.stops).forEach(([id,X])=>{if(X&&X[0]===F.end&&G.has(id)){const p2=dtPath(G2,a,id,avoid,F.st,ST);if(p2&&(!path||p2.length<path.length))path=p2}})}
-    else{const b=String(R.ps[F.back]),avoid=new Set(R.ps.slice(F.a+1,F.back).map(String).filter(id=>!onSt(id)));path=dtPath(G2,a,b,avoid,F.st,ST)}
+    else{const b=String(R.ps[F.back]),avoid=new Set(R.ps.slice(F.a+1,F.back).map(String).filter(id=>!onSt(id)));path=dtPath(G2,a,b,avoid,F.st,ST)||dtPath(G2,a,b,new Set(R.ps.slice(F.a+1,F.back).map(String).filter(id=>!onSt(id)).slice(1,-1)),F.st,ST)}
     if(path){const o2=[];path.forEach(id=>{if(o2.length&&nm(o2[o2.length-1])===nm(id)){if(o2.length>1)o2[o2.length-1]=id}else o2.push(id)});path=o2}   // (słupki jednego przystanku: jeden – na początku pierwszy, dalej ostatni)
     if(!path||path.length<2){E.textContent=trS('Nie udało się wyznaczyć trasy');GO.disabled=false;return}
     const ps=R.ps.slice(0,F.a).concat(path.map(TY),mode===5?R.ps.slice(F.back+1):[]);
