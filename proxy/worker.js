@@ -44,7 +44,8 @@
 // For the accounts: Storage & Databases → KV → Create namespace (e.g. zbiorkom-konta); in the worker's Settings → Bindings add
 // a KV namespace binding named KONTA with it; in Variables and Secrets add ADMIN_TOKEN (type Secret: a long random text,
 // at least 8 characters, e.g. 12 random letters and digits; it is your administrator's token).
-const ALLOWED = ['ckan2.multimediagdansk.pl', 'cdn.zbiorkom.live', 'www.ztm.poznan.pl', 'gtfs.ztp.krakow.pl', 'api.golemio.cz', 'gtfsrt.transportgzm.pl'];
+const ALLOWED = ['ckan2.multimediagdansk.pl', 'cdn.zbiorkom.live', 'www.ztm.poznan.pl', 'gtfs.ztp.krakow.pl', 'api.golemio.cz', 'gtfsrt.transportgzm.pl',
+  'gtfs.ovapi.nl', 'kordis-jmk.cz', 'api.entur.io'];   // (Amsterdam i Haga – OVapi, Brno – KORDIS, Oslo – Entur)
 const VOICES = { 'pl-PL-ZofiaNeural': 'pl-PL', 'pl-PL-MarekNeural': 'pl-PL', 'cs-CZ-VlastaNeural': 'cs-CZ', 'cs-CZ-AntoninNeural': 'cs-CZ',
   'sk-SK-ViktoriaNeural': 'sk-SK', 'sk-SK-LukasNeural': 'sk-SK', 'de-DE-SeraphinaMultilingualNeural': 'de-DE', 'de-DE-FlorianMultilingualNeural': 'de-DE',
   'en-GB-AdaMultilingualNeural': 'en-GB', 'en-GB-OllieMultilingualNeural': 'en-GB',
@@ -476,7 +477,8 @@ export default {
     const target = new URL(req.url).searchParams.get('url');
     let u; try { u = new URL(target); } catch (e) { return new Response('url?', { status: 400, headers: cors }); }
     if (u.protocol !== 'https:' || !ALLOWED.includes(u.hostname)) return new Response('host not allowed', { status: 403, headers: cors });
-    const r = await fetch(u.toString(), { headers: { 'User-Agent': 'ZbiorkomInfo/1.0' }, cf: { cacheTtl: 15 } });
+    // (Entur wymaga przedstawienia się nagłówkiem ET-Client-Name: firma-aplikacja)
+    const r = await fetch(u.toString(), { headers: { 'User-Agent': 'ZbiorkomInfo/1.0', ...(u.hostname === 'api.entur.io' ? { 'ET-Client-Name': 'zbiorkominfo-web' } : {}) }, cf: { cacheTtl: 15 } });
     const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors)) h.set(k, v); h.set('Cache-Control', 'max-age=15');
     return new Response(r.body, { status: r.status, headers: h });
   }

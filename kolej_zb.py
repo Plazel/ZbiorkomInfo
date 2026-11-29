@@ -38,12 +38,13 @@ def build(dest, log=print):
         _, routes = _rows(z, 'routes.txt'); _, trips = _rows(z, 'trips.txt'); _, st = _rows(z, 'stop_times.txt')
         # trasy Polregio w województwie pomorskim: większość przystanków ich kursów w województwie
         inpom = collections.Counter(); allc = collections.Counter(); r_of = {t['trip_id']: t['route_id'] for t in trips}
+        tin = collections.Counter(); tall = collections.Counter()
         if op == 'PR':
             for x in st:
                 rid = r_of.get(x['trip_id']); p = ll.get(x['stop_id'])
                 if not rid or not p: continue
-                allc[rid] += 1
-                if POM[0] <= p[0] <= POM[2] and POM[1] <= p[1] <= POM[3]: inpom[rid] += 1
+                allc[rid] += 1; tall[x['trip_id']] += 1
+                if POM[0] <= p[0] <= POM[2] and POM[1] <= p[1] <= POM[3]: inpom[rid] += 1; tin[x['trip_id']] += 1
         rmap = {}
         for r in routes:
             sn = (r.get('route_short_name') or '').strip(); bus = r.get('route_type') == '3' or sn.upper().startswith('ZKA ')
@@ -60,7 +61,16 @@ def build(dest, log=print):
         P = op + ':'
         for t in trips:
             if t['route_id'] not in rmap: continue
-            out['trips.txt'].append(dict(t, trip_id=P + t['trip_id'], route_id=rmap[t['route_id']], service_id=P + t['service_id'], shape_id=''))
+            nid = rmap[t['route_id']]
+            # (Polregio: ten sam numer w kilku województwach – S2 Trójmiasta i S2 Szczecina w jednej trasie pliku; kurs przypisany
+            # według województwa większości jego przystanków, nie trasy)
+            if op == 'PR' and tall[t['trip_id']]:
+                pm = tin[t['trip_id']] > tall[t['trip_id']] / 2
+                if pm and not nid.startswith('PR_PM_') and nid.startswith('PR_') and not nid.startswith('PR_REG'): nid = 'PR_PM_' + nid[3:]
+                elif not pm and nid.startswith('PR_PM_'): nid = 'PR_' + nid[6:]
+                if not any(r['route_id'] == nid for r in out['routes.txt']):
+                    src = next(r for r in out['routes.txt'] if r['route_id'] == rmap[t['route_id']]); out['routes.txt'].append(dict(src, route_id=nid))
+            out['trips.txt'].append(dict(t, trip_id=P + t['trip_id'], route_id=nid, service_id=P + t['service_id'], shape_id=''))
         for x in st: out['stop_times.txt'].append(dict(x, trip_id=P + x['trip_id']))
         for c in _rows(z, 'calendar_dates.txt')[1]: out['calendar_dates.txt'].append(dict(c, service_id=P + c['service_id']))
         for c in _rows(z, 'calendar.txt')[1]: out['calendar.txt'].append(dict(c, service_id=P + c['service_id']))

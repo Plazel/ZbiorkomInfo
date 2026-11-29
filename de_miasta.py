@@ -11,6 +11,19 @@ import collections, csv, io, json, os, re, sys, urllib.request, zipfile
 CITIES = {
     'ber': {'agencies': {'1', '796'}, 'stop_prefix': None},
     'ham': {'agencies': {'61', '66', '73', '76', '361'}, 'stop_prefix': 'de:02000:'},
+    # (inne duże pliki krajowe i regionalne, z których wycinane są linie miejskie – ten sam sposób)
+    # Amsterdam (GVB) i Den Haag (HTM): krajowy plik OVapi (gtfs.ovapi.nl, CC0)
+    'ams': {'agencies': {'GVB'}, 'stop_prefix': None},
+    'haa': {'agencies': {'HTM'}, 'stop_prefix': None},
+    # Oslo (Ruter, Entur, NLOD): metro, tramwaje, promy B… i autobusy miejskie 20–99 (z wariantami E, X, N); bez linii
+    # Akershus (100+) i szkolnych
+    'osl': {'agencies': None, 'stop_prefix': None,
+            'route': lambda r: r['route_type'] in ('401', '900', '902', '1000', '1008') or (r['route_type'] in ('700', '702', '704', '705', '3') and re.fullmatch(r'\d{1,2}[A-Z]?', r['route_short_name'].strip()))},
+    # Brno (IDS JMK, KORDIS, CC BY 4.0): linie miejskie DPMB – tramwaje, trolejbusy, autobusy 1–99, nocne N…, E… i x…
+    'brn': {'agencies': None, 'stop_prefix': None,
+            'route': lambda r: r['route_type'] in ('0', '800', '11', '3') and re.fullmatch(r'\d{1,2}|N\d{2}|[EePpHhXx]\d{1,2}', r['route_short_name'].strip())},
+    # Ostrava (DPO): krajowe dane CIS JŘ (Ministerstwo Dopravy ČR) w GTFS z JrUtil (data.jr.ggu.cz); linie DPO
+    'ost': {'agencies': {'JDFA-61974757-1'}, 'stop_prefix': None},
 }
 HVV_SEARCH = ('https://suche.transparenz.hamburg.de/api/3/action/package_search?q=hvv%20Rohdaten%20GTFS'
               '&sort=metadata_modified%20desc&rows=5')
@@ -37,7 +50,7 @@ def cut(src_zip, out, area, log=print):
         if not rows: return
         with open(os.path.join(out, name), 'w', encoding='utf-8', newline='') as f:
             w = csv.DictWriter(f, fieldnames=fields or list(rows[0].keys()), extrasaction='ignore'); w.writeheader(); w.writerows(rows)
-    routes = [r for r in rd('routes.txt') if r['agency_id'] in C['agencies']]
+    routes = [r for r in rd('routes.txt') if (C['agencies'] is None or r.get('agency_id') in C['agencies']) and (not C.get('route') or C['route'](r))]
     rids = {r['route_id'] for r in routes}
     trips = [t for t in rd('trips.txt') if t['route_id'] in rids]
     tids = {t['trip_id'] for t in trips}
@@ -45,7 +58,14 @@ def cut(src_zip, out, area, log=print):
     st_path = os.path.join(out, 'stop_times.txt'); used = set(); trip_stops = {}
     with z.open('stop_times.txt') as fh:
         r_ = csv.reader(io.TextIOWrapper(fh, encoding='utf-8-sig')); hdr = next(r_); it = hdr.index('trip_id'); isd = hdr.index('stop_id')
-        rows = [row for row in r_ if row[it] in tids]
+        if not C['stop_prefix']:   # (bez wyboru po przystankach: zapis od razu, bez trzymania wierszy w pamięci – pliki krajowe mają ponad 1 GB)
+            used = set()
+            with open(st_path, 'w', encoding='utf-8', newline='') as f:
+                w = csv.writer(f); w.writerow(hdr)
+                for row in r_:
+                    if row[it] in tids: w.writerow(row); used.add(row[isd])
+            rows = None
+        else: rows = [row for row in r_ if row[it] in tids]
     if C['stop_prefix']:   # Hamburg: only the lines with a stop in the city
         inside = set()
         for row in rows:
@@ -54,13 +74,14 @@ def cut(src_zip, out, area, log=print):
         routes = [r for r in routes if r['route_id'] in keep_r]; rids = keep_r
         trips = [t for t in trips if t['route_id'] in rids]; tids = {t['trip_id'] for t in trips}
         rows = [row for row in rows if row[it] in tids]
-    with open(st_path, 'w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f); w.writerow(hdr); w.writerows(rows)
-    used = {row[isd] for row in rows}
+    if rows is not None:
+        with open(st_path, 'w', encoding='utf-8', newline='') as f:
+            w = csv.writer(f); w.writerow(hdr); w.writerows(rows)
+        used = {row[isd] for row in rows}
     del rows
     stops = [s for s in rd('stops.txt') if s['stop_id'] in used]
     sids = {t['service_id'] for t in trips}; shp = {t.get('shape_id') for t in trips if t.get('shape_id')}
-    agencies = [a for a in rd('agency.txt') if a['agency_id'] in C['agencies']]
+    agencies = [a for a in rd('agency.txt') if C['agencies'] is None or a.get('agency_id') in C['agencies']]
     write('agency.txt', agencies); write('routes.txt', routes, list(dict.fromkeys(k for r in routes for k in r))); write('trips.txt', trips); write('stops.txt', stops)
     for n in ('calendar.txt', 'calendar_dates.txt'):
         if n in z.namelist(): write(n, (r for r in rd(n) if r['service_id'] in sids))

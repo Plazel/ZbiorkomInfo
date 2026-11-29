@@ -40,7 +40,14 @@ SOURCES = {
     'wro':   'https://api.zbiorkom.live/api6-open/wroclaw/gtfs/default',
     'lub':   'https://api.zbiorkom.live/api6-open/lublin/gtfs/default',
     'bts':   'https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data',
+    # Amsterdam (GVB) i Den Haag (HTM) z krajowego pliku OVapi (CC0), Oslo (Ruter) z Entur (NLOD), Brno (IDS JMK, KORDIS, CC BY 4.0),
+    # Ostrava (DPO) z krajowych danych CIS JŘ w GTFS (JrUtil) – linie miejskie wycinane przez de_miasta.py
+    'nl':    'https://gtfs.ovapi.nl/nl/gtfs-nl.zip',
+    'osl':   'https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_rut-aggregated-gtfs.zip',
+    'brn':   'https://kordis-jmk.cz/gtfs/gtfs.zip',
+    'ost':   'https://data.jr.ggu.cz/results/latest/JDF_merged_GTFS.zip',
 }
+XAREAS = ('ams', 'haa', 'osl', 'brn', 'ost')   # (miasta dodane później: w tych samych miejscach co Bratysława i GZM)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 EMBED = '--embed' in sys.argv
@@ -167,6 +174,16 @@ for key in ('ber', 'ham'):
     z = os.path.join(SCR, key + '.zip')
     try:
         if fetch_src(key, z): de_miasta.cut(z, os.path.join(SCR, key), key); os.remove(z)
+    except Exception as e: print('%s: pominięty (%s)' % (key, e))
+for key, areas in (('nl', ('ams', 'haa')), ('osl', ('osl',)), ('brn', ('brn',)), ('ost', ('ost',))):
+    z = os.path.join(SCR, key + '.zip')
+    try:
+        if fetch_src(key, z):
+            for a in areas:
+                try: de_miasta.cut(z, os.path.join(SCR, a), a)
+                except Exception as e: print('%s: pominięty (%s)' % (a, e))
+            os.remove(z)
+        else: print('%s: pominięty (brak pliku)' % key)
     except Exception as e: print('%s: pominięty (%s)' % (key, e))
 # Wrocław, Lublin, Bratislava: without their file (and no copy kept) only these cities are left out
 for key in ('wro', 'lub', 'bts'):
@@ -946,17 +963,29 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
             runs.append((tid, lst, run))
         if not runs: continue
         ref = seq or [x[1] for x in max((r[2] for r in runs), key=len)]
-        def d_of(run):
+        def d_ref(run):
             c = [x[1] for x in run if x[1] in ref]
-            if len(c) >= 2: return '0' if ref.index(c[-1]) > ref.index(c[0]) else '1'
+            return ('0' if ref.index(c[-1]) > ref.index(c[0]) else '1') if len(c) >= 2 else None
+        # kursy mające z najdłuższym przebiegiem najwyżej jedną wspólną stację (S2: Gdańsk Osowa – Gdynia Główna wobec Gdańsk
+        # Wrzeszcz – Gdańsk Osowa): kierunek z direction_id pliku, przełożony tak jak u pozostałych kursów – nie z długości
+        # geograficznej (ta odwracała drugą część linii)
+        _dm = collections.defaultdict(collections.Counter)
+        for tid, lst, run in runs:
+            dr = d_ref(run); fd = (trips[tid].get('direction_id') or '').strip()
+            if dr is not None and fd: _dm[fd][dr] += 1
+        def d_of(run, tid=None):
+            dr = d_ref(run)
+            if dr is not None: return dr
+            fd = (trips[tid].get('direction_id') or '').strip() if tid else ''
+            if fd in _dm: return _dm[fd].most_common(1)[0][0]
             return '0' if float(rs_[run[-1][1]]['stop_lon']) > float(rs_[run[0][1]]['stop_lon']) else '1'
         pc = collections.defaultdict(collections.Counter)
         for tid, lst, run in runs:
-            d = d_of(run)
+            d = d_of(run, tid)
             for x in run: pc[(d, x[1])][x[5]] += 1
         groups = collections.defaultdict(list)
         for tid, lst, run in runs:
-            d = d_of(run); rows2 = []
+            d = d_of(run, tid); rows2 = []
             for x in run:
                 pl = pc[(d, x[1])].most_common(1)[0][0]
                 sid = prefix + x[1] + 'p' + pl
@@ -1417,6 +1446,11 @@ NEW_AREAS = {
     'lub': {'op': 'ZTM Lublin', 'feeds': [('lub', 'U')], 'rk': 'lu'},
     'bts': {'op': 'DPB Bratislava', 'feeds': [('bts', 'X')], 'rk': 'ba'},
     'gzm': {'op': 'ZTM GZM', 'feeds': [('gzm', 'Z')], 'rk': 'gz'},
+    'ams': {'op': 'GVB Amsterdam', 'feeds': [('ams', 'A')], 'rk': 'am'},
+    'haa': {'op': 'HTM Den Haag', 'feeds': [('haa', 'D')], 'rk': 'dh'},
+    'osl': {'op': 'Ruter Oslo', 'feeds': [('osl', 'O')], 'rk': 'os'},
+    'brn': {'op': 'DPMB Brno', 'feeds': [('brn', 'N')], 'rk': 'bn'},
+    'ost': {'op': 'DPO Ostrava', 'feeds': [('ost', 'V')], 'rk': 'ov'},
 }
 def wej_name(n):
     """MZK Wejherowo writes the pole and the on-request mark into the name ("Bolszewo Słowackiego 01", "… n/ż")"""
@@ -1442,6 +1476,8 @@ def city_name(area, r):
     if area == 'fl' and r['stop_id'].startswith('R:'): return re.sub(r'\s+B\d+$', '', re.sub(r'\s+', ' ', re.sub(r'\s*-?>.*$', '', r['stop_name'])).strip())   # (peron „B3” – w polu słupka, nie w nazwie)   # (przystanki linii regionalnych: nazwa z członem „Flensburg”)
     if area == 'fl': return fl_name(r['stop_name'])[0]
     if area in ('lub', 'wro') or (area == 'waw' and WAW_ZB): return zb_name(r['stop_name'])[0]
+    if area in ('ams', 'haa'): return re.sub(r'^(Amsterdam|Den Haag|\'s-Gravenhage),\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # („Amsterdam, Dam” -> „Dam”)
+    if area == 'ost': return re.sub(r',(?=\S)', ', ', re.sub(r'^Ostrava,\s*', '', re.sub(r'\s+', ' ', r['stop_name']))).strip()   # (CIS JŘ: „Ostrava,Poruba,Opavská” -> „Poruba, Opavská”)
     return re.sub(r'\s+', ' ', r['stop_name']).strip()   # ("Kaliskiego  - Akademicka": one space)
 def city_pole(area, r):
     if area == 'wej': return wej_name(r['stop_name'])[1]
@@ -1455,6 +1491,9 @@ def city_pole(area, r):
         v = (r.get('platform_code') or '').strip()
         return v if re.fullmatch(r'[0-9A-Za-z]{1,3}', v) else ''
     if area == 'prg': return (r.get('platform_code') or '').strip()   # Praha: A, B, C… (rail: the platform)
+    if area in ('ams', 'haa', 'osl', 'brn', 'ost'):   # (tylko oznaczenie peronu podane w pliku)
+        v = (r.get('platform_code') or '').strip()
+        return v if re.fullmatch(r'[0-9A-Za-z]{1,3}', v) else ''
     if area in ('ber', 'ham'):   # the platform as given ("Pos. 5" -> 5, "2", "A"), else the stop's own number; else none
         v = re.sub(r'^(Pos\.|Gleis|Steig)\s*', '', (r.get('platform_code') or '').strip())
         if not re.fullmatch(r'[0-9A-Za-z]{1,3}', v): v = (r.get('stop_code') or '').strip() if area == 'ber' else ''
@@ -1467,6 +1506,26 @@ def city_pole(area, r):
     return m.group(1) if m else ''
 def city_kind(area, short, rtype):
     if area == 'prg' and rtype == '0' and re.fullmatch(r'9\d', short): return 'night'   # Prague night trams 91–99
+    if area == 'ost' and rtype == '704':   # Ostrava (CIS JŘ: wszystkie linie jako autobusowe): tramwaje 1–20, trolejbusy 101–199
+        if re.fullmatch(r'\d+', short) and 1 <= int(short) <= 20: return 'tram'
+        if re.fullmatch(r'1\d\d', short): return 'trol'
+        return 'bus'
+    if area == 'osl':
+        if rtype in ('902', '900'): return 'tram'
+        if rtype == '401': return 'rail'
+        if short.endswith('N') or rtype == '705': return 'night'
+        return 'bus'
+    if area in ('ams', 'haa'):
+        if rtype == '1': return 'rail'
+        if rtype == '0': return 'tram'
+        if short.startswith('N') or re.fullmatch(r'2[89]\d', short): return 'night'
+        return 'bus'
+    if area == 'brn':
+        if rtype == '0': return 'tram'
+        if rtype in ('800', '11'): return 'trol'
+        if short.startswith('N'): return 'night'
+        if re.fullmatch(r'[EeXx]\d+', short): return 'repl'
+        return 'bus'
     if rtype in ('1', '2', '7', '100', '109', '400', '401', '402'): return 'rail'
     if area == 'poz' and re.fullmatch(r'2\d\d', short): return 'night'   # night lines, trams among them
     if area == 'krk' and re.fullmatch(r'6\d\d', short): return 'night'
@@ -1514,6 +1573,7 @@ for area, A in NEW_AREAS.items():
             P = SCR + '/' + fd
             for r in rd(P + '/stops.txt'):
                 if (r.get('location_type') or '0') not in ('0', ''): continue
+                if abs(float(r['stop_lat'] or 0)) < 1 or abs(float(r['stop_lon'] or 0)) < .1: continue   # (przystanek bez położenia – CIS JŘ: 0,0 – pominięty)
                 STOPS[pre + r['stop_id']] = [city_name(area, r), city_pole(area, r), round(float(r['stop_lat']), 5), round(float(r['stop_lon']), 5), area]
                 if area == 'ldz' and NZ_RE.search(r['stop_name']): REQ_NAMED.add(pre + r['stop_id'])
             routes = {r['route_id']: r for r in rd(P + '/routes.txt')}
@@ -1522,6 +1582,8 @@ for area, A in NEW_AREAS.items():
                 if not rt: continue
                 short = rt['route_short_name'].strip()
                 if area == 'fl': short = short.replace(' ', '')   # Flensburg: 8A, not 8 A
+                if area == 'ost' and re.fullmatch(r'915\d{3}', short): short = str(int(short[3:]))   # (CIS JŘ: licencja 915001 = linia 1)
+                if area == 'ost' and rt['route_type'] == '704' and re.fullmatch(r'\d+', short) and int(short) <= 20 and (rt.get('route_long_name') or '').startswith('Ostrava - '): rt = dict(rt, route_type='3')   # (autobus podmiejski o numerze tramwaju)
                 if area == 'poz' and short == 'PKS': continue   # Poznań: PKS Poznań's regional line (no ZTM fares), not shown
                 if area == 'ldz' and re.fullmatch(r'o?[PR]\d+', short): continue   # Łódź: staff and works lines, not for passengers
                 if area == 'prg' and not (rt['route_type'] == '2' and re.fullmatch(r'S\d+', short)) and (rt.get('is_regional') == '1' or rt['route_type'] == '2' or re.match(r'(MHD|BB\d|IKEA)', short)): continue   # Prague: the city lines and the Esko (S) trains
@@ -1608,6 +1670,8 @@ for area, A in NEW_AREAS.items():
             short, rtype = rmeta[rk]
             meta_of[rk] = {'id': rk, 'n': short, 't': city_kind(area, short, rtype), 'op': FL_REG.get(rk, A['op']), 'dates': dates[rk]}
         if area == 'fl' and not os.path.exists(SCR + '/fl/shapes.txt'): street_shapes(groups, 'Flensburg')   # only if the feed has no shapes
+        if area in ('brn', 'ost') and not os.path.exists(SCR + '/' + area + '/shapes.txt'):   # (bez przebiegów w pliku: po ulicach i torach z OpenStreetMap)
+            street_shapes(groups, A['op'], trams={rk for rk, m in meta_of.items() if m['t'] == 'tram'})
         n0 = len(ROUTES_OUT); build_routes(groups, meta_of)
         for r in ROUTES_OUT[n0:]: r['c'] = [area]; NEW_ROUTE_IDS[area].append(r['id'])
         for r in ROUTES_OUT[n0:]:   # night trams (Poznań 2xx, Kraków 62, 64, 69): night lines, drawn round like trams
@@ -1652,6 +1716,8 @@ for area, A in NEW_AREAS.items():
             if area == 'waw' and r['id'] in rmeta and rmeta[r['id']][1] == '1': r['cat'] = 'metro'   # Warszawa: the metro (M1, M2) apart from the trains (S)
             if area in ('ber', 'ham') and r['id'] in rmeta: r['cat'] = {'400': 'metro', '402': 'metro', '1000': 'ferry', '1200': 'ferry'}.get(rmeta[r['id']][1], r.get('cat'))   # U-Bahn, ferries
             if area == 'bts': r['f'] = False   # Bratislava: only DPB's own colours (below), its grey lines grey
+            if area in ('ams', 'osl') and r['id'] in rmeta and rmeta[r['id']][1] in ('1', '401'): r['cat'] = 'metro'   # (metro Amsterdamu i Oslo)
+            if area in ('ams', 'osl') and r['id'] in rmeta and rmeta[r['id']][1] in ('4', '1000', '1008'): r['cat'] = 'ferry'
             if area == 'prg': r['f'] = bool(r.get('avg')) and r['avg'] <= 15   # Prague: colour only the lines running every 15 minutes or more often (7–18 h)
         for r in ROUTES_OUT[n0:]:
             if r['n'] in AREA_LINE_COLORS and r['id'] not in FL_REG and (r['t'] == 'rail' or area not in ('ber', 'ham')): r['f'] = True; r['k'], r['kt'] = AREA_LINE_COLORS[r['n']]   # (Berlin, Hamburg: not the replacement bus S1)
@@ -2091,7 +2157,7 @@ print('Schemat sieci:', len(MAPD), 'linii,', os.path.getsize(OUT + '/map.json') 
 # (base_ns.json), each loaded only when shown
 BASE = OUT + '/base.json'
 _st = list(json.load(open(OUT + '/index.json', encoding='utf-8'))['stops'].values())
-for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'byd', 'ns', 'poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm'), (54.30, 54.62, 18.35, 18.85)),
+for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'byd', 'ns', 'poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') + XAREAS, (54.30, 54.62, 18.35, 18.85)),
                         # the big cities: their centres in detail, the suburbs coarser (a whole city in detail would be too big a file)
                         (OUT + '/base_poz.json', lambda v: v[4] == 'poz', (52.37, 52.45, 16.85, 16.99)),
                         (OUT + '/base_krk.json', lambda v: v[4] == 'krk', (50.025, 50.095, 19.88, 20.03)),
@@ -2107,6 +2173,11 @@ for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'byd', 'ns', 
                         (OUT + '/base_lub.json', lambda v: v[4] == 'lub', (51.22, 51.27, 22.52, 22.60)),
                         (OUT + '/base_bts.json', lambda v: v[4] == 'bts', (48.13, 48.17, 17.08, 17.15)),
                         (OUT + '/base_gzm.json', lambda v: v[4] == 'gzm', (50.24, 50.28, 18.99, 19.05)),   # GZM: centrum Katowic w szczegółach
+                        (OUT + '/base_ams.json', lambda v: v[4] == 'ams', (52.35, 52.39, 4.86, 4.93)),
+                        (OUT + '/base_haa.json', lambda v: v[4] == 'haa', (52.06, 52.10, 4.27, 4.34)),
+                        (OUT + '/base_osl.json', lambda v: v[4] == 'osl', (59.90, 59.93, 10.71, 10.79)),
+                        (OUT + '/base_brn.json', lambda v: v[4] == 'brn', (49.18, 49.21, 16.58, 16.64)),
+                        (OUT + '/base_ost.json', lambda v: v[4] == 'ost', (49.81, 49.85, 18.25, 18.31)),
                         (OUT + '/base_ns.json', lambda v: v[4] == 'ns', (49.57, 49.67, 20.62, 20.76))):   # Nowy Sącz: the city in detail
     if not ('--podklad' in sys.argv or not os.path.exists(path) or (datetime.datetime.now().timestamp() - os.path.getmtime(path)) > 30 * 86400): continue
     pts = [v for v in _st if sel(v)]
@@ -2220,9 +2291,9 @@ if EMBED:
                'base_km': json.load(open(OUT + '/base_km.json', encoding='utf-8')) if os.path.exists(OUT + '/base_km.json') else None,
                'base_byd': json.load(open(OUT + '/base_byd.json', encoding='utf-8')) if os.path.exists(OUT + '/base_byd.json') else None,
                'base_ns': json.load(open(OUT + '/base_ns.json', encoding='utf-8')) if os.path.exists(OUT + '/base_ns.json') else None,
-               **{'base_' + a: json.load(open(OUT + '/base_' + a + '.json', encoding='utf-8')) for a in ('poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') if os.path.exists(OUT + '/base_' + a + '.json')},
+               **{'base_' + a: json.load(open(OUT + '/base_' + a + '.json', encoding='utf-8')) for a in ('poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') + XAREAS if os.path.exists(OUT + '/base_' + a + '.json')},
                # Poznań, Kraków, Warszawa: network maps and packed route files
-               'maps': {a: json.load(open(OUT + '/map_' + a + '.json', encoding='utf-8')) for a in ('poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') if os.path.exists(OUT + '/map_' + a + '.json')},
+               'maps': {a: json.load(open(OUT + '/map_' + a + '.json', encoding='utf-8')) for a in ('poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') + XAREAS if os.path.exists(OUT + '/map_' + a + '.json')},
                'rp': {f[:-5]: json.load(open(OUT + '/rp/' + f, encoding='utf-8')) for f in os.listdir(OUT + '/rp')} if os.path.isdir(OUT + '/rp') else {},
                'schema': {f[7:-5]: json.load(open(OUT + '/' + f, encoding='utf-8')) for f in sorted(os.listdir(OUT)) if f.startswith('schema_') and f.endswith('.json')} or None,
                'r': {f[:-5]: json.load(open(OUT + '/r/' + f, encoding='utf-8')) for f in os.listdir(OUT + '/r')},

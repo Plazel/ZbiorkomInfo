@@ -18,7 +18,8 @@ AREAS = {   # area -> [(feed key used by the page, static GTFS: folder in the bu
     'ber': [('B', 'ber')],
     'lub': [('U', 'lub')],
     'wro': [('R', 'wro')],
-    'gzm': [('Z', 'gzm_rt/*')],   # (GZM: każdy plik dzienny i wersja tymczasowa osobno, wspólny klucz – gzm_gtfs.py, rt_dir)
+    'gzm': [('Z', 'gzm_rt/*')],
+    'ams': [('A', 'ams')], 'haa': [('D', 'haa')], 'osl': [('O', 'osl')], 'brn': [('N', 'brn')],   # (GZM: każdy plik dzienny i wersja tymczasowa osobno, wspólny klucz – gzm_gtfs.py, rt_dir)
 }
 
 
