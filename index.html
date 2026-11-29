@@ -1932,7 +1932,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795954814;
+const APP_BUILD=1795955448;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8405,24 +8405,26 @@ new MutationObserver(()=>{if(TD.view==='mk'&&MK.run)mkUpd()}).observe(document.d
 function mkOpen(){mkOvr(true);mkInboxLoad();clearInterval(MK.ibT);MK.ibT=setInterval(()=>{if(TD.view==='mk')mkInboxLoad();else clearInterval(MK.ibT)},60000);if(!MK.run&&MK.restore&&MK.restore.c===city){const r=IDX.routes.find(x=>x.id===MK.restore.id);if(r)MK.run={...MK.restore,r}}MK.restore=null;{const rc=store.get('ztm.mkRc',null);if(rc&&MK.run&&!MK.rc){mkRcSet(rc,true);return}}mkRender()}
 // ---- NetworkMaker (the administrator's section "NetworkMaker"): the network drawn there shown as a city of its own –
 // "<its city> (NM)" at the top of the list of cities, only in the administrator's mode – its lines in the timetables and on
-// the map like the others. NetworkMaker (tm.html, this site) keeps it in this browser (gdn-zi) and tells this page at once.
+// the map like the others. NetworkMaker (networkmaker/index.html, this site) keeps it in this browser (gdn-zi) and tells this page at once.
 // Each line's stops are the real poles by the direction it runs (the pole on the right of the road, numbered as on the
 // street: Odrzańska → Śródmieście SKM by the poles 01), where the data has a stop of that name close by
 const NM={data:null,sig:''};
 // the section NetworkMaker (the administrator's): NetworkMaker in a frame filling the section; it follows the theme of this page
 // (the button in the top bar: NetworkMaker alone in a new tab – the same site, so what is drawn there reaches this page too)
-document.getElementById('tmNewTab').onclick=()=>window.open('tm.html','_blank','noopener');
+// (NetworkMaker pod adresem /networkmaker/ – na GitHub Pages bez nazwy pliku)
+const NM_URL='networkmaker/'+(location.hostname.endsWith('github.io')?'':'index.html');
+document.getElementById('tmNewTab').onclick=()=>window.open(NM_URL,'_blank','noopener');
 // (kto używa NetworkMakera – jest jego projekt w tej przeglądarce – ma go pobranego zawczasu, w wolnej chwili po wczytaniu strony:
 // otwiera się od razu; pozostałym nic nie jest pobierane)
 addEventListener('load',()=>{let has=false;try{has=!!(localStorage.getItem('gdn-net')||localStorage.getItem('gdn-net-idb'))}catch(e){}if(!has)return;
-  const go=()=>['tm.html','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)});
+  const go=()=>['networkmaker/index.html','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)});
   (window.requestIdleCallback||(f=>setTimeout(f,3000)))(go,{timeout:8000})});
 // widoczny tylko w otwartej sekcji NetworkMaker i tylko dla administratora (sprawdzane przy każdej zmianie sekcji, zmianie roli i ukryciu sekcji)
 function tmTabBtn(){const b=document.getElementById('tmNewTab');if(!b)return;const on=typeof TD!=='undefined'&&TD.view==='tm'&&!!window.ACC_ADMIN&&!document.getElementById('tdTm').hidden&&!(typeof MAP!=='undefined'&&MAP.open)&&!(typeof DEP!=='undefined'&&DEP.open)&&!(typeof JP!=='undefined'&&JP.open)&&!(typeof GUIDE!=='undefined'&&GUIDE.open);if(b.hidden===on)b.hidden=!on}
 new MutationObserver(tmTabBtn).observe(document.getElementById('tdTm'),{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(tmTabBtn).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});setInterval(tmTabBtn,1500);
 function tmOpen(){const B=document.getElementById('tdTm');if(!B)return;if(!tmOk()){closeTool();return}
-  if(!B.querySelector('iframe')){B.innerHTML='<iframe src="tm.html" title="NetworkMaker" allow="geolocation; clipboard-write"></iframe>'}}
+  if(!B.querySelector('iframe')){B.innerHTML='<iframe src="networkmaker/index.html" title="NetworkMaker" allow="geolocation; clipboard-write"></iframe>'}}
 new MutationObserver(()=>{const f=document.querySelector('#tdTm iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage({zi:'theme'},location.origin)}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const krInv=(x,y,z)=>{const n=256*2**z;return [Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,x/n*360-180]};   // (a tile's pixel to latitude and longitude)
 const hm2m=s=>{const m=String(s).trim().match(/^(\d{1,2})[:.](\d{2})$/);return m?+m[1]*60+ +m[2]:null};
