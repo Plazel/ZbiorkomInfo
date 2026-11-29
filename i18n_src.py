@@ -997,6 +997,9 @@ ROWS = [
     ("Hasło musi mieć co najmniej 8 znaków.", "The password must have at least 8 characters.", "Das Passwort muss mindestens 8 Zeichen haben.", "Heslo musí mať aspoň 8 znakov.", "Heslo musí mít alespoň 8 znaků."),
     ("Hasła nie są takie same.", "The passwords do not match.", "Die Passwörter stimmen nicht überein.", "Heslá sa nezhodujú.", "Hesla se neshodují."),
     ("Logowanie", "Sign in", "Anmeldung", "Prihlásenie", "Přihlášení"),
+    ("Kierowca może zmieniać miasto", "Drivers may change the city", "Fahrer dürfen die Stadt wechseln", "Vodič môže meniť mesto", "Řidič může měnit město"),
+    ("Miasto kierowców", "Drivers' city", "Stadt der Fahrer", "Mesto vodičov", "Město řidičů"),
+    ("Trasa objazdu", "Detour route", "Umleitungsstrecke", "Trasa obchádzky", "Trasa objížďky"),
 ]
 
 WEEKDAYS = {

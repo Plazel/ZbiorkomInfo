@@ -30,7 +30,7 @@
 //      GET /konto/konfig (anyone) → {comp, ok}: the components each role may use, the approved proposals.
 //      PUT /admin/ustawienia {voice, lang, gong, en, msgs, l2, perm, comp, ok, no} → mKomputer's settings for every driver (null: the driver's
 //        own choice; en: stations, the ferry terminal and the airport also named in English; msgs: the special announcements,
-//        each [pl, en, de, sk, cs]; l2: their second language; perm: what the drivers may do {ann, spec, mic, free});
+//        each [pl, en, de, sk, cs]; l2: their second language; perm: what the drivers may do {ann, spec, mic, free, voice, city, cityId});
 //      POST /konto/status (mKomputer: on a trip / a break / off) · GET /admin/statusy (the administrator's table)
 //      PUT /admin/konta/<id> (the profile: name, role, first and last name, phone, e-mail, note); POST …/token {token} (own code)
 //      Messages: POST /admin/komunikat {text, to: "*" (every driver) | [ids], ack} → sent; GET /admin/komunikaty → the last 100
@@ -307,7 +307,9 @@ async function konta(req, env, cors) {
         .map(m => { while (m.length < 5) m.push(''); return m; }).filter(m => m.some(Boolean)) : null;
       if ('l2' in b) c.l2 = ['pl', 'en', 'de', 'sk', 'cs'].includes(b.l2) ? b.l2 : null;
       // what the drivers may do: change the announcements' settings, use the special announcements, the microphone, trips without a duty
-      if ('perm' in b && b.perm && typeof b.perm === 'object') { c.perm = c.perm || {}; for (const k of ['ann', 'spec', 'mic', 'free', 'voice']) if (k in b.perm) c.perm[k] = b.perm[k] !== false; }
+      if ('perm' in b && b.perm && typeof b.perm === 'object') { c.perm = c.perm || {}; for (const k of ['ann', 'spec', 'mic', 'free', 'voice', 'city']) if (k in b.perm) c.perm[k] = b.perm[k] !== false;
+        // (miasto przypisane kierowcom, gdy nie mogą go zmieniać)
+        if ('cityId' in b.perm) c.perm.cityId = typeof b.perm.cityId === 'string' && /^[a-z]{2,4}$/.test(b.perm.cityId) ? b.perm.cityId : null; }
       // the components each role may use: {guest|user|driver: [the switched-off sections and options]}
       if ('comp' in b) { const o = {}; if (b.comp && typeof b.comp === 'object') for (const r of ['guest', 'user', 'driver']) o[r] = (Array.isArray(b.comp[r]) ? b.comp[r] : []).map(String).filter(k => /^[a-zA-Z.]{2,24}$/.test(k)).slice(0, 60); c.comp = o; }
       // approved proposals (ids of the proposals from data/propozycje.json, with what was approved): applied for everyone
