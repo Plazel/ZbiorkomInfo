@@ -769,6 +769,15 @@ header.top #cityBtn>svg:last-child{display:none!important}
 /* telefon: niższy górny pasek; znak miasta tak wysoki jak litera I w logo (wysokość wielkiej litery Robotą ≈ 0,71 czcionki logo) */
 @media (max-width:760px){:root{--top-h:46px}header.top #cityBtn .cityIco{width:17px;height:17px}}
 @media (max-width:460px){header.top #cityBtn .cityIco{width:16px;height:16px}}
+/* mSIP na telefonie: godzina przyjazdu przy kierunku, mniej przystanków, przesiadki mniejsze i czytelne (bez ucinania w połowie słowa) */
+@media (orientation:portrait) and (max-width:900px){
+ .gnTop .inf.infArr,.gnTop .gsClockW{display:flex!important}.gnTop .inf b,.gnTop .gsClock{font-size:.9em!important}.gnTop .inf small{font-size:.45em}
+ .gnMain .gsBody{max-height:40vh!important}
+ .gdSip.gn .gnTr .gnTrR{font-size:calc(var(--gs)*.74)!important;grid-template-columns:calc(var(--gs)*1.6) minmax(0,1fr) auto auto auto!important;gap:.5em;min-height:calc(var(--gs)*1.7);padding-top:calc(var(--gs)*.1)!important;padding-bottom:calc(var(--gs)*.1)!important}
+ .gdSip.gn .gnTr .gnTrR{--cw:calc(var(--gs)*1.3)!important}.gdSip.gn .gnTr .gnTrR .chip.sq{width:var(--cw)!important;max-width:var(--cw)!important;height:var(--cw)!important;font-size:calc(var(--gs)*.6)!important}.gdSip.gn .gnTrR .chip{height:calc(var(--gs)*1.3)!important;min-width:calc(var(--gs)*1.3)!important;font-size:calc(var(--gs)*.62)!important}
+ .gdSip.gn .gnTrR .chip.tram,.gdSip.gn .gnTrR .chip.nt,.gdSip.gn .gnTrR .chip.circle,.gdSip.gn .gnTrR .chip.rail{width:calc(var(--gs)*1.3)!important}
+ .gnTrR .dh{font-size:1em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gnTrR .ds:empty{display:none}.gnTrR .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:7em;font-size:.85em;color:var(--sM)}.gnTrR .dt{text-align:right;white-space:nowrap}.gnTrR .dpo{white-space:nowrap}
+}
 svg .fl{fill:transparent}svg .fd{fill:currentColor}:root[data-theme="dark"] svg .fl{fill:currentColor}:root[data-theme="dark"] svg .fd{fill:transparent}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg .fl{fill:currentColor}:root:not([data-theme="light"]) svg .fd{fill:transparent}}
 #gdToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:var(--fg);color:var(--bg);padding:10px 16px;font-size:.92rem;max-width:min(520px,calc(100vw - 32px));text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}#gdToast[hidden]{display:none}
 html #pdfBtn{border:1px solid var(--line)!important;border-radius:0!important}   /* (obramowanie jak przy pozostałych przyciskach także w płaskim motywie) */
@@ -1912,7 +1921,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795943518;
+const APP_BUILD=1795943630;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5008,7 +5017,7 @@ function gdSipNew(R,P,cur,next,MID){gdDtCheck(R);const last=P.length-1;const hd=
   const trs=gdTrRows(R,R.ps[sel],T[sel]+lag,nowM,false);
   return `<div class="gnTop"><span class="mb ${s0.shape}${sqCls(R.r)}${String(R.r.n).length===1?' one':''}" style="background:${s0.bg};color:${s0.fg}">${esc(R.r.n)}</span>
 <div class="gtt"><small>${esc(trS('Kierunek'))}</small><b>${esc(gdHeadFull(R.head))}${(()=>{const v=gdVia(R);return v?` <small class="gsVia">${esc(v)}</small>`:''})()}${R._dt?` <small class="gsDt">${GD_DT_IC}${esc(trS('Zmiana trasy'))}</small>`:''}${gdTrnText(R.head)?` <small class="gsTrn">${esc(gdTrnText(R.head))}</small>`:''}</b></div>
-${hd<last?`<span class="inf"><small>${esc(trS('Przyjazd'))}</small><b>${fmtT(T[last]+lag)}</b></span>`:''}${R.vbrig?`<span class="inf"><small>${esc(trS('Brygada'))}</small><b>${esc(R.vbrig)}</b></span>`:''}${R.vlabel?`<span class="inf"><small>${esc(trS('Pojazd'))}</small><b>${esc(R.vlabel)}</b></span>`:''}<span class="inf gsClockW"><small>${esc(trS('Godzina'))}</small><b class="gsClock">${R.tst?fmtT(Math.floor(R.simM)):gdClock()}</b></span></div>
+${hd<last?`<span class="inf infArr"><small>${esc(trS('Przyjazd'))}</small><b>${fmtT(T[last]+lag)}</b></span>`:''}${R.vbrig?`<span class="inf"><small>${esc(trS('Brygada'))}</small><b>${esc(R.vbrig)}</b></span>`:''}${R.vlabel?`<span class="inf"><small>${esc(trS('Pojazd'))}</small><b>${esc(R.vlabel)}</b></span>`:''}<span class="inf gsClockW"><small>${esc(trS('Godzina'))}</small><b class="gsClock">${R.tst?fmtT(Math.floor(R.simM)):gdClock()}</b></span></div>
 <div class="gnMain"><div class="gsBody">${rows.join('')}</div>
 <div class="gnTr">${sel!==hd?`<div class="gnTrH"><b>${esc(P[sel][0])}</b></div>`:''}
 ${trs==null?`<div class="gnTrE">${esc(trS('Wczytywanie…'))}</div>`:trs?`<div class="gnTrL">${trs}</div>`:`<div class="gnTrE">${INFO_IC.replace(/"26"/g,'"40"')}<span>${esc(trS('Brak innych odjazdów z przystanku w ciągu najbliższej godziny'))}</span></div>`}</div></div>
