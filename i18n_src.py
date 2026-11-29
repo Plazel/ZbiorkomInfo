@@ -973,6 +973,7 @@ ROWS = [
     ("Trasa", "Route", "Fahrtverlauf", "Trasa", "Trasa"),
     ("Brak dostępnych ustawień dla tej sekcji", "No settings are available for this section", "Für diesen Bereich sind keine Einstellungen verfügbar", "Pre túto sekciu nie sú k dispozícii žiadne nastavenia", "Pro tuto sekci nejsou k dispozici žádná nastavení"),
     ("Polska", "Poland", "Polen", "Poľsko", "Polsko"),
+    ("Brak innych odjazdów z przystanku w ciągu najbliższej godziny", "No other departures from this stop within the next hour", "In der nächsten Stunde keine weiteren Abfahrten von dieser Haltestelle", "Žiadne ďalšie odchody zo zastávky v nasledujúcej hodine", "Žádné další odjezdy ze zastávky v příští hodině"),
 ]
 
 WEEKDAYS = {
