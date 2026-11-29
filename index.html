@@ -1921,7 +1921,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795943982;
+const APP_BUILD=1795944015;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4411,7 +4411,10 @@ const gdSayFix=t=>GD_SAY.reduce((x,[a,b])=>x.replace(a,b),t);
 // (Czech: the line letter S said by its name, "es", not as a bare sound)
 // stop names a voice says wrongly: for the device's own voice written as they are said (the proxy's voices get their sounds,
 // IPA, there; Flensburg: [ˈmʊŋkəˌtɔft], not "Munk-e-toft")
-const GD_SAY_AS={Munketoft:'Mungketoft',ZOB:'Zentraler Omnibusbahnhof',Stolema:'Stollema'};   // (Stolema: głosy Edge czytały „Stołema” – jak „stołem”)
+// (głosy urządzenia nie przyjmują zapisu IPA z data/wymowa.json – ten działa tylko w głosach Azure przez worker; tu te same poprawki
+// zapisane tak, jak się je czyta)
+const GD_SAY_AS={Munketoft:'Mungketoft',ZOB:'Zentraler Omnibusbahnhof',Stolema:'Stollema',Washingtonplatz:'Woschingtenplatz',Adelby:'Adelbü',Adelbyer:'Adelbüer',Adelbylund:'Adelbülund',
+  Fröslee:'Fröhsleh',Skole:'Skohle',Krusau:'Kruhsau',Nerong:'Nehrong',Sonwik:'Sonnwiek',Tarup:'Tahrup',Rude:'Ruhde'};   // (Stolema: głosy Edge czytały „Stołema” – jak „stołem”)
 const gdSayAs=t=>t.replace(/[A-Za-zÀ-ž]+/g,w=>GD_SAY_AS[w]||w);
 function gdSegs(kind,name,isLast,req,zc){return gdSegs0(kind,name,isLast,req,zc).map(([t,l])=>[l==='pl'?gdSayFix(t):l==='cs'?t.replace(/\blinky S\b/g,'linky es'):t,l])}
 // a stop's name as said: in Krynica and Muszyna the town apart from the place in it ("Muszyna, Granica", not "Muszynagranica";
