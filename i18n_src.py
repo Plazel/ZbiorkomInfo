@@ -972,6 +972,7 @@ ROWS = [
     ("Na urządzeniu nie znaleziono głosu odpowiedniego dla wybranego języka", "No voice for the chosen language was found on this device", "Auf dem Gerät wurde keine passende Stimme für die gewählte Sprache gefunden", "V zariadení sa nenašiel hlas vhodný pre zvolený jazyk", "V zařízení nebyl nalezen hlas vhodný pro zvolený jazyk"),
     ("Trasa", "Route", "Fahrtverlauf", "Trasa", "Trasa"),
     ("Brak dostępnych ustawień dla tej sekcji", "No settings are available for this section", "Für diesen Bereich sind keine Einstellungen verfügbar", "Pre túto sekciu nie sú k dispozícii žiadne nastavenia", "Pro tuto sekci nejsou k dispozici žádná nastavení"),
+    ("Polska", "Poland", "Polen", "Poľsko", "Polsko"),
 ]
 
 WEEKDAYS = {
