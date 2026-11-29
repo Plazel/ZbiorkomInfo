@@ -1017,6 +1017,15 @@ ROWS = [
     ('Wyznaczanie trasy…', 'Finding the route…', 'Strecke wird ermittelt…', 'Určovanie trasy…', 'Určování trasy…'),
     ('Brak sieci połączeń dla tego miasta', 'No stop network for this city', 'Kein Haltestellennetz für diese Stadt', 'Pre toto mesto chýba sieť spojení', 'Pro toto město chybí síť spojení'),
     ('Nie udało się wyznaczyć trasy', 'Could not find a route', 'Strecke konnte nicht ermittelt werden', 'Trasu sa nepodarilo určiť', 'Trasu se nepodařilo určit'),
+    ('Haga', 'The Hague', 'Den Haag', 'Haag', 'Haag'),
+    ('w Hadze', 'in The Hague', 'in Den Haag', 'v Haagu', 'v Haagu'),
+    ('w Amsterdamie', 'in Amsterdam', 'in Amsterdam', 'v Amsterdame', 'v Amsterdamu'),
+    ('w Oslo', 'in Oslo', 'in Oslo', 'v Osle', 'v Oslu'),
+    ('w Brnie', 'in Brno', 'in Brünn', 'v Brne', 'v Brně'),
+    ('Ostrawa', 'Ostrava', 'Ostrau', 'Ostrava', 'Ostrava'),
+    ('w Ostrawie', 'in Ostrava', 'in Ostrau', 'v Ostrave', 'v Ostravě'),
+    ('Holandia', 'Netherlands', 'Niederlande', 'Holandsko', 'Nizozemsko'),
+    ('Norwegia', 'Norway', 'Norwegen', 'Nórsko', 'Norsko'),
 ]
 
 WEEKDAYS = {

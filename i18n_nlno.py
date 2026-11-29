@@ -1026,6 +1026,19 @@ NLNO = {
     'przystanek, z którego pojazd odjechał, znika, a kolejne płynnie zjeżdżają w dół': ('de zojuist verlaten halte verdwijnt en de volgende glijden soepel omlaag', 'holdeplassen du nettopp forlot forsvinner, og de neste glir jevnt ned'),
     '← Wybór kursu': ('← Ritkeuze', '← Valg av avgang'),
     'Pokaż pojazd na mapie': ('Het voertuig op de kaart tonen', 'Vis vognen på kartet'),
+    'Haga': ('Den Haag', 'Haag'),
+    'w Hadze': ('in Den Haag', 'i Haag'),
+    'w Amsterdamie': ('in Amsterdam', 'i Amsterdam'),
+    'w Oslo': ('in Oslo', 'i Oslo'),
+    'w Brnie': ('in Brno', 'i Brno'),
+    'Ostrawa': ('Ostrava', 'Ostrava'),
+    'w Ostrawie': ('in Ostrava', 'i Ostrava'),
+    'Holandia': ('Nederland', 'Nederland'),
+    'Norwegia': ('Noorwegen', 'Norge'),
+    'Czechy': ('Tsjechië', 'Tsjekkia'),
+    'Słowacja': ('Slowakije', 'Slovakia'),
+    'Niemcy': ('Duitsland', 'Tyskland'),
+    'Polska': ('Polen', 'Polen'),
 }
 
 WEEKDAYS_NLNO = {
