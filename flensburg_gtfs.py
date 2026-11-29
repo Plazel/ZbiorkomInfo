@@ -45,7 +45,11 @@ def build(src, out, log=print):
     allr = list(rd('routes.txt'))
     routes = [r for r in allr if r['agency_id'] in aids]
     rids = {r['route_id'] for r in routes}
-    oth = {r['route_id']: r for r in allr if r['agency_id'] not in aids and (r['route_type'] in ('2', '3') or r['route_type'][:1] in ('1', '7'))}
+    # (koleje: tylko pociągi, które naprawdę obsługują Flensburg – IC, RE7, RE72; bez duńskich ECE, RJ, 27, 75… przejeżdżających obok)
+    FL_RAIL = {'IC', 'RE7', 'RE72'}
+    israil = lambda r: r['route_type'] == '2' or r['route_type'][:1] == '1'
+    oth = {r['route_id']: r for r in allr if r['agency_id'] not in aids and (r['route_type'] in ('2', '3') or r['route_type'][:1] in ('1', '7'))
+           and (not israil(r) or re.sub(r'\s+', '', r.get('route_short_name') or '').upper() in FL_RAIL)}
     alltr = list(rd('trips.txt'))
     otrip = {t['trip_id']: t for t in alltr if t['route_id'] in oth}
     hit = set()

@@ -150,13 +150,13 @@ try:
     _fc = os.path.join(HERE, 'cache', 'fl')
     # the timetable from the Schleswig-Holstein file (its trips carry their directions); only the platforms (B1, B2…) from gtfs.de
     _src = open(_fc + '/zrodlo.txt').read().strip() if os.path.exists(_fc + '/zrodlo.txt') else ''
-    _fresh = os.path.exists(_fc + '/stop_times.txt') and _src.startswith('sh') and 'reg' in _src and (datetime.datetime.now().timestamp() - os.path.getmtime(_fc + '/stop_times.txt')) < 6 * 86400
+    _fresh = os.path.exists(_fc + '/stop_times.txt') and _src.startswith('sh') and 'reg2' in _src and (datetime.datetime.now().timestamp() - os.path.getmtime(_fc + '/stop_times.txt')) < 6 * 86400
     if not _fresh:
         os.makedirs(os.path.dirname(_fc), exist_ok=True)
         try:
             _nw = _fc + '.new'; shutil.rmtree(_nw, ignore_errors=True); os.makedirs(_nw)   # (built aside, put in place of the old folder only when complete)
-            flensburg_gtfs.build(flensburg_gtfs.current_url(), _nw); _src = 'sh+reg'
-            try: flensburg_gtfs.platforms_de(_nw); _src = 'sh+reg+gtfs.de'
+            flensburg_gtfs.build(flensburg_gtfs.current_url(), _nw); _src = 'sh+reg2'
+            try: flensburg_gtfs.platforms_de(_nw); _src = 'sh+reg2+gtfs.de'
             except Exception as e: print('Flensburg: perony z gtfs.de pominięte (%s)' % e)
             open(_nw + '/zrodlo.txt', 'w').write(_src); shutil.rmtree(_fc, ignore_errors=True); os.replace(_nw, _fc)
         except Exception as e:
@@ -750,52 +750,7 @@ for _t, _rows in rst.items():
     if 'Pruszcz Gdański' in _ns and 'Wejherowo' in _ns:
         _a, _b = sorted((_ns.index('Pruszcz Gdański'), _ns.index('Wejherowo'))); _seg = set(_ns[_a:_b + 1])
         if len(_seg) > len(R_NAMES): R_NAMES = _seg
-for rk, allowed in CORR.items():
-    rot = {tid: (rk, r['service_id']) for tid, r in rtrips.items() if TEST[rk](tid)}
-    chosen, dates = choose(feed_days(P, rot), 'PKP SKM w Trójmieście' if rk == 'kS1' else 'POLREGIO (Pomorska Kolej Metropolitalna)')
-    runs_by = {}
-    for tid, k in ((t, kk) for t, lst in chosen.items() for _, kk in lst):
-        runs, cur = [], []
-        for x in rst[tid]:
-            if x[1] in allowed: cur.append(x)
-            elif cur: runs.append(cur); cur = []
-        if cur: runs.append(cur)
-        if not runs: continue
-        run = max(runs, key=len)
-        if len(run) < 2: continue
-        rn = [sname(x[1]) for x in run]; ea, eb = ENDS[rk]
-        if ea in rn and eb in rn: d = '0' if rn.index(ea) < rn.index(eb) else '1'
-        elif rk in ORD and run[0][1] in ORD[rk] and run[-1][1] in ORD[rk]:
-            d = '0' if ORD[rk].index(run[-1][1]) > ORD[rk].index(run[0][1]) else '1'
-        else: d = '0' if float(rstops[run[-1][1]]['stop_lat']) > float(rstops[run[0][1]]['stop_lat']) else '1'
-        runs_by[(tid, k)] = (k, d, run)
-    # one platform per station and direction: the most used one
-    pc = collections.defaultdict(collections.Counter)
-    for k, d, run in runs_by.values():
-        for x in run: pc[(d, x[1])][x[5]] += 1
-    groups = collections.defaultdict(list)
-    for _key, (k, d, run) in runs_by.items():
-        rows2 = []
-        for x in run:
-            pl = pc[(d, x[1])].most_common(1)[0][0]
-            sid = 'k' + x[1] + 'p' + pl
-            if sid not in STOPS:
-                r = rstops[x[1]]
-                STOPS[sid] = [r['stop_name'], pl, round(float(r['stop_lat']), 5), round(float(r['stop_lon']), 5), rail_city(r['stop_name']), 'rail']
-            rows2.append((sid, x[2], x[3], x[4]))
-        # the track: the trip's shape, cut to the part run inside the corridor ("|c")
-        shp = rtrips[_key[0]].get('shape_id')
-        if shp: SHAPE_OF.setdefault((rk, tuple(x[0] for x in rows2)), 'r' + shp + '|c')
-        full = rst[_key[0]]
-        origin = sname(full[0][1]) if full[0][1] in allowed else None
-        after = full[full.index(run[-1]) + 1:]   # where the train goes after the line's part
-        cont = 'R' if rk in ('kS2', 'kS22') and after and all(sname(x[1]) in R_NAMES for x in after) else None
-        groups[rk].append((k, False, d, rows2, (origin, sname(full[-1][1]), cont)))
-    meta = {'kS1': ('S1', 'PKP SKM w Trójmieście'), 'kS2': ('S2', 'POLREGIO (Pomorska Kolej Metropolitalna)'), 'kS22': ('S22', 'POLREGIO (Pomorska Kolej Metropolitalna)')}[rk]
-    n0 = len(ROUTES_OUT)
-    build_routes(groups, {rk: {'id': rk, 'n': meta[0], 't': 'rail', 'op': meta[1], 'dates': dates[rk],
-                               **({'main_ends': ('Gdańsk Śródmieście', 'Lębork')} if rk == 'kS1' else {'main_ends': ('Gdańsk Wrzeszcz', 'Gdańsk Osowa')} if rk == 'kS2' else {})}})
-    print('Rail', rk, len(ROUTES_OUT) - n0)
+# (linie kolejowe Trójmiasta budowane niżej – z numerów linii w danych organizatora, po definicji add_rail)
 
 
 # ---------------- Krynica-Zdrój – Kraków: the trains to and from Krynica-Zdrój, one line per operator ----------------
@@ -875,7 +830,7 @@ except StopIteration:
 # stations. Stations get ids prefix + station + 'p' + platform; area: the area of the lines (a separate one is registered
 # in NEW_ROUTE_IDS for its map files), or a function of the station name.
 EXTRA_RAIL = collections.defaultdict(list)
-def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set_c=True, contig=False, cont=None):
+def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set_c=True, contig=False, cont=None, tsel=None, kt=None):
     par, rs_, pl_ = {}, {}, {}
     for r in rd(folder + '/stops.txt'):
         par[r['stop_id']] = r.get('parent_station') or r['stop_id']
@@ -883,7 +838,12 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
         if not r.get('parent_station'): rs_[r['stop_id']] = r
     st_ = lambda sid: par.get(sid, sid)
     nm_ = lambda s: rs_[s]['stop_name'] if s in rs_ else s
-    trips = {r['trip_id']: r for r in rd(folder + '/trips.txt') if r['route_id'] in sel}
+    if tsel:   # (kursy przypisane do linii przez funkcję – trasa w danych bez numeru linii, np. dawne pociągi Polregio)
+        trips = {}
+        for r in rd(folder + '/trips.txt'):
+            k_ = tsel(r)
+            if k_ in sel: trips[r['trip_id']] = dict(r, route_id=k_)
+    else: trips = {r['trip_id']: r for r in rd(folder + '/trips.txt') if r['route_id'] in sel}
     rows = collections.defaultdict(list)
     for r in rd(folder + '/stop_times.txt'):
         if r['trip_id'] in trips:
@@ -953,6 +913,7 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
         for r in ROUTES_OUT[n0:]:
             if set_c: r['c'] = [area]
             r['f'] = True; r['k'] = col; r['cat'] = 'rail'; out_ids.append(r['id'])
+            if kt and kt.get(num): r['kt'] = kt[num]
         print('Kolej %s %s: %d kursów' % (op, num, len(runs)))
     return out_ids
 try:
@@ -991,13 +952,55 @@ try:
     EXTRA_RAIL['waw'] += add_rail(os.path.join(SCR, 'wkd'), {'A': ('kWKD', 'WKD', '#990099', 'Warszawska Kolej Dojazdowa')}, 'waw', 'w', 'Warszawska Kolej Dojazdowa')
 except Exception as e: print('WKD: pominięto (%s)' % e)
 try:
-    # the Tricity: line R, the regional trains between Pruszcz Gdański and Wejherowo (not those of PKM, S2 and S22)
-    _rr = {r['route_id']: ('kR', 'R', '#8b1a1a', 'POLREGIO') for r in rd(P + '/routes.txt')
-           if r['route_id'] in ('PR_REG', 'PR_RP') or (r['agency_id'] == 'SKMT' and r['route_id'] != 'SKMT_S1' and r['route_type'] == '2')}
-    # (with the PKM trains, S2 and S22, on their part between Pruszcz Gdański and Wejherowo: "Dalej jako linia S2 do: …")
-    add_rail(P, _rr, rail_city, 'k', 'POLREGIO', cut=('Pruszcz Gdański', 'Wejherowo'), set_c=False, contig=True,
-             cont=lambda t: ('S2' if s2_trip(t) else 'S22' if s22_trip(t) else None) if t in rtrips else None)
-except Exception as e: print('Linia R: pominięto (%s)' % e)
+    # Trójmiasto: linie kolejowe według organizatora (Samorząd Województwa Pomorskiego) – numer linii z danych (route_short_name
+    # tras PR_PM_… i SKMT_…: S1, S2, R3, RE7, R11, R12, R31…), od 13.12.2026; dawne kursy Polregio bez numeru (do 12.12) przypisane
+    # do tych samych linii po przebiegu. Tylko linie, które jeżdżą przez Gdańsk, Sopot lub Gdynię. Kolory z danych (jak na
+    # schemacie województwa), S1 i S2 – dotychczasowe.
+    _tri = lambda nm: rail_city(nm) in ('gda', 'sop', 'gdy')
+    _rt = {r['route_id']: r for r in rd(P + '/routes.txt')}
+    _pm = {rid: r for rid, r in _rt.items() if (rid.startswith('PR_PM_') or rid.startswith('SKMT_')) and r['route_type'] == '2'}
+    _num = lambda rid: _pm[rid]['route_short_name'].strip()
+    _sts = {}
+    for r in rd(P + '/stops.txt'): _sts[r['stop_id']] = r
+    _nm = lambda sid: (_sts.get(_sts[sid].get('parent_station') or sid) or _sts[sid])['stop_name'] if sid in _sts else sid
+    _tstops = collections.defaultdict(set)
+    _alltr = {r['trip_id']: r for r in rd(P + '/trips.txt')}
+    for r in rd(P + '/stop_times.txt'):
+        t = _alltr.get(r['trip_id'])
+        if t and (t['route_id'] in _pm or t['route_id'] == 'PR_REG'): _tstops[r['trip_id']].add(_nm(r['stop_id']))
+    def _legacy(tid):   # (dawne kursy Polregio w Trójmieście – do 12.12.2026)
+        ns = _tstops.get(tid, set())
+        if not any(_tri(n) for n in ns): return None
+        if tid in rtrips and s2_trip(tid): return 'S2'
+        if tid in rtrips and s22_trip(tid): return 'R11'
+        if ns & {'Hel', 'Władysławowo', 'Puck', 'Jastarnia'}: return 'R12'
+        if ns & {'Chojnice', 'Czersk', 'Kościerzyna'}: return 'RE7'
+        if ns & {'Laskowice Pomorskie', 'Pelplin', 'Morzeszczyn'}: return 'R31'
+        return 'R3'
+    def _tsel(t):
+        rid = t['route_id']
+        if rid in _pm: return 'L' + _num(rid)
+        if rid == 'PR_REG':
+            n = _legacy(t['trip_id']); return 'L' + n if n else None
+        return None
+    # linie przejeżdżające przez Trójmiasto
+    _lines = collections.defaultdict(set)
+    for tid, t in _alltr.items():
+        k = _tsel(t)
+        if k and any(_tri(n) for n in _tstops.get(tid, ())): _lines[k].add(t['route_id'])
+    _col = {}; _txt = {}
+    for rid, r in _pm.items():
+        n = _num(rid)
+        if r.get('route_color'): _col.setdefault(n, '#' + r['route_color'].lower())
+        if r.get('route_text_color'): _txt.setdefault(n, '#' + r['route_text_color'].lower())
+    _col.update({'S1': '#1f9a3e', 'S2': '#d7263d'}); _txt.update({'S1': '#ffffff', 'S2': '#ffffff'})
+    def _op(k):   # (przewoźnik z tras linii: SKM, Polregio albo oba – np. R3)
+        ag = {('PKP SKM w Trójmieście' if rid.startswith('SKMT') else 'POLREGIO') for rid in _lines[k]}
+        return ', '.join(sorted(ag, key=lambda a: a != 'POLREGIO'))
+    _sel = {k: ('k' + k[1:], k[1:], _col.get(k[1:], '#8b1a1a'), _op(k)) for k in _lines}
+    print('Kolej Trójmiasto – linie:', sorted(k[1:] for k in _sel))
+    add_rail(P, _sel, rail_city, 'k', 'POLREGIO', set_c=False, tsel=_tsel, kt=_txt)
+except Exception as e: print('Kolej Trójmiasto: pominięto (%s)' % e)
 
 
 
@@ -1360,13 +1363,14 @@ def city_name(area, r):
     if area == 'wej': return wej_name(r['stop_name'])[0]
     if area == 'ber':   # "U Alexanderplatz (Berlin) [Tram]" -> "U Alexanderplatz"
         return re.sub(r'^Berlin,\s*', '', re.sub(r'\s+', ' ', re.sub(r'\s*\[[^\]]*\]', '', re.sub(r'\s*\(Berlin,?\s*\)', '', r['stop_name']))).strip())
-    if area == 'fl' and r['stop_id'].startswith('R:'): return re.sub(r'\s+', ' ', re.sub(r'\s*-?>.*$', '', r['stop_name'])).strip()   # (przystanki linii regionalnych: nazwa z członem „Flensburg”)
+    if area == 'fl' and r['stop_id'].startswith('R:'): return re.sub(r'\s+B\d+$', '', re.sub(r'\s+', ' ', re.sub(r'\s*-?>.*$', '', r['stop_name'])).strip())   # (peron „B3” – w polu słupka, nie w nazwie)   # (przystanki linii regionalnych: nazwa z członem „Flensburg”)
     if area == 'fl': return fl_name(r['stop_name'])[0]
     if area in ('lub', 'wro'): return zb_name(r['stop_name'])[0]
     return re.sub(r'\s+', ' ', r['stop_name']).strip()   # ("Kaliskiego  - Akademicka": one space)
 def city_pole(area, r):
     if area == 'wej': return wej_name(r['stop_name'])[1]
     # (only the markings the source gives, never numbers made up here)
+    if area == 'fl' and r['stop_id'].startswith('R:'): m_ = re.search(r'\s(B\d+)\s*(?:-?>.*)?$', r['stop_name']); return m_.group(1) if m_ else ''
     if area == 'fl': return fl_name(r['stop_name'])[1]   # Flensburg: B1, B2… where the stop's name has it
     if area == 'ldz': return (r.get('stop_code') or '').strip()   # Łódź: the stop's own four-digit number (0081)
     if area == 'poz': return (r.get('stop_code') or '').strip()   # Poznań: the stop's whole code (RKAP71), as on its poles
@@ -1567,7 +1571,7 @@ for area, A in NEW_AREAS.items():
                 if re.fullmatch(r'[0-9A-F]{6}', c) and c != '898989':
                     AREA_LINE_COLORS.setdefault(r['route_short_name'].strip(), ('#' + c.lower(), '#fff' if (r.get('route_text_color') or 'FFFFFF').upper() == 'FFFFFF' else '#222'))
         for r in ROUTES_OUT[n0:]:   # Prague: metro and the funicular in sections of their own
-            if r['id'] in FL_REG: r['cat'] = 'reg'
+            if r['id'] in FL_REG: r['cat'] = 'rail' if r.get('t') == 'rail' else 'reg'   # (pociągi – w kolei, nie w liniach regionalnych)
             if area == 'prg' and r['id'] in rmeta: r['cat'] = {'1': 'metro', '7': 'cable', '4': 'ferry'}.get(rmeta[r['id']][1], r.get('cat'))
             if area == 'waw' and r['id'] in rmeta and rmeta[r['id']][1] == '1': r['cat'] = 'metro'   # Warszawa: the metro (M1, M2) apart from the trains (S)
             if area in ('ber', 'ham') and r['id'] in rmeta: r['cat'] = {'400': 'metro', '402': 'metro', '1000': 'ferry', '1200': 'ferry'}.get(rmeta[r['id']][1], r.get('cat'))   # U-Bahn, ferries
@@ -1776,7 +1780,7 @@ def PJ(lat, lon): return (lon * COS * 1000.0, -lat * 1000.0)   # 1 unit ≈ 65 m
 # where trains take a way the data's shape does not show: between two stations, along the tracks through the given points.
 # S22: from Dzierżążno the trains run round the loop east of Kartuzy and enter the station from the north (then go on south
 # to Somonino), instead of the shape's reversal at the junction south of the station
-RAIL_VIA = {'kS22': [((54.3152, 18.26393), (54.33401, 18.20607), [(54.3394, 18.2226)])]}
+RAIL_VIA = {'kR11': [((54.3152, 18.26393), (54.33401, 18.20607), [(54.3394, 18.2226)])]}
 _VIA_R = {}
 def via_fix(rid, lines):
     if rid not in RAIL_VIA: return lines
