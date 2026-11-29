@@ -1,6 +1,6 @@
 // ZbiorkomInfo service worker: makes the site installable and keeps the last version of the page and the data used,
 // so it opens without a connection too. Always the network first (fresh timetables), the stored copy when offline.
-const C = 'zbiorkominfo-v4';
+const C = 'zbiorkominfo-v5';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png']).catch(() => {}))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -10,9 +10,11 @@ self.addEventListener('fetch', e => {
   // an unchanged file costs only a short "not modified" answer)
   const fresh = /\.(json|html)$|\/$/.test(u.pathname) ? new Request(r, { cache: 'no-cache' }) : r;
   const net = () => fetch(fresh).then(res => { if (res.status === 200) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; });
-  // the timetables' data (the index, the lines, the maps, the duties): the stored copy at once, the server asked meanwhile for the
+  // (the index – data/ix/, index.json – always from the network first: the other files are asked for with its generation date in
+  // the address, so a fresh index never meets line packs stored from another update)
+  // the timetables' data (the lines, the maps, the duties): the stored copy at once, the server asked meanwhile for the
   // next time – the page opens without waiting for several MB; the notices, the live data, version.json and the page: the network first
-  if (/\/data\//.test(u.pathname) && !/alerts_|_live|\/rt\/|version\.json|wymowa\.json/.test(u.pathname)) {
+  if (/\/data\//.test(u.pathname) && !/alerts_|_live|\/rt\/|version\.json|wymowa\.json|\/ix\/|index\.json/.test(u.pathname)) {
     // (a stored copy older than 6 hours – the data may have changed overnight, and files kept on different days need not
     // match one another –: the network first, the stored copy only if the network fails)
     e.respondWith(caches.open(C).then(c => c.match(r)).then(m => { const p = net().catch(() => m);

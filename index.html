@@ -1961,7 +1961,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795972635;
+const APP_BUILD=1795972735;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -1999,6 +1999,10 @@ document.addEventListener('click',e=>{const p=e.target.closest('.click[data-note
   document.querySelectorAll('.mins span').forEach(sp=>sp.classList.toggle('hl',on&&(sp.dataset.k||'').split(' ').includes(k)));
   if(on){const f=document.querySelector('.mins span.hl');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest',inline:'nearest'})}});
 let IDX=null, BYNAME={}, CACHE={}, PACKS={};
+// pliki danych zależne od indeksu pobierane z jego datą wygenerowania w adresie: indeks (sprawdzany przy każdym wejściu) i paczki
+// linii zawsze z tej samej aktualizacji – bez tego po wdrożeniu nowych danych przeglądarka/CDN mieszały nowy indeks ze starymi
+// paczkami (puste rozkłady GZM, w Gdańsku tylko niedziele: numery tygodni przesunięte o dobę)
+const dv=u=>IDX&&IDX.generated?u+(u.includes('?')?'&':'?')+'g='+encodeURIComponent(IDX.generated):u;
 // the cities just added (Wrocław, Lublin, Bratislava) shown in the list only once the data has their stops (the first build after them)
 const NEW_CITIES=['wro','lub','bts','gzm'];
 function cityAvail(){const has=new Set(IDX.cities||[]);if(!IDX.cities)for(const k in IDX.stops){const a=IDX.stops[k][4];if(NEW_CITIES.includes(a))has.add(a)}
@@ -2017,8 +2021,8 @@ const idxHas=a=>IDX_HAS.has('*')||IDX_HAS.has(a);
 function idxJoin(j){NMBN=null;setTimeout(()=>{try{autoColors()}catch(e){}},0);const ids=new Set(IDX.routes.map(r=>r.id));(j.routes||[]).forEach(r=>{if(!ids.has(r.id))IDX.routes.push(r)});Object.assign(IDX.stops,j.stops||{});
   hideRoutes();nightTrams();setByName();setCorridors();if(typeof DEP!=='undefined')DEP.cache={};if(typeof GUIDE!=='undefined')GUIDE._nt=null}
 function idxArea(a){if(!IDX||idxHas(a))return Promise.resolve();
-  return IDX_BUSY[a]||(IDX_BUSY[a]=(async()=>{try{const r=a==='nm'?null:await fetch('data/ix/'+a+'.json');if(!r||!r.ok)throw 0;idxJoin(await r.json());IDX_HAS.add(a)}
-    catch(e){try{const r=await fetch('data/index.json');idxJoin(await r.json());IDX_HAS.add('*')}catch(e2){}}delete IDX_BUSY[a]})())}
+  return IDX_BUSY[a]||(IDX_BUSY[a]=(async()=>{try{const r=a==='nm'?null:await fetch('data/ix/'+a+'.json',{cache:'no-cache'});if(!r||!r.ok)throw 0;idxJoin(await r.json());IDX_HAS.add(a)}
+    catch(e){try{const r=await fetch('data/index.json',{cache:'no-cache'});idxJoin(await r.json());IDX_HAS.add('*')}catch(e2){}}delete IDX_BUSY[a]})())}
 let custom=store.get('ztm.custom',[]);
 const app=document.getElementById('app');
 
@@ -2027,9 +2031,9 @@ async function loadRoute(id){
   if(!CACHE[id]){const R=IDX.routes.find(x=>x.id===id);
     if(R&&R.rp){   // a packed file: all its routes go to the cache at once
       if(!PACKS[R.rp]&&window.EMBEDDED_DATA&&EMBEDDED_DATA.rp&&EMBEDDED_DATA.rp[R.rp])PACKS[R.rp]=Promise.resolve(EMBEDDED_DATA.rp[R.rp]);
-      if(!PACKS[R.rp])PACKS[R.rp]=fetch('data/rp/'+R.rp+'.json').then(r=>{if(!r.ok)throw new Error('Brak danych linii');return r.json()}).catch(e=>{delete PACKS[R.rp];throw e});
+      if(!PACKS[R.rp])PACKS[R.rp]=fetch(dv('data/rp/'+R.rp+'.json')).then(r=>{if(!r.ok)throw new Error('Brak danych linii');return r.json()}).catch(e=>{delete PACKS[R.rp];throw e});
       Object.assign(CACHE,await PACKS[R.rp])}
-    else{const r=await fetch('data/r/'+id+'.json');if(!r.ok)throw new Error('Brak danych linii');CACHE[id]=await r.json()}
+    else{const r=await fetch(dv('data/r/'+id+'.json'));if(!r.ok)throw new Error('Brak danych linii');CACHE[id]=await r.json()}
     if(!CACHE[id])throw new Error('Brak danych linii')}
   depMark(CACHE[id]);return CACHE[id];
 }
@@ -3114,11 +3118,11 @@ const depPiece=(M,vi)=>(hideDepot&&M.vdp&&M.vdp[vi])||(M.vtech&&M.vtech[vi]&&!st
 async function loadMapData(){
   if(!MAP.data){
     if(window.EMBEDDED_DATA&&EMBEDDED_DATA.map)MAP.data=decodeMap(EMBEDDED_DATA.map);
-    else{const r=await fetch('data/map.json');if(!r.ok)throw new Error('Brak danych schematu');MAP.data=decodeMap(await r.json())}}
+    else{const r=await fetch(dv('data/map.json'));if(!r.ok)throw new Error('Brak danych schematu');MAP.data=decodeMap(await r.json())}}
   // a big city's network map comes in a file of its own, added when the city is shown
   const a=areaNow();MAP.areas=MAP.areas||{};
   if(BIG_AREAS.includes(a)&&!MAP.areas[a]){const E=window.EMBEDDED_DATA&&EMBEDDED_DATA.maps&&EMBEDDED_DATA.maps[a];let J=E;
-    if(!J){const r=await fetch('data/map_'+a+'.json');if(!r.ok)throw new Error('Brak danych schematu');J=await r.json()}
+    if(!J){const r=await fetch(dv('data/map_'+a+'.json'));if(!r.ok)throw new Error('Brak danych schematu');J=await r.json()}
     const D=decodeMap(J);Object.assign(MAP.data.routes,D.routes);MAP.areas[a]=1}
   // (NetworkMaker's lines: drawn from their own shapes)
   if(typeof nmMapOf==='function')IDX.routes.forEach(r=>{if(r.op==='NM'&&CACHE[r.id]&&!MAP.data.routes[r.id])nmMapOf(CACHE[r.id])});
@@ -3389,7 +3393,7 @@ async function loadBase(){
   const key=baseArea();MAP.bmc=MAP.bmc||{};MAP.bmp=MAP.bmp||{};
   if(MAP.bmc[key]){MAP.bm=MAP.bmc[key];return MAP.bm}
   const emb=window.EMBEDDED_DATA&&(key==='tri'?EMBEDDED_DATA.base:EMBEDDED_DATA['base_'+key]);
-  if(!MAP.bmp[key])MAP.bmp[key]=(emb?Promise.resolve(emb):fetch(key==='tri'?'data/base.json':'data/base_'+key+'.json').then(r=>{if(!r.ok)throw new Error('base');return r.json()}))
+  if(!MAP.bmp[key])MAP.bmp[key]=(emb?Promise.resolve(emb):fetch(dv(key==='tri'?'data/base.json':'data/base_'+key+'.json')).then(r=>{if(!r.ok)throw new Error('base');return r.json()}))
     .then(B=>{const q=B.q||100,P={};
       for(const [k,list] of Object.entries(B.c)){const p=new Path2D();
         list.forEach(a=>{let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];i?p.lineTo(x/q,y/q):p.moveTo(x/q,y/q)}});P[k]=p}
@@ -3462,7 +3466,7 @@ const SG={gap:.1,w:.08};    // the same at the present zoom: lines, spacing and 
 async function loadSchema(){
   const a=city;if(SCH.data[a])return SCH.data[a];
   if(!SCH.p[a]){const E=window.EMBEDDED_DATA&&EMBEDDED_DATA.schema;
-    SCH.p[a]=(E&&E[a]?Promise.resolve(E[a]):fetch('data/schema_'+a+'.json').then(r=>{if(!r.ok)throw new Error('schema');return r.json()}))
+    SCH.p[a]=(E&&E[a]?Promise.resolve(E[a]):fetch(dv('data/schema_'+a+'.json')).then(r=>{if(!r.ok)throw new Error('schema');return r.json()}))
       .then(d=>{SCH.data[a]=d;return d}).catch(e=>{SCH.p[a]=null;throw e})}
   return SCH.p[a];
 }
@@ -4353,7 +4357,7 @@ const GUIDE={tmode:false,open:false,watch:null,pos:null,run:null,voice:false,las
 // the fare zones (data/strefy.json, strefy.py): stops on a zone border (ZTM Gdańsk, Warszawa) and the zone of each stop
 // (Poznań, Kraków, Łódź); "next stop" said with a warning when the stop ahead is on a border or in another zone
 const GD_ZONE_TXT={pl:'Uwaga! Zmiana strefy taryfowej.',en:'Attention! Fare zone change.',de:'Achtung! Wechsel der Tarifzone.',cs:'Pozor! Změna tarifního pásma.',sk:'Pozor! Zmena tarifného pásma.'};
-let GD_ZONES=null;function gdZonesLoad(){if(!GD_ZONES){GD_ZONES={b:new Set(),z:{}};fetch('data/strefy.json').then(r=>r.ok?r.json():null).then(j=>{if(j){GD_ZONES.b=new Set(j.b||[]);GD_ZONES.z=j.z||{}}}).catch(()=>{})}return GD_ZONES}
+let GD_ZONES=null;function gdZonesLoad(){if(!GD_ZONES){GD_ZONES={b:new Set(),z:{}};fetch(dv('data/strefy.json')).then(r=>r.ok?r.json():null).then(j=>{if(j){GD_ZONES.b=new Set(j.b||[]);GD_ZONES.z=j.z||{}}}).catch(()=>{})}return GD_ZONES}
 function gdZoneChange(j){const R=GUIDE.run,Z=gdZonesLoad();if(!R||!R.ps||j<1||j>=R.ps.length)return false;const s=R.ps[j];if(Z.b.has(s))return true;
   const a=Z.z[R.ps[j-1]],b=Z.z[s];return !!(a&&b&&a!==b)}
 const GD_TXT={pl:['Następny przystanek','Przystanek końcowy','Następna stacja','Stacja końcowa','Przystanek na żądanie'],de:['Nächste Haltestelle','Endhaltestelle','Nächster Halt','Endstation','Halt auf Verlangen'],
@@ -6241,10 +6245,10 @@ function dtRead(al,r,L,G,ST){const S=IDX.stops,out=[];
     res.skip=new Set([...skip].map(i=>P[i]));res.add=add;res.afterSi=afterSi>=0?P[afterSi]:-1;out.push(res)});
   return out}
 const dtKind=r=>{const t=r.t||'bus';return t==='tram'?'tram':t==='rail'?'rail':'bus'};
-async function dtNet(g){if(!(g in DT.net))DT.net[g]=fetch('data/net_'+g+'.json').then(x=>x.ok?x.json():null).catch(()=>null);return DT.net[g]}
+async function dtNet(g){if(!(g in DT.net))DT.net[g]=fetch(dv('data/net_'+g+'.json')).then(x=>x.ok?x.json():null).catch(()=>null);return DT.net[g]}
 async function dtGraph(g,k){const key=g+'|'+k;if(DT.G[key])return DT.G[key];const N=await dtNet(g);if(!N||!N[k])return null;
   const G=new Map();N[k].forEach(p=>{const i=p.indexOf(' '),a=p.slice(0,i),b=p.slice(i+1);if(!G.has(a))G.set(a,new Set());G.get(a).add(b)});return DT.G[key]=G}
-function dtStreets(){return DT.st||(DT.st=fetch('data/ulice_tri.json').then(x=>x.ok?x.json():null).catch(()=>null))}
+function dtStreets(){return DT.st||(DT.st=fetch(dv('data/ulice_tri.json')).then(x=>x.ok?x.json():null).catch(()=>null))}
 // the notices about a line: those that name it (their lines, or – ZTM Gdańsk's, given without – its number after "linia",
 // "tramwaje", "autobusy"… in the text)
 function alertsFor(r,A){const nre=new RegExp('(?:lini\\p{L}*|tramwaj\\p{L}*|autobus\\p{L}*|Linie|Tram|Bus|linky?|l\\.)\\s+(?:[A-Z]{0,2}\\d{1,3}[A-Z]?(?:\\s*,\\s*|\\s+(?:i|oraz|und|a|and)\\s+))*'+r.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','iu');
@@ -6754,7 +6758,7 @@ document.getElementById('topLoc').onclick=async()=>{const b=document.getElementB
 const RAILL={};
 async function railLines(){const a=baseArea();if(RAILL[a])return RAILL[a];
   return RAILL[a]=(async()=>{const E=window.EMBEDDED_DATA&&(a==='tri'?EMBEDDED_DATA.base:EMBEDDED_DATA['base_'+a]);
-    const B=E||await (await fetch(a==='tri'?'data/base.json':'data/base_'+a+'.json')).json();const q=B.q||100,segs=[];
+    const B=E||await (await fetch(dv(a==='tri'?'data/base.json':'data/base_'+a+'.json'))).json();const q=B.q||100,segs=[];
     (B.c.rl||[]).forEach(arr=>{let x=0,y=0,px,py;for(let i=0;i<arr.length;i+=2){x+=arr[i];y+=arr[i+1];const X=x/q,Y=y/q;if(i)segs.push([px,py,X,Y]);px=X;py=Y}});return segs})().catch(()=>[])}
 // (jednostka mapy: 1/1000 stopnia szerokości, ok. 110,5 m)
 function railStDist(la,lo,X,segs){const [ux,uy]=proj(la,lo),[sx,sy]=proj(X[2],X[3]),R=220/110.5;let m=Math.hypot(ux-sx,uy-sy);
@@ -7142,7 +7146,7 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
 // the section open before a reload (map, board, planner…) opens again (kept in the session, and for 12 hours in the browser's
 // storage: some browsers and embedded pages start every load with a new, empty session)
 const NAV0=(()=>{let v='';try{v=sessionStorage.getItem('ztm.nav')||''}catch(e){}if(!v){const k=store.get('ztm.nav',null);if(Array.isArray(k)&&Date.now()-k[1]<43200000)v=k[0]}return v})();
-(window.EMBEDDED_DATA?Promise.resolve(EMBEDDED_DATA.index):city==='nm'?fetch('data/index.json').then(r=>r.json()):fetch('data/ix/'+cityArea(city)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('data/index.json').then(r=>r.json()))).then(async j=>{
+(window.EMBEDDED_DATA?Promise.resolve(EMBEDDED_DATA.index):city==='nm'?fetch('data/index.json',{cache:'no-cache'}).then(r=>r.json()):fetch('data/ix/'+cityArea(city)+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('data/index.json',{cache:'no-cache'}).then(r=>r.json()))).then(async j=>{
   // (the data may come from the phone's store at once – before the page's later scripts have been read: wait for them first)
   if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
   IDX=j;IDX_HAS.add(j.area||'*');cityAvail();hideRoutes();nightTrams();try{autoColors()}catch(e){}setByName();setCorridors();await route();if(typeof alertBar==='function')alertBar();
@@ -7694,7 +7698,7 @@ function compAdmRender(A,back,put){const C=JSON.parse(JSON.stringify(compCfg()))
 // in the line's timetable, after its last stop, the transfer to the replacement lines. Approved, it is shown to everyone
 // (every city: the whole index, read once when the administrator opens the proposals)
 const PROP_ALL={routes:null,busy:null};
-function propAllLoad(){return PROP_ALL.busy||(PROP_ALL.busy=fetch('data/index.json').then(r=>r.json()).then(j=>{PROP_ALL.routes=j.routes||[]}).catch(()=>{PROP_ALL.routes=IDX.routes}))}
+function propAllLoad(){return PROP_ALL.busy||(PROP_ALL.busy=fetch('data/index.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{PROP_ALL.routes=j.routes||[]}).catch(()=>{PROP_ALL.routes=IDX.routes}))}
 const propRoute=id=>(PROP_ALL.routes||IDX.routes).find(x=>x.id===id)||IDX.routes.find(x=>x.id===id);
 function propScan(){const out=[],R=PROP_ALL.routes||IDX.routes,dg=n=>(String(n).match(/\d+/)||[''])[0],reg=new Set(['tram','bus','trol']);
   const by={};
@@ -10322,7 +10326,7 @@ async function jpNet(ds){const key=city+'|'+ds;if(JP.net&&JP.netKey===key)return
 const JPR={};
 async function jpRoads(){const a=baseArea();if(JPR[a])return JPR[a];
   JPR[a]=(async()=>{const E=window.EMBEDDED_DATA&&(a==='tri'?EMBEDDED_DATA.base:EMBEDDED_DATA['base_'+a]);
-    const B=E||await (await fetch(a==='tri'?'data/base.json':'data/base_'+a+'.json')).json();const q=B.q||100;
+    const B=E||await (await fetch(dv(a==='tri'?'data/base.json':'data/base_'+a+'.json'))).json();const q=B.q||100;
     const segs=[],G=1,grid=new Map();   // cells of 1 map unit (~110 m)
     [['r1',1.2],['r2',1],['r3',.4]].forEach(([k,w])=>(B.c[k]||[]).forEach(arr=>{let x=0,y=0,px,py;
       for(let i=0;i<arr.length;i+=2){x+=arr[i];y+=arr[i+1];const X=x/q,Y=y/q;
@@ -10714,13 +10718,13 @@ function jpLegPts(N,l){const T=N.trips[l.T];const st=[];for(let j=l.bc-T.c0;j<=l
 const JPW={};
 const WALK_AREA=()=>['gda','sop','gdy','all'].includes(city)?'tri':city;
 async function jpWalkNet(box){const a=WALK_AREA();const W=JPW[a]=JPW[a]||{idx:null,got:new Set(),key:new Map(),x:[],y:[],adj:[],grid:new Map()};
-  if(!W.idx)W.idx=fetch('data/walk/'+a+'.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+  if(!W.idx)W.idx=fetch(dv('data/walk/'+a+'.json')).then(r=>r.ok?r.json():[]).catch(()=>[]);
   const idx=await W.idx;const need=idx.filter(([f,x0,y0,x1,y1])=>!W.got.has(f)&&x1>=box[0]&&x0<=box[2]&&y1>=box[1]&&y0<=box[3]);
   const C=.35;   // grid cells of about 40 m, for finding the nearest point of the network
   const node=(ix,iy,q)=>{const k=ix+','+iy;let n=W.key.get(k);if(n===undefined){n=W.x.length;W.key.set(k,n);W.x.push(ix/q);W.y.push(iy/q);W.adj.push([]);
       const g=Math.floor(ix/q/C)+','+Math.floor(iy/q/C);(W.grid.get(g)||W.grid.set(g,[]).get(g)).push(n)}return n};
   const link=(a2,b2)=>{if(a2===b2||W.adj[a2].some(e=>e[0]===b2))return;const d=Math.hypot(W.x[a2]-W.x[b2],W.y[a2]-W.y[b2]);W.adj[a2].push([b2,d]);W.adj[b2].push([a2,d])};
-  for(const [f] of need){W.got.add(f);let D;try{D=await (await fetch('data/walk/'+f+'.json')).json()}catch(e){continue}const q=D.q;const ends=[];
+  for(const [f] of need){W.got.add(f);let D;try{D=await (await fetch(dv('data/walk/'+f+'.json'))).json()}catch(e){continue}const q=D.q;const ends=[];
     D.c.forEach(a3=>{let x=0,y=0,prev=-1;for(let i=0;i<a3.length;i+=2){x+=a3[i];y+=a3[i+1];const n=node(x,y,q);if(prev>=0)link(prev,n);else ends.push(n);prev=n}ends.push(prev)});
     // ends that stop just short of another way (cut at tile edges or simplified away): joined to the nearest point
     ends.forEach(n=>{if(W.adj[n].length!==1)return;let b=-1,bd=.25;const gx=Math.floor(W.x[n]/C),gy=Math.floor(W.y[n]/C);
