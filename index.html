@@ -766,7 +766,7 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
 .gnRow.now .rl{margin:calc(var(--gs)*-1.05 - 1px) 0 calc(var(--gs)*-.4 - 1px)!important}
 .gnTrE{flex-direction:column;gap:.6em;font-size:.8em!important}.gnTrE svg{color:var(--sM)}
 /* mSIP na stronie: mniejszy, w skali reszty strony; na pełnym ekranie – duży jak dotąd */
-@media not ((orientation:portrait) and (max-width:900px)){.gdSip,.gdSip.gn{--gs:clamp(16px,min(2.2vw,4.1vh),44px)}.gdWrap:fullscreen .gdSip,.gdWrap:fullscreen .gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
+@media not ((orientation:portrait) and (max-width:900px)){.gdSip,.gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}.gdWrap:fullscreen .gdSip,.gdWrap:fullscreen .gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
 @media (display-mode:fullscreen) and (not ((orientation:portrait) and (max-width:900px))){.gdSip,.gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
 .gnTop .gtt b .gsVia{font-size:.55em;font-weight:600;text-transform:none;color:var(--sM);margin-left:.3em;letter-spacing:0}
 .dbdBIn .dbdRow1 .dbdFl,.dbdBIn .dbdGrid>.dbdF:has([data-di=top]),.dbdBIn .dbdGrid>.dbdF:has([data-di=bottom]){display:none!important}
@@ -805,14 +805,14 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
  .gdSip.gn .gnTop{font-size:1.14em}.gdSip.gn .gnTop .mb{height:calc(var(--gs)*2.15);min-width:calc(var(--gs)*2.15);font-size:calc(var(--gs)*.98)}.gdSip.gn .gnTop .mb.circle,.gdSip.gn .gnTop .mb.sq{width:calc(var(--gs)*2.15)}.gdSip.gn .gnTop .mb.one{font-size:calc(var(--gs)*1.3)}
  .gdSip.gn .gnRow .nm{position:relative;align-self:center}
  .gdSip.gn .gsBody>.gnRow:not(.now){flex:1 0 auto}   /* (wiersze rozciągnięte na całą wysokość – bez pustego pola nad ostatnim widocznym przystankiem) */
- .gdSip.gn .gnRow .nm>.chs{position:absolute;left:0;top:100%;margin-top:.12em;white-space:nowrap;flex-wrap:nowrap}
- .gdSip.gn .gnRow:not(.now){padding-top:calc(var(--gs)*.9);padding-bottom:calc(var(--gs)*.9)}.gdSip.gn .gnRow:not(.now) .rl{margin:calc(var(--gs)*-.9 - 1px) 0}
+ .gdSip.gn .gnRow .nm>.chs{position:absolute;left:0;right:0;top:100%;margin-top:.12em;flex-wrap:wrap}
+ .gdSip.gn .gnRow:not(.now){padding-top:calc(var(--gs)*.8 + var(--xp,0px));padding-bottom:calc(var(--gs)*.8 + var(--xp,0px))}.gdSip.gn .gnRow:not(.now) .rl{margin:calc(var(--gs)*-.8 - var(--xp,0px) - 1px) 0}
  .gdSip.gn .gnRow:not(.now):not(:has(.chs)){padding-top:calc(var(--gs)*.5);padding-bottom:calc(var(--gs)*.5)}.gdSip.gn .gnRow:not(.now):not(:has(.chs)) .rl{margin:calc(var(--gs)*-.5 - 1px) 0}
- .gdSip.gn .gnRow.now{align-items:center!important;padding-top:calc(var(--gs)*1.6)!important;padding-bottom:calc(var(--gs)*1.6)!important}.gdSip.gn .gnRow.now .rl{margin:calc(var(--gs)*-1.6 - 1px) 0!important}
+ .gdSip.gn .gnRow.now{align-items:center!important;padding-top:calc(var(--gs)*1.6 + var(--xp,0px))!important;padding-bottom:calc(var(--gs)*1.6 + var(--xp,0px))!important}.gdSip.gn .gnRow.now .rl{margin:calc(var(--gs)*-1.6 - var(--xp,0px) - 1px) 0!important}
  .gdSip.gn .gnRow.now .nm>small{position:absolute;left:0;bottom:100%;margin-bottom:.1em;white-space:nowrap}.gdSip.gn .gnRow.now .tl{align-self:center}
  .gdSip.gn .gnRow .chs{--cw:calc(var(--gs)*.82)!important}
  .gdSip.gn .gnTrR{grid-template-columns:calc(var(--gs)*2.1) minmax(0,1fr) auto 3.4em 4.4em!important}.gdSip.gn .gnTrR .ds{max-width:7em}.gdSip.gn .gnTrR .ds:empty{display:block!important;width:0}}
-@media (orientation:portrait) and (max-width:900px){.gnMapS{display:none}.gdSip.gn .gnRow .nm{position:relative;align-self:center}.gdSip.gn .gnRow .nm>.chs{position:absolute;left:0;top:100%;margin-top:.12em;white-space:nowrap;flex-wrap:nowrap}.gdSip.gn .gnRow:not(.now):has(.chs){padding-top:calc(var(--gs)*.95)!important;padding-bottom:calc(var(--gs)*.95)!important}.gdSip.gn .gnRow:not(.now):has(.chs) .rl{margin:calc(var(--gs)*-.95 - 1px) 0!important}.gdSip.gn .gnRow .chs{--cw:calc(var(--gs)*.8)!important}}
+@media (orientation:portrait) and (max-width:900px){.gnMapS{display:none}.gdSip.gn .gnRow .nm{position:relative;align-self:center}.gdSip.gn .gnRow .nm>.chs{position:absolute;left:0;right:0;top:100%;margin-top:.12em;flex-wrap:wrap}.gdSip.gn .gnRow:not(.now):has(.chs){padding-top:calc(var(--gs)*.95 + var(--xp,0px))!important;padding-bottom:calc(var(--gs)*.95 + var(--xp,0px))!important}.gdSip.gn .gnRow:not(.now):has(.chs) .rl{margin:calc(var(--gs)*-.95 - var(--xp,0px) - 1px) 0!important}.gdSip.gn .gnRow .chs{--cw:calc(var(--gs)*.8)!important}}
 /* mSIP: nazwy kolejnych przystanków wielkości kierunków w przesiadkach (mniejsze niż kierunek na górnym pasku) */
 .gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.98)}
 @media (orientation:portrait) and (max-width:900px){.gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.96)}.gdSip.gn .gnTrR .dh{font-size:calc(var(--gs)*.88)!important}}
@@ -821,7 +821,7 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
 @media (orientation:portrait) and (max-width:900px){
  .gdSip.gn .gnRow.now{align-items:center!important}.gdSip.gn .gnRow.now .nm{position:relative;align-self:center}.gdSip.gn .gnRow.now .nm>small{position:absolute;left:0;bottom:100%;margin-bottom:.1em;white-space:nowrap}
  .gdSip.gn .gnRow.now .tl{align-self:center}
- .gdSip.gn .gnRow.now{padding-top:calc(var(--gs)*1.32)!important;padding-bottom:calc(var(--gs)*1.32)!important}.gdSip.gn .gnRow.now .rl{margin:calc(var(--gs)*-1.32 - 1px) 0!important}
+ .gdSip.gn .gnRow.now{padding-top:calc(var(--gs)*1.32 + var(--xp,0px))!important;padding-bottom:calc(var(--gs)*1.32 + var(--xp,0px))!important}.gdSip.gn .gnRow.now .rl{margin:calc(var(--gs)*-1.32 - var(--xp,0px) - 1px) 0!important}
  .gdSip.gn .gnRow.now .nm>.chs{position:absolute;left:0;top:100%;margin-top:.15em;white-space:nowrap}
  .gdSip.gn .gnTr{margin-top:calc(var(--gs)*.55)}
  .gdSip.gn .gnTr .gnTrR{grid-template-columns:calc(var(--gs)*1.6) minmax(0,1fr) auto 3.3em 4.4em!important}.gdSip.gn .gnTrR .ds:empty{display:block!important;width:0}
@@ -1998,7 +1998,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795977609;
+const APP_BUILD=1795978330;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5043,7 +5043,7 @@ function gdProgress(h,src,q){{const pk0=document.getElementById('gdPick');if(pk0
   gdSipDraw(R,P,cur,next,hd)}
 // (rysowanie wyświetlacza – to samo w zwykłym mSIP i w trybie testowym: tyle przystanków, ile się mieści, i ta sama animacja)
 function gdSipDraw(R,P,cur,next,hd){const sip=document.getElementById('gdSip');
-  const draw=()=>{for(let m=5;m>=1;m--){sip.innerHTML=gdSipHtml(R,P,cur,next,m);gdChsFit(sip);const b=sip.querySelector('.gsBody');if(!b||[...b.children].reduce((a,e)=>a+e.offsetHeight,0)<=b.clientHeight+1)break}
+  const draw=()=>{for(let m=5;m>=1;m--){sip.innerHTML=gdSipHtml(R,P,cur,next,m);gnChsWrap(sip);gdChsFit(sip);const b=sip.querySelector('.gsBody');if(!b||[...b.children].reduce((a,e)=>a+e.offsetHeight,0)<=b.clientHeight+1)break}
     try{gnMapDraw(sip,R)}catch(e){}gnMarq(sip)};
   // (wiersze dosunięte do dołu: wysokość liczona z wierszy, nie z przewijania; aktualny przystanek i do 5 kolejnych)
   GUIDE.redraw={R,f:draw};
@@ -5117,6 +5117,7 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
   const mpp=(z,la)=>156543.03*Math.cos(la*Math.PI/180)/2**z;
   let cLa,cLo,z,cplx=[];
   if(atStop){for(const [k,X] of Object.entries(IDX.stops))if(X[0]===S0[0]&&Math.abs(X[2]-S0[2])<.004&&distM(X[2],X[3],S0[2],S0[3])<300)cplx.push([k,X]);if(!cplx.length)cplx=[[R.ps[sel],S0]];
+    {const EB=GD_BRD[(R.tst?'t|':'')+R.ps[sel]],seen=new Set(cplx.map(c=>c[0]));((EB&&EB.list)||[]).forEach(d=>{if(d.sid&&!seen.has(d.sid)&&IDX.stops[d.sid]){seen.add(d.sid);cplx.push([d.sid,IDX.stops[d.sid]])}})}   // (słupki pobliskich przystanków z tablicy przesiadek)
     const la=cplx.map(c=>c[1][2]),lo=cplx.map(c=>c[1][3]);cLa=(Math.min(...la)+Math.max(...la))/2;cLo=(Math.min(...lo)+Math.max(...lo))/2;
     const need=Math.max(distM(Math.min(...la),cLo,Math.max(...la),cLo)/H,distM(cLa,Math.min(...lo),cLa,Math.max(...lo))/W);
     z=18;while(z>15&&need>.62*mpp(z,cLa))z--}
@@ -5136,31 +5137,47 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
   let o=`<svg viewBox="0 0 ${W} ${H}">`;
   if(sh)o+=`<polyline points="${sh.map(p=>X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${atStop?5:7}" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
   const esA=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  if(atStop){const tr=R._trS||new Map(),own=R.ps[sel],cw=(r)=>Math.max(22,String(r.n).length*8.5+8);
-    // słupek (symbol jak przy numerach słupków w rozkładach) z numerem peronu obok i okienkiem z liniami, na które można się tam przesiąść
-    const P=cplx.map(([k,X])=>({k,X,x:X3(X[3]),y:Y3(X[2]),L:(tr.get(k)||[]).slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),'pl',{numeric:true}))}));
+  if(atStop){const own=R.ps[sel],tst=!!R.tst,EB=GD_BRD[(tst?'t|':'')+R.ps[sel]],LST=(EB&&EB.list)||[],nowM=tst?R.simM:(Date.now()-new Date().setHours(0,0,0,0))/60000;
+    // każdy słupek: symbol słupka i odchodząca od niego mała tablica – nazwa z numerem peronu, linie odjeżdżające stamtąd i trzy
+    // najbliższe odjazdy (na żywo, gdzie są); tablice w wolnych miejscach wokół słupków, w granicach mapy, z kreską do słupka
+    const ord=(a,b)=>String(a.n).localeCompare(String(b.n),'pl',{numeric:true}),FS='font-family="Roboto,sans-serif"';
+    const P=cplx.map(([k,X])=>{const D=LST.filter(d=>d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+90).sort((a,b)=>a.t-b.t),Ls=[];LST.forEach(d=>{if(d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+120&&!Ls.some(r=>r.n===d.r.n))Ls.push(d.r)});
+      return {k,X,x:X3(X[3]),y:Y3(X[2]),L:Ls.sort(ord),D:D.slice(0,3)}});
     P.sort((a,b)=>a.y-b.y);GNM.boxes=[];
-    P.forEach((q,i)=>{const me=q.k===own,lb=q.X[1]||'',x=q.x,y=q.y,c=me?col:'#14171a';
-      o+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="3" fill="${c}"/><g transform="translate(-6,-34)"><rect x=".9" y=".9" width="10.2" height="9" rx="2" fill="#fff" stroke="${c}" stroke-width="1.8"/><path d="M6 10v21M3 31h6" stroke="${c}" stroke-width="1.8" fill="none"/></g>${lb?`<text x="9" y="-20" font-family="Roboto,sans-serif" font-weight="800" font-size="15" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="3">${esA(lb)}</text>`:''}</g>`;
-      if(!q.L.length||me)return;
-      const per=4,rows=Math.ceil(q.L.length/per),bw=Math.min(q.L.length,per)*0+q.L.slice(0,per).reduce((a,r)=>a+cw(r)+4,0)+8,bh=rows*26+8;
-      // (okienko w pierwszym wolnym miejscu wokół słupka – w granicach mapy, bez nakładania na inne okienka i słupki; z kreską do słupka)
-      const tx=lb?16+lb.length*9:14,C=[[x+tx,y-26-bh/2],[x+tx,y-50-bh],[x+tx,y+8],[x-bw-12,y-26-bh/2],[x-bw-12,y-50-bh],[x-bw-12,y+8],[x-bw/2,y-48-bh],[x-bw/2,y+12]];
-      const hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
-      let best=null,bs=1e9;C.forEach(([cx_,cy_],ci)=>{const bx_=Math.max(4,Math.min(W-bw-4,cx_)),by_=Math.max(4,Math.min(H-bh-4,cy_)),r_=[bx_,by_,bw,bh];
-        const sc=ci*2+Math.hypot(bx_-cx_,by_-cy_)+GNM.boxes.filter(b=>hit(r_,b)).length*500+P.filter(p2=>hit(r_,[p2.x-8,p2.y-36,30,40])).length*300;if(sc<bs){bs=sc;best=r_}});
-      const [bx,by]=best;GNM.boxes.push(best);const ax=Math.max(bx,Math.min(bx+bw,x)),ay=Math.max(by,Math.min(by+bh,y-20));
-      o+=`<path d="M${x.toFixed(1)} ${(y-20).toFixed(1)}L${ax.toFixed(1)} ${ay.toFixed(1)}" stroke="#14171a" stroke-width="1.2"/>`;
-      o+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)})"><rect width="${bw}" height="${bh}" fill="#fff" stroke="#14171a" stroke-width="1.5"/>`;
-      q.L.forEach((r,j)=>{const s=depStyle(r),w=cw(r),row=Math.floor(j/per),xx=4+q.L.slice(row*per,j).reduce((a,t)=>a+cw(t)+4,0),yy=4+row*26,rd=s.shape==='circle'||r.t==='tram'||r.t==='rail';
-        o+=rd&&String(r.n).length<=2?`<circle cx="${xx+11}" cy="${yy+11}" r="11" fill="${s.bg}"/><text x="${xx+11}" y="${yy+15.5}" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="13" fill="${s.fg}">${esA(r.n)}</text>`
-          :`<rect x="${xx}" y="${yy}" width="${w}" height="22" fill="${s.bg}"/><text x="${xx+w/2}" y="${yy+15.5}" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="13" fill="${s.fg}">${esA(r.n)}</text>`});
+    const cw=r=>Math.max(18,String(r.n).length*7+7),chipS=(r,x0,y0,h)=>{const s_=depStyle(r),w=Math.max(h,String(r.n).length*(h*.39)+6),rd=(s_.shape==='circle'||r.t==='tram'||r.t==='rail')&&String(r.n).length<=2;
+      return [rd?`<circle cx="${x0+h/2}" cy="${y0+h/2}" r="${h/2}" fill="${s_.bg}"/><text x="${x0+h/2}" y="${y0+h*.7}" text-anchor="middle" ${FS} font-weight="700" font-size="${h*.6}" fill="${s_.fg}">${esA(r.n)}</text>`
+        :`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${s_.bg}"/><text x="${x0+w/2}" y="${y0+h*.7}" text-anchor="middle" ${FS} font-weight="700" font-size="${h*.6}" fill="${s_.fg}">${esA(r.n)}</text>`,rd?h:w]};
+    const hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
+    P.forEach(q=>{const me=q.k===own,c=me?col:'#14171a';o+=`<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><circle r="4" fill="${c}" stroke="#fff" stroke-width="1.5"/><g transform="translate(-7,-36)"><rect x="1" y="1" width="12" height="10.5" rx="2" fill="#fff" stroke="${c}" stroke-width="2.2"/><path d="M7 11.5v21M3.5 32.5h7" stroke="${c}" stroke-width="2.2" fill="none"/></g></g>`});
+    // (kolejność: własny peron, potem perony z największą liczbą odjazdów; tablica, która nie mieści się bez nakładania – nie rysowana,
+    // przy słupku zostaje sam numer peronu; najwyżej 5 tablic)
+    const PQ=P.slice().sort((a,b)=>(b.k===own)-(a.k===own)||b.D.length-a.D.length||b.L.length-a.L.length);let nB=0;
+    PQ.forEach(q=>{const me=q.k===own,c=me?col:'#14171a',x=q.x,y=q.y,lb=q.X[1]||'',BW=200;
+      const lab=()=>{if(lb)o+=`<text x="${(x+9).toFixed(1)}" y="${(y-22).toFixed(1)}" ${FS} font-weight="800" font-size="14" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="3">${esA(lb)}</text>`};
+      if(!q.D.length&&!me||nB>=5){lab();return}
+      // zawartość tablicy (wiersze linii zawijane)
+      let lx=6,ly=26,chips='';q.L.forEach(r=>{const w=cw(r);if(lx+w>BW-6){lx=6;ly+=21}const [h_,ww]=chipS(r,lx,ly,17);chips+=h_;lx+=ww+3});
+      const top=q.L.length?ly+23:26,bh=top+q.D.length*19+(q.D.length?4:0);
+      const C=[[x+14,y-30-bh/2],[x+14,y-40-bh],[x+14,y+8],[x-BW-14,y-30-bh/2],[x-BW-14,y-40-bh],[x-BW-14,y+8],[x-BW/2,y-46-bh],[x-BW/2,y+12]];
+      let best=null,bs=1e9;C.forEach(([cx_,cy_],ci)=>{const bx_=Math.max(3,Math.min(W-BW-3,cx_)),by_=Math.max(3,Math.min(H-bh-3,cy_)),r_=[bx_,by_,BW,bh];
+        const sc=ci*3+Math.hypot(bx_-cx_,by_-cy_)+GNM.boxes.filter(b=>hit(r_,b)).length*800+P.filter(p2=>hit(r_,[p2.x-9,p2.y-38,18,42])).length*400;if(sc<bs){bs=sc;best=r_}});
+      if(bs>=400&&!me){lab();return}nB++;
+      const [bx,by]=best;GNM.boxes.push(best);const ax=Math.max(bx,Math.min(bx+BW,x)),ay=Math.max(by,Math.min(by+bh,y-24));
+      o+=`<path d="M${x.toFixed(1)} ${(y-24).toFixed(1)}L${ax.toFixed(1)} ${ay.toFixed(1)}" stroke="${c}" stroke-width="1.5"/>`;
+      o+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)})"><rect width="${BW}" height="${bh}" fill="#fff" stroke="${c}" stroke-width="1.5"/><rect width="${BW}" height="21" fill="${c}"/>`;
+      const nmT=q.X[0]+(lb?' '+lb:''),mx=Math.floor((BW-12)/6.6);
+      o+=`<text x="6" y="15" ${FS} font-weight="700" font-size="12.5" fill="${me?(txtOf(R.r)||'#fff'):'#fff'}">${esA(nmT.length>mx?nmT.slice(0,mx-1)+'…':nmT)}</text>`+chips;
+      q.D.forEach((d,j)=>{const yy=top+j*19,[h_,ww]=chipS(d.r,6,yy,15),m=Math.max(0,Math.round(d.t-nowM)),mt=m<1?'<1 min':m+' min',hd=String(d.head||''),hm=Math.floor((BW-ww-58)/5.9);
+        o+=h_+`<text x="${10+ww}" y="${yy+11.5}" ${FS} font-size="11.5" fill="#14171a">${esA(hd.length>hm?hd.slice(0,hm-1)+'…':hd)}</text><text x="${BW-6}" y="${yy+11.5}" text-anchor="end" ${FS} font-weight="800" font-size="11.5" fill="${d.live?'#1a7f37':'#14171a'}">${mt}</text>`});
       o+=`</g>`})}
   else{R.ps.forEach(id=>{const P=IDX.stops[id];if(!P)return;const x=X(P[3]),y=Y(P[2]);if(x<-20||y<-20||x>W+20||y>H+20)return;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" stroke="${col}" stroke-width="3"/>`});
     o+=`<circle cx="${(W/2).toFixed(1)}" cy="${(H/2).toFixed(1)}" r="11" fill="${col}" stroke="#fff" stroke-width="3.5"/>`}
   GNM.el.lastChild.outerHTML=o.replace('<svg ','<svg class="gnMO" aria-hidden="true" ')+'</svg>'}
 // długie nazwy przystanków przesiadek przewijane zamiast wielokropka (stałe tempo; przesunięcie liczone od zegara, więc odświeżenie
 // wyświetlacza nie zaczyna przewijania od nowa)
+// symbole linii, które nie mieszczą się w jednym wierszu, przechodzą do następnego: wiersz przystanku rośnie po równo u góry i u dołu
+// (nazwa zostaje na wysokości kropki)
+function gnChsWrap(sip){sip.querySelectorAll('.gnRow .nm>.chs').forEach(c=>{const f=c.firstElementChild;if(!f)return;const ex=Math.max(0,c.offsetHeight-f.offsetHeight-2);if(ex)c.closest('.gnRow').style.setProperty('--xp',ex+'px')})}
 function gnMarq(sip){sip.querySelectorAll('.gnTrR .ds>span').forEach(sp=>{const box=sp.parentElement,d=sp.scrollWidth-box.clientWidth;if(d<=2)return;
   const T=Math.max(6,d/25+3);sp.classList.add('mq');sp.style.setProperty('--mq',-d+'px');sp.style.animationDuration=T+'s';sp.style.animationDelay=-((performance.now()/1000)%T)+'s'})}
 function gdSipHtml(R,P,cur,next,MID){const sip=document.getElementById('gdSip');if(sip){sip.classList.add('gn');const r=R&&R.r;if(r&&(r.f||r.t==='rail'))sip.style.setProperty('--sR',colOf(r));else sip.style.removeProperty('--sR')}return gdSipNew(R,P,cur,next,MID)}
