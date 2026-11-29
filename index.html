@@ -792,6 +792,27 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
  .gdSip.gn .gnTrR .chip.tram,.gdSip.gn .gnTrR .chip.nt,.gdSip.gn .gnTrR .chip.circle,.gdSip.gn .gnTrR .chip.rail{width:calc(var(--gs)*1.3)!important}
  .gnTrR .dh{font-size:1em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gnTrR .ds:empty{display:none}.gnTrR .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:7em;font-size:.85em;color:var(--sM)}.gnTrR .dt{text-align:right;white-space:nowrap}.gnTrR .dpo{white-space:nowrap}
 }
+/* mSIP: podgląd mapy w górnej połowie przesiadek, przewijane długie nazwy przystanków, nazwy na wysokości kropek (symbole linii pod
+   nimi), większe symbole linii, większy górny pasek, węższa kolumna przesiadek */
+.gnMapS{flex:1 1 50%;min-height:0;position:relative;overflow:hidden;border-bottom:2px solid var(--sL);background:var(--bH)}
+.gnMap,.gnMT,.gnMO{position:absolute;inset:0}.gnMO{width:100%;height:100%}.gnMT img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+.gnTr>.gnTrL,.gnTr>.gnTrE{flex:1 1 50%}
+.gnTrR .ds{text-overflow:clip!important}.gnTrR .ds>span{display:inline-block}
+.gnTrR .ds>span.mq{animation:gnMq linear infinite}
+@keyframes gnMq{0%,15%{transform:translateX(0)}50%,65%{transform:translateX(var(--mq))}100%{transform:translateX(0)}}
+@media not ((orientation:portrait) and (max-width:900px)){
+ .gdSip.gn .gnMain{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+ .gdSip.gn .gnTop{font-size:1.14em}.gdSip.gn .gnTop .mb{height:calc(var(--gs)*2.15);min-width:calc(var(--gs)*2.15);font-size:calc(var(--gs)*.98)}.gdSip.gn .gnTop .mb.circle,.gdSip.gn .gnTop .mb.sq{width:calc(var(--gs)*2.15)}.gdSip.gn .gnTop .mb.one{font-size:calc(var(--gs)*1.3)}
+ .gdSip.gn .gnRow .nm{position:relative;align-self:center}
+ .gdSip.gn .gsBody>.gnRow:not(.now){flex:1 0 auto}   /* (wiersze rozciągnięte na całą wysokość – bez pustego pola nad ostatnim widocznym przystankiem) */
+ .gdSip.gn .gnRow .nm>.chs{position:absolute;left:0;top:100%;margin-top:.12em;white-space:nowrap;flex-wrap:nowrap}
+ .gdSip.gn .gnRow:not(.now){padding-top:calc(var(--gs)*.9);padding-bottom:calc(var(--gs)*.9)}.gdSip.gn .gnRow:not(.now) .rl{margin:calc(var(--gs)*-.9 - 1px) 0}
+ .gdSip.gn .gnRow:not(.now):not(:has(.chs)){padding-top:calc(var(--gs)*.5);padding-bottom:calc(var(--gs)*.5)}.gdSip.gn .gnRow:not(.now):not(:has(.chs)) .rl{margin:calc(var(--gs)*-.5 - 1px) 0}
+ .gdSip.gn .gnRow.now{align-items:center!important;padding-top:calc(var(--gs)*1.05)!important;padding-bottom:calc(var(--gs)*1.05)!important}.gdSip.gn .gnRow.now .rl{margin:calc(var(--gs)*-1.05 - 1px) 0!important}
+ .gdSip.gn .gnRow.now .nm>small{position:absolute;left:0;bottom:100%;margin-bottom:.1em;white-space:nowrap}.gdSip.gn .gnRow.now .tl{align-self:center}
+ .gdSip.gn .gnRow .chs{--cw:calc(var(--gs)*.82)!important}
+ .gdSip.gn .gnTrR{grid-template-columns:calc(var(--gs)*2.1) minmax(0,1fr) auto 3.4em 4.4em!important}.gdSip.gn .gnTrR .ds{max-width:7em}.gdSip.gn .gnTrR .ds:empty{display:block!important;width:0}}
+@media (orientation:portrait) and (max-width:900px){.gnMapS{display:none}.gdSip.gn .gnRow .nm{position:relative;align-self:center}.gdSip.gn .gnRow .nm>.chs{position:absolute;left:0;top:100%;margin-top:.12em;white-space:nowrap;flex-wrap:nowrap}.gdSip.gn .gnRow:not(.now):has(.chs){padding-top:calc(var(--gs)*.95)!important;padding-bottom:calc(var(--gs)*.95)!important}.gdSip.gn .gnRow:not(.now):has(.chs) .rl{margin:calc(var(--gs)*-.95 - 1px) 0!important}.gdSip.gn .gnRow .chs{--cw:calc(var(--gs)*.8)!important}}
 /* mSIP: nazwy kolejnych przystanków wielkości kierunków w przesiadkach (mniejsze niż kierunek na górnym pasku) */
 .gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.8)}
 @media (orientation:portrait) and (max-width:900px){.gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.88)}.gdSip.gn .gnTrR .dh{font-size:calc(var(--gs)*.88)!important}}
@@ -1961,7 +1982,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795972735;
+const APP_BUILD=1795973260;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4288,7 +4309,7 @@ async function openStopPop(name,pole,e,gi,merged){closeStopPop(true);MAP.popAt={
     NAV_SILENT=true;try{closeMap()}finally{NAV_SILENT=false}clearTimeout(NAV_T);NAV_LAST=NAV_CUR='tt';const tw=(()=>{const q=G&&G.ps.find(p=>p.name===name);const S=q&&IDX.stops[q.id];return S&&city==='all'&&['gda','sop','gdy'].includes(S[4])?S[4]:''})();location.hash='#s'+encodeURIComponent(name)+(pole||tw?'|'+encodeURIComponent(pole||''):'')+(tw?'|'+tw:'')};
   const sts=names.map(n=>({n,c:city,poles:pole?[pole]:[]}));const showPl=true;
   const draw=(sch,live)=>{const bx=el.querySelector('.mpB');if(!bx||!el.isConnected){clearInterval(MAP.popT);return}const now=todayType().min;let a=sch;
-    if(live&&live.length){if(live[0].st!==undefined)a=[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
+    if(live&&live.length){liveHead(sch,live);if(live[0].st!==undefined)a=[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
       else{const last=Math.max(...live.map(d=>d.sch!=null?d.sch:d.t));a=[...live,...sch.filter(d=>d.t>last+1&&!live.some(l=>l.r.n===d.r.n&&l.sch!=null&&Math.abs(l.sch-d.t)<=1.5))]}}
     a=a.filter(d=>d.t>=now-.5).sort((x,y)=>x.t-y.t).slice(0,4);
     // a live departure without its run: the timetable run it stands for
@@ -4817,6 +4838,10 @@ async function rtVehGet(url){const c=RV_CACHE[url];if(c&&Date.now()-c.t<5000)ret
 function gdSameHead(h,head){if(!h)return true;const nm=x=>fold(x).replace(/(^|[^a-z])dw\.\s*/g,'$1dworzec ').replace(/[^a-z0-9]/g,'');const a=nm(h),b=nm(head);   // ("Dw. Centralny" in a feed: "Dworzec Centralny")
   if(!a||!b)return true;
   return a.includes(b.slice(0,8))||b.includes(a.slice(0,8))}
+// kierunek odjazdu na żywo podany tak jak w rozkładzie (API: „Brzeźno”, rozkład: „Brzeźno Dom Zdrojowy” – bez tego tablica
+// przełączała się między obiema nazwami przy każdym odświeżeniu)
+function liveHead(sch,live){(live||[]).forEach(l=>{const tt=l.sch!=null?l.sch:l.st!=null?l.st:null;if(tt==null||!l.r)return;
+  const m=(sch||[]).find(d=>d.r&&d.r.n===l.r.n&&d.head&&Math.abs(d.t-tt)<=1.5&&gdSameHead(l.head,d.head));if(m)l.head=m.head})}
 // a vehicle on a run's course (within 300 m of it)
 function gdOnRun(R,v){const P=R.ps.map(id=>IDX.stops[id]).filter(Boolean);const cs=Math.cos(v.lat*Math.PI/180);const xy=S=>[(S[3]-v.lon)*cs*111320,(S[2]-v.lat)*110540];
   for(let j=0;j<P.length-1;j++){const a=xy(P[j]),b=xy(P[j+1]),dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy;const u=l2?Math.max(0,Math.min(1,-(a[0]*dx+a[1]*dy)/l2)):0;if(Math.hypot(a[0]+u*dx,a[1]+u*dy)<300)return true}
@@ -4984,11 +5009,13 @@ function gdProgress(h,src,q){{const pk0=document.getElementById('gdPick');if(pk0
   sip.hidden=false;const hd=Math.min(last,cur!=null?cur:next);
   if(!sip.dataset.tap){sip.dataset.tap=1;sip.addEventListener('click',e=>{const r=e.target.closest('.gnTrR[data-k]');if(!r||!GUIDE.run)return;const E=GD_BRD[GUIDE.run.ps[Math.min(GUIDE.lastHd,GUIDE.run.ps.length-1)]];
     const d=E&&E.list&&E.list[+r.dataset.k];if(d)gdOpenTransfer(d)})}
+  R.mp={h:[h[0],h[1]],cur,dB:cur!=null?0:dB};   // (podgląd mapy w przesiadkach: położenie i odległość do następnego przystanku)
   if(true)for(let k=hd+1;k<=Math.min(last,hd+2);k++)gdBoardLoad(R.ps[k]);   // ready before the ride gets there
   gdSipDraw(R,P,cur,next,hd)}
 // (rysowanie wyświetlacza – to samo w zwykłym mSIP i w trybie testowym: tyle przystanków, ile się mieści, i ta sama animacja)
 function gdSipDraw(R,P,cur,next,hd){const sip=document.getElementById('gdSip');
-  const draw=()=>{for(let m=5;m>=1;m--){sip.innerHTML=gdSipHtml(R,P,cur,next,m);gdChsFit(sip);const b=sip.querySelector('.gsBody');if(!b||[...b.children].reduce((a,e)=>a+e.offsetHeight,0)<=b.clientHeight+1)break}};
+  const draw=()=>{for(let m=5;m>=1;m--){sip.innerHTML=gdSipHtml(R,P,cur,next,m);gdChsFit(sip);const b=sip.querySelector('.gsBody');if(!b||[...b.children].reduce((a,e)=>a+e.offsetHeight,0)<=b.clientHeight+1)break}
+    try{gnMapDraw(sip,R)}catch(e){}gnMarq(sip)};
   // (wiersze dosunięte do dołu: wysokość liczona z wierszy, nie z przewijania; aktualny przystanek i do 5 kolejnych)
   GUIDE.redraw={R,f:draw};
   // the animation (settings): when the ride moves on, the stop left fades away and the stops above slide down into place
@@ -5035,7 +5062,7 @@ function gdBoardLoad(sid){const now=Date.now(),E=GD_BRD[sid];if(E&&now-E.t<30000
       sch.forEach(d=>{d.stn=n});let live=null;try{live=await depLive({n,c:city,poles:[]})}catch(e){}
       if(live&&live.length){const sidOf=pl=>[...sids].find(k=>IDX.stops[k][0]===n&&(IDX.stops[k][1]||'')===(pl||''))||[...sids].find(k=>IDX.stops[k][0]===n);
         live.forEach(d=>{d.stn=n;if(!d.sid)d.sid=sidOf(d.pole)});
-        if(live[0].st!==undefined)sch=[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
+        liveHead(sch,live);if(live[0].st!==undefined)sch=[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
         else{const last=Math.max(...live.map(d=>d.sch!=null?d.sch:d.t));sch=[...live,...sch.filter(d=>d.t>last+1&&!live.some(l=>l.r.n===d.r.n&&l.sch!=null&&Math.abs(l.sch-d.t)<=1.5))]}}
       out.push(...sch.filter(d=>d.sid&&sids.has(d.sid)))}
     N.list=out.sort((a,b)=>a.t-b.t)})();
@@ -5049,14 +5076,58 @@ const gdClock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0'
 // (the current stop: its lines under the name, the name level with the dot; more than one row of them: the row grows to hold them)
 // (the transfers: no scrolling – only the rows that fit whole are shown)
 function gdChsFit(root){const L=root.querySelector('.gnTrL');if(!L)return;const b=L.getBoundingClientRect().bottom+1;L.querySelectorAll('.gnTrR').forEach(r=>{r.style.display='';if(r.getBoundingClientRect().bottom>b)r.style.display='none'})}
+// mSIP: podgląd mapy w górnej połowie przesiadek (podkład CARTO) – między przystankami pojazd na tle trasy, na przystanku i tuż
+// przed nim zespół przystankowy z zaznaczonymi peronami najbliższych przesiadek; element mapy jest stały (przenoszony do nowego
+// miejsca po każdym odświeżeniu wyświetlacza), kafelki z pamięci przeglądarki
+const GNM={el:null,img:new Map()};
+function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||R._sel==null)return;
+  if(!GNM.el){GNM.el=document.createElement('div');GNM.el.className='gnMap';GNM.el.innerHTML='<div class="gnMT"></div><svg class="gnMO" aria-hidden="true"></svg>'}
+  slot.appendChild(GNM.el);const W=slot.clientWidth,H=slot.clientHeight;if(W<60||H<60)return;
+  const sel=R._sel,hd=R._hd,mp=R.mp||{},S0=IDX.stops[R.ps[sel]];if(!S0)return;
+  const atStop=sel!==hd||!mp.h||mp.cur!=null||mp.dB<150;
+  const mpp=(z,la)=>156543.03*Math.cos(la*Math.PI/180)/2**z;
+  let cLa,cLo,z,cplx=[];
+  if(atStop){for(const [k,X] of Object.entries(IDX.stops))if(X[0]===S0[0]&&Math.abs(X[2]-S0[2])<.004&&distM(X[2],X[3],S0[2],S0[3])<300)cplx.push([k,X]);if(!cplx.length)cplx=[[R.ps[sel],S0]];
+    const la=cplx.map(c=>c[1][2]),lo=cplx.map(c=>c[1][3]);cLa=(Math.min(...la)+Math.max(...la))/2;cLo=(Math.min(...lo)+Math.max(...lo))/2;
+    const need=Math.max(distM(Math.min(...la),cLo,Math.max(...la),cLo)/H,distM(cLa,Math.min(...lo),cLa,Math.max(...lo))/W);
+    z=18;while(z>15&&need>.62*mpp(z,cLa))z--}
+  else{cLa=mp.h[0];cLo=mp.h[1];z=16}
+  const N=256*2**z,wx=lo=>(lo+180)/360*N,wy=la=>{const r=la*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*N};
+  const cx=wx(cLo),cy=wy(cLa),X=lo=>wx(lo)-cx+W/2,Y=la=>wy(la)-cy+H/2;
+  const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),m=bg.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);
+  const dark=m?(parseInt(m[1],16)+parseInt(m[2],16)+parseInt(m[3],16))<300:false,st=dark?'dark_all':'rastertiles/voyager';
+  const tl=GNM.el.firstChild,imgs=[];
+  for(let tx=Math.floor((cx-W/2)/256);tx<=Math.floor((cx+W/2)/256);tx++)for(let ty=Math.floor((cy-H/2)/256);ty<=Math.floor((cy+H/2)/256);ty++){
+    const u=TILE_URL(st,z,((tx%2**z)+2**z)%2**z,ty);let im=GNM.img.get(u);if(!im){im=new Image();im.alt='';im.src=u;GNM.img.set(u,im);if(GNM.img.size>160)GNM.img.delete(GNM.img.keys().next().value)}
+    im.style.left=Math.round(tx*256-cx+W/2)+'px';im.style.top=Math.round(ty*256-cy+H/2)+'px';imgs.push(im)}
+  if(imgs.length!==tl.children.length||imgs.some((im,i)=>tl.children[i]!==im))tl.replaceChildren(...imgs);
+  // trasa linii (kształt z danych kierunku, w którym leżą przystanki kursu)
+  const col=colOf(R.r)||'#d7263d',L=CACHE[R.r.id];let sh=null;
+  if(L)for(const d of L.dirs){if(!d.shape||d.shape.length<2)continue;const ids=new Set(d.stops.map(x=>x[0]));if(ids.has(R.ps[sel])&&ids.has(R.ps[Math.min(R.ps.length-1,sel+1)])){sh=d.shape;break}}
+  let o=`<svg viewBox="0 0 ${W} ${H}">`;
+  if(sh)o+=`<polyline points="${sh.map(p=>X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${atStop?5:7}" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
+  const esA=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  if(atStop){const tr=R._trS||new Map(),own=R.ps[sel];
+    cplx.forEach(([k,P])=>{const x=X(P[3]),y=Y(P[2]),hi=tr.has(k),me=k===own,lb=P[1]||'';
+      const w=Math.max(26,lb.length*9+10),fill=me?col:hi?'#14171a':'#ffffff',fg=me?(txtOf(R.r)||'#fff'):hi?'#fff':'#14171a';
+      o+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="${-w/2}" y="-13" width="${w}" height="26" fill="${fill}" stroke="#14171a" stroke-width="2"/>${lb?`<text y="5.5" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="800" font-size="15" fill="${fg}">${esA(lb)}</text>`:''}</g>`;
+      if(hi&&!me){const r=tr.get(k),s=depStyle(r);o+=`<g transform="translate(${(x+w/2+4).toFixed(1)},${(y-13).toFixed(1)})"><rect width="${Math.max(24,String(r.n).length*9+8)}" height="20" fill="${s.bg}"/><text x="${Math.max(24,String(r.n).length*9+8)/2}" y="15" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="13" fill="${s.fg}">${esA(r.n)}</text></g>`}})}
+  else{R.ps.forEach(id=>{const P=IDX.stops[id];if(!P)return;const x=X(P[3]),y=Y(P[2]);if(x<-20||y<-20||x>W+20||y>H+20)return;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" stroke="${col}" stroke-width="3"/>`});
+    o+=`<circle cx="${(W/2).toFixed(1)}" cy="${(H/2).toFixed(1)}" r="11" fill="${col}" stroke="#fff" stroke-width="3.5"/>`}
+  GNM.el.lastChild.outerHTML=o.replace('<svg ','<svg class="gnMO" aria-hidden="true" ')+'</svg>'}
+// długie nazwy przystanków przesiadek przewijane zamiast wielokropka (stałe tempo; przesunięcie liczone od zegara, więc odświeżenie
+// wyświetlacza nie zaczyna przewijania od nowa)
+function gnMarq(sip){sip.querySelectorAll('.gnTrR .ds>span').forEach(sp=>{const box=sp.parentElement,d=sp.scrollWidth-box.clientWidth;if(d<=2)return;
+  const T=Math.max(6,d/25+3);sp.classList.add('mq');sp.style.setProperty('--mq',-d+'px');sp.style.animationDuration=T+'s';sp.style.animationDelay=-((performance.now()/1000)%T)+'s'})}
 function gdSipHtml(R,P,cur,next,MID){const sip=document.getElementById('gdSip');if(sip){sip.classList.add('gn');const r=R&&R.r;if(r&&(r.f||r.t==='rail'))sip.style.setProperty('--sR',colOf(r));else sip.style.removeProperty('--sR')}return gdSipNew(R,P,cur,next,MID)}
 // the transfers of a stop for the new look: the departures of other lines after the ride gets there (an hour ahead), one row
 // a line with its direction and platform, the first time as on the boards and the next two in minutes
 function gdTrRows(R,sid,tAt,nowM,clickable){const E=gdBoardLoad(sid);if(!E.list){clearTimeout(GUIDE.trWait);GUIDE.trWait=setTimeout(()=>{if(GUIDE.run===R)gdRedraw()},1200);return null}const here=IDX.stops[sid][0],G=new Map();
   E.list.forEach((d,i)=>{if(d.r.n===R.r.n||GD_DEPOT.test(d.head||'')||d.t<tAt+gdChangeMin(sid,d.sid)||d.t>tAt+60)return;const st=d.stn||d.st||here,k=d.r.n+'|'+d.head+'|'+(d.pole||'')+'|'+st;
     if(!G.has(k))G.set(k,{d,i,st,m:Math.max(0,Math.round(d.t-nowM))})});   // (only the first departure of each)
+  R._trS=new Map();[...G.values()].slice(0,8).forEach(g=>{if(g.d.sid&&!R._trS.has(g.d.sid))R._trS.set(g.d.sid,g.d.r)});   // (perony najbliższych przesiadek – zaznaczane na podglądzie mapy)
   return [...G.values()].slice(0,24).map(g=>{const d=g.d,tn=gdTrnText(d.head);
-    return `<div class="gnTrR"${clickable?` data-k="${g.i}" role="button" tabindex="0"`:''}>${chip(d.r,'small'+(String(d.r.n).length===1?' one':''),true).outerHTML}<span class="dh">${esc(d.head)}${tn?` <small class="gsTrn">${esc(tn)}</small>`:''}</span><span class="ds">${g.st!==here?esc(g.st):''}</span><span class="dpo">${d.pole?POLE+esc(d.pole):''}</span><span class="dt${d.live?' live':''}">${g.m<1?'&lt; 1 min':g.m+' min'}</span></div>`}).join('')||''}
+    return `<div class="gnTrR"${clickable?` data-k="${g.i}" role="button" tabindex="0"`:''}>${chip(d.r,'small'+(String(d.r.n).length===1?' one':''),true).outerHTML}<span class="dh">${esc(d.head)}${tn?` <small class="gsTrn">${esc(tn)}</small>`:''}</span><span class="ds">${g.st!==here?'<span>'+esc(g.st)+'</span>':''}</span><span class="dpo">${d.pole?POLE+esc(d.pole):''}</span><span class="dt${d.live?' live':''}">${g.m<1?'&lt; 1 min':g.m+' min'}</span></div>`}).join('')||''}
 // (kierunek w nagłówku: pełna nazwa, bez skrótów – „MEMHARDSTR.” jako „MEMHARDSTRAẞE”; wielkie litery z ẞ, nie z „SS”)
 const gdHeadFull=h=>String(h||'').replace(/(\p{L})str\.(?=\s|$)/gu,'$1straße').replace(/\bStr\.(?=\s|$)/g,'Straße').replace(/\bPl\.(?=\s|$)/g,'Platz').replace(/ß/g,'ẞ').toUpperCase();
 // (wariant kursu przy kierunku, mniejszym drukiem: „przez Gdynię”, „przez 3 Maja” – z opisu przebiegu w rozkładzie: „Kurs przez: …”)
@@ -5078,12 +5149,13 @@ function gdSipNew(R,P,cur,next,MID){gdDtCheck(R);const last=P.length-1;const hd=
   for(let j=to;j>hd;j--)rows.push(`<button type="button" data-j="${j}" class="gnRow${R._dtSkip&&R._dtSkip.has(R.ps[j])?' dtSkip':''}${adm?' pick':''}${j===to&&to===last?' top':''}${j===sel&&sel!==hd?' sel':''}"><span class="tl">${mins(j)}</span><span class="rl">${sym}</span><span class="nm"><span class="nmL"><b>${esc(P[j][0])}</b>${trn(j)}${hand(j)}</span>${chs(j)}</span></button>`);
   const rl=R.r.t==='rail';const lbl=trS(hd===last?(rl?'Stacja końcowa':'Przystanek końcowy'):cur!=null?(rl?'Stacja':'Przystanek'):(rl?'Następna stacja':'Następny przystanek'));
   rows.push(`<button type="button" data-j="${hd}" class="gnRow now${adm?' pick':''}${hd===last?' top':''}"><span class="tl">${cur==null?mins(hd):''}</span><span class="rl">${sym}</span><span class="nm"><small>${esc(lbl)}</small><span class="nmL"><b>${esc(P[hd][0])}</b>${trn(hd)}${hand(hd)}</span>${chs(hd)}</span></button>`);
-  const trs=gdTrRows(R,R.ps[sel],T[sel]+lag,nowM,false);
+  R._hd=hd;R._sel=sel;  const trs=gdTrRows(R,R.ps[sel],T[sel]+lag,nowM,false);
   return `<div class="gnTop"><span class="mb ${s0.shape}${sqCls(R.r)}${String(R.r.n).length===1?' one':''}" style="background:${s0.bg};color:${s0.fg}">${esc(R.r.n)}</span>
 <div class="gtt"><small>${esc(trS('Kierunek'))}</small><b>${esc(gdHeadFull(R.head))}${(()=>{const v=gdVia(R);return v?` <small class="gsVia">${esc(v)}</small>`:''})()}${R._dt?` <small class="gsDt">${GD_DT_IC}${esc(trS('Zmiana trasy'))}</small>`:''}${gdTrnText(R.head)?` <small class="gsTrn">${esc(gdTrnText(R.head))}</small>`:''}</b></div>
 ${hd<last?`<span class="inf infArr"><small>${esc(trS('Przyjazd'))}</small><b>${fmtT(T[last]+lag)}</b></span>`:''}${R.vbrig?`<span class="inf"><small>${esc(trS('Brygada'))}</small><b>${esc(R.vbrig)}</b></span>`:''}${R.vlabel?`<span class="inf"><small>${esc(trS('Pojazd'))}</small><b>${esc(R.vlabel)}</b></span>`:''}<span class="inf gsClockW"><small>${esc(trS('Godzina'))}</small><b class="gsClock">${R.tst?fmtT(Math.floor(R.simM)):gdClock()}</b></span></div>
 <div class="gnMain"><div class="gsBody">${rows.join('')}</div>
 <div class="gnTr">${sel!==hd?`<div class="gnTrH"><b>${esc(P[sel][0])}</b></div>`:''}
+<div class="gnMapS"></div>
 ${trs==null?`<div class="gnTrE">${esc(trS('Wczytywanie…'))}</div>`:trs?`<div class="gnTrL">${trs}</div>`:`<div class="gnTrE">${INFO_IC.replace(/"26"/g,'"40"')}<span>${esc(trS('Brak innych odjazdów z przystanku w ciągu najbliższej godziny'))}</span></div>`}</div></div>
 ${R.tst?`<div class="gnFoot gnTst"><button type="button" data-tn="-1"${R.p>0?'':' disabled'}>◀ ${esc(trS('Wstecz'))}</button><span>${esc(R.src||'')}</span><button type="button" data-tn="1"${R.p<2*last?'':' disabled'}>${esc(trS('Dalej'))} ▶</button></div>`:''}`}   // (no footer with the time of the last update: not needed)
 a11ySet(true);   // (mSIP: always there)
@@ -5857,7 +5929,7 @@ async function depLoadData(){const run=DEP.run=(DEP.run||0)+1;const sch=[[],[]];
   DEP.data=sch.map((L,p)=>L.flatMap((x,i)=>{const live=lives[p][i];if(live)live.forEach(d=>{d.stn=x.st.n});
     if(live&&live.length){DEP.src.push('live');
       // GTFS-Realtime (only the runs under way): the timetable runs not in it stay
-      if(live[0].st!==undefined)return [...live,...x.a.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
+      liveHead(x.a,live);if(live[0].st!==undefined)return [...live,...x.a.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
       // ZTM Gdańsk: the live list reaches about an hour ahead: later departures come from the timetable
       // every timetable departure the live list stands for (same line, its scheduled time) goes, as do those after the list ends
       const last=Math.max(...live.map(d=>d.sch!=null?d.sch:d.t));
@@ -6772,10 +6844,12 @@ async function depNearest(la,lo,acc){const st=document.getElementById('depStat')
   // the stops around the Tricity and Krynica, kept apart, count with those cities)
   const names=new Set(),areas=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>{(r.sn||[]).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
   const dist=(a,b,c,d)=>Math.hypot((d-b)*Math.cos(a*Math.PI/180)*111320,(c-a)*110540);
-  let best=null,bd=1e9;const rail=[];for(const [id,X] of Object.entries(IDX.stops)){if(!names.has(X[0])||(X[4]&&!areas.has(X[4])))continue;const d=dist(la,lo,X[2],X[3]);
-    if(X[5]==='rail'&&d<500){rail.push([id,X,d]);continue}if(d<bd){bd=d;best=X[0]}}
+  let best=null,bestC=null,bd=1e9;const rail=[];for(const [id,X] of Object.entries(IDX.stops)){if(!names.has(X[0])||(X[4]&&!areas.has(X[4])))continue;const d=dist(la,lo,X[2],X[3]);
+    if(X[5]==='rail'&&d<500){rail.push([id,X,d]);continue}if(d<bd){bd=d;best=X[0];bestC=X[4]}}
   // (stacje kolejowe: odległość do torów przy stacji; peron szerszy niż tor, stąd 4 m mniej)
-  if(rail.length){const segs=await railLines();for(const [id,X] of rail){const d=Math.max(0,railStDist(la,lo,X,segs)-4);if(d<bd){bd=d;best=X[0]}}}
+  if(rail.length){const segs=await railLines();for(const [id,X] of rail){const d=Math.max(0,railStDist(la,lo,X,segs)-4);if(d<bd){bd=d;best=X[0];bestC=X[4]}}}
+  // (przystanek zawsze w swoim mieście – Gdańsk, Sopot, Gdynia – a nie w „Trójmieście”: tak jak przy wyszukiwaniu, z wyborem słupków)
+  const sc=bestC&&CITIES[bestC]&&bestC!=='all'?bestC:city;
   if(!best||bd>5000){st.textContent='Nie znaleziono przystanku w pobliżu '+CITIES[city][1]+'.';return}
   // the way the vehicles leave each pole: towards the next stop of every route stopping there
   const vec={},head={};
@@ -6791,9 +6865,12 @@ async function depNearest(la,lo,acc){const st=document.getElementById('depStat')
     if(md<.3){A=[];B=[];poles.forEach(p=>{const v=u(p),a=u(s1),b=u(s2);(v[0]*a[0]+v[1]*a[1]>=v[0]*b[0]+v[1]*b[1]?A:B).push(p)})}}
   const ttl=g=>best+(g.length?' '+g.join(', '):'');   // the stop and its poles only (no directions on the board)
   if(store.get('ztm.depOne',false)){A=[];B=[]}   // (two boards switched off: all the poles on one)
-  depCfg=Object.assign(depDefaults(),depCfg,{stops:[{n:best,c:city,poles:B.length?A:[]}],stops2:B.length?[{n:best,c:city,poles:B}]:[],split:B.length>0,title:B.length?ttl(A):'',title2:B.length?ttl(B):''});
+  depCfg=Object.assign(depDefaults(),depCfg,{stops:[{n:best,c:sc,poles:B.length?A:[]}],stops2:B.length?[{n:best,c:sc,poles:B}]:[],split:B.length>0,title:B.length?ttl(A):'',title2:B.length?ttl(B):''});
   store.set(depKey(),depCfg);   // the nearest stop's board is remembered too (the next visit opens with it)
   DEP.loc=true;document.getElementById('topLoc').setAttribute('aria-pressed','true');depCloseDlg();
+  // włączona lokalizacja: tablica podąża za użytkownikiem – co minutę nowy odczyt, po przejściu ponad 80 m znów najbliższy przystanek
+  DEP.locAt=[la,lo];if(!DEP.locT)DEP.locT=setInterval(()=>{if(!DEP.loc||!DEP.open||document.hidden){if(!DEP.loc){clearInterval(DEP.locT);DEP.locT=null}return}
+    navigator.geolocation.getCurrentPosition(p=>{if(!DEP.loc)return;const a=DEP.locAt||[0,0],c=p.coords;if(Math.hypot((c.longitude-a[1])*Math.cos(a[0]*Math.PI/180)*111320,(c.latitude-a[0])*110540)>80)depNearest(c.latitude,c.longitude,c.accuracy).catch(()=>{})},()=>{},{enableHighAccuracy:true,maximumAge:30000,timeout:15000})},60000);
   depLoadData();st.textContent='Najbliższy przystanek: '+best+' ('+Math.round(bd)+' m'+(acc?', '+trS('dokładność')+' ±'+Math.round(acc)+' m':'')+')'}
 function markCity(){document.getElementById('cityName').textContent=CITIES[city][0];document.getElementById('cityBtn').setAttribute('aria-label','Miasto: '+CITIES[city][0]);
   document.querySelectorAll('#cityMenu [data-city]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.city===city)));cityUrl();navMark()}
@@ -7036,7 +7113,7 @@ async function renderStopPage(name,pole,town){
     lastSch=sch;lastLive=null;show(sch,null);let live=null;try{live=await depLive(st)}catch(e){}if(!live||!live.length){try{live=await depGpsLive(st,sch)}catch(e){}}if(live&&live.length){lastLive=live;show(sch,live)}};
   const showPl=poles.length>1;   // platform column on the board whenever the stop has several (also with one chosen)
   const show=(sch,live)=>{const now=todayType().min;let a=sch;
-    if(live&&live.length){if(live[0].st!==undefined)a=[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
+    if(live&&live.length){liveHead(sch,live);if(live[0].st!==undefined)a=[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
       else{const last=Math.max(...live.map(d=>d.sch!=null?d.sch:d.t));a=[...live,...sch.filter(d=>d.t>last+1&&!live.some(l=>l.r.n===d.r.n&&l.sch!=null&&Math.abs(l.sch-d.t)<=1.5))]}}
     a=a.filter(d=>d.t>=now-.5&&pass(d)).sort((x,y)=>x.t-y.t).slice(0,8);const bx=document.getElementById('spBoard');if(!bx){clearInterval(SP_TIMER);return}
     bx.innerHTML=a.length?a.map(d=>{const s=depStyle(d.r);const m=Math.round(d.t-now);
@@ -10046,7 +10123,7 @@ const hubCfg=()=>{const h=ACC.data.hub=ACC.data.hub||{};return h[city]=h[city]||
 async function hubDeps(st){const a=[];for(const [k,sh] of depDayKeys())a.push(...await depFor(st,k,sh));a.sort((x,y)=>x.t-y.t);
   let live=null;try{live=await depLive(st)}catch(e){}if(!live||!live.length){try{live=await depGpsLive(st,a)}catch(e){}}
   if(!live||!live.length)return a;
-  if(live[0].st!==undefined)return [...live,...a.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))].sort((x,y)=>x.t-y.t);
+  liveHead(a,live);if(live[0].st!==undefined)return [...live,...a.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))].sort((x,y)=>x.t-y.t);
   const last=Math.max(...live.map(d=>d.sch!=null?d.sch:d.t));
   return [...live,...a.filter(d=>d.t>last+1&&!live.some(l=>l.r.n===d.r.n&&l.sch!=null&&Math.abs(l.sch-d.t)<=1.5))].sort((x,y)=>x.t-y.t)}
 function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='hub')return;
