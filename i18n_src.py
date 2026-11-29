@@ -1007,6 +1007,16 @@ ROWS = [
     ('Górnośląsko-Zagłębiowska Metropolia', 'Upper Silesian-Zagłębie Metropolis', 'Metropole Oberschlesien-Zagłębie', 'Hornosliezsko-zagłębiovská metropola', 'Hornoslezsko-zagłębská metropole'),
     ('w Górnośląsko-Zagłębiowskiej Metropolii', 'in the Upper Silesian-Zagłębie Metropolis', 'in der Metropole Oberschlesien-Zagłębie', 'v Hornosliezsko-zagłębiovskej metropole', 'v Hornoslezsko-zagłębské metropoli'),
     ('Soboty, niedziele i święta', 'Saturdays, Sundays and holidays', 'Samstage, Sonn- und Feiertage', 'Soboty, nedele a sviatky', 'Soboty, neděle a svátky'),
+    ('Zmiana trasy ze zmianą krańca i obsługą wszystkich przystanków', 'Route change with a new terminus, serving all stops', 'Umleitung mit neuer Endhaltestelle, alle Haltestellen bedient', 'Zmena trasy so zmenou konečnej a obsluhou všetkých zastávok', 'Změna trasy se změnou konečné a obsluhou všech zastávek'),
+    ('Zmiana trasy bez zmiany krańca', 'Route change without a new terminus', 'Umleitung ohne neue Endhaltestelle', 'Zmena trasy bez zmeny konečnej', 'Změna trasy beze změny konečné'),
+    ('Początek objazdu', 'Detour start', 'Beginn der Umleitung', 'Začiatok obchádzky', 'Začátek objížďky'),
+    ('Ulice', 'Streets', 'Straßen', 'Ulice', 'Ulice'),
+    ('Nowy kraniec', 'New terminus', 'Neue Endhaltestelle', 'Nová konečná', 'Nová konečná'),
+    ('Powrót na trasę', 'Back on route', 'Rückkehr auf die Strecke', 'Návrat na trasu', 'Návrat na trasu'),
+    ('Zastosuj', 'Apply', 'Übernehmen', 'Použiť', 'Použít'),
+    ('Wyznaczanie trasy…', 'Finding the route…', 'Strecke wird ermittelt…', 'Určovanie trasy…', 'Určování trasy…'),
+    ('Brak sieci połączeń dla tego miasta', 'No stop network for this city', 'Kein Haltestellennetz für diese Stadt', 'Pre toto mesto chýba sieť spojení', 'Pro toto město chybí síť spojení'),
+    ('Nie udało się wyznaczyć trasy', 'Could not find a route', 'Strecke konnte nicht ermittelt werden', 'Trasu sa nepodarilo určiť', 'Trasu se nepodařilo určit'),
 ]
 
 WEEKDAYS = {
