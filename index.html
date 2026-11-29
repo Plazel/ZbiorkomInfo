@@ -1921,7 +1921,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795943630;
+const APP_BUILD=1795943753;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4643,7 +4643,9 @@ async function gdSpeakLocal(text,l,queued){
   if(text.includes(' ‖ ')){const P=text.split(' ‖ ');for(let i=0;i<P.length;i++){if(i)await new Promise(r=>setTimeout(r,450));await gdSpeakLocal(P[i],l,queued&&!i)}return}
   if(!queued)await gdVoicesReady();{const w=(window.GD_SSC||0)+200-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w))}
   return new Promise(res=>{if(!window.speechSynthesis)return res();const u=new SpeechSynthesisUtterance(gdSayAs(text));u.lang=GD_LOC[l]||l;
-  const v=gdLocalVoice(l);if(v)u.voice=v;u.rate=.95;if(gdLowPitch(v,l))u.pitch=.7;GD_UTT.add(u);const fin=()=>{GD_UTT.delete(u);res()};u.onend=u.onerror=fin;setTimeout(fin,15000);
+  // (brak głosu dla języka tej części, a urządzenie zna inne głosy: część pominięta – nie czyta jej głos innego języka, np. niemiecki czeskich nazw)
+  const v=gdLocalVoice(l);if(!v&&speechSynthesis.getVoices().length){if(!gdSpeakLocal.warned){gdSpeakLocal.warned=1;try{gdNoVoiceMsg()}catch(e){}}return res()}
+  if(v){u.voice=v;u.lang=v.lang||u.lang}u.rate=.95;if(gdLowPitch(v,l))u.pitch=.7;GD_UTT.add(u);const fin=()=>{GD_UTT.delete(u);res()};u.onend=u.onerror=fin;setTimeout(fin,15000);
   try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){fin()}})}
 // the silence that keeps the page awake is paused while an announcement plays (two sounds at once: on Android, in Samsung
 // Internet, the announcement then came out muffled, as if over the phone), and goes on after it
