@@ -766,7 +766,8 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
 .gnRow.now .rl{margin:calc(var(--gs)*-1.05 - 1px) 0 calc(var(--gs)*-.4 - 1px)!important}
 .gnTrE{flex-direction:column;gap:.6em;font-size:.8em!important}.gnTrE svg{color:var(--sM)}
 /* mSIP na stronie: mniejszy, w skali reszty strony; na pełnym ekranie – duży jak dotąd */
-@media not ((orientation:portrait) and (max-width:900px)){.gdSip,.gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}.gdWrap:fullscreen .gdSip,.gdWrap:fullscreen .gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
+/* (zwykły widok – skala jak reszta strony obok paska bocznego; pełny ekran – duża, jak wyświetlacz w pojeździe) */
+@media not ((orientation:portrait) and (max-width:900px)){.gdSip,.gdSip.gn{--gs:clamp(14px,min(1.25vw,2.5vh),30px)}.gdWrap:fullscreen .gdSip,.gdWrap:fullscreen .gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
 @media (display-mode:fullscreen) and (not ((orientation:portrait) and (max-width:900px))){.gdSip,.gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
 .gnTop .gtt b .gsVia{font-size:.55em;font-weight:600;text-transform:none;color:var(--sM);margin-left:.3em;letter-spacing:0}
 .dbdBIn .dbdRow1 .dbdFl,.dbdBIn .dbdGrid>.dbdF:has([data-di=top]),.dbdBIn .dbdGrid>.dbdF:has([data-di=bottom]){display:none!important}
@@ -1193,7 +1194,7 @@ button.gnRow{cursor:default}button.gnRow.pick{cursor:pointer}
 .gnFoot{flex:none;padding:.35em .7em;border-top:1px solid var(--sL);background:var(--bR);color:var(--sM);font-size:.55em}
 .gnFoot.gnTst{display:flex;align-items:center;gap:.6em}.gnFoot.gnTst span{flex:1;text-align:center}.gnTst button{font:inherit;font-weight:600;padding:4px 10px;border:1px solid var(--sL);background:var(--sB);color:var(--sF);cursor:pointer}.gnTst button:disabled{opacity:.35;cursor:default}
 @media (orientation:portrait) and (max-width:900px){.gdSip.gn{--gs:clamp(17px,4.8vw,26px)}#gdPick{--gs:clamp(20px,5.2vw,28px);--rh:calc(var(--gs)*2.2)}#gdPick button,#gdPick li.gdSub{font-size:calc(var(--gs)*.86)}#gdPick .chip{height:calc(var(--gs)*1.4)!important;min-width:calc(var(--gs)*1.4)!important;font-size:calc(var(--gs)*.62)!important}#gdPick .chip.sq,#gdPick .chip.tram,#gdPick .chip.nt,#gdPick .chip.circle,#gdPick .chip.rail{width:calc(var(--gs)*1.4)!important;max-width:calc(var(--gs)*1.4)!important}#gdPick button{grid-template-columns:3.3em calc(var(--gs)*1.6) minmax(0,1fr) 2.8em}.gnTop{flex-wrap:wrap;row-gap:.25em}.gnTop .gtt{flex:1 1 calc(100% - var(--gs)*3.4)}.gnTop .inf{flex:none}.gnTop .gsClock{margin-left:auto}.gnRow .chs{max-width:58%}.gnTop .gtt b{font-size:1.05em;-webkit-line-clamp:3}.gnTop{gap:.55em;padding:.4em .55em}.gnTop .inf b{font-size:.85em}.gnTop .gsClock{font-size:1.05em}.gnMain{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.gnMain .gsBody{max-height:56vh;border-right:0;border-bottom:2px solid var(--sL)}.gnRow .tl{width:calc(var(--gs)*2.6)}.gnTop{flex-wrap:nowrap}.gnTop .gtt{flex:1 1 0}.gnTop .inf{display:none}.gnTop .gsClock{margin-left:.4em;align-self:center}.gnRow:not(.now) .nm b{font-size:1.14em}.gnTrR .dh{font-size:1.14em}}
-@media (orientation:portrait) and (max-width:900px){.gdSip.gn .gnTrR{grid-template-columns:calc(var(--gs)*2.4) minmax(0,3fr) minmax(0,2fr) 3.4em 4.4em}.gdSip.gn .gnTrR{--cw:calc(var(--gs)*1.85)}.gdSip.gn .gnTrR .chip{height:calc(var(--gs)*1.75)!important;min-width:calc(var(--gs)*1.75)!important;font-size:calc(var(--gs)*.84)!important}.gdSip.gn .gnTrR .chip.tram,.gdSip.gn .gnTrR .chip.nt,.gdSip.gn .gnTrR .chip.circle,.gdSip.gn .gnTrR .chip.rail{width:calc(var(--gs)*1.75)!important}.gdSip.gn .gnTrR .chip.sq{height:var(--cw)!important}}   /* (the transfers' line symbols on a phone: larger) */
+/* (symbole linii przesiadek na telefonie: jeden rozmiar dla kół i kwadratów – reguły w bloku pionowym mSIP wyżej) */
 .gsTrn{font-size:.55em;font-weight:400;color:var(--sM);margin-left:.4em;white-space:nowrap}.gdWrap:has(.gdSip:not([hidden])) .gdStat{display:none}
 @media (max-width:760px){.guideModal{left:0;bottom:calc(60px + env(safe-area-inset-bottom,0px))}}
 .jpModal{position:fixed;left:var(--rail-w);top:var(--top-h);right:0;bottom:0;z-index:34;background:var(--bg);display:grid;grid-template-columns:min(520px,48vw) 1fr}
@@ -2011,7 +2012,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795993382;
+const APP_BUILD=1795993701;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
