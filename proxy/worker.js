@@ -47,7 +47,8 @@
 const ALLOWED = ['ckan2.multimediagdansk.pl', 'cdn.zbiorkom.live', 'www.ztm.poznan.pl', 'gtfs.ztp.krakow.pl', 'api.golemio.cz', 'gtfsrt.transportgzm.pl'];
 const VOICES = { 'pl-PL-ZofiaNeural': 'pl-PL', 'pl-PL-MarekNeural': 'pl-PL', 'cs-CZ-VlastaNeural': 'cs-CZ', 'cs-CZ-AntoninNeural': 'cs-CZ',
   'sk-SK-ViktoriaNeural': 'sk-SK', 'sk-SK-LukasNeural': 'sk-SK', 'de-DE-SeraphinaMultilingualNeural': 'de-DE', 'de-DE-FlorianMultilingualNeural': 'de-DE',
-  'en-GB-AdaMultilingualNeural': 'en-GB', 'en-GB-OllieMultilingualNeural': 'en-GB' };
+  'en-GB-AdaMultilingualNeural': 'en-GB', 'en-GB-OllieMultilingualNeural': 'en-GB',
+  'nl-NL-FennaNeural': 'nl-NL', 'nl-NL-MaartenNeural': 'nl-NL', 'nb-NO-PernilleNeural': 'nb-NO', 'nb-NO-FinnNeural': 'nb-NO' };
 // stop names the voices say wrongly: their sounds (IPA), and each voice's speed (_tempo), from the site's own file
 // data/wymowa.json (read again every 10 minutes, so a name or a speed is put right there, with no change here)
 const SAY_URL = 'https://raw.githubusercontent.com/Plazel/ZbiorkomInfo/main/data/wymowa.json';
