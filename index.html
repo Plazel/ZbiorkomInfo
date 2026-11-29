@@ -726,6 +726,8 @@ nav.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--
 /* Zarządzanie: kafelki wyśrodkowane */
 #admMk .admTiles{display:flex;flex-wrap:wrap;justify-content:center}#admMk .admTile{width:200px;align-items:center;text-align:center}#admMk h3.admH{text-align:center}
 #navMore button>span,.navMore button>span{max-width:100%;overflow-wrap:break-word;min-width:0}#navMore button,.navMore button{min-width:0;overflow:hidden}
+/* wąski telefon: logo skrócone do „ZI” (miejsce na strzałkę wstecz) */
+@media (max-width:430px){header.top .logo span{font-size:0!important;letter-spacing:0}header.top .logo span::before{content:'Z';font-size:1.1rem}header.top .logo span i{font-size:0!important}header.top .logo span i::before{content:'I';font-size:1.1rem}}
 svg .fl{fill:transparent}svg .fd{fill:currentColor}:root[data-theme="dark"] svg .fl{fill:currentColor}:root[data-theme="dark"] svg .fd{fill:transparent}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg .fl{fill:currentColor}:root:not([data-theme="light"]) svg .fd{fill:transparent}}
 #gdToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:var(--fg);color:var(--bg);padding:10px 16px;font-size:.92rem;max-width:min(520px,calc(100vw - 32px));text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}#gdToast[hidden]{display:none}
 html #pdfBtn{border:1px solid var(--line)!important;border-radius:0!important}   /* (obramowanie jak przy pozostałych przyciskach także w płaskim motywie) */
@@ -778,7 +780,7 @@ html #pdfBtn{border:1px solid var(--line)!important;border-radius:0!important}  
 .depModal:not(.kiosk) .dBadge{height:calc(var(--rowh)*.64);min-width:calc(var(--rowh)*.64);font-size:calc(var(--rowh)*.3)}.depModal:not(.kiosk) .dBadge.circle,.depModal:not(.kiosk) .dBadge.rect{width:calc(var(--rowh)*.64)}
 .depModal:not(.kiosk) .dBadge.len3,.depModal:not(.kiosk) .dBadge.len3.circle{font-size:calc(var(--rowh)*.27)}.depModal:not(.kiosk) .dBadge.len4{font-size:calc(var(--rowh)*.22)}.depModal.kiosk .dHead .l,.depModal.kiosk .dHead .c{font-size:calc(var(--rowh)*.24)}
 .depExit{display:none}
-.depModal.kiosk .depExit{display:inline-block}
+.depModal.kiosk .depExit{display:none}
 .depModal.kiosk #depFull{display:none}
 .dDest{font-size:calc(var(--rowh)*.46);white-space:nowrap;overflow:hidden;min-width:0;padding-top:.06em}
 .dRow.tap{cursor:pointer}.dDest .mq{display:inline-block;animation:mqS var(--mqd,8s) linear infinite alternate}@keyframes mqS{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mq))}}
@@ -864,7 +866,7 @@ input[type=checkbox]:not([role=switch]):disabled{opacity:.45;cursor:default}
 input[type=checkbox]:not([role=switch]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .depBox{--ck-tick:var(--d-panel)}
 /* ---- side drawer (glasses): Takty, Rozkłady brygad ---- */
-#topLoc[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#topLoc[aria-pressed="true"]{color:var(--brand)}   /* (tryb „najbliższy przystanek”: tylko kolor ikony, bez czarnego tła) */
 .gdNone,.gdMsg{min-height:calc(100vh - var(--top-h) - 220px)}.bgInfo{color:var(--muted);margin-bottom:12px;animation:gdPulse 1.6s ease-in-out infinite}@keyframes gdPulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.bgInfo{animation:none}}.naBox .naIco,.bgNone .bgWarn{color:#e0a100!important;margin:0 0 12px!important;width:64px;height:64px;flex:none}
 .bgNone{min-height:calc(100vh - var(--top-h) - 160px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0}.bgNone h2{margin:0 0 2px}.bgWarn{color:#e0a100;margin-bottom:12px}.bgNone p{color:var(--muted);font-size:1.05rem;max-width:46ch;margin:0}
 .lnAcHost{position:relative}
@@ -1021,7 +1023,7 @@ html.flat .seg>button[aria-pressed=true],html.flat .seg>button.on{border-color:t
 .gdSip.gn{--rh:calc(var(--gs)*1.95);background:var(--bR);border:1px solid var(--sL);gap:0;font-size:var(--gs)}
 /* mSIP on trial: no frame, from one edge of the page to the other; the arrow back in the top bar; no own-position button */
 html.gdOn #guideModal .gdWrap{padding:0;gap:0}html.gdOn .gdSip,html.gdOn .gdSip.gn{border:0!important}html.gdOn #gdBack,html.gdOn #gdLocTop,html.gdOn .gdTop #gdLoc{display:none!important}html.gdOn .gdTop:not(:has(.gdBtns>:not([hidden]))){display:none}html.gdOn #gdStat:empty{display:none}html.gdOn #gdPick{padding:0 12px}
-header.top .gdBackTop{flex:none;width:38px;height:38px;display:inline-grid;place-items:center;padding:0;margin:0 2px 0 -4px;border:0!important;background:none!important}header.top .gdBackTop[hidden]{display:none!important}
+header.top .gdBackTop{flex:none;width:38px;height:38px;display:inline-grid;place-items:center;padding:0;margin:0 2px 0 -4px;border:0!important;background:none!important}header.top .gdBackTop[hidden]{display:none!important}header.top .gdBackTop.off{opacity:.3;cursor:default}
 header.top .themebar #gdOnMap,header.top .themebar #gdVoice,header.top .themebar #gdFull{width:38px;height:38px;display:inline-grid;place-items:center;padding:0}header.top .themebar #gdOnMap[hidden],header.top .themebar #gdVoice[hidden],header.top .themebar #gdFull[hidden]{display:none}
 .gdSip.gn .chip,.gdSip.gn .chip:hover,.gdSip.gn .mb:hover{transform:none!important;transition:none!important;filter:none!important;cursor:inherit}
 /* as the departure boards (Tablica): the line and its direction on the plain header with the clock; rows in turn light and
@@ -1513,7 +1515,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 </head>
 <body>
 
-<header class="top"><button type="button" class="plus gdBackTop" id="gdBackTop" hidden title="Wstecz" aria-label="Wstecz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><a class="logo" href="#" aria-label="ZbiorkomInfo – strona główna"><span>Zbiorkom<i>Info</i></span></a><div class="cityPick"><button type="button" id="cityBtn" aria-haspopup="true" aria-expanded="false" aria-controls="cityMenu"><svg class="cityIco" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 21h18M5 21V10l5-3v14M10 21V4l9 4v13M13 9h3M13 12.5h3M13 16h3M7 13h1M7 16h1"/></svg><span id="cityName"></span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<header class="top"><button type="button" class="plus gdBackTop" id="gdBackTop" title="Wstecz" aria-label="Wstecz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><a class="logo" href="#" aria-label="ZbiorkomInfo – strona główna"><span>Zbiorkom<i>Info</i></span></a><div class="cityPick"><button type="button" id="cityBtn" aria-haspopup="true" aria-expanded="false" aria-controls="cityMenu"><svg class="cityIco" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 21h18M5 21V10l5-3v14M10 21V4l9 4v13M13 9h3M13 12.5h3M13 16h3M7 13h1M7 16h1"/></svg><span id="cityName"></span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <div class="cityMenu" id="cityMenu" hidden role="menu" aria-label="Wybierz miasto">
   <div class="cmg" data-reg="nm" hidden><span>NetworkMaker</span><a role="menuitem" data-city="nm" id="cmNmA" href="?miasto=nm" hidden>NetworkMaker</a></div>
   <div class="cmg" data-reg="pom"><span>Pomorskie</span><div class="cmTri"><a role="menuitem" data-city="all" href="?miasto=all">Trójmiasto</a><button type="button" class="cmExp" id="cmExp" aria-expanded="false" aria-controls="cmSub" title="Pokaż miasta">▾</button></div><div class="cmSub" id="cmSub" hidden><a role="menuitem" data-city="gda" href="?miasto=gda">Gdańsk</a><a role="menuitem" data-city="sop" href="?miasto=sop">Sopot</a><a role="menuitem" data-city="gdy" href="?miasto=gdy">Gdynia</a><a role="menuitem" data-city="wej" href="?miasto=wej">Wejherowo</a></div></div>
@@ -1539,8 +1541,8 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
  <button type="button" data-nav="dep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v3.5M16 2.5v3.5"/><rect x="2.5" y="6" width="19" height="14" rx="1"/><path d="M5.5 10.5h2.5M10 10.5h5M17.5 10.5h1M5.5 15h2.5M10 15h4M17.5 15h1"/></svg><span>Odjazdy</span></button>
  <button type="button" data-nav="jp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="18.5" r="2.4"/><path d="M18.5 2.8a3.5 3.5 0 0 1 3.5 3.5c0 2.6-3.5 6-3.5 6S15 8.9 15 6.3a3.5 3.5 0 0 1 3.5-3.5z"/><circle cx="18.5" cy="6.3" r="1.1" fill="currentColor" stroke="none"/><path d="M8.6 18.5h6.4a3.5 3.5 0 0 0 3.5-3.5" stroke-dasharray="2.2 2.4"/></svg><span>Połączenia</span></button>
  <button type="button" data-nav="news" class="railNews" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h12.5v14a2 2 0 0 0 2 2H6.5A2.5 2.5 0 0 1 4 18V8.5h1"/><path d="M17.5 8.5H20v10a2 2 0 0 1-4 0"/><path d="M8 8.5h6M8 12h6M8 15.5h4"/></svg><span>Aktualności</span></button>
- <button type="button" data-nav="mk" class="railMk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M6 8h7M6 11.5h4.5M16 8.5h2M16 12h2M8 21h8M12 17v4"/></svg><span>mKomputer</span></button>
- <button type="button" data-nav="guide" class="railA11y" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--rail-bg,#141414)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg><span>mSIP</span></button><button type="button" data-nav="bryg" class="railTool" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17.5" rx="2.5"/><path d="M9 2.5h6v3.2H9z" fill="var(--rail-bg,#141414)"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4"/></svg><span>Brygady</span></button>
+ <button type="button" data-nav="mk" class="railMk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M6 8h7M6 11.5h4.5M16 8.5h2M16 12h2M8 21h8M12 17v4"/></svg><span>mKomputer</span></button><button type="button" data-nav="mkt" class="railTest" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M6 8h7M6 11.5h4.5M16 8.5h2M16 12h2M8 21h8M12 17v4"/></svg><span>mKomputer (TEST)</span></button>
+ <button type="button" data-nav="guide" class="railA11y" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--rail-bg,#141414)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg><span>mSIP</span></button><button type="button" data-nav="gdt" class="railTest" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--rail-bg,#141414)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg><span>mSIP (TEST)</span></button><button type="button" data-nav="bryg" class="railTool" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17.5" rx="2.5"/><path d="M9 2.5h6v3.2H9z" fill="var(--rail-bg,#141414)"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4"/></svg><span>Brygady</span></button>
  <button type="button" data-nav="takt" class="railTool" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 2M9.5 2.5h5M12 2.5V6M19 6.5l1.5-1.5"/></svg><span>Takty</span></button>
  <button type="button" data-nav="dbd" class="railTool" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="1"/><path d="M5.5 10.5v3M8 10.5v3M11 10.5h2.5M11 13.5h2.5M16 10.5h2.5M16 13.5h2.5" stroke-width="1.6"/></svg><span>dBoard</span></button>
  <button type="button" data-nav="adm" class="railAdm" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5 1.3 0 2.5.4 3.5 1.1"/><circle cx="17.5" cy="16.5" r="2.2"/><path d="M17.5 12.3v1.5M17.5 19.2v1.5M21.7 16.5h-1.5M14.8 16.5h-1.5M20.5 13.5l-1 1M15.5 18.5l-1 1M20.5 19.5l-1-1M15.5 14.5l-1-1"/></svg><span>Konta</span></button>
@@ -1860,7 +1862,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795936159;
+const APP_BUILD=1795936473;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2548,13 +2550,16 @@ async function buildCombo(key){
       const n=names[names.length-1]===names[0]?names.length-1:names.length;const at={};names.slice(0,n).forEach((nm,j)=>{if(!(nm in at))at[nm]=pat[j]});
       return {members:[{li,di:0,at}],common:names.slice(0,n),breaks:names.slice(0,n).map(()=>false)}});
     return {ids,Ls,rs,dirs}}
-  const seqs=Ls.map(L=>L.dirs.map(d=>d.pats.map(p=>{const names=p.map(i=>sName(d.stops[i][0]));const o={};names.forEach((n,i)=>{if(!(n in o))o[n]=i});return {names,o}})));
+  // (każdy przebieg z liczbą kursów: zjazdy i wyjazdy do zajezdni – kilka kursów dziennie – nie wyznaczają wspólnego odcinka,
+  // np. 8 przez Strzyżę przy 6; kierunek bez kursów w rozkładzie: wszystkie przebiegi równe)
+  const patW=d=>{const w=d.pats.map(()=>0);(d.plans||[]).forEach(P=>(P||[]).forEach(x=>{if(x&&w[x[1]]!=null)w[x[1]]++}));return w.some(Boolean)?w:d.pats.map(()=>1)};
+  const seqs=Ls.map(L=>L.dirs.map(d=>{const w=patW(d),mx=Math.max(...w);return d.pats.map((p,pi)=>{const names=p.map(i=>sName(d.stops[i][0]));const o={};names.forEach((n,i)=>{if(!(n in o))o[n]=i});return {names,o,w:w[pi],main:w[pi]>=mx*0.2}})}));
   const clusters=[];
   Ls.forEach((L,bli)=>L.dirs.forEach((bd,bdi)=>{
-    const B=seqs[bli][bdi][0];const bnames=[...new Set(B.names)];
-    const base={li:bli,di:bdi,pi:0,o:B.o,ov:1e9};const cand=[];
+    const bpi=seqs[bli][bdi].reduce((a,S,i,A)=>S.w>A[a].w?i:a,0),B=seqs[bli][bdi][bpi];const bnames=[...new Set(B.names)];
+    const base={li:bli,di:bdi,pi:bpi,o:B.o,ov:1e9};const cand=[];
     Ls.forEach((L2,li)=>{if(li===bli)return;const cs=[];
-      L2.dirs.forEach((d,di)=>seqs[li][di].forEach((S,pi)=>{
+      L2.dirs.forEach((d,di)=>seqs[li][di].forEach((S,pi)=>{if(!S.main)return;
         // how far it runs along: stops of the base route it serves in the same order, then pairs served one after another
         let adj=0;for(let i=1;i<B.names.length;i++){const a=S.o[B.names[i-1]],b=S.o[B.names[i]];if(a!==undefined&&b!==undefined&&b-a===1)adj++}
         let ov=0,last=-1;bnames.forEach(n=>{const q=S.o[n];if(q!==undefined&&q>last){ov++;last=q}});
@@ -4261,6 +4266,7 @@ const VP_FEEDS={poz:[['P','https://www.ztm.poznan.pl/pl/dla-deweloperow/getGtfsR
 function a11ySet(on){store.set('ztm.a11y',!!on);const sw=document.getElementById('a11ySw');if(sw)sw.checked=!!on;document.querySelectorAll('nav.rail .railA11y').forEach(b=>b.hidden=!on||!!window.ACC_DRV);if(!on&&GUIDE.open)closeGuide()}
 function gdLang(){const o=window.MK_OVR,l=o&&o.lang&&o.lang!=='auto'?o.lang:o&&o.lang==='auto'?gdNameLang():LANG;return GD_TXT[l]?l:'en'}
 const gdNameLang=()=>GD_CITY_LANG[city]||'pl';
+function gdOpenT(t){if(GUIDE.open){if(GUIDE.tmode!==t)gdTSet(t);navMark();return}GUIDE.tmode=t;openGuide()}
 function openGuide(){if(!IDX)return;if(window.ACC_DRV){openTool('mk');return}   // (the driver: mKomputer in place of mSIP, wherever mSIP is opened from)
   if(MAP.open)closeMap();if(typeof DEP!=='undefined'&&DEP.open)closeDep();if(typeof JP!=='undefined'&&JP.open)closeJP();if(typeof TD!=='undefined')closeTool();
   document.getElementById('guideModal').hidden=false;GUIDE.open=true;navMark();document.documentElement.classList.add('gdOn');gdTopBtns(true);
@@ -4993,7 +4999,7 @@ function gdBack(){GUIDE.runStack=[];document.getElementById('gdSip').classList.r
 function gdRedraw(){const R=GUIDE.run;if(!R)return;if(R.tst)gdTstDraw();else if(GUIDE.redraw&&GUIDE.redraw.R===R&&!GUIDE.anim)GUIDE.redraw.f();else gdTick()}
 document.getElementById('gdSip').addEventListener('click',e=>{const r=e.target.closest('.gnRow.pick[data-j]');if(!r||!GUIDE.run||!(ACC.user&&ACC.mode==='admin'))return;GUIDE.trSel={run:GUIDE.run,j:+r.dataset.j,t:Date.now()};gdRedraw();setTimeout(()=>{if(GUIDE.trSel&&Date.now()-GUIDE.trSel.t>=19900)gdRedraw()},20100)});
 try{localStorage.removeItem('ztm.gdNew')}catch(e){}   // (the old look, gone: its setting removed too)
-function gdBackBtn(){const b=document.getElementById('gdBack');if(b)b.hidden=!GUIDE.run;{const t=document.getElementById('gdBackTop');if(t)t.hidden=!(GUIDE.open&&(GUIDE.run||GUIDE.stopSel))}const m=document.getElementById('gdOnMap');if(m)m.hidden=!GUIDE.run;const v=document.getElementById('gdVoice');if(v)v.hidden=!GUIDE.run}   // (the voice: only with a ride chosen)
+function gdBackBtn(){const b=document.getElementById('gdBack');if(b)b.hidden=!GUIDE.run;backTopUpd();const m=document.getElementById('gdOnMap');if(m)m.hidden=!GUIDE.run;const v=document.getElementById('gdVoice');if(v)v.hidden=!GUIDE.run}   // (the voice: only with a ride chosen)
 // the chosen ride on the map: its vehicle and its timetable (the map's reduced view)
 // (the ride on the map: that vehicle exactly – its id –, and the guide going on unseen, its announcements heard over the map)
 document.getElementById('gdOnMap').onclick=()=>{const R=GUIDE.run;if(!R)return;NAV_SILENT=true;try{closeGuide()}finally{NAV_SILENT=false}
@@ -5007,7 +5013,15 @@ async function gdReturn(){const R=GUIDE.ret;GUIDE.ret=null;GUIDE.run=null;closeG
 document.getElementById('gdBack').onclick=()=>{if(history.state&&history.state.gd)history.back();else gdBack()};
 // mSIP (on trial): the arrow back at the very top (no label); with no run open but a stop picked by hand, back to the
 // nearest stop – mSIP always looks for it by itself (the button of one's own position is gone)
-document.getElementById('gdBackTop').onclick=()=>{if(GUIDE.run){document.getElementById('gdBack').click();return}if(GUIDE.stopSel&&history.state&&history.state.gdStop){history.back();return}if(GUIDE.stopSel){const l=document.getElementById('gdLoc');if(l)l.click()}gdBackBtn()};
+// strzałka wstecz przy logo: zawsze widoczna; szara, gdy nie ma dokąd cofnąć (numer wpisu w historii: _i, dopisywany przy każdym pushState)
+{const P=history.pushState.bind(history),Rp=history.replaceState.bind(history),ix=()=>(history.state&&history.state._i)||0;
+  history.pushState=(st,t,u)=>{const r=P(Object.assign({},st||{},{_i:ix()+1}),t,u);backTopUpd();return r};
+  history.replaceState=(st,t,u)=>{const i=ix();return Rp(Object.assign({},st||{},{_i:i}),t,u)};
+  window.addEventListener('popstate',()=>setTimeout(backTopUpd,0))}
+setTimeout(()=>backTopUpd(),0);
+function backTopUpd(){const t=document.getElementById('gdBackTop');if(!t)return;const gd=typeof GUIDE!=='undefined'&&GUIDE.open&&(GUIDE.run||GUIDE.stopSel);
+  const can=gd||((history.state&&history.state._i)||0)>0;t.hidden=false;t.disabled=!can;t.classList.toggle('off',!can)}
+document.getElementById('gdBackTop').onclick=()=>{if(!(GUIDE.open&&(GUIDE.run||GUIDE.stopSel))){if(((history.state&&history.state._i)||0)>0)history.back();return}if(GUIDE.run){document.getElementById('gdBack').click();return}if(GUIDE.stopSel&&history.state&&history.state.gdStop){history.back();return}if(GUIDE.stopSel){const l=document.getElementById('gdLoc');if(l)l.click()}gdBackBtn()};
 // the run's buttons (the map, the announcements) in the top bar while mSIP is open; full screen and the account under "⋯"
 function gdTopBtns(on){const bar=document.querySelector('header.top .themebar'),home=document.querySelector('#guideModal .gdBtns');if(!bar||!home)return;
   ['gdOnMap','gdVoice'].forEach(id=>{const b=document.getElementById(id);if(!b)return;if(on){b.classList.add('plus');bar.prepend(b)}else{b.classList.remove('plus');home.append(b)}});
@@ -5347,7 +5361,9 @@ function setupMap(){
     el.animate(move?[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}]:[{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'})};
   document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=async()=>{const v=b.dataset.nav;if(v!=='more'&&b.getAttribute('aria-current')!=='page')requestAnimationFrame(()=>requestAnimationFrame(secIn));
     if(v==='more'){navMoreOpen();return}
-    if(v==='guide'){openGuide();return}if(GUIDE.open)closeGuide();
+    // (mSIP i mSIP (TEST): to samo okno, tryb testowy włączany lub wyłączany)
+    if(v==='guide'||v==='gdt'){gdOpenT(v==='gdt');return}if(GUIDE.open)closeGuide();
+    if(v==='mkt'||v==='mk'){MK.test=v==='mkt';if(TD.view==='mk'){closeTool()}openTool('mk');return}
     if(v==='takt'||v==='bryg'||v==='hub'||v==='adm'||v==='mkadm'||v==='msgadm'||v==='tm'||v==='dbd'||v==='mk'||v==='news'){openTool(v);return}
     closeTool();
     if(v==='jp'){if(!JP.open)openJP();return}
@@ -5727,7 +5743,9 @@ function depLayout(){const m=depEl();if(m.hidden)return;
   // narrow screens: the rows as large as the width allows (the boards then scroll), so the type stays readable
   // on the page: compact, the size of the page's other boards; full screen: the rows filling the screen, to be read from afar
   const gsz=matchMedia('(orientation:portrait) and (max-width:900px)').matches?Math.max(19,Math.min(26,innerWidth*.054)):Math.max(16,Math.min(32,innerWidth*.026,innerHeight*.034));   // (the mSIP's unit: its rows and type)
-  const rowh=!m.classList.contains('kiosk')?gsz*1.95:pe.clientWidth<760?Math.max(40,Math.min(64,pe.clientWidth/7)):Math.max(26,Math.min(h/(depCfg.rows+1.6),w/7.5));
+  // (pełny ekran: wiersze jak na stronie, nieco większe – nie rozciągnięte na cały ekran, co na monitorze 4K dawało olbrzymie litery;
+  // zmniejszone tylko wtedy, gdy wszystkie się nie mieszczą)
+  const rowh=!m.classList.contains('kiosk')?gsz*1.95:pe.clientWidth<760?Math.max(40,Math.min(64,pe.clientWidth/7)):Math.max(26,Math.min(gsz*1.95*1.3,h/(depCfg.rows+1.6),w/7.5));
   m.style.setProperty('--rowh',rowh+'px');m.style.setProperty('--nrows',depCfg.rows);
   m.style.setProperty('--c-badge',(rowh*1.15)+'px');m.style.setProperty('--c-time',(rowh*2.3)+'px');m.style.setProperty('--c-code',Math.max(rowh*.9,codeW(rowh))+'px')}
 // the platform column is as wide as its heading in the chosen language (e.g. "Nástupište")
@@ -6465,10 +6483,15 @@ async function openDep(){if(!IDX)return;if(MAP.open)closeMap();if(typeof JP!=='u
     if(st)st.textContent='Trwa ustalanie lokalizacji';
     navigator.geolocation.getCurrentPosition(async p=>{try{await depNearest(p.coords.latitude,p.coords.longitude)}catch(e){fail('Nie znaleziono przystanku w pobliżu')}},
       e=>fail(e.code===1?'Brak zgody na udostępnienie lokalizacji.':'Nie udało się ustalić lokalizacji.'),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}}
-function depKiosk(on){const m=depEl();m.classList.toggle('kiosk',on);setTimeout(()=>{depLayout();depRender()},60);
+// (pełny ekran tablicy zamyka: Esc, cofnięcie w przeglądarce lub przycisk wstecz telefonu – wpis w historii)
+function depKiosk(on){const m=depEl();const was=m.classList.contains('kiosk');m.classList.toggle('kiosk',on);setTimeout(()=>{depLayout();depRender()},60);
+  if(on&&!was){try{history.pushState(Object.assign({},history.state||{},{depK:1}),'',location.href)}catch(e){}}
+  else if(!on&&was&&history.state&&history.state.depK&&!DEP.kpop){DEP.kback=true;history.back()}
   if(on){if(m.requestFullscreen&&!document.fullscreenElement)m.requestFullscreen().catch(()=>{})}
   else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   setTimeout(depLayout,60)}
+window.addEventListener('popstate',e=>{if(DEP.kback){DEP.kback=false;e.stopImmediatePropagation();return}
+  if(depEl().classList.contains('kiosk')){DEP.kpop=true;try{depKiosk(false)}finally{DEP.kpop=false}e.stopImmediatePropagation()}},true);
 function closeDep(){const m=depEl();if(m.hidden)return;depKiosk(false);m.hidden=true;DEP.open=false;clearInterval(DEP.timer);clearInterval(DEP.tick);
   if(document.fullscreenElement===m)document.exitFullscreen().catch(()=>{});navMark()}
 // ---- settings window ----
@@ -6546,11 +6569,11 @@ const navMd=()=>(typeof ACC!=='undefined'&&ACC.user&&ACC.mode)||'';let NAV_SKIP=
 let NAV_READY=false,NAV_LAST='tt',NAV_CUR='tt',NAV_POP=false,NAV_SILENT=false,NAV_T=0;
 // every section its own address, like the pages of a website: #mapa, #odjazdy, #polaczenia, #msip, #takty, #brygady; the
 // timetables keep theirs (#l…, #t…, #s…), given back on the way back to them
-const NAV_HASH={map:'mapa',dep:'odjazdy',jp:'polaczenia',guide:'msip',takt:'takty',bryg:'brygady',hub:'hub',adm:'konta',mk:'mkomputer',mkadm:'mkomputer-ustawienia',msgadm:'wiadomosci',krt:'kreator',dbd:'dboard',tm:'networkmaker',news:'aktualnosci'};let NAV_PEND='';let TT_HASH='';
+const NAV_HASH={map:'mapa',dep:'odjazdy',jp:'polaczenia',guide:'msip',gdt:'msip-test',mkt:'mkomputer-test',takt:'takty',bryg:'brygady',hub:'hub',adm:'konta',mk:'mkomputer',mkadm:'mkomputer-ustawienia',msgadm:'wiadomosci',krt:'kreator',dbd:'dboard',tm:'networkmaker',news:'aktualnosci'};let NAV_PEND='';let TT_HASH='';
 function navUrl(v){const base=location.pathname+location.search;const h=location.hash.slice(1);
   if(h&&!Object.values(NAV_HASH).includes(h))TT_HASH=h;
   return base+(NAV_HASH[v]?'#'+NAV_HASH[v]:TT_HASH?'#'+TT_HASH:'')}
-function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();const v=(typeof GUIDE!=='undefined'&&GUIDE.open)?'guide':MAP.open?'map':(typeof DEP!=='undefined'&&DEP.open)?'dep':(typeof JP!=='undefined'&&JP.open)?'jp':(typeof TD!=='undefined'&&TD.view)?TD.view:'tt';
+function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();if(typeof backTopUpd==='function')setTimeout(backTopUpd,0);const v0=(typeof GUIDE!=='undefined'&&GUIDE.open)?(GUIDE.tmode?'gdt':'guide'):MAP.open?'map':(typeof DEP!=='undefined'&&DEP.open)?'dep':(typeof JP!=='undefined'&&JP.open)?'jp':(typeof TD!=='undefined'&&TD.view)?TD.view:'tt';const v=v0==='mk'&&typeof MK!=='undefined'&&MK.test?'mkt':v0;
   if(NAV_READY){try{sessionStorage.setItem('ztm.nav',v)}catch(e){}store.set('ztm.nav',[v,Date.now()])}
   // (one history step per change of section, taken when the change is complete: closing one view to open another is one step)
   NAV_CUR=v;if(NAV_READY&&!NAV_POP&&!NAV_SILENT){clearTimeout(NAV_T);NAV_T=setTimeout(()=>{if(!NAV_POP&&NAV_CUR!==NAV_LAST){try{history.pushState({ov:NAV_CUR,md:navMd()},'',navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){}else NAV_LAST=v;
@@ -6913,15 +6936,15 @@ window.addEventListener('popstate',e=>{if(OVL.skip){OVL.skip--;if(OVL.fix&&locat
   if(GUIDE.open&&!GUIDE.run&&GUIDE.stopSel&&!st.gdStop&&(st.ov||'tt')==='guide'){const l=document.getElementById('gdLoc');if(l)l.click();if(typeof gdBackBtn==='function')gdBackBtn();e.stopImmediatePropagation()}},true);
 window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.ov||'tt';
   // (wpis z innego trybu konta albo sekcja niedostępna teraz: pomijany – cofanie idzie dalej; po wielu takich – rozkłady)
-  {const md=navMd(),bad=(st.md!=null&&st.md!==md)||(want==='mk'&&(md==='admin'||compOff('mk')))||(['adm','mkadm','msgadm','tm'].includes(want)&&!window.ACC_ADMIN);
+  {const md=navMd(),bad=(st.md!=null&&st.md!==md)||(want==='mk'&&md!=='admin'&&compOff('mk'))||(want==='mkt'&&!window.ACC_ADMIN)||(['adm','mkadm','msgadm','tm'].includes(want)&&!window.ACC_ADMIN);
     if(bad){e.stopImmediatePropagation();if(++NAV_SKIP<40){history.back();return}NAV_SKIP=0;try{history.replaceState({ov:'tt',md},'',navUrl('tt'))}catch(_){}NAV_POP=true;try{if(GUIDE.open)closeGuide();if(MAP.open)closeMap();if(DEP.open)closeDep();if(JP.open)closeJP();closeTool()}finally{NAV_POP=false;NAV_LAST=NAV_CUR='tt'}return}NAV_SKIP=0}
   NAV_POP=true;
   try{const cur=NAV_LAST;
-    if(want!==cur){if(want!=='guide'&&GUIDE.open)closeGuide();if(want==='map'){if(typeof DEP!=='undefined'&&DEP.open)closeDep();await openMap()}
-      else if(want==='dep')await openDep();else if(want==='jp')await openJP();else if(want==='guide')openGuide();else if(want==='takt'||want==='bryg'||want==='hub'||want==='adm'||want==='mkadm'||want==='msgadm'||want==='tm'||want==='dbd'||want==='mk'||want==='news')openTool(want);
+    if(want!==cur){if(want!=='guide'&&want!=='gdt'&&GUIDE.open)closeGuide();if(want==='map'){if(typeof DEP!=='undefined'&&DEP.open)closeDep();await openMap()}
+      else if(want==='dep')await openDep();else if(want==='jp')await openJP();else if(want==='guide'||want==='gdt')gdOpenT(want==='gdt');else if(want==='mkt'){MK.test=true;openTool('mk')}else if(want==='mk'){MK.test=false;openTool('mk')}else if(want==='takt'||want==='bryg'||want==='hub'||want==='adm'||want==='mkadm'||want==='msgadm'||want==='tm'||want==='dbd'||want==='mk'||want==='news')openTool(want);
       else{if(GUIDE.open)closeGuide();if(MAP.open)closeMap();if(typeof DEP!=='undefined'&&DEP.open)closeDep();if(typeof JP!=='undefined'&&JP.open)closeJP();if(typeof TD!=='undefined')closeTool()}}
-    if(want==='guide'&&GUIDE.open&&GUIDE.run&&!st.gd)gdBack();
-    else if(want==='guide'&&GUIDE.open&&st.gd&&GUIDE.runStack&&GUIDE.runStack.length>(st.gs||0)){let r;while(GUIDE.runStack.length>(st.gs||0))r=GUIDE.runStack.pop();if(r)gdSwitch(r)}
+    if((want==='guide'||want==='gdt')&&GUIDE.open&&GUIDE.run&&!st.gd)gdBack();
+    else if((want==='guide'||want==='gdt')&&GUIDE.open&&st.gd&&GUIDE.runStack&&GUIDE.runStack.length>(st.gs||0)){let r;while(GUIDE.runStack.length>(st.gs||0))r=GUIDE.runStack.pop();if(r)gdSwitch(r)}
     if(want==='map'){if(st.run&&!RUN.d){const r=IDX.routes.find(x=>x.id===st.run.id);if(r)await openRunOnMap(Object.assign({r,sch:true,t:st.run.t0},st.run),[])}
       else if(!st.run&&RUN.d)closeRun()}
     if(want==='map'&&st.pop){await new Promise(r=>setTimeout(r,120));reopenStopPop(st.pop)}}
@@ -7095,7 +7118,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)accPull()}
 function accTools(on){document.querySelectorAll('.accOnly').forEach(l=>l.hidden=!on);
   if(!on){if(store.get('ztm.tools',false)){store.set('ztm.toolsAcc',true);tdRail(false)}}else if(store.get('ztm.toolsAcc',false)){store.set('ztm.toolsAcc',false);tdRail(true)}}
 function accShow(){const on=!!ACC.user;accTools(on);accMode();try{compApply()}catch(e){}if(typeof navOrder==='function')navOrder();if(typeof navApply==='function')setTimeout(navApply,0);window.ACC_ADMIN=accAdmin()&&ACC.mode==='admin';
-  {const tm=ACC_ADMIN||!compOff('gd.test');if(GUIDE.tmode!==tm){if(GUIDE.open)gdTSet(tm);else GUIDE.tmode=tm}}if(typeof mkNav==='function')mkNav();document.querySelectorAll('nav.rail .railHub').forEach(b=>b.hidden=!on||ACC.mode==='guest');
+  {const tm=!!ACC_ADMIN||!compOff('gd.test');document.querySelectorAll('nav.rail [data-nav=gdt]').forEach(b=>b.hidden=!tm);document.querySelectorAll('nav.rail [data-nav=mkt]').forEach(b=>b.hidden=!ACC_ADMIN);if(!tm&&GUIDE.tmode){if(GUIDE.open)gdTSet(false);else GUIDE.tmode=false}}if(typeof mkNav==='function')mkNav();document.querySelectorAll('nav.rail .railHub').forEach(b=>b.hidden=!on||ACC.mode==='guest');
   document.querySelectorAll('nav.rail .railAdm').forEach(b=>b.hidden=b.dataset.nav==='adm'?true:b.dataset.nav==='tm'?!tmOk():!ACC_ADMIN);   // (the administrator's sections: whether the tools are on or not)
   const t=document.getElementById('accTop');if(t){t.classList.toggle('on',on);t.title=on?ACC.user.name:trS('Zaloguj');t.setAttribute('aria-label',t.title)}
   accRender();if(TD.view==='hub')hubRender();if(TD.view==='adm'){if(ACC_ADMIN)accAdminRender();else closeTool()}if(TD.view==='mkadm'){if(ACC_ADMIN)mkAdmRender();else closeTool()}if(TD.view==='msgadm'){if(ACC_ADMIN)msgAdmRender();else closeTool()}if(TD.view==='tm'&&!tmOk())closeTool();
@@ -7722,7 +7745,7 @@ function mkStatusData(){const veh=String(store.get('ztm.mkVeh','')||'').trim(),R
   return {s:'off'}}
 // (sent when it changes – a stop passed, a trip begun or ended –, at most every 20 s, and while on a trip every 3 minutes for
 // the place: few writes into the server's store)
-async function mkStatusTick(){if(!ACC.user||!['driver','admin'].includes(ACC.user.role))return;const d=mkStatusData(),j=JSON.stringify(Object.assign({},d,{lat:0,lon:0,late:''})),dt=Date.now()-(MK.stT||0);
+async function mkStatusTick(){if(MK.test)return;if(!ACC.user||!['driver','admin'].includes(ACC.user.role))return;const d=mkStatusData(),j=JSON.stringify(Object.assign({},d,{lat:0,lon:0,late:''})),dt=Date.now()-(MK.stT||0);
   if(j===MK.stJ?(d.s==='off'||dt<180000):dt<20000)return;MK.stJ=j;MK.stT=Date.now();try{await accApi('konto/status',{method:'POST',body:d})}catch(e){}}
 setInterval(()=>{if(!document.hidden||MK.run)mkStatusTick()},30000);
 {const d=document.getElementById('accDlg');document.getElementById('accClose').onclick=accClose;d.onclick=e=>{if(e.target===d)accClose()};
@@ -8074,7 +8097,8 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 // four ahead; the whole run at the first fix), "at" a stop within 40 m of it, else on the way to the next; only forwards, each
 // stop announced once; far from the route (over 500 m) the place kept. Not while the driver is choosing a stop (the arrows), nor
 // for 20 s after one set by hand
-function mkGps(on){if(!on||!navigator.geolocation){if(MK.watch!=null){navigator.geolocation.clearWatch(MK.watch);MK.watch=null}MK.fix=null;return}
+function mkGps(on){if(MK.test)on=false;   // (mKomputer (TEST): bez GPS, pozycja przyciskami)
+  if(!on||!navigator.geolocation){if(MK.watch!=null){navigator.geolocation.clearWatch(MK.watch);MK.watch=null}MK.fix=null;return}
   if(MK.watch!=null)return;
   MK.watch=navigator.geolocation.watchPosition(p=>{const R=MK.run;if(!R)return;const h=[p.coords.latitude,p.coords.longitude];MK.fix={t:Date.now(),acc:p.coords.accuracy,d:null,pos:h,hd:p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>1?p.coords.heading:(MK.fix&&MK.fix.hd)};
     const P=R.ps.map(id=>IDX.stops[id]),last=P.length-1,cs=Math.cos(h[0]*Math.PI/180),xy=S=>[(S[3]-h[1])*cs*111320,(S[2]-h[0])*110540];
@@ -9617,11 +9641,12 @@ function dbdRender(){const A=document.getElementById('tdDbd');if(!A||TD.view!=='
   if(!DBD.ro){DBD.ro=new ResizeObserver(()=>{if(TD.view==='dbd')dbdPaint()});}DBD.ro.disconnect();DBD.ro.observe(A);
   dbdPaint();if(!DBD.anim)dbdAnim(true)}
 // the side bar by the mode: the driver's mKomputer in place of mSIP; no planner and no board for the driver and the administrator
-function mkNav(){const drv=!!(ACC.user&&ACC.mode==='driver');window.ACC_DRV=drv;const mkOn=ACC.mode!=='admin'&&!compOff('mk');document.querySelectorAll('nav.rail .railMk').forEach(b=>b.hidden=!mkOn);{const on=!!store.get('ztm.tools',false);document.querySelectorAll('nav.rail .railTool[data-nav=bryg]').forEach(b=>b.hidden=!on&&!drv)}
+function mkNav(){const drv=!!(ACC.user&&ACC.mode==='driver');window.ACC_DRV=drv;const mkOn=(ACC.mode==='admin'&&!!window.ACC_ADMIN)||!compOff('mk');document.querySelectorAll('nav.rail .railMk').forEach(b=>b.hidden=!mkOn);{const on=!!store.get('ztm.tools',false);document.querySelectorAll('nav.rail .railTool[data-nav=bryg]').forEach(b=>b.hidden=!on&&!drv)}
   document.querySelectorAll('nav.rail .railA11y').forEach(b=>b.hidden=drv||!store.get('ztm.a11y',false));
   if(drv&&GUIDE.open)closeGuide();if(!drv&&TD.view==='mk')closeTool();
   // (the driver's and the administrator's modes: no journey planner and no departure board)
-  const staff=!!(ACC.user&&(ACC.mode==='driver'||ACC.mode==='admin'));document.querySelectorAll('nav.rail [data-nav=dep],nav.rail [data-nav=jp]').forEach(b=>b.hidden=staff);
+  const staff=!!(ACC.user&&ACC.mode==='driver');   // (administrator: wszystko dostępne)
+  document.querySelectorAll('nav.rail [data-nav=dep],nav.rail [data-nav=jp]').forEach(b=>b.hidden=staff);
   if(staff&&((typeof DEP!=='undefined'&&DEP.open)||(typeof JP!=='undefined'&&JP.open))){const t=document.querySelector('nav.rail [data-nav=tt]');if(t)t.click()}}
 // the top bar's menus: one open at a time – opening one (or the search) closes the others
 {const M=[['cityBtn','cityMenu'],['langBtn','langMenu'],['accTop','accMenu'],['setBtn','setPanel']];
@@ -9632,7 +9657,7 @@ function mkNav(){const drv=!!(ACC.user&&ACC.mode==='driver');window.ACC_DRV=drv;
 // ---- Personalizacja (the account's menu): what the side / bottom bar shows – each section on the bar, in the menu "Więcej"
 // or not at all, their order; and, where the bar has no room (a phone), the last ones put into "Więcej" by themselves. Kept
 // with the account. (A section the account or the settings do not offer – the tools, mKomputer… – is listed only when offered)
-const NAV_N={hub:'Hub',tt:'Rozkłady',map:'Mapa',dep:'Odjazdy',jp:'Połączenia',news:'Aktualności',guide:'mSIP',mk:'mKomputer',bryg:'Brygady',takt:'Takty',adm:'Konta',mkadm:'Zarządzanie',msgadm:'Wiadomości',tm:'NetworkMaker',dbd:'dBoard'};
+const NAV_N={hub:'Hub',tt:'Rozkłady',map:'Mapa',dep:'Odjazdy',jp:'Połączenia',news:'Aktualności',guide:'mSIP',mk:'mKomputer',mkt:'mKomputer (TEST)',gdt:'mSIP (TEST)',bryg:'Brygady',takt:'Takty',adm:'Konta',mkadm:'Zarządzanie',msgadm:'Wiadomości',tm:'NetworkMaker',dbd:'dBoard'};
 const persCfg=()=>{const c=ACC.data.navCfg=ACC.data.navCfg||{place:{},auto:true};c.place=c.place||{};c.auto=true;   /* (what does not fit on the bar always goes to „Więcej”) */if(!c.dbd0){c.dbd0=1;if(!c.place.dbd)c.place.dbd='off'}if(!c.hub0){c.hub0=1;if(!c.place.hub)c.place.hub='off'}return c};   // (dBoard and the Hub: hidden until shown in the personalisation)
 function navApply(){const nav=document.querySelector('nav.rail');if(!nav)return;const c=ACC.user?persCfg():{place:{dbd:'off'},auto:false};
   const all=[...nav.querySelectorAll('[data-nav]:not([data-nav=more])')];all.forEach(b=>{const pl=c.place[b.dataset.nav]||'bar';b.classList.toggle('navOff',pl!=='bar'&&b.dataset.nav!=='tt');b.classList.remove('navOver')});
@@ -9789,7 +9814,7 @@ async function tkRender(){if(!IDX)return;tkLoad();const box=document.getElementB
   inp.addEventListener('keydown',e=>{inp.setCustomValidity('');if(e.key==='Enter'||e.key==='+'||e.key===','){e.preventDefault();add()}
     else if(e.key==='Backspace'&&!inp.value&&TK.lines.length){TK.lines.pop();TK.C=null;tkSave();tkRender().then(()=>document.getElementById('tkIn').focus())}});
   const main=document.getElementById('tkMain');
-  if(!TK.lines.length){main.innerHTML='<div class="tdMsg">Dodaj co najmniej jedną linię, np. dwie linie jeżdżące tą samą trasą, aby zobaczyć ich łączny takt.</div>';return}
+  if(!TK.lines.length){main.innerHTML='';return}
   const rs=TK.lines.map(lineIn);const key=rs.map(r=>r.id).join('_');
   if(!TK.C||TK.ckey!==key){main.innerHTML='<p class="loading">Trwa wczytywanie rozkładów</p>';
     try{TK.C=rs.length===1?singleCombo(rs[0],await loadRoute(rs[0].id)):await buildCombo(key)}catch(e){main.innerHTML='<div class="tdMsg">Nie udało się wczytać rozkładów.</div>';return}TK.ckey=key}
