@@ -795,7 +795,20 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
 /* mSIP: podgląd mapy w górnej połowie przesiadek, przewijane długie nazwy przystanków, nazwy na wysokości kropek (symbole linii pod
    nimi), większe symbole linii, większy górny pasek, węższa kolumna przesiadek */
 .gnMapS{flex:1 1 50%;min-height:0;position:relative;overflow:hidden;border-top:2px solid var(--sL);background:var(--bH)}
-.gnMap,.gnMT,.gnMO{position:absolute;inset:0}.gnMO{width:100%;height:100%}.gnMT img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+.gnMap,.gnMT,.gnMO{position:absolute;inset:0}.gnMO{width:100%;height:100%}.gnMB{position:absolute;inset:0;pointer-events:none}
+.gnB{position:absolute;--rowh:26px;--d-bg:#1d2126;--d-bar:#000;--d-head:#15181c;--d-row:#1d2126;--d-row2:#1d2126;--d-sep:#30363d;--d-fg:#f2f4f6;--d-dim:#9aa3ad;
+  background:var(--d-bg);color:var(--d-fg);font-family:Roboto,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;line-height:1.2;box-shadow:2px 3px 0 rgba(0,0,0,.18);outline:2px solid var(--d-sep)}
+.gnB.lt{--d-bg:#e9ecee;--d-bar:#fff;--d-head:#d5dade;--d-row:#fff;--d-row2:#f4f6f7;--d-sep:#d0d5d9;--d-fg:#14181b;--d-dim:#5c656c}
+.gnB.me{outline-color:var(--bc)}
+.gnB .dTitle{height:26px;min-height:0;box-sizing:border-box;padding:0 8px;gap:8px}
+.gnB .dTitle b{font-size:12.5px}
+.gnB .gnBp{flex:none;font-weight:800;font-size:13px;white-space:nowrap}.gnB .gnBp svg.pole,.gnBl svg.pole{height:.95em;width:auto;vertical-align:-.12em;margin-right:.18em}
+.gnB .gnBc{display:flex;flex-wrap:wrap;gap:3px;padding:3px 6px;background:var(--d-head)}
+.gnB .dBadge{height:20px;min-width:20px;width:20px;font-size:11.5px;justify-self:start}.gnB .dBadge.len3{font-size:9.5px}.gnB .dBadge.len4{font-size:8px}.gnB .dBadge.long{width:auto;font-size:8px;padding:0 3px}
+.gnB .dRow{height:26px;box-sizing:border-box;grid-template-columns:20px minmax(0,1fr) auto;column-gap:7px;padding:0 8px;border-bottom-width:1px}
+.gnB .dRow:last-child{border-bottom:0}.gnB .dDest{font-size:12.5px;padding:0;text-overflow:ellipsis}.gnB .dTime{font-size:12.5px;padding:0}
+.gnBl{position:absolute;font:800 14px Roboto,sans-serif;color:#14171a;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.gnMT img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
 .gnTr>.gnTrL,.gnTr>.gnTrE{flex:1 1 50%}
 .gnTrR .ds{text-overflow:clip!important}.gnTrR .ds>span{display:inline-block}
 .gnTrR .ds>span.mq{animation:gnMq linear infinite}
@@ -1998,7 +2011,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795989932;
+const APP_BUILD=1795990603;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5110,7 +5123,7 @@ function gdChsFit(root){const L=root.querySelector('.gnTrL');if(!L)return;const 
 // miejsca po każdym odświeżeniu wyświetlacza), kafelki z pamięci przeglądarki
 const GNM={el:null,img:new Map()};
 function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||R._sel==null)return;
-  if(!GNM.el){GNM.el=document.createElement('div');GNM.el.className='gnMap';GNM.el.innerHTML='<div class="gnMT"></div><svg class="gnMO" aria-hidden="true"></svg>'}
+  if(!GNM.el){GNM.el=document.createElement('div');GNM.el.className='gnMap';GNM.el.innerHTML='<div class="gnMT"></div><svg class="gnMO" aria-hidden="true"></svg><div class="gnMB"></div>'}
   slot.appendChild(GNM.el);const W=slot.clientWidth,H=slot.clientHeight;if(W<60||H<60)return;
   const sel=R._sel,hd=R._hd,mp=R.mp||{},S0=IDX.stops[R.ps[sel]];if(!S0)return;
   const atStop=sel!==hd||!mp.h||mp.cur!=null||mp.dB<150;
@@ -5144,40 +5157,37 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
     const P=cplx.map(([k,X])=>{const D=LST.filter(d=>d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+90).sort((a,b)=>a.t-b.t),Ls=[];LST.forEach(d=>{if(d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+120&&!Ls.some(r=>r.n===d.r.n))Ls.push(d.r)});
       return {k,X,x:X3(X[3]),y:Y3(X[2]),L:Ls.sort(ord),D:D.slice(0,3)}});
     P.sort((a,b)=>a.y-b.y);GNM.boxes=[];
-    // symbol linii jak w całej stronie: tramwaj i kolej – koło, autobus – kwadrat (numery trzycyfrowe mniejszą czcionką, nie w prostokącie)
-    const chipS=(r,x0,y0,h)=>{const s_=depStyle(r),n=String(r.n),rd=s_.shape==='circle'||r.t==='tram'||r.t==='rail',w=n.length>3?h*1.35:h,fs=h*(n.length<=2?.58:n.length===3?.46:.42);
-      return [(rd?`<circle cx="${x0+w/2}" cy="${y0+h/2}" r="${h/2}" fill="${s_.bg}"/>`:`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${s_.bg}"/>`)+`<text x="${x0+w/2}" y="${y0+h/2+fs*.36}" text-anchor="middle" ${FS} font-weight="700" font-size="${fs.toFixed(1)}" fill="${s_.fg}">${esA(n)}</text>`,w]};
-    // słupek: okrągła tabliczka z „H” na słupku z podstawą (jak symbol słupka w rozkładach), z białą obwódką
-    const pole=(c,big)=>{const k=big?1.25:1;return `<g transform="scale(${k})"><path d="M0 -2V-30" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M0 -2V-30" stroke="${c}" stroke-width="3" stroke-linecap="round"/><ellipse cx="0" cy="-1" rx="6" ry="2.2" fill="${c}" stroke="#fff" stroke-width="1.5"/><rect x="-9" y="-46" width="18" height="18" rx="3" fill="#fff" stroke="${c}" stroke-width="3"/><path d="M-3.6 -41.5v9M3.6 -41.5v9M-3.6 -37h7.2" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></g>`};
-    const poleI=(c,x0,y0)=>`<g transform="translate(${x0},${y0})"><rect x=".9" y=".9" width="9.2" height="7.6" rx="1.6" fill="none" stroke="${c}" stroke-width="1.8"/><path d="M5.5 8.5v8.5M3 17h5" stroke="${c}" stroke-width="1.8" fill="none"/></g>`;
-    const hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
-    P.forEach(q=>{const me=q.k===own;o+=`<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})">${pole(me?col:'#14171a',me)}</g>`});
-    // (kolejność: własny peron, potem perony z największą liczbą odjazdów; tablica, która nie mieści się bez nakładania – nie rysowana,
-    // przy słupku zostaje sam numer peronu; najwyżej 5 tablic)
-    const PQ=P.slice().sort((a,b)=>(b.k===own)-(a.k===own)||b.D.length-a.D.length||b.L.length-a.L.length);let nB=0;
-    PQ.forEach(q=>{const me=q.k===own,c=me?col:'#14171a',x=q.x,y=q.y,lb=q.X[1]||'',BW=258,HH=26;
-      const lab=()=>{if(lb)o+=`<text x="${(x+13).toFixed(1)}" y="${(y-40).toFixed(1)}" ${FS} font-weight="800" font-size="16" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="4">${esA(lb)}</text>`};
-      if(!q.D.length&&!me||nB>=5){lab();return}
-      // minitablica jak tablica odjazdów: pasek z nazwą (numer peronu przy symbolu słupka po prawej), symbole linii, trzy odjazdy
-      let lx=8,ly=HH+7,chips='';q.L.forEach(r=>{const w=String(r.n).length>3?27:20;if(lx+w>BW-8){lx=8;ly+=24}const [h_]=chipS(r,lx,ly,20);chips+=h_;lx+=w+4});
-      const top=q.L.length?ly+28:HH+6,RH=24,bh=top+q.D.length*RH+(q.D.length?4:0);
-      const C=[[x+18,y-40-bh/2],[x+18,y-56-bh],[x+18,y+10],[x-BW-18,y-40-bh/2],[x-BW-18,y-56-bh],[x-BW-18,y+10],[x-BW/2,y-64-bh],[x-BW/2,y+14]];
+    // słupek: ten sam symbol co w rozkładach (POLE – tabliczka na słupku z podstawą), powiększony, z białą obwódką
+    const PK=3.2,pole=(c,big)=>{const k=big?PK*1.2:PK,d='M.75 .75h7.5v6h-7.5zM4.5 6.75V13.5M2.5 13.25h4';
+      return `<g transform="translate(${(-4.5*k).toFixed(1)},${(-13.5*k).toFixed(1)}) scale(${k})"><path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x=".75" y=".75" width="7.5" height="6" rx="1.5" fill="#fff" stroke="${c}" stroke-width="1.5"/><path d="M4.5 6.75V13.5M2.5 13.25h4" fill="none" stroke="${c}" stroke-width="1.5"/></g>`};
+    const hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3],PH=14*PK;
+    // (słupki bez odjazdów w najbliższym czasie – pominięte; własny zostaje)
+    const PV=P.filter(q=>q.D.length||q.k===own);
+    PV.forEach(q=>{const me=q.k===own;o+=`<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})">${pole(me?col:'#14171a',me)}</g>`});
+    // minitablice jak Tablica (te same klasy i kolory, motyw jak w Tablicy): pasek z nazwą i numerem peronu przy symbolu słupka,
+    // symbole linii z peronu, trzy najbliższe odjazdy; kolejność: własny peron, potem perony z największą liczbą odjazdów;
+    // tablica, która nie mieści się bez nakładania – nie rysowana (przy słupku zostaje sam numer peronu); najwyżej 5 tablic
+    const lt=depCfg.theme==='light'||(depCfg.theme==='page'&&pageLight()),BW=258,HH=26,RH=26;let hb='';
+    const PQ=PV.slice().sort((a,b)=>(b.k===own)-(a.k===own)||b.D.length-a.D.length||b.L.length-a.L.length);let nB=0;
+    PQ.forEach(q=>{const me=q.k===own,c=me?col:'#14171a',x=q.x,y=q.y,lb=q.X[1]||'';
+      const lab=()=>{if(lb)hb+=`<span class="gnBl" style="left:${(x+16).toFixed(1)}px;top:${(y-PH-4).toFixed(1)}px">${POLE}${esA(lb)}</span>`};
+      if(!q.D.length||nB>=5){lab();return}
+      let lx=6,nr=1;q.L.forEach(r=>{const w=String(r.n).length>4?String(r.n).length*7+8:20;if(lx+w>BW-6){lx=6;nr++}lx+=w+3});
+      const sh_=q.L.length?nr*23+5:0,bh=HH+sh_+q.D.length*RH;
+      const C=[[x+20,y-PH/2-bh/2],[x+20,y-PH-10-bh],[x+20,y+8],[x-BW-20,y-PH/2-bh/2],[x-BW-20,y-PH-10-bh],[x-BW-20,y+8],[x-BW/2,y-PH-18-bh],[x-BW/2,y+12]];
       let best=null,bs=1e9;C.forEach(([cx_,cy_],ci)=>{const bx_=Math.max(3,Math.min(W-BW-3,cx_)),by_=Math.max(3,Math.min(H-bh-3,cy_)),r_=[bx_,by_,BW,bh];
-        const sc=ci*3+Math.hypot(bx_-cx_,by_-cy_)+GNM.boxes.filter(b=>hit(r_,b)).length*800+P.filter(p2=>hit(r_,[p2.x-12,p2.y-58,24,60])).length*400;if(sc<bs){bs=sc;best=r_}});
+        const sc=ci*3+Math.hypot(bx_-cx_,by_-cy_)+GNM.boxes.filter(b=>hit(r_,b)).length*800+PV.filter(p2=>hit(r_,[p2.x-16,p2.y-PH-4,32,PH+6])).length*400;if(sc<bs){bs=sc;best=r_}});
       if(bs>=400&&!me){lab();return}nB++;
-      const [bx,by]=best;GNM.boxes.push(best);const ax=Math.max(bx,Math.min(bx+BW,x)),ay=Math.max(by,Math.min(by+bh,y-36));
-      o+=`<path d="M${x.toFixed(1)} ${(y-36).toFixed(1)}L${ax.toFixed(1)} ${ay.toFixed(1)}" stroke="${c}" stroke-width="2"/>`;
-      o+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)})"><rect x="2" y="3" width="${BW}" height="${bh}" fill="#000" opacity=".18"/><rect width="${BW}" height="${bh}" fill="#fff" stroke="${c}" stroke-width="2"/><rect width="${BW}" height="${HH}" fill="${c}"/>`;
-      const fg=me?(txtOf(R.r)||'#fff'):'#fff',lw=lb?lb.length*9+20:0,mx=Math.floor((BW-16-lw)/7.6),nmT=q.X[0];
-      o+=`<text x="8" y="18" ${FS} font-weight="700" font-size="14.5" fill="${fg}">${esA(nmT.length>mx?nmT.slice(0,mx-1)+'…':nmT)}</text>`;
-      if(lb)o+=poleI(fg,BW-lw-2,5)+`<text x="${BW-8}" y="18.5" text-anchor="end" ${FS} font-weight="800" font-size="15" fill="${fg}">${esA(lb)}</text>`;
-      o+=chips;
-      q.D.forEach((d,j)=>{const yy=top+j*RH;if(j)o+=`<path d="M8 ${yy-2}H${BW-8}" stroke="#e3e6e9"/>`;const [h_,ww]=chipS(d.r,8,yy+1,19),m=Math.max(0,Math.round(d.t-nowM)),mt=m<1?'<1 min':m+' min',hd=String(d.head||''),hm=Math.floor((BW-ww-74)/7.1);
-        o+=h_+`<text x="${14+ww}" y="${yy+15.5}" ${FS} font-weight="500" font-size="13.5" fill="#14171a">${esA(hd.length>hm?hd.slice(0,hm-1)+'…':hd)}</text><text x="${BW-8}" y="${yy+15.5}" text-anchor="end" ${FS} font-weight="800" font-size="13.5" fill="#14171a">${mt}</text>`});
-      o+=`</g>`})}
+      const [bx,by]=best;GNM.boxes.push(best);const ty=y-PH*.75,ax=Math.max(bx,Math.min(bx+BW,x)),ay=Math.max(by,Math.min(by+bh,ty));
+      o+=`<path d="M${x.toFixed(1)} ${ty.toFixed(1)}L${ax.toFixed(1)} ${ay.toFixed(1)}" stroke="${c}" stroke-width="2"/>`;
+      const bd=r=>depBadge(r,'dBadge').outerHTML;
+      hb+=`<div class="gnB${lt?' lt':''}${me?' me':''}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px;width:${BW}px;--bc:${c}"><div class="dTitle"><b>${esA(q.X[0])}</b>${lb?`<span class="gnBp">${POLE}${esA(lb)}</span>`:''}</div>`
+        +(q.L.length?`<div class="gnBc">${q.L.map(bd).join('')}</div>`:'')
+        +q.D.map(d=>`<div class="dRow">${bd(d.r)}<div class="dDest">${esA(d.head||'')}</div><div class="dTime">${brdTime(d,nowM,city)}</div></div>`).join('')+`</div>`});
+    GNM.hb=hb}
   else{R.ps.forEach(id=>{const P=IDX.stops[id];if(!P)return;const x=X(P[3]),y=Y(P[2]);if(x<-20||y<-20||x>W+20||y>H+20)return;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" stroke="${col}" stroke-width="3"/>`});
     o+=`<circle cx="${(W/2).toFixed(1)}" cy="${(H/2).toFixed(1)}" r="11" fill="${col}" stroke="#fff" stroke-width="3.5"/>`}
-  GNM.el.lastChild.outerHTML=o.replace('<svg ','<svg class="gnMO" aria-hidden="true" ')+'</svg>'}
+  GNM.el.children[1].outerHTML=o.replace('<svg ','<svg class="gnMO" aria-hidden="true" ')+'</svg>';GNM.el.lastChild.innerHTML=atStop?GNM.hb||'':''}
 // długie nazwy przystanków przesiadek przewijane zamiast wielokropka (stałe tempo; przesunięcie liczone od zegara, więc odświeżenie
 // wyświetlacza nie zaczyna przewijania od nowa)
 // symbole linii, które nie mieszczą się w jednym wierszu, przechodzą do następnego: wiersz przystanku rośnie po równo u góry i u dołu
