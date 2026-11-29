@@ -975,6 +975,7 @@ ROWS = [
     ("Polska", "Poland", "Polen", "Poľsko", "Polsko"),
     ("Brak innych odjazdów z przystanku w ciągu najbliższej godziny", "No other departures from this stop within the next hour", "In der nächsten Stunde keine weiteren Abfahrten von dieser Haltestelle", "Žiadne ďalšie odchody zo zastávky v nasledujúcej hodine", "Žádné další odjezdy ze zastávky v příští hodině"),
     ("przez", "via", "über", "cez", "přes"),
+    ("Tablica Kierunkowa", "Destination Display", "Zielanzeige", "Smerová tabuľa", "Směrová tabule"),
 ]
 
 WEEKDAYS = {
