@@ -759,6 +759,8 @@ header.top #cityBtn>svg:last-child{display:none!important}
 .dbdDev{position:relative}.dbdBEd{position:absolute;box-sizing:border-box;border:2px solid var(--brand);background:rgba(0,0,0,.55);color:#fff;font:700 1.1rem Roboto,sans-serif;padding:0 8px;border-radius:0;outline:none;text-transform:uppercase}.dbdBEd[hidden]{display:none}
 .dbdFdCur>div{display:flex;align-items:center;justify-content:flex-start!important;gap:8px}.dbdFdCur .dbdUp{width:auto!important;flex:none;border:0!important;background:none;padding:4px;margin:0 4px 0 0;cursor:pointer;color:var(--fg);display:inline-grid;place-items:center}
 @media (max-width:760px){.dbdGrid{grid-template-columns:minmax(0,1fr)!important}.dbdGrid>*{grid-column:1/-1!important}}
+.jpOptB{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.jpOptB svg{flex:none}.jpOptP{display:flex;flex-direction:column;gap:8px;left:0;right:auto}.jpOptP label{display:flex;align-items:center;gap:8px}.jpOptP b{margin-top:4px}
+.jpOpts{margin-top:8px;justify-content:flex-start;gap:8px}
 svg .fl{fill:transparent}svg .fd{fill:currentColor}:root[data-theme="dark"] svg .fl{fill:currentColor}:root[data-theme="dark"] svg .fd{fill:transparent}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg .fl{fill:currentColor}:root:not([data-theme="light"]) svg .fd{fill:transparent}}
 #gdToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:var(--fg);color:var(--bg);padding:10px 16px;font-size:.92rem;max-width:min(520px,calc(100vw - 32px));text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}#gdToast[hidden]{display:none}
 html #pdfBtn{border:1px solid var(--line)!important;border-radius:0!important}   /* (obramowanie jak przy pozostałych przyciskach także w płaskim motywie) */
@@ -1644,8 +1646,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
     <div class="jpPt"><span class="jpDot b">B</span><input type="text" id="jpTo" placeholder="Dokąd? Przystanek, adres lub punkt na mapie" autocomplete="off" aria-label="Cel podróży"></div></div>
    <button type="button" class="jpSwap" id="jpSwap" title="Zamień początek i cel" aria-label="Zamień początek i cel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4.5 7.5L8 4l3.5 3.5M16 20V5M12.5 16.5L16 20l3.5-3.5"/></svg></button>
    <ul class="gsList jpAc" id="jpAc" role="listbox" hidden></ul></div>
-  <div class="jpWhen"><div class="seg" role="group" aria-label="Godzina"><button type="button" data-jw="dep" aria-pressed="true">Odjazd</button><button type="button" data-jw="arr" aria-pressed="false">Przyjazd</button></div><select id="jpDate" aria-label="Dzień" hidden></select><span class="jdWrap"><button type="button" class="btn wksel jdBtn" id="jpDateBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Dzień"></button><ul class="lnAc jdList" id="jpDateList" role="listbox" hidden></ul></span><input type="hidden" id="jpTime"><span class="tpWrap"><button type="button" class="tpBtn" id="jpTimeBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Godzina">--:--</button><div class="tpPanel" id="jpTimePanel" hidden><div class="tpTabs"><button type="button" class="tpNow" id="jpTimeNow">Teraz</button><button type="button" data-tpt="h" aria-pressed="true">Godzina</button><button type="button" data-tpt="d" aria-pressed="false">Dzień</button></div><div class="tpPane" data-tpp="h"><div class="tpCols"><ul class="tpH" aria-label="Godzina"></ul><ul class="tpM" aria-label="Minuty"></ul></div></div><div class="tpPane" data-tpp="d" hidden><div class="tpCalHead"><button type="button" class="tpPrev" aria-label="Poprzedni miesiąc">‹</button><b class="tpMon"></b><button type="button" class="tpNext" aria-label="Następny miesiąc">›</button></div><div class="tpCal" role="grid"></div></div></div></span></div>
-  <div class="jpPrefLine"><span id="jpPrefTxt"></span><button type="button" id="jpPrefBtn">zmień</button></div>
+  <div class="jpWhen"><div class="seg" role="group" aria-label="Godzina"><button type="button" data-jw="dep" aria-pressed="true">Odjazd</button><button type="button" data-jw="arr" aria-pressed="false">Przyjazd</button></div><select id="jpDate" aria-label="Dzień" hidden></select><span class="jdWrap"><button type="button" class="btn wksel jdBtn" id="jpDateBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Dzień"></button><ul class="lnAc jdList" id="jpDateList" role="listbox" hidden></ul></span><input type="hidden" id="jpTime"><span class="tpWrap"><button type="button" class="tpBtn" id="jpTimeBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Godzina">--:--</button><div class="tpPanel" id="jpTimePanel" hidden><div class="tpTabs"><button type="button" class="tpNow" id="jpTimeNow">Teraz</button><button type="button" data-tpt="h" aria-pressed="true">Godzina</button><button type="button" data-tpt="d" aria-pressed="false">Dzień</button></div><div class="tpPane" data-tpp="h"><div class="tpCols"><ul class="tpH" aria-label="Godzina"></ul><ul class="tpM" aria-label="Minuty"></ul></div></div><div class="tpPane" data-tpp="d" hidden><div class="tpCalHead"><button type="button" class="tpPrev" aria-label="Poprzedni miesiąc">‹</button><b class="tpMon"></b><button type="button" class="tpNext" aria-label="Następny miesiąc">›</button></div><div class="tpCal" role="grid"></div></div></div></span></div><div class="jpWhen jpOpts"><span class="tpWrap"><button type="button" class="tpBtn jpOptB" id="jpPrefB" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span id="jpPrefTxt"></span></button><div class="tpPanel jpOptP" id="jpPrefP" hidden></div></span><span class="tpWrap" id="jpModesW"><button type="button" class="tpBtn jpOptB" id="jpModesB" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="2.5"/><path d="M5 11h14M8.5 17l-2 3.5M15.5 17l2 3.5"/><circle cx="9" cy="14" r=".6" fill="currentColor"/><circle cx="15" cy="14" r=".6" fill="currentColor"/></svg><span id="jpModesTxt"></span></button><div class="tpPanel jpOptP" id="jpModesP" hidden></div></span></div>
   <button type="button" class="jpGo" id="jpGo">Wyszukaj połączenie</button>
   <p class="hint jpMsg" id="jpMsg"></p>
   <ol class="jpRes" id="jpRes"></ol>
@@ -1673,14 +1674,24 @@ const ICONS={
  nightmix:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(-6 3) scale(.74)"><path d="M19 13h26c4 0 6 3 6 6v32c0 2-1 3-3 3H16c-2 0-3-1-3-3V19c0-3 2-6 6-6z"/><path d="M22 4h20M32 4v9"/><path d="M24 17h16"/><path d="M16 22h32v13c0 2-2 4-4 4H20c-2 0-4-2-4-4z"/><path d="M18 45l5 1M46 45l-5 1M25 49h14"/><path d="M18 54v4h4v-4M42 54v4h4v-4"/></g><g transform="translate(15 14) scale(.74)"><path style="fill:var(--bg)" d="M15 9h34c2 0 4 2 4 4v39H11V13c0-2 2-4 4-4z"/><path d="M20 13.5h24"/><path d="M14 18h36v15L16 38c-1 0-2-1-2-2z"/><path d="M11 19H7v9M53 19h4v9"/><path d="M15 45h6M43 45h6M27 47h10"/><path d="M15 52v4h6v-4M43 52v4h6v-4"/></g><path d="M58 4a7 7 0 1 0 4 12a6 6 0 0 1-4-12z" fill="currentColor" stroke="none"/></svg>',
  combo:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(-6 1) scale(.78)"><path d="M19 13h26c4 0 6 3 6 6v32c0 2-1 3-3 3H16c-2 0-3-1-3-3V19c0-3 2-6 6-6z"/><path d="M22 4h20M32 4v9"/><path d="M24 17h16"/><path d="M16 22h32v13c0 2-2 4-4 4H20c-2 0-4-2-4-4z"/><path d="M18 45l5 1M46 45l-5 1M25 49h14"/><path d="M18 54v4h4v-4M42 54v4h4v-4"/></g><g transform="translate(17 12) scale(.78)"><path style="fill:var(--bg)" d="M15 9h34c2 0 4 2 4 4v39H11V13c0-2 2-4 4-4z"/><path d="M20 13.5h24"/><path d="M14 18h36v15L16 38c-1 0-2-1-2-2z"/><path d="M11 19H7v9M53 19h4v9"/><path d="M15 45h6M43 45h6M27 47h10"/><path d="M15 52v4h6v-4M43 52v4h6v-4"/></g></svg>'
 };
-const PALETTE={'4':'#2e9d48','7':'#6d4c41','127':'#bf360c','141':'#2e7d32','147':'#ad1457','26':'#7b1fa2','27':'#00897b','137':'#ef6c00','190':'#5c6bc0','R':'#8b1a1a','S1':'#1f9a3e','S2':'#d7263d','S22':'#d7263d','194':'#00838f','2':'#2e9d48','3':'#f07c00','6':'#d7263d','8':'#3a5fbf','9':'#5a2d82','10':'#0a8f8f','11':'#c2185b','12':'#0b6fa8',
+const PALETTE={'4':'#2e9d48','7':'#6d4c41','127':'#bf360c','141':'#2e7d32','147':'#ad1457','26':'#7b1fa2','27':'#00897b','137':'#ef6c00','190':'#5c6bc0','R':'#8b1a1a','S1':'#1f9a3e','S2':'#d7263d','S22':'#d7263d','R3':'#b1120f','RE3':'#b1120f','R11':'#aec812','R12':'#f4a84a','RE7':'#ec7e05','R31':'#0e9bd3','RE31':'#0e9bd3','194':'#00838f','2':'#2e9d48','3':'#f07c00','6':'#d7263d','8':'#3a5fbf','9':'#5a2d82','10':'#0a8f8f','11':'#c2185b','12':'#0b6fa8',
  '148':'#9e7b00','154':'#1565c0','199':'#b71c1c','213':'#6a1b9a','295':'#00838f','T8':'#3a5fbf','M32':'#bf360c'};
 const EXTRA=['#e4572e','#2a6fdb','#3c9d3c','#9c27b0','#00838f','#ef6c00','#5c6bc0','#c0392b','#16a085','#8e44ad','#d35400','#2c7a7b'];
 const colorFor=l=>{if(PALETTE[l])return PALETTE[l];let h=0;for(const c of l)h=(h*31+c.charCodeAt(0))>>>0;return EXTRA[h%EXTRA.length]};
 // a line's own colour where the data gives one (Krynica-Zdrój and Muszyna), otherwise by its number
 // colours that differ from the common ones in one area (Nowy Sącz: 7 and 23 are one loop in two directions)
 const AREA_COLORS={ns:{'7':'#ef6c00','23':'#ef6c00','41':'#2a6fdb'}};
-const colOf=r=>r.k||(AREA_COLORS[areaOf(r)]||{})[r.n]||colorFor(r.n);
+const colOf=r=>r.k||(AREA_COLORS[areaOf(r)]||{})[r.n]||AUTO_COL[r.id]||colorFor(r.n);
+// kolory linii bez kolorów przewoźnika (poza Trójmiastem): każda kategoria osobno; kolory się powtarzają dopiero, gdy linii jest
+// więcej niż barw – i wtedy ten sam kolor dostają linie o najdłuższym wspólnym odcinku (najwięcej wspólnych przystanków)
+const AUTO_COL={};const AUTO_PAL=['#d7263d','#2e9d48','#1f5fbf','#f07c00','#7b2d8e','#0a8f8f','#c2185b','#6d4c41','#7c8a0e','#1a237e','#8b1a1a','#b8860b'];   // (barwy wyraźnie różne od siebie)
+function autoColors(){for(const k in AUTO_COL)delete AUTO_COL[k];const G={};
+  IDX.routes.forEach(r=>{if(!r.f||r.k||r.t==='night'||areaOf(r)==='tri'||(AREA_COLORS[areaOf(r)]||{})[r.n])return;const g=areaOf(r)+'|'+(r.cat||r.t);(G[g]=G[g]||[]).push(r)});
+  for(const L of Object.values(G)){L.sort((a,b)=>String(a.n).localeCompare(String(b.n),'pl',{numeric:true}));const S=L.map(r=>new Set(r.sn||[]));
+    let grp=L.map((_,i)=>[i]);const ov=(A,B)=>{let m=0;A.forEach(i=>B.forEach(j=>{let c=0;S[i].forEach(x=>{if(S[j].has(x))c++});if(c>m)m=c}));return m};
+    let cap=Math.ceil(L.length/AUTO_PAL.length);   // (grupy po równo: najwyżej tyle linii jednego koloru, ile trzeba)
+    while(grp.length>AUTO_PAL.length){let bi=-1,bj=-1,bv=-1;for(let i=0;i<grp.length;i++)for(let j=i+1;j<grp.length;j++){if(grp[i].length+grp[j].length>cap)continue;const v=ov(grp[i],grp[j]);if(v>bv){bv=v;bi=i;bj=j}}if(bi<0){cap++;continue}grp[bi]=grp[bi].concat(grp[bj]);grp.splice(bj,1)}
+    grp.sort((a,b)=>Math.min(...a)-Math.min(...b)).forEach((g,ci)=>g.forEach(i=>AUTO_COL[L[i].id]=AUTO_PAL[ci%AUTO_PAL.length]))}}
 // the text on a coloured symbol: white, or the operator's own (MPK Poznań: dark digits on light colours)
 const txtOf=r=>(r.kt&&(r.f||r.t==='rail'))?r.kt:'#fff';
 const DAYNAMES={w:'Dni robocze',f:'Dni robocze wolne od szkoły',p:'Piątki',s:'Soboty',h:'Niedziele i święta'};
@@ -1877,7 +1888,7 @@ varSw.addEventListener('change',()=>{hideVar=varSw.checked;store.set('ztm.hideVa
   sb.onclick=e=>{e.stopPropagation();if(typeof DEP!=='undefined'&&DEP.open){show(false);depOpenDlg('stops');return}
     // (ustawienia otwartej sekcji; sekcja bez własnych ustawień: komunikat „brak”, nie ustawienia rozkładów)
     const tv=(typeof TD!=='undefined'&&TD.view)||null,dp=typeof DEP!=='undefined'&&DEP.open;
-    const ctx=MAP.open?'map':(typeof JP!=='undefined'&&JP.open)?'jp':(typeof GUIDE!=='undefined'&&GUIDE.open)?'gd':tv==='dbd'&&sp.querySelector('[data-ctx="dbd"]')?'dbd':(tv||dp)?'none':'tt';if(ctx==='jp')jpSetFill();sp.querySelectorAll('[data-ctx]').forEach(g=>g.hidden=g.dataset.ctx!==ctx);
+    const ctx=MAP.open?'map':(typeof JP!=='undefined'&&JP.open)?'none':(typeof GUIDE!=='undefined'&&GUIDE.open)?'gd':tv==='dbd'&&sp.querySelector('[data-ctx="dbd"]')?'dbd':(tv||dp)?'none':'tt';if(ctx==='jp')jpSetFill();sp.querySelectorAll('[data-ctx]').forEach(g=>g.hidden=g.dataset.ctx!==ctx);
     if(ctx==='map'){document.getElementById('mapNightSw').checked=!!MAP.night;document.getElementById('mapStopSw').checked=store.get('ztm.mapStopRoutes',true)!==false;
       document.getElementById('mapDepotSw').checked=!!hideDepot;document.getElementById('mapMergeSw').checked=store.get('ztm.mapMerge',true)!==false;document.getElementById('mapToolsSw').checked=!!store.get('ztm.tools',false)}show(sp.hidden)};
   document.getElementById('mapDepotSw').onchange=e=>{const d=document.getElementById('depotSw');d.checked=e.target.checked;d.dispatchEvent(new Event('change'))};
@@ -1893,7 +1904,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795937242;
+const APP_BUILD=1795937731;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -1946,7 +1957,7 @@ const cityArea=c=>SEP_AREAS.includes(c)?c:'tri';
 // przystanków dopasowanych do przystanków z rozkładów), bo osobnego podkładu „nm” nie ma
 const baseArea=()=>{const a=areaNow();if(a!=='nm')return a;const ac=(typeof NM!=='undefined'&&NM.ac)||{};const b=Object.entries(ac).sort((x,y)=>y[1]-x[1])[0];return b&&b[0]!=='nm'?b[0]:'tri'};
 const idxHas=a=>IDX_HAS.has('*')||IDX_HAS.has(a);
-function idxJoin(j){NMBN=null;const ids=new Set(IDX.routes.map(r=>r.id));(j.routes||[]).forEach(r=>{if(!ids.has(r.id))IDX.routes.push(r)});Object.assign(IDX.stops,j.stops||{});
+function idxJoin(j){NMBN=null;setTimeout(()=>{try{autoColors()}catch(e){}},0);const ids=new Set(IDX.routes.map(r=>r.id));(j.routes||[]).forEach(r=>{if(!ids.has(r.id))IDX.routes.push(r)});Object.assign(IDX.stops,j.stops||{});
   hideRoutes();nightTrams();setByName();setCorridors();if(typeof DEP!=='undefined')DEP.cache={};if(typeof GUIDE!=='undefined')GUIDE._nt=null}
 function idxArea(a){if(!IDX||idxHas(a))return Promise.resolve();
   return IDX_BUSY[a]||(IDX_BUSY[a]=(async()=>{try{const r=a==='nm'?null:await fetch('data/ix/'+a+'.json');if(!r||!r.ok)throw 0;idxJoin(await r.json());IDX_HAS.add(a)}
@@ -2146,7 +2157,7 @@ function autoGroups(){
     :city==='byd'?[['3','5','10'],['7','11'],['3','5','7','10','11'],['2','11'],['4','6'],
       ['69','83','89'],['61','71'],['71','77'],['81','82'],['62','90'],['52','59','60'],['57','80'],['95','97']]
     :BIG_AREAS.includes(city)?[]
-    :[['3','6','7'],['2','4','11'],['2','3','4','6','7','11'],['10','12'],['8','9'],['7','10'],['S2','S22'],['M32','132'],['117','144'],['169','171','179'],['S','21','31'],['S','21'],['255','256'],['N4','N14'],['N6','N16']];
+    :[['3','6','7'],['2','4','11'],['2','3','4','6','7','11'],['10','12'],['8','9'],['7','10'],['S2','R11'],['M32','132'],['117','144'],['169','171','179'],['S','21','31'],['S','21'],['255','256'],['N4','N14'],['N6','N16']];
   const tr=fixed.map(g=>g.filter(n=>BYNAME[n]&&inCity(BYNAME[n]))).filter(g=>g.length>1&&(city==='km'||sharedCount(g)>=MIN_SHARED));
   return {v,t:t.filter(g=>sharedCount(g)>=MIN_SHARED),tr};
 }
@@ -5616,8 +5627,8 @@ async function depLiveBYD(st){if(!RT_PROXY)return null;const M=await bydMap();
 // ---- kolej w Trójmieście na żywo: GTFS-RT pociągów z zbiorkom.live (oficjalnych danych na żywo SKM i Polregio brak) – SKM
 // (linia S1) i Polregio (PKM: S2, S22 i pociągi regionalne R); identyfikatory kursów są tam własne, więc kurs dopasowany po godzinie odjazdu
 // z pierwszej stacji i liczbie stacji; opóźnienie przy stacji z jej miejsca w kursie (stop_sequence)
-const RAIL_LIVE=[{url:'https://api.zbiorkom.live/api6-open/pkp/gtfsRealtime/SKMT/tripUpdates',rid:/^SKMT/,lines:['S1']},
-  {url:'https://api.zbiorkom.live/api6-open/pkp/gtfsRealtime/PR/tripUpdates',rid:/^PR(?!zka)/,lines:['S2','S22','R']}];
+const RAIL_LIVE=[{url:'https://api.zbiorkom.live/api6-open/pkp/gtfsRealtime/SKMT/tripUpdates',rid:/^SKMT/,lines:['S1','R3','RE3','R31','RE31']},
+  {url:'https://api.zbiorkom.live/api6-open/pkp/gtfsRealtime/PR/tripUpdates',rid:/^PR(?!zka)/,lines:['S2','S22','R','R3','RE3','R11','R12','RE7','R31','RE31']}];
 // dopasowanie pociągów z GTFS-RT do kursów z rozkładu: najpierw ta sama godzina odjazdu z pierwszej stacji i liczba stacji
 // (SKM); inaczej (pociągi Polregio jadą dalej niż nasz rozkład) po przebiegu: kurs z rozkładu jako ciąg kolejnych stacji
 // pociągu, przy którym różnica godzin (opóźnienie) jest na wszystkich stacjach prawie ta sama (i niewielka – przy takcie
@@ -6945,6 +6956,8 @@ async function route(){const h0=location.hash;const r=await route0();
   if(h0!==PG_LAST){const first=PG_LAST===null;PG_LAST=h0;const a=document.getElementById('app');if(a&&!first){a.classList.remove('pgIn');void a.offsetWidth;a.classList.add('pgIn')}}
   return r}
 async function route0(){
+  // (dawne linie kolejowe Trójmiasta – stare adresy prowadzą do nowych: S22 → R11, R → R3)
+  {const m=/^#([lt])k(S22|R)(?=$|-)/.exec(location.hash);if(m&&IDX&&!IDX.routes.some(r=>r.id==='k'+m[2])){const to=m[2]==='S22'?'R11':'R3';if(IDX.routes.some(r=>r.id==='k'+to)){history.replaceState(history.state,'',location.pathname+location.search+location.hash.replace('k'+m[2],'k'+to))}}}
   const h=location.hash.slice(1);{const mt=document.getElementById('lineMapTop');if(mt&&!/^l\w+$/.test(h))mt.hidden=true}if(!h.startsWith('s'))clearInterval(SP_TIMER);
   document.body.classList.toggle('abOff',/^(l\w|t\w|c[A-Za-z0-9_]|k[A-Za-z0-9_]|s[^|])/.test(h));   // (the red bar of notices: only over the board of lines)
   try{
@@ -7033,7 +7046,7 @@ const NAV0=(()=>{let v='';try{v=sessionStorage.getItem('ztm.nav')||''}catch(e){}
 (window.EMBEDDED_DATA?Promise.resolve(EMBEDDED_DATA.index):city==='nm'?fetch('data/index.json').then(r=>r.json()):fetch('data/ix/'+cityArea(city)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('data/index.json').then(r=>r.json()))).then(async j=>{
   // (the data may come from the phone's store at once – before the page's later scripts have been read: wait for them first)
   if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
-  IDX=j;IDX_HAS.add(j.area||'*');cityAvail();hideRoutes();nightTrams();setByName();setCorridors();await route();if(typeof alertBar==='function')alertBar();
+  IDX=j;IDX_HAS.add(j.area||'*');cityAvail();hideRoutes();nightTrams();try{autoColors()}catch(e){}setByName();setCorridors();await route();if(typeof alertBar==='function')alertBar();
   NAV_READY=true;{const hs=location.hash.slice(1),hv=Object.keys(NAV_HASH).find(k=>NAV_HASH[k]===hs);const v0=hv||(location.hash&&!hv?'':NAV0);   // (an address of a section opens it; a timetable's address its timetable)
     if(v0&&v0!=='tt'){const b=document.querySelector(`[data-nav="${v0}"]`);if(b&&!b.hidden)b.click();else if(v0==='tm'&&(ACC.token||store.get('ztm.token',''))&&store.get('ztm.lastMode',null)==='admin'&&ACC.state!=='bad'){   // (NetworkMaker left open by the administrator: opened at once, not after the account's login – which only confirms it; a failed login closes it again)
       window.ACC_ADMIN=true;NAV_PEND='';openTool('tm')}
@@ -10402,9 +10415,17 @@ function tpNowVal(){const d=new Date();return pad2(d.getHours())+':'+pad2(d.getM
   document.getElementById('jpTimeNow').onclick=()=>{const ds=document.getElementById('jpDate');const t=todayType().ds;if([...ds.options].some(o=>o.value===t))ds.value=t;JP.userTime=false;tpSet(tpNowVal(),false);open(false)}}
 // the kinds of vehicles running in the city shown (only these appear in the settings)
 const jpModesHere=()=>{const s=new Set();jpRoutes().forEach(r=>s.add(jpMode(r)));return ['tram','trol','bus','rail'].filter(k=>s.has(k))};
+// opcje wyszukiwania obok godziny, w tym samym stylu (ikona, kliknięcie otwiera wybór) – zamiast szarego opisu pod spodem i ustawień
 function jpPrefText(){const p=jpPrefs();const M={tram:'tramwaje',trol:'trolejbusy',bus:'autobusy',rail:'pociągi'};const here=jpModesHere();const on=here.filter(k=>p.modes[k]);
-  document.getElementById('jpPrefTxt').textContent={fast:'Najszybsze połączenie',few:'Mniej przesiadek',walk:'Mniej chodzenia'}[p.pref]+(here.length<2?'':' · '+(on.length===here.length?'wszystkie środki transportu':on.map(k=>M[k]).join(', ')))}
-document.getElementById('jpPrefBtn').onclick=e=>{e.stopPropagation();document.getElementById('setBtn').click()};
+  document.getElementById('jpPrefTxt').textContent=trS({fast:'Najszybsze połączenie',few:'Mniej przesiadek',walk:'Mniej chodzenia'}[p.pref]);
+  const t=on.length===here.length?'Wszystkie środki transportu':on.map(k=>M[k]).join(', ');document.getElementById('jpModesTxt').textContent=trS(t.charAt(0).toUpperCase()+t.slice(1));
+  document.getElementById('jpModesW').hidden=here.length<2}
+{const set=document.querySelector('#setPanel [data-ctx="jp"] .jpSet'),pp=document.getElementById('jpPrefP'),mp=document.getElementById('jpModesP');
+  // (przeniesione z ustawień: preferencja i ryzykowne przesiadki – do pierwszego okienka, środki transportu – do drugiego)
+  const kids=[...set.childNodes];let to=pp;kids.forEach(n=>{if(n.id==='jpModesH')to=mp;else if(n.nodeName==='B'&&/Przesiadki/.test(n.textContent))to=pp;to.appendChild(n)});
+  [['jpPrefB',pp],['jpModesB',mp]].forEach(([b,P])=>{const B=document.getElementById(b);B.onclick=e=>{e.stopPropagation();const on=P.hidden;document.querySelectorAll('.jpOptP').forEach(x=>x.hidden=true);document.querySelectorAll('.jpOptB').forEach(x=>x.setAttribute('aria-expanded','false'));
+      if(on){jpSetFill();P.hidden=false;B.setAttribute('aria-expanded','true')}};P.onclick=e=>e.stopPropagation()});
+  document.addEventListener('click',()=>document.querySelectorAll('.jpOptP').forEach(x=>{if(!x.hidden){x.hidden=true}}))}
 document.querySelectorAll('input[name=jpPref]').forEach(x=>x.onchange=()=>{const p=jpPrefs();p.pref=x.value;store.set('ztm.jp',p);jpPrefText();if(JP.from&&JP.to)jpSearch()});
 document.getElementById('jpRiskSw').onchange=e=>{const p=jpPrefs();p.risky=e.target.checked;store.set('ztm.jp',p);if(JP.from&&JP.to)jpSearch()};
 document.querySelectorAll('[data-jm]').forEach(x=>x.onchange=()=>{const p=jpPrefs();p.modes[x.dataset.jm]=x.checked;
