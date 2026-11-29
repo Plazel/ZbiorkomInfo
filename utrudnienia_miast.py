@@ -134,6 +134,18 @@ def recent_rss(url, page, days=14, n=8):
     return page, res
 
 
+def lines_in(title, text, data, area):
+    # numery linii wymienione w komunikacie („dla linii 1, 2, 19”, „na liniach nr 26 i 37”, „Linie nr: 1, 2, 26, 37.”) –
+    # tylko istniejące w danym mieście (bez godzin, dat i numerów domów)
+    try: names = {r['n'] for r in json.load(open(os.path.join(data, 'index.json'), encoding='utf-8'))['routes'] if area in r.get('c', [])}
+    except Exception: names = set()
+    out = []
+    for m in re.finditer(r'(?i)\blini(?:a|i|e|ach|om|ami)\b\W*(?:nr\.?|numer)?\W*((?:[A-Z]?\d{1,3}[A-Z]?(?:\s*(?:,|i|oraz|\*\*)\s*)*)+)', (title or '') + '\n' + (text or '')):
+        for n in re.findall(r'\b[A-Z]?\d{1,3}[A-Z]?\b', m.group(1)):
+            if (not names or n in names) and n not in out: out.append(n)
+    return out
+
+
 def nowy_sacz(data):
     home = get('https://www.mpk.nowysacz.pl/')
     res = []
@@ -150,7 +162,7 @@ def nowy_sacz(data):
         # (a change made for good – lines back on their routes, a new timetable – is news for two weeks, not a disruption)
         pub = datetime.date(int(d.group(3)), int(d.group(2)), int(d.group(1))) if d else None
         if pub and (NOW.date() - pub).days > 14 and re.search(r'powr[óo]t|wracaj|przywr[óo]c|stał\w* (?:tras|rozkład)|zmiana rozkładu|nowy rozkład', tt + ' ' + tx[:400], re.I): continue
-        res.append({'id': u, 'lines': [], 'title': tt, 'text': tx,
+        res.append({'id': u, 'lines': lines_in(tt, tx, data, 'ns'), 'title': tt, 'text': tx,
                     'start': None, 'end': None, 'url': u})
     return 'https://www.mpk.nowysacz.pl/komunikaty/', res
 
@@ -172,7 +184,7 @@ def wejherowo(data):
         body = body[:body.find('</article>')] if '</article>' in body else body[:20000]
         tx = plain(body)
         if past(t, tx): continue
-        res.append({'id': u, 'lines': [], 'title': t, 'text': tx, 'start': None, 'end': None, 'url': u})
+        res.append({'id': u, 'lines': lines_in(t, tx, data, 'wej'), 'title': t, 'text': tx, 'start': None, 'end': None, 'url': u})
     return 'https://mzkwejherowo.pl/wiadomosci-i-komunikaty', res
 
 
