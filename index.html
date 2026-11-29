@@ -766,6 +766,9 @@ header.top #cityBtn>svg:last-child{display:none!important}
 .gnTop .gtt b .gsDt{display:inline-flex;align-items:center;gap:.25em;font-size:.5em;font-weight:700;text-transform:none;letter-spacing:0;margin-left:.4em;padding:.15em .5em;background:#f0a400;color:#14171a;vertical-align:.25em}.gsDtI{width:1.3em;height:1.3em}
 .gnRow.dtSkip .nm b{text-decoration:line-through;color:var(--sM)}.gnRow.dtSkip .sym .dot{stroke:var(--sM)}
 .persIc svg [fill^="var(--rail-bg"]{fill:var(--bg)}
+/* telefon: niższy górny pasek; znak miasta tak wysoki jak litera I w logo (wysokość wielkiej litery Robotą ≈ 0,71 czcionki logo) */
+@media (max-width:760px){:root{--top-h:46px}header.top #cityBtn .cityIco{width:17px;height:17px}}
+@media (max-width:460px){header.top #cityBtn .cityIco{width:16px;height:16px}}
 svg .fl{fill:transparent}svg .fd{fill:currentColor}:root[data-theme="dark"] svg .fl{fill:currentColor}:root[data-theme="dark"] svg .fd{fill:transparent}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg .fl{fill:currentColor}:root:not([data-theme="light"]) svg .fd{fill:transparent}}
 #gdToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:var(--fg);color:var(--bg);padding:10px 16px;font-size:.92rem;max-width:min(520px,calc(100vw - 32px));text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}#gdToast[hidden]{display:none}
 html #pdfBtn{border:1px solid var(--line)!important;border-radius:0!important}   /* (obramowanie jak przy pozostałych przyciskach także w płaskim motywie) */
@@ -1909,7 +1912,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795943027;
+const APP_BUILD=1795943518;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2308,7 +2311,7 @@ const SRC_OF=[[o=>o==='ZTM Gdańsk','ZTM Gdańsk','https://ckan.multimediagdansk
   [o=>o==='ZDMiKP Bydgoszcz','mkuran.pl','https://mkuran.pl/gtfs/'],[o=>o==='ZTM Poznań','ZTM Poznań','https://www.ztm.poznan.pl/pl/dla-deweloperow/'],
   [o=>o==='MPK Łódź','ZDiT Łódź','https://otwarte.miasto.lodz.pl'],[o=>o==='MPK Wrocław'||o==='ZTM Lublin','zbiorkom.live','https://zbiorkom.live'],[o=>o==='DPB Bratislava','DPB (data.bratislava.sk)','https://data.bratislava.sk/pages/gtfs_navod'],[o=>o==='PID Praha','PID','https://pid.cz/o-systemu/opendata/'],
   [o=>o==='Aktiv Bus Flensburg','gtfs.de','https://gtfs.de'],[o=>o==='VBB Berlin','VBB','https://www.vbb.de/vbb-services/api-open-data/datensaetze/'],[o=>o==='hvv Hamburg','hvv (Transparenzportal Hamburg)','https://suche.transparenz.hamburg.de/?q=hvv%20gtfs'],[o=>o==='MZK Wejherowo','mkuran.pl','https://mkuran.pl/gtfs/'],
-  [o=>o==='ZTP Kraków','ZTP Kraków','https://gtfs.ztp.krakow.pl'],[o=>o==='ZTM Warszawa','mkuran.pl','https://mkuran.pl/gtfs/'],
+  [o=>o==='ZTP Kraków','ZTP Kraków','https://gtfs.ztp.krakow.pl'],[o=>o==='ZTM Warszawa','zbiorkom.live','https://zbiorkom.live'],
   [o=>o==='MPK Nowy Sącz','MPK Nowy Sącz','https://www.mpk.nowysacz.pl'],[o=>/^Zapopradzie/.test(o),'Zapopradzie','https://zapopradzie.pl'],
   [o=>/^MPGK/.test(o),'MPGK Krynica-Zdrój','https://mpgk-krynica.pl'],[o=>o==='RAFATEX','RAFATEX','https://www.rafatex.pl/rozklad.html'],[o=>o==='Gmina Podegrodzie','Komunikacja Gminy Podegrodzie','https://komunikacjapodegrodzie.pl/rozklad-jazdy/'],
   [o=>/^Linia transgraniczna/.test(o),'krynica.org.pl','https://krynica.org.pl'],

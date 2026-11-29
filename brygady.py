@@ -11,11 +11,13 @@ import csv, datetime, hashlib, io, json, os, sys, urllib.request, zipfile, colle
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = {
     'ztm':  ['https://ckan.multimediagdansk.pl/dataset/c24aa637-3619-4dc2-a171-a23eec8f2172/resource/30e783e4-2bec-4a7d-bb22-ee3e3b26ca96/download/gtfsgoogle.zip'],
-    'waw':  ['https://mkuran.pl/gtfs/warsaw.zip'],
+    'waw':  ['https://api.zbiorkom.live/api6-open/warsaw/gtfs/default'],   # (zbiorkom.live; mkuran.pl – zapas w ALT)
     'poz':  ['https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile'],
     'krk':  ['https://gtfs.ztp.krakow.pl/GTFS_KRK_A.zip', 'https://gtfs.ztp.krakow.pl/GTFS_KRK_T.zip'],
     'byd':  ['https://mkuran.pl/gtfs/bydgoszcz.zip'],
 }
+# źródła zapasowe (gdy główne nie odpowiada): mkuran.pl na końcu
+ALT = {'waw': ['https://mkuran.pl/gtfs/warsaw.zip']}
 ZIPNAME = {'ztm': ['ztm'], 'waw': ['waw'], 'poz': ['poz'], 'krk': ['krkA', 'krkT'], 'byd': ['byd']}
 DAYS_N = 21
 
@@ -29,8 +31,13 @@ def open_zip(src, i, zdir):
     if zdir:
         p = os.path.join(zdir, ZIPNAME[src][i] + '.zip')
         if os.path.exists(p): return zipfile.ZipFile(p)
-    req = urllib.request.Request(SRC[src][i], headers={'User-Agent': 'rozklady-trojmiasto/1.0'})
-    with urllib.request.urlopen(req, timeout=300) as r: return zipfile.ZipFile(io.BytesIO(r.read()))
+    err = None
+    for url in [SRC[src][i]] + (ALT.get(src, [])[i:i + 1]):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'rozklady-trojmiasto/1.0'})
+            with urllib.request.urlopen(req, timeout=300) as r: return zipfile.ZipFile(io.BytesIO(r.read()))
+        except Exception as e: err = e
+    raise err
 
 
 def rows(z, name):
@@ -75,6 +82,7 @@ def load(src, zdir, dates):
                 lab = b if i == 0 else 'T/' + b.replace('block_', '')
             else:   # waw, byd
                 b = t.get('block_id', ''); key = b; lab = t.get('block_short_name') or b
+                if not b and t.get('brigade'): b = t['brigade']; key, lab = line + '/' + b, line + '/' + b   # (zbiorkom.live: brygada w kolumnie brigade)
             if not b: continue
             T[t['trip_id']] = (line, key, lab, t.get('fleet_type', ''), t['service_id'])
         first, last = {}, {}

@@ -27,7 +27,7 @@ SOURCES = {
     'poz':   'https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile',
     'krkA':  'https://gtfs.ztp.krakow.pl/GTFS_KRK_A.zip',
     'krkT':  'https://gtfs.ztp.krakow.pl/GTFS_KRK_T.zip',
-    'waw':   'https://mkuran.pl/gtfs/warsaw.zip',
+    'waw':   'https://api.zbiorkom.live/api6-open/warsaw/gtfs/default',   # (zbiorkom.live; mkuran.pl dopiero, gdy ten nie odpowiada – SOURCES_ALT)
     'wej':   'https://mkuran.pl/gtfs/wejherowo.zip',   # MZK Wejherowo
     'ldz':   'https://otwarte.miasto.lodz.pl/wp-content/uploads/2025/06/GTFS.zip',   # Łódź (ZDiT Łódź, MPK-Łódź), official open data
     'prg':   'https://data.pid.cz/PID_GTFS.zip',   # Praha (PID, ROPID open data; the city lines are kept)
@@ -66,6 +66,7 @@ SOURCES_ALT = {
     'ztm': 'https://files.mobilitydatabase.org/mdb-1014/latest.zip',
     'ber': 'https://files.mobilitydatabase.org/mdb-782/latest.zip',
     'ham': 'https://files.mobilitydatabase.org/mdb-3362/latest.zip',
+    'waw': 'https://mkuran.pl/gtfs/warsaw.zip',   # (mkuran.pl: ostateczność)
 }
 
 def fetch_src(key, dest):
@@ -76,7 +77,7 @@ def fetch_src(key, dest):
             # a page of an error or a half-downloaded file instead of the feed: not kept, the next source (or the copy kept) is used
             if dest.endswith('.zip') and not zipfile.is_zipfile(dest): raise ValueError('pobrany plik nie jest archiwum ZIP (%d B)' % os.path.getsize(dest))
             os.makedirs(SRC_CACHE, exist_ok=True); shutil.copyfile(dest, kept)
-            if SOURCES[key] and url != SOURCES[key]: print('UWAGA: %s z kopii Mobility Database (%s)' % (key, url)); MISSING[key] = 'pobrane z Mobility Database'
+            if SOURCES[key] and url != SOURCES[key]: print('UWAGA: %s ze źródła zapasowego (%s)' % (key, url)); MISSING[key] = 'pobrane ze źródła zapasowego'
             return True
         except Exception as e:
             err = e
@@ -101,6 +102,8 @@ for key, sub in (('ztm', 'gtfs/x'), ('zkm', 'gdy'), ('rail', 'tr'), ('byd', 'byd
     if not fetch_src(key, z): _lost.append(key); continue
     zipfile.ZipFile(z).extractall(os.path.join(SCR, sub)); os.remove(z)
 if not fetch_src('ztrips', os.path.join(SCR, 'ztrips.json')): _lost.append('ztrips')
+# Warszawa z zbiorkom.live: numer słupka na końcu nazwy („Woronicza 04”), bez kolei SKM w pliku (dokładane z jego pliku SKM Warszawa)
+WAW_ZB = os.path.exists(SCR + '/waw/stops.txt') and 'stop_code' not in open(SCR + '/waw/stops.txt', encoding='utf-8-sig').readline()
 # Berlin and Hamburg: without their file (and no copy kept) those two cities are only left out, the rest is built
 import de_miasta
 try: SOURCES['ham'] = de_miasta.hvv_url()
@@ -948,9 +951,24 @@ try:
 except Exception as e: print('PKM Poznań: pominięto (%s)' % e)
 try:
     # Warszawa: WKD (Warszawska Kolej Dojazdowa, its own GTFS from mkuran.pl)
-    _wz = os.path.join(SCR, 'wkd.zip'); fetch('https://mkuran.pl/gtfs/wkd.zip', _wz); zipfile.ZipFile(_wz).extractall(os.path.join(SCR, 'wkd')); os.remove(_wz)
-    EXTRA_RAIL['waw'] += add_rail(os.path.join(SCR, 'wkd'), {'A': ('kWKD', 'WKD', '#990099', 'Warszawska Kolej Dojazdowa')}, 'waw', 'w', 'Warszawska Kolej Dojazdowa')
+    _wz = os.path.join(SCR, 'wkd.zip')
+    try:   # (zbiorkom.live, potem mkuran.pl)
+        fetch('https://api.zbiorkom.live/api6-open/pkp/gtfs/WKD', _wz)
+        if not zipfile.is_zipfile(_wz): raise ValueError('nie ZIP')
+    except Exception: fetch('https://mkuran.pl/gtfs/wkd.zip', _wz)
+    zipfile.ZipFile(_wz).extractall(os.path.join(SCR, 'wkd')); os.remove(_wz)
+    _wr = next(rd(os.path.join(SCR, 'wkd') + '/routes.txt'))['route_id']   # (identyfikator trasy różny w obu źródłach)
+    EXTRA_RAIL['waw'] += add_rail(os.path.join(SCR, 'wkd'), {_wr: ('kWKD', 'WKD', '#990099', 'Warszawska Kolej Dojazdowa')}, 'waw', 'w', 'Warszawska Kolej Dojazdowa')
 except Exception as e: print('WKD: pominięto (%s)' % e)
+try:
+    # SKM Warszawa (S1–S40): w pliku mkuran.pl razem z ZTM; przy pliku z zbiorkom.live – z jego osobnego pliku kolei SKM
+    if WAW_ZB:
+        _sz = os.path.join(SCR, 'skmw.zip'); fetch('https://api.zbiorkom.live/api6-open/pkp/gtfs/SKM', _sz); zipfile.ZipFile(_sz).extractall(os.path.join(SCR, 'skmw')); os.remove(_sz)
+        _sk = {}
+        for r in rd(os.path.join(SCR, 'skmw') + '/routes.txt'):
+            if r['route_type'] == '2': n = r['route_short_name'].strip(); _sk[r['route_id']] = ('wS' + n, n, '#' + (r.get('route_color') or 'b4242b').lower(), 'SKM Warszawa')
+        EXTRA_RAIL['waw'] += add_rail(os.path.join(SCR, 'skmw'), _sk, 'waw', 'w', 'SKM Warszawa')
+except Exception as e: print('SKM Warszawa: pominięto (%s)' % e)
 try:
     # Trójmiasto: linie kolejowe według organizatora (Samorząd Województwa Pomorskiego) – numer linii z danych (route_short_name
     # tras PR_PM_… i SKMT_…: S1, S2, R3, RE7, R11, R12, R31…), od 13.12.2026; dawne kursy Polregio bez numeru (do 12.12) przypisane
@@ -1365,7 +1383,7 @@ def city_name(area, r):
         return re.sub(r'^Berlin,\s*', '', re.sub(r'\s+', ' ', re.sub(r'\s*\[[^\]]*\]', '', re.sub(r'\s*\(Berlin,?\s*\)', '', r['stop_name']))).strip())
     if area == 'fl' and r['stop_id'].startswith('R:'): return re.sub(r'\s+B\d+$', '', re.sub(r'\s+', ' ', re.sub(r'\s*-?>.*$', '', r['stop_name'])).strip())   # (peron „B3” – w polu słupka, nie w nazwie)   # (przystanki linii regionalnych: nazwa z członem „Flensburg”)
     if area == 'fl': return fl_name(r['stop_name'])[0]
-    if area in ('lub', 'wro'): return zb_name(r['stop_name'])[0]
+    if area in ('lub', 'wro') or (area == 'waw' and WAW_ZB): return zb_name(r['stop_name'])[0]
     return re.sub(r'\s+', ' ', r['stop_name']).strip()   # ("Kaliskiego  - Akademicka": one space)
 def city_pole(area, r):
     if area == 'wej': return wej_name(r['stop_name'])[1]
@@ -1374,7 +1392,7 @@ def city_pole(area, r):
     if area == 'fl': return fl_name(r['stop_name'])[1]   # Flensburg: B1, B2… where the stop's name has it
     if area == 'ldz': return (r.get('stop_code') or '').strip()   # Łódź: the stop's own four-digit number (0081)
     if area == 'poz': return (r.get('stop_code') or '').strip()   # Poznań: the stop's whole code (RKAP71), as on its poles
-    if area in ('lub', 'wro'): return zb_name(r['stop_name'])[1]   # zbiorkom.live: the pole's number ends the name ("Zbożowa 02", "ZOO 24404")
+    if area in ('lub', 'wro') or (area == 'waw' and WAW_ZB): return zb_name(r['stop_name'])[1]   # zbiorkom.live: the pole's number ends the name ("Zbożowa 02", "ZOO 24404")
     if area in ('wro', 'bts'):   # (only the platform the feed gives: Bratislava A, B…)
         v = (r.get('platform_code') or '').strip()
         return v if re.fullmatch(r'[0-9A-Za-z]{1,3}', v) else ''
