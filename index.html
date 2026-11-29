@@ -1291,7 +1291,8 @@ body.ovl{overflow:hidden;overscroll-behavior:none}html.ovl,html.ovl body{overflo
 .langMenu button[aria-checked="true"]{font-weight:700}
 
 #cityBtn .cityIco{display:none}
-@media (max-width:760px){header.top #cityBtn{padding:0 8px;gap:4px}header.top #cityBtn .cityIco{display:block;flex:none}header.top #cityBtn #cityName{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+/* (telefon: przy logo „ZI” nazwa miasta zamiast ikony – zmieszczona, przy braku miejsca skracana wielokropkiem) */
+@media (max-width:760px){header.top #cityBtn{padding:0 6px;gap:4px;min-width:0;max-width:44vw}header.top #cityBtn #cityName{display:block;min-width:0;overflow:hidden!important;text-overflow:ellipsis;white-space:nowrap}header.top .cityPick{min-width:0;flex:0 1 auto;overflow:hidden}header.top #cityBtn{overflow:hidden;width:100%;padding-left:10px!important}}
 
 /* the top bar: every button and field the same height */
 header.top .themebar{align-items:center}
@@ -1942,7 +1943,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795956452;
+const APP_BUILD=1795962819;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}

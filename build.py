@@ -20,7 +20,7 @@ SOURCES = {
     'ztm':   'https://ckan.multimediagdansk.pl/dataset/c24aa637-3619-4dc2-a171-a23eec8f2172/resource/30e783e4-2bec-4a7d-bb22-ee3e3b26ca96/download/gtfsgoogle.zip',
     'ztrips': 'https://ckan.multimediagdansk.pl/dataset/c24aa637-3619-4dc2-a171-a23eec8f2172/resource/b15bb11c-7e06-4685-964e-3db7775f912f/download/trips.json',
     'zkm':   'https://api.zdiz.gdynia.pl/pt/gtfs.zip',
-    'rail':  'https://mkuran.pl/gtfs/polish_trains.zip',
+    'rail':  'zbiorkom:pkp',   # (kolej z zbiorkom.live – pliki przewoźników złożone przez kolej_zb.py; mkuran.pl dopiero, gdy ten zawiedzie – SOURCES_ALT)
     # ZDMiKP Bydgoszcz does not publish GTFS itself: this feed is converted from its official timetables (CC0)
     'byd':   'https://mkuran.pl/gtfs/bydgoszcz.zip',
     # Poznań (ZTM Poznań), Kraków (ZTP Kraków: buses A, trams T) and Warszawa (ZTM/WTP, converted to GTFS by mkuran.pl)
@@ -48,6 +48,8 @@ OUT = ARGS[0] if ARGS else os.path.join(HERE, 'data')
 SCR = tempfile.mkdtemp(prefix='rozklady-')
 
 def fetch(url, dest):
+    if url == 'zbiorkom:pkp':
+        import kolej_zb; kolej_zb.build(dest); return
     req = urllib.request.Request(url, headers={'User-Agent': 'rozklady-trojmiasto/1.0'})
     with urllib.request.urlopen(req, timeout=300) as r, open(dest, 'wb') as f: shutil.copyfileobj(r, f)
 
@@ -67,6 +69,7 @@ SOURCES_ALT = {
     'ber': 'https://files.mobilitydatabase.org/mdb-782/latest.zip',
     'ham': 'https://files.mobilitydatabase.org/mdb-3362/latest.zip',
     'waw': 'https://mkuran.pl/gtfs/warsaw.zip',   # (mkuran.pl: ostateczność)
+    'rail': 'https://mkuran.pl/gtfs/polish_trains.zip',   # (mkuran.pl: ostateczność)
 }
 
 # nowy plik przewoźnika obowiązujący dopiero od jakiejś daty (np. DPB Bratysława: plik z 27.11 od 1.12): do tego dnia kursy
@@ -779,18 +782,18 @@ def corridor(trip_filter, a, b):
     ORDERED.append(list(best or []))
     return set(best or [])
 ORDERED = []
-AIR = '257530'
+AIR_N = 'Gdańsk Port Lotniczy'   # (stacja po nazwie – identyfikatory stacji różne w plikach zbiorkom.live i mkuran.pl)
 names_of = lambda t: [sname(x[1]) for x in rst[t]]
 is_pr = lambda t: rtrips[t]['route_id'] == 'PR_REG'
 s1_trip = lambda t: rtrips[t]['route_id'] == 'SKMT_S1'
 # S2: through the airport (Gdańsk – Osowa), and since the line was cut in two, also Osowa – Gdynia (changing trains in Osowa)
-s2b_trip = lambda t: is_pr(t) and 'Gdańsk Osowa' in names_of(t) and 'Gdynia Główna' in names_of(t) and 'Gdańsk Kokoszki' not in names_of(t) and not any(x[1] == AIR for x in rst[t])
-s2_trip = lambda t: is_pr(t) and (any(x[1] == AIR for x in rst[t]) or s2b_trip(t))
+s2b_trip = lambda t: is_pr(t) and 'Gdańsk Osowa' in names_of(t) and 'Gdynia Główna' in names_of(t) and 'Gdańsk Kokoszki' not in names_of(t) and not any(sname(x[1]) == AIR_N for x in rst[t])
+s2_trip = lambda t: is_pr(t) and (any(sname(x[1]) == AIR_N for x in rst[t]) or s2b_trip(t))
 s22_trip = lambda t: is_pr(t) and 'Gdańsk Kokoszki' in names_of(t) and 'Gdańsk Wrzeszcz' in names_of(t)
 CORR = {
     'kS1': corridor(s1_trip, 'Gdańsk Śródmieście', 'Lębork'),
     'kS2': corridor(s2_trip, 'Gdańsk Wrzeszcz', 'Gdynia Główna') | corridor(s2_trip, 'Gdańsk Główny', 'Gdańsk Osowa') | corridor(s2b_trip, 'Gdańsk Osowa', 'Gdynia Główna'),
-    'kS22': corridor(lambda t: s22_trip(t) and not any(x[1] == AIR for x in rst[t]), 'Gdańsk Wrzeszcz', 'Somonino'),
+    'kS22': corridor(lambda t: s22_trip(t) and not any(sname(x[1]) == AIR_N for x in rst[t]), 'Gdańsk Wrzeszcz', 'Somonino'),
 }
 ENDS = {'kS1': ('Gdańsk Wrzeszcz', 'Gdynia Główna'), 'kS2': ('Gdańsk Wrzeszcz', 'Gdańsk Osowa'), 'kS22': ('Gdańsk Wrzeszcz', 'Somonino')}
 TEST = {'kS1': s1_trip, 'kS2': s2_trip, 'kS22': s22_trip}
