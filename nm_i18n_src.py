@@ -226,4 +226,5 @@ T = [
     ("Trwa generowanie schematu", "Generating the diagram", "Netzplan wird erstellt", "Generuje sa schéma", "Generuje se schéma"),
     ("Trwa zapisywanie", "Saving", "Wird gespeichert", "Ukladá sa", "Ukládá se"),
     ("Tryb pełnoekranowy", "Full screen", "Vollbild", "Režim celej obrazovky", "Režim celé obrazovky"),
+    ("Niezaznaczone linie tylko w jednym kierunku", "Unselected lines in one direction only", "Nicht ausgewählte Linien nur in einer Richtung", "Neoznačené linky len v jednom smere", "Neoznačené linky jen v jednom směru"),
 ]
