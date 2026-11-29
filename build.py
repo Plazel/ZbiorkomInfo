@@ -14,7 +14,7 @@ Użycie:  python3 build.py              (zapisuje do ./data)
                                         normalnie odświeżany raz w miesiącu)
 Wymaga tylko Pythona 3.9+ (bez dodatkowych pakietów).
 """
-import csv, json, os, re, sys, time, collections, datetime, shutil, tempfile, urllib.request, zipfile, concurrent.futures, math
+import csv, io, json, os, re, sys, time, collections, datetime, shutil, tempfile, urllib.request, zipfile, concurrent.futures, math
 
 SOURCES = {
     'ztm':   'https://ckan.multimediagdansk.pl/dataset/c24aa637-3619-4dc2-a171-a23eec8f2172/resource/30e783e4-2bec-4a7d-bb22-ee3e3b26ca96/download/gtfsgoogle.zip',
@@ -69,6 +69,51 @@ SOURCES_ALT = {
     'waw': 'https://mkuran.pl/gtfs/warsaw.zip',   # (mkuran.pl: ostateczność)
 }
 
+# nowy plik przewoźnika obowiązujący dopiero od jakiejś daty (np. DPB Bratysława: plik z 27.11 od 1.12): do tego dnia kursy
+# z poprzedniego pliku (zachowany obok jako <klucz>.prev) – inaczej w dni przed tą datą żadna linia „nie kursuje”
+def feed_start(zp):
+    try:
+        z = zipfile.ZipFile(zp)
+        if 'feed_info.txt' in z.namelist():
+            r = next(csv.DictReader(io.TextIOWrapper(z.open('feed_info.txt'), encoding='utf-8-sig')), {})
+            if r.get('feed_start_date'): return r['feed_start_date']
+        ds = []
+        if 'calendar.txt' in z.namelist(): ds += [r['start_date'] for r in csv.DictReader(io.TextIOWrapper(z.open('calendar.txt'), encoding='utf-8-sig'))]
+        return min(ds) if ds else None
+    except Exception: return None
+def merge_prev(folder, prev_zip, start):
+    """dopisuje do rozpakowanego pliku kursy z poprzedniego – tylko z dni przed datą start (RRRRMMDD); identyfikatory kursów,
+    kalendarzy i przebiegów z przedrostkiem „p_”, przystanki i linie wspólne (nowe dane mają pierwszeństwo)"""
+    z = zipfile.ZipFile(prev_zip); names = set(z.namelist())
+    def rows(n): return list(csv.DictReader(io.TextIOWrapper(z.open(n), encoding='utf-8-sig'))) if n in names else []
+    def append(n, rs, key=None):
+        fp = os.path.join(folder, n)
+        if os.path.exists(fp):
+            with open(fp, encoding='utf-8-sig', newline='') as f: rd_ = csv.DictReader(f); hdr = rd_.fieldnames; have = {r[key] for r in rd_} if key else set()
+        else: hdr = list(rs[0].keys()) if rs else []; have = set()
+        rs = [r for r in rs if not key or r.get(key) not in have]
+        if not rs: return
+        new = not os.path.exists(fp)
+        with open(fp, 'a', encoding='utf-8', newline='') as f:
+            w = csv.DictWriter(f, fieldnames=hdr, extrasaction='ignore')
+            if new: w.writeheader()
+            w.writerows(rs)
+    last = (datetime.datetime.strptime(start, '%Y%m%d').date() - datetime.timedelta(days=1)).strftime('%Y%m%d')
+    cal = []
+    for r in rows('calendar.txt'):
+        if r['start_date'] > last: continue
+        r = dict(r); r['service_id'] = 'p_' + r['service_id']; r['end_date'] = min(r['end_date'], last); cal.append(r)
+    cd = [dict(r, service_id='p_' + r['service_id']) for r in rows('calendar_dates.txt') if r['date'] <= last]
+    tr = [dict(r, trip_id='p_' + r['trip_id'], service_id='p_' + r['service_id'], shape_id=('p_' + r['shape_id']) if r.get('shape_id') else '') for r in rows('trips.txt')]
+    st = [dict(r, trip_id='p_' + r['trip_id']) for r in rows('stop_times.txt')]
+    sh = [dict(r, shape_id='p_' + r['shape_id']) for r in rows('shapes.txt')]
+    fq = [dict(r, trip_id='p_' + r['trip_id']) for r in rows('frequencies.txt')]
+    append('stops.txt', rows('stops.txt'), 'stop_id'); append('routes.txt', rows('routes.txt'), 'route_id')
+    append('calendar.txt', cal); append('calendar_dates.txt', cd); append('trips.txt', tr); append('stop_times.txt', st)
+    if sh: append('shapes.txt', sh)
+    if fq: append('frequencies.txt', fq)
+    print('Dołączone kursy z poprzedniego pliku do %s (%d kursów, do %s)' % (os.path.basename(folder), len(tr), last))
+
 def fetch_src(key, dest):
     kept = os.path.join(SRC_CACHE, key)
     for url in [u for u in [SOURCES[key]] + ([SOURCES_ALT[key]] if key in SOURCES_ALT else []) if u]:
@@ -76,7 +121,14 @@ def fetch_src(key, dest):
             fetch(url, dest)
             # a page of an error or a half-downloaded file instead of the feed: not kept, the next source (or the copy kept) is used
             if dest.endswith('.zip') and not zipfile.is_zipfile(dest): raise ValueError('pobrany plik nie jest archiwum ZIP (%d B)' % os.path.getsize(dest))
-            os.makedirs(SRC_CACHE, exist_ok=True); shutil.copyfile(dest, kept)
+            os.makedirs(SRC_CACHE, exist_ok=True)
+            # (nowy plik od przyszłej daty: poprzedni, obowiązujący dziś, zachowany obok)
+            try:
+                td = datetime.date.today().strftime('%Y%m%d'); ns = feed_start(dest)
+                if ns and ns > td and os.path.exists(kept) and (feed_start(kept) or '0') <= td: shutil.copyfile(kept, kept + '.prev')
+                elif ns and ns <= td and os.path.exists(kept + '.prev'): os.remove(kept + '.prev')
+            except Exception: pass
+            shutil.copyfile(dest, kept)
             if SOURCES[key] and url != SOURCES[key]: print('UWAGA: %s ze źródła zapasowego (%s)' % (key, url)); MISSING[key] = 'pobrane ze źródła zapasowego'
             return True
         except Exception as e:
@@ -117,7 +169,10 @@ for key in ('ber', 'ham'):
 for key in ('wro', 'lub', 'bts'):
     z = os.path.join(SCR, key + '.zip')
     try:
-        if fetch_src(key, z): zipfile.ZipFile(z).extractall(os.path.join(SCR, key)); os.remove(z)
+        if fetch_src(key, z):
+            zipfile.ZipFile(z).extractall(os.path.join(SCR, key)); _ns = feed_start(z); os.remove(z)
+            _pv = os.path.join(SRC_CACHE, key) + '.prev'
+            if _ns and _ns > datetime.date.today().strftime('%Y%m%d') and os.path.exists(_pv): merge_prev(os.path.join(SCR, key), _pv, _ns)
         else: print('%s: pominięty (brak pliku)' % key)
     except Exception as e: print('%s: pominięty (%s)' % (key, e))
 # Górnośląsko-Zagłębiowska Metropolia (ZTM GZM): oficjalne otwarte dane, kilka plików na kolejne dni łączone w jeden (gzm_gtfs.py);
