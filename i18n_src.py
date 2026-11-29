@@ -1000,6 +1000,9 @@ ROWS = [
     ("Kierowca może zmieniać miasto", "Drivers may change the city", "Fahrer dürfen die Stadt wechseln", "Vodič môže meniť mesto", "Řidič může měnit město"),
     ("Miasto kierowców", "Drivers' city", "Stadt der Fahrer", "Mesto vodičov", "Město řidičů"),
     ("Trasa objazdu", "Detour route", "Umleitungsstrecke", "Trasa obchádzky", "Trasa objížďky"),
+    ("Ulubione", "Favourites", "Favoriten", "Obľúbené", "Oblíbené"),
+    ("Otwórz Hub w nowej karcie", "Open the Hub in a new tab", "Hub in neuem Tab öffnen", "Otvoriť Hub na novej karte", "Otevřít Hub na nové kartě"),
+    ("Personalizuj Hub", "Personalise the Hub", "Hub anpassen", "Prispôsobiť Hub", "Přizpůsobit Hub"),
 ]
 
 WEEKDAYS = {
