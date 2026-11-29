@@ -146,6 +146,12 @@ const b64u = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\
 // through the worker; drawn evenly (bytes past the last whole multiple of 31 are drawn again)
 const TOK_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
 function newTok(n = 12) { let t = ''; while (t.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) { if (b < 248 && t.length < n) t += TOK_ABC[b % 31]; } return t; }
+// hasła: PBKDF2-SHA256 z solą (100 000 przebiegów) – w KV tylko sól i skrót; hasła nikt nie może odczytać, także administrator
+async function pwHash(pw, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, k, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+async function pwSet(a, pw, tmp) { const s = newTok(16); a.pw = { s, h: await pwHash(pw, s) }; if (tmp) a.pwTmp = true; else delete a.pwTmp; }
+const loginKey = n => 'l:' + String(n || '').trim().toLowerCase();
 async function sha(t) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
 function same(a, b) { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
 // sesja: po zalogowaniu kodem strona dostaje losowy identyfikator sesji i trzyma tylko jego – kodu logowania w przeglądarce nie ma.
@@ -192,7 +198,21 @@ async function konta(req, env, cors) {
   if (!env.KONTA) return J({ error: 'accounts not set up' }, 503);
   const p = new URL(req.url).pathname.replace(/\/+$/, '');
   // logowanie kodem: wymiana na sesję (kod nie jest potem przechowywany w przeglądarce); wylogowanie kończy sesję
-  if (p === '/konto/login' && req.method === 'POST') { const a = await who(req, env, true); if (!a) return J({ error: 'unauthorized' }, 401); return J({ session: await sessNew(env, a.id) }); }
+  if (p === '/konto/login' && req.method === 'POST') {
+    // logowanie loginem (nazwą użytkownika) i hasłem: {login, password}; po 10 nieudanych próbach – 15 minut przerwy dla tego loginu
+    const ct = req.headers.get('Content-Type') || '';
+    if (/json/.test(ct) && !(req.headers.get('Authorization') || '')) {
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const lk = loginKey(b.login), fk = 'lf:' + lk, fails = +(await env.KONTA.get(fk)) || 0;
+      if (fails >= 10) return J({ error: 'too many' }, 429);
+      const id = await env.KONTA.get(lk), a = id && await env.KONTA.get('u:' + id, 'json');
+      const ok = a && a.pw && typeof b.password === 'string' && same(await pwHash(b.password, a.pw.s), a.pw.h);
+      if (!ok) { await env.KONTA.put(fk, String(fails + 1), { expirationTtl: 900 }); return J({ error: 'unauthorized' }, 401); }
+      await env.KONTA.delete(fk); return J({ session: await sessNew(env, a.id), pwTmp: !!a.pwTmp });
+    }
+    const a = await who(req, env, true); if (!a) return J({ error: 'unauthorized' }, 401);
+    if (a.auth === 'pw') return J({ error: 'use password' }, 401);   // (konto logujące się hasłem: kod dostępu nie działa)
+    return J({ session: await sessNew(env, a.id) }); }
   const u = await who(req, env);
   if (p === '/konto/logout' && req.method === 'POST') { const m2 = (req.headers.get('Authorization') || '').match(/^Bearer\s+(\S+)$/); if (m2) { const sh = await sha(m2[1]); if (await env.KONTA.get('s:' + sh)) { await env.KONTA.delete('s:' + sh); if (u) { const L = ((await env.KONTA.get('ss:' + u.id, 'json')) || []).filter(x => x !== sh); await env.KONTA.put('ss:' + u.id, JSON.stringify(L)); } } } return J({ ok: true }); }
   // the settings every visitor's page needs, logged in or not: which sections and options each role gets (comp), and the
@@ -205,7 +225,16 @@ async function konta(req, env, cors) {
   // (with the administrator's settings for mKomputer: voice, language, gong – or null, the driver's own choice)
   // the account: its service number, and the sections or options given to it alone (ucomp; the whole list only for an administrator)
   if (p === '/konto' && req.method === 'GET') { const mk = (await env.KONTA.get('cfg:mk', 'json')) || null, grant = mk && mk.ucomp && Array.isArray(mk.ucomp[u.id]) ? mk.ucomp[u.id] : [];
-    if (mk && u.role !== 'admin') delete mk.ucomp; else if (mk && mk.ucomp) { const own = await ownIds(env, u.id); for (const k of Object.keys(mk.ucomp)) if (!own.has(k)) delete mk.ucomp[k]; } return J({ id: u.id, name: u.name, role: u.role, emp: u.emp || null, grant, mk }); }
+    if (mk && u.role !== 'admin') delete mk.ucomp; else if (mk && mk.ucomp) { const own = await ownIds(env, u.id); for (const k of Object.keys(mk.ucomp)) if (!own.has(k)) delete mk.ucomp[k]; } return J({ id: u.id, name: u.name, role: u.role, emp: u.emp || null, grant, mk, auth: u.auth || 'code', pwTmp: !!u.pwTmp }); }
+  // zmiana hasła przez użytkownika: {old, new} (przy haśle tymczasowym stare hasło nie jest potrzebne)
+  if (p === '/konto/haslo' && req.method === 'POST') {
+    if (u.id === 'admin' || !u.pw) return J({ error: 'no password' }, 400);
+    let b = {}; try { b = await req.json(); } catch (e) {}
+    const nw = String(b.new || ''); if (nw.length < 8 || nw.length > 200) return J({ error: 'format' }, 400);
+    if (!u.pwTmp && !(typeof b.old === 'string' && same(await pwHash(b.old, u.pw.s), u.pw.h))) return J({ error: 'old' }, 403);
+    await pwSet(u, nw, false); delete u._sid;
+    await env.KONTA.put('u:' + u.id, JSON.stringify(u), { metadata: { name: u.name, role: u.role, created: u.created, emp: u.emp || null, fn: (u.fn || '').slice(0, 60), ln: (u.ln || '').slice(0, 60), own: ownerOf(u) } });
+    return J({ ok: true }); }
   // the administrator's messages: those for this account, newest first; fetching marks them delivered, opening read
   // ("every driver": the administrators too, who can use the drivers' mode)
   const forMe = x => x.to === '*' ? (u.role === 'driver' || u.role === 'admin') && (ownerOf(u) === (x.fid || 'admin') || u.id === (x.fid || 'admin')) : Array.isArray(x.to) && x.to.includes(u.id);
@@ -332,12 +361,12 @@ async function konta(req, env, cors) {
       if (Array.isArray(X.msgs) && X.msgs.length) { const L = (await env.KONTA.get('msg:list', 'json')) || [], have = new Set(L.map(x => x.id)); for (const x of X.msgs) if (x && x.id && !have.has(x.id) && done.includes(x.fid)) L.push(x); L.sort((a, b) => (b.t || '').localeCompare(a.t || '')); L.splice(300); await env.KONTA.put('msg:list', JSON.stringify(L)); }
       return J({ ok: true, imported: done.length, skipped: skip });
     }
-    const m = p.match(/^\/admin\/konta(?:\/([a-z0-9]{8,32})(\/token|\/eksport|\/przenies)?)?$/); if (!m) return J({ error: 'not found' }, 404);
+    const m = p.match(/^\/admin\/konta(?:\/([a-z0-9]{8,32})(\/token|\/eksport|\/przenies|\/haslo)?)?$/); if (!m) return J({ error: 'not found' }, 404);
     // (the account's list entry carries its name, role and date as the key's metadata: the list needs no read per account)
     const putU = a => env.KONTA.put('u:' + a.id, JSON.stringify(a), { metadata: { name: a.name, role: a.role, created: a.created, emp: a.emp || null, fn: (a.fn || '').slice(0, 60), ln: (a.ln || '').slice(0, 60), own: ownerOf(a) } });
     const nextEmp = async () => { const n = (+(await env.KONTA.get('cnt:emp')) || 1000) + 1; await env.KONTA.put('cnt:emp', String(n)); return n; };
     const PROF = ['fn', 'ln', 'phone', 'email', 'note'];
-    const pub = a => ({ id: a.id, name: a.name, role: a.role, created: a.created, emp: a.emp || null, fn: a.fn || '', ln: a.ln || '', phone: a.phone || '', email: a.email || '', note: a.note || '', susp: !!a.susp });
+    const pub = a => ({ id: a.id, name: a.name, role: a.role, created: a.created, emp: a.emp || null, fn: a.fn || '', ln: a.ln || '', phone: a.phone || '', email: a.email || '', note: a.note || '', susp: !!a.susp, auth: a.auth || 'code', pwTmp: !!a.pwTmp });
     const newToken = async a => { const t = newTok(), th = await sha(t), old = a.th; a.th = th; a.tk = await tokSeal(env, t);
       await Promise.all([env.KONTA.put('t:' + th, a.id), putU(a), old ? env.KONTA.delete('t:' + old) : null, sessEndAll(env, a.id)]); return t; };
     if (!m[1] && req.method === 'GET') {
@@ -385,6 +414,13 @@ async function konta(req, env, cors) {
         if (src.length) await env.KONTA.put('tmf:' + to, JSON.stringify(dst)); }
       return J({ ok: true, moved: n });
     }
+    // logowanie loginem i hasłem: nowe hasło tymczasowe (pokazane tylko teraz; użytkownik zmienia je po pierwszym logowaniu); login = nazwa konta
+    if (m[2] === '/haslo' && req.method === 'POST') {
+      const lk = loginKey(a.name), other = await env.KONTA.get(lk); if (other && other !== a.id) return J({ error: 'login taken' }, 409);
+      const pw = newTok(10); await pwSet(a, pw, true); a.auth = 'pw'; if (a.lk && a.lk !== lk) await env.KONTA.delete(a.lk); a.lk = lk;
+      const oldT = a.th; delete a.th; delete a.tk;   // (kod dostępu przestaje działać)
+      await Promise.all([putU(a), env.KONTA.put(lk, a.id), sessEndAll(env, a.id), oldT ? env.KONTA.delete('t:' + oldT) : null]); return J({ id: a.id, login: a.name, password: pw });
+    }
     // a new token: drawn, or the administrator's own code ({token}: 8–40 letters and digits, not in use by another account);
     // the profile and the data stay
     if (m[2] && req.method === 'POST') {
@@ -404,6 +440,10 @@ async function konta(req, env, cors) {
       if ('name' in b) { const n = String(b.name || '').trim().slice(0, 60); if (n) a.name = n; }
       if ('role' in b && ROLES.includes(b.role)) a.role = b.role;
       if ('susp' in b) { if (b.susp) a.susp = true; else delete a.susp; }
+      // sposób logowania: kod dostępu albo login i hasło (hasło nadaje /haslo); powrót do kodu usuwa hasło i login
+      if (b.auth === 'code' && a.auth === 'pw') { a.auth = 'code'; delete a.pw; delete a.pwTmp; if (a.lk) { await env.KONTA.delete(a.lk); delete a.lk; } }
+      // (zmiana nazwy konta z hasłem: login idzie za nazwą, jeśli wolny)
+      if ('name' in b && a.auth === 'pw' && a.lk && loginKey(a.name) !== a.lk) { const nk = loginKey(a.name), o = await env.KONTA.get(nk); if (o && o !== a.id) return J({ error: 'login taken' }, 409); await env.KONTA.delete(a.lk); a.lk = nk; await env.KONTA.put(nk, a.id); }
       for (const k of PROF) if (k in b) a[k] = String(b[k] || '').trim().slice(0, k === 'note' ? 500 : 80);
       await putU(a); return J(pub(a));
     }
@@ -417,7 +457,7 @@ async function konta(req, env, cors) {
         for (const x of await tree(a.id)) { await sessEndAll(env, x.id); await Promise.all([x.th ? env.KONTA.delete('t:' + x.th) : null, env.KONTA.delete('u:' + x.id), env.KONTA.delete('d:' + x.id), tmDelAll(env, x.id), env.KONTA.delete('st:' + x.id)]); }
         const L = (await env.KONTA.get('msg:list', 'json')) || []; await env.KONTA.put('msg:list', JSON.stringify(L.filter(x => x.fid !== a.id)));
       }
-      await sessEndAll(env, a.id); await Promise.all([a.th ? env.KONTA.delete('t:' + a.th) : null, env.KONTA.delete('u:' + a.id), env.KONTA.delete('d:' + a.id), tmDelAll(env, a.id), env.KONTA.delete('st:' + a.id)]); return J({ ok: true }); }
+      await sessEndAll(env, a.id); await Promise.all([a.lk ? env.KONTA.delete(a.lk) : null, a.th ? env.KONTA.delete('t:' + a.th) : null, env.KONTA.delete('u:' + a.id), env.KONTA.delete('d:' + a.id), tmDelAll(env, a.id), env.KONTA.delete('st:' + a.id)]); return J({ ok: true }); }
   }
   return J({ error: 'not found' }, 404);
 }

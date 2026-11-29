@@ -318,7 +318,20 @@ body.mapMv #top,body.mapMv .pop{-webkit-backdrop-filter:none!important;backdrop-
 .fsBtn{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;font-size:13.5px;line-height:1.2;padding:6px 10px;min-height:32px;border:1px solid var(--bd);background:var(--panel);color:var(--fg);cursor:pointer;text-align:left;box-sizing:border-box;max-width:100%}.fsBtn .fsT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsBtn svg{flex:none;margin:0;color:var(--mut)}.fsBtn:hover{border-color:var(--mut)}.fsBtn[aria-expanded=true]{border-color:var(--fg)}.fsBtn:disabled{opacity:.45;cursor:default}.fsBtn[hidden]{display:none}
 .fsMenu{position:fixed;z-index:7000;max-height:60vh;overflow:auto;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(0,0,0,.2);padding:3px 0}.fsMenu[hidden]{display:none}.fsBtn .fsT,.fsMenu button{display:flex;align-items:center;gap:8px}.fsSym{flex:none}.fsMenu button{font:inherit;font-size:13.5px;text-align:left;padding:7px 12px;border:0;background:transparent;color:var(--fg);cursor:pointer;white-space:nowrap}.fsMenu button:hover{background:var(--tab)}.fsMenu button.on{font-weight:700}.fsMenu button:disabled{opacity:.45;cursor:default}
 html:not(.nmReady) body>*:not(#needLand){visibility:hidden}html:not(.nmReady) body{background:var(--bg,#f4f5f8)}
-</style><script>setTimeout(()=>document.documentElement.classList.add('nmReady'),15000)</script></head><body><div id="needLand" role="alert"><svg viewBox="0 0 24 24" width="52" height="52" aria-hidden="true"><path d="M12 2.8 1.6 21h20.8z" fill="#c4161c"/><path d="M12 9.2v5.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.3" fill="#fff"/></svg><div>Aplikacja NetworkMaker wymaga do prawidłowego działania większego wyświetlacza w orientacji poziomej</div></div>
+
+/* samodzielna strona bez zalogowania: tylko okno logowania (styl ZbiorkomInfo) */
+html.nmGate body>*:not(#nmGate){display:none!important}#nmGate{display:none}html.nmGate #nmGate{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;background:#eef0f2;font-family:Roboto,sans-serif;color:#14171a;visibility:visible!important}
+#nmGate .gBox{background:#fff;border:1px solid #d5d9de;padding:22px 24px;width:min(420px,calc(100vw - 32px));box-sizing:border-box}#nmGate h2{margin:0 0 16px;font-size:1.3rem;font-weight:700}
+#nmGate .gRow{display:flex;gap:14px;align-items:flex-start}#nmGate svg.gAva{width:76px;height:76px;flex:none}#nmGate .gF{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+#nmGate input{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid #c9ced4;border-radius:0;background:#fff;color:inherit;width:100%;box-sizing:border-box}#nmGate input:focus{outline:2px solid #14171a;outline-offset:-1px}
+#nmGate .gB{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:14px}#nmGate .gLink{border:0;background:none;color:#5c6670;font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer;padding:0}
+#nmGate .gGo{border:1px solid #14171a;background:#14171a;color:#fff;font:inherit;font-weight:600;padding:8px 16px;border-radius:0;cursor:pointer}#nmGate .gGo:disabled{opacity:.5}
+#nmGate .gMsg{min-height:1.2em;margin:10px 0 0;font-size:.9rem;color:#c4161c}#nmGate .gLogo{position:fixed;right:18px;bottom:14px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em}#nmGate .gLogo i{font-style:normal;color:#d7263d}
+html.dk #nmGate{background:#111416;color:#e8eaed}html.dk #nmGate .gBox{background:#1b1f23;border-color:#30363d}html.dk #nmGate input{background:#111416;border-color:#3a4148}html.dk #nmGate .gGo{background:#e8eaed;color:#111416;border-color:#e8eaed}
+</style><script>
+// (samodzielna strona: bez ważnej sesji konta z dostępem do NetworkMakera – tylko logowanie; w ZbiorkomInfo pilnuje tego sama strona)
+if(window.parent===window)document.documentElement.classList.add('nmGate');
+setTimeout(()=>document.documentElement.classList.add('nmReady'),15000)</script></head><body><div id="nmGate" role="dialog" aria-modal="true" aria-labelledby="gH"><div class="gBox"><h2 id="gH">Logowanie</h2><div id="gBody"></div></div><div class="gLogo">Zbiorkom<i>Info</i></div></div><div id="needLand" role="alert"><svg viewBox="0 0 24 24" width="52" height="52" aria-hidden="true"><path d="M12 2.8 1.6 21h20.8z" fill="#c4161c"/><path d="M12 9.2v5.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.3" fill="#fff"/></svg><div>Aplikacja NetworkMaker wymaga do prawidłowego działania większego wyświetlacza w orientacji poziomej</div></div>
 <header id="top">
  <div class="brand"><i data-ic="route"></i><b>NetworkMaker</b><select id="citySel" class="citysel" title="Ustala obszar, na którym można wprowadzać zmiany."><option value="gdansk">Gdańsk</option><option value="gdynia">Gdynia</option><option value="sopot">Sopot</option><option value="trojmiasto">Trójmiasto</option><option value="bydgoszcz">Bydgoszcz</option><option value="krynica">Krynica-Zdrój</option></select></div>
  <div class="hist"><button class="b ico" id="hUndo" title="Cofnij (Ctrl+Z)"><i data-ic="undo"></i></button><button class="b ico" id="hRedo" title="Ponów (Ctrl+Y)"><i data-ic="redo"></i></button></div>
@@ -4149,4 +4162,25 @@ function fsSym(k){const f=k==='t'?'#d32f2f':k==='r'?'#1b8a3a':'#1e6fe0',t=k==='t
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)all(n)}))).observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('focusin',e=>{if(e.target&&e.target.matches&&e.target.matches('input,textarea'))off(e.target)},true)})();
 requestAnimationFrame(()=>document.documentElement.classList.add('nmReady'));
+// ---- logowanie na samodzielnej stronie: login i hasło albo kod dostępu; sprawdzenie, czy konto ma dostęp do NetworkMakera
+(()=>{if(!document.documentElement.classList.contains('nmGate'))return;
+  const API='https://divine-limit-0a3b.latka1500.workers.dev/',G=document.getElementById('gBody');let code=false,busy=false;
+  const AV='<svg class="gAva" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#454545"/><ellipse cx="50" cy="38" rx="17" ry="20" fill="#fff"/><path d="M14 100v-12c0-12 9-20 22-23l6-1c3 4 5 6 8 6s5-2 8-6l6 1c13 3 22 11 22 23v12z" fill="#fff"/></svg>';
+  const tokOf=()=>{try{return JSON.parse(localStorage.getItem('ztm.token')||'""')||''}catch(e){return''}};
+  const okAcc=u=>u&&!u.susp&&(u.role==='admin'||(Array.isArray(u.grant)&&u.grant.includes('a.tm')));
+  const draw=msg=>{G.innerHTML=`<div class="gRow">${AV}<div class="gF">${code?'<input id="gTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Kod dostępu" aria-label="Kod dostępu">':'<input id="gLg" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Nazwa użytkownika" aria-label="Nazwa użytkownika"><input id="gPw" type="password" autocomplete="current-password" placeholder="Hasło" aria-label="Hasło">'}</div></div>
+    <div class="gB"><button type="button" class="gLink" id="gMode">${code?'Login i hasło':'Użyj kodu dostępu'}</button><button type="button" class="gGo" id="gGo">Zaloguj się</button></div><p class="gMsg" role="status">${msg||''}</p>`;
+    G.querySelector('#gMode').onclick=()=>{code=!code;draw('')};G.querySelector('#gGo').onclick=go;G.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});setTimeout(()=>{const i=G.querySelector('input');if(i)i.focus()},30)};
+  const who=async t=>{const r=await fetch(API+'konto',{headers:{Authorization:'Bearer '+t},cache:'no-store'});return r.ok?r.json():null};
+  async function go(){if(busy)return;busy=true;const b=G.querySelector('#gGo');b.disabled=true;let ses=null;
+    try{if(code){const t=G.querySelector('#gTok').value.trim();const r=await fetch(API+'konto/login',{method:'POST',headers:{Authorization:'Bearer '+t},cache:'no-store'});if(r.ok)ses=(await r.json()).session}
+      else{const r=await fetch(API+'konto/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:G.querySelector('#gLg').value.trim(),password:G.querySelector('#gPw').value}),cache:'no-store'});
+        if(r.status===429){busy=false;draw('Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut.');return}if(r.ok)ses=(await r.json()).session}}
+    catch(e){busy=false;draw('Brak połączenia z serwerem kont. Spróbuj ponownie.');return}
+    if(!ses){busy=false;draw(code?'Nieprawidłowy kod.':'Nieprawidłowy login lub hasło.');return}
+    const u=await who(ses).catch(()=>null);
+    if(!okAcc(u)){busy=false;try{fetch(API+'konto/logout',{method:'POST',headers:{Authorization:'Bearer '+ses}})}catch(e){}draw('To konto nie ma dostępu do NetworkMakera.');return}
+    localStorage.setItem('ztm.token',JSON.stringify(ses));localStorage.setItem('ztm.sess','1');location.reload()}
+  const t=tokOf();if(!t){draw('');return}
+  who(t).then(u=>{if(okAcc(u)){document.documentElement.classList.remove('nmGate');window.dispatchEvent(new Event('resize'))}else draw('')}).catch(()=>draw('Brak połączenia z serwerem kont. Spróbuj ponownie.'))})();
 </script></body></html>
