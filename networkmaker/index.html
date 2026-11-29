@@ -348,10 +348,10 @@ html.nmGate body>*:not(#nmGate){display:none!important}#nmGate{display:none}html
 #nmGate .gBox{background:#fff;border:1px solid #d5d9de;padding:22px 24px;width:min(420px,calc(100vw - 32px));box-sizing:border-box}#nmGate h2{margin:0 0 16px;font-size:1.3rem;font-weight:700}
 #nmGate .gRow{display:flex;gap:14px;align-items:flex-start}#nmGate svg.gAva{width:76px;height:76px;flex:none}#nmGate .gF{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
 #nmGate input{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid #c9ced4;border-radius:0;background:#fff;color:inherit;width:100%;box-sizing:border-box}#nmGate input:focus{outline:2px solid #14171a;outline-offset:-1px}
-#nmGate .gB{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:14px}#nmGate .gLink{border:0;background:none;color:#5c6670;font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer;padding:0}
+#nmGate .gB{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:14px}#nmGate .gLink{border:1px solid #14171a;background:#fff;color:#14171a;font:inherit;font-weight:600;padding:8px 16px;border-radius:0;cursor:pointer;text-decoration:none}#nmGate .gLink:hover{background:#eef0f2}
 #nmGate .gGo{border:1px solid #14171a;background:#14171a;color:#fff;font:inherit;font-weight:600;padding:8px 16px;border-radius:0;cursor:pointer}#nmGate .gGo:disabled{opacity:.5}
 #nmGate .gMsg{min-height:1.2em;margin:10px 0 0;font-size:.9rem;color:#c4161c}#nmGate .gLogo{position:fixed;right:18px;bottom:14px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em}#nmGate .gLogo i{font-style:normal;color:#d7263d}
-html.dk #nmGate{background:#111416;color:#e8eaed}html.dk #nmGate .gBox{background:#1b1f23;border-color:#30363d}html.dk #nmGate input{background:#111416;border-color:#3a4148}html.dk #nmGate .gGo{background:#e8eaed;color:#111416;border-color:#e8eaed}
+html.dk #nmGate{background:#111416;color:#e8eaed}html.dk #nmGate .gBox{background:#1b1f23;border-color:#30363d}html.dk #nmGate input{background:#111416;border-color:#3a4148}html.dk #nmGate .gGo{background:#e8eaed;color:#111416;border-color:#e8eaed}html.dk #nmGate .gLink{background:#1b1f23;color:#e8eaed;border-color:#e8eaed}html.dk #nmGate .gLink:hover{background:#262b30}
 </style><script>
 // (samodzielna strona: bez ważnej sesji konta z dostępem do NetworkMakera – tylko logowanie; w ZbiorkomInfo pilnuje tego sama strona)
 if(window.parent===window)document.documentElement.classList.add('nmGate');
@@ -4271,6 +4271,7 @@ requestAnimationFrame(()=>document.documentElement.classList.add('nmReady'));
   const okAcc=u=>u&&!u.susp&&(u.role==='admin'||(Array.isArray(u.grant)&&u.grant.includes('a.tm')));
   const draw=msg=>{G.innerHTML=`<div class="gRow">${AV}<div class="gF">${code?'<input id="gTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Kod dostępu" aria-label="Kod dostępu">':'<input id="gLg" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Nazwa użytkownika" aria-label="Nazwa użytkownika"><input id="gPw" type="password" autocomplete="current-password" placeholder="Hasło" aria-label="Hasło">'}</div></div>
     <div class="gB"><button type="button" class="gLink" id="gMode">${code?'Login i hasło':'Użyj kodu dostępu'}</button><button type="button" class="gGo" id="gGo">Zaloguj się</button></div><p class="gMsg" role="status">${msg||''}</p>`;
+    {const f=G.querySelector('.gF'),a=G.querySelector('.gAva');if(f&&a){const h=f.offsetHeight+'px';a.style.width=a.style.height=h}}   // awatar od górnej krawędzi pola loginu do dolnej krawędzi pola hasła
     G.querySelector('#gMode').onclick=()=>{code=!code;draw('')};G.querySelector('#gGo').onclick=go;G.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});setTimeout(()=>{const i=G.querySelector('input');if(i)i.focus()},30)};
   const who=async t=>{const r=await fetch(API+'konto',{headers:{Authorization:'Bearer '+t},cache:'no-store'});return r.ok?r.json():null};
   async function go(){if(busy)return;busy=true;const b=G.querySelector('#gGo');b.disabled=true;let ses=null;

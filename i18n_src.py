@@ -1003,6 +1003,10 @@ ROWS = [
     ("Ulubione", "Favourites", "Favoriten", "Obľúbené", "Oblíbené"),
     ("Otwórz Hub w nowej karcie", "Open the Hub in a new tab", "Hub in neuem Tab öffnen", "Otvoriť Hub na novej karte", "Otevřít Hub na nové kartě"),
     ("Personalizuj Hub", "Personalise the Hub", "Hub anpassen", "Prispôsobiť Hub", "Přizpůsobit Hub"),
+    ('Gdański Obszar Metropolitarny', 'Gdańsk Metropolitan Area', 'Metropolregion Danzig', 'Gdanská metropolitná oblasť', 'Gdaňská metropolitní oblast'),
+    ('Górnośląsko-Zagłębiowska Metropolia', 'Upper Silesian-Zagłębie Metropolis', 'Metropole Oberschlesien-Zagłębie', 'Hornosliezsko-zagłębiovská metropola', 'Hornoslezsko-zagłębská metropole'),
+    ('w Górnośląsko-Zagłębiowskiej Metropolii', 'in the Upper Silesian-Zagłębie Metropolis', 'in der Metropole Oberschlesien-Zagłębie', 'v Hornosliezsko-zagłębiovskej metropole', 'v Hornoslezsko-zagłębské metropoli'),
+    ('Soboty, niedziele i święta', 'Saturdays, Sundays and holidays', 'Samstage, Sonn- und Feiertage', 'Soboty, nedele a sviatky', 'Soboty, neděle a svátky'),
 ]
 
 WEEKDAYS = {
