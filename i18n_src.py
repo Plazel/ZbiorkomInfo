@@ -1026,6 +1026,7 @@ ROWS = [
     ('w Ostrawie', 'in Ostrava', 'in Ostrau', 'v Ostrave', 'v Ostravě'),
     ('Holandia', 'Netherlands', 'Niederlande', 'Holandsko', 'Nizozemsko'),
     ('Norwegia', 'Norway', 'Norwegen', 'Nórsko', 'Norsko'),
+    ('Oba kierunki', 'Both directions', 'Beide Richtungen', 'Oba smery', 'Oba směry'),
 ]
 
 WEEKDAYS = {

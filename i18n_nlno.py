@@ -1039,6 +1039,7 @@ NLNO = {
     'Słowacja': ('Slowakije', 'Slovakia'),
     'Niemcy': ('Duitsland', 'Tyskland'),
     'Polska': ('Polen', 'Polen'),
+    'Oba kierunki': ('Beide richtingen', 'Begge retninger'),
 }
 
 WEEKDAYS_NLNO = {
