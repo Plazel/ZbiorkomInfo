@@ -148,6 +148,21 @@ def merge_prev(folder, prev_zip, start):
     if fq: append('frequencies.txt', fq)
     print('Dołączone kursy z poprzedniego pliku do %s (%d kursów, do %s)' % (os.path.basename(folder), len(tr), last))
 
+# komunikacja miejska kursuje też w soboty i niedziele: plik bez żadnego kursu w weekend (np. ZKM Gdynia 30.11.2026 – same dni
+# robocze) jest uszkodzony – odrzucony jak nieudane pobranie (następne źródło albo zachowana kopia)
+NEED_WEEKEND = {'zkm', 'ztm'}
+def weekend_ok(zp):
+    try:
+        z = zipfile.ZipFile(zp); names = set(z.namelist())
+        if 'calendar.txt' in names:
+            for r in csv.DictReader(io.TextIOWrapper(z.open('calendar.txt'), encoding='utf-8-sig')):
+                if r.get('saturday') == '1' or r.get('sunday') == '1': return True
+        if 'calendar_dates.txt' in names:
+            for r in csv.DictReader(io.TextIOWrapper(z.open('calendar_dates.txt'), encoding='utf-8-sig')):
+                d = r.get('date', '')
+                if r.get('exception_type') == '1' and len(d) == 8 and datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).weekday() >= 5: return True
+        return False
+    except Exception: return True
 def fetch_src(key, dest):
     kept = os.path.join(SRC_CACHE, key)
     for url in [u for u in [SOURCES[key]] + ([SOURCES_ALT[key]] if key in SOURCES_ALT else []) if u]:
@@ -155,6 +170,7 @@ def fetch_src(key, dest):
             fetch(url, dest)
             # a page of an error or a half-downloaded file instead of the feed: not kept, the next source (or the copy kept) is used
             if dest.endswith('.zip') and not zipfile.is_zipfile(dest): raise ValueError('pobrany plik nie jest archiwum ZIP (%d B)' % os.path.getsize(dest))
+            if key in NEED_WEEKEND and not weekend_ok(dest): raise ValueError('plik bez kursów w soboty i niedziele')
             os.makedirs(SRC_CACHE, exist_ok=True)
             # (nowy plik od przyszłej daty: poprzedni, obowiązujący dziś, zachowany obok)
             try:
