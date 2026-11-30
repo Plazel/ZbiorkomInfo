@@ -1040,6 +1040,7 @@ NLNO = {
     'Niemcy': ('Duitsland', 'Tyskland'),
     'Polska': ('Polen', 'Polen'),
     'Oba kierunki': ('Beide richtingen', 'Begge retninger'),
+    'Podgląd mapy': ('Kaartvoorbeeld', 'Kartforhåndsvisning'),
 }
 
 WEEKDAYS_NLNO = {

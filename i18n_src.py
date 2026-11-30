@@ -1027,6 +1027,7 @@ ROWS = [
     ('Holandia', 'Netherlands', 'Niederlande', 'Holandsko', 'Nizozemsko'),
     ('Norwegia', 'Norway', 'Norwegen', 'Nórsko', 'Norsko'),
     ('Oba kierunki', 'Both directions', 'Beide Richtungen', 'Oba smery', 'Oba směry'),
+    ('Podgląd mapy', 'Map preview', 'Kartenvorschau', 'Náhľad mapy', 'Náhled mapy'),
 ]
 
 WEEKDAYS = {
