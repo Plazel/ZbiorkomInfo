@@ -1028,6 +1028,7 @@ ROWS = [
     ('Norwegia', 'Norway', 'Norwegen', 'Nórsko', 'Norsko'),
     ('Oba kierunki', 'Both directions', 'Beide Richtungen', 'Oba smery', 'Oba směry'),
     ('Podgląd mapy', 'Map preview', 'Kartenvorschau', 'Náhľad mapy', 'Náhled mapy'),
+    ('Minitablice', 'Mini boards', 'Mini-Anzeigetafeln', 'Minitabule', 'Minitabule'),
 ]
 
 WEEKDAYS = {

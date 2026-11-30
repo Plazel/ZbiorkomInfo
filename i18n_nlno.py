@@ -1041,6 +1041,7 @@ NLNO = {
     'Polska': ('Polen', 'Polen'),
     'Oba kierunki': ('Beide richtingen', 'Begge retninger'),
     'Podgląd mapy': ('Kaartvoorbeeld', 'Kartforhåndsvisning'),
+    'Minitablice': ('Mini-borden', 'Minitavler'),
 }
 
 WEEKDAYS_NLNO = {
