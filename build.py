@@ -1530,6 +1530,7 @@ def city_pole(area, r):
     return m.group(1) if m else ''
 def city_kind(area, short, rtype):
     if area == 'prg' and rtype == '0' and re.fullmatch(r'9\d', short): return 'night'   # Prague night trams 91–99
+    if area == 'ost' and rtype in ('11', '800'): return 'trol'   # Ostrava: trolejbusy 101–113 (typ trolejbusu w danych)
     if area == 'ost' and rtype == '704':   # Ostrava (CIS JŘ: wszystkie linie jako autobusowe): tramwaje 1–20, trolejbusy 101–199
         if re.fullmatch(r'\d+', short) and 1 <= int(short) <= 20: return 'tram'
         if re.fullmatch(r'1\d\d', short): return 'trol'
