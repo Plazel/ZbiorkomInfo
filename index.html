@@ -2031,7 +2031,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796038176;
+const APP_BUILD=1796077052;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7095,7 +7095,13 @@ function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(c
   tabs.forEach(b=>b.onclick=e=>{e.stopPropagation();tab(b.dataset.cty)});
   document.getElementById('cmClose').onclick=e=>{e.stopPropagation();show(false);btn.focus()};
   const show=on=>{menu.hidden=!on;btn.setAttribute('aria-expanded',String(on));document.documentElement.classList.toggle('cmOn',on);
-    if(on){const c=menu.querySelector('[data-city="'+city+'"]');const g=c&&c.closest('.cmg');tab(g?g.dataset.cty:'pl');setTimeout(()=>{(c||menu.querySelector('.cmTabs button')).focus()},0)}};
+    if(on){const c=menu.querySelector('[data-city="'+city+'"]');const g=c&&c.closest('.cmg');tab(g?g.dataset.cty:'pl');place();setTimeout(()=>{(c||menu.querySelector('.cmTabs button')).focus()},0)}};
+  // górna krawędź okna zawsze w tym samym miejscu: tam, gdzie wypada przy wyśrodkowanym oknie z zakładką Polska (najdłuższą);
+  // krótsze zakładki – po prostu krótsze okno
+  const place=()=>{if(menu.hidden)return;const cur=(tabs.find(b=>b.getAttribute('aria-selected')==='true')||{}).dataset?.cty||'pl';
+    menu.style.top='';menu.style.transform='';if(getComputedStyle(menu).position!=='fixed')return;
+    tab('pl');const h=menu.offsetHeight;tab(cur);menu.style.top=Math.max(12,Math.round((innerHeight-h)/2))+'px';menu.style.transform='translateX(-50%)'};
+  window.addEventListener('resize',place);
   btn.onclick=()=>{if(typeof cityLocked==='function'&&cityLocked())return;show(menu.hidden)};
   // Trójmiasto opens its cities (Gdańsk, Sopot, Gdynia) under it; Trójmiasto and Wejherowo belong to the Gdański Obszar Metropolitarny
   const ex=document.getElementById('cmExp'),sub=document.getElementById('cmSub');
