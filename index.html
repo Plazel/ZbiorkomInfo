@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
+<script>/* (ekran dotykowy – telefon lub tablet, także w trybie strony na komputer) */
+(()=>{try{if(navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches)document.documentElement.classList.add('tch')}catch(e){}})();</script>
 <script>/* a driver logged in: until the account is read and its section open, no glimpse of the passengers' page */
 (()=>{try{const t=JSON.parse(localStorage.getItem('ztm.token')||'""'),m=JSON.parse(localStorage.getItem('ztm.lastMode')||'null');
   if(t&&m==='driver'){const h=document.documentElement;h.dataset.mode=m;h.classList.add('accBoot');setTimeout(()=>h.classList.remove('accBoot'),8000)}}catch(e){}})();</script>
@@ -724,6 +726,8 @@ nav.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--
 .expBtns{display:flex;gap:8px}
 /* telefon i tablet (ekran dotykowy): strona przewija się w <body>, nie w oknie przeglądarki – bez jej paska przewijania i przycisku „na górę” (Samsung Internet) */
 @media (max-width:760px),(hover:none) and (pointer:coarse){html{height:100%;overflow:hidden}body{height:100%;overflow-y:auto;overscroll-behavior-y:contain}}
+/* (tablet w trybie strony na komputer – Samsung Internet zgłasza wtedy mysz: rozpoznany po ekranie dotykowym, klasa html.tch ustawiana na starcie) */
+html.tch{height:100%;overflow:hidden}html.tch body{height:100%;overflow-y:auto;overscroll-behavior-y:contain}
 .setNone{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:14px 8px;color:var(--muted)}.setNone p{margin:0;color:var(--fg)}
 /* Zarządzanie: kafelki wyśrodkowane */
 #admMk{max-width:900px;margin-left:auto;margin-right:auto}#admMk .admTiles{display:flex;flex-wrap:wrap;justify-content:flex-start}#admMk .admTile{width:200px;align-items:flex-start;text-align:left}#admMk h3.admH{text-align:left}
@@ -2012,7 +2016,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796023802;
+const APP_BUILD=1796024087;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
