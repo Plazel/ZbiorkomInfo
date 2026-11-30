@@ -722,8 +722,8 @@ nav.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--
 .expDays{flex-wrap:wrap;gap:6px 14px}.expDays label{white-space:nowrap}.expDays[hidden]{display:none}
 .expFmt{display:flex;gap:14px;align-items:center;padding:6px 2px 2px;font-size:.92rem}.expFmt span{color:var(--muted)}.expFmt label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
 .expBtns{display:flex;gap:8px}
-/* telefon: strona przewija się w <body>, nie w oknie przeglądarki – bez jej paska przewijania i przycisku „na górę” (Samsung Internet) */
-@media (max-width:760px){html{height:100%;overflow:hidden}body{height:100%;overflow-y:auto;overscroll-behavior-y:contain}}
+/* telefon i tablet (ekran dotykowy): strona przewija się w <body>, nie w oknie przeglądarki – bez jej paska przewijania i przycisku „na górę” (Samsung Internet) */
+@media (max-width:760px),(hover:none) and (pointer:coarse){html{height:100%;overflow:hidden}body{height:100%;overflow-y:auto;overscroll-behavior-y:contain}}
 .setNone{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:14px 8px;color:var(--muted)}.setNone p{margin:0;color:var(--fg)}
 /* Zarządzanie: kafelki wyśrodkowane */
 #admMk{max-width:900px;margin-left:auto;margin-right:auto}#admMk .admTiles{display:flex;flex-wrap:wrap;justify-content:flex-start}#admMk .admTile{width:200px;align-items:flex-start;text-align:left}#admMk h3.admH{text-align:left}
@@ -2012,7 +2012,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1795993701;
+const APP_BUILD=1796023802;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
