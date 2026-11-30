@@ -765,7 +765,10 @@ for r in rd(P + '/stop_times.txt'):
 groups = collections.defaultdict(list); meta_of = {}
 # ZKM publishes some lines as one round trip; split them at the turning point into two directions
 SPLIT_AT = {'y153': 'Wielki Kack Fikakowo', 'y192': 'Płyta Redłowska', 'y203': 'Działki Leśne - Sztumska', 'y144': 'Rynek Non-Stop', 'y114': 'Demptowo',
-            'y133': 'Płyta Redłowska', 'y87': 'Janowo SKM', 'y185': 'Rynek Non-Stop'}
+            'y133': 'Płyta Redłowska', 'y87': 'Janowo SKM', 'y185': 'Rynek Non-Stop',
+            # (przegląd 30.11.2026: kursy tam i z powrotem jako jeden kierunek)
+            'y128': 'Oksywie Dolne', 'y252': 'Mały Kack Sandomierska', 'y204': 'Działki Leśne - Sztumska', 'y177': 'Kasztanowa',
+            'yN10': 'Babie Doły', 'yN20': 'Pustki Cisowskie'}
 for tid, rows in st.items():
     rows.sort(); rows = [(x[1], x[2], x[3], x[4]) for x in rows if not (x[3] == '1' and x[4] == '1')]
     if len(rows) < 2: continue
