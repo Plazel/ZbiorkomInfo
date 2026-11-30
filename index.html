@@ -771,7 +771,7 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
 .gnTrE{flex-direction:column;gap:.6em;font-size:.8em!important}.gnTrE svg{color:var(--sM)}
 /* mSIP na stronie: mniejszy, w skali reszty strony; na pełnym ekranie – duży jak dotąd */
 /* (zwykły widok – skala jak reszta strony obok paska bocznego; pełny ekran – duża, jak wyświetlacz w pojeździe) */
-@media not ((orientation:portrait) and (max-width:900px)){.gdSip,.gdSip.gn{--gs:clamp(14px,min(1.25vw,2.5vh),30px)}.gdWrap:fullscreen .gdSip,.gdWrap:fullscreen .gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
+@media not ((orientation:portrait) and (max-width:900px)){.gdSip,.gdSip.gn{--gs:clamp(15px,min(1.5vw,2.9vh),32px)}.gdWrap:fullscreen .gdSip,.gdWrap:fullscreen .gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
 @media (display-mode:fullscreen) and (not ((orientation:portrait) and (max-width:900px))){.gdSip,.gdSip.gn{--gs:clamp(16px,min(2.4vw,4.4vh),64px)}}
 .gnTop .gtt b .gsVia{font-size:.55em;font-weight:600;text-transform:none;color:var(--sM);margin-left:.3em;letter-spacing:0}
 .dbdBIn .dbdRow1 .dbdFl,.dbdBIn .dbdGrid>.dbdF:has([data-di=top]),.dbdBIn .dbdGrid>.dbdF:has([data-di=bottom]){display:none!important}
@@ -801,18 +801,19 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
    nimi), większe symbole linii, większy górny pasek, węższa kolumna przesiadek */
 .gnMapS{flex:1 1 50%;min-height:0;position:relative;overflow:hidden;border-top:2px solid var(--sL);background:var(--bH)}
 .gnMap,.gnMT,.gnMO{position:absolute;inset:0}.gnMO{width:100%;height:100%}.gnMB{position:absolute;inset:0;pointer-events:none}
-.gnB{position:absolute;--rowh:33px;--d-bg:#1d2126;--d-bar:#000;--d-head:#15181c;--d-row:#1d2126;--d-row2:#1d2126;--d-sep:#30363d;--d-fg:#f2f4f6;--d-dim:#9aa3ad;
-  background:var(--d-bg);color:var(--d-fg);font-family:Roboto,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;line-height:1.2;box-shadow:2px 3px 0 rgba(0,0,0,.18);outline:2px solid var(--d-sep)}
+.gnB{position:absolute;--k:1;--rowh:calc(33px*var(--k));--d-bg:#1d2126;--d-bar:#000;--d-head:#15181c;--d-row:#1d2126;--d-row2:#1d2126;--d-sep:#30363d;--d-fg:#f2f4f6;--d-dim:#9aa3ad;
+  background:var(--d-bg);color:var(--d-fg);font-family:Roboto,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;line-height:1.2;box-shadow:2px 3px 0 rgba(0,0,0,.18);outline:2px solid var(--d-sep);box-sizing:border-box}
 .gnB.lt{--d-bg:#e9ecee;--d-bar:#fff;--d-head:#d5dade;--d-row:#fff;--d-row2:#f4f6f7;--d-sep:#d0d5d9;--d-fg:#14181b;--d-dim:#5c656c}
 .gnB.me{outline-color:var(--bc)}
-.gnB .dTitle{height:34px;min-height:0;box-sizing:border-box;padding:0 10px;gap:10px}
-.gnB .dTitle b{font-size:17px;font-weight:700;text-transform:none;letter-spacing:0}
-.gnB .gnBp{flex:none;font-weight:800;font-size:17px;white-space:nowrap}.gnB .gnBp svg.pole,.gnBl svg.pole{height:.95em;width:auto;vertical-align:-.12em;margin-right:.18em}
-.gnB .gnBc{display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px;background:var(--d-head)}
-.gnB .dBadge{height:24px;min-width:24px;width:24px;font-size:14px;justify-self:start}.gnB .dBadge.len3{font-size:11.5px}.gnB .dBadge.len4{font-size:9.5px}.gnB .dBadge.long{width:auto;font-size:9.5px;padding:0 4px}
-.gnB .dRow{height:33px;box-sizing:border-box;grid-template-columns:24px minmax(0,1fr) auto;column-gap:9px;padding:0 10px;border-bottom-width:1px}
-.gnB .dRow:last-child{border-bottom:0}.gnB .dDest{font-size:16px;padding:0;text-overflow:ellipsis}.gnB .dTime{font-size:16px;padding:0}
-.gnBl{position:absolute;font:800 14px Roboto,sans-serif;color:#14171a;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.gnB .dTitle.dTitle{display:flex;align-items:center;height:calc(34px*var(--k));min-height:0;box-sizing:border-box;padding:0 calc(10px*var(--k));gap:calc(10px*var(--k))}
+.gnB .dTitle.dTitle b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(17px*var(--k));font-weight:700;text-transform:none;letter-spacing:0}
+.gnB .gnBp.gnBp{flex:none;font-weight:800;font-size:calc(17px*var(--k));white-space:nowrap}.gnB .gnBp.gnBp svg.pole,.gnBl svg.pole{height:.95em;width:auto;vertical-align:-.12em;margin-right:.18em}
+.gnB .gnBc.gnBc{display:flex;flex-wrap:wrap;gap:calc(4px*var(--k));padding:calc(4px*var(--k)) calc(8px*var(--k));background:var(--d-head)}
+.gnB .dBadge.dBadge{flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;height:calc(24px*var(--k));min-width:0;width:calc(24px*var(--k));padding:0;margin:0;font-family:var(--font-line);font-weight:600;line-height:1;font-size:calc(14px*var(--k));justify-self:start;letter-spacing:-.02em}
+.gnB .dBadge.dBadge.len3{font-size:calc(11.5px*var(--k))}.gnB .dBadge.dBadge.len4{font-size:calc(9.5px*var(--k))}.gnB .dBadge.dBadge.long{width:auto;font-size:calc(9.5px*var(--k));padding:0 calc(4px*var(--k))}
+.gnB .dRow.dRow{display:grid;align-items:center;height:calc(33px*var(--k));box-sizing:border-box;grid-template-columns:calc(24px*var(--k)) minmax(0,1fr) auto;column-gap:calc(9px*var(--k));padding:0 calc(10px*var(--k));border-bottom-width:1px}
+.gnB .dRow.dRow:last-child{border-bottom:0}.gnB .dDest.dDest{font-size:calc(16px*var(--k));padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gnB .dTime.dTime{font-size:calc(16px*var(--k));padding:0;white-space:nowrap}
+.gnBl{position:absolute;--k:1;font:800 calc(14px*var(--k)) Roboto,sans-serif;line-height:1.15;color:#14171a;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .gnMT img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
 .gnTr>.gnTrL,.gnTr>.gnTrE{flex:1 1 50%}
 .gnTrR .ds{text-overflow:clip!important}.gnTrR .ds>span{display:inline-block}
@@ -2016,7 +2017,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796024087;
+const APP_BUILD=1796027300;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5132,16 +5133,73 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
   slot.appendChild(GNM.el);const W=slot.clientWidth,H=slot.clientHeight;if(W<60||H<60)return;
   const sel=R._sel,hd=R._hd,mp=R.mp||{},S0=IDX.stops[R.ps[sel]];if(!S0)return;
   const atStop=sel!==hd||!mp.h||mp.cur!=null||mp.dB<150;
-  const mpp=(z,la)=>156543.03*Math.cos(la*Math.PI/180)/2**z;
-  let cLa,cLo,z,cplx=[];
-  if(atStop){for(const [k,X] of Object.entries(IDX.stops))if(X[0]===S0[0]&&Math.abs(X[2]-S0[2])<.004&&distM(X[2],X[3],S0[2],S0[3])<300)cplx.push([k,X]);if(!cplx.length)cplx=[[R.ps[sel],S0]];
-    {const EB=GD_BRD[(R.tst?'t|':'')+R.ps[sel]],seen=new Set(cplx.map(c=>c[0]));((EB&&EB.list)||[]).forEach(d=>{if(d.sid&&!seen.has(d.sid)&&IDX.stops[d.sid]){seen.add(d.sid);cplx.push([d.sid,IDX.stops[d.sid]])}})}   // (słupki pobliskich przystanków z tablicy przesiadek)
-    const la=cplx.map(c=>c[1][2]),lo=cplx.map(c=>c[1][3]);cLa=(Math.min(...la)+Math.max(...la))/2;cLo=(Math.min(...lo)+Math.max(...lo))/2;
-    const need=Math.max(distM(Math.min(...la),cLo,Math.max(...la),cLo)/H,distM(cLa,Math.min(...lo),cLa,Math.max(...lo))/W);
-    z=18;while(z>15&&need>.62*mpp(z,cLa))z--}
-  else{cLa=mp.h[0];cLo=mp.h[1];z=16}
-  const N=256*2**z,wx=lo=>(lo+180)/360*N,wy=la=>{const r=la*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*N};
-  const cx=wx(cLo),cy=wy(cLa),X=lo=>wx(lo)-cx+W/2,Y=la=>wy(la)-cy+H/2,X3=X,Y3=Y;
+  const esA=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const col=colOf(R.r)||'#d7263d',own=R.ps[sel],lay=GNM.el.lastChild;
+  const wx=(lo,z)=>(lo+180)/360*256*2**z,wy=(la,z)=>{const r=la*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*256*2**z};
+  // skala minitablic i słupków – od wielkości mapy (mała mapa w zwykłym widoku, duża na pełnym ekranie)
+  const K=Math.max(.62,Math.min(1.15,Math.min(W/640,H/400)));
+  const PK=2.9*K,SW=9*PK,SH=14*PK,M=4,hit=(a,b,g=0)=>a[0]<b[0]+b[2]+g&&b[0]<a[0]+a[2]+g&&a[1]<b[1]+b[3]+g&&b[1]<a[1]+a[3]+g;
+  const inMap=r=>r[0]>=2&&r[1]>=2&&r[0]+r[2]<=W-2&&r[1]+r[3]<=H-2;
+  let cLa,cLo,z,PV=[],nowM=0,LAY=null;
+  if(atStop){
+    // słupki zespołu przystanku (ta sama nazwa, do 300 m) i pobliskich przystanków z tablicy przesiadek
+    let cplx=[];for(const [k,X] of Object.entries(IDX.stops))if(X[0]===S0[0]&&Math.abs(X[2]-S0[2])<.004&&distM(X[2],X[3],S0[2],S0[3])<300)cplx.push([k,X]);if(!cplx.length)cplx=[[own,S0]];
+    const tst=!!R.tst,EB=GD_BRD[(tst?'t|':'')+own],LST=(EB&&EB.list)||[];
+    {const seen=new Set(cplx.map(c=>c[0]));LST.forEach(d=>{if(d.sid&&!seen.has(d.sid)&&IDX.stops[d.sid]){seen.add(d.sid);cplx.push([d.sid,IDX.stops[d.sid]])}})}
+    nowM=tst?R.simM:(Date.now()-new Date().setHours(0,0,0,0))/60000;
+    const ord=(a,b)=>String(a.n).localeCompare(String(b.n),'pl',{numeric:true});
+    // tylko słupki z odjazdami w najbliższym czasie (i własny)
+    PV=cplx.map(([k,X])=>{const D=LST.filter(d=>d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+90).sort((a,b)=>a.t-b.t),Ls=[];LST.forEach(d=>{if(d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+120&&!Ls.some(r=>r.n===d.r.n))Ls.push(d.r)});
+      return {k,X,L:Ls.sort(ord),D:D.slice(0,3),me:k===own}}).filter(q=>q.D.length||q.me);
+    PV.sort((a,b)=>b.me-a.me||b.D.length-a.D.length||b.L.length-a.L.length);
+    const la=PV.map(q=>q.X[2]),lo=PV.map(q=>q.X[3]);cLa=(Math.min(...la)+Math.max(...la))/2;cLo=(Math.min(...lo)+Math.max(...lo))/2;
+    // minitablice (jak Tablica) i numery peronów: zbudowane i zmierzone przed układaniem; dla własnego peronu także wersje
+    // skrócone (bez paska linii, z mniejszą liczbą odjazdów) na wypadek braku miejsca na całą
+    const lt=depCfg.theme==='light'||(depCfg.theme==='page'&&pageLight()),BW=Math.round(330*K),bd=r=>depBadge(r,'dBadge').outerHTML;
+    const brd=(q,strip,nr)=>`<div class="gnB${lt?' lt':''}${q.me?' me':''}" style="left:-9999px;top:0;width:${BW}px;--k:${K.toFixed(3)};--bc:${q.me?col:'#14171a'}"><div class="dTitle"><b>${esA(q.X[0])}</b>${q.X[1]?`<span class="gnBp">${POLE}${esA(q.X[1])}</span>`:''}</div>`
+      +(strip&&q.L.length?`<div class="gnBc">${q.L.map(bd).join('')}</div>`:'')
+      +q.D.slice(0,nr).map(d=>`<div class="dRow">${bd(d.r)}<div class="dDest">${esA(d.head||'')}</div><div class="dTime">${brdTime(d,nowM,city)}</div></div>`).join('')+`</div>`;
+    let h='';PV.forEach(q=>{q.V=[];if(q.D.length){q.V.push(brd(q,1,3));if(q.me){if(q.L.length)q.V.push(brd(q,0,3));for(let n=Math.min(2,q.D.length-1);n>=1;n--)q.V.push(brd(q,0,n))}}
+      q.V.forEach(v=>h+=v);if(q.X[1])h+=`<span class="gnBl" style="left:-9999px;top:0;--k:${K.toFixed(3)}">${POLE}${esA(q.X[1])}</span>`});
+    lay.innerHTML=h;{let e=lay.firstElementChild;PV.forEach(q=>{q.E=q.V.map(()=>{const x=e;e=e.nextElementSibling;return x});q.VS=q.E.map(x=>[x.offsetWidth,x.offsetHeight]);if(q.X[1]){q.LE=e;q.LS=[e.offsetWidth,e.offsetHeight];e=e.nextElementSibling}})}
+    // układ przy danym przybliżeniu: rozsunięte słupki, tablice w wolnych miejscach, numery peronów – nic na niczym
+    const layout=z=>{const cx=wx(cLo,z),cy=wy(cLa,z),P=PV.map(q=>{const x0=wx(q.X[3],z)-cx+W/2,y0=wy(q.X[2],z)-cy+H/2;return {q,x0,y0,x:x0,y:y0}});
+      if(P.some(p=>p.x0<SW||p.x0>W-SW||p.y0<SH+4||p.y0>H-4))return null;
+      const pb=p=>[p.x-SW/2-2,p.y-SH-2,SW+4,SH+4];
+      for(let it=0;it<80;it++){let mv=false;
+        for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(!hit(pb(a),pb(b),M))continue;
+          const ox=SW+4+M-Math.abs(b.x-a.x),oy=SH+4+M-Math.abs(b.y-a.y);
+          if(ox<=oy){const s_=Math.sign(b.x-a.x)||1;a.x-=s_*ox/2+.5;b.x+=s_*ox/2+.5}else{const s_=Math.sign(b.y-a.y)||1;a.y-=s_*oy/2+.5;b.y+=s_*oy/2+.5}mv=true}
+        P.forEach(p=>{p.x=Math.max(SW/2+3,Math.min(W-SW/2-3,p.x));p.y=Math.max(SH+3,Math.min(H-3,p.y))});if(!mv)break}
+      const OB=P.map(pb);if(OB.some((a,i)=>OB.some((b,j)=>j>i&&hit(a,b))))return null;
+      const BX=[],LN=[];
+      const segHit=(x1,y1,x2,y2,r)=>{for(let t=0;t<=1;t+=.05){const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;if(x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3])return true}return false};
+      const cross=(p,r)=>{const ty=p.y-SH*.7,ax=Math.max(r[0],Math.min(r[0]+r[2],p.x)),ay=Math.max(r[1],Math.min(r[1]+r[3],ty));let n=0;
+        P.forEach((p2,j)=>{if(p2!==p&&segHit(p.x,ty,ax,ay,OB[j]))n++});BX.forEach(b=>{if(segHit(p.x,ty,ax,ay,b))n++});return n*400};
+      const free=r=>inMap(r)&&!OB.some(b=>hit(r,b,M))&&!BX.some(b=>hit(r,b,M));
+      const place=(p,bw,bh)=>{const [px,py,pw,ph]=pb(p);let best=null,bs=1e9;
+        for(const g of [M+2,M+2+40*K,M+2+100*K]){const C=[];
+          [py+ph/2-bh/2,py+ph*.3-bh,py+ph*.7].forEach(y=>{C.push([px+pw+g,y,0]);C.push([px-g-bw,y,0])});
+          [px+pw/2-bw/2,px+pw-bw,px].forEach(x=>{C.push([x,py-g-bh,6]);C.push([x,py+ph+g,6])});
+          C.push([px+pw+g,py-g-bh,3],[px-g-bw,py-g-bh,3],[px+pw+g,py+ph+g,3],[px-g-bw,py+ph+g,3]);
+          C.forEach(([x,y,pen])=>{const r=[x,y,bw,bh];if(!free(r))return;const sc=g+pen+cross(p,r);if(sc<bs){bs=sc;best=r}})}
+        // dalej od słupka: każde wolne miejsce na mapie (siatka), im bliżej słupka, tym lepiej
+        for(let y=3;y<=H-bh-3;y+=8)for(let x=3;x<=W-bw-3;x+=8){const r=[x,y,bw,bh];if(!free(r))continue;
+          const nx=Math.max(x,Math.min(x+bw,p.x)),ny=Math.max(y,Math.min(y+bh,p.y-SH*.7)),sc=Math.hypot(nx-p.x,ny-p.y+SH*.7)+20+cross(p,r);if(sc<bs){bs=sc;best=r}}
+        return best};
+      let sc=0,nB=0;
+      P.forEach(p=>{const q=p.q;if(!q.VS.length||nB>=5)return;
+        for(let v=0;v<q.VS.length;v++){const r=place(p,...q.VS[v]);if(r){p.b=r;p.v=v;BX.push(r);nB++;sc+=q.me?(v===0?1e5:6e4-v*1e4):1e3;break}}});
+      P.forEach(p=>{const q=p.q;if(p.b||!q.LS)return;const [lw,lh]=q.LS,x=p.x,y=p.y;
+        for(const [lx,ly] of [[x+SW/2+3,y-SH],[x-SW/2-3-lw,y-SH],[x-lw/2,y-SH-lh-2],[x-lw/2,y+2],[x+SW/2+3,y-lh],[x-SW/2-3-lw,y-lh]]){const r=[lx,ly,lw,lh];
+          if(!inMap(r)||OB.some(b=>hit(r,b,1))||BX.some(b=>hit(r,b,2))||LN.some(b=>hit(r,b,2)))continue;LN.push(r);p.l=r;sc+=50;break}});
+      // przesunięte słupki – mniej punktów (kreska do prawdziwego miejsca); bliższe przybliżenie – lepsze
+      P.forEach(p=>{sc-=Math.min(40,Math.hypot(p.x-p.x0,p.y-p.y0))});return {z,P,sc:sc+z*30}};
+    for(let zz=19;zz>=14;zz--){const r=layout(zz);if(r&&(!LAY||r.sc>LAY.sc))LAY=r}
+    if(!LAY){z=15;while(z>12&&!LAY){LAY=layout(z);z--}}
+    z=LAY?LAY.z:15}
+  else{lay.innerHTML='';cLa=mp.h[0];cLo=mp.h[1];z=16}
+  const cx=wx(cLo,z),cy=wy(cLa,z),X=lo=>wx(lo,z)-cx+W/2,Y=la=>wy(la,z)-cy+H/2;
   const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),m=bg.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);
   const dark=m?(parseInt(m[1],16)+parseInt(m[2],16)+parseInt(m[3],16))<300:false,st=dark?'dark_all':'rastertiles/voyager';
   const tl=GNM.el.firstChild,imgs=[];
@@ -5150,49 +5208,27 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
     im.style.left=Math.round(tx*256-cx+W/2)+'px';im.style.top=Math.round(ty*256-cy+H/2)+'px';imgs.push(im)}
   if(imgs.length!==tl.children.length||imgs.some((im,i)=>tl.children[i]!==im))tl.replaceChildren(...imgs);
   // trasa linii (kształt z danych kierunku, w którym leżą przystanki kursu)
-  const col=colOf(R.r)||'#d7263d',L=CACHE[R.r.id];let sh=null;
-  if(L)for(const d of L.dirs){if(!d.shape||d.shape.length<2)continue;const ids=new Set(d.stops.map(x=>x[0]));if(ids.has(R.ps[sel])&&ids.has(R.ps[Math.min(R.ps.length-1,sel+1)])){sh=d.shape;break}}
+  const L=CACHE[R.r.id];let sh=null;
+  if(L)for(const d of L.dirs){if(!d.shape||d.shape.length<2)continue;const ids=new Set(d.stops.map(x=>x[0]));if(ids.has(own)&&ids.has(R.ps[Math.min(R.ps.length-1,sel+1)])){sh=d.shape;break}}
   let o=`<svg viewBox="0 0 ${W} ${H}">`;
   if(sh)o+=`<polyline points="${sh.map(p=>X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${atStop?5:7}" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
-  const esA=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  if(atStop){const own=R.ps[sel],tst=!!R.tst,EB=GD_BRD[(tst?'t|':'')+R.ps[sel]],LST=(EB&&EB.list)||[],nowM=tst?R.simM:(Date.now()-new Date().setHours(0,0,0,0))/60000;
-    // każdy słupek: symbol słupka i odchodząca od niego mała tablica – nazwa z numerem peronu, linie odjeżdżające stamtąd i trzy
-    // najbliższe odjazdy (na żywo, gdzie są); tablice w wolnych miejscach wokół słupków, w granicach mapy, z kreską do słupka
-    const ord=(a,b)=>String(a.n).localeCompare(String(b.n),'pl',{numeric:true}),FS='font-family="Roboto,sans-serif"';
-    const P=cplx.map(([k,X])=>{const D=LST.filter(d=>d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+90).sort((a,b)=>a.t-b.t),Ls=[];LST.forEach(d=>{if(d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+120&&!Ls.some(r=>r.n===d.r.n))Ls.push(d.r)});
-      return {k,X,x:X3(X[3]),y:Y3(X[2]),L:Ls.sort(ord),D:D.slice(0,3)}});
-    P.sort((a,b)=>a.y-b.y);GNM.boxes=[];
-    // słupek: ten sam symbol co w rozkładach (POLE – tabliczka na słupku z podstawą), powiększony, z białą obwódką
-    const PK=3.2,pole=(c,big)=>{const k=big?PK*1.2:PK,d='M.75 .75h7.5v6h-7.5zM4.5 6.75V13.5M2.5 13.25h4';
-      return `<g transform="translate(${(-4.5*k).toFixed(1)},${(-13.5*k).toFixed(1)}) scale(${k})"><path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x=".75" y=".75" width="7.5" height="6" rx="1.5" fill="#fff" stroke="${c}" stroke-width="1.5"/><path d="M4.5 6.75V13.5M2.5 13.25h4" fill="none" stroke="${c}" stroke-width="1.5"/></g>`};
-    const hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3],PH=14*PK;
-    // (słupki bez odjazdów w najbliższym czasie – pominięte; własny zostaje)
-    const PV=P.filter(q=>q.D.length||q.k===own);
-    PV.forEach(q=>{const me=q.k===own;o+=`<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})">${pole(me?col:'#14171a',me)}</g>`});
-    // minitablice jak Tablica (te same klasy i kolory, motyw jak w Tablicy): pasek z nazwą i numerem peronu przy symbolu słupka,
-    // symbole linii z peronu, trzy najbliższe odjazdy; kolejność: własny peron, potem perony z największą liczbą odjazdów;
-    // tablica, która nie mieści się bez nakładania – nie rysowana (przy słupku zostaje sam numer peronu); najwyżej 5 tablic
-    const lt=depCfg.theme==='light'||(depCfg.theme==='page'&&pageLight()),BW=330,HH=34,RH=33;let hb='';
-    const PQ=PV.slice().sort((a,b)=>(b.k===own)-(a.k===own)||b.D.length-a.D.length||b.L.length-a.L.length);let nB=0;
-    PQ.forEach(q=>{const me=q.k===own,c=me?col:'#14171a',x=q.x,y=q.y,lb=q.X[1]||'';
-      const lab=()=>{if(lb)hb+=`<span class="gnBl" style="left:${(x+18).toFixed(1)}px;top:${(y-PH+1).toFixed(1)}px">${POLE}${esA(lb)}</span>`};
-      if(!q.D.length||nB>=5){lab();return}
-      let lx=8,nr=1;q.L.forEach(r=>{const w=String(r.n).length>4?String(r.n).length*8.5+10:24;if(lx+w>BW-8){lx=8;nr++}lx+=w+4});
-      const sh_=q.L.length?nr*28+6:0,bh=HH+sh_+q.D.length*RH;
-      const C=[[x+20,y-PH/2-bh/2],[x+20,y-PH-10-bh],[x+20,y+8],[x-BW-20,y-PH/2-bh/2],[x-BW-20,y-PH-10-bh],[x-BW-20,y+8],[x-BW/2,y-PH-18-bh],[x-BW/2,y+12]];
-      let best=null,bs=1e9;C.forEach(([cx_,cy_],ci)=>{const bx_=Math.max(3,Math.min(W-BW-3,cx_)),by_=Math.max(3,Math.min(H-bh-3,cy_)),r_=[bx_,by_,BW,bh];
-        const sc=ci*3+Math.hypot(bx_-cx_,by_-cy_)+GNM.boxes.filter(b=>hit(r_,b)).length*800+PV.filter(p2=>hit(r_,[p2.x-16,p2.y-PH-4,32,PH+6])).length*400;if(sc<bs){bs=sc;best=r_}});
-      if(bs>=400&&!me){lab();return}nB++;
-      const [bx,by]=best;GNM.boxes.push(best);const ty=y-PH*.75,ax=Math.max(bx,Math.min(bx+BW,x)),ay=Math.max(by,Math.min(by+bh,ty));
-      o+=`<path d="M${x.toFixed(1)} ${ty.toFixed(1)}L${ax.toFixed(1)} ${ay.toFixed(1)}" stroke="${c}" stroke-width="2"/>`;
-      const bd=r=>depBadge(r,'dBadge').outerHTML;
-      hb+=`<div class="gnB${lt?' lt':''}${me?' me':''}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px;width:${BW}px;--bc:${c}"><div class="dTitle"><b>${esA(q.X[0])}</b>${lb?`<span class="gnBp">${POLE}${esA(lb)}</span>`:''}</div>`
-        +(q.L.length?`<div class="gnBc">${q.L.map(bd).join('')}</div>`:'')
-        +q.D.map(d=>`<div class="dRow">${bd(d.r)}<div class="dDest">${esA(d.head||'')}</div><div class="dTime">${brdTime(d,nowM,city)}</div></div>`).join('')+`</div>`});
-    GNM.hb=hb}
-  else{R.ps.forEach(id=>{const P=IDX.stops[id];if(!P)return;const x=X(P[3]),y=Y(P[2]);if(x<-20||y<-20||x>W+20||y>H+20)return;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" stroke="${col}" stroke-width="3"/>`});
+  if(!atStop){
+    R.ps.forEach(id=>{const P=IDX.stops[id];if(!P)return;const x=X(P[3]),y=Y(P[2]);if(x<-20||y<-20||x>W+20||y>H+20)return;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" stroke="${col}" stroke-width="3"/>`});
     o+=`<circle cx="${(W/2).toFixed(1)}" cy="${(H/2).toFixed(1)}" r="11" fill="${col}" stroke="#fff" stroke-width="3.5"/>`}
-  GNM.el.children[1].outerHTML=o.replace('<svg ','<svg class="gnMO" aria-hidden="true" ')+'</svg>';GNM.el.lastChild.innerHTML=atStop?GNM.hb||'':''}
+  else if(LAY){
+    // tablice i numery peronów na swoje miejsca, reszta usunięta
+    LAY.P.forEach(p=>{const q=p.q;q.E.forEach((e,v)=>{if(p.b&&v===p.v){e.style.left=p.b[0].toFixed(1)+'px';e.style.top=p.b[1].toFixed(1)+'px'}else e.remove()});
+      if(q.LE){if(p.l){q.LE.style.left=p.l[0].toFixed(1)+'px';q.LE.style.top=p.l[1].toFixed(1)+'px'}else q.LE.remove()}});
+    // kreski do tablic, kropki w prawdziwym miejscu rozsuniętych słupków, słupki (własny na wierzchu)
+    LAY.P.forEach(p=>{if(!p.b)return;const c=p.q.me?col:'#14171a',ty=p.y-SH*.7,[bx,by,bw,bh]=p.b,ax=Math.max(bx,Math.min(bx+bw,p.x)),ay=Math.max(by,Math.min(by+bh,ty));
+      o+=`<path d="M${p.x.toFixed(1)} ${ty.toFixed(1)}L${ax.toFixed(1)} ${ay.toFixed(1)}" stroke="${c}" stroke-width="2"/>`});
+    LAY.P.forEach(p=>{if(Math.hypot(p.x-p.x0,p.y-p.y0)<3)return;const c=p.q.me?col:'#14171a';
+      o+=`<path d="M${p.x0.toFixed(1)} ${p.y0.toFixed(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="${p.x0.toFixed(1)}" cy="${p.y0.toFixed(1)}" r="3.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`});
+    // słupek: ten sam symbol co w rozkładach (POLE), powiększony, z białą obwódką
+    const pole=c=>`<g transform="translate(${(-4.5*PK).toFixed(1)},${(-13.5*PK).toFixed(1)}) scale(${PK.toFixed(3)})"><path d="M.75 .75h7.5v6h-7.5zM4.5 6.75V13.5M2.5 13.25h4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x=".75" y=".75" width="7.5" height="6" rx="1.5" fill="#fff" stroke="${c}" stroke-width="1.5"/><path d="M4.5 6.75V13.5M2.5 13.25h4" fill="none" stroke="${c}" stroke-width="1.5"/></g>`;
+    LAY.P.slice().sort((a,b)=>a.q.me-b.q.me||a.y-b.y).forEach(p=>{o+=`<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">${pole(p.q.me?col:'#14171a')}</g>`})}
+  else lay.innerHTML='';
+  GNM.el.children[1].outerHTML=o.replace('<svg ','<svg class="gnMO" aria-hidden="true" ')+'</svg>'}
 // długie nazwy przystanków przesiadek przewijane zamiast wielokropka (stałe tempo; przesunięcie liczone od zegara, więc odświeżenie
 // wyświetlacza nie zaczyna przewijania od nowa)
 // symbole linii, które nie mieszczą się w jednym wierszu, przechodzą do następnego: wiersz przystanku rośnie po równo u góry i u dołu
