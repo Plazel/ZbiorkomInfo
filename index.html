@@ -725,9 +725,9 @@ nav.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--
 .expFmt{display:flex;gap:14px;align-items:center;padding:6px 2px 2px;font-size:.92rem}.expFmt span{color:var(--muted)}.expFmt label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
 .expBtns{display:flex;gap:8px}
 /* telefon i tablet (ekran dotykowy): strona przewija się w <body>, nie w oknie przeglądarki – bez jej paska przewijania i przycisku „na górę” (Samsung Internet) */
-@media (max-width:760px),(hover:none) and (pointer:coarse){html{height:100%;overflow:hidden}body{height:100%;overflow-y:auto;overscroll-behavior-y:contain}}
+@media (max-width:760px),(hover:none) and (pointer:coarse){html{height:100%;overflow:hidden}body{height:100%;box-sizing:border-box;margin-top:0;margin-bottom:0;overflow-y:auto;overscroll-behavior-y:contain}}
 /* (tablet w trybie strony na komputer – Samsung Internet zgłasza wtedy mysz: rozpoznany po ekranie dotykowym, klasa html.tch ustawiana na starcie) */
-html.tch{height:100%;overflow:hidden}html.tch body{height:100%;overflow-y:auto;overscroll-behavior-y:contain}
+html.tch{height:100%;overflow:hidden}html.tch body{height:100%;box-sizing:border-box;margin-top:0;margin-bottom:0;overflow-y:auto;overscroll-behavior-y:contain}
 .setNone{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:14px 8px;color:var(--muted)}.setNone p{margin:0;color:var(--fg)}
 /* Zarządzanie: kafelki wyśrodkowane */
 #admMk{max-width:900px;margin-left:auto;margin-right:auto}#admMk .admTiles{display:flex;flex-wrap:wrap;justify-content:flex-start}#admMk .admTile{width:200px;align-items:flex-start;text-align:left}#admMk h3.admH{text-align:left}
@@ -2017,7 +2017,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796027446;
+const APP_BUILD=1796033107;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2112,11 +2112,11 @@ function chip(r,extra='',plain=false){
 
 /* ---------- board ---------- */
 // express bus lines: the Tricity's letter lines (A, B, N…), Hamburg's and Berlin's X lines
-const isExpLine=r=>['bus','repl'].includes(r.t)&&(['gda','sop','gdy','all','wro'].includes(city)&&/^[A-Z]$/.test(r.n)||['ham','ber'].includes(city)&&/^X\d+$/.test(r.n)||city==='waw'&&/^(E-?\d+|[45]\d\d)$/.test(r.n));
+const isExpLine=r=>['bus','repl'].includes(r.t)&&(['gda','sop','gdy','all','wro'].includes(city)&&/^[A-Z]$/.test(r.n)||['ham','ber'].includes(city)&&/^X\d+$/.test(r.n)||city==='waw'&&/^(E-?\d+|[45]\d\d)$/.test(r.n)||city==='brn'&&/^E\d+$/.test(r.n));
 // (the kind of vehicle: ferries, metro and cable cars by their category – their type in the data is often just bus or rail)
 const lineIco=r=>r.cat==='ferry'||r.cat==='metro'||r.cat==='cable'?r.cat:r.nt?'nighttram':isExpLine(r)?'exp':ICONS[r.t]?r.t:'bus';
 function sections(){
-  const R=IDX.routes.filter(inCity), wordN=n=>/^\p{Lu}\p{Ll}{3,}$/u.test(n),nRank=n=>wordN(n)?2:/^\d/.test(n)?1:n==='R'?.5:0, rRank=r=>r.t==='rail'&&/^S\d/.test(r.n)?-1:0, by=(f)=>R.filter(f).sort((a,b)=>rRank(a)-rRank(b)||nRank(a.n)-nRank(b.n)||a.n.localeCompare(b.n,'pl',{numeric:true}));   // (lines named with a word – Lublin's Biała, Zielona – after the numbers)
+  const R=IDX.routes.filter(inCity), wordN=n=>/^\p{Lu}\p{Ll}{3,}$/u.test(n),nRank=n=>wordN(n)?2:/^\d/.test(n)?1:city==='brn'?3:n==='R'?.5:0, rRank=r=>r.t==='rail'&&/^S\d/.test(r.n)?-1:0, by=(f)=>R.filter(f).sort((a,b)=>rRank(a)-rRank(b)||nRank(a.n)-nRank(b.n)||a.n.localeCompare(b.n,'pl',{numeric:true}));   // (lines named with a word – Lublin's Biała, Zielona – after the numbers)
   //   // lines starting with a letter first (C10 before T8), then the numbers, each in ascending order
   if(city==='km')return [
    {name:'Komunikacja Gminy Muszyna',icon:'bus',lines:by(r=>/^Zapopradzie/.test(r.op))},
@@ -2140,7 +2140,7 @@ function sections(){
     if(city==='waw'&&/^L-?\d+$/.test(n))return 'local';
     // (Metropolia GZM, oznaczenia wg metropoliaztm.pl: linie metropolitalne M… i lotniskowe AP, przyspieszone 800–880, szkolne Sz…)
     if(city==='gzm'){if(/^(M\d+|AP\d*)$/.test(n))return 'metr';if(/^(8[0-7]\d|880)$/.test(n))return 'exp';if(/^Sz\d+$/.test(n))return 'local'}
-    if((city==='ham'||city==='ber')&&/^X\d+$/.test(n))return 'exp';if(city==='wro'&&/^[A-Z]$/.test(n))return 'exp';if(city==='waw'&&/^(E-?\d+|[45]\d\d)$/.test(n))return 'exp';   // Warszawa: E-1, E-2, the 4xx and 5xx lines
+    if((city==='ham'||city==='ber')&&/^X\d+$/.test(n))return 'exp';if(city==='wro'&&/^[A-Z]$/.test(n))return 'exp';if(city==='waw'&&/^(E-?\d+|[45]\d\d)$/.test(n))return 'exp';if(city==='brn'&&/^E\d+$/.test(n))return 'exp';   // Brno: linie E – pospieszne;   // Warszawa: E-1, E-2, the 4xx and 5xx lines
        // Hamburg: the X lines (Schnellbusse) are express lines   // Warszawa: the local lines L-1 … L52   // C lines (e.g. to the cemeteries around 1 November): every city
     if(!tri)return r.t;
     if(/^[A-Z]$/.test(n))return 'exp';if(/^(C\d+|3\d\d|6\d|6\d\d)$/.test(n))return 'seas';if(/^9\d\d?$/.test(n))return 'repl';return r.t};

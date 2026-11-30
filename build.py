@@ -1548,7 +1548,7 @@ def city_kind(area, short, rtype):
         if rtype == '0': return 'tram'
         if rtype in ('800', '11'): return 'trol'
         if short.startswith('N'): return 'night'
-        if re.fullmatch(r'[EeXx]\d+', short): return 'repl'
+        if re.fullmatch(r'[Xx]\d+', short): return 'repl'   # (X – zastępcze; E – pospieszne: zwykłe autobusy, osobna sekcja na stronie)
         return 'bus'
     if rtype in ('1', '2', '7', '100', '109', '400', '401', '402'): return 'rail'
     if area == 'poz' and re.fullmatch(r'2\d\d', short): return 'night'   # night lines, trams among them
