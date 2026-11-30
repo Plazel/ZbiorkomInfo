@@ -2017,7 +2017,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796033285;
+const APP_BUILD=1796033591;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5559,9 +5559,11 @@ function drawVeh(){const svg=document.getElementById('mapSvg');if(!svg)return;le
 // the section "Mapa" opened: at once to the user's position, close enough to see the nearest stops (the last known position
 // first, if fresh, then the real one)
 function mapAutoMe(){if(MAP.view==='schema'||!navigator.geolocation||(typeof RUN!=='undefined'&&RUN.d))return;
-  if(MAP.me){mapZoomTo(MAP.me.lat,MAP.me.lon);return}const h=store.get('ztm.here',null);if(h&&Date.now()-h[2]<180000)mapZoomTo(h[0],h[1]);MAP.meZoom=true;meWatch(true)}
-function mapZoomTo(lat,lon,n){if(MAP.view==='schema')return;if(!MAP.vb||!document.querySelector('#mapSvg #mapLines')){if((n||0)<25)setTimeout(()=>mapZoomTo(lat,lon,(n||0)+1),200);return}   // (the map still being drawn: a moment later)
+  if(MAP.me){mapZoomTo(MAP.me.lat,MAP.me.lon,0,1);return}const h=store.get('ztm.here',null);if(h&&Date.now()-h[2]<180000)mapZoomTo(h[0],h[1],0,1);MAP.meZoom=true;meWatch(true)}
+function mapZoomTo(lat,lon,n,only){if(MAP.view==='schema')return;if(!MAP.vb||!document.querySelector('#mapSvg #mapLines')){if((n||0)<25)setTimeout(()=>mapZoomTo(lat,lon,(n||0)+1,only),200);return}   // (the map still being drawn: a moment later)
   const [x,y]=proj(lat,lon);
+  // (samo otwarcie sekcji: do użytkownika tylko wtedy, gdy jest w wybranym mieście – inaczej mapa zostaje na całym mieście)
+  if(only){const B=MAP.base;if(!B||x<B.x||x>B.x+B.w||y<B.y||y>B.y+B.h)return}
   // (the nearest stop of the city: in view with room around it; never farther out than about 1.2 km across, nor closer than 500 m)
   let dm=1e9;for(const S of Object.values(IDX.stops)){const [sx,sy]=proj(S[2],S[3]);const d=Math.hypot(sx-x,sy-y);if(d<dm)dm=d}
   const half=Math.max(2.3,Math.min(6,dm*1.6)),v=MAP.vb,ar=v.w/v.h,w=ar>=1?half*2*ar:half*2,hh=ar>=1?half*2:half*2/ar;
@@ -5572,7 +5574,7 @@ function meWatch(zoom){if(MAP.meW!=null||!navigator.geolocation)return;let first
   MAP.meW=navigator.geolocation.watchPosition(p=>{MAP.me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};store.set('ztm.here',[MAP.me.lat,MAP.me.lon,Date.now()]);
       // (widok kursu – np. z tablicy odjazdów – albo wybrany pojazd: mapa zostaje przy pojeździe, położenie użytkownika tylko jako kropka)
       const busy=(typeof RUN!=='undefined'&&RUN.d)||(typeof VEH!=='undefined'&&VEH.sel);
-      if((first||MAP.meZoom)&&MAP.view!=='schema'&&!busy){first=false;MAP.meZoom=false;mapZoomTo(MAP.me.lat,MAP.me.lon)}else{if(busy){first=false;MAP.meZoom=false}drawMe()}},
+      if((first||MAP.meZoom)&&MAP.view!=='schema'&&!busy){const auto=MAP.meZoom;first=false;MAP.meZoom=false;mapZoomTo(MAP.me.lat,MAP.me.lon,0,auto)}else{if(busy){first=false;MAP.meZoom=false}drawMe()}},
     err=>{if(MAP.meW!=null)navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null;const b=document.getElementById('mapMeBtn');if(b)b.title=err.code===1?'Brak zgody na udostępnienie lokalizacji':'Nie udało się ustalić lokalizacji'},
     {enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
 // przycisk położenia: w widoku kursu (pojazd na mapie) – wyśrodkowanie na pojeździe i podążanie za nim (aż do przesunięcia mapy)
@@ -5581,7 +5583,7 @@ const VEH_IC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke
 function meBtnMode(){const b=document.getElementById('mapMeBtn');if(!b)return;const run=typeof RUN!=='undefined'&&!!RUN.d;const t=trS(run?'Wyśrodkuj na pojeździe i podążaj za nim':'Pokaż moją aktualną lokalizację');
   if(b.dataset.m!==(run?'v':'me')){b.dataset.m=run?'v':'me';b.innerHTML=run?VEH_IC:ME_IC}b.title=t;b.setAttribute('aria-label',t);b.classList.toggle('follow',run&&!!RUN.follow);if(run)b.setAttribute('aria-pressed',RUN.follow?'true':'false');else b.removeAttribute('aria-pressed')}
 function runCenter(){if(!RUN.pos||!RUN.pos.xy||!MAP.vb)return;const [x,y]=RUN.pos.xy,v=MAP.vb;MAP.vb={x:x-v.w/2,y:y-v.h/2,w:v.w,h:v.h};applyVB()}
-function meGo(){if(typeof RUN!=='undefined'&&RUN.d){RUN.follow=true;cancelAnimationFrame(RUN.raf);runCenter();meBtnMode();return}if(MAP.view==='schema')return;if(MAP.me)mapZoomTo(MAP.me.lat,MAP.me.lon);else{if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}meWatch(true)}}
+function meGo(){if(typeof RUN!=='undefined'&&RUN.d){RUN.follow=true;cancelAnimationFrame(RUN.raf);runCenter();meBtnMode();return}if(MAP.view==='schema')return;if(MAP.me)mapZoomTo(MAP.me.lat,MAP.me.lon);else{if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}MAP.meZoom=false;meWatch(true)}}
 function toggleMe(){const b=document.getElementById('mapMeBtn');
   if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null;MAP.me=null;b.setAttribute('aria-pressed','false');drawMe();return}
   if(!navigator.geolocation){b.title='Lokalizacja niedostępna';return}
