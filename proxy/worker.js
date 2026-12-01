@@ -44,7 +44,7 @@
 // For the accounts: Storage & Databases → KV → Create namespace (e.g. zbiorkom-konta); in the worker's Settings → Bindings add
 // a KV namespace binding named KONTA with it; in Variables and Secrets add ADMIN_TOKEN (type Secret: a long random text,
 // at least 8 characters, e.g. 12 random letters and digits; it is your administrator's token).
-const ALLOWED = ['ckan2.multimediagdansk.pl', 'cdn.zbiorkom.live', 'www.ztm.poznan.pl', 'gtfs.ztp.krakow.pl', 'api.golemio.cz', 'gtfsrt.transportgzm.pl',
+const ALLOWED = ['ckan2.multimediagdansk.pl', 'www.ztm.poznan.pl', 'gtfs.ztp.krakow.pl', 'api.golemio.cz', 'gtfsrt.transportgzm.pl',
   'gtfs.ovapi.nl', 'kordis-jmk.cz', 'api.entur.io'];   // (Amsterdam i Haga – OVapi, Brno – KORDIS, Oslo – Entur)
 const VOICES = { 'pl-PL-ZofiaNeural': 'pl-PL', 'pl-PL-MarekNeural': 'pl-PL', 'cs-CZ-VlastaNeural': 'cs-CZ', 'cs-CZ-AntoninNeural': 'cs-CZ',
   'sk-SK-ViktoriaNeural': 'sk-SK', 'sk-SK-LukasNeural': 'sk-SK', 'de-DE-SeraphinaMultilingualNeural': 'de-DE', 'de-DE-FlorianMultilingualNeural': 'de-DE',
@@ -143,7 +143,6 @@ async function tts(req, env, ctx, cors) {
 
 // ---- accounts
 const ROLES = ['user', 'driver', 'admin'];   // (an administrator may make other administrators)
-const b64u = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 // a token: 12 characters of 31 that cannot be mistaken for each other (no 0/o, 1/l/i), about 59 bits – far beyond guessing
 // through the worker; drawn evenly (bytes past the last whole multiple of 31 are drawn again)
 const TOK_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';

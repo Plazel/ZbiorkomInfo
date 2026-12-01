@@ -18,7 +18,13 @@ for j, l in enumerate(('nl', 'no')):
     D[l] = {pl: v[j] for pl, v in NLNO.items()}
     PH[l] = [[p[0], NLNO[p[0]][j]] for p in PHRASES if p[0] in NLNO]
 WEEKDAYS = dict(WEEKDAYS, **WEEKDAYS_NLNO)
-js = 'const I18N=' + json.dumps({'d': D, 'wd': WEEKDAYS, 'ph': PH}, ensure_ascii=False, separators=(',', ':')) + ';'
+# słowniki języków w osobnych plikach i18n/<język>.json, wczytywanych dopiero przy wybranym języku (po polsku – wcale);
+# na stronie tylko nazwy dni tygodnia i puste miejsca na słowniki
+os.makedirs(os.path.join(HERE, 'i18n'), exist_ok=True)
+for l in D:
+    with open(os.path.join(HERE, 'i18n', l + '.json'), 'w', encoding='utf-8') as f:
+        json.dump({'d': D[l], 'ph': PH[l]}, f, ensure_ascii=False, separators=(',', ':'))
+js = 'const I18N=' + json.dumps({'d': {}, 'wd': WEEKDAYS, 'ph': {}}, ensure_ascii=False, separators=(',', ':')) + ';'
 p = os.path.join(HERE, 'index.html')
 s = open(p, encoding='utf-8').read()
 s = re.sub(r'/\*I18N\*/.*?/\*/I18N\*/', lambda m: '/*I18N*/' + js + '/*/I18N*/', s, flags=re.S)
