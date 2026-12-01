@@ -1712,6 +1712,10 @@ for area, A in NEW_AREAS.items():
         # otherwise every trip falls into one direction and the line looks one-way with half of its timetable
         for rk in groups:
             if rk in NODIR: groups[rk] = fix_dirs(groups[rk])
+        # Warszawa: plik ZTM z zbiorkom.live zawiera też pociągi Kolei Mazowieckich (R1, RE7, RL…) – są już w kolei z osobnego pliku KM,
+        # tu wypadały jako autobusy; ZTM nie ma linii autobusowych o takich oznaczeniach
+        if area == 'waw':
+            for rk in [k for k in groups if re.fullmatch(r'R\d+|RE\d+|RL', rmeta[k][0])]: del groups[rk]
         for rk in groups:
             short, rtype = rmeta[rk]
             meta_of[rk] = {'id': rk, 'n': short, 't': city_kind(area, short, rtype), 'op': FL_REG.get(rk, A['op']), 'dates': dates[rk]}
