@@ -1042,6 +1042,15 @@ NLNO = {
     'Oba kierunki': ('Beide richtingen', 'Begge retninger'),
     'Podgląd mapy': ('Kaartvoorbeeld', 'Kartforhåndsvisning'),
     'Minitablice': ('Mini-borden', 'Minitavler'),
+    'Najszybsze połączenie': ('Snelste verbinding', 'Raskeste forbindelse'),
+    'Mniej przesiadek': ('Minder overstappen', 'Færre bytter'),
+    'Mniej chodzenia': ('Minder lopen', 'Mindre gåing'),
+    'Wszystkie środki transportu': ('Alle vervoermiddelen', 'Alle transportmidler'),
+    'jasny': ('licht', 'lys'),
+    'ciemny': ('donker', 'mørk'),
+    'automatyczny': ('automatisch', 'automatisk'),
+    'Nie wybrano przystanku': ('Geen halte gekozen', 'Ingen holdeplass valgt'),
+    'Brak wyników': ('Geen resultaten', 'Ingen resultater'),
 }
 
 WEEKDAYS_NLNO = {
