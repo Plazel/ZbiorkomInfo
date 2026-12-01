@@ -599,12 +599,14 @@ def build_routes(groups, meta_of):
             _hol = pl_holidays(TODAY.year) | pl_holidays(TODAY.year + 1)
             _wk = [k for k in ('w%d' % i for i in range(WEEKS_N)) if dcnt.get(k) and DAYS.get(k) not in _hol]
             dsel = _wk[0] if _wk else ('w0' if dcnt.get('w0') else (dcnt.most_common(1)[0][0] if dcnt else 'w0'))
+            # (każdy przystanek liczony raz na kurs: linia przejeżdżająca przez przystanek dwa razy – pętla, np. warszawska L33 –
+            # nie wygląda na kursującą dwa razy częściej)
             for day, lf, rows, _t in tl:
                 if day == dsel:
-                    for x in rows[:-1]: cnt[x[0]] += 1
+                    for st_ in {x[0] for x in rows[:-1]}: cnt[st_] += 1
             if cnt:
                 bs = cnt.most_common(1)[0][0]
-                ts = sorted(x[1] for day, lf, rows, _t in tl if day == dsel for x in rows[:-1] if x[0] == bs)
+                ts = sorted(next(x[1] for x in rows[:-1] if x[0] == bs) for day, lf, rows, _t in tl if day == dsel and any(x[0] == bs for x in rows[:-1]))
                 t24 = sorted(t % 1440 for t in ts)
                 c24 = sum(b - a for a, b in zip(t24, t24[1:]) if b - a < 20)
                 if t24 and (t24[0] + 1440 - t24[-1]) < 20: c24 += t24[0] + 1440 - t24[-1]
