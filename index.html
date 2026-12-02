@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
+<script>/* Dane rozkładów zawsze z serwisu strony (GitHub Pages, odświeżane przez codzienną aktualizację). Kopia strony udostępniona gdzie indziej
+   (np. podgląd w Claude) nie ma własnych, zamrożonych danych – wcześniej trzymała ich kopię z chwili wgrania, która się przeterminowywała
+   (np. same dni robocze po końcu okresu z tej kopii). Gdy serwis nie odpowiada – zapasowo kopia lokalna, jeśli jest. */
+(function(){var h=location.hostname;if(/github\.io$/.test(h)||h==='zi.test'||h==='localhost'||h==='127.0.0.1'||location.protocol==='file:')return;
+ var B='https://plazel.github.io/ZbiorkomInfo/',f0=window.fetch.bind(window);
+ window.fetch=function(u,o){if(typeof u==='string'&&/^\.?\/?data\//.test(u)){var r=B+u.replace(/^\.?\//,'');return f0(r,o).then(function(x){if(!x.ok)throw 0;return x}).catch(function(){return f0(u,o)})}return f0(u,o)}})();</script>
 <script>/* (ekran dotykowy – telefon lub tablet, także w trybie strony na komputer) */
 (()=>{try{if(navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches)document.documentElement.classList.add('tch')}catch(e){}})();</script>
 <script>/* a driver logged in: until the account is read and its section open, no glimpse of the passengers' page */
@@ -2048,7 +2054,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796243867;
+const APP_BUILD=1796253286;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
