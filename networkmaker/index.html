@@ -2078,9 +2078,9 @@ function mapBusy(msg){const w=document.createElement('div');w.className='mapBusy
  return {set,end:()=>{set(100);removeEventListener('resize',pos);setTimeout(()=>w.remove(),250)}}}
 // okienko postępu na środku okna (generowanie schematu, zapis na koncie): kręcące się kółko, pasek i procent jak przy pobieraniu
 // przystanków; bez znanego postępu pasek przesuwa się sam
-function nmBusy(msg){const w=document.createElement('div');w.className='mapBusy nmBusy';w.setAttribute('role','status');
+function nmBusy(msg,opt={}){const w=document.createElement('div');w.className='mapBusy nmBusy';w.setAttribute('role','status');
  w.innerHTML=`<div class="mbFull"><div class="mbHead"><span class="mbSpin" aria-hidden="true"></span><b class="mbT"></b></div><div class="mbBar"><i></i></div><div class="mbRow"><span class="mbSub"></span><span class="mbPct">0%</span></div></div>`;
- w.querySelector('.mbT').textContent=msg;document.body.appendChild(w);let cur=0,auto=setInterval(()=>{if(cur<90)set(cur+(90-cur)*.06)},250);
+ w.querySelector('.mbT').textContent=msg;document.body.appendChild(w);let cur=0,auto=opt.auto===false?0:setInterval(()=>{if(cur<90)set(cur+(90-cur)*.06)},250);   // (bez sztucznego narastania, gdy postęp podaje sama praca)
  const set=(pct,sub)=>{pct=Math.max(cur,Math.min(100,pct));cur=pct;w.querySelector('.mbPct').textContent=Math.round(pct)+'%';w.querySelector('.mbBar i').style.width=pct+'%';if(sub!=null)w.querySelector('.mbSub').textContent=sub};
  const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
  return {set,frame,end:()=>{clearInterval(auto);set(100);setTimeout(()=>w.remove(),250)}}}
@@ -3363,7 +3363,7 @@ function schemaRuntime(){
   var st=wr.style;st.transformOrigin=mg[0]+'px '+mg[1]+'px';st.transform='translate('+tx+'px,'+ty+'px) scale('+k+')'}
  function sched(){if(!rq)rq=requestAnimationFrame(frame);clearTimeout(gT);gT=setTimeout(commit,Math.min(700,Math.max(170,Math.round(cost*1.3))))}
  function fit(){dims();var k=Math.max(vb0[2]/cw,vb0[3]/ch);vb=[vb0[0]-(cw*k-vb0[2])/2,vb0[1]-(ch*k-vb0[3])/2,cw*k,ch*k];commit()}
- function zoom(f,cx,cy){var fw=Math.max(vb0[2]/cw,vb0[3]/ch)*cw,tw=Math.min(fw*1.6,Math.max(fw/10,vb[2]/f));f=vb[2]/tw;if(Math.abs(f-1)<1e-6)return;var r=cv.getBoundingClientRect(),px=cx==null?.5:(cx-r.left)/r.width,py=cy==null?.5:(cy-r.top)/r.height,nw=vb[2]/f,nh=vb[3]/f;vb=[vb[0]+(vb[2]-nw)*px,vb[1]+(vb[3]-nh)*py,nw,nh];sched()}
+ function zoom(f,cx,cy){var fw=Math.max(vb0[2]/cw,vb0[3]/ch)*cw,tw=Math.min(fw*1.6,Math.max(fw/16,vb[2]/f));f=vb[2]/tw;if(Math.abs(f-1)<1e-6)return;var r=cv.getBoundingClientRect(),px=cx==null?.5:(cx-r.left)/r.width,py=cy==null?.5:(cy-r.top)/r.height,nw=vb[2]/f,nh=vb[3]/f;vb=[vb[0]+(vb[2]-nw)*px,vb[1]+(vb[3]-nh)*py,nw,nh];sched()}
  // ---- zaznaczanie linii (jedna lub kilka naraz). Wygaszenie reszty robi jeden dynamiczny arkusz stylów (selektory po data-l / data-ls),
  // więc nie trzeba przełączać klas na tysiącach elementów; w DOM przestawiane są tylko zaznaczone linie (warstwa #ltop nad pozostałymi).
  var hint=null,H0='',lgs=[].slice.call(document.querySelectorAll('.lg')),selSt=document.createElement('style');document.head.appendChild(selSt);
@@ -3407,7 +3407,9 @@ function schemaRuntime(){
  var cw0=0,ch0=0;window.addEventListener('resize',function(){var ow=cw,oh=ch;dims();if(!vb||(Math.abs(cw-ow)<1&&Math.abs(ch-oh)<1))return;var u=vb[2]/(ow||cw),cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;vb=[cx-cw*u/2,cy-ch*u/2,cw*u,ch*u];commit()});fit();setSel([])}
 
 let CLSC={};   // (styl klasyczny: wynik rozsuwania węzłów, ponownie użyty, gdy schemat jest budowany jeszcze raz z większym odstępem dla nazw)
-function buildSchema(spread=1){
+async function buildSchema(spread=1,prog=null){
+ // postęp generowania (okno „Trwa generowanie schematu”): etap k z 17 – z oddaniem sterowania przeglądarce, żeby pasek się przerysował
+ const PG=async k=>{if(prog)await prog(k,spread)};
  syncVariants();
  // (schemat: każda linia w jednym kierunku – kierunek POWRÓT tylko wtedy, gdy obsługuje przystanki, których TAM nie obsługuje; warianty zostają)
  const unitN=id=>{const x=stopOf(id);return x?baseName(x):id},bOff=l=>{if(l.dir!=='B')return false;const f=S.lines.find(x=>x.id===(l.rev||l.par));if(!f||f.stops.length<2)return false;
@@ -3440,6 +3442,7 @@ function buildSchema(spread=1){
    let k=0;best[m-1].forEach((v,i)=>{if(v<best[m-1][k])k=i});const pos=new Array(m);
    for(let i=m-1;i>=0;i--){pos[i]=C[i][k].p;k=from[i][k]}return pos};
  const nodes=new Map(),seqs=[],OWN=lines.map(()=>new Map());
+ await PG(1);
  // położenie przystanku TEJ linii w zespole (jej perony), a nie środek całego zespołu – środek zespołu z kilkoma peronami potrafi leżeć za skrzyżowaniem i psuł kolejność węzłów na trasie
  const sLL=(li,k)=>{const o=OWN[li].get(k);return o?[o[0]/o[2],o[1]/o[2]]:nodes.get(k).ll};
  const getN=u=>{let n=nodes.get(u.key);if(!n){n={key:u.key,name:u.members[0].name.replace(NUMRE,'$1'),ll:u.ll,ls:new Set(),pl:new Set(),tl:new Set(),tm:new Set(),nb:new Set(),term:false,pts:[]};nodes.set(u.key,n)}return n};
@@ -3451,6 +3454,7 @@ function buildSchema(spread=1){
  const LPATH=lines.map(l=>{const p=[];(l.segs||[]).forEach(sg=>(sg.pts||[]).forEach(q=>p.push(q)));return p}),SRV=new Map();
  realK.forEach((K,li)=>K&&K.forEach(k=>{let a=SRV.get(k);if(!a)SRV.set(k,a=[]);a.push(li)}));
  const dPath=(q,P)=>{let d=1e18;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],ax=(a[1]-q[1])*65000,ay=(a[0]-q[0])*111000,dx=(b[1]-a[1])*65000,dy=(b[0]-a[0])*111000,L2=dx*dx+dy*dy;let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));const v=Math.hypot(ax+dx*t,ay+dy*t);if(v<d)d=v}return d};
+ await PG(2);
  // węzły-skrzyżowania (bez przystanku): miejsca, w których linie jadące razem rozjeżdżają się poza przystankiem (np. Havla / Nowa Warszawska –
  // jedna para linii skręca, druga jedzie prosto). Bez takiego węzła każdy odcinek przystanek–przystanek był prostowany osobno i skrzyżowanie
  // zamieniało się w trójkąt; z nim linie dochodzą do jednego punktu i przylegają do siebie jak na skrzyżowaniu
@@ -3473,6 +3477,7 @@ function buildSchema(spread=1){
    // wszystkie linie rozjeżdżające się w tym miejscu zatrzymują się na pobliskim przystanku (do 80 m) – rozwidlenie pokazuje sam przystanek, osobny węzeł tylko by go dublował
    const gs=new Set();c.pr.forEach(x=>x.split('|').forEach(g=>gs.add(+g)));
    if(NV.some(n=>Math.hypot(n.ll[1]*KX-c.x,n.ll[0]*KY-c.y)<80&&[...gs].every(g=>n.ls.has(g))))return;const key='\u0001J'+i;nodes.set(key,{key,name:'',virt:true,ll:[c.y/KY,c.x/KX],ls:new Set(),pl:new Set(),tl:new Set(),tm:new Set(),nb:new Set(),term:false,pts:[]})})}
+ await PG(3);
  // przystanki, które linia mija bez zatrzymania (wg rzeczywistej geometrii trasy) – tylko dla spójnej topologii/pasów, bez ich obsługiwania
  const NL=[...nodes.values()];
  // siatka węzłów (komórka ok. 120 m): dla każdej linii sprawdzamy tylko węzły leżące w pobliżu jej przebiegu, a nie wszystkie węzły sieci (wynik ten sam – dalsze węzły i tak odpadały na progu odległości)
@@ -3504,6 +3509,7 @@ function buildSchema(spread=1){
   ins.sort((a,b)=>a.p-b.p);const out=[];
   seq.forEach((key,i)=>{out.push(key);ins.filter(x=>x.k===i).forEach(x=>{out.push(x.key);nodes.get(x.key).pl.add(gid0[li])})});
   seqs[li]=out});
+ await PG(4);
  // węzeł-skrzyżowanie, przez który ostatecznie przechodzi mniej niż dwie linie, jest zbędny
  {const use=new Map();seqs.forEach((q,li)=>q&&new Set(q).forEach(k=>{if(nodes.get(k).virt)use.set(k,(use.get(k)||new Set()).add(gid0[li]))}));
   nodes.forEach((n,k)=>{if(n.virt&&!((use.get(k)||{size:0}).size>=2)){nodes.delete(k);seqs.forEach((q,li)=>{if(q&&q.includes(k))seqs[li]=q.filter(x=>x!==k)})}})}
@@ -3515,6 +3521,7 @@ function buildSchema(spread=1){
  const ANC=[],edges=new Map(),TR=new Map(); // TR: każdy przejazd linii między dwoma kolejnymi węzłami (klucz li·10^6+i) → odcinek schematu
  lines.forEach((l,li)=>{const seq=seqs[li];if(!seq)return;
   for(let i=1;i<seq.length;i++){const a=seq[i-1],b=seq[i];if(a===b)continue;const k=a<b?a+'|'+b:b+'|'+a;let e=edges.get(k);if(!e)edges.set(k,e={a:a<b?a:b,b:a<b?b:a,ls:new Set(),li:new Set()});TR.set(li*1e6+i,{li,i,k,e,g:null});e.ls.add(gidx[li]);e.li.add(gid0[li]);nodes.get(a).nb.add(b);nodes.get(b).nb.add(a)}});
+ await PG(5);
  // geometria odcinków: rzeczywisty przebieg trasy między przystankami (schemat ma wiernie odwzorowywać mapę)
  lines.forEach((l,li)=>{const seq=seqs[li];if(!seq)return;
   const path=[];(l.segs||[]).forEach(sg=>(sg.pts||[]).forEach(p=>path.push(p)));if(path.length<2)return;
@@ -3555,6 +3562,7 @@ function buildSchema(spread=1){
 
  const N=[...nodes.values()],E=[...edges.values()];if(!E.length)return null;
  const lat0=N.reduce((t,n)=>t+n.ll[0],0)/N.length,lon0=N.reduce((t,n)=>t+n.ll[1],0)/N.length,kx=111320*Math.cos(lat0*Math.PI/180),ky=110574;
+ await PG(6);
  // styl „Mapa”: przystanki i przebiegi w rzeczywistym położeniu (rzut Mercatora jak kafelki podkładu, w metrach przy szerokości środka sieci) – bez prostowania i rozsuwania
  const MAPM=UI.schStyle==='map',RE=6378137,mc=Math.cos(lat0*Math.PI/180),mX=lon=>RE*lon*Math.PI/180,mY=lat=>RE*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)),mx0=mX(lon0),my0=mY(lat0);
  const pj=MAPM?(la,lo)=>[(mX(lo)-mx0)*mc,-(mY(la)-my0)*mc]:(la,lo)=>[(lo-lon0)*kx,-(la-lat0)*ky];
@@ -3588,6 +3596,7 @@ function buildSchema(spread=1){
   const P=[P0,...W,P1],keep=new Array(P.length).fill(false);keep[0]=keep[P.length-1]=true;
   const dp=(a,b)=>{let md=0,mi=-1;const dx=P[b].x-P[a].x,dy=P[b].y-P[a].y,L=Math.hypot(dx,dy)||1;for(let k=a+1;k<b;k++){const d=Math.abs((P[k].x-P[a].x)*dy-(P[k].y-P[a].y)*dx)/L;if(d>md){md=d;mi=k}}if(md>2.5&&mi>0){keep[mi]=true;dp(a,mi);dp(mi,b)}};dp(0,P.length-1);
   e.W=P.filter((q,k)=>keep[k]&&k>0&&k<P.length-1);e.SA=e.sA?P0:null;e.SB=e.sB?P1:null});
+ await PG(7);
  // ---- styl „Klasyczny”: układ jak w dawnych schematach miast ZbiorkomInfo (schemat2.py): korytarze między węzłami, węzły rozsunięte tak,
  // by przystanki leżały w równych odstępach (spadek gradientu: długości korytarzy wg liczby przystanków, kierunki jak w rzeczywistości,
  // słabo – rzeczywiste położenie, węzły z dala od siebie), powiększone centrum, każdy korytarz w ośmiu kierunkach (prosto albo prosto i 45°),
@@ -3679,12 +3688,14 @@ function buildSchema(spread=1){
  E.forEach(e=>{const A=N[e.i],B=N[e.j];if(e.W){e.pts=[e.SA||{x:A.x,y:A.y},...e.W,e.SB||{x:B.x,y:B.y}];return}if(MAPM){e.pts=[{x:A.x,y:A.y},{x:B.x,y:B.y}];return}let best=null,bc=-1;
   for(const f of['diag','axis']){const p=legs(A,B,f);let c=1e9;if(p.length===3)for(const n of N)if(n!==A&&n!==B)c=Math.min(c,Math.hypot(n.x-p[1].x,n.y-p[1].y));if(c>bc){bc=c;best=p}}
   e.pts=best});
+ await PG(8);
  // „szpilki”: trasa, która wjeżdża w bok i wraca tą samą drogą (zawrotka ponad 140°), daje trzy przejazdy w tym samym miejscu – wycinamy czubek zawrotki
  E.forEach(e=>{let P=e.pts;for(let g=0;g<P.length&&P.length>2;g++){let cut=-1;
    for(let i=1;i<P.length-1;i++){const ax=P[i].x-P[i-1].x,ay=P[i].y-P[i-1].y,bx=P[i+1].x-P[i].x,by=P[i+1].y-P[i].y,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
     if(la>.5&&lb>.5&&(ax*bx+ay*by)/la/lb<-.766){cut=i;break}}
    if(cut<0)break;P=P.filter((q,i)=>i!==cut)}
   e.pts=P});
+ await PG(9);
  // korytarze: odcinki biegnące tą samą trasą (choć między różnymi przystankami) – lista linii do numerów przy krawędzi
  const gord=(()=>{const par=E.map((_,i)=>i),fd=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
   const smp=E.map(e=>{const o=[];for(let k=0;k<e.pts.length-1;k++){const A=e.pts[k],B=e.pts[k+1],L=Math.hypot(B.x-A.x,B.y-A.y),m=Math.max(1,Math.ceil(L/6));for(let t=0;t<m;t++)o.push([A.x+(B.x-A.x)*t/m,A.y+(B.y-A.y)*t/m])}return o});
@@ -3698,6 +3709,7 @@ function buildSchema(spread=1){
   return{L:E.map((e,i)=>[...un.get(fd(i))].sort((a,b)=>a-b)),I:E.map((e,i)=>[...unI.get(fd(i))].sort((a,b)=>a-b))}})();
  E.forEach((e,ei)=>{e.order=gord.L[ei];e.orderI=gord.I[ei];const p=e.pts;e.long=0;
   if(p.length===3){const l0=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),l1=Math.hypot(p[2].x-p[1].x,p[2].y-p[1].y);e.long=l1>l0?1:0}});
+ await PG(10);
  // ścieżki linii. Oś każdej linii biegnie wzdłuż odcinków schematu. Linie jadące razem (ta sama trasa lub trasy przy sobie)
  // są rozsuwane na równoległe pasy, i to w kilku krokach:
  //  1) dla każdej pary linii biegnących obok siebie ustalamy RAZ na cały wspólny odcinek, która jest po której stronie
@@ -3859,11 +3871,13 @@ function buildSchema(spread=1){
    lpath[li]=dpS(P,.25)});
   for(let li=0;li<lines.length;li++)if(!lpath[li])lpath[li]=null}
  const f2=v=>Math.round(v*10)/10;
+ await PG(11);
  // (bez „haczyków”: krótki odcinek, po którym linia zawraca – np. tam, gdzie linia odchodzi od wiązki przy rozjeździe – usunięty)
  const despike=P=>{let Q=P.slice(),ch=true,g=0;while(ch&&g++<6){ch=false;for(let i=1;i<Q.length-1;i++){const a=Q[i-1],b=Q[i],c=Q[i+1],l1=Math.hypot(b.x-a.x,b.y-a.y),l2=Math.hypot(c.x-b.x,c.y-b.y);if(l1<.01||l2<.01)continue;
    const cs=((b.x-a.x)*(c.x-b.x)+(b.y-a.y)*(c.y-b.y))/(l1*l2);if(cs<-.35&&Math.min(l1,l2)<26){Q.splice(i,1);ch=true;i--}}}return Q};
  lpath.forEach((P,i)=>{if(P&&P.length>2)lpath[i]=despike(P)});
  const dstr=P=>{let d='',px=null,py=null;P.forEach((q,i)=>{if(px!==null&&Math.abs(q.x-px)<.05&&Math.abs(q.y-py)<.05)return;d+=(d?'L':'M')+f2(q.x)+' '+f2(q.y);px=q.x;py=q.y});return d};
+ await PG(12);
  // prostokąty przystanków
  N.forEach(n=>{if(n.virt){n.r={x0:n.x,y0:n.y,x1:n.x,y1:n.y};n.major=false;return}if(!n.pts.length)n.pts.push({x:n.x,y:n.y});const xs=n.pts.map(p=>p.x),ys=n.pts.map(p=>p.y),pad=(n.mw||8)/2+1.5;n.r={x0:Math.min(...xs)-pad,y0:Math.min(...ys)-pad,x1:Math.max(...xs)+pad,y1:Math.max(...ys)+pad};n.major=n.term||n.nb.size>=3||n.ls.size>=3});
  // siatka kolizji
@@ -3879,7 +3893,7 @@ function buildSchema(spread=1){
  const rgHits=(b,n)=>{let c=0;const seen=new Set();for(let cx=Math.floor((b.x0-2)/RC);cx<=Math.floor((b.x1+2)/RC);cx++)for(let cy=Math.floor((b.y0-2)/RC);cy<=Math.floor((b.y1+2)/RC);cy++){const a=RG.get(cx+','+cy);if(!a)continue;
    for(const id of a){if(seen.has(id))continue;seen.add(id);const it=RI[id];if(it.node===n)continue;if(inter(b,it.r,2))c++}}return c};
  const order=N.filter(n=>!n.virt).sort((a,b)=>(b.major-a.major)||(b.ls.size-a.ls.size));
- order.forEach(n=>{const fs=n.term?20:17,lh=fs*1.2,tl=wrap(n.term?n.name.toUpperCase():n.name),tw=Math.max(...tl.map(t=>t.length))*fs*(n.term?.66:.54),nb=n.tl.size,bw=nb*29,w=Math.max(tw,bw),h=tl.length*lh+(nb?29:0);
+ order.forEach(n=>{const fs=n.term?20:17,lh=fs*1.2,tl=wrap(n.term?n.name.toUpperCase():n.name),tw=Math.max(...tl.map(t=>t.length))*fs*(n.term?.66:.54),nb=n.tl.size,bw=[...n.tl].reduce((t,li)=>{const l=lines[li],k=(l.num||'').length;return t+(l.shape==='round'&&k>2?26+7*(k-2):26)+3},0),w=Math.max(tw,bw),h=tl.length*lh+(nb?29:0);
   const r=n.r,cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2,C=[
    {a:'start',x0:r.x1+7,y0:cy-h/2},{a:'end',x0:r.x0-7-w,y0:cy-h/2},{a:'middle',x0:cx-w/2,y0:r.y0-5-h},{a:'middle',x0:cx-w/2,y0:r.y1+5},
    {a:'start',x0:r.x1+3,y0:r.y0-h+2},{a:'start',x0:r.x1+3,y0:r.y1-2},{a:'end',x0:r.x0-3-w,y0:r.y0-h+2},{a:'end',x0:r.x0-3-w,y0:r.y1-2},{a:'start',x0:r.x1+18,y0:cy-h/2},{a:'end',x0:r.x0-18-w,y0:cy-h/2},{a:'middle',x0:cx-w/2,y0:r.y0-16-h},{a:'middle',x0:cx-w/2,y0:r.y1+16}];
@@ -3889,7 +3903,8 @@ function buildSchema(spread=1){
    if(s<bs){bs=s;best={...c,b}}});
   if(bs>=60)conf++;
   placed.push(best.b);rgAdd(best.b,null);labs.push({n,fs,lh,tl,nb,best,w});});
- if(conf>0&&spread<2.3)return buildSchema(spread*1.18);
+ if(conf>0&&spread<2.3)return await buildSchema(spread*1.18,prog);
+ await PG(13);
  // numery linii wzdłuż krawędzi
  const ens=[],LBD=Math.max(420,(UI.schStyle==='classic'?92:100)*4.6); // ten sam zestaw numerów najwyżej co ok. 4–5 odstępów między przystankami
  E.map(e=>{const p=e.pts,k=e.long,q0=p[k],q1=p[k+1];return[e,q0&&q1?Math.hypot(q1.x-q0.x,q1.y-q0.y):0]}).sort((x,y)=>y[1]-x[1]).forEach(([e])=>{const p=e.pts,k=e.long,q0=p[k],q1=p[k+1],len=Math.hypot(q1.x-q0.x,q1.y-q0.y);if(len<80||p.length<2)return;
@@ -3916,12 +3931,15 @@ function buildSchema(spread=1){
    if(cs.some(q=>Math.abs(q.t)>half))continue;const bs=cs.map(q=>box(q.c,q.w));
    if(bs.some(b=>placed.some(p2=>inter(b,p2,0))||N.some(m=>inter(b,m.r,2))))continue;
    ens.push({x:mx+dx*len*t0,y:my+dy*len*t0,sq:cs,ls:e.orderI,key:e.orderI.join(',')});bs.forEach(b=>placed.push(b));break}});
+ await PG(14);
  // składanie SVG
  // zakres rysunku obejmuje także całe przebiegi linii – geometria odcinków może wystawać poza prostokąt wyznaczony przez przystanki
   let pxa=1e9,pxb=-1e9,pya=1e9,pyb=-1e9;lpath.forEach(P=>{if(P)P.forEach(q=>{if(q.x<pxa)pxa=q.x;if(q.x>pxb)pxb=q.x;if(q.y<pya)pya=q.y;if(q.y>pyb)pyb=q.y})});
   const maxx=Math.max(...N.map(n=>n.x),...labs.map(l=>l.best.b.x1),pxb+30)+90,maxy=Math.max(...N.map(n=>n.y),...labs.map(l=>l.best.b.y1),pyb+30)+90,minx=Math.min(0,...labs.map(l=>l.best.b.x0-40),pxa-60),miny=Math.min(0,...labs.map(l=>l.best.b.y0-40),pya-60);
  const FONT='font-family="Roboto,Segoe UI,Arial,sans-serif"',NUMF='font-family="Roboto Condensed,Arial Narrow,sans-serif" font-weight="600"';
- const bw=l=>26;   // (numery linii na schemacie zawsze w kwadratach – tramwaje i autobusy jednakowo)
+ // (symbole przy przystankach końcowych jak w liście linii: tramwaje i kolej w kółkach – dłuższe numery w zaokrąglonych „pigułkach”,
+ //  autobusy i trolejbusy w kwadratach; same kwadraty są tylko dla numerów na linii w trakcie jej przebiegu)
+ const bw=l=>l.shape==='round'&&(l.num||'').length>2?26+7*((l.num||'').length-2):26,rnd=l=>l.shape==='round';
  let o=`<svg id="sv" xmlns="http://www.w3.org/2000/svg" viewBox="${f2(minx)} ${f2(miny)} ${f2(maxx-minx)} ${f2(maxy-miny)}" ${FONT}>`;
  // podkład mapy (styl „Mapa”): kafelki w rzucie Mercatora ułożone pod schematem; poziom dobrany do skali rysunku (ok. 2 piksele kafelka na jednostkę), najwyżej ok. 400 kafelków
  if(MAPM){const C=2*Math.PI*RE,toU=(mx,my)=>[(mx-mx0)*mc*MT.S+MT.ox,-(my-my0)*mc*MT.S+MT.oy],fromU=(x,y)=>[(x-MT.ox)/(mc*MT.S)+mx0,-(y-MT.oy)/(mc*MT.S)+my0];
@@ -3936,6 +3954,7 @@ function buildSchema(spread=1){
  lines.forEach((l,li)=>{if(!lpath[li])return;const d=dstr(lpath[li]),sw=SWd(li);
   o+=`<g class="ln" data-l="${lines[gid0[li]].id}" data-i="${li}"><title>Linia ${esc(l.num)}: ${esc(routeText(l))}</title><path class="cs" d="${d}" fill="none" style="stroke:var(--bg)" stroke-width="${f2(sw+2.6)}" stroke-linejoin="round" stroke-linecap="round"/><path class="lc" d="${d}" fill="none" stroke="${l.color}" stroke-width="${f2(sw)}" stroke-linejoin="round" stroke-linecap="round"/><path class="hit" d="${d}" fill="none" stroke-width="${f2(Math.max(14,sw+6))}" stroke-linejoin="round" stroke-linecap="round" style="cursor:pointer;stroke:none;pointer-events:stroke"/></g>`});
  o+='</g><g id="stops">';
+ await PG(15);
  // przystanek obsługiwany tylko w jednym kierunku (każda zatrzymująca się linia, która ma trasę powrotną, staje tu tylko w jedną stronę): trójkąt wskazujący kierunek jazdy
  const NK=new Map(N.map(n=>[n.key,n])),hasB=new Set(lines.map((l,li)=>l.dir==='B'&&realK[li]?gid0[li]:null).filter(x=>x!=null));
  const oneDir=n=>{const st=[];lines.forEach((l,li)=>{if(realK[li]&&realK[li].has(n.key))st.push(li)});if(!st.length)return null;const by=new Map();
@@ -3951,13 +3970,14 @@ function buildSchema(spread=1){
  labs.forEach(({n,fs,lh,tl,nb,best,w})=>{const b=best.b,x=best.a==='start'?b.x0:best.a==='end'?b.x1:(b.x0+b.x1)/2;
   o+=`<g class="lb" data-ls="${[...n.ls].map(i=>lines[i].id).join(' ')}"><text x="${f2(x)}" y="${f2(b.y0+fs)}" text-anchor="${best.a}" font-size="${fs}" font-weight="${n.term?700:400}" style="fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round">`+tl.map((t,i)=>`<tspan x="${f2(x)}" dy="${i?lh:0}">${esc(t)}</tspan>`).join('')+'</text>';
   if(nb){const ls=[...n.tl].filter((li,i,a)=>a.findIndex(x=>lines[x].num===lines[li].num&&lines[x].color===lines[li].color)===i),tot=ls.reduce((a,li)=>a+bw(lines[li])+3,0)-3,bx0=best.a==='start'?b.x0:best.a==='end'?b.x1-tot:x-tot/2,by=b.y0+tl.length*lh+3;
-   let cx=bx0;ls.forEach((li,i)=>{const l=lines[li],w=bw(l),bx=cx;cx+=w+3;const vo=!n.tm.has(li),fl=vo?'#fff':l.color,sk=vo?` stroke="${l.color}" stroke-width="2.2"`:'';o+=`<g class="bg" data-l="${l.id}">${`<rect x="${f2(bx+(vo?1:0))}" y="${f2(by+(vo?1:0))}" width="${f2(w-(vo?2:0))}" height="${f2(w-(vo?2:0))}" fill="${fl}"${sk}/>`}<text x="${f2(bx+w/2)}" y="${f2(by+w/2+5.3)}" text-anchor="middle" ${NUMF} font-size="${(l.num||'').length<=2?15:(l.num||'').length===3?12:9.5}" fill="${vo?l.color:txt(l.color)}">${esc(l.num)}</text></g>`})}
+   let cx=bx0;ls.forEach((li,i)=>{const l=lines[li],w=bw(l),bx=cx;cx+=w+3;const vo=!n.tm.has(li),fl=vo?'#fff':l.color,sk=vo?` stroke="${l.color}" stroke-width="2.2"`:'';o+=`<g class="bg" data-l="${l.id}">${`<rect x="${f2(bx+(vo?1:0))}" y="${f2(by+(vo?1:0))}" width="${f2(w-(vo?2:0))}" height="${f2(26-(vo?2:0))}"${rnd(l)?` rx="${f2(13-(vo?1:0))}"`:''} fill="${fl}"${sk}/>`}<text x="${f2(bx+w/2)}" y="${f2(by+13+5.3)}" text-anchor="middle" ${NUMF} font-size="${(l.num||'').length<=2?15:rnd(l)?13:(l.num||'').length===3?12:9.5}" fill="${vo?l.color:txt(l.color)}">${esc(l.num)}</text></g>`})}
   o+='</g>'});
  o+='</g><g id="nums">';
  ens.forEach(e=>{const SQ=22;o+=`<g class="en">`+e.sq.map(({g,w,c})=>{const l=lines[g],n=String(l.num||'');
    return `<g class="bg" data-l="${l.id}"><rect x="${f2(c.x-w/2)}" y="${f2(c.y-SQ/2)}" width="${f2(w)}" height="${SQ}" fill="${l.color}" style="stroke:var(--bg)" stroke-width="1.2"/><text x="${f2(c.x)}" y="${f2(c.y+5.1)}" text-anchor="middle" ${NUMF} font-size="${n.length<=2?14.5:12.5}" fill="${txt(l.color)}">${esc(n)}</text></g>`}).join('')+'</g>'});
  o+='</g></svg>';
  const cats=catList(),dark=document.body.classList.contains('dark');
+ await PG(16);
  // lista linii w schemacie: najpierw rodzaj pojazdu, w nim kategorie; szczegóły (długość, warianty) i komentarze zależnie od opcji schematu
  const DET=UI.schDet!==false,NOTE=!!UI.schNote,tys=LTYPES.filter(([ty])=>lines.some(l=>tyOf(l)===ty));
  let lg='';tys.forEach(([ty,tyName])=>{const tl=lines.filter(l=>tyOf(l)===ty);if(tys.length>1)lg+=`<div class="th">${esc(tyName)}</div>`;
@@ -3995,14 +4015,20 @@ async function schTiles(h){const urls=[...new Set([...h.matchAll(/href="(https:\
  const M=new Map();let i=0,bad=0;await Promise.all(Array.from({length:6},async()=>{while(i<urls.length){const u=urls[i++];try{M.set(u,await get(u))}catch(e){bad++}}}));
  if(bad)dbg(`Schemat – podkład: nie pobrano ${bad} z ${urls.length} kafelków`);if(!M.size)return h;
  return h.replace(/href="(https:\/\/[abcd]\.basemaps\.cartocdn\.com\/[^"]+)"/g,(m,u)=>M.has(u)?`href="${M.get(u)}"`:m)}
+// postęp generowania schematu: buildSchema zgłasza etap (1–16) i przebieg (rozsuwanie przy kolizjach etykiet – najwyżej 7 przebiegów,
+// spread 1, 1.18, 1.18²…); udział etapów w czasie przebiegu zmierzony na projektach testowych. Przeglądarka przerysowuje pasek
+// najwyżej co ok. 120 ms, żeby oddawanie sterowania nie wydłużało samej pracy
+const SCH_W={1:0,2:0,3:.06,4:.13,5:.13,6:.16,7:.34,8:.34,9:.35,10:.38,11:.92,12:.93,13:.95,14:.97,15:.99,16:.99};
+function schProg(bz,a=3,b=92){let t=performance.now();return async(k,spread)=>{const P=7,pi=Math.min(P-1,Math.round(Math.log(spread)/Math.log(1.18)));
+  const f=k>12?1:(pi+SCH_W[k])/P,pct=a+(b-a)*(k>12?SCH_W[k]:f);bz.set(pct);if(performance.now()-t>120){await bz.frame();t=performance.now()}}}
 async function openSchema(){
- closeMenus();const BZ=nmBusy('Trwa generowanie schematu');BZ.set(8);await BZ.frame();
- let html=null;try{html=buildSchema()}catch(e){BZ.end();dbg('Schemat: '+(e.stack||e));say('Nie udało się wygenerować schematu: '+(e.message||e));return}
+ closeMenus();const BZ=nmBusy('Trwa generowanie schematu',{auto:false});BZ.set(2);await BZ.frame();
+ let html=null;try{html=await buildSchema(1,schProg(BZ))}catch(e){BZ.end();dbg('Schemat: '+(e.stack||e));say('Nie udało się wygenerować schematu: '+(e.message||e));return}
  if(!html){BZ.end();say('Brak widocznych linii z co najmniej dwoma przystankami – nie ma z czego zbudować schematu.');return}
- BZ.set(70);
+ BZ.set(93);
  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts allow-downloads allow-modals');fr.style.cssText='width:100%;flex:1;min-height:0;border:0;display:block;background:#fff';
  // styl „Mapa”: schemat pokazywany dopiero z gotowym podkładem (najwyżej po ok. 8 s), żeby kafelki były od razu, a nie dopiero po ponownym wygenerowaniu
- const show=(h,bz)=>{schemaHTML=h;if(!/basemaps\.cartocdn\.com/.test(h)){fr.srcdoc=h;if(bz)bz.end();return}if(bz)bz.set(75);
+ const show=(h,bz)=>{schemaHTML=h;if(!/basemaps\.cartocdn\.com/.test(h)){fr.srcdoc=h;if(bz)bz.end();return}if(bz)bz.set(95);
   schTiles(h).catch(()=>h).then(h2=>{if(bz)bz.end();if(schemaHTML!==h)return;schemaHTML=h2;fr.srcdoc=h2})};show(html,BZ);
  // styl schematu: aktualny albo klasyczny (jak dawne schematy miast w ZbiorkomInfo)
  const wrap=document.createElement('div');wrap.className='schWrap';const bar=document.createElement('div');bar.className='schBar';
@@ -4011,13 +4037,13 @@ async function openSchema(){
  {const op=document.createElement('div');op.className='schOpt';const sw=(k,t,tt,on)=>`<button type="button" class="b flat schSw" role="switch" data-o="${k}" aria-checked="${on}" title="${tt}">${t}<i class="swk"></i></button>`;
   op.innerHTML=sw('det','Szczegóły linii','Długość linii i jej warianty na liście linii schematu',UI.schDet!==false)+sw('note','Komentarze','Komentarze dodane do linii – widoczne na liście linii schematu i w pobranym pliku HTML',!!UI.schNote);
   op.onclick=async e=>{const b=e.target.closest('[data-o]');if(!b)return;e.stopPropagation();const k=b.dataset.o==='det'?'schDet':'schNote',v=b.getAttribute('aria-checked')!=='true';UI[k]=v;b.setAttribute('aria-checked',String(v));applyUI();
-   try{const h=buildSchema();if(h)show(h)}catch(x){say('Błąd: '+x.message)}};bar.appendChild(op)}
+   try{const h=await buildSchema();if(h)show(h)}catch(x){say('Błąd: '+x.message)}};bar.appendChild(op)}
  bar.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===cur())return;UI.schStyle=b.dataset.s==='cur'?'':b.dataset.s;applyUI();
-  bar.querySelectorAll('[data-s]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});const bz=nmBusy('Trwa generowanie schematu');bz.set(8);await bz.frame();
-  try{const h=buildSchema();if(h){bz.set(70);show(h,bz)}else bz.end()}catch(x){bz.end();dbg('Schemat: '+(x.stack||x));say('Nie udało się wygenerować schematu: '+(x.message||x))}};
+  bar.querySelectorAll('[data-s]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});const bz=nmBusy('Trwa generowanie schematu',{auto:false});bz.set(2);await bz.frame();
+  try{const h=await buildSchema(1,schProg(bz));if(h){bz.set(93);show(h,bz)}else bz.end()}catch(x){bz.end();dbg('Schemat: '+(x.stack||x));say('Nie udało się wygenerować schematu: '+(x.message||x))}};
  wrap.append(bar,fr);
  const onMsg=e=>{if(e.source!==fr.contentWindow||!e.data)return;
-  if(e.data.schema==='regen'){try{const h=buildSchema();if(h)show(h)}catch(x){say('Błąd: '+x.message)}}
+  if(e.data.schema==='regen'){buildSchema().then(h=>{if(h)show(h)}).catch(x=>say('Błąd: '+x.message))}
   else if(e.data.schema==='html')dlFile('schemat-sieci.html',schemaHTML,'text/html;charset=utf-8')};
  window.addEventListener('message',onMsg);
  modal({title:'Schemat interaktywny sieci',body:wrap,wide:true,flush:true,cancelV:true,btns:[{t:'Zamknij',v:true,c:'pri'}]}).finally(()=>window.removeEventListener('message',onMsg))}
