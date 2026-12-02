@@ -1650,13 +1650,13 @@ function renameCatTo(cn,n){const v=String(n).trim().replace(/\s+/g,' ');
  if([...new Set([...S.cats,...S.lines.map(l=>l.cat||'')])].some(c=>c&&c!==cn&&c.toLowerCase()===v.toLowerCase())){say(`Kategoria „${v}” już istnieje – wybierz inną nazwę.`);return false}
  S.cats=S.cats.map(c=>c===cn?v:c);
  S.lines.forEach(l=>{if(l.cat===cn)l.cat=v});
- if(S.collapsed&&cn in S.collapsed){S.collapsed[v]=S.collapsed[cn];delete S.collapsed[cn]}
+ if(S.collapsed){if(cn in S.collapsed){S.collapsed[v]=S.collapsed[cn];delete S.collapsed[cn]}Object.keys(S.collapsed).forEach(k=>{const i=k.indexOf('|');if(i>0&&k.slice(i+1)===cn){S.collapsed[k.slice(0,i+1)+v]=S.collapsed[k];delete S.collapsed[k]}})}
  if(S.catWin&&cn in S.catWin){S.catWin[v]=S.catWin[cn];delete S.catWin[cn]}
  save();renderLines();redraw();say(`Zmieniono nazwę kategorii na „${v}”.`);return true}
 // usunięcie kategorii: jej linie przechodzą do „Bez kategorii” (same linie zostają)
 async function delCat(cn){if(!cn)return false;const ls=S.lines.filter(l=>l.cat===cn);
  if(ls.length&&!await askConfirm(`Usunąć kategorię „${cn}”? Jej linie (${ls.filter(l=>!l.par).length}) przejdą do „Bez kategorii” – same linie nie zostaną usunięte.`,{title:'Usuń kategorię',ok:'Usuń kategorię',danger:true}))return false;
- ls.forEach(l=>delete l.cat);S.cats=(S.cats||[]).filter(c=>c!==cn);if(S.collapsed)delete S.collapsed[cn];if(S.catWin)delete S.catWin[cn];
+ ls.forEach(l=>delete l.cat);S.cats=(S.cats||[]).filter(c=>c!==cn);if(S.collapsed){delete S.collapsed[cn];Object.keys(S.collapsed).forEach(k=>{const i=k.indexOf('|');if(i>0&&k.slice(i+1)===cn)delete S.collapsed[k]})}if(S.catWin)delete S.catWin[cn];
  save();renderLines();redraw();say(`Usunięto kategorię „${cn}”.`);return true}
 // okno zarządzania kategoriami: dodawanie, zmiana nazwy, kolejność, usuwanie (także kategorii bez linii)
 function catDlg(){const box=document.createElement('div');box.className='catMg';
@@ -1853,10 +1853,10 @@ function renderLines(){syncAmode();syncVariants();
   if(tcol)return;
   const tc=cats.filter(cn=>tAll.some(l=>(l.cat||'')===cn));
   tc.forEach(cn=>{
-  const ls=tMain.filter(l=>(l.cat||'')===cn),lsAll=tAll.filter(l=>(l.cat||'')===cn),showH=tc.length>1||cn,col=showH&&!!S.collapsed[cn];
+  const ls=tMain.filter(l=>(l.cat||'')===cn),lsAll=tAll.filter(l=>(l.cat||'')===cn),showH=tc.length>1||cn,ck=ty+'|'+cn,col=showH&&!!(ck in S.collapsed?S.collapsed[ck]:S.collapsed[cn]);   // (zwinięcie kategorii osobno w każdym rodzaju linii – ta sama kategoria w tramwajach i autobusach to dwie listy; dawny klucz bez rodzaju tylko na start)
   if(showH){const h=document.createElement('div');h.className='cat';
    h.innerHTML=`<button class="b ico flat tg" title="Zwiń / rozwiń">${ic(col?'right':'chevd')}</button><b class="grow tgn" style="cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"${cn?' title="Kliknij, aby zwinąć; przytrzymaj i przeciągnij, aby zmienić kolejność"':''}>${esc(cn||'Bez kategorii')}</b>${col?'':`<span class="meta">${ls.length} · ${ic('ruler',13)}${fmtKm(ls.reduce((t,l)=>t+lineLen(l),0))}</span>`}${cn?`<button class="b ico flat rn" title="Zmień nazwę kategorii">${ic('pencil',14)}</button><button class="b ico flat dc" title="Usuń kategorię (linie przejdą do „Bez kategorii”)">${ic('trash',14)}</button>`:''}${(()=>{const k=cn||'∅'+ty,on=!!(S.catLk&&S.catLk[k]);return `<button class="b ico flat lkc${on?' act':''}" title="${on?'Odblokuj kategorię':'Zablokuj wszystkie linie kategorii przed edycją i usunięciem'}">${ic(on?'lock':'unlock',14)}</button>`})()}<button class="b ico flat ey" title="Pokaż/ukryj całą kategorię">${ic(lsAll.some(l=>!l.hidden)?'eye':'eyeoff')}</button>`;
-   const q=x=>h.querySelector(x),tgl=()=>{if(Date.now()-(h._dg||0)<400)return;S.collapsed[cn]=!S.collapsed[cn];save();renderLines()};
+   const q=x=>h.querySelector(x),tgl=()=>{if(Date.now()-(h._dg||0)<400)return;S.collapsed[ck]=!col;save();renderLines()};
    h.dataset.cat=cn;h.dataset.ty=ty;q('.tg').onclick=tgl;q('.tgn').onclick=tgl;q('.lkc').onclick=e=>{e.stopPropagation();const k=cn||'∅'+ty;S.catLk=S.catLk||{};if(S.catLk[k])delete S.catLk[k];else S.catLk[k]=true;save();renderLines()};if(cn){dragSort(q('.tgn'),h,'cat',cn);q('.rn').onclick=e=>{e.stopPropagation();renameCat(cn)};q('.dc').onclick=e=>{e.stopPropagation();if(S.catLk&&S.catLk[cn]){say('Kategoria jest zablokowana.');return}delCat(cn)}}
    q('.ey').onclick=()=>{const hide=lsAll.some(l=>!l.hidden);lsAll.forEach(l=>l.hidden=hide);save();renderLines();redraw()};
    box.appendChild(h)}
