@@ -1265,9 +1265,19 @@ function buildPaths(vis,CB){
   // (linia niezaznaczona: jej warianty i kierunek POWRÓT rysowane tylko tam, gdzie odchodzą od trasy głównej dalej niż ok. 60 m –
   // obie jezdnie, sąsiednie perony i wspólne ulice dają na mapie jedną linię; po zaznaczeniu linii widać wszystkie przebiegi)
   if(l.par){const rt=S.lines.find(x=>x.id===l.par),g=l.par,selG=S.sel&&(S.sel===g||(S.lines.find(x=>x.id===S.sel)||{}).par===g);
-   if(rt&&rt!==l&&rt.segs.length&&!selG){const ix=rootIndex(rt),near=q=>{const px=q[1]*RX,py=q[0]*R0,cx=Math.floor(px/ix.CS),cy=Math.floor(py/ix.CS);
-     for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const Lc=ix.cell.get((cx+a)+','+(cy+b));if(!Lc)continue;for(const id of Lc){const [A,B]=ix.segs[id],dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy;let t=L2?((px-A[0])*dx+(py-A[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));if(Math.hypot(px-A[0]-t*dx,py-A[1]-t*dy)<60)return true}}return false};
-    const du=new Uint8Array(n);let any=false;for(let i=0;i<n;i++)if(near(pts[i])){du[i]=1;any=true}
+   if(rt&&rt!==l&&rt.segs.length&&!selG){const ix=rootIndex(rt),near=(q,best)=>{const px=q[1]*RX,py=q[0]*R0,cx=Math.floor(px/ix.CS),cy=Math.floor(py/ix.CS);
+     for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const Lc=ix.cell.get((cx+a)+','+(cy+b));if(!Lc)continue;for(const id of Lc){const [A,B]=ix.segs[id],dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy;let t=L2?((px-A[0])*dx+(py-A[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(px-A[0]-t*dx,py-A[1]-t*dy);if(d<best)best=d}}return best};
+    // (odległość punktu od trasy głównej, najwyżej ok. 60 m – dalej nie liczymy)
+    const dist=q=>{let best=60;return near(q,best)};
+    const du=new Uint8Array(n),dd=new Float32Array(n);let any=false;for(let i=0;i<n;i++){dd[i]=dist(pts[i]);if(dd[i]<60){du[i]=1;any=true}}
+    // (odcinek odchodzący od trasy głównej rysowany aż do miejsca, w którym faktycznie się z nią styka – nie dopiero od 60 m:
+    // inaczej np. łuk toru skręcającego z ulicy, którą jedzie trasa główna, zostawał pustą luką między obiema liniami)
+    // (najwyżej ok. 150 m wstecz/naprzód – do punktu najbliższego trasie głównej w tym zasięgu, żeby kierunek jadący drugą jezdnią
+    //  nie wydłużał się wzdłuż całej wspólnej ulicy)
+    const ext=(i,st)=>{let k=i+st,go=0,bk=-1,bv=1e9;while(k>=0&&k<n&&du[k]&&go<150){if(dd[k]<bv){bv=dd[k];bk=k}if(dd[k]<=6)break;go+=mdist(pts[k],pts[k-st]);k+=st}
+     if(bk>=0)for(let j=i+st;j!==bk+st;j+=st)du[j]=0};
+    const st0=[],st1=[];for(let i=0;i<n;i++){if(!du[i]&&i>0&&du[i-1])st0.push(i);if(!du[i]&&i<n-1&&du[i+1])st1.push(i)}
+    st0.forEach(i=>ext(i,-1));st1.forEach(i=>ext(i,1));
     if(any){if(du.every(x=>x))return;pp.dup=du;pp.cv=pp.cv||new Uint16Array(n)}}}
   if(MC){pp.dup=pp.dup||new Uint8Array(n);pp.cv=pp.cv||new Uint16Array(n);pp.rk=(dimOf(l)?4e9:0)+(l.id===S.sel?0:2e9)+(100-Math.min(99,lw(l)))*1e6+li} // niższe = ważniejsze (rysuje wspólny odcinek)
   paths.push(pp)});
