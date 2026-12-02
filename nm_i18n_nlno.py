@@ -227,4 +227,10 @@ NLNO = {
     'Trwa zapisywanie': ('Opslaan', 'Lagrer'),
     'Tryb pełnoekranowy': ('Volledig scherm', 'Fullskjerm'),
     'Niezaznaczone linie tylko w jednym kierunku': ('Niet-geselecteerde lijnen maar in één richting', 'Ikke-valgte linjer bare i én retning'),
+    'Koordynuj przesiadkę': ('Overstap afstemmen', 'Koordiner overgang'),
+    'Rozkłady dopasowane tak, by na wybranym przystanku była dogodna przesiadka z jednej linii na drugą.': ('Dienstregelingen zo afgestemd dat bij de gekozen halte gemakkelijk van de ene op de andere lijn kan worden overgestapt.', 'Rutetider tilpasset slik at den valgte holdeplassen gir en god overgang fra den ene linjen til den andre.'),
+    'Min. czas przesiadki': ('Min. overstaptijd', 'Min. overgangstid'),
+    'Najkrótszy czas od przyjazdu pierwszej linii do odjazdu drugiej.': ('Kortste tijd van aankomst van de eerste lijn tot vertrek van de tweede.', 'Korteste tid fra den første linjens ankomst til den andres avgang.'),
+    'Przelicza tę przesiadkę (razem z koordynacją, która ma wspólne linie) i przesuwa odjazdy.': ('Berekent deze overstap opnieuw (samen met afstemmingen met gemeenschappelijke lijnen) en verschuift de vertrektijden.', 'Beregner denne overgangen på nytt (sammen med koordinering med felles linjer) og flytter avgangene.'),
+    'Usuwa koordynację tej przesiadki; rozkłady linii zostają, jakie są.': ('Verwijdert de afstemming van deze overstap; de dienstregelingen blijven zoals ze zijn.', 'Fjerner koordineringen av denne overgangen; rutetidene forblir som de er.'),
 }
