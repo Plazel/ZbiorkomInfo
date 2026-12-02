@@ -1417,7 +1417,9 @@ function redraw(){
  // (niezaznaczone linie tylko w jednym kierunku – opcja w menu Widok, domyślnie włączona: trasy obu kierunków obok siebie
  // rysowały się w poszarpane kawałki, gdzie kierunki jadą różnymi ulicami lub torami)
  const famSel=l=>{const r=l.par?S.lines.find(x=>x.id===l.par)||l:l,se=S.lines.find(x=>x.id===S.sel);return !!se&&(se===r||se.par===r.id)};
- const vis=orderedLines().filter(l=>!l.hidden&&l.segs.length&&!(UI.oneDir!==false&&l.dir==='B'&&!famSel(l))),z=map.getZoom(),sc=256*Math.pow(2,z);
+ // (linie tramwajowe: oba kierunki wariantu podstawowego zawsze – tory obu kierunków to zwykle osobne torowiska)
+ const tramBase=l=>(l.rev||l.par)===l.par&&lineMode(S.lines.find(x=>x.id===l.par)||l)==='tram';
+ const vis=orderedLines().filter(l=>!l.hidden&&l.segs.length&&!(UI.oneDir!==false&&l.dir==='B'&&!famSel(l)&&!tramBase(l))),z=map.getZoom(),sc=256*Math.pow(2,z);
  ZF=Math.max(.4,Math.min(1,(z-10)/6)); // grubość i rozsunięcie linii maleją przy oddaleniu (od zbliżenia 16 – pełne), żeby linie nie zasłaniały pół mapy
  const toPx=p=>{const s=Math.sin(p[0]*Math.PI/180);return[(p[1]+180)/360*sc,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*sc]};
  const toLL=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*y/sc)))*180/Math.PI,x/sc*360-180];
@@ -3893,12 +3895,27 @@ function buildSchema(spread=1){
  E.map(e=>{const p=e.pts,k=e.long,q0=p[k],q1=p[k+1];return[e,q0&&q1?Math.hypot(q1.x-q0.x,q1.y-q0.y):0]}).sort((x,y)=>y[1]-x[1]).forEach(([e])=>{const p=e.pts,k=e.long,q0=p[k],q1=p[k+1],len=Math.hypot(q1.x-q0.x,q1.y-q0.y);if(len<80||p.length<2)return;
   {const key=e.orderI.join(','),mx0=(q0.x+q1.x)/2,my0=(q0.y+q1.y)/2;if(ens.some(o=>o.key===key&&Math.hypot(o.x-mx0,o.y-my0)<LBD))return}
   const dx=(q1.x-q0.x)/len,dy=(q1.y-q0.y)/len;let nx=-dy,ny=dx;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}
-  // (jak na schemacie Bratysławy: numery w kwadratach osadzonych na samej linii – na środku wiązki, obok siebie)
-  const mx=(q0.x+q1.x)/2,my=(q0.y+q1.y)/2,SQ=22,tw=e.orderI.length*(SQ+2)-2;
-  for(const t0 of[0,.25,-.25]){const x=mx+(q1.x-q0.x)*t0,y=my+(q1.y-q0.y)*t0,b={x0:x-tw/2-1,y0:y-SQ/2-1,x1:x+tw/2+1,y1:y+SQ/2+1};
-   if(placed.some(p2=>inter(b,p2,0))||N.some(m=>inter(b,m.r,2)))continue;
-   let ang=Math.atan2(dy,dx)*180/Math.PI;if(ang>90)ang-=180;if(ang<=-90)ang+=180;
-   ens.push({x,y,ang,ls:e.orderI,key:e.orderI.join(',')});placed.push(b);break}});
+  // (jak na schemacie Bratysławy: numery w kwadratach osadzonych na samej linii; przy kilku liniach obok siebie – kaskada:
+ //  każdy kwadrat na pasie swojej linii, kolejne od góry do dołu przesunięte wzdłuż krawędzi tak, by nie nachodziły na poprzednie)
+  const mx=(q0.x+q1.x)/2,my=(q0.y+q1.y)/2,SQ=22,wOf=g=>{const n=String(lines[g].num||'');return n.length>2?SQ+6*(n.length-2):SQ};
+  // punkt pasa linii g na prostej prostopadłej do krawędzi przez punkt krawędzi o parametrze t (od środka, wzdłuż kierunku jazdy)
+  const laneAt=(g,t)=>{const x=mx+dx*t,y=my+dy*t;let best=null,bd=40;
+   lpath.forEach((P,li)=>{if(!P||gid0[li]!==g)return;for(let k=0;k<P.length-1;k++){const A=P[k],B=P[k+1],den=(B.x-A.x)*dx+(B.y-A.y)*dy;if(Math.abs(den)<1e-6)continue;
+    const u=((x-A.x)*dx+(y-A.y)*dy)/den;if(u<0||u>1)continue;const X=A.x+(B.x-A.x)*u,Y=A.y+(B.y-A.y)*u,dd=Math.hypot(X-x,Y-y);if(dd<bd){bd=dd;best={x:X,y:Y}}}});
+   return best||{x,y}};
+  const box=(c,w)=>({x0:c.x-w/2-1,y0:c.y-SQ/2-1,x1:c.x+w/2+1,y1:c.y+SQ/2+1});
+  // kolejność od góry do dołu (przy pionowej krawędzi – od lewej do prawej), potem kaskada wzdłuż krawędzi
+  const ord=e.orderI.map(g=>({g,w:wOf(g),c:laneAt(g,0)})).sort((a,b)=>Math.abs(dy)>Math.abs(dx)?a.c.x-b.c.x||a.c.y-b.c.y:a.c.y-b.c.y||a.c.x-b.c.x);
+  const sg=dx>=0?1:-1;
+  // kaskada od parametru t0: każdy kolejny kwadrat dalej wzdłuż krawędzi, aż przestanie nachodzić na poprzednie
+  const casc=t0=>{const out=[],bx=[];let t=t0;for(const o of ord){let c=laneAt(o.g,t),b=box(c,o.w);
+    for(let k=0;k<400&&bx.some(q=>inter(b,q,1));k++){t+=sg;c=laneAt(o.g,t);b=box(c,o.w)}out.push({g:o.g,w:o.w,c,t});bx.push(b)}return out};
+  const span=(()=>{const z=casc(0);return z.length?z[z.length-1].t:0})(),half=len/2-SQ/2-4;
+  for(const t0 of[0,.25,-.25]){const st=len*t0-span/2,cs=casc(st);
+   // (cała kaskada na prostym odcinku krawędzi – nie na łuku przy przystanku)
+   if(cs.some(q=>Math.abs(q.t)>half))continue;const bs=cs.map(q=>box(q.c,q.w));
+   if(bs.some(b=>placed.some(p2=>inter(b,p2,0))||N.some(m=>inter(b,m.r,2))))continue;
+   ens.push({x:mx+dx*len*t0,y:my+dy*len*t0,sq:cs,ls:e.orderI,key:e.orderI.join(',')});bs.forEach(b=>placed.push(b));break}});
  // składanie SVG
  // zakres rysunku obejmuje także całe przebiegi linii – geometria odcinków może wystawać poza prostokąt wyznaczony przez przystanki
   let pxa=1e9,pxb=-1e9,pya=1e9,pyb=-1e9;lpath.forEach(P=>{if(P)P.forEach(q=>{if(q.x<pxa)pxa=q.x;if(q.x>pxb)pxb=q.x;if(q.y<pya)pya=q.y;if(q.y>pyb)pyb=q.y})});
@@ -3937,8 +3954,8 @@ function buildSchema(spread=1){
    let cx=bx0;ls.forEach((li,i)=>{const l=lines[li],w=bw(l),bx=cx;cx+=w+3;const vo=!n.tm.has(li),fl=vo?'#fff':l.color,sk=vo?` stroke="${l.color}" stroke-width="2.2"`:'';o+=`<g class="bg" data-l="${l.id}">${`<rect x="${f2(bx+(vo?1:0))}" y="${f2(by+(vo?1:0))}" width="${f2(w-(vo?2:0))}" height="${f2(w-(vo?2:0))}" fill="${fl}"${sk}/>`}<text x="${f2(bx+w/2)}" y="${f2(by+w/2+5.3)}" text-anchor="middle" ${NUMF} font-size="${(l.num||'').length<=2?15:(l.num||'').length===3?12:9.5}" fill="${vo?l.color:txt(l.color)}">${esc(l.num)}</text></g>`})}
   o+='</g>'});
  o+='</g><g id="nums">';
- ens.forEach(e=>{const SQ=22,tw=e.ls.length*(SQ+2)-2;let cx=e.x-tw/2;o+=`<g class="en">`+e.ls.map(li=>{const l=lines[li],n=String(l.num||''),x=cx;cx+=SQ+2;const w=n.length>2?SQ+6*(n.length-2):SQ,xx=x-(w-SQ)/2;
-   return `<g class="bg" data-l="${l.id}"><rect x="${f2(xx)}" y="${f2(e.y-SQ/2)}" width="${f2(w)}" height="${SQ}" fill="${l.color}" style="stroke:var(--bg)" stroke-width="1.2"/><text x="${f2(x+SQ/2)}" y="${f2(e.y+5.1)}" text-anchor="middle" ${NUMF} font-size="${n.length<=2?14.5:12.5}" fill="${txt(l.color)}">${esc(n)}</text></g>`}).join('')+'</g>'});
+ ens.forEach(e=>{const SQ=22;o+=`<g class="en">`+e.sq.map(({g,w,c})=>{const l=lines[g],n=String(l.num||'');
+   return `<g class="bg" data-l="${l.id}"><rect x="${f2(c.x-w/2)}" y="${f2(c.y-SQ/2)}" width="${f2(w)}" height="${SQ}" fill="${l.color}" style="stroke:var(--bg)" stroke-width="1.2"/><text x="${f2(c.x)}" y="${f2(c.y+5.1)}" text-anchor="middle" ${NUMF} font-size="${n.length<=2?14.5:12.5}" fill="${txt(l.color)}">${esc(n)}</text></g>`}).join('')+'</g>'});
  o+='</g></svg>';
  const cats=catList(),dark=document.body.classList.contains('dark');
  // lista linii w schemacie: najpierw rodzaj pojazdu, w nim kategorie; szczegóły (długość, warianty) i komentarze zależnie od opcji schematu
