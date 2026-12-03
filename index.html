@@ -2054,7 +2054,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796335588;
+const APP_BUILD=1796335993;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8880,7 +8880,7 @@ function nmRoute(Lx){const keys=Object.keys(IDX.days||{w0:1,s0:1,h0:1});
       if(k<0){const o={id};U.splice(p+1,0,o);p=p+1;return o}p=k;return U[k]}))});
     const ix=new Map(U.map((o,i)=>[o,i])),nm=k=>IDX.stops[ids[k]][0],day=(dep,k)=>((dep||{})[k]||[]).slice().sort((a,b)=>a-b);
     return {d:String(di),head:nm(ids.length-1),from:nm(0),stops:U.map(o=>[o.id,0,0,'',0]),pats:[P0.map(o=>ix.get(o)),...VP.map(R=>R.map(o=>ix.get(o)))],notes:['',...V.map(v=>v.note||'')],
-      prof:[[0,d.off],...V.map((v,k)=>[k+1,v.off])],shape:d.sh&&d.sh.length>1?d.sh:null,
+      prof:[[0,d.off],...V.map((v,k)=>[k+1,v.off])],shape:d.sh&&d.sh.length>1?d.sh:null,vsh:V.map(v=>v.sh&&v.sh.length>1?v.sh:null),
       plans:['w','s','h'].map(k=>day(d.dep,k).map(t=>[t,0,0]).concat(...V.map((v,j)=>day(v.dep,k).map(t=>[t,j+1,j+1]))).sort((a,b)=>a[0]-b[0])),tp:Object.fromEntries(keys.map(k=>[k,{w:0,s:1,h:2}[k[0]]||0])),nl:[-1,...V.map(()=>-1)]}});
   return {id:'nml'+Lx.id,n:Lx.n,t:Lx.kind==='tram'?'tram':Lx.kind==='rail'?'rail':Lx.kind==='trolley'?'trol':'bus',op:'NM',dates:IDX.days,dirs,lt:[]}}
 // the network into the index (and the map's data): its stops and lines replace those put in before
@@ -8893,7 +8893,15 @@ function nmInject(){if(!IDX)return;NM.ac={};Object.keys(IDX.stops).forEach(k=>{i
     if(MAP.data)nmMapOf(R)});
   setByName();if(city==='nm'&&!TD.view&&!MAP.open&&!location.hash)renderBoard()}
 function nmMapOf(R){if(!MAP.data)return;const sn={};R.dirs.forEach(d=>d.stops.forEach(s=>{const S=IDX.stops[s[0]];if(S&&!sn[s[0]]){const [x,y]=proj(S[2],S[3]);sn[s[0]]=[x,y,1,0]}}));
-  MAP.data.routes[R.id]={lt:[],g:R.dirs.map(d=>(d.shape||d.stops.map(s=>{const S=IDX.stops[s[0]];return [S[2],S[3]]})).map(q=>proj(q[0],q[1]))),v:[],d:R.dirs.map(d=>d.stops.map(s=>s[0])),ve:[],vs:[],sn,vr:[]}}
+  // (przebiegi jak w danych miast: trasa podstawowa każdego kierunku i warianty z literami – na mapie okienko z długością trasy,
+  //  wyborem kierunku i wariantami; wcześniej bez nich, więc linia z NetworkMakera nie miała tego okienka)
+  const lt=[],vr=[],ll=s=>{const S=IDX.stops[s];return [S[2],S[3]]},geo=(sh,ids)=>(sh||ids.map(ll)).map(q=>proj(q[0],q[1]));
+  R.dirs.forEach((d,di)=>{const cnt=pi=>d.plans.reduce((t,P)=>t+P.filter(x=>x[1]===pi).length,0);
+   d.pats.forEach((pt,pi)=>{const ids=pt.map(i=>d.stops[i][0]);if(ids.length<2)return;
+    if(!pi){vr.push({d:di,m:1,s:ids,n:cnt(0),v:'',l:-1,g:geo(d.shape,ids)});return}
+    const l=lt.length;lt.push((d.notes&&d.notes[pi])||('Kurs do: '+((IDX.stops[ids[ids.length-1]]||[''])[0])));
+    vr.push({d:di,m:0,s:ids,n:cnt(pi),v:'',l,g:geo((d.vsh||[])[pi-1],ids)})})});
+  MAP.data.routes[R.id]={lt,g:R.dirs.map(d=>(d.shape||d.stops.map(s=>{const S=IDX.stops[s[0]];return [S[2],S[3]]})).map(q=>proj(q[0],q[1]))),v:[],d:R.dirs.map(d=>d.stops.map(s=>s[0])),ve:[],vs:[],sn,vr}}
 // the account or its mode changed, or the network in NetworkMaker: the city shown or hidden, its lines drawn anew
 function nmSync(){const on=nmOn(),N=nmRead();NM.data=N;const nmN=N&&N.cityName?N.cityName+' (NM)':'NetworkMaker';CITIES.nm=[nmN,'w sieci '+nmN];
   // (miasto z NetworkMakera: w osobnej, górnej grupie NetworkMaker, z dopiskiem (NM) – tylko gdy ma linie; bez linii grupy nie ma)
