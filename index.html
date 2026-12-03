@@ -2054,7 +2054,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796253286;
+const APP_BUILD=1796335588;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -6716,7 +6716,11 @@ const AL_CHG=/zmian\p{L}* (tras|rozkład|przystank|kurs|w kursowaniu|organizacji
 // (a heading naming lines – "Linie 117, 143, N4: tymczasowa zmiana lokalizacji przystanku" – is always a change)
 const AL_LNS=/(?:^|[\s(])(?:Lini[aei]|linii|tramwaj\p{L}*|autobus\p{L}*|trolejbus\p{L}*)\s+(?:nr\s+)?[A-Z]{0,2}\d{1,3}[A-Z]?(?![\p{L}\d])/iu;
 // (ZTM Gdańsk's section "Zmiany na trasach" – planned changes – comes marked as information: news, whatever its heading)
-const alertInfo=a=>{const t=a.o0?a.o0.title:a.title||'';if(a.info===true)return true;if(AL_LNS.test(t)||AL_CHG.test(t)||/lokalizacj\p{L}* przystank|przystank\p{L}* tymczas/iu.test(t))return false;
+// (ZTM Gdańsk: komunikat bieżący – spoza działu „Zmiany na trasach” (te przychodzą z info:true) – to zawsze zmiana w ruchu,
+//  także bez numerów linii i bez słowa o zmianie, np. „20:40 Honorowanie biletów Polregio w pojazdach ZTM”; tak samo nagłówek
+//  zaczynający się od godziny zdarzenia)
+const alertInfo=a=>{const t=a.o0?a.o0.title:a.title||'';if(a.info===true)return true;
+  if(/ztm\.gda\.pl\/komunikaty\//.test(a.url||'')||/^\s*\d{1,2}:\d{2}\s/.test(t))return false;if(AL_LNS.test(t)||AL_CHG.test(t)||/lokalizacj\p{L}* przystank|przystank\p{L}* tymczas/iu.test(t))return false;
   return /\/aktualnosci\/pozostale\//.test(a.url||a.id||'')||(!(a.lines&&a.lines.length)&&a.de==null&&!a.kind)};
 // the section "Aktualności": the news of the city's operator (each opened in full), with its button on the side bar
 // (Aktualności zostają na pasku także w mieście bez nich – w środku jednolita strona „niedostępne”; pasek się nie przestawia)
