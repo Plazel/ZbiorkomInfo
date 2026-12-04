@@ -22,6 +22,7 @@
 const h=location.hash.slice(1);if(/^(mapa|odjazdy|polaczenia|msip|takty|brygady|hub|konta|mkomputer|mkomputer-ustawienia|wiadomosci|kreator|dboard|networkmaker|aktualnosci)$/.test(h)){const d=document.documentElement;d.classList.add('navBoot');d.dataset.navBoot=h;setTimeout(()=>d.classList.remove('navBoot'),7000)}}catch(e){}})();</script>
 <style>html.navBoot #app{visibility:hidden!important}html.navBoot #alertBar{display:none!important}#appTip{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
 html.gsOff .gsWrap{opacity:.55;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}html.gsOff #gsIn{background:var(--stripe,#f1f3f5)}
+html.navBoot #app{visibility:hidden}   /* (odświeżenie w sekcji: bez migania listy linii pod spodem) */
 </style>
 <style>html.accBoot body>*:not(header.top){visibility:hidden!important}html.accBoot header.top>*:not(.logo){visibility:hidden!important}</style>
 <script>/* installed as an app: no zooming the page with two fingers (the map keeps its own pinch zoom) */
@@ -1713,6 +1714,14 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
  <button type="button" data-nav="tm" class="railAdm" hidden title="NetworkMaker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-6 14-2 14-9"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="7" r="2"/></svg><span>Network<wbr>Maker</span></button>
  <button type="button" data-nav="more" class="railMore" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Więcej</span></button><div class="navMore" id="navMore" hidden role="menu"></div>
 </nav>
+<script>/* Odświeżenie strony: pasek boczny od razu taki jak ostatnio (przyciski zależne od konta pokazywane dopiero po sprawdzeniu konta
+   wcześniej na chwilę znikały), zaznaczona sekcja z adresu; przy sekcji (#mapa, #odjazdy, #msip…) lista linii z Rozkładów pod spodem
+   ukryta do chwili otwarcia sekcji – wcześniej mignęła przed nią */
+(function(){var R=document.querySelector('nav.rail');if(!R)return;
+ try{var V=JSON.parse(localStorage.getItem('zi.rail')||'null');if(V&&V.length)R.querySelectorAll('button[data-nav]').forEach(function(b){b.hidden=V.indexOf(b.dataset.nav)<0})}catch(e){}
+ var H={mapa:'map',odjazdy:'dep',polaczenia:'jp',msip:'guide','msip-test':'guide',takty:'takt',brygady:'bryg',hub:'hub',konta:'adm',mkomputer:'mk','mkomputer-test':'mk','mkomputer-ustawienia':'mkadm',wiadomosci:'msgadm',kreator:'krt',dboard:'dbd',networkmaker:'tm',aktualnosci:'news'};
+ var v=H[location.hash.slice(1)];if(!v)return;var b=R.querySelector('[data-nav="'+v+'"]');if(b){R.querySelectorAll('[aria-current]').forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','page')}
+ document.documentElement.classList.add('navBoot');setTimeout(function(){document.documentElement.classList.remove('navBoot')},6000)})();</script>
 <div class="mapModal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
  <div class="mapHead"><div class="seg mapViews" role="group" aria-label="Widok"><button type="button" data-mv="osm">Mapa</button><button type="button" data-mv="schema">Schemat</button><button type="button" data-mv="schemaN" class="mvHid" hidden>Linie nocne</button><button type="button" data-mv="veh">Pojazdy</button></div><h2 id="mapTitle">Schemat sieci</h2><span id="mapStatus" class="hint"></span>
   <label class="mapNightL" style="display:none"><input type="checkbox" id="mapNight"> linie nocne</label>
@@ -2057,7 +2066,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796419080;
+const APP_BUILD=1796419646;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4581,7 +4590,10 @@ const GD_SAY=[[/Groddecka/g,'Grodeka'],[/Traugutta/g,'Trauguta'],[/Westerplatte/
   [/Gł\.(?=\s|$)/g,'Główny'],
   // "Św.": Świętego before a genitive (Wzgórze Św. Maksymiliana), Świętej before a woman's name in it (Św. Barbary), else Święty
   [/Św\.\s*(\p{Lu}\p{L}*)/gu,(m,w)=>(/[aą]$/.test(w)?'Świętego ':/[yi]$/.test(w)?'Świętej ':'Święty ')+w],
-  [/Grudnia\s*['‘’]70/g,'Grudnia siedemdziesiątego roku'],[/Experyment/g,'Eksperyment'],[/\bFoch/g,'Fosz']];
+  [/Grudnia\s*['‘’]70/g,'Grudnia siedemdziesiątego roku'],[/Experyment/g,'Eksperyment'],[/\bFoch/g,'Fosz'],
+  // nazwiska dwuczłonowe czytane jednym ciągiem – łącznik w nich to nie przerwa między częściami nazwy przystanku
+  // (Łódź: „Dąbrowskiego-Śmigłego-Rydza” = Dąbrowskiego | Śmigłego Rydza; „Grota-Roweckiego”)
+  [/(?<!\p{L})(Śmigłego|Rydza|Grota|Boya|Bora|Skłodowskiej|Curie|Kossak|Przerwy|Kelles|Bieruta|Konopnickiej|Struga|Leszczyńskiego|Sienkiewicza|Kraszewskiego|Wańkowicza|Orła|Szyc|Ruszczyca|Nałęcz|Starzyńskiego|Wyszyńskiego)-(Rydza|Śmigłego|Roweckiego|Żeleńskiego|Komorowskiego|Curie|Skłodowskiej|Szczuckiej|Tetmajera|Krajewskiego|Białego|Kozłowskiego)(?!\p{L})/gu,'$1 $2']];
 const gdSayFix=t=>GD_SAY.reduce((x,[a,b])=>x.replace(a,b),t);
 // (Czech: the line letter S said by its name, "es", not as a bare sound)
 // stop names a voice says wrongly: for the device's own voice written as they are said (the proxy's voices get their sounds,
@@ -4591,7 +4603,8 @@ const gdSayFix=t=>GD_SAY.reduce((x,[a,b])=>x.replace(a,b),t);
 const GD_SAY_AS={Munketoft:'Mungketoft',ZOB:'Zentraler Omnibusbahnhof',Stolema:'Stollema',Washingtonplatz:'Woschingtenplatz',Adelby:'Adelbü',Adelbyer:'Adelbüer',Adelbylund:'Adelbülund',
   Fröslee:'Fröhsleh',Skole:'Skohle',Krusau:'Kruhsau',Nerong:'Nehrong',Sonwik:'Sonnwiek',Tarup:'Tahrup',Rude:'Ruhde'};   // (Stolema: głosy Edge czytały „Stołema” – jak „stołem”)
 const gdSayAs=t=>t.replace(/[A-Za-zÀ-ž]+/g,w=>GD_SAY_AS[w]||w);
-function gdSegs(kind,name,isLast,req,zc){return gdSegs0(kind,name,isLast,req,zc).map(([t,l])=>[l==='pl'?gdSayFix(t):l==='cs'?t.replace(/\blinky S\b/g,'linky es'):t,l])}
+// (Bratysława: „OC” w nazwach przystanków to obchodné centrum – centrum handlowe; czytane w całości po słowacku)
+function gdSegs(kind,name,isLast,req,zc){return gdSegs0(kind,name,isLast,req,zc).map(([t,l])=>[l==='pl'?gdSayFix(t):l==='cs'?t.replace(/\blinky S\b/g,'linky es'):l==='sk'?t.replace(/(?<!\p{L})OC(?!\p{L})/gu,'obchodné centrum'):t,l])}
 // a stop's name as said: in Krynica and Muszyna the town apart from the place in it ("Muszyna, Granica", not "Muszynagranica";
 // a station, "… PKP", said in one go), the numbers I and II as words, and with the voice going down at its end (a full stop)
 // dzielnice i osiedla Trójmiasta oraz miejscowości wokół – pierwszy człon nazw typu „Łostowice Świętokrzyska”, „Sopot Kamienny Potok”
@@ -5221,7 +5234,8 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
   let A0=null,A1=null;
   if(atStop){if(sel<R.ps.length-1){A0=S0;A1=SP(sel+1)}else{A0=SP(sel-1);A1=S0}}
   else{A0=[0,0,mp.h[0],mp.h[1]];A1=SP(hd);if(!A1||distM(A0[2],A0[3],A1[2],A1[3])<25){A0=SP(hd-1);A1=SP(hd)}}
-  let ang=0;if(A0&&A1&&A0!==A1){const dx=wx(A1[3],16)-wx(A0[3],16),dy=wy(A1[2],16)-wy(A0[2],16);if(Math.hypot(dx,dy)>.5)ang=Math.atan2(dx,-dy)}
+  // (mapa zawsze północą do góry – jak domyślnie w Mapach Google; wcześniej obracana w kierunku jazdy)
+  const ang=0;
   const al=-ang,ca=Math.cos(al),sa=Math.sin(al);
   const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),mbg=bg.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);
   const dark=mbg?(parseInt(mbg[1],16)+parseInt(mbg[2],16)+parseInt(mbg[3],16))<300:false,st=dark?'dark_all':'rastertiles/voyager';
@@ -7020,14 +7034,18 @@ let NAV_READY=false,NAV_LAST='tt',NAV_CUR='tt',NAV_POP=false,NAV_SILENT=false,NA
 // every section its own address, like the pages of a website: #mapa, #odjazdy, #polaczenia, #msip, #takty, #brygady; the
 // timetables keep theirs (#l…, #t…, #s…), given back on the way back to them
 const NAV_HASH={map:'mapa',dep:'odjazdy',jp:'polaczenia',guide:'msip',gdt:'msip-test',mkt:'mkomputer-test',takt:'takty',bryg:'brygady',hub:'hub',adm:'konta',mk:'mkomputer',mkadm:'mkomputer-ustawienia',msgadm:'wiadomosci',krt:'kreator',dbd:'dboard',tm:'networkmaker',news:'aktualnosci'};let NAV_PEND='';let TT_HASH='';
+// (widoczne przyciski paska bocznego – na następne wczytanie strony, po ustaleniu konta; zapis z opóźnieniem)
+let RAIL_T=0;function railSave(){clearTimeout(RAIL_T);RAIL_T=setTimeout(()=>{if(!NAV_READY||performance.now()<4000)return railSave();try{localStorage.setItem('zi.rail',JSON.stringify([...document.querySelectorAll('nav.rail button[data-nav]')].filter(b=>!b.hidden).map(b=>b.dataset.nav)))}catch(e){}},1500)}
+{const R=document.querySelector('nav.rail');if(R)new MutationObserver(()=>railSave()).observe(R,{subtree:true,attributes:true,attributeFilter:['hidden']})}
 function navUrl(v){const base=location.pathname+location.search;const h=location.hash.slice(1);
   if(h&&!Object.values(NAV_HASH).includes(h))TT_HASH=h;
   return base+(NAV_HASH[v]?'#'+NAV_HASH[v]:TT_HASH?'#'+TT_HASH:'')}
-function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();if(typeof backTopUpd==='function')setTimeout(backTopUpd,0);const v0=(typeof GUIDE!=='undefined'&&GUIDE.open)?(GUIDE.tmode?'gdt':'guide'):MAP.open?'map':(typeof DEP!=='undefined'&&DEP.open)?'dep':(typeof JP!=='undefined'&&JP.open)?'jp':(typeof TD!=='undefined'&&TD.view)?TD.view:'tt';const v=v0==='mk'&&typeof MK!=='undefined'&&MK.test?'mkt':v0;
+function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();railSave();if(typeof backTopUpd==='function')setTimeout(backTopUpd,0);const v0=(typeof GUIDE!=='undefined'&&GUIDE.open)?(GUIDE.tmode?'gdt':'guide'):MAP.open?'map':(typeof DEP!=='undefined'&&DEP.open)?'dep':(typeof JP!=='undefined'&&JP.open)?'jp':(typeof TD!=='undefined'&&TD.view)?TD.view:'tt';const v=v0==='mk'&&typeof MK!=='undefined'&&MK.test?'mkt':v0;
   if(NAV_READY){try{sessionStorage.setItem('ztm.nav',v)}catch(e){}store.set('ztm.nav',[v,Date.now()])}
   // (one history step per change of section, taken when the change is complete: closing one view to open another is one step)
+  if(v!=='tt')document.documentElement.classList.remove('navBoot');
   NAV_CUR=v;if(NAV_READY&&!NAV_POP&&!NAV_SILENT){clearTimeout(NAV_T);NAV_T=setTimeout(()=>{if(!NAV_POP&&NAV_CUR!==NAV_LAST){try{history.pushState({ov:NAV_CUR,md:navMd()},'',navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){}else NAV_LAST=v;
-  {const gi=document.getElementById('gsIn');if(gi){const off=v==='tm';gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur()}const ph=off?'Funkcja niedostępna w NetworkMaker':v==='map'?'Wyszukaj przystanek na mapie':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'?'mkadm':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  {const gi=document.getElementById('gsIn');if(gi){const off=v==='tm';gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur()}const ph=off?'Funkcja niedostępna w NetworkMaker':v==='map'?'Wyszukaj przystanek na mapie':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'?'mkadm':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // (przejście między sekcjami nakładanymi – np. Mapa → mSIP – na moment przechodzi przez Rozkłady: ich strona, z paskiem komunikatów, odsłaniana dopiero, gdy to naprawdę one)
   if(v!=='tt'){clearTimeout(navMark.ovT);document.body.classList.add('ovl');document.documentElement.classList.add('ovl')}else{clearTimeout(navMark.ovT);navMark.ovT=setTimeout(()=>{if(NAV_CUR==='tt'){document.body.classList.remove('ovl');document.documentElement.classList.remove('ovl')}},180)}
   // "+" (own combination) only with the timetables, full screen only with the departure board
