@@ -850,7 +850,8 @@ html:not(.isAdm) label[for=gdShowMap],html:not(.isAdm) label[for=gdShowMapB]{dis
  .gdSip.gn .gnMain{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .gdSip.gn .gnTop{font-size:1.14em}.gdSip.gn .gnTop .mb{height:calc(var(--gs)*2.15);min-width:calc(var(--gs)*2.15);font-size:calc(var(--gs)*.98)}.gdSip.gn .gnTop .mb.circle,.gdSip.gn .gnTop .mb.sq{width:calc(var(--gs)*2.15)}.gdSip.gn .gnTop .mb.one{font-size:calc(var(--gs)*1.3)}
  .gdSip.gn .gnRow .nm{position:relative;align-self:center}
- .gdSip.gn .gsBody>.gnRow:not(.now){flex:1 0 auto}   /* (wiersze rozciągnięte na całą wysokość – bez pustego pola nad ostatnim widocznym przystankiem) */
+ .gdSip.gn .gsBody>.gnRow:not(.now){flex:1 1 0}   /* (wiersze rozciągnięte na całą wysokość, wszystkie tej samej wysokości – bez pustego pola nad ostatnim widocznym przystankiem) */
+ .gdSip.gn .gsBody>.gnSp{display:block;flex-basis:0;flex-shrink:1}   /* (pod koniec trasy: puste miejsce za brakujące przystanki u góry – odstępy jak przy pełnej liście, nie rozciągnięte) */
  .gdSip.gn .gnRow .nm>.chs{position:absolute;left:0;right:0;top:100%;margin-top:.12em;flex-wrap:wrap}
  .gdSip.gn .gnRow:not(.now){padding-top:calc(var(--gs)*1.02 + var(--xp,0px));padding-bottom:calc(var(--gs)*1.02 + var(--xp,0px))}.gdSip.gn .gnRow:not(.now) .rl{margin:calc(var(--gs)*-1.02 - var(--xp,0px) - 1px) 0}
  .gdSip.gn .gnRow:not(.now):not(:has(.chs)){padding-top:calc(var(--gs)*.5);padding-bottom:calc(var(--gs)*.5)}.gdSip.gn .gnRow:not(.now):not(:has(.chs)) .rl{margin:calc(var(--gs)*-.5 - 1px) 0}
@@ -1182,7 +1183,7 @@ header.top .themebar #gdOnMap,header.top .themebar #gdVoice,header.top .themebar
 .gnTop .inf{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:.05em}.gnTop .inf small{font-size:.5em;color:var(--sM);text-transform:uppercase;letter-spacing:.06em;font-weight:700}.gnTop .inf b{font-size:.8em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
 .gnTop .gsClock{flex:none;margin-left:.3em;font-size:1em;font-weight:800;font-variant-numeric:tabular-nums}
 .gnMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
-.gnMain .gsBody{display:flex;flex-direction:column;gap:0;overflow:hidden;min-height:0;border-right:2px solid var(--sL)}
+.gnMain .gsBody{display:flex;flex-direction:column;gap:0;overflow:hidden;min-height:0;border-right:2px solid var(--sL)}.gnSp{display:none}
 /* a row of the route: the time, the rail with the stop's sign (one column of the same width in every row, the line through its
    middle), the name, the transfer lines (on more rows when many), the platform */
 .gnRow{--rw:calc(var(--gs)*1.4);position:relative;flex:none;min-height:var(--rh);height:auto;display:flex;align-items:center;gap:calc(var(--gs)*.45);padding:calc(var(--gs)*.34) calc(var(--gs)*.5) calc(var(--gs)*.34) calc(var(--gs)*.3);box-sizing:border-box;border:0;background:var(--bR);color:var(--sF);font:inherit;font-size:calc(var(--gs)*.72);text-align:left;width:100%}
@@ -2054,7 +2055,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796418678;
+const APP_BUILD=1796418923;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5360,6 +5361,8 @@ function gdSipNew(R,P,cur,next,MID){gdDtCheck(R);const last=P.length-1;const hd=
   const adm=!!(ACC.user&&ACC.mode==='admin');const ts=adm&&GUIDE.trSel;const sel=ts&&ts.run===R&&Date.now()-ts.t<20000&&ts.j>=hd&&ts.j<=last?ts.j:hd;
   const chs=j=>{if(!store.get('ztm.gdChips',true))return '';const t=gdTransfers(R.ps[j],R.r,T[j]+lag);return t?`<span class="chs">${t}</span>`:''};
   const to=Math.min(last,hd+MID),rows=[];const hand=j=>gdReq(j)?HAND:'';const trn=j=>{const t=gdTrnText(P[j][0]);return t?` <small class="gsTrn">${esc(t)}</small>`:''};
+  // (mniej przystanków do końca niż mieści się na liście: u góry puste miejsce za brakujące wiersze – odstępy między przystankami jak zwykle)
+  if(to===last&&to-hd<MID&&to>hd)rows.push(`<div class="gnSp" style="flex-grow:${MID-(to-hd)}" aria-hidden="true"></div>`);
   for(let j=to;j>hd;j--)rows.push(`<button type="button" data-j="${j}" class="gnRow${R._dtSkip&&R._dtSkip.has(R.ps[j])?' dtSkip':''}${adm?' pick':''}${j===to&&to===last?' top':''}${j===sel&&sel!==hd?' sel':''}"><span class="tl">${mins(j)}</span><span class="rl">${sym}</span><span class="nm"><span class="nmL"><b>${esc(P[j][0])}</b>${trn(j)}${hand(j)}</span>${chs(j)}</span></button>`);
   const rl=R.r.t==='rail';const lbl=trS(hd===last?(rl?'Stacja końcowa':'Przystanek końcowy'):cur!=null?(rl?'Stacja':'Przystanek'):(rl?'Następna stacja':'Następny przystanek'));
   rows.push(`<button type="button" data-j="${hd}" class="gnRow now${adm?' pick':''}${hd===last?' top':''}"><span class="tl">${cur==null?mins(hd):''}</span><span class="rl">${sym}</span><span class="nm"><small>${esc(lbl)}</small><span class="nmL"><b>${esc(P[hd][0])}</b>${trn(hd)}${hand(hd)}</span>${chs(hd)}</span></button>`);
