@@ -2066,7 +2066,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796421161;
+const APP_BUILD=1796425395;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2713,7 +2713,14 @@ async function renderStop(id,di,si){
   }).join('');
   const notes=[...used].sort().map(l=>{const tx=Object.keys(noteKey).find(k=>noteKey[k]===l);return `<p class="click" data-note="${l}" title="Pokaż kursy"><b class="k">${l}</b>${esc(tx)}</p>`}).join('');
   const cols2=/class="col( xcol)?">/.test(cols)?cols.replace(/<div class="col ecol( xcol)?">.*?<\/div><\/div>/g,''):cols;
-  requestAnimationFrame(()=>eqRows());
+  // (najdłuższy wiersz godziny w każdej kolumnie dnia na całym kierunku – liczba odjazdów i liter; szerokość kolumn tabeli ta sama
+  //  na każdym przystanku linii, nie zależy od tego, na którym przystanku akurat wypadł najdłuższy wiersz)
+  const colMax=(()=>{const K=r.id+'|'+di+'|'+DAYS.join(',');if(colMax0.k===K)return colMax0.v;const v={};
+    DAYS.forEach(day=>{let best=[0,0];d.stops.forEach((_,i)=>{let D;try{D=departures(d,i,day)}catch(e){return}const by={};
+      D.forEach(x=>{const h=Math.floor(x.t/60),tx=noteOf(d,x),b=by[h]||(by[h]=[0,0]);b[0]++;if(tx&&tx!==quiet)b[1]++});
+      Object.values(by).forEach(b=>{if(b[0]>best[0]||(b[0]===best[0]&&b[1]>best[1]))best=b.slice()})});v[day]=best});
+    colMax0.k=K;colMax0.v=v;return v})();
+  requestAnimationFrame(()=>{eqRows();colStab(colMax)});
   document.getElementById('grid').innerHTML=`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>
    <div class="notes"><h3>Uwagi</h3>${notes}
    ${d.stops[si][2]?'<p><b class="k">'+HAND+'</b>przystanek na żądanie – zgłoś zamiar wysiadania przyciskiem lub daj znak kierowcy</p>':''}
@@ -4116,6 +4123,17 @@ const roundClock=HS=>new Set(HS.map(h=>h%24)).size===24;
 function hourRows(HS,deps){const all=roundClock(HS),byH={};deps.forEach(x=>{const h=Math.floor(x.t/60)%(all?24:1e9);(byH[h]=byH[h]||[]).push(x)});
   if(all)for(const h in byH)byH[h].sort((a,b)=>a.t%60-b.t%60);return {hs:all?Array.from({length:24},(_,k)=>k):HS,byH,all}}
 // rows of one hour as high as each other in every day's column
+// szerokość kolumn dni: najmniejsza taka, by zmieścił się najdłuższy wiersz godziny z całego kierunku linii (M: dzień → [odjazdy, z literą]);
+// wymiary odjazdu, litery i odstępu mierzone na bieżącej tabeli
+const colMax0={k:null,v:null};
+function colStab(M){const C=document.querySelector('#grid .cols');if(!C||C.classList.contains('tabbed')||C.classList.contains('wrapm'))return;
+  const sp=[...C.querySelectorAll('.mins span')].find(x=>!x.querySelector('sup')),su=C.querySelector('.mins sup'),mn=C.querySelector('.mins');if(!sp||!mn)return;
+  const cs=getComputedStyle(mn),gap=parseFloat(cs.columnGap)||0,pr=parseFloat(cs.paddingRight)||0,spW=sp.getBoundingClientRect().width;
+  let suW=su?su.getBoundingClientRect().width+1:0;if(!su){const t=document.createElement('sup');t.textContent='a';t.style.cssText='position:absolute;visibility:hidden';mn.appendChild(t);suW=t.getBoundingClientRect().width+1;t.remove()}
+  C.querySelectorAll(':scope>.col:not(.ecol)').forEach(col=>{const m=M[col.dataset.day];if(!m)return;col.style.minWidth='';
+    const tb=col.querySelector('table');if(!tb)return;const hr=tb.querySelector('td.hr'),mc=tb.querySelector('tbody td:last-child');
+    const extra=(hr?hr.getBoundingClientRect().width:0)+(mc?parseFloat(getComputedStyle(mc).paddingLeft)+parseFloat(getComputedStyle(mc).paddingRight):0);
+    const need=extra+m[0]*spW+m[1]*suW+Math.max(0,m[0]-1)*gap+pr+2;col.style.minWidth=Math.ceil(need)+'px'})}
 function eqRows(){const cs=[...document.querySelectorAll('#grid .cols>.col:not(.ecol) tbody')];if(cs.length<2)return;
   cs.forEach(tb=>[...tb.rows].forEach(r=>r.style.height=''));const n=Math.max(...cs.map(tb=>tb.rows.length));
   for(let i=0;i<n;i++){const rs=cs.map(tb=>tb.rows[i]).filter(Boolean);const h=Math.max(...rs.map(r=>r.getBoundingClientRect().height));rs.forEach(r=>r.style.height=h+'px')}}
