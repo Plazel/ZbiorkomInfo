@@ -2066,7 +2066,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796419646;
+const APP_BUILD=1796419669;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4591,6 +4591,8 @@ const GD_SAY=[[/Groddecka/g,'Grodeka'],[/Traugutta/g,'Trauguta'],[/Westerplatte/
   // "Św.": Świętego before a genitive (Wzgórze Św. Maksymiliana), Świętej before a woman's name in it (Św. Barbary), else Święty
   [/Św\.\s*(\p{Lu}\p{L}*)/gu,(m,w)=>(/[aą]$/.test(w)?'Świętego ':/[yi]$/.test(w)?'Świętej ':'Święty ')+w],
   [/Grudnia\s*['‘’]70/g,'Grudnia siedemdziesiątego roku'],[/Experyment/g,'Eksperyment'],[/\bFoch/g,'Fosz'],
+  // „pl.” – plac (Łódź: „Narutowicza-pl. Dąbrowskiego” czytane „Narutowicza – Plac Dąbrowskiego”, z przerwą przy łączniku)
+  [/(^|[^\p{L}])[Pp]l\.\s*(?=\p{Lu})/gu,'$1Plac '],[/(\p{L})\s*-\s*Plac /gu,'$1 – Plac '],
   // nazwiska dwuczłonowe czytane jednym ciągiem – łącznik w nich to nie przerwa między częściami nazwy przystanku
   // (Łódź: „Dąbrowskiego-Śmigłego-Rydza” = Dąbrowskiego | Śmigłego Rydza; „Grota-Roweckiego”)
   [/(?<!\p{L})(Śmigłego|Rydza|Grota|Boya|Bora|Skłodowskiej|Curie|Kossak|Przerwy|Kelles|Bieruta|Konopnickiej|Struga|Leszczyńskiego|Sienkiewicza|Kraszewskiego|Wańkowicza|Orła|Szyc|Ruszczyca|Nałęcz|Starzyńskiego|Wyszyńskiego)-(Rydza|Śmigłego|Roweckiego|Żeleńskiego|Komorowskiego|Curie|Skłodowskiej|Szczuckiej|Tetmajera|Krajewskiego|Białego|Kozłowskiego)(?!\p{L})/gu,'$1 $2']];
