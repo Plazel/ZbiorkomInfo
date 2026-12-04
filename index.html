@@ -2054,7 +2054,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796418356;
+const APP_BUILD=1796418678;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7364,7 +7364,9 @@ async function renderStopPage(name,pole,town){
 // moving to another page or section: the new one fades and slides in (a short animation; not when the same page is drawn again)
 let PG_LAST=null;
 async function route(){const h0=location.hash;const r=await route0();
-  if(h0!==PG_LAST){const first=PG_LAST===null;PG_LAST=h0;const a=document.getElementById('app');if(a&&!first){a.classList.remove('pgIn');void a.offsetWidth;a.classList.add('pgIn')}}
+  // (inny przystanek tej samej linii i kierunku: bez animacji wejścia strony – zmieniają się tylko godziny i zaznaczony przystanek)
+  const sk=x=>{const m=/^#([tk]\w+-\d+)-\d+$/.exec(x||'');return m?m[1]:null},same=!!sk(h0)&&sk(h0)===sk(PG_LAST);
+  if(h0!==PG_LAST){const first=PG_LAST===null;PG_LAST=h0;const a=document.getElementById('app');if(a&&!first&&!same){a.classList.remove('pgIn');void a.offsetWidth;a.classList.add('pgIn')}}
   return r}
 async function route0(){
   // (dawne linie kolejowe Trójmiasta – stare adresy prowadzą do nowych: S22 → R11, R → R3)
