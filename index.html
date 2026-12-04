@@ -2054,7 +2054,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796335993;
+const APP_BUILD=1796418356;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7369,7 +7369,11 @@ async function route(){const h0=location.hash;const r=await route0();
 async function route0(){
   // (dawne linie kolejowe Trójmiasta – stare adresy prowadzą do nowych: S22 → R11, R → R3)
   {const m=/^#([lt])k(S22|R)(?=$|-)/.exec(location.hash);if(m&&IDX&&!IDX.routes.some(r=>r.id==='k'+m[2])){const to=m[2]==='S22'?'R11':'R3';if(IDX.routes.some(r=>r.id==='k'+to)){history.replaceState(history.state,'',location.pathname+location.search+location.hash.replace('k'+m[2],'k'+to))}}}
-  const h=location.hash.slice(1);{const mt=document.getElementById('lineMapTop');if(mt&&!/^l\w+$/.test(h))mt.hidden=true}if(!h.startsWith('s'))clearInterval(SP_TIMER);
+  const h=location.hash.slice(1);
+  // (inny przystanek tej samej linii i kierunku – wybór z listy przystanków obok rozkładu: strona zostaje tam, gdzie była,
+  //  zamiast wracać na górę)
+  const sk=x=>{const m=/^([tk]\w+-\d+)-\d+$/.exec(x||'');return m?m[1]:null},keep=sk(h)&&sk(h)===sk(route.prev),sy0=scrollY,sb0=document.body.scrollTop;route.prev=h;
+  {const mt=document.getElementById('lineMapTop');if(mt&&!/^l\w+$/.test(h))mt.hidden=true}if(!h.startsWith('s'))clearInterval(SP_TIMER);
   document.body.classList.toggle('abOff',/^(l\w|t\w|c[A-Za-z0-9_]|k[A-Za-z0-9_]|s[^|])/.test(h));   // (the red bar of notices: only over the board of lines)
   try{
     let m;
@@ -7387,7 +7391,7 @@ async function route0(){
       try{const ks=await caches.keys();for(const k of ks){const c=await caches.open(k);for(const q of await c.keys())if(/\/data\//.test(q.url))await c.delete(q)}}catch(e){}
       location.reload();return}
     app.innerHTML=`<p class="loading err">Nie udało się wczytać danych</p>`}
-  window.scrollTo(0,0);document.body.scrollTop=0;
+  if(keep){window.scrollTo(0,sy0);document.body.scrollTop=sb0}else{window.scrollTo(0,0);document.body.scrollTop=0}
 }
 window.addEventListener('hashchange',route);
 // back and forward between the sections (and to the stop window the map was left from)
