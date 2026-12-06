@@ -2083,7 +2083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796554422;
+const APP_BUILD=1796554573;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4359,15 +4359,17 @@ async function varStats(id){const M=MAP.data.routes[id];const v=MAP.varOf[id];co
 function variantItems(vs,k,v,m){
   const {id,es,r}=vs;const items=[];const seen=new Set();
   es.forEach(e=>{const path=e.g;let last=null;
-    const snapTo=(x,y)=>{let bd=1e9,best=[x,y],seg=[1,0];for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;
-      let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=t<0?0:t>1?1:t;const px=a[0]+t*dx,py=a[1]+t*dy,d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=[px,py];seg=[dx,dy]}}return {p:best,seg}};
+    const snapTo=(x,y)=>{let bd=1e9,best=[x,y],seg=[1,0],at=0;for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;
+      let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=t<0?0:t>1?1:t;const px=a[0]+t*dx,py=a[1]+t*dy,d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=[px,py];seg=[dx,dy];at=i-1+t}}return {p:best,seg,at}};
     e.s.forEach((sid,i)=>{const S=IDX.stops[sid];if(!S)return;const isT=i===0||i===e.s.length-1;
       if(last&&last.L.name===S[0]&&!isT)return;   // another pole of the same stop
       const key=S[0]+'|'+isT;if(seen.has(key))return;seen.add(key);
       const [x,y]=proj(S[2],S[3]);const sn=path.length>1?snapTo(x,y):{p:[x,y],seg:[1,0]};
       const X=sn.p[0],Y=sn.p[1];if(X<v.x-m||X>v.x+v.w+m||Y<v.y-m||Y>v.y+v.h+m)return;
       const L={name:S[0],lines:new Set([id]),vlines:new Set(),dirs:{[id]:vs.l==='run'?{0:sn.seg,1:sn.seg}:{0:sn.seg}}};   // (one run followed: plain dots, its direction needs no marking)
-      last={L,mine:[id],X,Y,SEG:sn.seg,term:isT?[r]:[],vterm:[],isT,pri:(isT?2000:0)+1};items.push(last)})});
+      // (śledzony kurs: przystanki już minięte – obwódka szara, jak przebyta część trasy)
+      const cut=vs.l==='run'&&RUN.cut&&RUN.e===e?RUN.cut:null,ct=cut?(()=>{const A=path[cut.ci],B=path[cut.ci+1];if(!A||!B)return 0;const dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy;return l2?Math.max(0,Math.min(1,((cut.pt[0]-A[0])*dx+(cut.pt[1]-A[1])*dy)/l2)):0})():0,past=!!cut&&sn.at!=null&&sn.at<cut.ci+ct-1e-6;
+      last={L,mine:[id],X,Y,SEG:sn.seg,term:isT?[r]:[],vterm:[],isT,past,pri:(isT?2000:0)+1};items.push(last)})});
   return items;
 }
 function scheduleLabels(){if(MAP.lt)clearTimeout(MAP.lt);MAP.lt=setTimeout(()=>{MAP.lt=0;renderLabels()},90)}
@@ -4408,7 +4410,7 @@ function renderLabels(){
   items.forEach(it=>{
     const {L,mine,isT,term,vterm}=it;
     // marker colour: the selected line, or the only line here, otherwise neutral
-    const r0=MAP.byId[mine[0]];const col=(mine.length===1||sel)&&r0?badgeColor(r0).replace('var(--chip-grey)','var(--mapgrey)'):'var(--fg)';
+    const r0=MAP.byId[mine[0]];const col=it.past?'#a3a9b0':(mine.length===1||sel)&&r0?badgeColor(r0).replace('var(--chip-grey)','var(--mapgrey)'):'var(--fg)';
     // one direction only: a triangle along the street, pointing the way the vehicles go
     const ds=mine.map(id=>L.dirs[id]||{});const one=ds.length&&ds.every(o=>Object.keys(o).length===1);
     let mark;
@@ -5717,7 +5719,7 @@ async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);r
   const M=MAP.data&&MAP.data.routes[d.r.id];let sxy=xy;const CG=RUN.e?[RUN.e.g]:M&&M.g;
   const cut=RUN.e?runCut(d,xy,segJ):null;
   if(cut){sxy=cut.pt;let a2=Math.atan2(cut.dy,cut.dx)*180/Math.PI;if(ang!=null&&Math.cos((a2-ang)*Math.PI/180)<0)a2+=180;if(ang!=null)ang=a2;
-    const ch=!RUN.cut||RUN.cut.ci!==cut.ci;RUN.cut=cut;if(ch)layoutHL()}
+    const ch=!RUN.cut||RUN.cut.ci!==cut.ci;RUN.cut=cut;if(ch)renderLabels()}   // (z przebiegiem także obwódki minionych przystanków)
   else if(CG){let best=null,bd2=9;CG.forEach(c=>{for(let i=1;i<c.length;i++){const A=c[i-1],B=c[i],dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy;if(!l2)continue;
       const u=Math.max(0,Math.min(1,((xy[0]-A[0])*dx+(xy[1]-A[1])*dy)/l2));const px=A[0]+u*dx,py=A[1]+u*dy,dd=(px-xy[0])**2+(py-xy[1])**2;if(dd<bd2){bd2=dd;best=[px,py,dx,dy]}}});
     if(best){sxy=[best[0],best[1]];let a2=Math.atan2(best[3],best[2])*180/Math.PI;if(ang!=null&&Math.cos((a2-ang)*Math.PI/180)<0)a2+=180;if(ang!=null)ang=a2}}
