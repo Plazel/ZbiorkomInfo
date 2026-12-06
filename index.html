@@ -2113,7 +2113,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796599670;
+const APP_BUILD=1796600099;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2178,6 +2178,11 @@ function idxArea(a){if(!IDX||idxHas(a))return Promise.resolve();
   return IDX_BUSY[a]||(IDX_BUSY[a]=(async()=>{try{const r=a==='nm'?null:await fetch('data/ix/'+a+'.json',{cache:'no-cache'});if(!r||!r.ok)throw 0;idxJoin(await r.json());IDX_HAS.add(a)}
     catch(e){try{const r=await fetch('data/index.json',{cache:'no-cache'});idxJoin(await r.json());IDX_HAS.add('*')}catch(e2){}}delete IDX_BUSY[a]})())}
 let custom=store.get('ztm.custom',[]);
+// (własne łączenia przypisane do miasta albo grupy miast (Trójmiasto): {c, l}; wcześniejsze – same listy linii – zapisane w Trójmieście,
+//  bo numery linii powtarzają się w innych miastach i łączenie 2+6 z Gdańska pojawiało się też w Nowym Sączu)
+const comboScope=(c=city)=>['gda','sop','gdy','all'].includes(c)?'tri':c;
+const cuL=g=>Array.isArray(g)?g:(g&&g.l)||[],cuC=g=>Array.isArray(g)?'tri':g&&g.c;
+const cuHere=g=>cuC(g)===comboScope();
 const app=document.getElementById('app');
 
 async function loadRoute(id){
@@ -2296,10 +2301,10 @@ function openComboDlg(){let d=document.getElementById('coDlg');if(d)d.remove();
   document.body.appendChild(d);
   const close=()=>{d.remove();document.removeEventListener('keydown',esc_)};const esc_=e=>{if(e.key==='Escape')close()};
   document.addEventListener('keydown',esc_);d.onclick=e=>{if(e.target===d)close()};d.querySelector('#coX').onclick=close;
-  const mine=()=>{const box=d.querySelector('#coMine');box.innerHTML='';const m=custom.map((g,i)=>[g,i]).filter(([g])=>g.some(n=>BYNAME[n]&&inCity(BYNAME[n])));
+  const mine=()=>{const box=d.querySelector('#coMine');box.innerHTML='';const m=custom.map((g,i)=>[cuL(g),i,g]).filter(([l,i,g])=>cuHere(g)&&l.some(n=>BYNAME[n]&&inCity(BYNAME[n])));
     if(!m.length)box.innerHTML='<p class="hint">Nie masz jeszcze własnych łączeń.</p>';m.forEach(([g,i])=>{const el=groupEl(g,i);el.querySelector('.x').addEventListener('click',()=>setTimeout(mine,0));box.appendChild(el)})};
-  const save=(ok,msgEl)=>{const key=[...ok].sort().join('+');if(custom.some(g=>[...g].sort().join('+')===key)){msgEl.textContent='To łączenie już jest na liście.';return}
-    custom.push(ok);store.set('ztm.custom',custom);renderGroups();mine();msgEl.textContent='Zapisano łączenie '+ok.sort(lineAsc).join(' + ')+'.'};
+  const save=(ok,msgEl)=>{const key=[...ok].sort().join('+');if(custom.some(g=>cuHere(g)&&[...cuL(g)].sort().join('+')===key)){msgEl.textContent='To łączenie już jest na liście.';return}
+    custom.push({c:comboScope(),l:ok});store.set('ztm.custom',custom);renderGroups();mine();msgEl.textContent='Zapisano łączenie '+ok.sort(lineAsc).join(' + ')+'.'};
   const inp=d.querySelector('#coIn'),msg=d.querySelector('#coMsg');
   const add=()=>{const {ok,bad}=parseLines(inp.value);
     if(bad.length){msg.textContent='';return}
@@ -2420,7 +2425,7 @@ function renderGroups(){
   const rank=g=>{const r=BYNAME[g[0]];return r.t==='tram'?0:r.t==='rail'?1:/^[A-Z]/i.test(g[0])?3:2};
   const num=n=>parseInt(n.replace(/\D/g,''))||0;
   // (łączenia dodane ręcznie razem z gotowymi, w tym samym porządku i bez osobnego nagłówka; powtórzone – raz)
-  const mine=custom.filter(g=>g.length>1&&g.every(n=>BYNAME[n]&&inCity(BYNAME[n]))).map(g=>[...g].sort(lineAsc)),isMine=new Set(mine.map(g=>g.join('+'))),seen=new Set();
+  const mine=custom.filter(cuHere).map(cuL).filter(g=>g.length>1&&g.every(n=>BYNAME[n]&&inCity(BYNAME[n]))).map(g=>[...g].sort(lineAsc)),isMine=new Set(mine.map(g=>g.join('+'))),seen=new Set();
   [...tr,...v].map(g=>[...g].sort(lineAsc)).concat(mine).filter(g=>{const k=g.join('+');if(seen.has(k))return false;seen.add(k);return true})
     .sort((a,b)=>rank(a)-rank(b)||num(a[0])-num(b[0])||a[0].localeCompare(b[0],'pl')||a.length-b.length)
     .forEach(g=>{if(isMine.has(g.join('+'))){box.appendChild(groupEl(g));return}const ok=comboOkKnown(g);if(ok===false)return;const el=groupEl(g);box.appendChild(el);if(ok===undefined)comboOk(g).then(y=>{if(!y)el.remove()})});
@@ -2472,7 +2477,7 @@ function related(n){
   const mine=new Set(r.sn);
   const shared=IDX.routes.filter(x=>x.n!==n&&x.t!=='night').map(x=>({n:x.n,c:x.sn.filter(s=>mine.has(s)).length})).filter(x=>x.c>=5).sort((a,b)=>b.c-a.c).slice(0,6);
   shared.forEach(x=>{const common=BYNAME[x.n].sn.filter(s=>mine.has(s));out.push({why:`${x.c} wspólnych przystanków, m.in. ${common.slice(0,4).join(', ')}`,lines:[n,x.n]})});
-  custom.forEach(g=>{if(g.includes(n))out.push({why:'Twoje łączenie',lines:g,own:true})});
+  custom.filter(cuHere).map(cuL).forEach(g=>{if(g.includes(n))out.push({why:'Twoje łączenie',lines:g,own:true})});
   return out;
 }
 

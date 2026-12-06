@@ -69,3 +69,5 @@
 - **i18n_nlno.py ma dwa słowniki: `NLNO` i na końcu `WEEKDAYS_NLNO`** – dopisywanie „przed ostatnim `}`” trafiało do dni tygodnia
   i tłumaczenia nl/no nie działały (pokazywał się angielski). Dopisywać przed `}` słownika NLNO (przed `\n}\n\nWEEKDAYS_NLNO`).
 - **Nazwy w menu miast wpisane w języku kraju** („Bayern”) nie dostawały polskiej nazwy – w HTML zawsze nazwa polska, reszta języków w ROWS/NLNO.
+- **Własne łączenia zapisywane same numerami linii** pokazywały się w każdym mieście z takimi numerami (2+6 z Gdańska w Nowym Sączu).
+  Zapis `{c: miasto/grupa, l: linie}`; stare listy = Trójmiasto.
