@@ -911,7 +911,7 @@ KR_LINES = {   # route_id (z kolej_zb.py) -> line id, number, operator, colour
     #  wcześniej wszystkie pociągi Polregio były jedną linią K7, a Koleje Małopolskie (K7P, K71) pomijane)
     'IC_IC': ('kIC', 'P30', 'PKP Intercity', '#f28c00'), 'IC_TLK': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),
     'PR_K7': ('kPR', 'K7', 'POLREGIO', '#d7141a'),
-    'PR_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#006e26'), 'KML_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#006e26'),
+    'PR_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#d7141a'), 'KML_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#d7141a'),
     'KML_K71': ('kK71', 'K71', 'Koleje Małopolskie', '#5a53a8'),
     'PR_REG': ('kK46', 'K46', 'POLREGIO', '#c10000'),
     'PR_K3P': ('kK3P', 'K3P', 'POLREGIO', '#0f6e3a'),
