@@ -52,3 +52,5 @@
 - **Zmiana algorytmu tras po ulicach nie działa na stare wpisy `drogi_cache.json`** – klucz z wersją (`r2|`), stare liczone na nowo.
 - **Kolejność reguł w `city_kind`**: ogólna reguła „typ 0 → tramwaj” stoi przed blokami miast – wyjątek miasta (S-Bahn Monachium
   zapisany jako typ 0) musi być na początku funkcji. Po zmianie sprawdzić funkcję wyciętą z build.py (`ast` + `exec`) na prawdziwych typach.
+- **Nazwy sekcji w wąskiej kolumnie (128 px)**: długie złożenia (niem., nid., norw.) wychodziły pod numery linii. Krótsze tłumaczenie
+  albo miękki dywiz `­` w złożeniu; po zmianie tłumaczeń sprawdzić `scrollWidth > clientWidth` nagłówków `.shead` we wszystkich językach.
