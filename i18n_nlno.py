@@ -1069,18 +1069,9 @@ NLNO = {
     'Frankfurt nad Odrą': ('Frankfurt (Oder)', 'Frankfurt (Oder)'),
     'Kolonia': ('Keulen', 'Köln'),
     'Kilonia': ('Kiel', 'Kiel'),
-    'Brandenburg': ('Brandenburg', 'Brandenburg'),
-    'Bayern': ('Beieren', 'Bayern'),
-    'Nordrhein-Westfalen': ('Noordrijn-Westfalen', 'Nordrhein-Westfalen'),
     'Pasek komunikatów': ('Meldingenbalk', 'Meldingslinje'),
     'Ramka nad rozkładami': ('Kader boven de dienstregelingen', 'Ramme over rutetabellene'),
     'Frankfurt nad Menem': ('Frankfurt am Main', 'Frankfurt am Main'),
-    'Hessen': ('Hessen', 'Hessen'),
-}
-
-WEEKDAYS_NLNO = {
- 'nl': ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],
- 'no': ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],
     'Pozycje pojazdów estymowane są na podstawie rozkładów': ('Voertuigposities worden geschat op basis van dienstregelingen', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller'),
     'Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach': ('Voertuigposities worden geschat op basis van dienstregelingen en vertragingsgegevens', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller og forsinkelsesdata'),
     'w Bergen': ('in Bergen', 'i Bergen'),
@@ -1091,4 +1082,22 @@ WEEKDAYS_NLNO = {
     'Pogrubienie': ('Vet', 'Fet'),
     'Kursywa': ('Cursief', 'Kursiv'),
     'Podkreślenie': ('Onderstrepen', 'Understreking'),
+    'Kraj południowomorawski': ('Zuid-Moravië', 'Sør-Mähren'),
+    'Kraj morawsko-śląski': ('Moravië-Silezië', 'Mähren-Schlesien'),
+    'Praga': ('Praag', 'Praha'),
+    'Bawaria': ('Beieren', 'Bayern'),
+    'Berlin': ('Berlijn', 'Berlin'),
+    'Brandenburgia': ('Brandenburg', 'Brandenburg'),
+    'Hamburg': ('Hamburg', 'Hamburg'),
+    'Hesja': ('Hessen', 'Hessen'),
+    'Nadrenia Północna-Westfalia': ('Noordrijn-Westfalen', 'Nordrhein-Westfalen'),
+    'Szlezwik-Holsztyn': ('Sleeswijk-Holstein', 'Schleswig-Holstein'),
+    'Holandia Północna': ('Noord-Holland', 'Nord-Holland'),
+    'Holandia Południowa': ('Zuid-Holland', 'Sør-Holland'),
+    'Kraj bratysławski': ('Regio Bratislava', 'Bratislava fylke'),
+}
+
+WEEKDAYS_NLNO = {
+ 'nl': ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],
+ 'no': ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],
 }

@@ -66,3 +66,6 @@
 - **Kolej Krynicy/Nowego Sącza: linie po przedrostku przewoźnika** (`PR_` → K7) zlewały K7, K7P, K46, K3P w jedną linię, a Koleje
   Małopolskie (K7P, K71) były pomijane; pociągi spoza korytarza Krynica–Kraków (Jasło, Marcinkowice) odcinane. Teraz mapa po route_id
   i obszar wokół Nowego Sącza. Blok sprawdzać na scalonym pliku kolej_zb (exec bloku z atrapami choose/build_routes).
+- **i18n_nlno.py ma dwa słowniki: `NLNO` i na końcu `WEEKDAYS_NLNO`** – dopisywanie „przed ostatnim `}`” trafiało do dni tygodnia
+  i tłumaczenia nl/no nie działały (pokazywał się angielski). Dopisywać przed `}` słownika NLNO (przed `\n}\n\nWEEKDAYS_NLNO`).
+- **Nazwy w menu miast wpisane w języku kraju** („Bayern”) nie dostawały polskiej nazwy – w HTML zawsze nazwa polska, reszta języków w ROWS/NLNO.
