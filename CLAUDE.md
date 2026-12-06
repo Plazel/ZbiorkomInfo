@@ -33,3 +33,6 @@
 - **Kolor linii z częstotliwości:** okno szczytu 3 h (2 h kolorowało linie z dwiema godzinami kursów co 15 min).
 - **Wygląd zależny od zaznaczenia (np. kolejność dodawania testowych danych) nie oznacza poprawności** – test na danych,
   które użytkownik widzi (prawdziwe miasto, prawdziwa linia).
+- **Start strony:** cała strona jest ukryta klasą `html.booting`, aż `bootEnd()` (sekcja z adresu otwarta albo rozkłady gotowe)
+  i – przy zapisanym koncie – `bootAccDone()` (konto sprawdzone, najdłużej 2,5 s). Nie zdejmować `navBoot`/`booting` bezpośrednio,
+  tylko przez `bootEnd()`. Motyw ciemny ustawiany w pierwszym skrypcie `<head>` (inaczej biały błysk).

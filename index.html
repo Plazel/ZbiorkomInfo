@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
+<script>/* (motyw od pierwszej klatki – wcześniej ciemny ustawiany dopiero w skryptach strony: biały błysk przy odświeżeniu) */
+(function(){try{var t=JSON.parse(localStorage.getItem('ztm.theme')||'"light"');var e=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;
+ if(e==='dark'){document.documentElement.setAttribute('data-theme','dark');document.querySelector('meta[name=color-scheme]').content='only dark';document.write('<style id="thBoot">html{background:#14181d}</style>')}}catch(e){}})();</script>
 <script>/* Dane rozkładów zawsze z serwisu strony (GitHub Pages, odświeżane przez codzienną aktualizację). Kopia strony udostępniona gdzie indziej
    (np. podgląd w Claude) nie ma własnych, zamrożonych danych – wcześniej trzymała ich kopię z chwili wgrania, która się przeterminowywała
    (np. same dni robocze po końcu okresu z tej kopii). Gdy serwis nie odpowiada – zapasowo kopia lokalna, jeśli jest. */
@@ -19,10 +22,18 @@
   else if(t&&(m==='admin'||m==='guest'))document.documentElement.dataset.mode=m}catch(e){}})();</script>
 <script>/* (okienko rozkładu z Huba: sama strona rozkładu; Hub w osobnej karcie: sam Hub, bez pasków strony) */
 (()=>{try{const q=new URLSearchParams(location.search);if(q.has('pop'))document.documentElement.classList.add('popMode');if(q.has('hubonly'))document.documentElement.classList.add('hubFs','hubOnly')}catch(e){}})();</script>
-<script>/* (the address of a section – #networkmaker, #mapa… – the timetables are not shown first, while the section opens) */
+<script>/* Start strony: cała strona ukryta (tło zostaje), aż będzie w stanie docelowym – otwarta sekcja z adresu albo rozkłady,
+   pasek i nagłówek po sprawdzeniu konta; wcześniej przez ułamek sekundy widać było pasek bez konta i rozkłady pod sekcją */
+(()=>{const d=document.documentElement;d.classList.add('booting');let tk='';try{tk=JSON.parse(localStorage.getItem('ztm.token')||'""')||''}catch(e){}
+  window.BOOT_ACC_WAIT=!!tk;window.BOOT_END_PEND=false;
+  window.bootEnd=function(force){if(!d.classList.contains('booting')){d.classList.remove('navBoot');return}
+    if(!force&&window.BOOT_ACC_WAIT){window.BOOT_END_PEND=true;return}
+    requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('booting','navBoot')))};
+  window.bootAccDone=function(){if(!window.BOOT_ACC_WAIT)return;window.BOOT_ACC_WAIT=false;if(window.BOOT_END_PEND)window.bootEnd(true)};
+  setTimeout(()=>window.bootAccDone(),2500);setTimeout(()=>window.bootEnd(true),8000)})();
 (()=>{try{if(location.hash==='#transitmaker')history.replaceState(null,'',location.pathname+location.search+'#networkmaker');   /* (the section's old address) */
-const h=location.hash.slice(1);if(/^(mapa|odjazdy|polaczenia|msip|takty|brygady|hub|konta|mkomputer|mkomputer-ustawienia|wiadomosci|kreator|dboard|networkmaker|aktualnosci)$/.test(h)){const d=document.documentElement;d.classList.add('navBoot');d.dataset.navBoot=h;setTimeout(()=>d.classList.remove('navBoot'),7000)}}catch(e){}})();</script>
-<style>html.navBoot #app{visibility:hidden!important}html.navBoot #alertBar{display:none!important}#appTip{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
+const h=location.hash.slice(1);if(/^(mapa|odjazdy|polaczenia|msip|takty|brygady|hub|konta|mkomputer|mkomputer-ustawienia|wiadomosci|kreator|dboard|networkmaker|aktualnosci)$/.test(h)){const d=document.documentElement;d.classList.add('navBoot');d.dataset.navBoot=h}}catch(e){}})();</script>
+<style>html.booting body{visibility:hidden!important}html.booting{background:var(--bg,#fff)}html.navBoot #app{visibility:hidden!important}html.navBoot #alertBar{display:none!important}#appTip{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
 html.gsOff .gsWrap{opacity:.55;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}html.gsOff #gsIn{background:var(--stripe,#f1f3f5)}
 html.navBoot #app{visibility:hidden}   /* (odświeżenie w sekcji: bez migania listy linii pod spodem) */
 </style>
@@ -1727,7 +1738,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
  try{var tk=JSON.parse(localStorage.getItem('ztm.token')||'""'),lm=JSON.parse(localStorage.getItem('ztm.lastMode')||'null'),RK='zi.rail.'+(tk?(lm||'user'):'anon');var V=JSON.parse(localStorage.getItem(RK)||localStorage.getItem('zi.rail')||'null');if(V&&V.length)R.querySelectorAll('button[data-nav]').forEach(function(b){b.hidden=V.indexOf(b.dataset.nav)<0})}catch(e){}
  var H={mapa:'map',odjazdy:'dep',polaczenia:'jp',msip:'guide','msip-test':'guide',takty:'takt',brygady:'bryg',hub:'hub',konta:'adm',mkomputer:'mk','mkomputer-test':'mk','mkomputer-ustawienia':'mkadm',wiadomosci:'msgadm',kreator:'krt',dboard:'dbd',networkmaker:'tm',aktualnosci:'news'};
  var v=H[location.hash.slice(1)];if(!v)return;var b=R.querySelector('[data-nav="'+v+'"]');if(b){R.querySelectorAll('[aria-current]').forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','page')}
- document.documentElement.classList.add('navBoot');setTimeout(function(){document.documentElement.classList.remove('navBoot')},6000)})();</script>
+ document.documentElement.classList.add('navBoot')})();</script>
 <div class="mapModal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
  <div class="mapHead"><div class="seg mapViews" role="group" aria-label="Widok"><button type="button" data-mv="osm">Mapa</button><button type="button" data-mv="schema">Schemat</button><button type="button" data-mv="schemaN" class="mvHid" hidden>Linie nocne</button><button type="button" data-mv="veh">Pojazdy</button></div><h2 id="mapTitle">Schemat sieci</h2><span id="mapStatus" class="hint"></span>
   <label class="mapNightL" style="display:none"><input type="checkbox" id="mapNight"> linie nocne</label>
@@ -2041,7 +2052,7 @@ const THEME_NEXT={light:'dark',dark:'auto',auto:'light'};
 const SYS_DARK=matchMedia('(prefers-color-scheme: dark)');
 SYS_DARK.addEventListener&&SYS_DARK.addEventListener('change',()=>{if(store.get('ztm.theme','light')==='auto')setTheme('auto')});
 const pageLight=()=>document.documentElement.getAttribute('data-theme')!=='dark';
-function setTheme(t){if(!THEMES[t])t='light';const r=document.documentElement;const eff=t==='auto'?(SYS_DARK.matches?'dark':'light'):t;r.setAttribute('data-theme',eff);
+function setTheme(t){if(!THEMES[t])t='light';const r=document.documentElement;{const x=document.getElementById('thBoot');if(x)x.remove()}const eff=t==='auto'?(SYS_DARK.matches?'dark':'light'):t;r.setAttribute('data-theme',eff);
   {let m=document.querySelector('meta[name=color-scheme]');if(!m){m=document.createElement('meta');m.name='color-scheme';document.head.appendChild(m)}m.content=eff==='dark'?'only dark':'only light'}
   store.set('ztm.theme',t);const b=document.getElementById('themeBtn');const T=THEMES[t];b.innerHTML=T.i;b.dataset.th=t;
   b.title=trS('Motyw')+': '+trS(T.n);b.setAttribute('aria-label',b.title);
@@ -2083,7 +2094,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796567551;
+const APP_BUILD=1796567936;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7149,13 +7160,13 @@ function navUrl(v){const base=location.pathname+location.search;const h=location
 function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();railSave();if(typeof backTopUpd==='function')setTimeout(backTopUpd,0);const v0=(typeof GUIDE!=='undefined'&&GUIDE.open)?(GUIDE.tmode?'gdt':'guide'):MAP.open?'map':(typeof DEP!=='undefined'&&DEP.open)?'dep':(typeof JP!=='undefined'&&JP.open)?'jp':(typeof TD!=='undefined'&&TD.view)?TD.view:'tt';const v=v0==='mk'&&typeof MK!=='undefined'&&MK.test?'mkt':v0;
   if(NAV_READY){try{sessionStorage.setItem('ztm.nav',v)}catch(e){}store.set('ztm.nav',[v,Date.now()])}
   // (one history step per change of section, taken when the change is complete: closing one view to open another is one step)
-  if(v!=='tt')document.documentElement.classList.remove('navBoot');
+  if(v!=='tt')bootEnd();
   NAV_CUR=v;if(NAV_READY&&!NAV_POP&&!NAV_SILENT){clearTimeout(NAV_T);NAV_T=setTimeout(()=>{if(!NAV_POP&&NAV_CUR!==NAV_LAST){try{history.pushState({ov:NAV_CUR,md:navMd()},'',navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){}else NAV_LAST=v;
   {const gi=document.getElementById('gsIn');if(gi){const off=v==='tm';gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur()}const ph=off?'Funkcja niedostępna w NetworkMaker':v==='map'?'Wyszukaj przystanek na mapie':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'?'mkadm':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // (przejście między sekcjami nakładanymi – np. Mapa → mSIP – na moment przechodzi przez Rozkłady: ich strona, z paskiem komunikatów, odsłaniana dopiero, gdy to naprawdę one)
   if(v!=='tt'){clearTimeout(navMark.ovT);document.body.classList.add('ovl');document.documentElement.classList.add('ovl')}else{clearTimeout(navMark.ovT);navMark.ovT=setTimeout(()=>{if(NAV_CUR==='tt'){document.body.classList.remove('ovl');document.documentElement.classList.remove('ovl')}},180)}
   // "+" (own combination) only with the timetables, full screen only with the departure board
-  if(document.documentElement.classList.contains('navBoot')&&NAV_HASH[v]===document.documentElement.dataset.navBoot)setTimeout(()=>document.documentElement.classList.remove('navBoot'),60);
+  if(document.documentElement.classList.contains('navBoot')&&NAV_HASH[v]===document.documentElement.dataset.navBoot)setTimeout(()=>bootEnd(),60);
   // (NetworkMaker: the page not zoomed by a pinch, which there only gets in the way of the map and the schema)
   {const vm=document.querySelector('meta[name=viewport]'),on=v==='tm';if(vm)vm.setAttribute('content','width=device-width,initial-scale=1,viewport-fit=cover'+(on?',maximum-scale=1,user-scalable=no':''));document.documentElement.classList.toggle('noPinch',on)}
   const pb=null,tf=document.getElementById('topFull'),tl=document.getElementById('topLoc');const mkP=v==='mk'&&typeof MK!=='undefined'&&!MK.run;if(tf)tf.hidden=v!=='dep'&&v!=='tm'&&!mkP;
@@ -7611,8 +7622,8 @@ const NAV0=(()=>{let v='';try{v=sessionStorage.getItem('ztm.nav')||''}catch(e){}
     if(v0&&v0!=='tt'){const b=document.querySelector(`[data-nav="${v0}"]`);if(b&&!b.hidden)b.click();else if(v0==='tm'&&(ACC.token||store.get('ztm.token',''))&&store.get('ztm.lastMode',null)==='admin'&&ACC.state!=='bad'){   // (NetworkMaker left open by the administrator: opened at once, not after the account's login – which only confirms it; a failed login closes it again)
       window.ACC_ADMIN=true;NAV_PEND='';openTool('tm')}
     else{NAV_PEND=v0;const d=document.documentElement;   // (still hidden while the account logs in – the section opens then, with no glimpse of the timetables; no account: shown at once)
-      if(!(ACC.token||store.get('ztm.token',''))||ACC.state==='out'||ACC.state==='bad'||ACC.state==='nosrv'||ACC.state==='net')d.classList.remove('navBoot');else setTimeout(()=>d.classList.remove('navBoot'),6500)}}else document.documentElement.classList.remove('navBoot')}})   // (a section of the account's not there yet: opened once logged in)
- .catch(()=>{app.innerHTML='<p class="loading err">Nie udało się wczytać rozkładów</p>'});
+      if(!(ACC.token||store.get('ztm.token',''))||ACC.state==='out'||ACC.state==='bad'||ACC.state==='nosrv'||ACC.state==='net')bootEnd();else setTimeout(()=>bootEnd(),6500)}}else bootEnd()}})   // (a section of the account's not there yet: opened once logged in)
+ .catch(()=>{app.innerHTML='<p class="loading err">Nie udało się wczytać rozkładów</p>';bootEnd(true)});
 </script>
 <script>
 /* ======================================================================================================
@@ -7702,21 +7713,22 @@ const accModes=()=>ACC.user?MODES[ACC.user.role]||['user']:['user'];
 function accMode(m){const ok=accModes();const mk_='ztm.mode.'+(ACC.user?ACC.user.id:'');if(m==null)m=store.get(mk_,null)||(ACC.user?ACC.user.role:'user');   /* (nothing chosen yet: the account's own role) */if(!ok.includes(m))m=ok.includes(ACC.user&&ACC.user.role)?ACC.user.role:ok[0];
   ACC.mode=m;if(ACC.user){store.set(mk_,m);store.set('ztm.lastMode',m)}setTimeout(()=>{try{cityLockApply()}catch(e){}},0);const h=document.documentElement;if(m==='user')delete h.dataset.mode;else h.dataset.mode=m;if(typeof setBrand==='function')setBrand();try{compApply()}catch(e){}return m}
 // logowanie: kod wymieniany w workerze na sesję – na urządzeniu zostaje tylko identyfikator sesji, nie kod (stary worker bez /konto/login: jak dawniej)
-async function accLogin(tok,quiet,isSess){tok=(tok||'').trim();if(!tok)return false;ACC.state='wait';accRender();
+async function accLogin(tok,quiet,isSess){try{return await accLogin0(tok,quiet,isSess)}finally{bootAccDone()}}
+async function accLogin0(tok,quiet,isSess){tok=(tok||'').trim();if(!tok)return false;ACC.state='wait';accRender();
   try{let ses=tok,sx=!!isSess;if(!isSess){try{const r=await accApi('konto/login',{tok,method:'POST'});if(r&&r.session){ses=r.session;sx=true}}catch(e){if(e.st!==404&&e.st!==405)throw e}}
     const u=await accApi('konto',{tok:ses});
     // (konto zawieszone: zamiast logowania tylko komunikat; sesja kończy się od razu)
-    if(u&&u.susp){if(sx)accApi('konto/logout',{tok:ses,method:'POST'}).catch(()=>{});ACC.token='';store.set('ztm.token','');store.set('ztm.sess',0);ACC.user=null;ACC.state='susp';accShow();if(quiet)accOpen();else accRender();if(IDX&&NAV_PEND)document.documentElement.classList.remove('navBoot');return false}
+    if(u&&u.susp){if(sx)accApi('konto/logout',{tok:ses,method:'POST'}).catch(()=>{});ACC.token='';store.set('ztm.token','');store.set('ztm.sess',0);ACC.user=null;ACC.state='susp';accShow();if(quiet)accOpen();else accRender();if(IDX&&NAV_PEND)bootEnd();return false}
     ACC.token=ses;store.set('ztm.token',ses);store.set('ztm.sess',sx?1:0);tok=ses;ACC.user=u;ACC.state='in';
     // (dane konta: gdy nie udało się ich pobrać, nic nie jest zapisywane – pusty zapis nadpisałby na serwerze tablice, ustawienia…;
     // ponowna próba przy następnym odświeżeniu danych)
     try{ACC.data=await accApi('konto/dane')||{};ACC.dataOk=true}catch(e){ACC.data={};ACC.dataOk=false}accClose();accShow();accStApply();try{navBadges()}catch(e){}if(u.pwTmp)setTimeout(accPwChange,300);
     if(typeof TD!=='undefined'&&TD.view==='dbd'&&typeof dbdRender==='function')dbdRender();
     // (the section left open last time that needs the account – Hub, mKomputer, the administrator's – opened again)
-    {const v=NAV_PEND||(!location.hash.slice(1)&&NAV0)||'';if(quiet&&v&&IDX&&!TD.view){const b=document.querySelector(`[data-nav="${v}"]`);if(b&&!b.hidden){NAV_PEND='';b.click()}}if(IDX&&NAV_PEND)document.documentElement.classList.remove('navBoot')}
+    {const v=NAV_PEND||(!location.hash.slice(1)&&NAV0)||'';if(quiet&&v&&IDX&&!TD.view){const b=document.querySelector(`[data-nav="${v}"]`);if(b&&!b.hidden){NAV_PEND='';b.click()}}if(IDX&&NAV_PEND)bootEnd()}
     return true}
   catch(e){ACC.user=null;ACC.state=e.st===401?'bad':e.st===503||e.st===404||e.st===405?'nosrv':'net';
-    if(e.st===401&&tok===ACC.token){ACC.token='';store.set('ztm.token','')}accShow();if(IDX&&NAV_PEND)document.documentElement.classList.remove('navBoot');if(quiet&&e.st!==401)ACC.state='out';return false}}
+    if(e.st===401&&tok===ACC.token){ACC.token='';store.set('ztm.token','')}accShow();if(IDX&&NAV_PEND)bootEnd();if(quiet&&e.st!==401)ACC.state='out';return false}}
 function accLogout(){if(ACC.token&&store.get('ztm.sess',0)===1)accApi('konto/logout',{method:'POST'}).catch(()=>{});store.set('ztm.sess',0);store.set('ztm.lastMode',null);ACC.token='';ACC.user=null;ACC.data={};ACC.admin=null;ACC.made=null;ACC.state='out';store.set('ztm.token','');if(TD.view==='hub'||TD.view==='adm'||TD.view==='mkadm'||TD.view==='msgadm'||TD.view==='tm')closeTool();accShow()}
 // the account's data saved a moment after the last change (one write for a burst of changes)
 function accSave(){if(ACC.user&&ACC.dataOk===false)return;clearTimeout(ACC.saveT);ACC.pend=true;ACC.saveT=setTimeout(()=>{ACC.pend=false;if(ACC.user&&ACC.dataOk!==false){ACC.data.t=Date.now();accApi('konto/dane',{method:'PUT',body:ACC.data}).catch(()=>{})}},800)}
