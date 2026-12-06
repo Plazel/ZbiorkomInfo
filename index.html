@@ -501,11 +501,11 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .runPanel .mpX{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 6px}
 .rpList{list-style:none;margin:0;padding:6px 0;overflow:auto}.rpList .twn{display:inline-flex;flex-direction:column;line-height:1.15;vertical-align:middle}.rpList .twn>small{font-size:.78em;color:var(--muted)}.rpList .spPole{white-space:nowrap;color:var(--muted)}.rpList .spPole .pole{width:.62em;height:.95em;margin-right:2px;vertical-align:-.08em}.rpList{padding:0}.rpList li{display:grid;grid-template-columns:58px 26px 1fr;gap:6px;padding:0 12px;min-height:40px;align-items:center}
 .rpList .t{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.rpList .t s{font-weight:400;font-size:.75em;color:var(--muted)}
-.rpList .rl{position:relative;align-self:stretch}.rpList .rl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;transform:translateX(-50%);background:var(--fg)}
+.rpList .rl{position:relative;align-self:stretch}.rpList .rl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;transform:translateX(-50%);background:var(--lc,var(--fg))}
 .rpList li.first .rl::before{top:50%}.rpList li.last .rl::before{bottom:50%}
-.rpList .rl i{position:absolute;left:50%;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);border-radius:50%;background:var(--bg);border:3px solid var(--fg);box-sizing:border-box}
+.rpList .rl i{position:absolute;left:50%;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);border-radius:50%;background:var(--bg);border:3px solid var(--lc,var(--fg));box-sizing:border-box}
 .rpList li.past{color:var(--muted)}.rpList li.past .rl::before{background:var(--muted)}.rpList li.past .rl i{border-color:var(--muted)}
-.rpList li.nx .n{font-weight:800}.rpList li.nx .rl i{width:20px;height:20px;background:var(--fg);box-shadow:inset 0 0 0 3px var(--bg)}
+.rpList li.nx .n{font-weight:800}.rpList li.nx .rl i{width:20px;height:20px;background:var(--lc,var(--fg));box-shadow:inset 0 0 0 3px var(--bg)}
 .mapModal.run #mapList,.mapModal.run #mlTog,.mapModal.run #mapVar,.mapModal.run #mlRes{display:none!important}.mapModal.run .mapBody{--mlw:380px!important}   /* (widok ograniczony – śledzenie kursu: szersza lista przystanków) */.mapModal.vehs #mapVar{display:none!important}
 #mapTitle.rpT{display:flex;align-items:center;gap:10px;min-width:0}#mapTitle.rpT .rpD{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mapTitle.rpT .rpL{font-size:.85rem;white-space:nowrap}
 #mapTitle .mb{height:28px;min-width:28px;display:grid;place-items:center;font:600 .95rem "Roboto Condensed",sans-serif;padding:0 4px;flex:none}#mapTitle .mb.circle{border-radius:50%;width:28px;padding:0}#mapTitle .mb.sq{width:28px;padding:0}
@@ -2083,7 +2083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796554573;
+const APP_BUILD=1796554781;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5612,7 +5612,7 @@ async function vehTick(){if(!VEH.on)return;const info=document.getElementById('v
 function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapVehs');
   if(!VEH.on||MAP.view==='schema'){if(g)g.remove();VEH.dom=null;return}
   if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapVehs';g.style.pointerEvents='none'}if(svg.lastElementChild!==g)svg.appendChild(g);   // (przenoszony tylko, gdy coś go przykryło)
-  const k=unitsPerPx(),v=MAP.vb,m=Math.max(v.w,v.h);const sc=Math.min(1,Math.max(.55,.03/k*12))*.8;VEH.xy=[];const out=[];
+  const k=unitsPerPx(),v=MAP.vb,m=Math.max(v.w,v.h);const sc=Math.min(.8,.61+(.03-k)*20);/* (pełny symbol: na progu tej samej wielkości co ikona z numerem, dalej rośnie – bez skoku przy przybliżaniu) */VEH.xy=[];const out=[];
   const flt=MAP.hl.size&&!MAP.stopHL?MAP.hl:null;let shown=0;   // lines chosen in the list: only their vehicles
   VEH.list.forEach(it=>{if(flt&&!flt.has(it.r.id))return;shown++;const [x,y]=proj(it.v.lat,it.v.lon);if(x<v.x-m||x>v.x+v.w+m||y<v.y-m||y>v.y+v.h+m)return;VEH.xy.push([x,y,it]);
     const r=it.r,s0=depStyle(r),n=String(r.n);const a=it.ang;const right=a!=null&&Math.cos(a*Math.PI/180)>0.3;
@@ -5622,7 +5622,7 @@ function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;l
     // farther out: the vehicle's icon with the line's number beside it (so that it is not taken for the number at a line's
     // end), smaller the farther; close in: the full sign
     if(k>.12){out.push([String(it.v.id),`<g transform="translate(${x} ${y}) scale(${k.toFixed(5)})">${ring(9)}<circle r="5" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/></g>`]);return}   // (z daleka: sama kropka w kolorze linii)
-    if(k>.03){const ks=k;const fs=n.length>2?11:12.5;const dx=right?-1:1;const body=s0.shape==='circle'?(()=>{const cr=Math.max(10,n.length*3.8+3.5);return `<circle cx="${dx*(10+cr)}" r="${cr}" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${dx*(10+cr)}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})()
+    if(k>.03){const ks=k*(.5+.5*Math.min(1,Math.max(0,(.12-k)/.09)));   /* (ikona rośnie płynnie od wielkości kropki do pełnej) */const fs=n.length>2?11:12.5;const dx=right?-1:1;const body=s0.shape==='circle'?(()=>{const cr=Math.max(10,n.length*3.8+3.5);return `<circle cx="${dx*(10+cr)}" r="${cr}" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${dx*(10+cr)}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})()
         :(()=>{const q=n.length<=3?24:n.length*7+9,x0=right?-10-q:10;return `<rect x="${x0}" y="-11" width="${q}" height="22" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${x0+q/2}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})();
       out.push([String(it.v.id),`<g transform="translate(${x} ${y}) scale(${ks.toFixed(5)})">${ring(16)}${body}<circle r="11" fill="#fff" stroke="${s0.bg}" stroke-width="2.5"/>${icAt(14,s0.bg)}</g>`]);return}
     const arrow=a!=null?`<g transform="rotate(${a.toFixed(1)})"><path d="M31 0 L21 -8 L21 8 Z" fill="${pageLight()?'#14171a':'#f1f2f2'}" stroke="${pageLight()?'#fff':'#14171a'}" stroke-width="1.5"/></g>`:'';
@@ -5742,7 +5742,7 @@ async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);r
     return `<li data-sid="${esc(id)}" class="${j<nx?'past':j===nx?'nx':''}${j===0?' first':''}${j===last?' last':''}"><span class="t${ch&&j>=nx?(T[j]<pl?' early':' late'):''}">${fmtT(T[j])}${ch?`<s>${fmtT(pl)}</s>`:''}</span><span class="rl"><i></i></span><span class="n">${townName(X[0])}${X[1]?' <span class="spPole">'+POLE+esc(X[1])+'</span>':''}${RQ.has(id)?HAND:''}</span></li>`}).join('');
   runTitle(d,live?(m===0?trS('na czas'):(m>0?'+':'−')+Math.abs(m)+' min'):rtOnly?trS('na żywo'):trS('wg rozkładu'),live?(m>0?'late':m<0?'early':'ok'):'');
   const sc0=pn.querySelector('.rpList');const keep=sc0?sc0.scrollTop:null;
-  pn.innerHTML=`<div class="rpH">${runVehHtml(d)}<span class="rpAge" id="rpAge"></span><button type="button" class="mpX" aria-label="Zamknij">×</button></div><ol class="rpList">${rows}</ol>`;
+  pn.innerHTML=`<div class="rpH">${runVehHtml(d)}<span class="rpAge" id="rpAge"></span><button type="button" class="mpX" aria-label="Zamknij">×</button></div><ol class="rpList" style="--lc:${lineColor(d.r)}">${rows}</ol>`;
   if(keep!=null)pn.querySelector('.rpList').scrollTop=keep;runAge();dtRun(pn,d);
   pn.querySelector('.mpX').onclick=runExit;
   pn.querySelectorAll('li[data-sid]').forEach(li=>li.onclick=()=>{const X=IDX.stops[li.dataset.sid];if(!X)return;const [x,y]=proj(X[2],X[3]);const v=MAP.vb;

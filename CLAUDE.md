@@ -19,6 +19,8 @@
 - **`typeof X` na `const`/`let` zadeklarowanym niżej w tym samym skrypcie rzuca błąd (TDZ)** – w funkcjach wołanych wcześnie
   odwoływać się do `self.NAZWA` / `var`, nie do późniejszego `const`.
 - **Komentarz `//` wstawiany w środek jednowierszowego kodu** połyka resztę wiersza – w kodzie jednowierszowym tylko `/* */`.
+  `node --check` tego NIE wykrywa, gdy reszta wiersza była np. deklaracją (`const out=[]` zakomentowane → błąd dopiero w działaniu) –
+  dlatego po zmianie zawsze wywołać zmienioną funkcję w przeglądarce.
 - **Zamiany tekstu w skryptach Pythona:** zawsze `assert s.count(a)==1` (wzorzec może wystąpić dwa razy albo wcale).
 - **Elementy SVG przebudowywane co klatkę (`innerHTML` całej warstwy, filtry `drop-shadow`) migają** – elementy z kluczem,
   przy ruchu zmieniać tylko `transform`; nie wywoływać `appendChild` istniejącego ostatniego dziecka; tekst/zmienne CSS
