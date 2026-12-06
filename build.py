@@ -2266,8 +2266,10 @@ for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'byd', 'ns', 
 # walking network for the journey planner (walknet.py): refreshed with the background, or when missing
 try:
     import walknet
-    _wa = [a for a in walknet.AREAS if '--podklad' in sys.argv or not os.path.exists(OUT + '/walk/' + a + '.json') or (datetime.datetime.now().timestamp() - os.path.getmtime(OUT + '/walk/' + a + '.json')) > 30 * 86400]
+    _wv = OUT + '/walk/_v.txt'; _wnew = (open(_wv).read().strip() if os.path.exists(_wv) else '') != str(walknet.V)   # (nowa wersja sieci: wszystkie od nowa)
+    _wa = [a for a in walknet.AREAS if _wnew or '--podklad' in sys.argv or not os.path.exists(OUT + '/walk/' + a + '.json') or (datetime.datetime.now().timestamp() - os.path.getmtime(OUT + '/walk/' + a + '.json')) > 30 * 86400]
     if _wa: walknet.build_all(OUT, _wa)
+    if _wnew: os.makedirs(OUT + '/walk', exist_ok=True); open(_wv, 'w').write(str(walknet.V))
 except Exception as e:
     print('Sieć piesza: nie udało się (%s), zostaje poprzednia' % e)
 
