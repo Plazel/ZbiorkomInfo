@@ -19,6 +19,9 @@ CITIES = {
     # Akershus (100+) i szkolnych
     'osl': {'agencies': None, 'stop_prefix': None,
             'route': lambda r: r['route_type'] in ('401', '900', '902', '1000', '1008') or (r['route_type'] in ('700', '702', '704', '705', '3') and re.fullmatch(r'\d{1,2}[A-Z]?', r['route_short_name'].strip()))},
+    # Bergen (Skyss, Entur, NLOD): Bybanen 1, 2 i autobusy miejskie 3–99 (z wariantami E); bez linii regionalnych 100+, szkolnych i promów
+    'brg': {'agencies': None, 'stop_prefix': None,
+            'route': lambda r: r['route_type'] in ('900', '901', '902') or (r['route_type'] in ('700', '704') and re.fullmatch(r'\d{1,2}[A-Z]?', r['route_short_name'].strip()) and 'skole' not in (r.get('route_long_name') or '').lower())},
     # Brno (IDS JMK, KORDIS, CC BY 4.0): linie miejskie DPMB – tramwaje, trolejbusy, autobusy 1–99, nocne N…, E… i x…
     'brn': {'agencies': None, 'stop_prefix': None,
             'route': lambda r: r['route_type'] in ('0', '800', '11', '3') and re.fullmatch(r'\d{1,2}|N\d{2}|[EePpHhXx]\d{1,2}', r['route_short_name'].strip())},

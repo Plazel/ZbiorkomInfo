@@ -47,3 +47,6 @@
 - **Entur (Oslo) podaje w trip updates tylko opóźnienia, bez czasów** – pozycje z rozkładu przesuniętego o opóźnienie (estVehicles + rtRunDelays).
 - **Testy Playwright z czasem rozkładowym: ustawić `timezoneId`** (Europe/Warsaw / Europe/Oslo) – domyślnie UTC i kursy się „nie zgadzają”.
 - **Przesunięcie linii równoległych (updatePar)** zmieniane skokowo dawało uskok linii i przystanek obok niej – wygładzane na kilku szerokościach.
+- **Podkład CARTO przy przybliżaniu**: rysowanie w każdej klatce zamawiało kafelki wszystkich pośrednich powiększeń (~150 na jedno
+  przybliżenie) i bieżące czekały w kolejce. W klatkach ruchu tylko kafelki z pamięci, kafelki opuszczonych widoków przerywane.
+- **Zmiana algorytmu tras po ulicach nie działa na stare wpisy `drogi_cache.json`** – klucz z wersją (`r2|`), stare liczone na nowo.

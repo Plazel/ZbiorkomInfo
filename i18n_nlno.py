@@ -1083,4 +1083,6 @@ WEEKDAYS_NLNO = {
  'no': ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],
     'Pozycje pojazdów estymowane są na podstawie rozkładów': ('Voertuigposities worden geschat op basis van dienstregelingen', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller'),
     'Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach': ('Voertuigposities worden geschat op basis van dienstregelingen en vertragingsgegevens', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller og forsinkelsesdata'),
+    'w Bergen': ('in Bergen', 'i Bergen'),
+    'Vestland': ('Vestland', 'Vestland'),
 }

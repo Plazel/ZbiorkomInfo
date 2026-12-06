@@ -44,6 +44,7 @@ SOURCES = {
     # Ostrava (DPO) z krajowych danych CIS JŘ w GTFS (JrUtil) – linie miejskie wycinane przez de_miasta.py
     'nl':    'https://gtfs.ovapi.nl/nl/gtfs-nl.zip',
     'osl':   'https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_rut-aggregated-gtfs.zip',
+    'brg':   'https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_sky-aggregated-gtfs.zip',   # (Bergen: Skyss przez Entur, NLOD)
     'brn':   'https://kordis-jmk.cz/gtfs/gtfs.zip',
     'ost':   'tangero:mhd',
     # Niemcy: München (MVV, CC BY 4.0 – MVG: U-Bahn, tramwaje, autobusy), Köln (VRS, dl-de/zero – KVB), Kiel (Schleswig-Holstein,
@@ -55,7 +56,7 @@ SOURCES = {
     # (komunikacja lokalna, wolna licencja), z niej sieć traffiQ (U-Bahn, tramwaje, autobusy miejskie)
     'gtfsde': 'https://download.gtfs.de/germany/nv_free/latest.zip',   # (Ostrawa: GTFS z CIS JŘ od tangero – właściwe rodzaje linii; JrUtil w ostateczności)
 }
-XAREAS = ('ams', 'haa', 'osl', 'brn', 'ost', 'ffo', 'muc', 'kol', 'kie', 'ffm')
+XAREAS = ('ams', 'haa', 'osl', 'brg', 'brn', 'ost', 'ffo', 'muc', 'kol', 'kie', 'ffm')
 DE_AREAS = ('ber', 'ham', 'ffo', 'muc', 'kol', 'kie', 'ffm')   # (miasta niemieckie: te same reguły nazw, peronów i rodzajów linii)   # (miasta dodane później: w tych samych miejscach co Bratysława i GZM)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -232,7 +233,7 @@ for key in ('ber', 'ham'):
 try:
     import flensburg_gtfs; SOURCES['sh'] = flensburg_gtfs.current_url()
 except Exception as e: print('sh: adres pliku nieznany (%s)' % e)
-for key, areas in (('nl', ('ams', 'haa')), ('osl', ('osl',)), ('brn', ('brn',)), ('ost', ('ost',)), ('mvv', ('muc',)), ('vrs', ('kol',)), ('sh', ('kie',)), ('gtfsde', ('ffm',))):
+for key, areas in (('nl', ('ams', 'haa')), ('osl', ('osl',)), ('brg', ('brg',)), ('brn', ('brn',)), ('ost', ('ost',)), ('mvv', ('muc',)), ('vrs', ('kol',)), ('sh', ('kie',)), ('gtfsde', ('ffm',))):
     z = os.path.join(SCR, key + '.zip')
     try:
         if fetch_src(key, z):
@@ -390,7 +391,9 @@ def street_shapes(groups, label, trams=()):
         import drogi
         _cp = os.path.join(HERE, 'reczne', 'drogi_cache.json')
         _cache = json.load(open(_cp, encoding='utf-8')) if os.path.exists(_cp) else {}
-        _key = lambda a, b, t: ('t|' if t else '') + '%s|%s|%s|%s' % (a, b, STOPS[a][2:4], STOPS[b][2:4])
+        # (r2|: przeliczone po wykryciu rond i uproszczeniu do 1,5 m – stare wpisy bez znacznika liczone na nowo i usuwane)
+        _old = lambda a, b, t: ('t|' if t else '') + '%s|%s|%s|%s' % (a, b, STOPS[a][2:4], STOPS[b][2:4])
+        _key = lambda a, b, t: 'r2|' + _old(a, b, t)
         legs = {pr: _cache[_key(*pr, t)] for pr, t in pairs.items() if _key(*pr, t) in _cache}
         for tram in (False, True):
             miss = {pr for pr, t in pairs.items() if t == tram and _key(*pr, t) not in _cache}
@@ -402,6 +405,7 @@ def street_shapes(groups, label, trams=()):
                 router = drogi.TileRouter((min(lats) - .01, max(lats) + .01, min(lons) - .015, max(lons) + .015), log=lambda m: print(label + ',', m), costs=dict(drogi.COST, transit=.9))
             new, odd = drogi.road_legs(miss, pos, log=lambda m: print(label + ',', m), router=router)
             legs.update(new); _cache.update({_key(*pr, tram): v for pr, v in new.items()})
+            for pr in new: _cache.pop(_old(*pr, tram), None)
         json.dump(_cache, open(_cp, 'w', encoding='utf-8'), separators=(',', ':'))
         print('%s: przebieg po ulicach dla %d z %d odcinków' % (label, len(legs), len(pairs)))
     except Exception as e:
@@ -1499,12 +1503,14 @@ if NSA:
         # so the road tiles are fetched only when something changed
         _cp = os.path.join(HERE, 'reczne', 'drogi_cache.json')
         _cache = json.load(open(_cp, encoding='utf-8')) if os.path.exists(_cp) else {}
-        _key = lambda a, b: '%s|%s|%s|%s' % (a, b, STOPS[a][2:4], STOPS[b][2:4])
+        _old = lambda a, b: '%s|%s|%s|%s' % (a, b, STOPS[a][2:4], STOPS[b][2:4])
+        _key = lambda a, b: 'r2|' + _old(a, b)
         legs = {pr: _cache[_key(*pr)] for pr in pairs if _key(*pr) in _cache}
         _miss = {pr for pr in pairs if _key(*pr) not in _cache}
         if _miss:
             _new, odd = drogi.road_legs(_miss, {sid: STOPS[sid][2:4] for pr in _miss for sid in pr}, log=lambda m: print('Nowy Sącz,', m))
             legs.update(_new); _cache.update({_key(*pr): v for pr, v in _new.items()})
+            for pr in _new: _cache.pop(_old(*pr), None)
             json.dump(_cache, open(_cp, 'w', encoding='utf-8'), separators=(',', ':'))
         print('Nowy Sącz: przebieg po ulicach dla %d z %d odcinków' % (len(legs), len(pairs)))
     except Exception as e:
@@ -1547,6 +1553,7 @@ NEW_AREAS = {
     'ams': {'op': 'GVB Amsterdam', 'feeds': [('ams', 'A')], 'rk': 'am'},
     'haa': {'op': 'HTM Den Haag', 'feeds': [('haa', 'D')], 'rk': 'dh'},
     'osl': {'op': 'Ruter Oslo', 'feeds': [('osl', 'O')], 'rk': 'os'},
+    'brg': {'op': 'Skyss Bergen', 'feeds': [('brg', 'BG')], 'rk': 'bg'},
     'brn': {'op': 'DPMB Brno', 'feeds': [('brn', 'N')], 'rk': 'bn'},
     'ost': {'op': 'DPO Ostrava', 'feeds': [('ost', 'V')], 'rk': 'ov'},
     'ffo': {'op': 'SVF Frankfurt (Oder)', 'feeds': [('ffo', 'FO')], 'rk': 'fo'},
@@ -1603,7 +1610,7 @@ def city_pole(area, r):
         v = (r.get('platform_code') or '').strip()
         return v if re.fullmatch(r'[0-9A-Za-z]{1,3}', v) else ''
     if area == 'prg': return (r.get('platform_code') or '').strip()   # Praha: A, B, C… (rail: the platform)
-    if area in ('ams', 'haa', 'osl', 'brn', 'ost'):   # (tylko oznaczenie peronu podane w pliku)
+    if area in ('ams', 'haa', 'osl', 'brg', 'brn', 'ost'):   # (tylko oznaczenie peronu podane w pliku)
         v = (r.get('platform_code') or '').strip()
         return v if re.fullmatch(r'[0-9A-Za-z]{1,3}', v) else ''
     if area == 'ffm':
@@ -1628,6 +1635,8 @@ def city_kind(area, short, rtype):
         if re.fullmatch(r'\d+', short) and 1 <= int(short) <= 20: return 'tram'
         if re.fullmatch(r'1\d\d', short): return 'trol'
         return 'bus'
+    if area == 'brg':   # (Bybanen 1, 2 – tramwaj; autobusy miejskie)
+        return 'tram' if rtype in ('900', '901', '902') else 'bus'
     if area == 'osl':
         if rtype in ('902', '900'): return 'tram'
         if rtype == '401': return 'rail'
@@ -2333,6 +2342,7 @@ for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'byd', 'ns', 
                         (OUT + '/base_ams.json', lambda v: v[4] == 'ams', (52.35, 52.39, 4.86, 4.93)),
                         (OUT + '/base_haa.json', lambda v: v[4] == 'haa', (52.06, 52.10, 4.27, 4.34)),
                         (OUT + '/base_osl.json', lambda v: v[4] == 'osl', (59.90, 59.93, 10.71, 10.79)),
+                        (OUT + '/base_brg.json', lambda v: v[4] == 'brg', (60.38, 60.40, 5.31, 5.35)),
                         (OUT + '/base_brn.json', lambda v: v[4] == 'brn', (49.18, 49.21, 16.58, 16.64)),
                         (OUT + '/base_ost.json', lambda v: v[4] == 'ost', (49.81, 49.85, 18.25, 18.31)),
                         (OUT + '/base_ffo.json', lambda v: v[4] == 'ffo', (52.33, 52.36, 14.53, 14.57)),

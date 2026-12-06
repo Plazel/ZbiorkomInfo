@@ -1080,6 +1080,8 @@ ROWS = [
     ("Hessen", "Hesse", "Hessen", "Hesensko", "Hesensko"),
     ('Pozycje pojazdów estymowane są na podstawie rozkładów', 'Vehicle positions are estimated from timetables', 'Fahrzeugpositionen werden anhand der Fahrpläne geschätzt', 'Polohy vozidiel sú odhadované na základe cestovných poriadkov', 'Polohy vozidel jsou odhadovány na základě jízdních řádů'),
     ('Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach', 'Vehicle positions are estimated from timetables and delay data', 'Fahrzeugpositionen werden anhand der Fahrpläne und Verspätungsdaten geschätzt', 'Polohy vozidiel sú odhadované na základe cestovných poriadkov a údajov o meškaní', 'Polohy vozidel jsou odhadovány na základě jízdních řádů a údajů o zpoždění'),
+    ('w Bergen', 'in Bergen', 'in Bergen', 'v Bergene', 'v Bergenu'),
+    ('Vestland', 'Vestland', 'Vestland', 'Vestland', 'Vestland'),
 ]
 
 WEEKDAYS = {
