@@ -446,7 +446,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 #schLab .tb.dim{opacity:.25}
 #schLab text.cut{font-weight:400;fill:var(--muted)}
 .mapArea{position:relative;min-width:0;min-height:0;background:var(--panel);overflow:hidden;contain:layout paint}#mapToast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 16px;background:var(--panel);color:var(--fg,inherit);box-shadow:0 2px 10px #0004;font-size:.92rem;line-height:1.35;cursor:default}#mapToast[hidden]{display:none}#mapToast.err{border-left:4px solid #d32f2f;cursor:pointer}#mapToast .mtSpin{flex:none;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:mtSp .8s linear infinite}@keyframes mtSp{to{transform:rotate(360deg)}}
-#mapSvg.zooming #mapLabels,#mapSvg.zooming #schLab{visibility:hidden}#mapSvg.zooming #mapLabels>g.symL{visibility:visible}
+#mapSvg.zooming #schLab{visibility:hidden}
 #mapSvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;position:relative;transform-origin:50% 50%;will-change:transform}
 #mapRot{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%) rotate(var(--rot,0deg))}
 #mapMeBtn svg{display:block;margin:auto}#mapMeBtn{color:#1a73e8}#mapMeBtn.follow{background:#1a73e8;color:#fff}
@@ -2094,7 +2094,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796567936;
+const APP_BUILD=1796568370;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3317,7 +3317,7 @@ async function openMap(){
   let vw=store.get('ztm.mapView','osm');if(vw!=='schema'||sb.hidden)vw='osm';   // (the plain "Linie" view is gone: map or diagram)
   // (Pojazdy wybrane przed odświeżeniem strony: wracają one, nie zwykła mapa)
   let veh=false;try{veh=sessionStorage.getItem('zi.mapVeh')==='1'}catch(e){}const vbt=document.querySelector('[data-mv="veh"]');if(!vbt||vbt.hidden)veh=false;
-  requestAnimationFrame(async()=>{drawMap();await setMapView(veh?'osm':vw);if(veh&&MAP.open&&!VEH.on){vehMode(true);mapViewsMark()}});   // let the window paint first
+  MAP.openFit=true;requestAnimationFrame(async()=>{drawMap();await setMapView(veh?'osm':vw);if(veh&&MAP.open&&!VEH.on){vehMode(true);mapViewsMark()}});   // let the window paint first
 }
 function closeMap(){mapEl().hidden=true;MAP.open=false;if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}if(typeof VEH!=='undefined')VEH.back=false;if(typeof RUN!=='undefined'&&RUN.d)closeRun();if(typeof VEH!=='undefined'&&VEH.on)vehMode(false,true);document.body.style.overflow='';navMark()}
 function proj(lat,lon){return [lon*Math.cos(54.45*Math.PI/180)*1000,-lat*1000]}
@@ -3342,6 +3342,8 @@ function drawMap(){
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   const x0=q(xs,.01),x1=q(xs,.99),y0=q(ys,.01),y1=q(ys,.99);const pad=Math.max(x1-x0,y1-y0)*.06;
   MAP.base={x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad};if(!MAP.vb)MAP.vb={...MAP.base};
+  // (otwarcie mapy: widok poza obszarem miasta – np. zapamiętany po przesunięciu wzdłuż kolei do Krakowa – wraca do miasta)
+  if(MAP.openFit){MAP.openFit=false;const B=MAP.base,v=MAP.vb,cx=v.x+v.w/2,cy=v.y+v.h/2;if(cx<B.x-B.w*.25||cx>B.x+B.w*1.25||cy<B.y-B.h*.25||cy>B.y+B.h*1.25||v.w>B.w*3)MAP.vb={...B}}
   // (przesuwanie: do każdego przystanku linii miasta – także poza nim, jak Bardejov, i wiosek na skraju, jak Leluchów; oddalanie jak dotąd)
   {let a=1e9,b=1e9,c=-1e9,d=-1e9;vis.forEach(r=>routeCoords(r).forEach(cc=>cc.forEach(p=>{if(p[0]<a)a=p[0];if(p[0]>c)c=p[0];if(p[1]<b)b=p[1];if(p[1]>d)d=p[1]})));
     MAP.baseAll=a<c?{x:Math.min(a,MAP.base.x),y:Math.min(b,MAP.base.y),w:Math.max(c,MAP.base.x+MAP.base.w)-Math.min(a,MAP.base.x),h:Math.max(d,MAP.base.y+MAP.base.h)-Math.min(b,MAP.base.y)}:null}
@@ -4105,8 +4107,15 @@ function symSync(S,marks,k){if(MAP.symDG!==S){MAP.symDG=S;MAP.symD=new Map();S.r
     const to=e.split?D.get('g'+e.gi):null;   // (peron schodzący do scalonego przystanku)
     const a=to&&seen.has('g'+e.gi)?el.animate([{transform:symCss(e.x,e.y,k),opacity:1},{transform:symCss(to.x,to.y,k),opacity:0}],{duration:260,easing:'ease-in'}):el.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in'});
     a.onfinish=()=>el.remove()}}
+// (w czasie przybliżania etykiety i znaczniki przystanków zostają, z nową skalą w każdej klatce – nie znikają i nie wracają
+//  w innym rozmiarze; układ etykiet liczony od nowa dopiero po zatrzymaniu)
+const LBL_TR=new WeakMap();
+function labelsZoom(k){const g=document.getElementById('mapLabels');if(!g)return;const ks=k.toFixed(5);
+  for(const el of g.querySelectorAll(':scope>g[transform],:scope>g.symN>g[transform]')){let t=LBL_TR.get(el);const a=el.getAttribute('transform');
+    if(!t||t.last!==a){const m=a.match(/^translate\(([-\d.]+) ([-\d.]+)\) scale\([-\d.e]+\)(.*)$/);if(!m){LBL_TR.set(el,{bad:true,last:a});continue}t={x:m[1],y:m[2],rest:m[3]};LBL_TR.set(el,t)}
+    if(t.bad)continue;const n=`translate(${t.x} ${t.y}) scale(${ks})${t.rest}`;if(n!==a){el.setAttribute('transform',n);t.last=n}}}
 // (w czasie przybliżania: tylko skala symboli – co klatkę, bez przebudowy)
-function symsZoom(){const S=MAP.symDG;if(!S||!S.isConnected||!MAP.symD)return;const k=unitsPerPx();for(const e of MAP.symD.values()){const t=symTr(e.x,e.y,k);if(e.tr!==t){e.el.setAttribute('transform',t);e.tr=t}}}
+function symsZoom(){const k0=unitsPerPx();labelsZoom(k0);const S=MAP.symDG;if(!S||!S.isConnected||!MAP.symD)return;const k=k0;for(const e of MAP.symD.values()){const t=symTr(e.x,e.y,k);if(e.tr!==t){e.el.setAttribute('transform',t);e.tr=t}}}
 function renderStopSyms(g,k,v){const LY=symLayers(g);
   if(k>SYM_K1||!MAP.stopG){LY.N.replaceChildren();symSync(LY.S,[],k);return}
   const ra=(MAP.rot||0)*Math.PI/180,rc=Math.cos(ra),rs=Math.sin(ra);const scr=(X,Y)=>{const lx=(X-v.x)/k,ly=(Y-v.y)/k;return [lx*rc-ly*rs,lx*rs+ly*rc]};
@@ -7258,7 +7267,10 @@ function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(c
     if(!GUIDE.run){GUIDE.stopSel=null;GUIDE.choice=null;document.getElementById('gdPick').innerHTML='';document.getElementById('gdSip').hidden=true;if(GUIDE.setLoc)GUIDE.setLoc(true);if(GUIDE.tmode)gdTRestore()}gdBackBtn();gdTick();return}
   if(typeof TD!=='undefined'&&TD.view){if(IDX)renderBoard();openTool(TD.view);return}if(typeof JP!=='undefined'&&JP.open){if(IDX)renderBoard();openJP();return}
   // the page under the map follows too, so the other tabs show the new city
-  if(MAP.open){if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(IDX)renderBoard();MAP.vb=null;MAP.vbs=null;openMap();return}
+  if(MAP.open){if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(IDX)renderBoard();
+    // (śledzony kurs innego miasta: śledzenie przerwane, otwiera się mapa z pojazdami wybranego miasta)
+    if(RUN.d){closeRun();try{sessionStorage.setItem('zi.mapVeh','1')}catch(e){}}if(VEH.on)vehMode(false,true);
+    MAP.vb=null;MAP.vbs=null;openMap();return}
   if(location.hash)location.hash='';else if(IDX)renderBoard()}
 (()=>{const btn=document.getElementById('cityBtn'),menu=document.getElementById('cityMenu');
   // okno wyboru miasta: zakładki krajów, w nich miasta według województw / krajów związkowych / regionów
