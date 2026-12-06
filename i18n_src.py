@@ -1049,7 +1049,7 @@ ROWS = [
     ('Nie znaleziono przystanku w pobliżu', 'No stop found nearby', 'Keine Haltestelle in der Nähe gefunden', 'V blízkosti sa nenašla žiadna zastávka', 'V blízkosti nebyla nalezena žádná zastávka'),
     ('Lokalizacja niedostępna.', 'Location unavailable.', 'Standort nicht verfügbar.', 'Poloha nie je dostupná.', 'Poloha není dostupná.'),
     ('Brak wyników', 'No results', 'Keine Ergebnisse', 'Žiadne výsledky', 'Žádné výsledky'),
-    ("Ogłoszenia miast", "City notices", "Stadtmitteilungen", "Oznámenia miest", "Oznámení měst"),
+    ("Komunikaty (ogłoszenia miast)", "Notices", "Mitteilungen", "Oznámenia", "Oznámení"),
     ("Komunikaty dla pasażerów w wybranym mieście", "Notices for passengers in a chosen city", "Mitteilungen für Fahrgäste in einer gewählten Stadt", "Oznámenia pre cestujúcich vo vybranom meste", "Oznámení pro cestující ve vybraném městě"),
     ("Nowe ogłoszenie", "New notice", "Neue Mitteilung", "Nové oznámenie", "Nové oznámení"),
     ("Edycja ogłoszenia", "Editing the notice", "Mitteilung bearbeiten", "Úprava oznámenia", "Úprava oznámení"),

@@ -1051,7 +1051,7 @@ NLNO = {
     'automatyczny': ('automatisch', 'automatisk'),
     'Nie wybrano przystanku': ('Geen halte gekozen', 'Ingen holdeplass valgt'),
     'Brak wyników': ('Geen resultaten', 'Ingen resultater'),
-    'Ogłoszenia miast': ('Stadsmededelingen', 'Bykunngjøringer'),
+    'Komunikaty (ogłoszenia miast)': ('Mededelingen', 'Kunngjøringer'),
     'Komunikaty dla pasażerów w wybranym mieście': ('Mededelingen voor reizigers in een gekozen stad', 'Kunngjøringer for passasjerer i en valgt by'),
     'Nowe ogłoszenie': ('Nieuwe mededeling', 'Ny kunngjøring'),
     'Edycja ogłoszenia': ('Mededeling bewerken', 'Rediger kunngjøring'),
