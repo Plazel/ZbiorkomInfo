@@ -883,8 +883,9 @@ for _t, _rows in rst.items():
 KM_BOX = (49.33, 49.47, 20.75, 21.06)   # stations here count as Krynica-Zdrój/Muszyna, the others as outside the area (kmx)
 in_km_box = lambda la, lo: KM_BOX[0] <= la <= KM_BOX[1] and KM_BOX[2] <= lo <= KM_BOX[3]
 KR_LINES = {   # route_id prefix -> line id, number, operator, colour
-    'IC_': ('kIC', 'PKP', 'PKP Intercity', '#f28c00'),
-    'PR_': ('kPR', 'PR', 'POLREGIO', '#d7141a'),
+    # (oznaczenia linii przewoźników i organizatora od rozkładu 13.12.2026: PKP Intercity – P30, POLREGIO – K7)
+    'IC_': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),
+    'PR_': ('kPR', 'K7', 'POLREGIO', '#d7141a'),
 }
 kr_line = lambda t: next((v for p, v in KR_LINES.items() if t['route_id'].startswith(p)), None)
 try:
@@ -892,8 +893,10 @@ try:
     kr_trips = {}
     for r in rd(P + '/trips.txt'): kr_trips[r['trip_id']] = r
     kr_hit = set()
+    # (także pociągi przez Nowy Sącz, które nie dojeżdżają do Krynicy – np. K7 Stróże – Piwniczna: linie kolejowe Nowego Sącza)
+    ns_st = {s for s, r in rstops.items() if r['stop_name'].startswith('Nowy Sącz')}
     for r in rd(P + '/stop_times.txt'):
-        if station(r['stop_id']) == kr_station: kr_hit.add(r['trip_id'])
+        if station(r['stop_id']) == kr_station or station(r['stop_id']) in ns_st: kr_hit.add(r['trip_id'])
     kml_line = {t for t, r in kr_trips.items() if r['route_id'] in ('KML_K7P', 'KML_K7')}   # Koleje Małopolskie towards Krynica
     krst = collections.defaultdict(list)
     for r in rd(P + '/stop_times.txt'):
@@ -943,7 +946,7 @@ try:
         reaches = any(STOPS[x[0]][0] == 'Krynica-Zdrój' for g in groups[lid] for x in g[3])
         build_routes({lid: groups[lid]}, {lid: {'id': lid, 'n': num, 't': 'rail', 'op': op, 'dates': kr_dates[lid],
                                                 **({'main_ends': ('Krynica-Zdrój', 'Kraków Główny')} if reaches else {})}})
-        for r in ROUTES_OUT[n0:]: r['c'] = ['km']; r['f'] = True; r['k'] = col; r['cat'] = 'rail'
+        for r in ROUTES_OUT[n0:]: r['c'] = ['km', 'ns']; r['f'] = True; r['k'] = col; r['cat'] = 'rail'   # (Krynica-Zdrój i Muszyna oraz Nowy Sącz – sekcja Kolej)
         print('Kolej Krynica-Zdrój – Kraków,', op + ':', len(groups[lid]), 'kursów')
 except StopIteration:
     print('Kolej Krynica-Zdrój – Kraków: brak stacji w danych')
@@ -1719,6 +1722,8 @@ for area, A in NEW_AREAS.items():
         for rk in groups:
             short, rtype = rmeta[rk]
             meta_of[rk] = {'id': rk, 'n': short, 't': city_kind(area, short, rtype), 'op': FL_REG.get(rk, A['op']), 'dates': dates[rk]}
+            # (Bratysława: linia świąteczna 963 nie ma numeru – w rzeczywistości oznaczona tylko śnieżynką)
+            if area == 'bts' and short == '963': meta_of[rk]['n'] = '❄'
         if area == 'fl' and not os.path.exists(SCR + '/fl/shapes.txt'): street_shapes(groups, 'Flensburg')   # only if the feed has no shapes
         if area in ('brn', 'ost') and not os.path.exists(SCR + '/' + area + '/shapes.txt'):   # (bez przebiegów w pliku: po ulicach i torach z OpenStreetMap)
             street_shapes(groups, A['op'], trams={rk for rk, m in meta_of.items() if m['t'] == 'tram'})
@@ -1753,6 +1758,7 @@ for area, A in NEW_AREAS.items():
                 c = (r.get('route_color') or '').strip()
                 if r['route_type'] in ('109', '400') and re.fullmatch(r'[0-9A-Fa-f]{6}', c):
                     AREA_LINE_COLORS.setdefault(r['route_short_name'].strip(), ('#' + c.lower(), '#fff' if (r.get('route_text_color') or 'FFFFFF').upper() == 'FFFFFF' else '#222'))
+        if area == 'bts': AREA_LINE_COLORS['❄'] = ('#003b6f', '#fff')   # (Bratysława: świąteczna linia tramwajowa – granatowe kółko ze śnieżynką)
         if area == 'bts' and os.path.exists('bts_kolory.json'):   # Bratislava: the line colours as imhd.sk shows them (a table kept with the code), before the feed's
             for k, v in json.load(open('bts_kolory.json', encoding='utf-8')).items(): AREA_LINE_COLORS.setdefault(k, (v[0], v[1]))
         if area == 'bts':   # Bratislava: each line in its own colour, as DPB gives it in the feed; its grey lines (898989) keep the page's grey
@@ -1872,6 +1878,11 @@ def cut_shape(pts, stops, back):
         pos, proj = pos + k, ds[k][1]
     out = pts[:pos + 1] + ([proj] if proj else [])
     return out[::-1] if back else out
+def dopasuj_coarse(pts):
+    try:
+        import dopasuj
+        return dopasuj.is_coarse(pts)
+    except Exception: return False
 def shape_for(x, dd, pat):
     if not x: return None
     base, _, half = x.partition('|'); pts = SHAPES.get(base)
@@ -1960,10 +1971,19 @@ for f, d in data_all.items():
         for t in dd['notes'] + dd.get('tnotes', []):
             if t and t not in lt: lt.append(t)
     d['lt'] = lt
+    # pociągi bez kształtu trasy w danych (pliki przewoźników z zbiorkom.live nie mają shapes.txt) albo z samymi stacjami połączonymi
+    # prosto: przebieg po torach z OpenStreetMap (kolej_tory.py), wcześniej linie kolejowe były na mapie prostymi odcinkami
+    def _rail(sh, pat):
+        if d.get('t') != 'rail' or '--no-match' in sys.argv: return sh
+        if sh and len(sh) > 2 and not dopasuj_coarse(sh): return sh
+        try:
+            import kolej_tory
+            return kolej_tory.snap([STOPS[dd['stops'][i][0]][2:4] for i in pat if dd['stops'][i][0] in STOPS]) or sh
+        except Exception as e: print('Tory pominięte:', d['id'], e); return sh
     for di, dd in enumerate(d['dirs']):
-        sh = shape_for(dd.pop('_shape', None), dd, dd['pats'][0])
+        sh = _rail(shape_for(dd.pop('_shape', None), dd, dd['pats'][0]), dd['pats'][0])
         if sh: dd['shape'] = sh
-        VSH[(d['id'], di)] = [shape_for(x, dd, pat) for x, pat in zip(dd.pop('_vshapes', []), dd['pats'][1:])]   # for the network map only
+        VSH[(d['id'], di)] = [_rail(shape_for(x, dd, pat), pat) for x, pat in zip(dd.pop('_vshapes', []) + [None] * max(0, len(dd['pats']) - 1 - len(dd.get('_vshapes', []))), dd['pats'][1:])]   # for the network map only
     json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 # ---------------- network map: drawing geometry and stop positions, computed once here ----------------
@@ -2195,6 +2215,9 @@ for f in sorted(os.listdir(OUT + '/r')):
     # stops served only by runs to or from the depot (the page can hide those runs on the map too)
     dp = sorted({x[0] for dd in d.get('dirs', []) for x in dd.get('stops', []) if isinstance(x, list) and len(x) > 4 and x[4]})
     MAPD[d['id']] = {'lt': lt, 'g': rnd(geo), 'v': rnd(vgeo), 'd': dirs_st, 've': sorted(ve), 'vs': sorted(vstops - ve), 'sn': sn, 'vr': vlist, **({'dp': dp} if dp else {})}
+try:
+    import kolej_tory; kolej_tory.save()
+except Exception: pass
 _new_of = {rid: a for a, ids in NEW_ROUTE_IDS.items() for rid in ids}
 json.dump(_LOOP, open(_LOOP_CP, 'w', encoding='utf-8'), separators=(',', ':'))
 json.dump({'routes': {k: v for k, v in MAPD.items() if k not in _new_of}}, open(OUT + '/map.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -2228,7 +2251,7 @@ for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'byd', 'ns', 
                         (OUT + '/base_osl.json', lambda v: v[4] == 'osl', (59.90, 59.93, 10.71, 10.79)),
                         (OUT + '/base_brn.json', lambda v: v[4] == 'brn', (49.18, 49.21, 16.58, 16.64)),
                         (OUT + '/base_ost.json', lambda v: v[4] == 'ost', (49.81, 49.85, 18.25, 18.31)),
-                        (OUT + '/base_ns.json', lambda v: v[4] == 'ns', (49.57, 49.67, 20.62, 20.76))):   # Nowy Sącz: the city in detail
+                        (OUT + '/base_ns.json', lambda v: v[4] == 'ns' or (v[4] == 'kmx' and 49.5 <= v[2] <= 49.72 and 20.55 <= v[3] <= 20.8), (49.57, 49.67, 20.62, 20.76))):   # Nowy Sącz: the city in detail
     if not ('--podklad' in sys.argv or not os.path.exists(path) or (datetime.datetime.now().timestamp() - os.path.getmtime(path)) > 30 * 86400): continue
     pts = [v for v in _st if sel(v)]
     if not pts: continue

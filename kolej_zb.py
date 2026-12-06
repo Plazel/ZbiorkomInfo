@@ -70,8 +70,11 @@ def build(dest, log=print):
                 elif not pm and nid.startswith('PR_PM_'): nid = 'PR_' + nid[6:]
                 if not any(r['route_id'] == nid for r in out['routes.txt']):
                     src = next(r for r in out['routes.txt'] if r['route_id'] == rmap[t['route_id']]); out['routes.txt'].append(dict(src, route_id=nid))
-            out['trips.txt'].append(dict(t, trip_id=P + t['trip_id'], route_id=nid, service_id=P + t['service_id'], shape_id=''))
+            out['trips.txt'].append(dict(t, trip_id=P + t['trip_id'], route_id=nid, service_id=P + t['service_id'], shape_id=(P + t['shape_id']) if t.get('shape_id') else ''))
         for x in st: out['stop_times.txt'].append(dict(x, trip_id=P + x['trip_id']))
+        # (przebiegi pociągów po torach z pliku przewoźnika – identyfikatory z przedrostkiem jak kursy; wcześniej pomijane, więc linie
+        #  kolejowe były na mapie prostymi odcinkami między stacjami)
+        for x in _rows(z, 'shapes.txt')[1]: out['shapes.txt'].append(dict(x, shape_id=P + x['shape_id']))
         for c in _rows(z, 'calendar_dates.txt')[1]: out['calendar_dates.txt'].append(dict(c, service_id=P + c['service_id']))
         for c in _rows(z, 'calendar.txt')[1]: out['calendar.txt'].append(dict(c, service_id=P + c['service_id']))
         log('kolej zbiorkom.live: %s – %d tras, %d kursów' % (op, len(routes), len(trips)))

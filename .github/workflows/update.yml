@@ -84,7 +84,7 @@ jobs:
         run: |
           git config user.name "rozklady-bot"
           git config user.email "rozklady-bot@users.noreply.github.com"
-          git add data reczne/drogi_cache.json reczne/dopasowanie_cache.json reczne/petle_cache.json
+          git add data reczne/drogi_cache.json reczne/dopasowanie_cache.json reczne/petle_cache.json $(ls reczne/kolej_tory.json 2>/dev/null)
           git diff --cached --quiet || git commit -m "Aktualizacja rozkładów $(date +%F)"
           # someone may have pushed while the data was being built (that takes long): their changes first, then ours on
           # top; where both changed the same generated file, this run's version (the newest data) wins
