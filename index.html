@@ -2113,7 +2113,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796589186;
+const APP_BUILD=1796599670;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2223,9 +2223,8 @@ function sections(){
    {name:'Przewoźnicy prywatni',icon:'bus',lines:by(r=>r.cat==='priv')},
    {name:'Autobusy transgraniczne',icon:'bus',lines:by(r=>r.cat==='xb')},
    {name:'Pociągi',icon:'rail',lines:by(r=>r.t==='rail')}].filter(s=>s.lines.length);
-  if(city==='ns')return [   // MPK Nowy Sącz: city lines, lines to the neighbouring gminas, night line
-   {name:'Linie miejskie',icon:'bus',lines:by(r=>r.g==='m')},
-   {name:'Linie podmiejskie',icon:'bus',lines:by(r=>r.g==='p')},
+  if(city==='ns')return [   // MPK Nowy Sącz: buses (city lines and lines to the neighbouring gminas together), night line
+   {name:'Autobusy',icon:'bus',lines:by(r=>r.g==='m'||r.g==='p')},   /* (jedna kategoria jak w innych miastach – bez podziału na miejskie i podmiejskie) */
    {name:'Linie nocne',icon:'night',lines:by(r=>r.g==='n')},
    {name:'Komunikacja Gminy Podegrodzie',icon:'bus',lines:by(r=>r.op==='Gmina Podegrodzie')},
    {name:'Przewoźnicy prywatni',icon:'bus',lines:by(r=>r.cat==='priv')},
