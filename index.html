@@ -327,7 +327,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 @media (max-width:900px){.gsWrap{order:5;flex-basis:100%;max-width:none;display:none}}
 /* stop page: its lines (as on IMHD) and a small live board */
 
-.spPole{font-weight:400;color:var(--muted)}.spPole svg.pole{height:.9em;width:auto;vertical-align:-.1em;margin-right:.15em}
+.spPole{font-weight:400;color:var(--muted)}.annEd .admRow>input.tdIn:not([type=datetime-local]),.annEd .admRow>textarea{flex:1 1 100%;width:100%;min-width:0;box-sizing:border-box}.admMsgB input[data-trl]{width:100%;box-sizing:border-box}.annPast{opacity:.55}.spPole svg.pole{height:.9em;width:auto;vertical-align:-.1em;margin-right:.15em}
 .msel{position:relative;display:inline-block;min-width:0}.mselBtn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-right:28px;position:relative}
 .mselBtn::after{content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
 .mselList{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:100%;width:max-content;max-width:min(360px,calc(100vw - 32px));max-height:300px;overflow:auto;margin:0;padding:6px 0;list-style:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.16)}
@@ -2083,7 +2083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796551984;
+const APP_BUILD=1796552284;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -6395,7 +6395,13 @@ async function alertsBVG(u){try{const j=await (await fetch(u,{cache:'no-store'})
       return {title:t0,text:bvgTr(a.text),url:j.url||'https://www.bvg.de/de/verbindungen/stoerungsmeldungen',lines:a.lines,de:a.text,deTitle:a.title,from:a.start?Date.parse(a.start):null,to:a.end?Date.parse(a.end):null,stretch:a.stretch||'',station:a.station||'',kind:a.kind||'',img:a.img||[],prio:/Haltestelle verlegt/i.test(a.title)?2:big?0:1}}).sort((x,y)=>x.prio-y.prio)}catch(e){return []}}
 // the page of a city's notices, for those that come without a link of their own (Kraków: ZTP)
 const ALERT_PAGE={krk:'https://ztp.krakow.pl/kmk/komunikaty'};
-const alertGrp=c=>['gda','sop','gdy','all'].includes(c)?'tri':ALERT_SRC[c]?c:null;
+const alertGrp=c=>['gda','sop','gdy','all'].includes(c)?'tri':ALERT_SRC[c]?c:annFor(c).length?c:null;
+// ---- ogłoszenia miast z panelu administratora (GET /konto/konfig → ann): jak komunikaty przewoźnika, w języku strony,
+// gdy zapisano tłumaczenie; w swoim czasie (od – do)
+const annCities=g=>g==='tri'?['gda','sop','gdy','all']:[g];
+function annFor(g){const now=Date.now(),A=self.ANN_LIST||[],C=annCities(g);return A.filter(a=>C.includes(a.c)&&(!a.from||Date.parse(a.from)<=now)&&(!a.to||Date.parse(a.to)>now))}
+function annItems(g){return annFor(g).map(a=>({title:a.title,text:a.text,lang:a.lang||'pl',adm:a.tr||{},lines:[],kind:'adm',from:a.from?Date.parse(a.from):null,to:a.to?Date.parse(a.to):null,url:'',prio:-1}))}
+function annRefresh(){try{Object.keys(ALERT_BY).forEach(g=>{ALERT_BY[g].t=0});const g=alertGrp(city);if(g)ztmAlerts(g);if(typeof newsNav==='function')newsNav();if(typeof navBadges==='function')navBadges()}catch(e){}}
 // ---- utrudnienia na kolei (tablice dworców i przystanków kolejowych): komunikaty przewoźników kolejowych z GTFS-RT
 // zbiorkom.live (oficjalnych otwartych komunikatów kolejowych brak) – zamiast komunikatów komunikacji miejskiej. Do miasta
 // trafiają: komunikaty przewoźnika działającego tylko tam (all), komunikaty o linii/odcinku z nazwą miasta w tytule (txt),
@@ -6448,7 +6454,7 @@ async function alertsRT(url,viaProxy){const tries=viaProxy&&RT_PROXY?[RT_PROXY+'
 const ALERT_BY={},ALERT_P={};
 const alertsOf=g=>(ALERT_BY[g]&&ALERT_BY[g].list)||[];
 function ztmAlerts(g0){const g=g0||alertGrp(city);if(!g)return Promise.resolve([]);const c=ALERT_BY[g];if(c&&Date.now()-c.t<120000)return Promise.resolve(c.list);if(ALERT_P[g])return ALERT_P[g];
-  return ALERT_P[g]=Promise.all((g.startsWith('rail:')?[['rail',g.slice(5)]]:ALERT_SRC[g]).map(([k,u,px])=>k==='rail'?alertsRail(u):k==='ztm'?(RT_PROXY?fetch(RT_PROXY.replace(/\/?$/,'/')+'alerts',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]):Promise.resolve([])):k==='bvg'?alertsBVG(u):k==='json'?alertsJSON(u,px):alertsRT(u,px)))
+  return ALERT_P[g]=Promise.all((g.startsWith('rail:')?[['rail',g.slice(5)]]:[...(ALERT_SRC[g]||[]),['adm',g]]).map(([k,u,px])=>k==='rail'?alertsRail(u):k==='ztm'?(RT_PROXY?fetch(RT_PROXY.replace(/\/?$/,'/')+'alerts',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]):Promise.resolve([])):k==='adm'?Promise.resolve(annItems(u)):k==='bvg'?alertsBVG(u):k==='json'?alertsJSON(u,px):alertsRT(u,px)))
     .then(R=>{const seen=new Set();const l=R.flat().filter(x=>x&&x.title&&!seen.has(x.title)&&seen.add(x.title));
       const raw=JSON.stringify(l),prev=ALERT_BY[g];delete ALERT_P[g];
       if(prev&&prev.raw===raw){prev.t=Date.now();return prev.list}   // (unchanged: the list kept as it is, translated or not)
@@ -6773,7 +6779,8 @@ async function mtLeads(tr,k,src){for(const l of String(src||'').split('\n')){con
 async function mtAlerts(g,gesture){const L=alertsOf(g);if(!L.length)return;const run=++MT.run,dst=LANG,TR={};let ch=false;
   const show=()=>{if(!ch)return;ch=false;if(alertGrp(city)===g)alertBar();if(typeof DEP!=='undefined'&&DEP.open)depRender();
     const d=document.getElementById('alertDlg');if(d&&!d.hidden&&AL_CUR.g===g)alertShow(AL_CUR.i,g,true)};
-  for(const pass of [0,1]){for(const a of L){const bvg=a.de!=null,src=bvg?'de':(a.lang||'pl');
+  for(const pass of [0,1]){for(const a of L){if(a.adm){const t=a.adm[dst]&&a.adm[dst].title?a.adm[dst]:a.o0;if(t.title!==a.title||t.text!==a.text){a.title=t.title;a.text=t.text;ch=true}continue}   // (ogłoszenie administratora: zapisane tłumaczenie)
+    const bvg=a.de!=null,src=bvg?'de':(a.lang||'pl');
     const base={title:bvg&&!BVG_GEN.test(a.deTitle||'')?bvgTitle(a.deTitle):a.o0.title,text:bvg?bvgTr(a.de):a.o0.text};
     if(bvg&&BVG_GEN.test(a.deTitle||''))base.title=a.o0.title.replace(/^[^:]*/,bvgTitle(a.deTitle));
     // (bez automatycznych tłumaczeń: komunikat w oryginale, tłumaczony dopiero po naciśnięciu przycisku tłumaczenia)
@@ -7779,7 +7786,7 @@ function mkAnnOpts(unset){return {voice:[...(unset?[['',unset]]:[]),['f',trS('Ż
   gong:[...(unset?[['',unset]]:[]),['off',trS('Brak')],...Object.entries(GD_GONG_N).map(([v,n])=>[v,trS(n)])],en:[['0',trS('Wył.')],['1',trS('Wł.')]]}}
 const MK_ANN_L={voice:'Głos',lang:'Język zapowiedzi',gong:'Gong',en:'Dworce, stacje, terminal promowy i lotnisko także po angielsku'};
 // małe przyciski z samymi ikonami (opis po najechaniu) – w Zarządzaniu i Taktach
-const ADM_IC={plus:'<path d="M12 5v14M5 12h14"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+const ADM_IC={tr:'<path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.7 3.5-3 6.5-6.5 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',ok:'<path d="M5 12l5 5L20 7"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',
   print:'<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 13h10v8H7z"/>',zip:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
@@ -7788,6 +7795,49 @@ const ADM_IC={plus:'<path d="M12 5v14M5 12h14"/>',save:'<path d="M5 3h11l3 3v15H
 // przycisk z ikoną i widoczną etykietą
 const admLbB=(attrs,ic,lab,cls)=>`<button type="button" class="accBtn admLB${cls?' '+cls:''}" ${attrs}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC[ic]}</svg>${esc(trS(lab))}</button>`;
 const admIcB=(attrs,ic,lab,cls)=>`<button type="button" class="accBtn icoBtn${cls?' '+cls:''}" ${attrs} title="${esc(trS(lab))}" aria-label="${esc(trS(lab))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC[ic]}</svg></button>`;
+// ---- panel administratora: ogłoszenia miast – dodawanie, edycja, usuwanie; tłumaczenia przeglądarką (Translator API),
+// zapisywane razem z ogłoszeniem i poprawiane ręcznie
+async function annTranslate(text,src,dst){if(!text||src===dst)return text;try{if(!('Translator' in self))return null;const k=src+'>'+dst;annTranslate.c=annTranslate.c||{};
+  if(!annTranslate.c[k]){const av=await Translator.availability({sourceLanguage:src,targetLanguage:dst});if(av==='unavailable')return null;annTranslate.c[k]=await Translator.create({sourceLanguage:src,targetLanguage:dst})}
+  const T=annTranslate.c[k];const out=[];for(const ln of String(text).split('\n'))out.push(ln.trim()?await T.translate(ln):ln);return out.join('\n')}catch(e){return null}}
+function cannAdmRender(A,put){const c=(ACC.user&&ACC.user.mk)||{};if(!MKA.cann)MKA.cann=(Array.isArray(c.ann)?c.ann:[]).map(a=>JSON.parse(JSON.stringify(a)));const L=MKA.cann,ed=MKA.cannEd;
+  const cities=Object.keys(CITIES).filter(k=>!/^nm/.test(k)&&document.querySelector('#cityMenu [data-city="'+k+'"]'));
+  const dt=x=>x?new Date(x).toLocaleString(LANG==='cs'?'cs':LANG,{dateStyle:'short',timeStyle:'short'}):'';
+  const loc=x=>{if(!x)return '';const d=new Date(x);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+  const st=()=>document.getElementById('admSt'),save=async()=>{const S=st();if(S)S.textContent=trS('Zapisywanie…');const ok=await put({ann:L.map(({id,c,title,text,from,to,lang,tr})=>({id,c,title,text,from,to,lang,tr}))});if(ok){if(S)S.textContent=trS('Zapisano.');CFG.ann=((ACC.user.mk||{}).ann)||L;self.ANN_LIST=CFG.ann;annRefresh()}return ok};
+  if(ed){const a=ed;const others=LANGS.map(x=>x[0]).filter(l=>l!==(a.lang||'pl'));
+    A.innerHTML=`<div class="admHRow"><h3>${esc(trS(a._new?'Nowe ogłoszenie':'Edycja ogłoszenia'))}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div>
+     <div class="admRows annEd"><div class="admRow"><span>${esc(trS('Miasto'))}</span><button type="button" class="btPick" id="annCity" aria-haspopup="dialog">${esc(CITIES[a.c]?CITIES[a.c][0]:'')}</button></div>
+      <label class="admRow"><span>${esc(trS('Tytuł'))}</span><input class="tdIn" id="annTitle" maxlength="200" value="${esc(a.title||'')}"></label>
+      <label class="admRow annTx"><span>${esc(trS('Treść'))}</span><textarea class="tdIn" id="annText" rows="4" maxlength="4000">${esc(a.text||'')}</textarea></label>
+      <label class="admRow"><span>${esc(trS('Od'))}</span><input class="tdIn" type="datetime-local" id="annFrom" value="${loc(a.from)}"></label>
+      <label class="admRow"><span>${esc(trS('Do'))}</span><input class="tdIn" type="datetime-local" id="annTo" value="${loc(a.to)}"></label></div>
+     <div class="admHRow"><h3>${esc(trS('Tłumaczenia'))}</h3>${admIcB('id="annTrAll"','tr','Przetłumacz')}</div>
+     <div class="admMsgs">${others.map(l=>{const t=(a.tr||{})[l]||{};return `<div class="admMsgI open"><div class="admMsgN"><b>${esc(l.toUpperCase())}</b><span class="admMsgP">${esc(langNm(l))}</span></div><div class="admMsgB"><label><span>${esc(trS('Tytuł'))}</span><input class="tdIn" data-trl="${l}" data-trk="title" maxlength="200" value="${esc(t.title||'')}"></label><label><span>${esc(trS('Treść'))}</span><textarea class="tdIn" rows="3" data-trl="${l}" data-trk="text" maxlength="4000">${esc(t.text||'')}</textarea></label></div></div>`}).join('')}</div>
+     <div class="accRow admMFoot">${admLbB('id="annSave"','save','Zapisz')}${admLbB('id="annCancel"','undo','Anuluj')}</div>`;
+    const rd=()=>{a.title=document.getElementById('annTitle').value.trim();a.text=document.getElementById('annText').value.trim();const f=document.getElementById('annFrom').value,t=document.getElementById('annTo').value;a.from=f?new Date(f).toISOString():null;a.to=t?new Date(t).toISOString():null;
+      a.tr=a.tr||{};A.querySelectorAll('[data-trl]').forEach(x=>{const o=a.tr[x.dataset.trl]=a.tr[x.dataset.trl]||{};o[x.dataset.trk]=x.value.trim()})};
+    // (tłumaczenie: puste pola – i wszystkie, gdy zmienił się tekst źródłowy od ostatniego tłumaczenia)
+    const trAll=async(force)=>{rd();const S=st();if(!('Translator' in self)){if(S)S.textContent=trS('Ta przeglądarka nie tłumaczy – wpisz tłumaczenia ręcznie.');return}if(S)S.textContent=trS('Tłumaczenie…');
+      const src=a.lang||'pl',sig=a.title+'\n'+a.text,chg=a._sig!==sig;let n=0;
+      for(const l of others){const o=a.tr[l]=a.tr[l]||{};if(!force&&!chg&&o.title&&o.text)continue;const tt=await annTranslate(a.title,src,l),tx=await annTranslate(a.text,src,l);if(tt==null&&tx==null)continue;
+        if(tt!=null)o.title=tt;if(tx!=null)o.text=tx;n++;const i1=A.querySelector(`[data-trl="${l}"][data-trk="title"]`),i2=A.querySelector(`[data-trl="${l}"][data-trk="text"]`);if(i1)i1.value=o.title||'';if(i2)i2.value=o.text||''}
+      a._sig=sig;if(S)S.textContent=n?trS('Przetłumaczono.'):''};
+    document.getElementById('annTrAll').onclick=()=>trAll(true);
+    document.getElementById('annCancel').onclick=()=>{MKA.cannEd=null;MKA.cann=null;cannAdmRender(A,put)};
+    document.getElementById('annSave').onclick=async()=>{rd();if(!a.title){st().textContent=trS('Wpisz tytuł.');return}await trAll(false);rd();
+      const i=L.findIndex(x=>x.id===a.id);const o=Object.assign({},a);delete o._new;delete o._sig;if(i<0)L.unshift(o);else L[i]=o;if(await save()){MKA.cannEd=null;cannAdmRender(A,put)}};
+    document.getElementById('annCity').onclick=()=>{const m=document.createElement('div');m.className='alertDlg';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+      m.innerHTML=`<div class="alertBox depBox"><div class="depHead"><h2>${esc(trS('Miasto'))}</h2><button type="button" class="depX" aria-label="${esc(trS('Zamknij'))}">×</button></div><div class="depBody permCityL">${cities.map(k=>`<button type="button" class="accBtn" data-c="${k}">${esc(CITIES[k][0])}</button>`).join('')}</div></div>`;
+      document.body.appendChild(m);const cl=()=>m.remove();m.querySelector('.depX').onclick=cl;m.onclick=e=>{if(e.target===m)cl()};
+      m.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{a.c=x.dataset.c;document.getElementById('annCity').textContent=CITIES[a.c][0];cl()})};
+    return}
+  A.innerHTML=`<div class="admHRow"><h3>${esc(trS('Ogłoszenia miast'))}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div>
+   <div class="admMsgs">${L.length?L.map((a,i)=>{const past=a.to&&Date.parse(a.to)<=Date.now();return `<div class="admMsgI${past?' annPast':''}"><div class="admMsgN"><b>${esc(CITIES[a.c]?CITIES[a.c][0]:a.c)}</b><span class="admMsgP">${esc(a.title)}${a.from||a.to?` <small>${esc(dt(a.from))}${a.to?' – '+esc(dt(a.to)):''}</small>`:''}</span>${admIcB(`data-aed="${i}"`,'edit','Edytuj')}${admIcB(`data-adel="${i}"`,'trash','Usuń')}</div></div>`}).join(''):`<p class="hint">${esc(trS('Brak ogłoszeń.'))}</p>`}</div>
+   <div class="accRow admMFoot">${admLbB('id="annAdd"','plus','Dodaj ogłoszenie')}</div>`;
+  document.getElementById('annAdd').onclick=()=>{MKA.cannEd={id:Math.random().toString(36).slice(2,12),c:city,title:'',text:'',from:null,to:null,lang:LANG==='pl'||!LANGS.some(x=>x[0]===LANG)?'pl':LANG,tr:{},_new:true};cannAdmRender(A,put)};
+  A.querySelectorAll('[data-aed]').forEach(b=>b.onclick=()=>{MKA.cannEd=JSON.parse(JSON.stringify(L[+b.dataset.aed]));MKA.cannEd._sig=MKA.cannEd.title+'\n'+MKA.cannEd.text;cannAdmRender(A,put)});
+  A.querySelectorAll('[data-adel]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.adel;const x=L[i];L.splice(i,1);if(!await save())L.splice(i,0,x);cannAdmRender(A,put)})}
 function admMkRender(){const A=document.getElementById('admMk');if(!A)return;const c=(ACC.user&&ACC.user.mk)||{},P=mkPerm(),v=MKA.view;
   const put=async(n,st)=>{try{const r=await accApi('admin/ustawienia',{method:'PUT',body:n});ACC.user.mk=r;if(Object.keys(n).some(k=>!(k in (r||{})))){const s=document.getElementById(st||'admSt');if(s)s.textContent=trS('Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js.');return false}return true}catch(e){const s=document.getElementById(st||'admSt');if(s)s.textContent=trS('Nie udało się zapisać.');return false}};
   // (bez przycisku powrotu – powrót do kafelków przyciskiem wstecz przeglądarki, systemu albo myszy)
@@ -7800,12 +7850,13 @@ function admMkRender(){const A=document.getElementById('admMk');if(!A)return;con
     const T2=[['acc','Konta','Konta, role i dostęp','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.8c1.5.8 2.5 2.5 3 5.2"/>'],['comp','Dostępne komponenty','Sekcje i opcje dla gości, użytkowników i kierowców','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/>'],
       ['prop','Do zatwierdzenia','Propozycje zmian wykryte automatycznie',`<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>`]];
     const tile=([k,t,d,ic])=>`<button type="button" class="admTile" data-mka="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><b>${esc(trS(t))}${k==='prop'&&propPending().length?` <span class="admCnt">${propPending().length}</span>`:''}</b>${d?`<small>${esc(trS(d))}</small>`:''}</button>`;
-    const T3=[['batch','Eksport rozkładów','Rozkłady linii i przystanków w PDF lub ZIP','<path d="M14 3H6v18h12V8z"/><path d="M14 3v5h5"/><path d="M12 11v7M9 15l3 3 3-3"/>']];
+    const T3=[['batch','Eksport rozkładów','Rozkłady linii i przystanków w PDF lub ZIP','<path d="M14 3H6v18h12V8z"/><path d="M14 3v5h5"/><path d="M12 11v7M9 15l3 3 3-3"/>'],['cann','Ogłoszenia miast','Komunikaty dla pasażerów w wybranym mieście','<path d="M4 10v4l12 5V5z"/><path d="M16 9a3 3 0 0 1 0 6M7 15l1.5 5h3L10 16"/>']];
     A.innerHTML=`<h3 class="admH">mKomputer</h3><div class="admTiles">${T.map(tile).join('')}</div><h3 class="admH">${esc(trS('Dostępy i personalizacja'))}</h3><div class="admTiles">${T2.map(tile).join('')}</div><h3 class="admH">${esc(trS('Rozkłady'))}</h3><div class="admTiles">${T3.map(tile).join('')}</div>`}
   else if(v==='comp'){compAdmRender(A,back,put);return}
   else if(v==='awr'){awrAdmRender(A,put);return}
   else if(v==='batch'){batchAdmRender(A,back);A.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{MKA.view=null;try{sessionStorage.setItem('ztm.mka','')}catch(e){}admMkRender()});return}
   else if(v==='prop'){propAdmRender(A,back,put);return}
+  else if(v==='cann'){cannAdmRender(A,put);return}
   else if(v==='ann'){const O=mkAnnOpts();
     A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Zapowiedzi'))}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div><div class="admRows">`+
       row('voice',MK_ANN_L.voice,O.voice,c.voice||'f')+row('lang',MK_ANN_L.lang,O.lang,c.lang||'auto')+row('gong',MK_ANN_L.gong,O.gong,c.gong||'poz')+row('en',MK_ANN_L.en,O.en,c.en?'1':'0')+row('l2','Drugi język',MK_L.map(l=>[l,langNm(l)]),c.l2||'en')+`</div>`;
@@ -8033,7 +8084,7 @@ const COMP=[['Sekcje',[['news','Aktualności'],['hub','Hub'],['map','Mapa'],['mk
 const COMP_DEF={mk:['driver'],'gd.test':[],'a.tm':[]};
 const compDefOn=(r,k)=>k in COMP_DEF?COMP_DEF[k].includes(r):!compAdm(k);
 const COMP_R=[['guest','Gość'],['user','Użytkownik'],['driver','Kierowca']];
-const CFG={comp:null,ok:[]};
+const CFG={comp:null,ok:[],ann:[]};
 const compCfg=()=>(ACC.user&&ACC.user.mk&&ACC.user.mk.comp)||CFG.comp||{};
 const compRole=()=>!ACC.user||ACC.mode==='guest'?'guest':ACC.mode==='admin'?null:ACC.mode==='driver'?'driver':'user';
 // (keys "a.…": the administrator's sections – off for every group unless given to it; the group's list holds those given,
@@ -8048,7 +8099,7 @@ function compApply(){const h=document.documentElement;[...h.classList].filter(c=
   const v=typeof NAV_CUR!=='undefined'?NAV_CUR:'';if(v&&compOff(v)){const t=document.querySelector('nav.rail [data-nav=tt]');if(t)t.click()}
   if(typeof navApply==='function')navApply()}
 // the settings for every visitor (logged in or not), read once at the start: the components, the approved proposals
-async function cfgLoad(){if(!RT_PROXY)return;try{const r=await fetch(RT_PROXY+'konto/konfig',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(r.ok){const j=await r.json();CFG.comp=j.comp||null;CFG.ok=Array.isArray(j.ok)?j.ok:[]}}catch(e){}compApply();if(typeof propApplyAll==='function')propApplyAll()}
+async function cfgLoad(){if(!RT_PROXY)return;try{const r=await fetch(RT_PROXY+'konto/konfig',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(r.ok){const j=await r.json();CFG.comp=j.comp||null;CFG.ok=Array.isArray(j.ok)?j.ok:[];CFG.ann=Array.isArray(j.ann)?j.ann:[];self.ANN_LIST=CFG.ann;annRefresh()}}catch(e){}compApply();if(typeof propApplyAll==='function')propApplyAll()}
 // the sections and options given to single accounts: every account in one window – searched, filtered, its grants as chips
 // (× takes one back), one added from a list, or one given to (taken from) all the accounts ticked at once; saved as it changes
 function compUDlg(U,accs,allK,put,done){const D=document.createElement('div');D.className='alertDlg depDlg compUDlg';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');D.setAttribute('aria-label',trS('Dostęp dla wybranych kont'));

@@ -27,7 +27,8 @@
 //      GET /admin/konta → the accounts; POST /admin/konta {name, role: "user"|"driver"|"admin"} → {id, token} (the token shown once);
 //      POST /admin/konta/<id>/token → a new token (the old one stops working); GET /admin/konta/<id>/token → the token in use
 //        (kept encrypted with ADMIN_TOKEN; null for accounts made earlier); DELETE /admin/konta/<id> → the account removed.
-//      GET /konto/konfig (anyone) → {comp, ok}: the components each role may use, the approved proposals.
+//      GET /konto/konfig (anyone) → {comp, ok, ann}: the components each role may use, the approved proposals, the cities' notices (ann,
+//        set with PUT /admin/ustawienia {ann: [{id, c, title, text, from, to, lang, tr: {lang: {title, text}}}]}).
 //      PUT /admin/ustawienia {voice, lang, gong, en, msgs, l2, perm, comp, ok, no} → mKomputer's settings for every driver (null: the driver's
 //        own choice; en: stations, the ferry terminal and the airport also named in English; msgs: the special announcements,
 //        each [pl, en, de, sk, cs]; l2: their second language; perm: what the drivers may do {ann, spec, mic, free, voice, city, cityId});
@@ -218,7 +219,9 @@ async function konta(req, env, cors) {
   if (p === '/konto/logout' && req.method === 'POST') { const m2 = (req.headers.get('Authorization') || '').match(/^Bearer\s+(\S+)$/); if (m2) { const sh = await sha(m2[1]); if (await env.KONTA.get('s:' + sh)) { await env.KONTA.delete('s:' + sh); if (u) { const L = ((await env.KONTA.get('ss:' + u.id, 'json')) || []).filter(x => x !== sh); await env.KONTA.put('ss:' + u.id, JSON.stringify(L)); } } } return J({ ok: true }); }
   // the settings every visitor's page needs, logged in or not: which sections and options each role gets (comp), and the
   // proposals the administrator approved (ok: e.g. the transfer to replacement lines shown in a line's timetable)
-  if (p === '/konto/konfig' && req.method === 'GET') { const c = (await env.KONTA.get('cfg:mk', 'json')) || {}; return J({ comp: c.comp || null, ok: c.ok || [] }); }
+  if (p === '/konto/konfig' && req.method === 'GET') { const c = (await env.KONTA.get('cfg:mk', 'json')) || {}; const now = Date.now();
+    // (ogłoszenia miast: tylko te, których czas jeszcze nie minął)
+    return J({ comp: c.comp || null, ok: c.ok || [], ann: (c.ann || []).filter(a => !a.to || Date.parse(a.to) > now) }); }
   if (!u) return J({ error: 'unauthorized' }, 401);
   // konto zawieszone przez swojego administratora: odpowiada tylko /konto (z susp: true – strona pokazuje komunikat), reszta odmawia
   if (u.susp && !(p === '/konto' && req.method === 'GET')) return J({ error: 'suspended' }, 423);
@@ -322,6 +325,11 @@ async function konta(req, env, cors) {
       if ('awr' in b) c.awr = (Array.isArray(b.awr) ? b.awr : []).filter(x => x && typeof x === 'object' && /^[a-z0-9]{2,24}$/.test(String(x.id || '')) && Array.isArray(x.ps)).slice(0, 100)
         .map(x => ({ id: String(x.id), c: String(x.c || '').slice(0, 24), r: String(x.r || '').slice(0, 60), d: Math.max(0, Math.min(30, x.d | 0)), h: String(x.h || '').slice(0, 120),
           ps: x.ps.slice(0, 300).filter(v => typeof v === 'number' || (typeof v === 'string' && v.length <= 40)), on: x.on !== false }));
+      // ogłoszenia miast (panel administratora): [{id, c: miasto, title, text, from, to, tr: {język: {title, text}}}] – tłumaczenia zapisane razem z tekstem
+      if ('ann' in b) { const T = (x, n) => String(x || '').trim().slice(0, n), D = x => (typeof x === 'string' && !isNaN(Date.parse(x))) ? x.slice(0, 30) : null;
+        c.ann = (Array.isArray(b.ann) ? b.ann : []).filter(x => x && typeof x === 'object' && /^[a-z0-9]{4,24}$/.test(String(x.id || '')) && /^[a-z]{2,4}$/.test(String(x.c || '')) && T(x.title, 200)).slice(0, 100)
+          .map(x => { const tr = {}; if (x.tr && typeof x.tr === 'object') for (const [k, v] of Object.entries(x.tr).slice(0, 12)) if (/^[a-z]{2}$/.test(k) && v && typeof v === 'object') tr[k] = { title: T(v.title, 200), text: T(v.text, 4000) };
+            return { id: String(x.id), c: String(x.c), title: T(x.title, 200), text: T(x.text, 4000), from: D(x.from), to: D(x.to), lang: /^[a-z]{2}$/.test(String(x.lang || '')) ? x.lang : 'pl', tr, by: u.name || '', t: new Date().toISOString() }; }); }
       if ('no' in b) c.no = (Array.isArray(b.no) ? b.no : []).map(String).filter(x => x.length <= 80).slice(0, 500);
       await env.KONTA.put('cfg:mk', JSON.stringify(c)); { const own = await ownIds(env, u.id), out = Object.assign({}, c); out.ucomp = Object.fromEntries(Object.entries(c.ucomp || {}).filter(([k]) => own.has(k))); return J(out); }
     }

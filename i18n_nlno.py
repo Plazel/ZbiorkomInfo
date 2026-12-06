@@ -1051,6 +1051,21 @@ NLNO = {
     'automatyczny': ('automatisch', 'automatisk'),
     'Nie wybrano przystanku': ('Geen halte gekozen', 'Ingen holdeplass valgt'),
     'Brak wyników': ('Geen resultaten', 'Ingen resultater'),
+    'Ogłoszenia miast': ('Stadsmededelingen', 'Bykunngjøringer'),
+    'Komunikaty dla pasażerów w wybranym mieście': ('Mededelingen voor reizigers in een gekozen stad', 'Kunngjøringer for passasjerer i en valgt by'),
+    'Nowe ogłoszenie': ('Nieuwe mededeling', 'Ny kunngjøring'),
+    'Edycja ogłoszenia': ('Mededeling bewerken', 'Rediger kunngjøring'),
+    'Tytuł': ('Titel', 'Tittel'),
+    'Treść': ('Tekst', 'Tekst'),
+    'Od': ('Van', 'Fra'),
+    'Do': ('Tot', 'Til'),
+    'Tłumaczenia': ('Vertalingen', 'Oversettelser'),
+    'Tłumaczenie…': ('Vertalen…', 'Oversetter…'),
+    'Przetłumaczono.': ('Vertaald.', 'Oversatt.'),
+    'Ta przeglądarka nie tłumaczy – wpisz tłumaczenia ręcznie.': ('Deze browser vertaalt niet – voer de vertalingen handmatig in.', 'Denne nettleseren oversetter ikke – skriv inn oversettelsene for hånd.'),
+    'Wpisz tytuł.': ('Voer een titel in.', 'Skriv inn en tittel.'),
+    'Brak ogłoszeń.': ('Geen mededelingen.', 'Ingen kunngjøringer.'),
+    'Dodaj ogłoszenie': ('Mededeling toevoegen', 'Legg til kunngjøring'),
 }
 
 WEEKDAYS_NLNO = {
