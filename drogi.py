@@ -201,5 +201,5 @@ def road_legs(pairs, pos, log=print, router=None, margin=(.01, .015)):
         if bad(m, straight): odd.append((a, b, round(straight), round(m or 0))); continue
         # from the road point next to one stop to the road point next to the other (the stop itself may stand a little
         # off the road; on the map stops are placed onto the drawn line)
-        legs[(a, b)] = [[round(p[0], 5), round(p[1], 5)] for p in simplify(path)]
+        legs[(a, b)] = [[round(p[0], 5), round(p[1], 5)] for p in simplify(path, 1.5)]   # (1,5 m: łuki ulic zachowane – przy 4 m linia ścinała zakręty i odchodziła od jezdni)
     return legs, odd

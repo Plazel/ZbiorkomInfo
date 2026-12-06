@@ -15,6 +15,7 @@ for D in F:
 todo = {}
 for i, D in enumerate(F):
     for key, pts in (D.get('legs') or {}).items():
+        if key in (D.get('legs_fixed') or ()): continue   # (odcinki wpisane ręcznie – właściwy przebieg przewoźnika, nie najkrótszy)
         a, b = key.split(' ')
         if a in pos and b in pos and pts and (dist(pts[0], pos[a]) > 15 or dist(pts[-1], pos[b]) > 15): todo.setdefault((a, b), []).append(i)
 print('odcinki do przeliczenia:', len(todo))
