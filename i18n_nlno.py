@@ -1066,6 +1066,12 @@ NLNO = {
     'Wpisz tytuł.': ('Voer een titel in.', 'Skriv inn en tittel.'),
     'Brak ogłoszeń.': ('Geen mededelingen.', 'Ingen kunngjøringer.'),
     'Dodaj ogłoszenie': ('Mededeling toevoegen', 'Legg til kunngjøring'),
+    'Frankfurt nad Odrą': ('Frankfurt (Oder)', 'Frankfurt (Oder)'),
+    'Kolonia': ('Keulen', 'Köln'),
+    'Kilonia': ('Kiel', 'Kiel'),
+    'Brandenburg': ('Brandenburg', 'Brandenburg'),
+    'Bayern': ('Beieren', 'Bayern'),
+    'Nordrhein-Westfalen': ('Noordrijn-Westfalen', 'Nordrhein-Westfalen'),
 }
 
 WEEKDAYS_NLNO = {

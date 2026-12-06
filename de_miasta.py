@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Berlin and Hamburg: their city lines cut out of the regional GTFS files (build.py calls cut()).
+"""Berlin, Hamburg, Frankfurt (Oder), München, Köln, Kiel: their city lines cut out of the regional GTFS files (build.py calls cut()).
 Berlin: VBB (Verkehrsverbund Berlin-Brandenburg, www.vbb.de/vbbgtfs, CC BY 4.0) – BVG's buses, trams, U-Bahn and ferries
 and S-Bahn Berlin's trains (its replacement buses too).
 Hamburg: hvv (Hamburger Verkehrsverbund, Transparenzportal Hamburg, dl-de/by-2.0) – the lines of HOCHBAHN (U-Bahn, buses),
@@ -24,6 +24,12 @@ CITIES = {
             'route': lambda r: r['route_type'] in ('0', '800', '11', '3') and re.fullmatch(r'\d{1,2}|N\d{2}|[EePpHhXx]\d{1,2}', r['route_short_name'].strip())},
     # Ostrava (DPO): krajowe dane CIS JŘ (Ministerstwo Dopravy ČR) w GTFS z JrUtil (data.jr.ggu.cz); linie DPO
     'ost': {'agencies': None, 'stop_prefix': None, 'agency_name': ('DPO', 'Dopravní podnik Ostrava a.s.')},   # (tangero: AG_… zmienne – po nazwie; JrUtil: JDFA-61974757-1)
+    # Frankfurt (Oder): SVF (Stadtverkehrsgesellschaft Frankfurt (Oder)) z pliku VBB; München: MVG (swm-07) z pliku MVV (bez autobusów
+    # zastępczych S-Bahn); Köln: KVB (1) z pliku VRS; Kiel: KVG (601) i promy SFK (1150) z pliku Szlezwika-Holsztyna
+    'ffo': {'agencies': {'84'}, 'stop_prefix': None},
+    'muc': {'agencies': {'swm-07'}, 'stop_prefix': None},
+    'kol': {'agencies': {'1'}, 'stop_prefix': None},
+    'kie': {'agencies': {'601', '1150'}, 'stop_prefix': None},
 }
 HVV_SEARCH = ('https://suche.transparenz.hamburg.de/api/3/action/package_search?q=hvv%20Rohdaten%20GTFS'
               '&sort=metadata_modified%20desc&rows=5')

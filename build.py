@@ -45,9 +45,15 @@ SOURCES = {
     'nl':    'https://gtfs.ovapi.nl/nl/gtfs-nl.zip',
     'osl':   'https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_rut-aggregated-gtfs.zip',
     'brn':   'https://kordis-jmk.cz/gtfs/gtfs.zip',
-    'ost':   'tangero:mhd',   # (Ostrawa: GTFS z CIS JŘ od tangero – właściwe rodzaje linii; JrUtil w ostateczności)
+    'ost':   'tangero:mhd',
+    # Niemcy: München (MVV, CC BY 4.0 – MVG: U-Bahn, tramwaje, autobusy), Köln (VRS, dl-de/zero – KVB), Kiel (Schleswig-Holstein,
+    # opendata.schleswig-holstein.de – KVG i promy SFK; adres pliku odczytywany przy budowie); Frankfurt (Oder) z pliku VBB (jak Berlin)
+    'mvv':   'https://www.mvv-muenchen.de/fileadmin/mediapool/developer/opendata/gesamt_gtfs.zip',
+    'vrs':   'https://download.vrsinfo.de/gtfs/GTFS_VRS_mit_SPNV.zip',
+    'sh':    None,   # (Ostrawa: GTFS z CIS JŘ od tangero – właściwe rodzaje linii; JrUtil w ostateczności)
 }
-XAREAS = ('ams', 'haa', 'osl', 'brn', 'ost')   # (miasta dodane później: w tych samych miejscach co Bratysława i GZM)
+XAREAS = ('ams', 'haa', 'osl', 'brn', 'ost', 'ffo', 'muc', 'kol', 'kie')
+DE_AREAS = ('ber', 'ham', 'ffo', 'muc', 'kol', 'kie')   # (miasta niemieckie: te same reguły nazw, peronów i rodzajów linii)   # (miasta dodane później: w tych samych miejscach co Bratysława i GZM)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 EMBED = '--embed' in sys.argv
@@ -213,9 +219,17 @@ except Exception as e: print('hvv: adres pliku nieznany (%s), kopia Mobility Dat
 for key in ('ber', 'ham'):
     z = os.path.join(SCR, key + '.zip')
     try:
-        if fetch_src(key, z): de_miasta.cut(z, os.path.join(SCR, key), key); os.remove(z)
+        if fetch_src(key, z):
+            de_miasta.cut(z, os.path.join(SCR, key), key)
+            if key == 'ber':   # (Frankfurt (Oder): SVF z tego samego pliku VBB)
+                try: de_miasta.cut(z, os.path.join(SCR, 'ffo'), 'ffo')
+                except Exception as e: print('ffo: pominięty (%s)' % e)
+            os.remove(z)
     except Exception as e: print('%s: pominięty (%s)' % (key, e))
-for key, areas in (('nl', ('ams', 'haa')), ('osl', ('osl',)), ('brn', ('brn',)), ('ost', ('ost',))):
+try:
+    import flensburg_gtfs; SOURCES['sh'] = flensburg_gtfs.current_url()
+except Exception as e: print('sh: adres pliku nieznany (%s)' % e)
+for key, areas in (('nl', ('ams', 'haa')), ('osl', ('osl',)), ('brn', ('brn',)), ('ost', ('ost',)), ('mvv', ('muc',)), ('vrs', ('kol',)), ('sh', ('kie',))):
     z = os.path.join(SCR, key + '.zip')
     try:
         if fetch_src(key, z):
@@ -1530,6 +1544,10 @@ NEW_AREAS = {
     'osl': {'op': 'Ruter Oslo', 'feeds': [('osl', 'O')], 'rk': 'os'},
     'brn': {'op': 'DPMB Brno', 'feeds': [('brn', 'N')], 'rk': 'bn'},
     'ost': {'op': 'DPO Ostrava', 'feeds': [('ost', 'V')], 'rk': 'ov'},
+    'ffo': {'op': 'SVF Frankfurt (Oder)', 'feeds': [('ffo', 'FO')], 'rk': 'fo'},
+    'muc': {'op': 'MVG München', 'feeds': [('muc', 'MU')], 'rk': 'mu'},
+    'kol': {'op': 'KVB Köln', 'feeds': [('kol', 'KL')], 'rk': 'kl'},
+    'kie': {'op': 'KVG Kiel', 'feeds': [('kie', 'KI')], 'rk': 'ki'},
 }
 def wej_name(n):
     """MZK Wejherowo writes the pole and the on-request mark into the name ("Bolszewo Słowackiego 01", "… n/ż")"""
@@ -1555,6 +1573,12 @@ def city_name(area, r):
     if area == 'fl' and r['stop_id'].startswith('R:'): return re.sub(r'\s+B\d+$', '', re.sub(r'\s+', ' ', re.sub(r'\s*-?>.*$', '', r['stop_name'])).strip())   # (peron „B3” – w polu słupka, nie w nazwie)   # (przystanki linii regionalnych: nazwa z członem „Flensburg”)
     if area == 'fl': return fl_name(r['stop_name'])[0]
     if area in ('lub', 'wro') or (area == 'waw' and WAW_ZB): return zb_name(r['stop_name'])[0]
+    if area == 'ffo': return re.sub(r'^Frankfurt \(Oder\),\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # („Frankfurt (Oder), Meurerstr.” -> „Meurerstr.”)
+    if area in ('kol', 'kie'): return re.sub(r'^(Köln|Kiel)[ ,]\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # („Köln Heumarkt” -> „Heumarkt”; inne miejscowości zostają)
+    if area == 'muc':   # (MVV: peron dopisany do nazwy – „Karlsplatz (Stachus) Tram Gleis 4” -> „Karlsplatz (Stachus)”)
+        n_ = re.sub(r'\s+', ' ', r['stop_name']).strip(); pc = (r.get('platform_code') or '').strip()
+        if pc and n_.endswith(' ' + pc): n_ = n_[:-len(pc) - 1].strip()
+        return re.sub(r'^München,\s*', '', n_)
     if area in ('ams', 'haa'): return re.sub(r'^(Amsterdam|Den Haag|\'s-Gravenhage),\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # („Amsterdam, Dam” -> „Dam”)
     if area == 'ost': return re.sub(r',(?=\S)', ', ', re.sub(r'^Ostrava,\s*', '', re.sub(r'\s+', ' ', r['stop_name']))).strip()   # (CIS JŘ: „Ostrava,Poruba,Opavská” -> „Poruba, Opavská”)
     return re.sub(r'\s+', ' ', r['stop_name']).strip()   # ("Kaliskiego  - Akademicka": one space)
@@ -1573,6 +1597,9 @@ def city_pole(area, r):
     if area in ('ams', 'haa', 'osl', 'brn', 'ost'):   # (tylko oznaczenie peronu podane w pliku)
         v = (r.get('platform_code') or '').strip()
         return v if re.fullmatch(r'[0-9A-Za-z]{1,3}', v) else ''
+    if area in ('ffo', 'muc', 'kol', 'kie'):   # (peron z pliku: „Tram Gleis 4” -> 4, „Bstg. 2” -> 2; inaczej brak)
+        v = re.sub(r'^.*?(?:Gleis|Bstg\.?|Steig|Pos\.)\s*', '', (r.get('platform_code') or '').strip())
+        return v if re.fullmatch(r'[0-9A-Za-z]{1,3}', v or '') else ''
     if area in ('ber', 'ham'):   # the platform as given ("Pos. 5" -> 5, "2", "A"), else the stop's own number; else none
         v = re.sub(r'^(Pos\.|Gleis|Steig)\s*', '', (r.get('platform_code') or '').strip())
         if not re.fullmatch(r'[0-9A-Za-z]{1,3}', v): v = (r.get('stop_code') or '').strip() if area == 'ber' else ''
@@ -1634,6 +1661,13 @@ def city_kind(area, short, rtype):
         if rtype == '11': return 'trol'
         if re.fullmatch(r'\d+N|[A-Z]\d*N', short): return 'night'
         if re.match(r'Z-?\d|T-\d', short): return 'repl'
+    if area in ('ffo', 'muc', 'kol', 'kie'):   # (U-Bahn – kolej z sekcją metra, tramwaje i Stadtbahn Kolonii, promy Kilonii – sekcja promów)
+        if rtype in ('1', '400', '401', '402'): return 'rail'
+        if rtype in ('0', '900'): return 'night' if short.startswith('N') else 'tram'
+        if rtype in ('4', '1000', '1200'): return 'bus'
+        if short.startswith('N'): return 'night'
+        if re.search(r'SEV|EV\d|ERSATZ', short): return 'repl'
+        return 'bus'
     if area in ('ber', 'ham'):
         if rtype in ('1000', '1200', '4'): return 'bus'   # ferries (their section: cat)
         if short.startswith('N') or (area == 'ham' and re.fullmatch(r'6\d\d', short)): return 'night'   # Hamburg's night buses 6xx
@@ -1789,6 +1823,11 @@ for area, A in NEW_AREAS.items():
                 c = (r.get('route_color') or '').strip()
                 if r['route_type'] in ('109', '400') and re.fullmatch(r'[0-9A-Fa-f]{6}', c):
                     AREA_LINE_COLORS.setdefault(r['route_short_name'].strip(), ('#' + c.lower(), '#fff' if (r.get('route_text_color') or 'FFFFFF').upper() == 'FFFFFF' else '#222'))
+        if area in ('ffo', 'muc', 'kol', 'kie'):   # (kolory linii podane w pliku przewoźnika – U-Bahn, tramwaje, Stadtbahn)
+            for r in rd(SCR + '/' + area + '/routes.txt'):
+                c = (r.get('route_color') or '').strip()
+                if r['route_type'] in ('0', '1', '900', '400', '401', '402') and re.fullmatch(r'[0-9A-Fa-f]{6}', c) and c.upper() not in ('FFFFFF', '000000'):
+                    AREA_LINE_COLORS.setdefault(r['route_short_name'].strip(), ('#' + c.lower(), '#222' if (r.get('route_text_color') or 'FFFFFF').upper() in ('000000', '222222') else '#fff'))
         if area == 'bts': AREA_LINE_COLORS['❄'] = ('#003b6f', '#fff')   # (Bratysława: świąteczna linia tramwajowa – granatowe kółko ze śnieżynką)
         if area == 'bts' and os.path.exists('bts_kolory.json'):   # Bratislava: the line colours as imhd.sk shows them (a table kept with the code), before the feed's
             for k, v in json.load(open('bts_kolory.json', encoding='utf-8')).items(): AREA_LINE_COLORS.setdefault(k, (v[0], v[1]))
@@ -1803,7 +1842,8 @@ for area, A in NEW_AREAS.items():
             if area == 'waw' and r['id'] in rmeta and rmeta[r['id']][1] == '1': r['cat'] = 'metro'   # Warszawa: the metro (M1, M2) apart from the trains (S)
             if area in ('ber', 'ham') and r['id'] in rmeta: r['cat'] = {'400': 'metro', '402': 'metro', '1000': 'ferry', '1200': 'ferry'}.get(rmeta[r['id']][1], r.get('cat'))   # U-Bahn, ferries
             if area == 'bts': r['f'] = False   # Bratislava: only DPB's own colours (below), its grey lines grey
-            if area in ('ams', 'osl') and r['id'] in rmeta and rmeta[r['id']][1] in ('1', '401'): r['cat'] = 'metro'   # (metro Amsterdamu i Oslo)
+            if area in ('ams', 'osl', 'muc') and r['id'] in rmeta and rmeta[r['id']][1] in ('1', '401'): r['cat'] = 'metro'   # (metro Amsterdamu i Oslo, U-Bahn Monachium)
+            if area == 'kie' and r['id'] in rmeta and rmeta[r['id']][1] in ('4', '1000', '1200'): r['cat'] = 'ferry'   # (promy SFK w Kilonii)
             if area in ('ams', 'osl') and r['id'] in rmeta and rmeta[r['id']][1] in ('4', '1000', '1008'): r['cat'] = 'ferry'
             if area == 'prg': r['f'] = bool(r.get('avg')) and r['avg'] <= 15   # Prague: colour only the lines running every 15 minutes or more often (7–18 h)
         for r in ROUTES_OUT[n0:]:
@@ -2282,6 +2322,10 @@ for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'byd', 'ns', 
                         (OUT + '/base_osl.json', lambda v: v[4] == 'osl', (59.90, 59.93, 10.71, 10.79)),
                         (OUT + '/base_brn.json', lambda v: v[4] == 'brn', (49.18, 49.21, 16.58, 16.64)),
                         (OUT + '/base_ost.json', lambda v: v[4] == 'ost', (49.81, 49.85, 18.25, 18.31)),
+                        (OUT + '/base_ffo.json', lambda v: v[4] == 'ffo', (52.33, 52.36, 14.53, 14.57)),
+                        (OUT + '/base_muc.json', lambda v: v[4] == 'muc', (48.12, 48.16, 11.54, 11.61)),
+                        (OUT + '/base_kol.json', lambda v: v[4] == 'kol', (50.92, 50.96, 6.93, 6.99)),
+                        (OUT + '/base_kie.json', lambda v: v[4] == 'kie', (54.31, 54.34, 10.11, 10.15)),
                         (OUT + '/base_ns.json', lambda v: v[4] == 'ns' or (v[4] == 'kmx' and 49.5 <= v[2] <= 49.72 and 20.55 <= v[3] <= 20.8), (49.57, 49.67, 20.62, 20.76))):   # Nowy Sącz: the city in detail
     if not ('--podklad' in sys.argv or not os.path.exists(path) or (datetime.datetime.now().timestamp() - os.path.getmtime(path)) > 30 * 86400): continue
     pts = [v for v in _st if sel(v)]
