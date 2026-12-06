@@ -63,3 +63,6 @@
   polski tytuł komunikatu po niemiecku. Pola edycji i podgląd tekstu użytkownika w `trSkip`.
 - **`execCommand('bold')` nic nie robił w panelu**, bo reguła `.admMsgI label span{font-weight:700}` sprawiała, że przeglądarka
   uznawała tekst za już pogrubiony. Pole edycji poza zasięgiem takich reguł (nadpisanie) – test: wywołać przycisk i sprawdzić HTML.
+- **Kolej Krynicy/Nowego Sącza: linie po przedrostku przewoźnika** (`PR_` → K7) zlewały K7, K7P, K46, K3P w jedną linię, a Koleje
+  Małopolskie (K7P, K71) były pomijane; pociągi spoza korytarza Krynica–Kraków (Jasło, Marcinkowice) odcinane. Teraz mapa po route_id
+  i obszar wokół Nowego Sącza. Blok sprawdzać na scalonym pliku kolej_zb (exec bloku z atrapami choose/build_routes).

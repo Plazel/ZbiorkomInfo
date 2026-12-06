@@ -905,12 +905,19 @@ for _t, _rows in rst.items():
 # Muszyna area. Koleje Małopolskie: its trains on that line (K7P), also when they turn back at Nowy Sącz.
 KM_BOX = (49.33, 49.47, 20.75, 21.06)   # stations here count as Krynica-Zdrój/Muszyna, the others as outside the area (kmx)
 in_km_box = lambda la, lo: KM_BOX[0] <= la <= KM_BOX[1] and KM_BOX[2] <= lo <= KM_BOX[3]
-KR_LINES = {   # route_id prefix -> line id, number, operator, colour
-    # (oznaczenia linii przewoźników i organizatora od rozkładu 13.12.2026: PKP Intercity – P30, POLREGIO – K7)
-    'IC_': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),
-    'PR_': ('kPR', 'K7', 'POLREGIO', '#d7141a'),
+KR_LINES = {   # route_id (z kolej_zb.py) -> line id, number, operator, colour
+    # (oznaczenia linii z rozkładu od 13.12.2026, jak w plikach przewoźników: K7, K7P, K71; PKP Intercity – P30;
+    #  wahadło Nowy Sącz – Marcinkowice w pliku Polregio bez oznaczenia („REG”) – K46, jak w obecnym rozkładzie (Koleo);
+    #  wcześniej wszystkie pociągi Polregio były jedną linią K7, a Koleje Małopolskie (K7P, K71) pomijane)
+    'IC_IC': ('kIC', 'P30', 'PKP Intercity', '#f28c00'), 'IC_TLK': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),
+    'PR_K7': ('kPR', 'K7', 'POLREGIO', '#d7141a'),
+    'PR_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#006e26'), 'KML_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#006e26'),
+    'KML_K71': ('kK71', 'K71', 'Koleje Małopolskie', '#5a53a8'),
+    'PR_REG': ('kK46', 'K46', 'POLREGIO', '#c10000'),
+    'PR_K3P': ('kK3P', 'K3P', 'POLREGIO', '#0f6e3a'),
 }
-kr_line = lambda t: next((v for p, v in KR_LINES.items() if t['route_id'].startswith(p)), None)
+kr_line = lambda t: KR_LINES.get(t['route_id'])
+NS_BOX = (49.3, 50.1, 20.2, 21.6)   # (pociągi przez Nowy Sącz poza korytarzem Krynica – Kraków: Jasło, Marcinkowice – w tym obszarze)
 try:
     kr_station = next(s for s, r in rstops.items() if r['stop_name'] == 'Krynica-Zdrój')
     kr_trips = {}
@@ -920,7 +927,7 @@ try:
     ns_st = {s for s, r in rstops.items() if r['stop_name'].startswith('Nowy Sącz')}
     for r in rd(P + '/stop_times.txt'):
         if station(r['stop_id']) == kr_station or station(r['stop_id']) in ns_st: kr_hit.add(r['trip_id'])
-    kml_line = {t for t, r in kr_trips.items() if r['route_id'] in ('KML_K7P', 'KML_K7')}   # Koleje Małopolskie towards Krynica
+    kml_line = {t for t, r in kr_trips.items() if r['route_id'] in ('KML_K7P', 'KML_K7', 'KML_K71')}   # Koleje Małopolskie towards Krynica and Nowy Sącz
     krst = collections.defaultdict(list)
     for r in rd(P + '/stop_times.txt'):
         if r['trip_id'] in kr_hit or r['trip_id'] in kml_line:
@@ -934,20 +941,23 @@ try:
             i, j = nm_.index('Krynica-Zdrój'), nm_.index('Kraków Główny')
             seg = [x[1] for x in (rows[i:j + 1] if i < j else rows[j:i + 1][::-1])]
             if len(seg) > len(kr_seq): kr_seq = seg
-    kr_allowed = set(kr_seq)
+    kr_allowed = set(kr_seq) | {s for s, r in rstops.items() if NS_BOX[0] <= float(r['stop_lat'] or 0) <= NS_BOX[1] and NS_BOX[2] <= float(r['stop_lon'] or 0) <= NS_BOX[3]}
+    ns_ll = next(((float(r['stop_lat']), float(r['stop_lon'])) for s, r in rstops.items() if r['stop_name'] == 'Nowy Sącz'), (49.62, 20.71))
+    ns_d = lambda sid: (float(rstops[sid]['stop_lat']) - ns_ll[0]) ** 2 + ((float(rstops[sid]['stop_lon']) - ns_ll[1]) * .65) ** 2
     rot = {}
     for tid in krst:
         if tid not in kr_trips: continue
         ln = kr_line(kr_trips[tid])
         if ln: rot[tid] = (ln[0], kr_trips[tid]['service_id'])
     groups = collections.defaultdict(list); pc = collections.defaultdict(collections.Counter); runs_kr = []; kr_dates = {}
-    for pre, (lid, num, op, col) in KR_LINES.items():
+    for lid, num, op, col in dict.fromkeys(KR_LINES.values()):
         chosen, dates = choose(feed_days(P, {t: v for t, v in rot.items() if v[0] == lid}), op)
         kr_dates[lid] = dates.get(lid)
         for tid, lst in chosen.items():
             run = [x for x in krst[tid] if x[1] in kr_allowed]
             if len(run) < 2: continue
-            d = '0' if kr_seq.index(run[-1][1]) > kr_seq.index(run[0][1]) else '1'   # 0: towards Kraków
+            if run[0][1] in kr_seq and run[-1][1] in kr_seq: d = '0' if kr_seq.index(run[-1][1]) > kr_seq.index(run[0][1]) else '1'   # 0: towards Kraków
+            else: d = '0' if ns_d(run[-1][1]) > ns_d(run[0][1]) else '1'   # (poza korytarzem: 0 – od Nowego Sącza)
             for x in run: pc[(d, x[1])][x[5]] += 1
             for _, k in lst: runs_kr.append((tid, lid, k, d, run))
     for tid, lid, k, d, run in runs_kr:
@@ -963,13 +973,14 @@ try:
         if shp: SHAPE_OF.setdefault((lid, tuple(x[0] for x in rows2)), 'r' + shp + '|c')
         full = krst[tid]
         groups[lid].append((k, False, d, rows2, (sname(full[0][1]) if full[0][1] in kr_allowed else None, sname(full[-1][1]))))
-    for pre, (lid, num, op, col) in KR_LINES.items():
+    for lid, num, op, col in dict.fromkeys(KR_LINES.values()):
         if not groups.get(lid) or not kr_dates.get(lid): continue
         n0 = len(ROUTES_OUT)
         reaches = any(STOPS[x[0]][0] == 'Krynica-Zdrój' for g in groups[lid] for x in g[3])
         build_routes({lid: groups[lid]}, {lid: {'id': lid, 'n': num, 't': 'rail', 'op': op, 'dates': kr_dates[lid],
                                                 **({'main_ends': ('Krynica-Zdrój', 'Kraków Główny')} if reaches else {})}})
-        for r in ROUTES_OUT[n0:]: r['c'] = ['km', 'ns']; r['f'] = True; r['k'] = col; r['cat'] = 'rail'   # (Krynica-Zdrój i Muszyna oraz Nowy Sącz – sekcja Kolej)
+        in_km = any(STOPS[x[0]][4] == 'km' for g in groups[lid] for x in g[3])
+        for r in ROUTES_OUT[n0:]: r['c'] = ['km', 'ns'] if in_km else ['ns']; r['f'] = True; r['k'] = col; r['cat'] = 'rail'   # (Krynica-Zdrój i Muszyna oraz Nowy Sącz – sekcja Kolej)
         print('Kolej Krynica-Zdrój – Kraków,', op + ':', len(groups[lid]), 'kursów')
 except StopIteration:
     print('Kolej Krynica-Zdrój – Kraków: brak stacji w danych')
