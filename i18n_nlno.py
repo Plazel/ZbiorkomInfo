@@ -1072,6 +1072,8 @@ NLNO = {
     'Brandenburg': ('Brandenburg', 'Brandenburg'),
     'Bayern': ('Beieren', 'Bayern'),
     'Nordrhein-Westfalen': ('Noordrijn-Westfalen', 'Nordrhein-Westfalen'),
+    'Pasek komunikatów': ('Meldingenbalk', 'Meldingslinje'),
+    'Ramka nad rozkładami': ('Kader boven de dienstregelingen', 'Ramme over rutetabellene'),
 }
 
 WEEKDAYS_NLNO = {

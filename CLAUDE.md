@@ -36,3 +36,6 @@
 - **Start strony:** cała strona jest ukryta klasą `html.booting`, aż `bootEnd()` (sekcja z adresu otwarta albo rozkłady gotowe)
   i – przy zapisanym koncie – `bootAccDone()` (konto sprawdzone, najdłużej 2,5 s). Nie zdejmować `navBoot`/`booting` bezpośrednio,
   tylko przez `bootEnd()`. Motyw ciemny ustawiany w pierwszym skrypcie `<head>` (inaczej biały błysk).
+- **Panel administratora – reguła `.admMsgI label span{width:6.5em!important}`** dotyczy KAŻDEGO `span` w etykiecie (także
+  przycisku listy `.ssel>span`) – kontenery w etykietach jako `div`, a `.ssel>span` nadpisany. `flex:1 1 0%` na textarea w kolumnie
+  flex ściska ją do jednej linii.

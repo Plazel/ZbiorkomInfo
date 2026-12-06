@@ -221,7 +221,7 @@ async function konta(req, env, cors) {
   // proposals the administrator approved (ok: e.g. the transfer to replacement lines shown in a line's timetable)
   if (p === '/konto/konfig' && req.method === 'GET') { const c = (await env.KONTA.get('cfg:mk', 'json')) || {}; const now = Date.now();
     // (ogłoszenia miast: tylko te, których czas jeszcze nie minął)
-    return J({ comp: c.comp || null, ok: c.ok || [], ann: (c.ann || []).filter(a => !a.to || Date.parse(a.to) > now) }); }
+    return J({ comp: c.comp || null, ok: c.ok || [], ann: (c.ann || []).filter(a => !a.to || Date.parse(a.to) > now), annSet: 'ann' in c }); }   // (annSet: lista zapisana – także pusta)
   if (!u) return J({ error: 'unauthorized' }, 401);
   // konto zawieszone przez swojego administratora: odpowiada tylko /konto (z susp: true – strona pokazuje komunikat), reszta odmawia
   if (u.susp && !(p === '/konto' && req.method === 'GET')) return J({ error: 'suspended' }, 423);
@@ -326,10 +326,10 @@ async function konta(req, env, cors) {
         .map(x => ({ id: String(x.id), c: String(x.c || '').slice(0, 24), r: String(x.r || '').slice(0, 60), d: Math.max(0, Math.min(30, x.d | 0)), h: String(x.h || '').slice(0, 120),
           ps: x.ps.slice(0, 300).filter(v => typeof v === 'number' || (typeof v === 'string' && v.length <= 40)), on: x.on !== false }));
       // ogłoszenia miast (panel administratora): [{id, c: miasto, title, text, from, to, tr: {język: {title, text}}}] – tłumaczenia zapisane razem z tekstem
-      if ('ann' in b) { const T = (x, n) => String(x || '').trim().slice(0, n), D = x => (typeof x === 'string' && !isNaN(Date.parse(x))) ? x.slice(0, 30) : null;
+      if ('ann' in b) { c.annSet = true; const T = (x, n) => String(x || '').trim().slice(0, n), D = x => (typeof x === 'string' && !isNaN(Date.parse(x))) ? x.slice(0, 30) : null;
         c.ann = (Array.isArray(b.ann) ? b.ann : []).filter(x => x && typeof x === 'object' && /^[a-z0-9]{4,24}$/.test(String(x.id || '')) && /^[a-z]{2,4}$/.test(String(x.c || '')) && T(x.title, 200)).slice(0, 100)
           .map(x => { const tr = {}; if (x.tr && typeof x.tr === 'object') for (const [k, v] of Object.entries(x.tr).slice(0, 12)) if (/^[a-z]{2}$/.test(k) && v && typeof v === 'object') tr[k] = { title: T(v.title, 200), text: T(v.text, 4000) };
-            return { id: String(x.id), c: String(x.c), title: T(x.title, 200), text: T(x.text, 4000), from: D(x.from), to: D(x.to), lang: /^[a-z]{2}$/.test(String(x.lang || '')) ? x.lang : 'pl', tr, by: u.name || '', t: new Date().toISOString() }; }); }
+            return { id: String(x.id), c: String(x.c), box: !!x.box, title: T(x.title, 200), text: T(x.text, 4000), from: D(x.from), to: D(x.to), lang: /^[a-z]{2}$/.test(String(x.lang || '')) ? x.lang : 'pl', tr, by: u.name || '', t: new Date().toISOString() }; }); }
       if ('no' in b) c.no = (Array.isArray(b.no) ? b.no : []).map(String).filter(x => x.length <= 80).slice(0, 500);
       await env.KONTA.put('cfg:mk', JSON.stringify(c)); { const own = await ownIds(env, u.id), out = Object.assign({}, c); out.ucomp = Object.fromEntries(Object.entries(c.ucomp || {}).filter(([k]) => own.has(k))); return J(out); }
     }

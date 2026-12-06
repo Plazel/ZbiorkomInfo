@@ -338,7 +338,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 @media (max-width:900px){.gsWrap{order:5;flex-basis:100%;max-width:none;display:none}}
 /* stop page: its lines (as on IMHD) and a small live board */
 
-.spPole{font-weight:400;color:var(--muted)}.annEd .admRow>input.tdIn:not([type=datetime-local]),.annEd .admRow>textarea{flex:1 1 100%;width:100%;min-width:0;box-sizing:border-box}.admMsgB input[data-trl]{width:100%;box-sizing:border-box}.annPast{opacity:.55}.spPole svg.pole{height:.9em;width:auto;vertical-align:-.1em;margin-right:.15em}
+.spPole{font-weight:400;color:var(--muted)}.annTwo{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}.annTwo>textarea{flex:none!important}.admMsgI label>.ssel{flex:1 1 auto!important;width:auto!important;min-width:0;max-width:none!important}.admMsgI label .ssel>span{width:auto!important;flex:1;padding-top:0;font-weight:400;font-size:.92rem;color:var(--fg);text-align:left}.admMsgI label>select,.admMsgI label>input.tdIn{flex:1;min-width:0;max-width:none;box-sizing:border-box}.annTwo>textarea{width:100%;box-sizing:border-box}.annPast .admMsgN{opacity:.55}.spPole svg.pole{height:.9em;width:auto;vertical-align:-.1em;margin-right:.15em}
 .msel{position:relative;display:inline-block;min-width:0}.mselBtn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-right:28px;position:relative}
 .mselBtn::after{content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
 .mselList{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:100%;width:max-content;max-width:min(360px,calc(100vw - 32px));max-height:300px;overflow:auto;margin:0;padding:6px 0;list-style:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.16)}
@@ -2094,7 +2094,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796568370;
+const APP_BUILD=1796568889;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2244,7 +2244,7 @@ function comboEx(){let g=null;try{const A=autoGroups();const all=[...(A.tr||[]),
   return g&&g.length>1?g.join('+'):'3+6+7'}
 function renderBoard(){
   document.title='ZbiorkomInfo – '+CITIES[city][0];if(typeof setBrand==='function')setBrand();
-  app.innerHTML=`${city==='km'?`<div class="infoBox warn infoFold" role="note" tabindex="0" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3L22 20H2z"/><path d="M12 9v4.6"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><div><b>Uwaga dotycząca komunikacji gminy Krynica-Zdrój</b><p>Ze względu na brak dostępu do aktualnych i pozbawionych błędów merytorycznych rozkładów jazdy dla linii organizowanych przez Krynicę-Zdrój rozkłady linii od 10 do 18 mogą zawierać błędy. Numeracja linii służy jedynie lepszej organizacji strony i nie jest stosowana przez przewoźnika. Przy sprawdzaniu rozkładów zaleca się korzystanie z wyszukiwarki połączeń i linii łączonych.</p></div></div>`:''}<h1 class="boardH">Rozkłady jazdy ${esc(CITIES[city][1])}</h1>
+  app.innerHTML=`${annBoxes(city)}<h1 class="boardH">Rozkłady jazdy ${esc(CITIES[city][1])}</h1>
   <div id="board"></div>
   <section class="section" id="combo"><div class="shead">${comboHeadIcon()}<div><h2>Łączenia linii</h2></div></div>
   <div style="min-width:0"><div class="groups" id="groups"></div>
@@ -6460,9 +6460,17 @@ const alertGrp=c=>['gda','sop','gdy','all'].includes(c)?'tri':ALERT_SRC[c]?c:ann
 // ---- ogłoszenia miast z panelu administratora (GET /konto/konfig → ann): jak komunikaty przewoźnika, w języku strony,
 // gdy zapisano tłumaczenie; w swoim czasie (od – do)
 const annCities=g=>g==='tri'?['gda','sop','gdy','all']:[g];
-function annFor(g){const now=Date.now(),A=self.ANN_LIST||[],C=annCities(g);return A.filter(a=>C.includes(a.c)&&(!a.from||Date.parse(a.from)<=now)&&(!a.to||Date.parse(a.to)>now))}
+// (dopóki administrator nic nie zapisał: dotychczasowa uwaga o rozkładach Krynicy jako komunikat w ramce nad rozkładami)
+const ANN_DEF=[{"id": "kmuwaga01", "c": "km", "box": true, "lang": "pl", "title": "Uwaga dotycząca komunikacji gminy Krynica-Zdrój", "text": "Ze względu na brak dostępu do aktualnych i pozbawionych błędów merytorycznych rozkładów jazdy dla linii organizowanych przez Krynicę-Zdrój rozkłady linii od 10 do 18 mogą zawierać błędy. Numeracja linii służy jedynie lepszej organizacji strony i nie jest stosowana przez przewoźnika. Przy sprawdzaniu rozkładów zaleca się korzystanie z wyszukiwarki połączeń i linii łączonych.", "from": null, "to": null, "tr": {"en": {"title": "Note on Krynica-Zdrój municipal transport", "text": "As no up-to-date and error-free timetables are available for the lines run by Krynica-Zdrój, the timetables of lines 10 to 18 may contain errors. The line numbers only serve to organise this site and are not used by the operator. When checking timetables, we recommend using the journey planner and the combined lines."}, "de": {"title": "Hinweis zum Gemeindeverkehr Krynica-Zdrój", "text": "Da für die von Krynica-Zdrój organisierten Linien keine aktuellen und fehlerfreien Fahrpläne verfügbar sind, können die Fahrpläne der Linien 10 bis 18 Fehler enthalten. Die Liniennummern dienen nur der Gliederung dieser Seite und werden vom Betreiber nicht verwendet. Zum Prüfen der Fahrpläne empfehlen wir die Verbindungssuche und die kombinierten Linien."}, "sk": {"title": "Upozornenie k obecnej doprave Krynica-Zdrój", "text": "Keďže pre linky organizované mestom Krynica-Zdrój nie sú k dispozícii aktuálne a bezchybné cestovné poriadky, cestovné poriadky liniek 10 až 18 môžu obsahovať chyby. Čísla liniek slúžia iba na lepšiu organizáciu stránky a dopravca ich nepoužíva. Pri overovaní cestovných poriadkov odporúčame používať vyhľadávač spojení a kombinované linky."}, "cs": {"title": "Upozornění k obecní dopravě Krynica-Zdrój", "text": "Protože pro linky organizované městem Krynica-Zdrój nejsou k dispozici aktuální a bezchybné jízdní řády, jízdní řády linek 10 až 18 mohou obsahovat chyby. Čísla linek slouží jen k lepší organizaci stránky a dopravce je nepoužívá. Při ověřování jízdních řádů doporučujeme používat vyhledávač spojení a kombinované linky."}}}];
+const annList=()=>Array.isArray(self.ANN_LIST)?self.ANN_LIST:ANN_DEF;
+const annActive=a=>{const now=Date.now();return (!a.from||Date.parse(a.from)<=now)&&(!a.to||Date.parse(a.to)>now)};
+const annTx=a=>{const t=a.tr&&a.tr[LANG];return t&&t.title?t:LANG===(a.lang||'pl')?a:{title:trS(a.title),text:trS(a.text)}};
+// (ramki nad listą linii – komunikaty typu „Ramka nad rozkładami” dla miasta)
+function annBoxes(c){return annList().filter(a=>a.box&&annCities(c).includes(a.c)&&annActive(a)).map(a=>{const t=annTx(a);
+  return `<div class="infoBox warn infoFold" role="note" tabindex="0" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3L22 20H2z"/><path d="M12 9v4.6"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><div><b>${esc(t.title)}</b>${t.text?`<p>${esc(t.text).replace(/\n/g,'<br>')}</p>`:''}</div></div>`}).join('')}
+function annFor(g){const C=annCities(g);return annList().filter(a=>!a.box&&C.includes(a.c)&&annActive(a))}
 function annItems(g){return annFor(g).map(a=>({title:a.title,text:a.text,lang:a.lang||'pl',adm:a.tr||{},lines:[],kind:'adm',from:a.from?Date.parse(a.from):null,to:a.to?Date.parse(a.to):null,url:'',prio:-1}))}
-function annRefresh(){try{Object.keys(ALERT_BY).forEach(g=>{ALERT_BY[g].t=0});const g=alertGrp(city);if(g)ztmAlerts(g);if(typeof newsNav==='function')newsNav();if(typeof navBadges==='function')navBadges()}catch(e){}}
+function annRefresh(){try{if(!TD.view&&!MAP.open&&IDX&&!location.hash)renderBoard();Object.keys(ALERT_BY).forEach(g=>{ALERT_BY[g].t=0});const g=alertGrp(city);if(g)ztmAlerts(g);if(typeof newsNav==='function')newsNav();if(typeof navBadges==='function')navBadges()}catch(e){}}
 // ---- utrudnienia na kolei (tablice dworców i przystanków kolejowych): komunikaty przewoźników kolejowych z GTFS-RT
 // zbiorkom.live (oficjalnych otwartych komunikatów kolejowych brak) – zamiast komunikatów komunikacji miejskiej. Do miasta
 // trafiają: komunikaty przewoźnika działającego tylko tam (all), komunikaty o linii/odcinku z nazwą miasta w tytule (txt),
@@ -7867,44 +7875,42 @@ const CANN_L=()=>LANG==='pl'?'Komunikaty':trS('Komunikaty (ogłoszenia miast)');
 async function annTranslate(text,src,dst){if(!text||src===dst)return text;try{if(!('Translator' in self))return null;const k=src+'>'+dst;annTranslate.c=annTranslate.c||{};
   if(!annTranslate.c[k]){const av=await Translator.availability({sourceLanguage:src,targetLanguage:dst});if(av==='unavailable')return null;annTranslate.c[k]=await Translator.create({sourceLanguage:src,targetLanguage:dst})}
   const T=annTranslate.c[k];const out=[];for(const ln of String(text).split('\n'))out.push(ln.trim()?await T.translate(ln):ln);return out.join('\n')}catch(e){return null}}
-function cannAdmRender(A,put){const c=(ACC.user&&ACC.user.mk)||{};if(!MKA.cann)MKA.cann=(Array.isArray(c.ann)?c.ann:[]).map(a=>JSON.parse(JSON.stringify(a)));const L=MKA.cann,ed=MKA.cannEd;
-  const cities=Object.keys(CITIES).filter(k=>!/^nm/.test(k)&&document.querySelector('#cityMenu [data-city="'+k+'"]'));
-  const dt=x=>x?new Date(x).toLocaleString(LANG==='cs'?'cs':LANG,{dateStyle:'short',timeStyle:'short'}):'';
+function cannAdmRender(A,put){const c=(ACC.user&&ACC.user.mk)||{};
+  if(!MKA.cann)MKA.cann=JSON.parse(JSON.stringify(Array.isArray(c.ann)&&(c.ann.length||c.annSet)?c.ann:annList()));const L=MKA.cann;MKA.co=MKA.co||new Set();
+  const cities=Object.keys(CITIES).filter(k=>document.querySelector('#cityMenu [data-city="'+k+'"]')).sort((a,b)=>CITIES[a][0].localeCompare(CITIES[b][0],'pl'));
   const loc=x=>{if(!x)return '';const d=new Date(x);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())};
-  const st=()=>document.getElementById('admSt'),save=async()=>{const S=st();if(S)S.textContent=trS('Zapisywanie…');const ok=await put({ann:L.map(({id,c,title,text,from,to,lang,tr})=>({id,c,title,text,from,to,lang,tr}))});if(ok){if(S)S.textContent=trS('Zapisano.');CFG.ann=((ACC.user.mk||{}).ann)||L;self.ANN_LIST=CFG.ann;annRefresh()}return ok};
-  if(ed){const a=ed;const others=LANGS.map(x=>x[0]).filter(l=>l!==(a.lang||'pl'));
-    A.innerHTML=`<div class="admHRow"><h3>${esc(trS(a._new?'Nowe ogłoszenie':'Edycja ogłoszenia'))}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div>
-     <div class="admRows annEd"><div class="admRow"><span>${esc(trS('Miasto'))}</span><button type="button" class="btPick" id="annCity" aria-haspopup="dialog">${esc(CITIES[a.c]?CITIES[a.c][0]:'')}</button></div>
-      <label class="admRow"><span>${esc(trS('Tytuł'))}</span><input class="tdIn" id="annTitle" maxlength="200" value="${esc(a.title||'')}"></label>
-      <label class="admRow annTx"><span>${esc(trS('Treść'))}</span><textarea class="tdIn" id="annText" rows="4" maxlength="4000">${esc(a.text||'')}</textarea></label>
-      <label class="admRow"><span>${esc(trS('Od'))}</span><input class="tdIn" type="datetime-local" id="annFrom" value="${loc(a.from)}"></label>
-      <label class="admRow"><span>${esc(trS('Do'))}</span><input class="tdIn" type="datetime-local" id="annTo" value="${loc(a.to)}"></label></div>
-     <div class="admHRow"><h3>${esc(trS('Tłumaczenia'))}</h3>${admIcB('id="annTrAll"','tr','Przetłumacz')}</div>
-     <div class="admMsgs">${others.map(l=>{const t=(a.tr||{})[l]||{};return `<div class="admMsgI open"><div class="admMsgN"><b>${esc(l.toUpperCase())}</b><span class="admMsgP">${esc(langNm(l))}</span></div><div class="admMsgB"><label><span>${esc(trS('Tytuł'))}</span><input class="tdIn" data-trl="${l}" data-trk="title" maxlength="200" value="${esc(t.title||'')}"></label><label><span>${esc(trS('Treść'))}</span><textarea class="tdIn" rows="3" data-trl="${l}" data-trk="text" maxlength="4000">${esc(t.text||'')}</textarea></label></div></div>`}).join('')}</div>
-     <div class="accRow admMFoot">${admLbB('id="annSave"','save','Zapisz')}${admLbB('id="annCancel"','undo','Anuluj')}</div>`;
-    const rd=()=>{a.title=document.getElementById('annTitle').value.trim();a.text=document.getElementById('annText').value.trim();const f=document.getElementById('annFrom').value,t=document.getElementById('annTo').value;a.from=f?new Date(f).toISOString():null;a.to=t?new Date(t).toISOString():null;
-      a.tr=a.tr||{};A.querySelectorAll('[data-trl]').forEach(x=>{const o=a.tr[x.dataset.trl]=a.tr[x.dataset.trl]||{};o[x.dataset.trk]=x.value.trim()})};
-    // (tłumaczenie: puste pola – i wszystkie, gdy zmienił się tekst źródłowy od ostatniego tłumaczenia)
-    const trAll=async(force)=>{rd();const S=st();if(!('Translator' in self)){if(S)S.textContent=trS('Ta przeglądarka nie tłumaczy – wpisz tłumaczenia ręcznie.');return}if(S)S.textContent=trS('Tłumaczenie…');
-      const src=a.lang||'pl',sig=a.title+'\n'+a.text,chg=a._sig!==sig;let n=0;
-      for(const l of others){const o=a.tr[l]=a.tr[l]||{};if(!force&&!chg&&o.title&&o.text)continue;const tt=await annTranslate(a.title,src,l),tx=await annTranslate(a.text,src,l);if(tt==null&&tx==null)continue;
-        if(tt!=null)o.title=tt;if(tx!=null)o.text=tx;n++;const i1=A.querySelector(`[data-trl="${l}"][data-trk="title"]`),i2=A.querySelector(`[data-trl="${l}"][data-trk="text"]`);if(i1)i1.value=o.title||'';if(i2)i2.value=o.text||''}
-      a._sig=sig;if(S)S.textContent=n?trS('Przetłumaczono.'):''};
-    document.getElementById('annTrAll').onclick=()=>trAll(true);
-    document.getElementById('annCancel').onclick=()=>{MKA.cannEd=null;MKA.cann=null;cannAdmRender(A,put)};
-    document.getElementById('annSave').onclick=async()=>{rd();if(!a.title){st().textContent=trS('Wpisz tytuł.');return}await trAll(false);rd();
-      const i=L.findIndex(x=>x.id===a.id);const o=Object.assign({},a);delete o._new;delete o._sig;if(i<0)L.unshift(o);else L[i]=o;if(await save()){MKA.cannEd=null;cannAdmRender(A,put)}};
-    document.getElementById('annCity').onclick=()=>{const m=document.createElement('div');m.className='alertDlg';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-      m.innerHTML=`<div class="alertBox depBox"><div class="depHead"><h2>${esc(trS('Miasto'))}</h2><button type="button" class="depX" aria-label="${esc(trS('Zamknij'))}">×</button></div><div class="depBody permCityL">${cities.map(k=>`<button type="button" class="accBtn" data-c="${k}">${esc(CITIES[k][0])}</button>`).join('')}</div></div>`;
-      document.body.appendChild(m);const cl=()=>m.remove();m.querySelector('.depX').onclick=cl;m.onclick=e=>{if(e.target===m)cl()};
-      m.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{a.c=x.dataset.c;document.getElementById('annCity').textContent=CITIES[a.c][0];cl()})};
-    return}
+  const LG=LANGS.map(x=>x[0]);const cn=k=>CITIES[k]?CITIES[k][0]:k;
   A.innerHTML=`<div class="admHRow"><h3>${esc(CANN_L())}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div>
-   <div class="admMsgs">${L.length?L.map((a,i)=>{const past=a.to&&Date.parse(a.to)<=Date.now();return `<div class="admMsgI${past?' annPast':''}"><div class="admMsgN"><b>${esc(CITIES[a.c]?CITIES[a.c][0]:a.c)}</b><span class="admMsgP">${esc(a.title)}${a.from||a.to?` <small>${esc(dt(a.from))}${a.to?' – '+esc(dt(a.to)):''}</small>`:''}</span>${admIcB(`data-aed="${i}"`,'edit','Edytuj')}${admIcB(`data-adel="${i}"`,'trash','Usuń')}</div></div>`}).join(''):`<p class="hint">${esc(trS('Brak ogłoszeń.'))}</p>`}</div>
-   <div class="accRow admMFoot">${admLbB('id="annAdd"','plus','Dodaj ogłoszenie')}</div>`;
-  document.getElementById('annAdd').onclick=()=>{MKA.cannEd={id:Math.random().toString(36).slice(2,12),c:city,title:'',text:'',from:null,to:null,lang:LANG==='pl'||!LANGS.some(x=>x[0]===LANG)?'pl':LANG,tr:{},_new:true};cannAdmRender(A,put)};
-  A.querySelectorAll('[data-aed]').forEach(b=>b.onclick=()=>{MKA.cannEd=JSON.parse(JSON.stringify(L[+b.dataset.aed]));MKA.cannEd._sig=MKA.cannEd.title+'\n'+MKA.cannEd.text;cannAdmRender(A,put)});
-  A.querySelectorAll('[data-adel]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.adel;const x=L[i];L.splice(i,1);if(!await save())L.splice(i,0,x);cannAdmRender(A,put)})}
+   <div class="admMsgs">${L.map((a,i)=>{const op=MKA.co.has(a.id),past=a.to&&Date.parse(a.to)<=Date.now();return `<div class="admMsgI${op?' open':''}${past?' annPast':''}" data-ai="${i}"><div class="admMsgN" data-ax="${i}" role="button" tabindex="0" aria-expanded="${op}"><b>${esc(cn(a.c))}</b><span class="admMsgP">${esc(a.title||'')}</span>${admIcB(`data-atr="${i}"`,'tr','Przetłumacz')}${admIcB(`data-adel="${i}"`,'trash','Usuń')}</div>
+     <div class="admMsgB">
+      <label><span>${esc(trS('Miasto'))}</span><select data-af="c" aria-label="${esc(trS('Miasto'))}">${optsH(cities.map(k=>[k,cn(k)]),a.c)}</select></label>
+      <label><span>${esc(trS('Wyświetlanie'))}</span><select data-af="box" aria-label="${esc(trS('Wyświetlanie'))}">${optsH([['0',trS('Pasek komunikatów')],['1',trS('Ramka nad rozkładami')]],a.box?'1':'0')}</select></label>
+      <label><span>${esc(trS('Od'))}</span><input class="tdIn" type="datetime-local" data-af="from" value="${loc(a.from)}"></label>
+      <label><span>${esc(trS('Do'))}</span><input class="tdIn" type="datetime-local" data-af="to" value="${loc(a.to)}"></label>
+      ${LG.map(l=>{const t=l===(a.lang||'pl')?a:((a.tr||{})[l]||{});return `<label><span>${esc(langNm(l))}</span><div class="annTwo"><textarea class="tdIn" rows="1" maxlength="200" data-al="${l}" data-ak="title" placeholder="${esc(trS('Tytuł'))}">${esc(t.title||'')}</textarea><textarea class="tdIn" rows="1" maxlength="4000" data-al="${l}" data-ak="text" placeholder="${esc(trS('Treść'))}">${esc(t.text||'')}</textarea></div></label>`}).join('')}
+     </div></div>`}).join('')}</div>
+   <div class="accRow admMFoot">${admLbB('id="annAdd"','plus','Dodaj komunikat')}</div>`;
+  const st=()=>document.getElementById('admSt');
+  const save=async()=>{const S=st();if(S)S.textContent=trS('Zapisywanie…');const ok=await put({ann:L.filter(a=>(a.title||'').trim()).map(({id,c,title,text,from,to,lang,tr,box})=>({id,c,title,text,from,to,lang,tr,box:!!box}))});
+    if(ok){const T=st();if(T)T.textContent=trS('Zapisano.');self.ANN_LIST=CFG.ann=((ACC.user.mk||{}).ann)||L;annRefresh()}return ok};
+  const autoSave=now=>{clearTimeout(MKA.annT);MKA.annT=setTimeout(save,now?0:900)};
+  const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};A.querySelectorAll('.admMsgI.open textarea').forEach(grow);
+  // (tłumaczenie przeglądarką: z tekstu źródłowego na pozostałe języki; puste pola – albo wszystkie, gdy zmieniono źródło)
+  const trOne=async(i,all)=>{const a=L[i],src=a.lang||'pl';if(!('Translator' in self)){const S=st();if(S)S.textContent=trS('Ta przeglądarka nie tłumaczy – wpisz tłumaczenia ręcznie.');return}
+    const S=st();if(S)S.textContent=trS('Tłumaczenie…');a.tr=a.tr||{};let n=0;
+    for(const l of LG){if(l===src)continue;const o=a.tr[l]=a.tr[l]||{};if(!all&&o.title&&(o.text||!a.text))continue;const tt=await annTranslate(a.title,src,l),tx=a.text?await annTranslate(a.text,src,l):'';if(tt==null)continue;o.title=tt;o.text=tx||'';n++;
+      const it=A.querySelector(`.admMsgI[data-ai="${i}"]`);if(it){const f1=it.querySelector(`[data-al="${l}"][data-ak="title"]`),f2=it.querySelector(`[data-al="${l}"][data-ak="text"]`);if(f1){f1.value=o.title;grow(f1)}if(f2){f2.value=o.text;grow(f2)}}}
+    const T=st();if(T)T.textContent=n?trS('Przetłumaczono.'):'';if(n)autoSave(true)};
+  A.querySelectorAll('[data-ax]').forEach(h=>{const tg=e=>{if(e.target.closest('[data-adel],[data-atr]'))return;const a=L[+h.dataset.ax],it=h.parentElement;if(MKA.co.has(a.id))MKA.co.delete(a.id);else MKA.co.add(a.id);it.classList.toggle('open');h.setAttribute('aria-expanded',it.classList.contains('open'));it.querySelectorAll('textarea').forEach(grow)};
+    h.onclick=tg;h.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===h){e.preventDefault();tg(e)}}});
+  A.querySelectorAll('.admMsgI').forEach(it=>{const i=+it.dataset.ai,a=L[i];
+    it.querySelectorAll('[data-af]').forEach(f=>f.onchange=()=>{const k=f.dataset.af;if(k==='c'){a.c=f.value;it.querySelector('.admMsgN>b').textContent=cn(a.c)}else if(k==='box')a.box=f.value==='1';else a[k]=f.value?new Date(f.value).toISOString():null;autoSave(true)});
+    it.querySelectorAll('[data-al]').forEach(t=>{t.oninput=()=>{const l=t.dataset.al,k=t.dataset.ak;if(l===(a.lang||'pl')){a[k]=t.value;if(k==='title')it.querySelector('.admMsgP').textContent=t.value;a._chg=true}else{a.tr=a.tr||{};(a.tr[l]=a.tr[l]||{})[k]=t.value}grow(t);autoSave()};
+      t.onblur=()=>{if(a._chg&&t.dataset.al===(a.lang||'pl')){a._chg=false;trOne(i,true)}}})});   // (po zmianie tekstu źródłowego – tłumaczenia od nowa)
+  A.querySelectorAll('[data-atr]').forEach(b=>b.onclick=e=>{e.stopPropagation();trOne(+b.dataset.atr,true)});
+  A.querySelectorAll('[data-adel]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.adel;L.splice(i,1);cannAdmRender(A,put);autoSave(true)});
+  document.getElementById('annAdd').onclick=()=>{if(L.length>=100)return;const a={id:Math.random().toString(36).slice(2,12),c:CITIES[city]?city:'gda',title:'',text:'',from:null,to:null,lang:'pl',tr:{},box:false};L.push(a);MKA.co.add(a.id);cannAdmRender(A,put);
+    const t=A.querySelector(`.admMsgI[data-ai="${L.length-1}"] [data-al="pl"][data-ak="title"]`);if(t)t.focus()}}
 function admMkRender(){const A=document.getElementById('admMk');if(!A)return;const c=(ACC.user&&ACC.user.mk)||{},P=mkPerm(),v=MKA.view;
   const put=async(n,st)=>{try{const r=await accApi('admin/ustawienia',{method:'PUT',body:n});ACC.user.mk=r;if(Object.keys(n).some(k=>!(k in (r||{})))){const s=document.getElementById(st||'admSt');if(s)s.textContent=trS('Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js.');return false}return true}catch(e){const s=document.getElementById(st||'admSt');if(s)s.textContent=trS('Nie udało się zapisać.');return false}};
   // (bez przycisku powrotu – powrót do kafelków przyciskiem wstecz przeglądarki, systemu albo myszy)
@@ -8166,7 +8172,7 @@ function compApply(){const h=document.documentElement;[...h.classList].filter(c=
   const v=typeof NAV_CUR!=='undefined'?NAV_CUR:'';if(v&&compOff(v)){const t=document.querySelector('nav.rail [data-nav=tt]');if(t)t.click()}
   if(typeof navApply==='function')navApply()}
 // the settings for every visitor (logged in or not), read once at the start: the components, the approved proposals
-async function cfgLoad(){if(!RT_PROXY)return;try{const r=await fetch(RT_PROXY+'konto/konfig',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(r.ok){const j=await r.json();CFG.comp=j.comp||null;CFG.ok=Array.isArray(j.ok)?j.ok:[];CFG.ann=Array.isArray(j.ann)?j.ann:[];self.ANN_LIST=CFG.ann;annRefresh()}}catch(e){}compApply();if(typeof propApplyAll==='function')propApplyAll()}
+async function cfgLoad(){if(!RT_PROXY)return;try{const r=await fetch(RT_PROXY+'konto/konfig',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(r.ok){const j=await r.json();CFG.comp=j.comp||null;CFG.ok=Array.isArray(j.ok)?j.ok:[];CFG.ann=Array.isArray(j.ann)&&(j.ann.length||j.annSet)?j.ann:null;   /* (pusta lista bez znacznika zapisu: jeszcze nic nie zapisano – domyślne) */self.ANN_LIST=CFG.ann;annRefresh()}}catch(e){}compApply();if(typeof propApplyAll==='function')propApplyAll()}
 // the sections and options given to single accounts: every account in one window – searched, filtered, its grants as chips
 // (× takes one back), one added from a list, or one given to (taken from) all the accounts ticked at once; saved as it changes
 function compUDlg(U,accs,allK,put,done){const D=document.createElement('div');D.className='alertDlg depDlg compUDlg';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');D.setAttribute('aria-label',trS('Dostęp dla wybranych kont'));

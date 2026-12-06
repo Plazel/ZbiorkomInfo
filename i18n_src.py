@@ -1074,6 +1074,8 @@ ROWS = [
     ("Brandenburg", "Brandenburg", "Brandenburg", "Brandenbursko", "Braniborsko"),
     ("Bayern", "Bavaria", "Bayern", "Bavorsko", "Bavorsko"),
     ("Nordrhein-Westfalen", "North Rhine-Westphalia", "Nordrhein-Westfalen", "Severné Porýnie-Vestfálsko", "Severní Porýní-Vestfálsko"),
+    ("Pasek komunikatów", "Notice bar", "Meldungsleiste", "Lišta oznámení", "Lišta oznámení"),
+    ("Ramka nad rozkładami", "Box above the timetables", "Kasten über den Fahrplänen", "Rámček nad cestovnými poriadkami", "Rámeček nad jízdními řády"),
 ]
 
 WEEKDAYS = {
