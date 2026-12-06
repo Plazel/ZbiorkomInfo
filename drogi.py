@@ -51,6 +51,7 @@ class TileRouter:
             log('  kafelek %s pominięty: %s' % (j, err)); return j, {}
         self.adj = collections.defaultdict(dict)   # node -> {node: (cost, metres)}
         self.ll = {}
+        self.rings = []   # (środki rond – do sprawdzenia starszych przebiegów)
         lines = []
         with concurrent.futures.ThreadPoolExecutor(6) as ex:
             for (tx, ty), L in ex.map(one, jobs):
@@ -61,7 +62,17 @@ class TileRouter:
                     for part in parts:
                         nodes = [(round((tx + px / ext) * 4096), round((ty + py / ext) * 4096)) for px, py in part]
                         nodes = [n for i, n in enumerate(nodes) if i == 0 or n != nodes[i - 1]]
-                        if len(nodes) > 1: lines.append((nodes, c, ow, props.get('brunnel')))
+                        # (rondo – mała zamknięta pętla jezdni: w pliku bez znacznika jednokierunkowości, bo w OSM wynika ona z
+                        #  junction=roundabout; ruch prawostronny – przeciwnie do ruchu wskazówek zegara. Bez tego trasa w jedną stronę
+                        #  była odwróceniem drugiej: autobus jechał rondem pod prąd)
+                        ow_p = ow   # (osobno dla każdej części: obiekt w kafelku łączy wiele dróg tej samej klasy)
+                        if ow == 0 and len(nodes) >= 5 and nodes[0] == nodes[-1] and props.get('class') not in ('path', 'track'):
+                            xs_ = [n[0] for n in nodes]; ys_ = [n[1] for n in nodes]
+                            if max(xs_) - min(xs_) < 260 and max(ys_) - min(ys_) < 260:
+                                ar = sum(nodes[i][0] * nodes[i + 1][1] - nodes[i + 1][0] * nodes[i][1] for i in range(len(nodes) - 1))
+                                if ar > 0: nodes = nodes[::-1]   # (osie kafelka: y w dół – przeciwnie do wskazówek zegara to pole ujemne)
+                                ow_p = 1; self.rings.append(((min(xs_) + max(xs_)) / 2, (min(ys_) + max(ys_)) / 2))
+                        if len(nodes) > 1: lines.append((nodes, c, ow_p, props.get('brunnel')))
         for nodes, c, ow, br in lines:
             for a, b in zip(nodes, nodes[1:]): self._edge(a, b, c, ow)
         # line ends that stop just short of another road (vertices dropped by the tiles' simplification): join them

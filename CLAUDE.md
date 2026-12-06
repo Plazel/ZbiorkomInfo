@@ -39,3 +39,11 @@
 - **Panel administratora – reguła `.admMsgI label span{width:6.5em!important}`** dotyczy KAŻDEGO `span` w etykiecie (także
   przycisku listy `.ssel>span`) – kontenery w etykietach jako `div`, a `.ssel>span` nadpisany. `flex:1 1 0%` na textarea w kolumnie
   flex ściska ją do jednej linii.
+- **Ronda nie mają `oneway` w kafelkach OpenFreeMap** – zamknięty pierścień drogi wykrywać samemu (drogi.py) i ustawiać kierunek
+  przeciwny do ruchu wskazówek zegara. Właściwości obiektu wieloczęściowego są wspólne dla wszystkich części – kierunek tylko na część.
+- **Kolory z pliku przewoźnika omijają regułę częstotliwości** – kolory z feedu tylko tam, gdzie to zamierzone (metro/S-Bahn), nie dla całych miast.
+- **Kursy „atrapy” w GTFS** (dwa razy ten sam przystanek, zero minut – Bratysława ❄) tworzyły nieistniejący kierunek – pomijać kursy z <2 różnymi przystankami.
+- **GTFS-RT bez `vehicle.id`** (OVapi – Amsterdam, Haga): wszystkie pojazdy miały ten sam klucz i rysował się jeden. Klucz: vehicle.id → id encji → numer+kurs.
+- **Entur (Oslo) podaje w trip updates tylko opóźnienia, bez czasów** – pozycje z rozkładu przesuniętego o opóźnienie (estVehicles + rtRunDelays).
+- **Testy Playwright z czasem rozkładowym: ustawić `timezoneId`** (Europe/Warsaw / Europe/Oslo) – domyślnie UTC i kursy się „nie zgadzają”.
+- **Przesunięcie linii równoległych (updatePar)** zmieniane skokowo dawało uskok linii i przystanek obok niej – wygładzane na kilku szerokościach.

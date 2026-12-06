@@ -1076,6 +1076,10 @@ ROWS = [
     ("Nordrhein-Westfalen", "North Rhine-Westphalia", "Nordrhein-Westfalen", "Severné Porýnie-Vestfálsko", "Severní Porýní-Vestfálsko"),
     ("Pasek komunikatów", "Notice bar", "Meldungsleiste", "Lišta oznámení", "Lišta oznámení"),
     ("Ramka nad rozkładami", "Box above the timetables", "Kasten über den Fahrplänen", "Rámček nad cestovnými poriadkami", "Rámeček nad jízdními řády"),
+    ("Frankfurt nad Menem", "Frankfurt am Main", "Frankfurt am Main", "Frankfurt nad Mohanom", "Frankfurt nad Mohanem"),
+    ("Hessen", "Hesse", "Hessen", "Hesensko", "Hesensko"),
+    ('Pozycje pojazdów estymowane są na podstawie rozkładów', 'Vehicle positions are estimated from timetables', 'Fahrzeugpositionen werden anhand der Fahrpläne geschätzt', 'Polohy vozidiel sú odhadované na základe cestovných poriadkov', 'Polohy vozidel jsou odhadovány na základě jízdních řádů'),
+    ('Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach', 'Vehicle positions are estimated from timetables and delay data', 'Fahrzeugpositionen werden anhand der Fahrpläne und Verspätungsdaten geschätzt', 'Polohy vozidiel sú odhadované na základe cestovných poriadkov a údajov o meškaní', 'Polohy vozidel jsou odhadovány na základě jízdních řádů a údajů o zpoždění'),
 ]
 
 WEEKDAYS = {

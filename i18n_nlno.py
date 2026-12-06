@@ -1074,9 +1074,13 @@ NLNO = {
     'Nordrhein-Westfalen': ('Noordrijn-Westfalen', 'Nordrhein-Westfalen'),
     'Pasek komunikatów': ('Meldingenbalk', 'Meldingslinje'),
     'Ramka nad rozkładami': ('Kader boven de dienstregelingen', 'Ramme over rutetabellene'),
+    'Frankfurt nad Menem': ('Frankfurt am Main', 'Frankfurt am Main'),
+    'Hessen': ('Hessen', 'Hessen'),
 }
 
 WEEKDAYS_NLNO = {
  'nl': ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],
  'no': ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],
+    'Pozycje pojazdów estymowane są na podstawie rozkładów': ('Voertuigposities worden geschat op basis van dienstregelingen', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller'),
+    'Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach': ('Voertuigposities worden geschat op basis van dienstregelingen en vertragingsgegevens', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller og forsinkelsesdata'),
 }

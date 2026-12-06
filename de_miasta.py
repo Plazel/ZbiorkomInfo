@@ -27,9 +27,10 @@ CITIES = {
     # Frankfurt (Oder): SVF (Stadtverkehrsgesellschaft Frankfurt (Oder)) z pliku VBB; München: MVG (swm-07) z pliku MVV (bez autobusów
     # zastępczych S-Bahn); Köln: KVB (1) z pliku VRS; Kiel: KVG (601) i promy SFK (1150) z pliku Szlezwika-Holsztyna
     'ffo': {'agencies': {'84'}, 'stop_prefix': None},
-    'muc': {'agencies': {'swm-07'}, 'stop_prefix': None},
+    'muc': {'agencies': {'swm-07', 'ddb-800725'}, 'stop_prefix': None},   # (ddb-800725: S-Bahn München – DB Regio Bayern, w pliku MVV)
     'kol': {'agencies': {'1'}, 'stop_prefix': None},
     'kie': {'agencies': {'601', '1150'}, 'stop_prefix': None},
+    'ffm': {'agencies': None, 'stop_prefix': None, 'agency_name': ('traffiQ',)},   # (gtfs.de: traffiQ – sieć miejska Frankfurtu nad Menem; numer agencji bywa inny – zapasowo po nazwie)
 }
 HVV_SEARCH = ('https://suche.transparenz.hamburg.de/api/3/action/package_search?q=hvv%20Rohdaten%20GTFS'
               '&sort=metadata_modified%20desc&rows=5')
