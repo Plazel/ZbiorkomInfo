@@ -5,12 +5,20 @@ stops of the area – those with its code and every stop its lines call at.
     python ixsplit.py [data]"""
 import collections, json, os, sys
 
-SEP = ('km', 'byd', 'ns', 'poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm', 'ams', 'haa', 'osl', 'brn', 'ost')   # as SEP_AREAS in index.html
+import re
+# (obszary odczytywane z SEP_AREAS w index.html – wcześniej lista przepisana ręcznie nie miała nowych miast: ich linie trafiały do
+#  tri.json, a strona po braku data/ix/<miasto>.json wczytywała cały index.json – kilka MB – przy każdej zmianie miasta)
+_HTML = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html')
+SEP = tuple(a for a in re.findall(r"'(\w+)'", re.search(r'const SEP_AREAS=\[([^\]]*)\]', open(_HTML, encoding='utf-8').read()).group(1)) if a != 'nm')
 
 
-def area_of(r):
+def areas_of(r):
+    """every area the line belongs to – a line of two cities (pociągi Krynica–Nowy Sącz: c = km, ns) goes into both files;
+    earlier only a line of one area got its area and such lines landed in tri.json, missing from both cities"""
     c = r.get('c') or []
-    return next((a for a in SEP if c and all(x == a for x in c)), 'tri')
+    out = {x for x in c if x in SEP}
+    if not c or any(x not in SEP for x in c): out.add('tri')
+    return out
 
 
 def build(out):
@@ -18,11 +26,12 @@ def build(out):
     stops = idx['stops']; routes = idx['routes']
     if not isinstance(routes, list): return 0
     by = collections.defaultdict(list)
-    for r in routes: by[area_of(r)].append(r)
+    for r in routes:
+        for a in areas_of(r): by[a].append(r)
     used = collections.defaultdict(set)   # area -> stop ids its lines call at
     packs = {}
     for r in routes:
-        a = area_of(r); L = None
+        A = areas_of(r); L = None
         if r.get('rp'):
             if r['rp'] not in packs:
                 try: packs[r['rp']] = json.load(open(os.path.join(out, 'rp', r['rp'] + '.json'), encoding='utf-8'))
@@ -32,7 +41,8 @@ def build(out):
             try: L = json.load(open(os.path.join(out, 'r', r['id'] + '.json'), encoding='utf-8'))
             except Exception: L = None
         for d in (L or {}).get('dirs', []):
-            for s in d.get('stops', []): used[a].add(s[0])
+            for s in d.get('stops', []):
+                for a in A: used[a].add(s[0])
     cities = sorted({v[4] for v in stops.values() if len(v) > 4 and v[4]})
     head = {k: v for k, v in idx.items() if k not in ('stops', 'routes')}
     dest = os.path.join(out, 'ix'); os.makedirs(dest, exist_ok=True)

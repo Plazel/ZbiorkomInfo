@@ -54,3 +54,8 @@
   zapisany jako typ 0) musi być na początku funkcji. Po zmianie sprawdzić funkcję wyciętą z build.py (`ast` + `exec`) na prawdziwych typach.
 - **Nazwy sekcji w wąskiej kolumnie (128 px)**: długie złożenia (niem., nid., norw.) wychodziły pod numery linii. Krótsze tłumaczenie
   albo miękki dywiz `­` w złożeniu; po zmianie tłumaczeń sprawdzić `scrollWidth > clientWidth` nagłówków `.shead` we wszystkich językach.
+- **Lista obszarów przepisana w kilku plikach rozjeżdża się** (ixsplit.py nie miał nowych miast → brak data/ix/<miasto>.json →
+  strona wczytywała cały index.json, kilka MB, przy każdej zmianie miasta). ixsplit czyta SEP_AREAS z index.html; linia kilku
+  obszarów (pociągi km+ns) trafia do każdego z nich. Nowe miasto: sprawdzić, że powstał jego plik w data/ix.
+- **Sekcje Nowego Sącza wypisane ręcznie** (`city==='ns'`) – nowy rodzaj linii (kolej) trzeba tam dopisać, inaczej znika z listy.
+- **Podpis źródła z ogólną regułą „reszta = mkuran.pl”** dawał nieprawdziwe źródło każdemu nowemu przewoźnikowi – tylko jawne wpisy.

@@ -1085,4 +1085,6 @@ WEEKDAYS_NLNO = {
     'Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach': ('Voertuigposities worden geschat op basis van dienstregelingen en vertragingsgegevens', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller og forsinkelsesdata'),
     'w Bergen': ('in Bergen', 'i Bergen'),
     'Vestland': ('Vestland', 'Vestland'),
+    'Linie miejskie': ('Stadslijnen', 'Bylinjer'),
+    'Linie podmiejskie': ('Voorstadslijnen', 'Forstadslinjer'),
 }

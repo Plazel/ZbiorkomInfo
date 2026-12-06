@@ -1907,7 +1907,7 @@ const SYNC_K=/^ztm\.(dbdAuto|dbdIn|custom|theme|lang|a11y|hideVar|hideDepot|exp[
 /* ---- interface language: pl (as written in the page), en, de, sk, cs. The page is written in Polish; for another language every
    text and tooltip shown is swapped for its translation (I18N, from i18n_src.py via build_i18n.py), also what is drawn later
    (a MutationObserver). Names of stops and lines stay as they are. ---- */
-/*I18N*/const I18N={"d":{},"wd":{"pl":["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"],"en":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"de":["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],"sk":["nedeľa","pondelok","utorok","streda","štvrtok","piatok","sobota"],"cs":["neděle","pondělí","úterý","středa","čtvrtek","pátek","sobota"],"nl":["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"],"no":["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"],"Pozycje pojazdów estymowane są na podstawie rozkładów":["Voertuigposities worden geschat op basis van dienstregelingen","Kjøretøyposisjoner er beregnet ut fra rutetabeller"],"Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach":["Voertuigposities worden geschat op basis van dienstregelingen en vertragingsgegevens","Kjøretøyposisjoner er beregnet ut fra rutetabeller og forsinkelsesdata"],"w Bergen":["in Bergen","i Bergen"],"Vestland":["Vestland","Vestland"]},"ph":{}};/*/I18N*/
+/*I18N*/const I18N={"d":{},"wd":{"pl":["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"],"en":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"de":["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],"sk":["nedeľa","pondelok","utorok","streda","štvrtok","piatok","sobota"],"cs":["neděle","pondělí","úterý","středa","čtvrtek","pátek","sobota"],"nl":["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"],"no":["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"],"Pozycje pojazdów estymowane są na podstawie rozkładów":["Voertuigposities worden geschat op basis van dienstregelingen","Kjøretøyposisjoner er beregnet ut fra rutetabeller"],"Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach":["Voertuigposities worden geschat op basis van dienstregelingen en vertragingsgegevens","Kjøretøyposisjoner er beregnet ut fra rutetabeller og forsinkelsesdata"],"w Bergen":["in Bergen","i Bergen"],"Vestland":["Vestland","Vestland"],"Linie miejskie":["Stadslijnen","Bylinjer"],"Linie podmiejskie":["Voorstadslijnen","Forstadslinjer"]},"ph":{}};/*/I18N*/
 const LANGS=[['pl','Polski'],['en','English'],['de','Deutsch'],['sk','Slovenčina'],['cs','Čeština'],['nl','Nederlands'],['no','Norsk']];
 var LANG=store.get('ztm.lang','pl');if(!LANGS.some(x=>x[0]===LANG))LANG='pl';
 document.documentElement.lang=LANG;
@@ -2101,7 +2101,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796582697;
+const APP_BUILD=1796583580;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2216,7 +2216,8 @@ function sections(){
    {name:'Linie podmiejskie',icon:'bus',lines:by(r=>r.g==='p')},
    {name:'Linie nocne',icon:'night',lines:by(r=>r.g==='n')},
    {name:'Komunikacja Gminy Podegrodzie',icon:'bus',lines:by(r=>r.op==='Gmina Podegrodzie')},
-   {name:'Przewoźnicy prywatni',icon:'bus',lines:by(r=>r.cat==='priv')}].filter(s=>s.lines.length);
+   {name:'Przewoźnicy prywatni',icon:'bus',lines:by(r=>r.cat==='priv')},
+   {name:'Kolej',icon:'rail',lines:by(r=>r.t==='rail')}].filter(s=>s.lines.length);   /* (pociągi przez Nowy Sącz – były w danych, ale lista sekcji miasta ich nie miała) */
   // the Tricity: letter lines are fast buses; Cxx, 3xx, 6x and 6xx run for a season or an occasion; 9x and 9xx replace others
   const tri=['gda','sop','gdy','all'].includes(city);
   // (Berlin, Hamburg: komunikacja zastępcza o numerze linii – tramwaju, autobusu, S-Bahn, U-Bahn – nie osobna linia: zaznaczona na
@@ -2508,13 +2509,21 @@ function weekDate(day){if(day==='x')return XD_CUR;if(day==='p')return XP_CUR;con
 const SRC_OF=[[o=>o==='ZTM Gdańsk','ZTM Gdańsk','https://ckan.multimediagdansk.pl/dataset/tristar'],[o=>o==='ZKM Gdynia','ZKM Gdynia','https://zkmgdynia.pl'],
   [o=>o==='ZDMiKP Bydgoszcz','mkuran.pl','https://mkuran.pl/gtfs/'],[o=>o==='ZTM Poznań','ZTM Poznań','https://www.ztm.poznan.pl/pl/dla-deweloperow/'],
   [o=>o==='MPK Łódź','ZDiT Łódź','https://otwarte.miasto.lodz.pl'],[o=>o==='MPK Wrocław'||o==='ZTM Lublin','zbiorkom.live','https://zbiorkom.live'],[o=>o==='DPB Bratislava','DPB (data.bratislava.sk)','https://data.bratislava.sk/pages/gtfs_navod'],[o=>o==='GVB Amsterdam'||o==='HTM Den Haag','OVapi','https://gtfs.ovapi.nl/'],[o=>o==='Ruter Oslo','Entur','https://developer.entur.org/'],[o=>o==='DPMB Brno','KORDIS JMK (data.brno.cz)','https://data.brno.cz/datasets/379d2e9a7907460c8ca7fda1f3e84328/about'],[o=>o==='DPO Ostrava','CIS JŘ – Patrick Zandl (CC BY 4.0)','https://github.com/tangero/jizdni-rady-czech-republic'],[o=>o==='PID Praha','PID','https://pid.cz/o-systemu/opendata/'],
-  [o=>o==='Aktiv Bus Flensburg','gtfs.de','https://gtfs.de'],[o=>o==='VBB Berlin','VBB','https://www.vbb.de/vbb-services/api-open-data/datensaetze/'],[o=>o==='hvv Hamburg','hvv (Transparenzportal Hamburg)','https://suche.transparenz.hamburg.de/?q=hvv%20gtfs'],[o=>o==='MZK Wejherowo','mkuran.pl','https://mkuran.pl/gtfs/'],
+  [o=>o==='ZTM GZM','ZTM GZM (otwartedane.metropoliagzm.pl)','https://otwartedane.metropoliagzm.pl'],[o=>o==='MVG München','MVV','https://www.mvv-muenchen.de/fahrplanauskunft/fuer-entwickler/opendata/index.html'],
+  [o=>o==='KVB Köln','VRS','https://www.vrs.de/fahren/fahrplanauskunft/opendata-/-openservice'],[o=>o==='SVF Frankfurt (Oder)','VBB','https://www.vbb.de/vbb-services/api-open-data/datensaetze/'],
+  [o=>o==='traffiQ Frankfurt','gtfs.de','https://gtfs.de'],[o=>o==='Skyss Bergen','Entur','https://developer.entur.org/'],
+  // (Szlezwik-Holsztyn: Kilonia i Flensburg z otwartych danych landu; perony Flensburga z gtfs.de)
+  [o=>['KVG Kiel','Autokraft Kiel GmbH','Aktiv Bus Flensburg','Verkehrsbetriebe Schleswig-Flensburg GmbH','Norddeutsche Verkehrsbetriebe NF Mitte','DB Regio AG Nord','Nordbahn (direkt)','Dänische Staatsbahnen'].includes(o),'NAH.SH (opendata.schleswig-holstein.de)','https://opendata.schleswig-holstein.de/dataset?q=gtfs'],
+  [o=>o==='Aktiv Bus Flensburg','gtfs.de','https://gtfs.de'],
+  // (kolej: pliki przewoźników z zbiorkom.live)
+  [o=>/^(Koleje |POLREGIO|PKP |SKM Warszawa|Warszawska Kolej Dojazdowa)/.test(o),'zbiorkom.live','https://zbiorkom.live'],
+  [o=>o==='SAD Prešov','SAD Prešov',null],[o=>o==='VBB Berlin','VBB','https://www.vbb.de/vbb-services/api-open-data/datensaetze/'],[o=>o==='hvv Hamburg','hvv (Transparenzportal Hamburg)','https://suche.transparenz.hamburg.de/?q=hvv%20gtfs'],[o=>o==='MZK Wejherowo','mkuran.pl','https://mkuran.pl/gtfs/'],
   [o=>o==='ZTP Kraków','ZTP Kraków','https://gtfs.ztp.krakow.pl'],[o=>o==='ZTM Warszawa','zbiorkom.live','https://zbiorkom.live'],
   [o=>o==='MPK Nowy Sącz','MPK Nowy Sącz','https://www.mpk.nowysacz.pl'],[o=>/^Zapopradzie/.test(o),'Zapopradzie','https://zapopradzie.pl'],
   [o=>/^MPGK/.test(o),'MPGK Krynica-Zdrój','https://mpgk-krynica.pl'],[o=>o==='RAFATEX','RAFATEX','https://www.rafatex.pl/rozklad.html'],[o=>o==='Gmina Podegrodzie','Komunikacja Gminy Podegrodzie','https://komunikacjapodegrodzie.pl/rozklad-jazdy/'],
   [o=>/^Linia transgraniczna/.test(o),'krynica.org.pl','https://krynica.org.pl'],
   [o=>o==='NM','NetworkMaker',null],   // (a network drawn in NetworkMaker – the NM cities)
-  [o=>o!=='NM'&&!/^(ZTM|ZKM|ZDMiKP|Zapopradzie|MPGK|MPK |RAFATEX|Gmina Podegrodzie|SAD|Linia transgraniczna|ZTP|MZK|Aktiv Bus|PID|VBB|hvv|DPB|GVB|HTM|Ruter|DPMB|DPO)/.test(o),'mkuran.pl','https://mkuran.pl/gtfs/']];
+  ];   // (bez ogólnego „mkuran.pl” dla nieznanych przewoźników – z mkuran.pl są tylko Bydgoszcz i Wejherowo; wcześniej podpis dostawały też Monachium, Kolonia, Kilonia, GZM, kolej)
 function noteP(ops){const u=[...new Set(ops)],seen=new Set(),out=[];
   for(const [f,n,url] of SRC_OF)if(u.some(f)&&!seen.has(n)){seen.add(n);out.push(url?`<a href="${url}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n))}
   return out.length?trS('Źródło')+': '+out.join(', '):''}
