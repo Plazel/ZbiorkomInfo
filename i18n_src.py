@@ -1084,6 +1084,10 @@ ROWS = [
     ('Vestland', 'Vestland', 'Vestland', 'Vestland', 'Vestland'),
     ('Linie miejskie', 'City lines', 'Stadtlinien', 'Mestské linky', 'Městské linky'),
     ('Linie podmiejskie', 'Suburban lines', 'Vorortlinien', 'Prímestské linky', 'Příměstské linky'),
+    ('Formatowanie', 'Formatting', 'Formatierung', 'Formátovanie', 'Formátování'),
+    ('Pogrubienie', 'Bold', 'Fett', 'Tučné', 'Tučné'),
+    ('Kursywa', 'Italic', 'Kursiv', 'Kurzíva', 'Kurzíva'),
+    ('Podkreślenie', 'Underline', 'Unterstrichen', 'Podčiarknuté', 'Podtržené'),
 ]
 
 WEEKDAYS = {

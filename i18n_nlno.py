@@ -1087,4 +1087,8 @@ WEEKDAYS_NLNO = {
     'Vestland': ('Vestland', 'Vestland'),
     'Linie miejskie': ('Stadslijnen', 'Bylinjer'),
     'Linie podmiejskie': ('Voorstadslijnen', 'Forstadslinjer'),
+    'Formatowanie': ('Opmaak', 'Formatering'),
+    'Pogrubienie': ('Vet', 'Fet'),
+    'Kursywa': ('Cursief', 'Kursiv'),
+    'Podkreślenie': ('Onderstrepen', 'Understreking'),
 }

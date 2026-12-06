@@ -59,3 +59,7 @@
   obszarów (pociągi km+ns) trafia do każdego z nich. Nowe miasto: sprawdzić, że powstał jego plik w data/ix.
 - **Sekcje Nowego Sącza wypisane ręcznie** (`city==='ns'`) – nowy rodzaj linii (kolej) trzeba tam dopisać, inaczej znika z listy.
 - **Podpis źródła z ogólną regułą „reszta = mkuran.pl”** dawał nieprawdziwe źródło każdemu nowemu przewoźnikowi – tylko jawne wpisy.
+- **Tłumaczenie strony (MutationObserver) zmieniało tekst w polach edycji** (textarea, contenteditable): wpisane „linia” → „Linie”,
+  polski tytuł komunikatu po niemiecku. Pola edycji i podgląd tekstu użytkownika w `trSkip`.
+- **`execCommand('bold')` nic nie robił w panelu**, bo reguła `.admMsgI label span{font-weight:700}` sprawiała, że przeglądarka
+  uznawała tekst za już pogrubiony. Pole edycji poza zasięgiem takich reguł (nadpisanie) – test: wywołać przycisk i sprawdzić HTML.
