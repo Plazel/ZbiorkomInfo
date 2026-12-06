@@ -2113,7 +2113,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796585398;
+const APP_BUILD=1796589002;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2368,7 +2368,7 @@ function autoGroups(){
       ['11','16','17'],         // all lines between Zawodzie and Zdrojowa
       ['11','12','16'],         // all lines between Zawodzie and Czarny Potok
       ['6','7','8','9'],             // all lines between Dolna and Zdrojowa Bank (without RX1 and RX11)
-      ['K7','K7P'],['P30','K7']]   // the trains Krynica – Nowy Sącz – Kraków: PKP Intercity (P30), POLREGIO (K7), przyspieszone K7P (łączone jako K7+K7P)
+      ['K7','K7P'],['P30','K7','K7P']]   // the trains Krynica – Nowy Sącz – Kraków: PKP Intercity (P30), POLREGIO (K7), przyspieszone K7P (łączone jako K7+K7P)
     // Bydgoszcz: lines sharing a long common section (10 or more stops in a row)
     // Nowy Sącz: lines sharing a long common section (about 10 or more stops in a row)
     :city==='ns'?[['K7','K7P'],['7','23'],['14','15'],['11','24','49'],['11','43'],['43','47'],['25','30'],['25','27','30'],['26','37'],['1','26','37'],
@@ -2968,6 +2968,13 @@ async function renderComboStop(key,ci,i){
   const offBy={};d0.stops.forEach((s,k)=>{const n=sName(s[0]);if(off0[k]!==undefined&&!(n in offBy))offBy[n]=off0[k]});
   const start=offBy[cd.common[0]];
   const sl=document.getElementById('sl');
+  // T: kurs wybrany w rozkładzie – jego przystanki z godzinami (jak w rozkładzie jednej linii); bez wyboru – wspólne przystanki
+  const drawSL=T=>{sl.innerHTML='';const tb=sl.closest('table');if(tb){tb.classList.toggle('tmClk',!!T);const th=tb.querySelector('thead .slh .m');if(th)th.textContent=T?trS('godz.'):'min'}
+    const h2=sl.closest('.side').querySelector('h2');if(h2)h2.textContent=trS(T?'Trasa':'Wspólne przystanki');
+    if(T){T.seq.forEach(([si,tm],k)=>{const S=IDX.stops[T.d.stops[si][0]]||[sName(T.d.stops[si][0]),''];const tr=document.createElement('tr');const nm=sName(T.d.stops[si][0]);
+      tr.className='r'+(nm===name?' cur':'')+(k===0||k===T.seq.length-1?' end fl':'');
+      tr.innerHTML=`<td colspan="2"><button class="sb" type="button"><span class="m">${tm}</span><span class="d"></span><span class="n">${esc(S[0])}${T.d.stops[si][2]?' '+HAND:''}</span><span class="p">${stopNum(S)}</span></button></td>`;
+      const j=cd.common.indexOf(nm);const b=tr.querySelector('button');if(j>=0)b.onclick=()=>{location.hash='#k'+key+'-'+ci+'-'+j};else b.disabled=true;sl.appendChild(tr)});return}
   cd.common.forEach((n,k)=>{
     if(cd.breaks[k]){const br=document.createElement('tr');br.className='brk';br.title='Linie rozjeżdżają się i łączą ponownie';
       br.innerHTML='<td colspan="2"><span class="sb"><span class="m"></span><span class="d"><i></i></span><span class="n"></span></span></td>';sl.appendChild(br)}
@@ -2976,7 +2983,8 @@ async function renderComboStop(key,ci,i){
     const base=offBy[cd.common[i]];   // minutes from the chosen stop on
     const o=(k>=i&&offBy[n]!==undefined&&base!==undefined&&offBy[n]>=base)?offBy[n]-base:'';
     tr.innerHTML=`<td colspan="2"><button class="sb" type="button"><span class="m">${o}</span><span class="d"></span><span class="n">${esc(n)}${comboReq(C,cd,n)?' '+HAND:''}</span><span class="p"></span></button></td>`;
-    tr.querySelector('button').onclick=()=>{location.hash='#k'+key+'-'+ci+'-'+k};sl.appendChild(tr)});
+    tr.querySelector('button').onclick=()=>{location.hash='#k'+key+'-'+ci+'-'+k};sl.appendChild(tr)})};
+  drawSL(null);
   // merged departures
   const letters='abcdefghijklmnoprstuwxyz';const noteKey={};const used=[];
   const letterFor=(r,d,x)=>{const n0=noteOf(d,x);if(!n0)return'';const tx=r.n+': '+n0;if(!(tx in noteKey))noteKey[tx]=letters[Object.keys(noteKey).length]||'*';const l=noteKey[tx];if(!used.includes(l))used.push(l);return l};
@@ -2996,7 +3004,7 @@ async function renderComboStop(key,ci,i){
     const rows=hs.map(h=>`<tr class="h${byH[h]?'':' eh'}"><td class="hr">${h%24}</td><td><div class="mins">${(byH[h]||[]).map(x=>{
       let nx='';if(x===nxT&&!nextMarked){nx=' nx';nextMarked=true}
       const lt=letterFor(x.r,x.d,x);
-      return `<span data-k="${lt} L${esc(x.r.n)}" class="${nx}">${String(x.t%60).padStart(2,'0')}${lt?'<sup>'+lt+'</sup>':''}</span>`}).join('')}</div></td></tr>`).join('');
+      return `<span data-k="${lt} L${esc(x.r.n)}" data-tr="${C.rs.indexOf(x.r)},${x.pi},${x.t0}" class="${nx}">${String(x.t%60).padStart(2,'0')}${lt?'<sup>'+lt+'</sup>':''}</span>`}).join('')}</div></td></tr>`).join('');
     return `<div class="col${day==='x'&&!XD_FRI?' xcol':''}" data-day="${day}"><h3>${dayLbl(day,DEPS)}${day==='x'&&!XD_FRI?'<small class="xnote">W ten dzień dla linii obowiązuje specjalny rozkład jazdy</small>':''}</h3><table><thead><tr><th style="text-align:center;padding-left:5px;padding-right:5px">godz.</th><th>min</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join('');
   const memb=C.rs.filter((r,k)=>cd.members.some(m=>m.li===k));
@@ -3014,6 +3022,17 @@ async function renderComboStop(key,ci,i){
   const sw=document.getElementById('swap');
   if(sw)sw.onclick=()=>{const oci=ci===0?1:0;const od=C.dirs[oci];const j=od.common.indexOf(name);location.hash='#k'+key+'-'+oci+'-'+(j>=0?j:0)};
   hookPrint(()=>comboSheet(C,ci,i));
+  // (kliknięcie kursu: godziny tego kursu na jego przystankach – jak w rozkładzie jednej linii; ponowne kliknięcie albo klik obok – z powrotem)
+  document.getElementById('grid').addEventListener('click',e=>{const sp=e.target.closest('.mins span[data-tr]');if(!sp)return;
+    const was=sp.classList.contains('sel');document.querySelectorAll('.mins span.sel').forEach(x=>x.classList.remove('sel'));
+    if(was){drawSL(null);return}
+    sp.classList.add('sel');const [li,pi,t0]=sp.dataset.tr.split(',').map(Number);const m=cd.members.find(q=>q.li===li);if(!m)return;const d=C.Ls[li].dirs[m.di];const [pat,po]=d.prof[pi];
+    const ck=t=>{const mm=((Math.round(t)%1440)+1440)%1440;return Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0')};drawSL({d,seq:d.pats[pat].map((k,j)=>[k,ck(t0+po[j])])})});
+  if(window._ttDesel)document.removeEventListener('click',window._ttDesel);
+  window._ttDesel=e=>{if(!document.querySelector('.mins span.sel'))return;if(!document.getElementById('grid')){document.removeEventListener('click',window._ttDesel);return}
+    if(e.target.closest('.mins span[data-tr],button,a,select,input,label,summary,[role=button]'))return;
+    document.querySelectorAll('.mins span.sel').forEach(x=>x.classList.remove('sel'));drawSL(null)};
+  document.addEventListener('click',window._ttDesel);
 }
 
 /* ---------- printed stop timetable: a sheet like those at the stops (A4 landscape), to print or save as PDF ---------- */
