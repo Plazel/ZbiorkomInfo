@@ -1629,6 +1629,7 @@ def city_pole(area, r):
     m = re.search(r'(\d{2})$', r.get('stop_code') or '')
     return m.group(1) if m else ''
 def city_kind(area, short, rtype):
+    if area == 'muc' and re.fullmatch(r'S\d+', short): return 'rail'   # (S-Bahn – w pliku MVV jako typ 0; na początku, bo ogólna reguła typu 0 dawała tramwaj)
     if area == 'prg' and rtype == '0' and re.fullmatch(r'9\d', short): return 'night'   # Prague night trams 91–99
     if area == 'ost' and rtype in ('11', '800'): return 'trol'   # Ostrava: trolejbusy 101–113 (typ trolejbusu w danych)
     if area == 'ost' and rtype == '704':   # Ostrava (CIS JŘ: wszystkie linie jako autobusowe): tramwaje 1–20, trolejbusy 101–199
@@ -1682,7 +1683,6 @@ def city_kind(area, short, rtype):
         if re.fullmatch(r'\d+N|[A-Z]\d*N', short): return 'night'
         if re.match(r'Z-?\d|T-\d', short): return 'repl'
     if area in ('ffo', 'muc', 'kol', 'kie', 'ffm'):   # (U-Bahn – kolej z sekcją metra, tramwaje i Stadtbahn Kolonii, promy Kilonii – sekcja promów)
-        if area == 'muc' and re.fullmatch(r'S\d+', short): return 'rail'   # (S-Bahn – w pliku MVV jako typ 0)
         if rtype in ('1', '400', '401', '402'): return 'rail'
         if rtype in ('0', '900'): return 'night' if short.startswith('N') else 'tram'
         if rtype in ('4', '1000', '1200'): return 'bus'
@@ -1848,8 +1848,10 @@ for area, A in NEW_AREAS.items():
             # dla linii częstych – wcześniej we Frankfurcie nad Odrą kolor z pliku dostawały wszystkie tramwaje, także rzadkie)
             for r in rd(SCR + '/' + area + '/routes.txt'):
                 c = (r.get('route_color') or '').strip()
-                if r['route_type'] in ('1', '400', '401', '402') and re.fullmatch(r'[0-9A-Fa-f]{6}', c) and c.upper() not in ('FFFFFF', '000000'):
-                    AREA_LINE_COLORS.setdefault(r['route_short_name'].strip(), ('#' + c.lower(), '#222' if (r.get('route_text_color') or 'FFFFFF').upper() in ('000000', '222222') else '#fff'))
+                sb = area == 'muc' and re.fullmatch(r'S\d+', r['route_short_name'].strip())   # (S-Bahn – także czarna S8 z żółtym napisem)
+                if (r['route_type'] in ('1', '400', '401', '402') or sb) and re.fullmatch(r'[0-9A-Fa-f]{6}', c) and (sb or c.upper() not in ('FFFFFF', '000000')):
+                    tc = (r.get('route_text_color') or 'FFFFFF').upper()
+                    AREA_LINE_COLORS.setdefault(r['route_short_name'].strip(), ('#' + c.lower(), '#222' if tc in ('000000', '222222') else ('#' + tc.lower() if sb and re.fullmatch(r'[0-9A-F]{6}', tc) else '#fff')))
         if area == 'bts': AREA_LINE_COLORS['❄'] = ('#003b6f', '#fff')   # (Bratysława: świąteczna linia tramwajowa – granatowe kółko ze śnieżynką)
         if area == 'bts' and os.path.exists('bts_kolory.json'):   # Bratislava: the line colours as imhd.sk shows them (a table kept with the code), before the feed's
             for k, v in json.load(open('bts_kolory.json', encoding='utf-8')).items(): AREA_LINE_COLORS.setdefault(k, (v[0], v[1]))
