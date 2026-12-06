@@ -2113,7 +2113,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796585214;
+const APP_BUILD=1796585398;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2368,10 +2368,10 @@ function autoGroups(){
       ['11','16','17'],         // all lines between Zawodzie and Zdrojowa
       ['11','12','16'],         // all lines between Zawodzie and Czarny Potok
       ['6','7','8','9'],             // all lines between Dolna and Zdrojowa Bank (without RX1 and RX11)
-      ['P30','K7','K7P'],['P30','K7']]   // the trains Krynica – Nowy Sącz – Kraków: PKP Intercity (P30), POLREGIO (K7), przyspieszone K7P
+      ['K7','K7P'],['P30','K7']]   // the trains Krynica – Nowy Sącz – Kraków: PKP Intercity (P30), POLREGIO (K7), przyspieszone K7P (łączone jako K7+K7P)
     // Bydgoszcz: lines sharing a long common section (10 or more stops in a row)
     // Nowy Sącz: lines sharing a long common section (about 10 or more stops in a row)
-    :city==='ns'?[['P30','K7','K7P'],['7','23'],['14','15'],['11','24','49'],['11','43'],['43','47'],['25','30'],['25','27','30'],['26','37'],['1','26','37'],
+    :city==='ns'?[['K7','K7P'],['7','23'],['14','15'],['11','24','49'],['11','43'],['43','47'],['25','30'],['25','27','30'],['26','37'],['1','26','37'],
       ['19','33'],['19','21','22','33'],['5','45'],['2','40'],['7','28'],['23','28']]
     :city==='byd'?[['3','5','10'],['7','11'],['3','5','7','10','11'],['2','11'],['4','6'],
       ['69','83','89'],['61','71'],['71','77'],['81','82'],['62','90'],['52','59','60'],['57','80'],['95','97']]
