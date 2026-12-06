@@ -2083,7 +2083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796551728;
+const APP_BUILD=1796551984;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4351,12 +4351,12 @@ function renderLabels(){
   const items=[];const vs=curVariant();
   if(vs&&!vs.main)items.push(...variantItems(vs,k,v,m));
   else MAP.labels.forEach(L=>{
-    const mine=sel?[...L.lines,...(vs?[]:L.vlines)].filter(id=>MAP.hl.has(id)):[...L.lines];
+    const mine=sel?[...L.lines,...(vs||(typeof VEH!=='undefined'&&VEH.on)?[]:L.vlines)].filter(id=>MAP.hl.has(id)):[...L.lines];   // (pojazdy: tylko przystanki obsługiwane przez trasę podstawową, bez wariantów)
     if(!mine.length)return;   // a line is selected: show only its stops
     const sp=sel?L.snap[mine.find(id=>L.snap[id])]:null;const X=sp?sp[0]:L.x,Y=sp?sp[1]:L.y,SEG=sp?[sp[2],sp[3]]:L.seg;
     if(X<v.x-m||X>v.x+v.w+m||Y<v.y-m||Y>v.y+v.h+m)return;
     const term=sel?L.term.filter(r=>MAP.hl.has(r.id)):MAP.drawn==='geo'?[]:L.term;   // no line chosen on the map: no line is drawn, so no termini either
-    const vterm=sel&&!vs&&!MAP.stopHL?L.vterm.filter(r=>MAP.hl.has(r.id)):[];
+    const vterm=sel&&!vs&&!MAP.stopHL&&!(typeof VEH!=='undefined'&&VEH.on)?L.vterm.filter(r=>MAP.hl.has(r.id)):[];
     const isT=term.length+vterm.length>0;
     if(MAP.stopHL&&!isT&&L.name!==MAP.stopHL)return;   // a stop's lines: only their termini (and the stop itself)
     if(!isT&&!zoomed&&!sel)return;
@@ -4383,6 +4383,8 @@ function renderLabels(){
       const ang=Math.atan2(vv[1],vv[0])*180/Math.PI;const sz=isT?8:6.5;
       mark=`<path d="M${sz} 0L${-sz*.7} ${sz*.8}L${-sz*.7} ${-sz*.8}Z" transform="rotate(${ang.toFixed(1)})" class="mk" style="stroke:${col}"/>`}
     else mark=`<circle r="${isT?6.5:5}" class="mk" style="stroke:${col}"/>`;
+    // (mapa pojazdów: przystanki trasy jako zwykłe kropki, bez nazw – nazwy tylko na krańcach)
+    if(typeof VEH!=='undefined'&&VEH.on&&!isT){out.push(`<g transform="translate(${it.X.toFixed(2)} ${it.Y.toFixed(2)}) scale(${k.toFixed(5)})"><title>${esc(L.name)}</title><circle r="3.2" style="fill:${col};stroke:#fff;stroke-width:1.2"/></g>`);return}
     // label block: name, plus a row of line symbols at termini; try right, left, above, below
     const tw=TW(L.name,isT),bw=[...term,...vterm].reduce((a,r)=>a+badgeW(r)+4,0)-4,w=Math.max(tw,isT?bw:0),hgt=isT?46:17,gap=isT?11:9;
     const cand=[[gap,-hgt/2],[-gap-w,-hgt/2],[-w/2,-gap-hgt],[-w/2,gap],[gap,-hgt+4],[gap,-4],[-gap-w,-hgt+4],[-gap-w,-4]];
@@ -4931,7 +4933,7 @@ const gdPhoneOk=()=>gdPhoneSrc()&&GUIDE.pos&&GUIDE.posT&&Date.now()-GUIDE.posT<2
 async function gdVehicles(){if(['gda','sop','gdy','all'].includes(city)){
     // ZTM Gdańsk from its own feed; ZKM Gdynia (publishes none of its own) from zbiorkom.live's open API
     const [V,G]=await Promise.all([gpsVehicles().catch(()=>null),zbVehicles('tricity','GDYNIA').catch(()=>null)]);if(!V&&!G)return null;
-    return [...(V||[]).map(v=>({id:'z'+v.vehicleId,label:v.vehicleCode||'',line:String(v.routeShortName),head:v.headsign||'',lat:v.lat,lon:v.lon,brg:v.direction,ts:Date.parse(v.generated)||GPS.t,start:v.scheduledTripStartTime,trip:v})),...(G||[])]}
+    return [...(V||[]).map(v=>({id:'z'+v.vehicleId,ag:'gda',label:v.vehicleCode||'',line:String(v.routeShortName),head:v.headsign||'',lat:v.lat,lon:v.lon,brg:v.direction,ts:Date.parse(v.generated)||GPS.t,start:v.scheduledTripStartTime,trip:v})),...(G||[]).map(v=>Object.assign({},v,{ag:'gdy'}))]}
   if(ZB_OPEN[city])return zbVehicles(ZB_OPEN[city]);
   if(TU_VEH[city])return tuVehicles(RT_GTFS[city]);
   if(EST_VEH[city])return estVehicles();
@@ -5563,11 +5565,14 @@ async function vehTick(){if(!VEH.on)return;const info=document.getElementById('v
   if(!V){if(info)info.textContent=trS('Nie udało się pobrać położenia pojazdów.');return}
   const base=new Date();base.setHours(0,0,0,0);
   VEH.prev=VEH.prev||{};VEH.ang=VEH.ang||{};
-  VEH.list=V.filter(v=>v.lat&&v.lon&&v.line).map(v=>{const r=(v.rid&&IDX.routes.find(x=>x.id===v.rid))||IDX.routes.find(x=>x.n===v.line&&inCity(x))||{n:v.line,t:/^\d{1,2}$/.test(v.line)?'tram':/^N/.test(v.line)?'night':'bus',id:'v'+v.line};
+  // (Trójmiasto: pojazd ZKM Gdynia – linia ZKM, ZTM Gdańsk – linia ZTM; w jednym mieście tylko pojazdy jego linii – w Gdańsku
+  //  nie autobusy gdyńskie, chyba że ich linia jeździ także po Gdańsku)
+  const opOk=(v,x)=>!v.ag||(v.ag==='gdy'?/ZKM/.test(x.op||''):!/ZKM/.test(x.op||''));
+  VEH.list=V.filter(v=>v.lat&&v.lon&&v.line).map(v=>{const r=(v.rid&&IDX.routes.find(x=>x.id===v.rid))||IDX.routes.find(x=>x.n===v.line&&inCity(x)&&opOk(v,x))||(v.ag&&city!=='all'?null:IDX.routes.find(x=>x.n===v.line&&inCity(x)))||(v.ag&&city!=='all'?null:{n:v.line,t:/^\d{1,2}$/.test(v.line)?'tram':/^N/.test(v.line)?'night':'bus',id:'v'+v.line});if(!r)return null;
     const xy=proj(v.lat,v.lon),pv=VEH.prev[v.id];
     if(v.brg!=null&&isFinite(v.brg)&&!(v.brg===0&&!pv))VEH.ang[v.id]=v.brg-90;
     else if(pv&&Math.hypot(xy[0]-pv[0],xy[1]-pv[1])>.15)VEH.ang[v.id]=Math.atan2(xy[1]-pv[1],xy[0]-pv[0])*180/Math.PI;
-    if(!pv||Math.hypot(xy[0]-pv[0],xy[1]-pv[1])>.15)VEH.prev[v.id]=xy;return {v,r,ang:VEH.ang[v.id]}});
+    if(!pv||Math.hypot(xy[0]-pv[0],xy[1]-pv[1])>.15)VEH.prev[v.id]=xy;return {v,r,ang:VEH.ang[v.id]}}).filter(Boolean);
   VEH.t=Date.now();drawVehs()}
 function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapVehs');
   if(!VEH.on||MAP.view==='schema'){if(g)g.remove();return}
@@ -5581,6 +5586,7 @@ function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;l
     const hit=VEH.sel!=null&&String(it.v.id)===String(VEH.sel),ring=R=>hit?`<circle r="${R}" fill="none" stroke="#d71920" stroke-width="4"/>`:'';
     // farther out: the vehicle's icon with the line's number beside it (so that it is not taken for the number at a line's
     // end), smaller the farther; close in: the full sign
+    if(k>.12){out.push(`<g transform="translate(${x} ${y}) scale(${k.toFixed(5)})">${ring(9)}<circle r="5" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/></g>`);return}   // (z daleka: sama kropka w kolorze linii)
     if(k>.03){const ks=k;const fs=n.length>2?11:12.5;const dx=right?-1:1;const body=s0.shape==='circle'?(()=>{const cr=Math.max(10,n.length*3.8+3.5);return `<circle cx="${dx*(10+cr)}" r="${cr}" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${dx*(10+cr)}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})()
         :(()=>{const q=n.length<=3?24:n.length*7+9,x0=right?-10-q:10;return `<rect x="${x0}" y="-11" width="${q}" height="22" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${x0+q/2}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})();
       out.push(`<g transform="translate(${x} ${y}) scale(${ks.toFixed(5)})">${ring(16)}${body}<circle r="11" fill="#fff" stroke="${s0.bg}" stroke-width="2.5"/>${icAt(14,s0.bg)}</g>`);return}

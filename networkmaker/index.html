@@ -3296,11 +3296,11 @@ $('#fAccAuto').onchange=e=>{ACCP.auto=e.target.checked;try{localStorage.setItem(
 const kB=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' kB';
 async function accFiles(){const tok=accTok();if(!tok)throw new Error('nie zalogowano');const r=await fetch(ACCP.url+'/pliki',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
  if(!r.ok)throw new Error(r.status===404||r.status===405?'serwer nie obsługuje plików na koncie – wdróż najnowszy worker.js':'HTTP '+r.status);return (await r.json()).files||[]}
-async function accOpenFile(f,name){const tok=accTok();let d;
+async function accOpenFile(f,name,noAsk){const tok=accTok();let d;
  try{const r=await fetch(accUrl(f),{headers:{Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);d=await r.json()}
  catch(e){say('Nie udało się wczytać pliku z konta: '+e.message+'.');return false}
  if(!d||!d.net){say('Ten plik na koncie jest pusty.');return false}
- if(!await confirmReplace())return false;
+ if(!noAsk&&!await confirmReplace())return false;
  NOSAVE=false;restoreState(JSON.stringify(d.net));if(_svT)saveNow();
  FS.h=null;FS.pend=null;fsStat();accFileSet(f,d.name||name);svLoc('acc');say('Otwarto plik „'+(d.name||name||'Projekt')+'” z konta.');return true}
 $('#fAccLoad').onclick=async()=>{closeMenus();if(!accTok())return;let L;
@@ -3320,7 +3320,17 @@ $('#fAccLoad').onclick=async()=>{closeMenus();if(!accTok())return;let L;
 function askName(title,def,ok){const bd=`<label style="display:grid;gap:6px"><span>Nazwa pliku</span><input id="nmName" value="${esc(def||'')}" maxlength="80" autofocus style="width:100%"></label>`;
  return modal({title,body:bd,cancelV:null,btns:[{t:'Anuluj',v:null},{t:ok||'OK',c:'pri',fn:close=>{const v=document.getElementById('nmName').value.trim();close(v||def||'Projekt')}}],
   init:(bx,close)=>{const i=bx.querySelector('#nmName');i.select();i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();close(i.value.trim()||def||'Projekt')}}}})}
-accStat();addEventListener('storage',e=>{if(e.key==='ztm.token')accStat()});
+// (po zalogowaniu i przy otwarciu NetworkMakera zalogowanym: ostatni projekt z konta wczytany sam – bieżący plik konta,
+//  a gdy go tam nie ma, ostatnio zapisany; projekt bez linii zastępowany bez pytania)
+async function accAutoLoad(login){if(!accTok()||BOOTWAIT||accAutoLoad.busy)return;accAutoLoad.busy=true;
+ try{let L;try{L=await accFiles()}catch(e){return}if(!L.length)return;
+  const x=L.find(y=>y.f===ACCP.f)||L.slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];
+  const empty=!S.lines.length&&!S.custom.length;
+  if(!empty&&!login)return;                          // (otwarcie strony z własnym projektem: zostaje on)
+  if(!empty&&x.f===ACCP.f&&ACCP.last&&(x.t||0)<=ACCP.last)return;   // (ten sam plik, nic nowszego na koncie)
+  await accOpenFile(x.f,x.name,empty)}
+ finally{accAutoLoad.busy=false}}
+accStat();addEventListener('storage',e=>{if(e.key==='ztm.token'){accStat();let was='',now='';try{was=JSON.parse(e.oldValue||'""')||''}catch(x){}try{now=JSON.parse(e.newValue||'""')||''}catch(x){}if(now&&!was)accAutoLoad(true)}});
 // Zapisz (lokalnie): to the file the project is joined to; none yet – a file chosen (then saved there after each change), or – where
 // the browser cannot write files – the project downloaded (JSON either way)
 $('#fSaveL').onclick=()=>{closeMenus();if(FS.h)$('#fSaveNow').click();else $('#fSaveAs').click()};
@@ -4282,7 +4292,7 @@ async function ziNums(ids){if(!ids&&S.numZI&&S.numZI2)return;try{
    free.forEach(st=>{if(!done.has(st)&&st.zn){delete st.num;delete st.zn}})});
   if(!ids){S.numZI=1;S.numZI2=1}if(n||!ids){save();drawStops();renderStops();renderLines();redraw()}if(n)dbg('Numery słupków uzupełnione z danych ZbiorkomInfo: '+n)}catch(e){dbg('Numery słupków z ZbiorkomInfo: '+(e&&e.message||e))}}
 // the project saved on the account opened by itself at the start (when there is one, and it is not older than the changes made here)
-async function accAutoOpen(){try{const tok=accTok();if(!tok)return;const r=await fetch(accUrl(),{headers:{Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d||!d.net)return;
+async function accAutoOpen(){try{const tok=accTok();if(!tok)return;const r=await fetch(accUrl(),{headers:{Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok){accAutoLoad(false);return}const d=await r.json();if(!d||!d.net){accAutoLoad(false);return}   // (bieżącego pliku nie ma na koncie: ostatnio zapisany)
   if(JSON.stringify(d.net)===JSON.stringify(S)){if(!SV.loc)svLoc('acc');return}
   let mt=0;try{mt=+localStorage.getItem('gdn-mt')||0}catch(e){}
   if(d.t&&mt>d.t+2000){say('Projekt w przeglądarce jest nowszy niż zapisany na koncie – zostawiono bieżący (wersję z konta otworzysz z menu Plik → Otwórz → Z konta).');return}
