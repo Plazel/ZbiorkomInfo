@@ -1364,6 +1364,34 @@ if os.path.exists(MANUAL):
         if v not in STOPS: STOPS[v] = [STOPS[sid][0], P_[side]['code']] + STOPS[sid][2:]
         return v
     _base = lambda x: re.sub(r'(?<=\d)b$', '', x.split('_')[0])   # km76_a, km76b (a second platform) -> km76
+    def _trim_leg(seg, pa, pb):
+        def near(p_):
+            best = None
+            for i in range(len(seg) - 1):
+                (la1, lo1), (la2, lo2) = seg[i], seg[i + 1]; k_ = math.cos(math.radians(la1))
+                ax, ay, bx, by = lo1 * k_, la1, lo2 * k_, la2; px, py = p_[1] * k_, p_[0]
+                dx, dy = bx - ax, by - ay; l2 = dx * dx + dy * dy
+                u = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2)) if l2 else 0.0
+                d_ = math.hypot(px - ax - u * dx, py - ay - u * dy)
+                if best is None or d_ < best[0]: best = (d_, i, u, [la1 + (la2 - la1) * u, lo1 + (lo2 - lo1) * u])
+            return best
+        if len(seg) < 2: return seg
+        i0, q0 = 0, None
+        if pa:
+            n_ = near(pa)
+            if n_ and n_[0] < 200 / 111000: i0, q0 = n_[1] + 1, n_[3]
+        out = ([q0] if q0 else [seg[0]]) + [list(x) for x in seg[i0:] ] if q0 else [list(x) for x in seg]
+        if pb:
+            n_ = None; best = None
+            for i in range(len(out) - 1):
+                (la1, lo1), (la2, lo2) = out[i], out[i + 1]; k_ = math.cos(math.radians(la1))
+                ax, ay, bx, by = lo1 * k_, la1, lo2 * k_, la2; px, py = pb[1] * k_, pb[0]
+                dx, dy = bx - ax, by - ay; l2 = dx * dx + dy * dy
+                u = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2)) if l2 else 0.0
+                d_ = math.hypot(px - ax - u * dx, py - ay - u * dy)
+                if best is None or d_ <= best[0]: best = (d_, i, [la1 + (la2 - la1) * u, lo1 + (lo2 - lo1) * u])
+            if best and best[0] < 200 / 111000: out = out[:best[1] + 1] + [best[2]]
+        return out if len(out) >= 2 else seg
     for t in KMD['trips']:
         _dest = STOPS[t['st'][-1][0]][0] if t['st'][-1][0] in STOPS else ''
         t = dict(t, st=[[_pole(sid, _dest), tm] for sid, tm in t['st']]) if SLUP else t
@@ -1374,6 +1402,9 @@ if os.path.exists(MANUAL):
             for a, b in zip(ids, ids[1:]):
                 if a == b: continue
                 seg = legs.get(_base(a) + ' ' + _base(b)) or (legs.get(_base(b) + ' ' + _base(a)) or [])[::-1] or [STOPS[a][2:4], STOPS[b][2:4]]   # the other way round, else straight
+                # (drugi peron – „b”, słupek „_a/_b” – ma przebieg wspólny z głównym: przycięty do punktu najbliższego temu peronowi,
+                #  by linia przechodziła przy nim, a nie kończyła się przy słupku po drugiej stronie / kilkadziesiąt metrów dalej)
+                if a != _base(a) or b != _base(b): seg = _trim_leg(seg, STOPS[a][2:4] if a != _base(a) else None, STOPS[b][2:4] if b != _base(b) else None)
                 pts += seg if not pts else seg[1:]
             k = KM_KEY.setdefault(json.dumps(pts), 'k%d' % len(KM_KEY)); KM_SHAPES[k] = pts; SHAPE_OF[(rk, ids)] = k
         for k, day in DAYS.items():

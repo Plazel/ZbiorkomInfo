@@ -2083,7 +2083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796551003;
+const APP_BUILD=1796551728;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2736,10 +2736,13 @@ async function renderStop(id,di,si){
   const cols2=/class="col( xcol)?">/.test(cols)?cols.replace(/<div class="col ecol( xcol)?">.*?<\/div><\/div>/g,''):cols;
   // (najdłuższy wiersz godziny w każdej kolumnie dnia na całym kierunku – liczba odjazdów i liter; szerokość kolumn tabeli ta sama
   //  na każdym przystanku linii, nie zależy od tego, na którym przystanku akurat wypadł najdłuższy wiersz)
-  const colMax=(()=>{const K=r.id+'|'+di+'|'+DAYS.join(',');if(colMax0.k===K)return colMax0.v;const v={};
-    DAYS.forEach(day=>{let best=[0,0];d.stops.forEach((_,i)=>{let D;try{D=departures(d,i,day)}catch(e){return}const by={};
+  // (i ta sama we wszystkich okresach rozkładu – przełączenie „Obecnie” na inny okres nie zmienia szerokości kolumn)
+  const colMax=(()=>{const K=r.id+'|'+di;if(colMax0.k===K&&DAYS.every(x=>colMax0.v[x]))return colMax0.v;const v={};const W0=WEEK;
+    let wks=[WEEK];try{const P=periodsOf(PER_LS);if(P.length>1)wks=[...new Set([WEEK,...P.map(p=>p.wi)])]}catch(e){}
+    const days=[...new Set([...DAYS,'w','f','p','s','h','x'])];
+    try{wks.forEach(wk=>{WEEK=wk;days.forEach(day=>{let best=v[day]||[0,0];d.stops.forEach((_,i)=>{let D;try{D=departures(d,i,day)}catch(e){return}const by={};
       D.forEach(x=>{const h=Math.floor(x.t/60),tx=noteOf(d,x),b=by[h]||(by[h]=[0,0]);b[0]++;if(tx&&tx!==quiet)b[1]++});
-      Object.values(by).forEach(b=>{if(b[0]>best[0]||(b[0]===best[0]&&b[1]>best[1]))best=b.slice()})});v[day]=best});
+      Object.values(by).forEach(b=>{if(b[0]>best[0]||(b[0]===best[0]&&b[1]>best[1]))best=b.slice()})});if(best[0])v[day]=best})})}finally{WEEK=W0}
     colMax0.k=K;colMax0.v=v;return v})();
   requestAnimationFrame(()=>{eqRows();colStab(colMax)});
   document.getElementById('grid').innerHTML=`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>
@@ -4064,7 +4067,7 @@ const SYM_K1=.13,SYM_K2=.012;   // map units per pixel: stops appear below K1 (a
 function renderStopSyms(g,k,v){
   if(k>SYM_K1||!MAP.stopG){g.innerHTML='';return}
   const ra=(MAP.rot||0)*Math.PI/180,rc=Math.cos(ra),rs=Math.sin(ra);const scr=(X,Y)=>{const lx=(X-v.x)/k,ly=(Y-v.y)/k;return [lx*rc-ly*rs,lx*rs+ly*rc]};
-  const urot=MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:'';const m=40*k;
+  const urot=MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:'';const m=40*k+(MAP.rot?(Math.hypot(v.w,v.h)-Math.min(v.w,v.h))/2:0);
   const each=k<=.006;   // (from the former closest zoom on)   // closest zoom: every platform with its own name and number
   const grid=new Map(),C=64;
   const cells=(b,f)=>{for(let i=Math.floor(b[0]/C);i<=Math.floor(b[2]/C);i++)for(let j=Math.floor(b[1]/C);j<=Math.floor(b[3]/C);j++)f(i+','+j)};
@@ -4341,7 +4344,7 @@ function renderLabels(){
   layoutHL();
   const k=unitsPerPx(),baseK=baseUPP();const zoomed=k<baseK/2.5;
   const ra=(MAP.rot||0)*Math.PI/180,rc=Math.cos(ra),rs=Math.sin(ra),scr=(X,Y)=>{const lx=(X-v.x)/k,ly=(Y-v.y)/k;return [lx*rc-ly*rs,lx*rs+ly*rc]},urot=MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:'';
-  const v=MAP.vb,m=60*k;const sel=MAP.hl.size>0;
+  const v=MAP.vb,m=60*k+(MAP.rot?(Math.hypot(MAP.vb.w,MAP.vb.h)-Math.min(MAP.vb.w,MAP.vb.h))/2:0);const sel=MAP.hl.size>0;   // (obrócona mapa: margines do połowy przekątnej – rogi ekranu wychodzą poza prostokąt widoku)
   drawMe();drawFind();drawVeh();if(typeof VEH!=='undefined'&&VEH.on)drawVehs();
   if(!sel&&MAP.drawn==='geo'){if(typeof VEH!=='undefined'&&VEH.on){g.innerHTML='';return}renderStopSyms(g,k,v);return}   // (the vehicles: the stops only of the lines chosen)
   // collect what is on screen, most important first
