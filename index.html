@@ -435,7 +435,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 #schLab .tb.dim{opacity:.25}
 #schLab text.cut{font-weight:400;fill:var(--muted)}
 .mapArea{position:relative;min-width:0;min-height:0;background:var(--panel);overflow:hidden;contain:layout paint}#mapToast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 16px;background:var(--panel);color:var(--fg,inherit);box-shadow:0 2px 10px #0004;font-size:.92rem;line-height:1.35;cursor:default}#mapToast[hidden]{display:none}#mapToast.err{border-left:4px solid #d32f2f;cursor:pointer}#mapToast .mtSpin{flex:none;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:mtSp .8s linear infinite}@keyframes mtSp{to{transform:rotate(360deg)}}
-#mapSvg.zooming #mapLabels,#mapSvg.zooming #schLab{visibility:hidden}
+#mapSvg.zooming #mapLabels,#mapSvg.zooming #schLab{visibility:hidden}#mapSvg.zooming #mapLabels>g.symL{visibility:visible}
 #mapSvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;position:relative;transform-origin:50% 50%;will-change:transform}
 #mapRot{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%) rotate(var(--rot,0deg))}
 #mapMeBtn svg{display:block;margin:auto}#mapMeBtn{color:#1a73e8}#mapMeBtn.follow{background:#1a73e8;color:#fff}
@@ -2083,7 +2083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796554077;
+const APP_BUILD=1796554422;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3304,7 +3304,9 @@ async function openMap(){
   const sb=document.querySelector('[data-mv="schema"]');sb.hidden=SCHEMA_OFF||NO_SCHEMA.includes(city);document.querySelector('[data-mv="schemaN"]').hidden=true;   // (the night diagram: a version in the diagram's own choice)
   {const vb=document.querySelector('[data-mv="veh"]');if(vb)vb.hidden=!(['gda','sop','gdy','all'].includes(city)||VP_FEEDS[RT_GTFS[city]]||ZB_OPEN[city]||TU_VEH[city]||EST_VEH[city])}   // (no vehicle positions published: no "Pojazdy na mapie")   // with no diagram there is nothing to switch betweennavMark();
   let vw=store.get('ztm.mapView','osm');if(vw!=='schema'||sb.hidden)vw='osm';   // (the plain "Linie" view is gone: map or diagram)
-  requestAnimationFrame(()=>{drawMap();setMapView(vw)});   // let the window paint first
+  // (Pojazdy wybrane przed odświeżeniem strony: wracają one, nie zwykła mapa)
+  let veh=false;try{veh=sessionStorage.getItem('zi.mapVeh')==='1'}catch(e){}const vbt=document.querySelector('[data-mv="veh"]');if(!vbt||vbt.hidden)veh=false;
+  requestAnimationFrame(async()=>{drawMap();await setMapView(veh?'osm':vw);if(veh&&MAP.open&&!VEH.on){vehMode(true);mapViewsMark()}});   // let the window paint first
 }
 function closeMap(){mapEl().hidden=true;MAP.open=false;if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}if(typeof VEH!=='undefined')VEH.back=false;if(typeof RUN!=='undefined'&&RUN.d)closeRun();if(typeof VEH!=='undefined'&&VEH.on)vehMode(false,true);document.body.style.overflow='';navMark()}
 function proj(lat,lon){return [lon*Math.cos(54.45*Math.PI/180)*1000,-lat*1000]}
@@ -3543,8 +3545,9 @@ function previewVB(){const C=MAP.vbC,v=MAP.vb;if(!C){applyVB();return}
   const B=MAP.vbB||C,kb=B.w/v.w,bx=((B.x+B.w/2)-(v.x+v.w/2))*f,by=((B.y+B.h/2)-(v.y+v.h/2))*f;
   if(live)cv.style.transform='';else cv.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) scale(${kb.toFixed(4)})`;
   svg.style.transform='';svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
+  symsZoom();if(typeof VEH!=='undefined'&&VEH.on)drawVehs();   // (od razu, nie w następnej klatce – inaczej przez jedną klatkę w złej skali: miganie)
   if(!MAP.pvRaf)MAP.pvRaf=requestAnimationFrame(()=>{MAP.pvRaf=0;if(!(MAP.baseMs>20)){const t=performance.now();drawBase();const ms=performance.now()-t;MAP.baseMs=MAP.baseMs==null?ms:MAP.baseMs*.8+ms*.2;MAP.vbB={...MAP.vb}}
-    updatePar();if(typeof VEH!=='undefined'&&VEH.on)drawVehs();if(typeof RUN!=='undefined'&&RUN.d)drawVeh()});
+    updatePar();if(typeof RUN!=='undefined'&&RUN.d)drawVeh()});
   // names and symbols keep their size on screen, so while zooming they are hidden until the map is drawn again
   svg.classList.toggle('zooming',Math.abs(k-1)>.02);
   clearTimeout(MAP.cmt);MAP.cmt=setTimeout(()=>{MAP.cmt=0;applyVB();renderLabels()},140)}
@@ -4067,8 +4070,34 @@ function symSVG(o,x){const R=9.2,W=2.5;
 const SYM_Y=(12.5*.3555).toFixed(2);
 function symsSVG(sy){const n=sy.length,st=21;const hw=(n-1)*st/2+11;return `<rect x="${-hw}" y="-11" width="${2*hw}" height="22" fill="transparent"/>`+sy.map((o,i)=>symSVG(o,+((i-(n-1)/2)*st).toFixed(1))).join('')}
 const SYM_K1=.13,SYM_K2=.012;   // map units per pixel: stops appear below K1 (about 14 m/px), single platforms below K2 (about 2.5 m/px)
-function renderStopSyms(g,k,v){
-  if(k>SYM_K1||!MAP.stopG){g.innerHTML='';return}
+// ---- symbole przystanków jako trwałe elementy (klucz: zespół albo peron): przy przybliżaniu zostają na miejscu i tylko
+// zmieniają skalę (nie znikają na czas ruchu), a przy przejściu ze scalonego przystanku na perony i z powrotem płynnie się
+// rozchodzą / schodzą do jednego punktu; pojawiające się i znikające – zanikają łagodnie
+function symLayers(g){let S=g.querySelector(':scope>g.symL'),N=g.querySelector(':scope>g.symN');
+  if(!S||!N){g.replaceChildren();N=document.createElementNS('http://www.w3.org/2000/svg','g');N.setAttribute('class','symN');S=document.createElementNS('http://www.w3.org/2000/svg','g');S.setAttribute('class','symL');g.append(N,S)}
+  return {S,N}}
+const symTr=(x,y,k)=>`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k.toFixed(5)})${MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:''}`;
+const symCss=(x,y,k)=>`translate(${x}px,${y}px) scale(${k})${MAP.rot?` rotate(${-MAP.rot}deg)`:''}`;
+function symSync(S,marks,k){if(MAP.symDG!==S){MAP.symDG=S;MAP.symD=new Map();S.replaceChildren()}const D=MAP.symD,seen=new Set(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fresh=[];
+  for(const m of marks){seen.add(m.key);let e=D.get(m.key);
+    if(!e){const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','mss');S.appendChild(el);e={el,inner:null,tr:null};D.set(m.key,e);fresh.push([e,m])}
+    const el=e.el;if(e.inner!==m.inner){el.innerHTML=m.inner;e.inner=m.inner}
+    for(const [a,v] of [['data-gi',m.gi],['data-sn',m.sn],['data-sp',m.sp]])if(el.getAttribute(a)!==String(v))el.setAttribute(a,v);if(m.m)el.setAttribute('data-m','1');else el.removeAttribute('data-m');
+    const t=symTr(m.x,m.y,k);if(e.tr!==t){el.setAttribute('transform',t);e.tr=t}Object.assign(e,{x:m.x,y:m.y,gi:m.gi,split:m.split})}
+  if(!red)for(const [e,m] of fresh){   // (nowy peron w miejscu, gdzie był scalony przystanek: wychodzi z niego)
+    const src=m.split?D.get('g'+m.gi):null,from=src&&!seen.has('g'+m.gi)?src:null;
+    if(from)e.el.animate([{transform:symCss(from.x,from.y,k)},{transform:symCss(m.x,m.y,k)}],{duration:260,easing:'ease-out'});
+    else e.el.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})}
+  for(const [key,e] of [...D]){if(seen.has(key))continue;D.delete(key);const el=e.el;el.style.pointerEvents='none';el.setAttribute('transform',symTr(e.x,e.y,k));   // (znikający – już w skali nowego widoku)
+    if(red){el.remove();continue}
+    const to=e.split?D.get('g'+e.gi):null;   // (peron schodzący do scalonego przystanku)
+    const a=to&&seen.has('g'+e.gi)?el.animate([{transform:symCss(e.x,e.y,k),opacity:1},{transform:symCss(to.x,to.y,k),opacity:0}],{duration:260,easing:'ease-in'}):el.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in'});
+    a.onfinish=()=>el.remove()}}
+// (w czasie przybliżania: tylko skala symboli – co klatkę, bez przebudowy)
+function symsZoom(){const S=MAP.symDG;if(!S||!S.isConnected||!MAP.symD)return;const k=unitsPerPx();for(const e of MAP.symD.values()){const t=symTr(e.x,e.y,k);if(e.tr!==t){e.el.setAttribute('transform',t);e.tr=t}}}
+function renderStopSyms(g,k,v){const LY=symLayers(g);
+  if(k>SYM_K1||!MAP.stopG){LY.N.replaceChildren();symSync(LY.S,[],k);return}
   const ra=(MAP.rot||0)*Math.PI/180,rc=Math.cos(ra),rs=Math.sin(ra);const scr=(X,Y)=>{const lx=(X-v.x)/k,ly=(Y-v.y)/k;return [lx*rc-ly*rs,lx*rs+ly*rc]};
   const urot=MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:'';const m=40*k+(MAP.rot?(Math.hypot(v.w,v.h)-Math.min(v.w,v.h))/2:0);
   const each=k<=.006;   // (from the former closest zoom on)   // closest zoom: every platform with its own name and number
@@ -4091,10 +4120,11 @@ function renderStopSyms(g,k,v){
     U.forEach(u=>{const key=Math.round(u.x/.06)+','+Math.round(u.y/.06);const l=bucket.get(key);l?l.push(u):bucket.set(key,[u])});
     bucket.forEach(l=>{if(l.length<2)return;const wsum=l.reduce((a,u)=>a+u.sy.length*21+6,0);let off=-wsum/2;
       l.forEach(u=>{const w=u.sy.length*21+6;const d=(off+w/2)*k;off+=w;u.x+=d*ca;u.y+=d*sa})})}
-  const labelled=new Set();
+  const labelled=new Set(),KEYS=new Set();
   U.forEach(u=>{const [sx,sy]=scr(u.x,u.y);const hw=u.sy.length*10.5+1;const b=[sx-hw,sy-11,sx+hw,sy+11];
     if(!split&&hit(b))return;add(b);u.sx=sx;u.sy2=sy;u.hw=hw;u.shown=true;
-    marks.push(`<g class="mss" data-gi="${u.gi}" data-sn="${esc(u.name)}" data-sp="${esc(u.pole)}"${u.m?' data-m="1"':''} transform="translate(${u.x.toFixed(2)} ${u.y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><title>${esc(u.name)}${u.pole?' '+esc(u.pole):''}</title>${symsSVG(u.sy)}</g>`)});
+    {const base=(split?'p':'g')+u.gi+(split?'|'+u.name+'|'+u.pole:'');let key=base,i=1;while(KEYS.has(key))key=base+'#'+(i++);KEYS.add(key);
+     marks.push({key,split,gi:u.gi,sn:u.name,sp:u.pole,m:!!u.m,x:u.x,y:u.y,inner:`<title>${esc(u.name)}${u.pole?' '+esc(u.pole):''}</title>${symsSVG(u.sy)}`})}});
   U.forEach(u=>{if(!u.shown)return;
     // names: close up each platform with its number; otherwise one per stop, beside its first sign, where there is room
     if(!each){const key=u.gi+'|'+u.name;if(labelled.has(key))return;labelled.add(key)}
@@ -4103,7 +4133,7 @@ function renderStopSyms(g,k,v){
     let pos=cand.find(c=>!hit([sx+c[0]-2,sy+c[1]-1,sx+c[0]+tw+2,sy+c[1]+hgt+1]));if(!pos&&each)pos=cand[0];if(!pos)return;
     add([sx+pos[0]-2,sy+pos[1]-1,sx+pos[0]+tw+2,sy+pos[1]+hgt+1]);
     out.push(`<g transform="translate(${u.x.toFixed(2)} ${u.y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><text x="${pos[0].toFixed(1)}" y="${(pos[1]+13).toFixed(1)}" class="msn">${esc(u.name)}${each&&u.pole?`<tspan class="msp"> ${esc(u.pole)}</tspan>`:''}</text></g>`)});
-  g.innerHTML=out.join('')+marks.join('')}
+  LY.N.innerHTML=out.join('');symSync(LY.S,marks,k)}
 // a long name (Rafatex, Krynica-Bardejov) gets a wider rectangle, as on the page
 function badgeW(r){const round=r.t==='tram'||r.t==='rail'||r.nt;return (round||r.n.length<=3)?25:Math.max(25,TWL(r.n)/16*12.5+8)}
 function badge(r,x,y,outline){
@@ -5855,7 +5885,7 @@ function setupMap(){
     if(ch){MAP.night=night;document.getElementById('mapNight').checked=night;renderMapList(sections())}
     if(v==='veh'){if(MAP.view!=='osm')await setMapView('osm');else if(ch)drawMap();vehMode(true)}
     else{if(VEH.on)vehMode(false);const vw=v==='osm'?'osm':'schema';if(MAP.view!==vw)await setMapView(vw);else if(ch){if(vw==='schema')MAP.vb=null;drawMap()}}
-    mapViewsMark()});
+    try{sessionStorage.setItem('zi.mapVeh',v==='veh'?'1':'0')}catch(e){}mapViewsMark()});
   document.getElementById('schSetBtns').onclick=e=>{const b=e.target.closest('[data-set]');if(!b)return;
     if(b.dataset.set==='night'){if(!MAP.nOnly)document.querySelector('[data-mv="schemaN"]').click();return}
     if(MAP.nOnly){MAP.schSet=b.dataset.set;store.set('ztm.schSet',MAP.schSet);document.querySelector('[data-mv="schema"]').click();return}
