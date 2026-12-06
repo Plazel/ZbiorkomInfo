@@ -2083,7 +2083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796553605;
+const APP_BUILD=1796553929;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5553,7 +5553,7 @@ async function openRunOnMap(d,list){
 const VEH={on:false,tm:0,list:[],t:0,xy:[]};
 function vehMode(on,closing){VEH.on=on;const mm=document.getElementById('mapModal');mm.classList.toggle('vehs',on);clearInterval(VEH.tm);
   let info=document.getElementById('vehInfo');
-  if(!on){VEH.list=[];VEH.xy=[];VEH.sel=null;{const gi=document.getElementById('gsIn');if(gi&&!closing){gi.placeholder=trS('Wyszukaj przystanek na mapie');gi.setAttribute('aria-label',gi.placeholder)}}const g=document.querySelector('#mapVehs');if(g)g.remove();if(info)info.remove();
+  if(!on){VEH.list=[];VEH.xy=[];VEH.sel=null;{const gi=document.getElementById('gsIn');if(gi&&!closing){gi.placeholder=trS('Wyszukaj przystanek na mapie');gi.setAttribute('aria-label',gi.placeholder)}}const g=document.querySelector('#mapVehs');if(g)g.remove();VEH.dom=null;if(info)info.remove();
     if(!closing){renderLabels();mapViewsMark()}return}
   closeStopPop();if(MAP.view!=='osm')setMapView('osm');mapViewsMark();
   {const gi=document.getElementById('gsIn');if(gi){gi.placeholder=trS('Pojazd, brygada, linia lub przystanek');gi.setAttribute('aria-label',gi.placeholder)}}
@@ -5578,8 +5578,8 @@ async function vehTick(){if(!VEH.on)return;const info=document.getElementById('v
     if(!pv||Math.hypot(xy[0]-pv[0],xy[1]-pv[1])>.15)VEH.prev[v.id]=xy;return {v,r,ang:VEH.ang[v.id]}}).filter(Boolean);
   VEH.t=Date.now();drawVehs()}
 function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapVehs');
-  if(!VEH.on||MAP.view==='schema'){if(g)g.remove();return}
-  if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapVehs';g.style.pointerEvents='none'}svg.appendChild(g);
+  if(!VEH.on||MAP.view==='schema'){if(g)g.remove();VEH.dom=null;return}
+  if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapVehs';g.style.pointerEvents='none'}if(svg.lastElementChild!==g)svg.appendChild(g);   // (przenoszony tylko, gdy coś go przykryło)
   const k=unitsPerPx(),v=MAP.vb,m=Math.max(v.w,v.h);const sc=Math.min(1,Math.max(.55,.03/k*12))*.8;VEH.xy=[];const out=[];
   const flt=MAP.hl.size&&!MAP.stopHL?MAP.hl:null;let shown=0;   // lines chosen in the list: only their vehicles
   VEH.list.forEach(it=>{if(flt&&!flt.has(it.r.id))return;shown++;const [x,y]=proj(it.v.lat,it.v.lon);if(x<v.x-m||x>v.x+v.w+m||y<v.y-m||y>v.y+v.h+m)return;VEH.xy.push([x,y,it]);
@@ -5589,17 +5589,23 @@ function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;l
     const hit=VEH.sel!=null&&String(it.v.id)===String(VEH.sel),ring=R=>hit?`<circle r="${R}" fill="none" stroke="#d71920" stroke-width="4"/>`:'';
     // farther out: the vehicle's icon with the line's number beside it (so that it is not taken for the number at a line's
     // end), smaller the farther; close in: the full sign
-    if(k>.12){out.push(`<g transform="translate(${x} ${y}) scale(${k.toFixed(5)})">${ring(9)}<circle r="5" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/></g>`);return}   // (z daleka: sama kropka w kolorze linii)
+    if(k>.12){out.push([String(it.v.id),`<g transform="translate(${x} ${y}) scale(${k.toFixed(5)})">${ring(9)}<circle r="5" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/></g>`]);return}   // (z daleka: sama kropka w kolorze linii)
     if(k>.03){const ks=k;const fs=n.length>2?11:12.5;const dx=right?-1:1;const body=s0.shape==='circle'?(()=>{const cr=Math.max(10,n.length*3.8+3.5);return `<circle cx="${dx*(10+cr)}" r="${cr}" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${dx*(10+cr)}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})()
         :(()=>{const q=n.length<=3?24:n.length*7+9,x0=right?-10-q:10;return `<rect x="${x0}" y="-11" width="${q}" height="22" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${x0+q/2}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})();
-      out.push(`<g transform="translate(${x} ${y}) scale(${ks.toFixed(5)})">${ring(16)}${body}<circle r="11" fill="#fff" stroke="${s0.bg}" stroke-width="2.5"/>${icAt(14,s0.bg)}</g>`);return}
+      out.push([String(it.v.id),`<g transform="translate(${x} ${y}) scale(${ks.toFixed(5)})">${ring(16)}${body}<circle r="11" fill="#fff" stroke="${s0.bg}" stroke-width="2.5"/>${icAt(14,s0.bg)}</g>`]);return}
     const arrow=a!=null?`<g transform="rotate(${a.toFixed(1)})"><path d="M31 0 L21 -8 L21 8 Z" fill="${pageLight()?'#14171a':'#f1f2f2'}" stroke="${pageLight()?'#fff':'#14171a'}" stroke-width="1.5"/></g>`:'';
     const ic=(ICONS[kind]||ICONS.bus).replace('<svg ','<svg x="-12" y="-12" width="24" height="24" style="color:'+s0.bg+'" ');
     const lab=s0.shape==='circle'?(()=>{const cr=Math.max(12,n.length*4.4+4);const cx=right?-21-cr:21+cr;return `<circle cx="${cx}" cy="0" r="${cr}" fill="${s0.bg}"/><text x="${cx}" y="5" text-anchor="middle" style="font:700 ${n.length>2?12:14}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})()
       :(()=>{const q=n.length<=3?26:n.length*8+10;return `<g transform="translate(${right?-22-q:22} -13)"><rect width="${q}" height="26" fill="${s0.bg}"/><text x="${q/2}" y="18" text-anchor="middle" style="font:700 ${n.length>2?12:14}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text></g>`})();
- out.push(`<g transform="translate(${x} ${y}) scale(${(k*sc).toFixed(5)})">${arrow}${ring(27)}<circle r="18" fill="#fff" stroke="${s0.bg}" stroke-width="3.5" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))"/>${ic}${lab}</g>`)});
-  g.innerHTML=out.join('');
-  const info=document.getElementById('vehInfo');{const t=document.getElementById('mlTog');if(info&&t&&t.offsetWidth)info.style.setProperty('--mlw',t.offsetWidth+'px')}if(info&&VEH.t){const n=flt?VEH.list.filter(it=>flt.has(it.r.id)).length:VEH.list.length;info.textContent=n+' '+trS(n===1?'pojazd':'pojazdów')+' · '+trS(EST_VEH[city]==='tt'?'Dane rozkładowe':EST_VEH[city]==='dl'?'Pozycja estymowana':'odświeżane co 10 s')+(VEH.list.some(it=>String(it.v.id).startsWith('zb'))?' · zbiorkom.live':'')}}
+ out.push([String(it.v.id),`<g transform="translate(${x} ${y}) scale(${(k*sc).toFixed(5)})">${arrow}${ring(27)}<circle r="20" cy="1.2" fill="rgba(0,0,0,.18)"/><circle r="18" fill="#fff" stroke="${s0.bg}" stroke-width="3.5"/>${ic}${lab}</g>`])});
+  // (bez przebudowy całej warstwy w każdej klatce przybliżania – pojazd zachowuje swój element; zmienia się tylko jego położenie
+  //  i skala, a wnętrze dopiero, gdy wygląda inaczej: inny zasięg, kierunek, zaznaczenie – wcześniej warstwa migała)
+  {if(VEH.domG!==g){VEH.dom=null;VEH.domG=g}const D=VEH.dom||(VEH.dom=new Map()),seen=new Set();
+    for(const [id,h] of out){const m=h.match(/^<g transform="([^"]*)">([\s\S]*)<\/g>$/);if(!m)continue;seen.add(id);let e=D.get(id);
+      if(!e){const el=document.createElementNS('http://www.w3.org/2000/svg','g');g.appendChild(el);e={g:el,in:null};D.set(id,e)}
+      if(e.tr!==m[1]){e.g.setAttribute('transform',m[1]);e.tr=m[1]}if(e.in!==m[2]){e.g.innerHTML=m[2];e.in=m[2]}}
+    for(const [id,e] of D)if(!seen.has(id)){e.g.remove();D.delete(id)}}
+  const info=document.getElementById('vehInfo');{const t=document.getElementById('mlTog');if(info&&t&&t.offsetWidth){const w=t.offsetWidth+'px';if(info.style.getPropertyValue('--mlw')!==w)info.style.setProperty('--mlw',w)}}if(info&&VEH.t){const n=flt?VEH.list.filter(it=>flt.has(it.r.id)).length:VEH.list.length;const tx=n+' '+trS(n===1?'pojazd':'pojazdów')+' · '+trS(EST_VEH[city]==='tt'?'Dane rozkładowe':EST_VEH[city]==='dl'?'Pozycja estymowana':'odświeżane co 10 s')+(VEH.list.some(it=>String(it.v.id).startsWith('zb'))?' · zbiorkom.live':'');if(info.textContent!==tx)info.textContent=tx/* (tekst tylko przy zmianie – bez przeliczania układu w każdej klatce) */}}
 function vehHit(e){const svg=document.getElementById('mapSvg');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const ctm=svg.getScreenCTM();if(!ctm)return null;const q=pt.matrixTransform(ctm.inverse());
   const k=unitsPerPx();let best=null,bd=(24*k)**2;VEH.xy.forEach(([x,y,it])=>{const d=(x-q.x)**2+(y-q.y)**2;if(d<bd){bd=d;best=it}});return best}
 // a vehicle tapped: its run in the timetable (line, start time, way), shown as the reduced view of a run (its course, stops,

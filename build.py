@@ -628,7 +628,9 @@ def build_routes(groups, meta_of):
                 def hw(a, b):
                     w = [t for t in ts if a <= t < b]
                     return (w[-1] - w[0]) / (len(w) - 1) if len(w) >= 4 else 999
-                best = lambda lo, hi: min(hw(x, x + 120) for x in range(lo, hi - 119, 5))
+                # (szczyt liczony w oknie 3 godzin – linia z kursami co 15 min przez dwie godziny dziennie, jak gdańska 189, nie jest
+                #  linią częstą i nie dostaje koloru)
+                best = lambda lo, hi: min(hw(x, x + 180) for x in range(lo, hi - 179, 5))
                 peak_all.append(max(best(300, 600), best(780, 1140)))
             out_dirs.append({'_shape': SHAPE_OF.get((rid_key, main)), '_vshapes': [SHAPE_OF.get((rid_key, q)) for q in pats[1:]], 'd': d, 'head': lname((second if seg else main)[-1]), 'from': lname((first if seg else main)[0]), 'stops': stops_out,
                              'pats': pat_out, 'notes': notes, 'prof': profiles, **plans_of(trips_out), **({'tends': tends} if tends else {}),
