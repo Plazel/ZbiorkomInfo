@@ -1,0 +1,33 @@
+# ZbiorkomInfo – zasady pracy i znane przyczyny błędów
+
+## Po każdym wdrożeniu (obowiązkowo)
+1. Kontrola składni skryptów strony (wyrażenie regularne, nie awk):
+   `re.findall(r'<script(?![^>]*src)[^>]*>([\s\S]*?)</script>')` → `node --check`. Commit dopiero po „OK”.
+2. Test zmienionego zachowania w przeglądarce (Playwright z lokalnym serwerem repozytorium), nie tylko składni:
+   wywołać zmienioną funkcję, policzyć wynik, zrobić zrzut i obejrzeć go.
+3. Test „dymny” bez błędów konsoli: strona główna, #mapa, #odjazdy, #polaczenia, rozkład linii, telefon.
+4. Zmiany w build.py / skryptach danych: uruchomić zmienioną funkcję na prawdziwym pliku źródłowym
+   (np. wycięcie miasta, nazwy przystanków, rodzaje linii), a nie tylko `ast.parse`.
+5. Każdą znalezioną przyczynę błędu dopisać niżej.
+
+## Znane przyczyny błędów (nie powtarzać)
+- **i18n:** w `i18n_src.py` są dwie listy: `ROWS` (całe frazy, klucz = tekst polski) i na końcu pliku `PHRASES`
+  (fragmenty podmieniane WEWNĄTRZ dowolnego tekstu). Nowe etykiety dopisywać do `ROWS`, nigdy na koniec pliku –
+  krótkie słowo w `PHRASES` (np. „Do”) psuje wszystkie teksty, które je zawierają („Dodaj”).
+- **Ten sam polski klucz o dwóch znaczeniach** (np. „Komunikaty” = zapowiedzi mKomputera i ogłoszenia miast) ma jedno
+  tłumaczenie – dla drugiego znaczenia osobny klucz z dopiskiem i polska etykieta podana wprost.
+- **`typeof X` na `const`/`let` zadeklarowanym niżej w tym samym skrypcie rzuca błąd (TDZ)** – w funkcjach wołanych wcześnie
+  odwoływać się do `self.NAZWA` / `var`, nie do późniejszego `const`.
+- **Komentarz `//` wstawiany w środek jednowierszowego kodu** połyka resztę wiersza – w kodzie jednowierszowym tylko `/* */`.
+- **Zamiany tekstu w skryptach Pythona:** zawsze `assert s.count(a)==1` (wzorzec może wystąpić dwa razy albo wcale).
+- **Elementy SVG przebudowywane co klatkę (`innerHTML` całej warstwy, filtry `drop-shadow`) migają** – elementy z kluczem,
+  przy ruchu zmieniać tylko `transform`; nie wywoływać `appendChild` istniejącego ostatniego dziecka; tekst/zmienne CSS
+  ustawiać tylko przy zmianie.
+- **Drugi peron („b”, „_a/_b”) w Krynicy/Muszynie** używa przebiegu peronu głównego – bez przycięcia linia kończyła się przy
+  innym słupku (przystanki obok linii, trójkąty). Pozycje ręczne sprawdzać względem drogi (OSM).
+- **Upraszczanie linii (RDP) usuwało skrzyżowania** w sieci pieszej → sieć w kawałkach, trasy na przełaj. Punkty wspólne
+  kilku dróg zachowywać, końce dróg dołączać do sąsiednich.
+- **kolej_zb.py gubił `shape_id`** → pociągi rysowane prosto. Przy łączeniu plików GTFS przenosić też shapes.txt.
+- **Kolor linii z częstotliwości:** okno szczytu 3 h (2 h kolorowało linie z dwiema godzinami kursów co 15 min).
+- **Wygląd zależny od zaznaczenia (np. kolejność dodawania testowych danych) nie oznacza poprawności** – test na danych,
+  które użytkownik widzi (prawdziwe miasto, prawdziwa linia).
