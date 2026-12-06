@@ -342,8 +342,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .annRtW{position:relative;display:flex;flex-direction:column}
 .admMsgI .annRt{height:auto!important;min-height:36px;padding:7px 9px;border:1px solid var(--line);background:var(--bg,#fff);color:var(--fg);font:inherit;font-size:.92rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text}
 .admMsgI .annRt:focus{border-color:var(--fg)}.annRt:empty::before{content:attr(data-ph);color:var(--muted);pointer-events:none}
-.annFmtB{display:flex;gap:2px;align-self:flex-end;margin-bottom:-1px}
-.annFb{width:28px;height:26px;padding:0;border:1px solid var(--line);border-bottom:0;background:var(--bg,#fff);color:var(--fg);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;line-height:1}   /* (symbole krojem strony – Roboto Bold) */
+.annFmtB{position:absolute;top:4px;right:4px;z-index:1;display:flex;gap:2px}   /* (przyciski w rogu pola, bez osobnego wiersza – treść nie zbliża się do następnego języka) */
+.admMsgI .annRtW .annRt{padding-right:104px}
+.admMsgB label:has(.annTwo)+label:has(.annTwo){margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}   /* (wyraźny podział między językami) */
+.annFb{width:28px;height:26px;padding:0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;line-height:1}   /* (symbole krojem strony – Roboto Bold) */
 .annFb:hover{background:var(--hover,rgba(0,0,0,.05))}.annFb[aria-pressed=true]{background:var(--fg);color:var(--bg,#fff);border-color:var(--fg)}
 /* (reguła „.admMsgI label span” – pogrubiona etykieta – działała też na spany w polu edycji: przeglądarka uznawała tekst za już
    pogrubiony i przycisk B nic nie robił) */
@@ -2111,7 +2113,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796584426;
+const APP_BUILD=1796585071;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
