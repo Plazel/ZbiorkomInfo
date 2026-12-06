@@ -499,7 +499,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .runPanel .mb{height:28px;min-width:28px;display:grid;place-items:center;font:600 .95rem "Roboto Condensed",sans-serif;padding:0 4px}.runPanel .mb.circle{border-radius:50%;width:28px;padding:0}.runPanel .mb.sq{width:28px;padding:0}
 .runPanel .rpL,#mapTitle .rpL{font-weight:700;font-size:.85rem;white-space:nowrap}.rpL.late{color:#c62828}.rpList .n .hand{margin-left:.3em}.rpList li .t.late{color:#c62828}.rpList li .t.early{color:#1565c0}:root[data-theme=dark] .rpList li .t.late{color:#ff6b6b}:root[data-theme=dark] .rpList li .t.early{color:#64a8ff}.rpL.early{color:#b26a00}.rpL.ok{color:#1f9a3e}
 .runPanel .mpX{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 6px}
-.rpList{list-style:none;margin:0;padding:6px 0;overflow:auto}.rpList .twn{display:inline-flex;flex-direction:column;line-height:1.15;vertical-align:middle}.rpList .twn>small{font-size:.78em;color:var(--muted)}.rpList .spPole{white-space:nowrap;color:var(--muted)}.rpList .spPole .pole{width:.62em;height:.95em;margin-right:2px;vertical-align:-.08em}.rpList{padding:0}.rpList li{display:grid;grid-template-columns:58px 26px 1fr;gap:6px;padding:0 12px;min-height:40px;align-items:center}
+.rpList{list-style:none;margin:0;padding:6px 0;overflow:auto}.rpList .twn{display:inline-flex;flex-direction:column;line-height:1.15;vertical-align:middle}.rpList .twn>small{font-size:.78em;color:var(--muted)}.rpList .spPole{white-space:nowrap;color:var(--muted)}.rpList li>.n{display:flex;align-items:center;gap:0 6px;min-width:0}.rpList li>.n>.twn{min-width:0}.rpList li>.n>.spPole{order:9;margin-left:auto;padding-left:8px}   /* (numery peronów równo przy prawej krawędzi okienka) */.rpList .spPole .pole{width:.62em;height:.95em;margin-right:2px;vertical-align:-.08em}.rpList{padding:0}.rpList li{display:grid;grid-template-columns:58px 26px 1fr;gap:6px;padding:0 12px;min-height:40px;align-items:center}
 .rpList .t{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.rpList .t s{font-weight:400;font-size:.75em;color:var(--muted)}
 .rpList .rl{position:relative;align-self:stretch}.rpList .rl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;transform:translateX(-50%);background:var(--lc,var(--fg))}
 .rpList li.first .rl::before{top:50%}.rpList li.last .rl::before{bottom:50%}
@@ -2083,7 +2083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796554781;
+const APP_BUILD=1796554862;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
