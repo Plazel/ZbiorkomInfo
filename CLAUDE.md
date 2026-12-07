@@ -79,3 +79,12 @@
 - **Jedno źródło przebiegu dla wszystkiego, co widać na mapie** (linia, pojazd, śledzenie) – nie dopisywać nowego widoku z własnym liczeniem pozycji.
 - **Okienka panelu (admDlg) przy zmianie zawartości zamykane i otwierane od nowa** – tło i animacja → miganie całej strony.
   Otwarte okienko: podmieniać tylko tytuł i treść.
+- **dBoard – zmiana symbolu zmieniała napisy obok**: miejsce na tekst liczono od szerokości bitmapy symbolu (`W-3-pic.w`), więc każda
+  poprawka symbolu przesuwała tekst i zmieniała dobrany krój (węższy pociąg → napis pogrubiony zamiast cienkiego). Teraz stałe miejsce
+  `PIC_SLOT` (23 kolumny), symbol wyśrodkowany w nim. Powiększanie symboli zaokrąglać W DÓŁ i ograniczać do 24 wierszy i PIC_SLOT
+  (zaokrąglenie w górę dawało 25 wierszy – ponad tablicę). Po zmianie symbolu: test, że tekst (kolumny poza miejscem symbolu) jest
+  identyczny dla każdego symbolu i z wersją sprzed zmiany.
+- **dBoard – litery równej szerokości**: wyrównanie robione na szkieletach źródłowych (`monoSk` na L_SK, M_SK, S_SK, LC_*), z których
+  liczone są wszystkie kroje; krój B liczony z L_SK przeskalowanego 6→7 – wąskie litery dla niego z oryginału (`L_SK0`, `LC_B`);
+  kroje dynamiczne `D…` – szerokość z 6 kolumn dla każdej litery (`tw6`), litery 7-kolumnowe przy parzystej szerokości z `DISP6`,
+  m/w z `monoMW`. Test: zmierzyć `w` wszystkich liter w FONTS (także `D…` po wyrenderowaniu napisów) – jedna szerokość na krój.

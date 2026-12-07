@@ -1095,6 +1095,15 @@ NLNO = {
     'Holandia Północna': ('Noord-Holland', 'Nord-Holland'),
     'Holandia Południowa': ('Zuid-Holland', 'Sør-Holland'),
     'Kraj bratysławski': ('Regio Bratislava', 'Bratislava fylke'),
+    'Nie ustawiono': ('Niet ingesteld', 'Ikke angitt'),
+    'Kopiuj kod': ('Code kopiëren', 'Kopier kode'),
+    'Wygeneruj nowy kod': ('Nieuwe code genereren', 'Generer ny kode'),
+    'Wygeneruj kod dostępu': ('Toegangscode genereren', 'Generer tilgangskode'),
+    'Nadaj hasło': ('Wachtwoord instellen', 'Angi passord'),
+    'Wygeneruj': ('Genereren', 'Generer'),
+    'Wygenerować nowy kod dostępu? Obecny kod przestanie działać.': ('Nieuwe toegangscode genereren? De huidige code werkt dan niet meer.', 'Generere ny tilgangskode? Den nåværende koden slutter å virke.'),
+    'Wygenerować kod dostępu? Konto będzie logować się kodem, a login i hasło przestaną działać.': ('Toegangscode genereren? Het account logt dan in met de code; login en wachtwoord werken niet meer.', 'Generere tilgangskode? Kontoen logger inn med koden; brukernavn og passord slutter å virke.'),
+    'Nadać hasło tymczasowe? Konto będzie logować się loginem i hasłem, a kod dostępu przestanie działać.': ('Tijdelijk wachtwoord instellen? Het account logt dan in met login en wachtwoord; de toegangscode werkt niet meer.', 'Angi midlertidig passord? Kontoen logger inn med brukernavn og passord; tilgangskoden slutter å virke.'),
 }
 
 WEEKDAYS_NLNO = {

@@ -1097,6 +1097,15 @@ ROWS = [
     ('Holandia Północna', 'North Holland', 'Nordholland', 'Severné Holandsko', 'Severní Holandsko'),
     ('Holandia Południowa', 'South Holland', 'Südholland', 'Južné Holandsko', 'Jižní Holandsko'),
     ('Kraj bratysławski', 'Bratislava Region', 'Region Bratislava', 'Bratislavský kraj', 'Bratislavský kraj'),
+    ('Nie ustawiono', 'Not set', 'Nicht festgelegt', 'Nenastavené', 'Nenastaveno'),
+    ('Kopiuj kod', 'Copy code', 'Code kopieren', 'Kopírovať kód', 'Kopírovat kód'),
+    ('Wygeneruj nowy kod', 'Generate a new code', 'Neuen Code erzeugen', 'Vygenerovať nový kód', 'Vygenerovat nový kód'),
+    ('Wygeneruj kod dostępu', 'Generate an access code', 'Zugangscode erzeugen', 'Vygenerovať prístupový kód', 'Vygenerovat přístupový kód'),
+    ('Nadaj hasło', 'Set a password', 'Passwort vergeben', 'Nastaviť heslo', 'Nastavit heslo'),
+    ('Wygeneruj', 'Generate', 'Erzeugen', 'Vygenerovať', 'Vygenerovat'),
+    ('Wygenerować nowy kod dostępu? Obecny kod przestanie działać.', 'Generate a new access code? The current code will stop working.', 'Neuen Zugangscode erzeugen? Der aktuelle Code funktioniert dann nicht mehr.', 'Vygenerovať nový prístupový kód? Súčasný kód prestane fungovať.', 'Vygenerovat nový přístupový kód? Současný kód přestane fungovat.'),
+    ('Wygenerować kod dostępu? Konto będzie logować się kodem, a login i hasło przestaną działać.', 'Generate an access code? The account will sign in with the code; the login and password will stop working.', 'Zugangscode erzeugen? Das Konto meldet sich dann mit dem Code an; Login und Passwort funktionieren nicht mehr.', 'Vygenerovať prístupový kód? Účet sa bude prihlasovať kódom, prihlasovacie meno a heslo prestanú fungovať.', 'Vygenerovat přístupový kód? Účet se bude přihlašovat kódem, přihlašovací jméno a heslo přestanou fungovat.'),
+    ('Nadać hasło tymczasowe? Konto będzie logować się loginem i hasłem, a kod dostępu przestanie działać.', 'Set a temporary password? The account will sign in with login and password; the access code will stop working.', 'Temporäres Passwort vergeben? Das Konto meldet sich dann mit Login und Passwort an; der Zugangscode funktioniert nicht mehr.', 'Nastaviť dočasné heslo? Účet sa bude prihlasovať menom a heslom, prístupový kód prestane fungovať.', 'Nastavit dočasné heslo? Účet se bude přihlašovat jménem a heslem, přístupový kód přestane fungovat.'),
 ]
 
 WEEKDAYS = {
