@@ -88,3 +88,14 @@
   liczone są wszystkie kroje; krój B liczony z L_SK przeskalowanego 6→7 – wąskie litery dla niego z oryginału (`L_SK0`, `LC_B`);
   kroje dynamiczne `D…` – szerokość z 6 kolumn dla każdej litery (`tw6`), litery 7-kolumnowe przy parzystej szerokości z `DISP6`,
   m/w z `monoMW`. Test: zmierzyć `w` wszystkich liter w FONTS (także `D…` po wyrenderowaniu napisów) – jedna szerokość na krój.
+- **Przebiegi rysowane prosto od przystanku do przystanku w nowych miastach (Oslo, Amsterdam, Haga, Bergen, Kilonia, Frankfurt (Odra),
+  Kolonia)**: lista plików kształtów `SHAPE_SRC` w build.py była wpisana ręcznie i nie miała miast dodanych później – kursy miały
+  `shape_id`, ale kształty nie były wczytywane. Teraz `SHAPE_SRC` uzupełniane automatycznie z `NEW_AREAS`; kurs z odwołaniem do
+  kształtu, którego nie ma w pliku, traktowany jak kurs bez kształtu (po ulicach i torach, metro torami). ZASADA: w każdym mieście
+  (obecnym i przyszłym) przebiegi w śladzie ulic i torów. Test po zmianie danych: dla każdego data/map_*.json odsetek odcinków > 150 m
+  (zdrowe miasto ≈ 5–20 %; ≥ 40 % = proste między przystankami).
+- **Cięciwa przez rondo na styku kierunków (190 w Gdyni przy Dworcu)**: `_runs_off` (merged_lines, leaving_runs) doklejał część
+  drugiego kierunku prosto do rzutu na pierwszy z odległości do ~45 m. Teraz część dociągana wzdłuż własnego przebiegu, dopóki
+  wyraźnie zbliża się do drugiej linii (łuk ronda, zbiegające się ulice) – przy dwóch jezdniach jednej ulicy najwyżej 3 kroki
+  (inaczej podwójna linia z łącznikiem). Test: merged_lines starą i nową wersją na kształtach z dopasowanie_cache (t/gl.py) i rysunek
+  na tle dróg OSM (t/plot2.py) – nowa nie może rysować więcej linii obok.

@@ -451,7 +451,7 @@ def build_routes(groups, meta_of):
     _road = {rk: tl for rk, tl in groups.items() if (meta_of.get(rk) or {}).get('t') != 'rail'}
     if any((rk, tuple(x[0] for x in rows)) not in SHAPE_OF for rk, tl in _road.items() for *_x, rows in tl):
         _ops = sorted({(meta_of.get(rk) or {}).get('op') or '?' for rk in _road})
-        street_shapes(_road, ', '.join(_ops[:2]) + (' …' if len(_ops) > 2 else ''), trams={rk for rk in _road if (meta_of.get(rk) or {}).get('t') == 'tram'})
+        street_shapes(_road, ', '.join(_ops[:2]) + (' …' if len(_ops) > 2 else ''), trams={rk for rk in _road if (meta_of.get(rk) or {}).get('t') in ('tram', 'metro') or (meta_of.get(rk) or {}).get('cat') == 'metro'})
     for key, tl_all in groups.items():
         m = meta_of[key]; rid_key = key
         # special days: of the candidate weekdays of a week (keys X<week>:<date>) the first whose departures differ from
@@ -1822,16 +1822,15 @@ for area, A in NEW_AREAS.items():
             # (Bratysława: linia świąteczna 963 nie ma numeru – w rzeczywistości oznaczona tylko śnieżynką)
             if area == 'bts' and short == '963': meta_of[rk]['n'] = '❄'
         if area == 'fl' and not os.path.exists(SCR + '/fl/shapes.txt'): street_shapes(groups, 'Flensburg')   # only if the feed has no shapes
-        if area in ('brn', 'ost', 'ffm') and not os.path.exists(SCR + '/' + area + '/shapes.txt'):   # (bez przebiegów w pliku: po ulicach i torach z OpenStreetMap)
-            street_shapes(groups, A['op'], trams={rk for rk, m in meta_of.items() if m['t'] == 'tram'})
-        else:
+        if True:   # (w każdym mieście – także bez shapes.txt: wtedy wszystkie kursy po ulicach i torach)
             # (przebiegi z pliku, które są tylko przystankami połączonymi prosto – Bratysława: ~10 punktów na 5 km – nie nadają się do
             #  dopasowania do dróg (wychodziły zygzaki przez łąki i rzekę): takie kursy po ulicach i torach od przystanku do przystanku,
             #  jak w miastach bez przebiegów; bez metra, kolei, promów i kolejek, które jeżdżą poza drogami)
             try:
                 import dopasuj
                 _off = {rk for rk, m in meta_of.items() if m.get('t') in ('rail', 'metro', 'ferry', 'cable') or m.get('cat') in ('metro', 'ferry', 'cable')}
-                _mine = {key: v for key, v in SHAPE_OF.items() if key[0] in groups and key[0] not in _off and isinstance(v, str)}
+                _met = {rk for rk, m in meta_of.items() if m.get('t') == 'metro' or m.get('cat') == 'metro'}   # (metro: tylko brakujące kształty – torami)
+                _mine = {key: v for key, v in SHAPE_OF.items() if key[0] in groups and (key[0] not in _off or key[0] in _met) and isinstance(v, str)}
                 _need = {v.partition('|')[0] for v in _mine.values()}; _pts = collections.defaultdict(list)
                 for _fd, _pre in A['feeds']:   # (kształty z pliku miasta – SHAPES wczytywane są dopiero później)
                     _sp = os.path.join(SCR, _fd, 'shapes.txt')
@@ -1840,11 +1839,13 @@ for area, A in NEW_AREAS.items():
                         _k = _pre + 's' + _r['shape_id']
                         if _k in _need: _pts[_k].append((int(_r['shape_pt_sequence']), float(_r['shape_pt_lat']), float(_r['shape_pt_lon'])))
                 _co = {k for k, v in _pts.items() if dopasuj.is_coarse([[x[1], x[2]] for x in sorted(v)])}
-                _drop = [key for key, v in _mine.items() if v.partition('|')[0] in _co]
+                # (także kursy z odwołaniem do kształtu, którego w pliku nie ma – plik wycięty z krajowego albo bez shapes.txt:
+                #  bez tego zostawały przy prostych odcinkach, bo „mają przebieg”)
+                _drop = [key for key, v in _mine.items() if (v.partition('|')[0] in _co and key[0] not in _met) or v.partition('|')[0] not in _pts]
                 if _drop:
                     for key in _drop: del SHAPE_OF[key]
                     print('%s: %d przebiegów z pliku to proste odcinki – po ulicach' % (A['op'], len(_drop)))
-                    street_shapes({rk: tl for rk, tl in groups.items() if rk not in _off}, A['op'], trams={rk for rk, m in meta_of.items() if m['t'] == 'tram'})
+                street_shapes({rk: tl for rk, tl in groups.items() if rk not in _off}, A['op'], trams={rk for rk, m in meta_of.items() if m['t'] == 'tram'})
             except Exception as e: print('%s: przebiegi po ulicach pominięte (%s)' % (A['op'], e))
         n0 = len(ROUTES_OUT); build_routes(groups, meta_of)
         for r in ROUTES_OUT[n0:]: r['c'] = [area]; NEW_ROUTE_IDS[area].append(r['id'])
@@ -1962,6 +1963,12 @@ for f in files:
 SHAPES = collections.defaultdict(list); VSH = {}
 SHAPE_SRC = (('g', SCR + '/gtfs/x/shapes.txt'), ('y', SCR + '/gdy/shapes.txt'), ('r', SCR + '/tr/shapes.txt'),
                   ('Ps', SCR + '/poz/shapes.txt'), ('KAs', SCR + '/krkA/shapes.txt'), ('KTs', SCR + '/krkT/shapes.txt'), ('Ws', SCR + '/waw/shapes.txt'), ('Js', SCR + '/wej/shapes.txt'), ('Ls', SCR + '/ldz/shapes.txt'), ('Fs', SCR + '/fl/shapes.txt'), ('Gs', SCR + '/prg/shapes.txt'), ('Bs', SCR + '/ber/shapes.txt'), ('Hs', SCR + '/ham/shapes.txt'), ('Rs', SCR + '/wro/shapes.txt'), ('Zs', SCR + '/gzm/shapes.txt'), ('Us', SCR + '/lub/shapes.txt'), ('Xs', SCR + '/bts/shapes.txt'))
+# (każde miasto z NEW_AREAS automatycznie – lista wyżej wpisana ręcznie nie miała miast dodanych później: Amsterdam, Haga, Oslo,
+#  Bergen, Brno, Ostrawa, Frankfurt (Odra), Monachium, Kolonia, Kilonia, Frankfurt – ich kształty nie były wczytywane i linie
+#  rysowały się prosto od przystanku do przystanku)
+SHAPE_SRC = SHAPE_SRC + tuple((pre + 's', SCR + '/' + fd + '/shapes.txt') for A_ in NEW_AREAS.values() for fd, pre in A_['feeds']
+                              if (pre + 's') not in {p_ for p_, _ in SHAPE_SRC})
+SHAPE_FULL_MATCH = {'g', 'y', 'Ps', 'KAs', 'KTs', 'Ws', 'Js', 'Ls', 'Fs', 'Gs', 'Rs', 'Zs', 'Us', 'Xs'}   # (dopasowywane w całości; pozostałe tylko zgrubne)
 for pre, path in SHAPE_SRC:
     if not os.path.exists(path): continue
     for r in rd(path):
@@ -1979,7 +1986,7 @@ if '--no-match' not in sys.argv:
         # Hamburg's only those that are just their stops joined by straight lines: the others follow the streets already)
         _all = [p for p, _ in SHAPE_SRC if p != 'r']
         _pre = lambda k: next((p for p in sorted(_all, key=len, reverse=True) if k.startswith(p)), None)
-        _keys = [k for k in SHAPES if _pre(k) and not (SH_T.get(k, set()) & {'rail'}) and (_pre(k) not in ('Bs', 'Hs') or dopasuj.is_coarse(SHAPES[k]))]
+        _keys = [k for k in SHAPES if _pre(k) and not (SH_T.get(k, set()) & {'rail'}) and (_pre(k) in SHAPE_FULL_MATCH or dopasuj.is_coarse(SHAPES[k]))]
         dopasuj.match_all(SHAPES, _keys, lambda k: MATCH_AREA.get(_pre(k), _pre(k)), os.path.join(HERE, 'reczne', 'dopasowanie_cache.json'))
     except Exception as e: print('Dopasowanie do dróg pominięte:', e)
 SHAPES.update(KM_SHAPES)
@@ -2201,22 +2208,37 @@ def _runs_off(G, line, TH=0.8, LO=0.4):
     back to where it last ran along them (within LO, ~45 m), and goes on until it is back within LO (the two carriageways of
     a wide avenue – Sikorskiego with the tram tracks between them, N14 – stay one line; streets of a one-way pair are further apart) – so a part joins the
     other line where the two really meet, not with a jump across a dual carriageway (N14 at Drwęcka)"""
-    b = densify(line); D = [G.nearest(p) for p in b]; runs = []; i = 0; n = len(b)
+    b = densify(line); D = [G.nearest(p) for p in b]; runs = []; i = 0; last = -1; n = len(b)
     while i < n:
         if D[i][0] < TH: i += 1; continue
         j = i
         while j > 0 and D[j - 1][0] >= LO and i - j < 400: j -= 1
-        run = ([D[j - 1][1]] if j > 0 and D[j - 1][1] else []) + b[j:i + 1]
         k = i + 1
-        while k < n and D[k][0] >= LO: run.append(b[k]); k += 1
-        if k < n and D[k][1]: run.append(D[k][1])
+        while k < n and D[k][0] >= LO: k += 1
+        # (oba końce części dociągnięte wzdłuż niej do miejsca, gdzie naprawdę schodzi się z drugą linią – najbliżej niej, w zasięgu
+        #  ~400 m, dopóki obok niej; wcześniej łączono ją prosto z rzutem na drugą linię z odległości ~45 m: odcinek na przełaj
+        #  przez rondo – 190 w Gdyni przy Dworcu – albo przez kwartał)
+        #  Dociągana tylko, dopóki wyraźnie zbliża się do drugiej linii (łuk ronda, zbiegające się ulice); obok niej w stałej
+        #  odległości – dwie jezdnie jednej ulicy – najwyżej 3 kroki, inaczej rysowała się podwójna linia z łącznikiem na skos
+        def reach(q0, step, lim):
+            best, stall, m = q0, 0, q0 + step
+            while 0 <= m < n and m != lim and D[m][0] < LO and abs(m - q0) < 40 and D[best][0] >= .03:
+                if D[m][0] < D[best][0] - .01: best, stall = m, 0
+                else:
+                    stall += 1
+                    if stall >= 3: break
+                m += step
+            return best
+        s0 = reach(j - 1, -1, last) if j - 1 >= 0 and D[j - 1][0] < LO else j - 1
+        e0 = reach(k, 1, -1) if k < n else k
+        run = ([D[s0][1]] if s0 >= 0 and D[s0][1] else []) + b[s0 + 1:min(e0, n)] + ([D[e0][1]] if e0 < n and D[e0][1] else [])
         # (a part that only keeps close beside the other line – on average within ~60 m, never beyond ~130 m – is the other
         # side of the same street drawn a little apart, or a corner cut in the data's shape (N14 between Chałubińskiego and
         # Odrzańska): not a street of its own, left out)
         dd = [D[q][0] for q in range(j, min(k, n))]
         if dd and sum(dd) / len(dd) < .55 and max(dd) < 1.2: i = k + 1; continue
-        if len(run) > 3: runs.append(rdp(run))
-        i = k + 1
+        if len(run) > 3: runs.append(rdp(run, 0.02)); last = min(e0, n - 1)   # (0,02 ≈ 2 m: łuk ronda zostaje łukiem)
+        i = max(k, e0) + 1
     return runs
 def merged_lines(lines, TH=0.8):
     """first direction in full; the second only where it leaves the first (street loops, one-way streets)"""
