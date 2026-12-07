@@ -2113,7 +2113,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796600099;
+const APP_BUILD=1796652359;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5645,9 +5645,11 @@ document.getElementById('gdBack').onclick=()=>{if(history.state&&history.state.g
   window.addEventListener('hashchange',()=>{if(!(history.state&&'_i' in history.state))Rp(Object.assign({},history.state||{},{_i:last+1}),'');last=ix();backTopUpd()});
   const P2=history.pushState;history.pushState=(st,t,u)=>{const r=P2(st,t,u);last=ix();return r}}
 setTimeout(()=>backTopUpd(),0);
+// (śledzony pojazd otwarty z pojazdów na żywo: strzałka wraca do pojazdów na żywo, w to samo miejsce mapy)
+const runVehBack=()=>{try{return MAP.open&&!!RUN.d&&!!VEH.back}catch(e){return false}};   /* (try: wołane też przed deklaracją RUN/VEH – TDZ) */
 function backTopUpd(){const t=document.getElementById('gdBackTop');if(!t)return;const gd=typeof GUIDE!=='undefined'&&GUIDE.open&&(GUIDE.run||GUIDE.stopSel);
-  const can=gd||((history.state&&history.state._i)||0)>0;t.hidden=false;t.disabled=!can;t.classList.toggle('off',!can)}
-document.getElementById('gdBackTop').onclick=()=>{if(!(GUIDE.open&&(GUIDE.run||GUIDE.stopSel))){if(((history.state&&history.state._i)||0)>0)history.back();return}if(GUIDE.run){document.getElementById('gdBack').click();return}if(GUIDE.stopSel&&history.state&&history.state.gdStop){history.back();return}if(GUIDE.stopSel){const l=document.getElementById('gdLoc');if(l)l.click()}gdBackBtn()};
+  const can=gd||runVehBack()||((history.state&&history.state._i)||0)>0;t.hidden=false;t.disabled=!can;t.classList.toggle('off',!can)}
+document.getElementById('gdBackTop').onclick=()=>{if(runVehBack()){runExit();setTimeout(backTopUpd,0);return}if(!(GUIDE.open&&(GUIDE.run||GUIDE.stopSel))){if(((history.state&&history.state._i)||0)>0)history.back();return}if(GUIDE.run){document.getElementById('gdBack').click();return}if(GUIDE.stopSel&&history.state&&history.state.gdStop){history.back();return}if(GUIDE.stopSel){const l=document.getElementById('gdLoc');if(l)l.click()}gdBackBtn()};
 // the run's buttons (the map, the announcements) in the top bar while mSIP is open; full screen and the account under "⋯"
 function gdTopBtns(on){const bar=document.querySelector('header.top .themebar'),home=document.querySelector('#guideModal .gdBtns');if(!bar||!home)return;
   ['gdOnMap','gdVoice'].forEach(id=>{const b=document.getElementById(id);if(!b)return;if(on){b.classList.add('plus');const g=document.getElementById('gsMob');if(g&&g.parentNode===bar)g.after(b);else bar.prepend(b)}else{b.classList.remove('plus');home.append(b)}});
@@ -5773,7 +5775,7 @@ async function vehRun(it){const r=it.r,v=it.v;if(!r.id||r.id[0]==='v')return nul
 async function ztmFleet(){if(!BG.fleet)BG.fleet=fetch('https://files.cloudgdansk.pl/d/otwarte-dane/ztm/baza-pojazdow.json?v=2').then(r=>r.json()).then(j=>{const m={};(j.results||[]).forEach(x=>m[x.vehicleCode]=x);return m}).catch(()=>({}));return BG.fleet}
 async function vehOpen(it,e){const d=await vehRun(it);if(!d){vehPop(it,e);return}
   if(it.v.start){try{const F=await ztmFleet();const f=F[String(it.v.label)];if(f)d.vmodel=[f.brand,f.model].filter(Boolean).join(' ')}catch(_){}}
-  VEH.back={hl:[...MAP.hl],vb:Object.assign({},MAP.vb)};vehMode(false,true);document.getElementById('mapModal').classList.remove('vehs');await openRunOnMap(d,[]);{const g=document.getElementById('mapGuide');if(g)g.hidden=!RUN.d}}
+  VEH.back={hl:[...MAP.hl],vb:Object.assign({},MAP.vb)};vehMode(false,true);document.getElementById('mapModal').classList.remove('vehs');await openRunOnMap(d,[]);{const g=document.getElementById('mapGuide');if(g)g.hidden=!RUN.d}backTopUpd()}
 function vehPop(it,e){const A=document.querySelector('.mapArea');const ar=A.getBoundingClientRect();const p=document.createElement('div');p.id='mapPop';p.className='mapPop';
   const s0=depStyle(it.r);const v=it.v;
   p.innerHTML=`<div class="mpH"><span class="mb ${s0.shape}${sqCls(it.r)}" style="background:${s0.bg};color:${s0.fg};height:28px;min-width:28px;display:inline-grid;place-items:center;font:600 .95rem 'Roboto Condensed',sans-serif;flex:none;${s0.shape==='circle'?'border-radius:50%;width:28px;':''}">${esc(it.r.n)}</span><span>${v.head?'→ '+esc(v.head):esc(trS('Linia')+' '+it.r.n)}</span><button type="button" class="mpX" aria-label="Zamknij">×</button></div><div style="padding:0 12px 10px;color:var(--muted)">${v.label?esc(trS('Pojazd'))+' <b style="color:var(--fg)">'+esc(v.label)+'</b>':''}</div>`;
@@ -5790,7 +5792,7 @@ function runVehHtml(d){const a=[];if(d.vlabel)a.push(`${esc(trS('Pojazd'))} <b>$
 function runExit(){if(RUN.fromMap){const b=RUN.fromMap;closeRun();   // back to the stop and its board, where the run was chosen
     if(b&&b.vb){MAP.vb=b.vb;applyVB();renderLabels()}if(b&&b.pop)setTimeout(()=>reopenStopPop(b.pop),60);return}if(VEH.back){const b=VEH.back;VEH.back=false;closeRun();   // back to the live vehicles as they were: the lines chosen before (none: no line marked), the same place
     MAP.hl=new Set(b.hl||[]);Object.keys(MAP.varOf).forEach(id=>{if(!MAP.hl.has(id))delete MAP.varOf[id]});if(b.vb){MAP.vb=b.vb;applyVB()}applyHL();vehMode(true);return}const st=history.state||{};if(st.ov==='map'&&history.length>1){history.back();return}closeRun();closeMap()}
-function closeRun(){setTimeout(()=>{if(typeof RUN==='undefined'||!RUN.d){RUN.follow=false;meBtnMode();drawMe()}},0);if(GUIDE.bg&&!GUIDE.open){GUIDE.bg=false;clearInterval(GUIDE.tm);try{gdSSCancel()}catch(e){}}{const g=document.getElementById('mapGuide');if(g)g.hidden=true}{const h=document.getElementById('mapTitle');if(h&&h.classList.contains('rpT')){h.classList.remove('rpT');h.textContent=trS('Schemat sieci – '+CITIES[city][0])}}RUN.fromMap=false;clearInterval(RUN.tm);clearInterval(RUN.ageTm);cancelAnimationFrame(RUN.raf);if(RUN.d){const id=RUN.d.r.id;if(MAP.varOf[id]&&MAP.varOf[id].run)MAP.varOf[id]=RUN.e&&!RUN.e.m&&RUN.e.l>=0?RUN.e.l:'main';
+function closeRun(){setTimeout(()=>{try{backTopUpd()}catch(e){}if(typeof RUN==='undefined'||!RUN.d){RUN.follow=false;meBtnMode();drawMe()}},0);if(GUIDE.bg&&!GUIDE.open){GUIDE.bg=false;clearInterval(GUIDE.tm);try{gdSSCancel()}catch(e){}}{const g=document.getElementById('mapGuide');if(g)g.hidden=true}{const h=document.getElementById('mapTitle');if(h&&h.classList.contains('rpT')){h.classList.remove('rpT');h.textContent=trS('Schemat sieci – '+CITIES[city][0])}}RUN.fromMap=false;clearInterval(RUN.tm);clearInterval(RUN.ageTm);cancelAnimationFrame(RUN.raf);if(RUN.d){const id=RUN.d.r.id;if(MAP.varOf[id]&&MAP.varOf[id].run)MAP.varOf[id]=RUN.e&&!RUN.e.m&&RUN.e.l>=0?RUN.e.l:'main';
    // (zaznaczenie linii śledzonego kursu znika – mapa wraca do linii zaznaczonych przed otwarciem kursu)
    const h0=RUN.hl0;if(h0){MAP.hl=new Set(h0.hl);if(!h0.hl.includes(id))delete MAP.varOf[id];else if(h0.vo[id]!==undefined)MAP.varOf[id]=h0.vo[id];RUN.hl0=null;try{applyHL();updateVarPanel()}catch(e){}}}RUN.e=null;RUN.cut=null;RUN.fixT=null;document.getElementById('mapModal').classList.remove('runInit');try{const st=history.state||{};if(st.run&&!NAV_POP)history.replaceState(Object.assign({},st,{run:null}),'',location.href)}catch(e){}RUN.d=null;RUN.pos=null;const p=document.getElementById('runPanel');if(p)p.remove();document.getElementById('mapModal').classList.remove('run');drawVeh()}
 async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);return}
@@ -5971,7 +5973,10 @@ function setupMap(){
     const ms=e.target.closest('.mss');if(ms){openStopPop(ms.dataset.sn,ms.dataset.sp,e,+ms.dataset.gi,ms.dataset.m==='1');return}
     if(MAP.find){MAP.find=null;drawFind()}
     if(document.getElementById('mapPop')||MAP.stopHL){closeStopPop();return}
-    const pl=e.target.closest('polyline,[data-id],[data-ids]');if(!pl||MAP.moved)return;
+    const pl=e.target.closest('polyline,[data-id],[data-ids]');
+    // (śledzony pojazd z pojazdów na żywo: klik w puste miejsce mapy – poza linią i pojazdem – wraca do pojazdów na żywo jak strzałka)
+    if(!pl&&runVehBack()&&!e.target.closest('#mapVeh')){runExit();setTimeout(backTopUpd,0);return}
+    if(!pl||MAP.moved)return;
     if(RUN.d)return;   // the reduced view (one run): its line stays as it is
     if(pl.dataset.ids&&!pl.dataset.id){const ids=pl.dataset.ids.split(' ');const all=ids.every(i=>MAP.hl.has(i));ids.forEach(i=>all?MAP.hl.delete(i):MAP.hl.add(i));applyHL();return}
     const id=pl.dataset.id;if(MAP.hl.has(id))MAP.hl.delete(id);else{MAP.hl.add(id);mapFitIfOut(id)}applyHL()});
