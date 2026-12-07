@@ -2116,7 +2116,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796657338;
+const APP_BUILD=1796658275;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5743,7 +5743,7 @@ async function vehTick(){if(!VEH.on)return;const info=document.getElementById('v
 function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapVehs');
   if(!VEH.on||MAP.view==='schema'){if(g)g.remove();VEH.dom=null;return}
   if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapVehs';g.style.pointerEvents='none'}if(svg.lastElementChild!==g)svg.appendChild(g);   // (przenoszony tylko, gdy coś go przykryło)
-  const k=unitsPerPx(),v=MAP.vb,m=Math.max(v.w,v.h);const sc=Math.min(.8,.61+(.03-k)*20);/* (pełny symbol: na progu tej samej wielkości co ikona z numerem, dalej rośnie – bez skoku przy przybliżaniu) */VEH.xy=[];const out=[];
+  const k=unitsPerPx(),v=MAP.vb,m=Math.max(v.w,v.h);const VZ=1.15;/* (ikony pojazdów o 15% większe – jeden mnożnik dla wszystkich zasięgów i dla pojazdu śledzonego) */const sc=VZ*Math.min(.8,.61+(.03-k)*20);/* (pełny symbol: na progu tej samej wielkości co ikona z numerem, dalej rośnie – bez skoku przy przybliżaniu) */VEH.xy=[];const out=[];
   const flt=MAP.hl.size&&!MAP.stopHL?MAP.hl:null;let shown=0;   // lines chosen in the list: only their vehicles
   VEH.list.forEach(it=>{if(flt&&!flt.has(it.r.id))return;shown++;const [x,y]=proj(it.v.lat,it.v.lon);if(x<v.x-m||x>v.x+v.w+m||y<v.y-m||y>v.y+v.h+m)return;VEH.xy.push([x,y,it]);
     const r=it.r,s0=depStyle(r),n=String(r.n);const a=it.ang;const right=a!=null&&Math.cos(a*Math.PI/180)>0.3;
@@ -5753,7 +5753,7 @@ function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;l
     // farther out: the vehicle's icon with the line's number beside it (so that it is not taken for the number at a line's
     // end), smaller the farther; close in: the full sign
     if(k>.12){out.push([String(it.v.id),`<g transform="translate(${x} ${y}) scale(${k.toFixed(5)})">${ring(9)}<circle r="5" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/></g>`]);return}   // (z daleka: sama kropka w kolorze linii)
-    if(k>.03){const ks=k*(.5+.5*Math.min(1,Math.max(0,(.12-k)/.09)));   /* (ikona rośnie płynnie od wielkości kropki do pełnej) */const fs=n.length>2?11:12.5;const dx=right?-1:1;const body=s0.shape==='circle'?(()=>{const cr=Math.max(10,n.length*3.8+3.5);return `<circle cx="${dx*(10+cr)}" r="${cr}" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${dx*(10+cr)}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})()
+    if(k>.03){const ks=VZ*k*(.5+.5*Math.min(1,Math.max(0,(.12-k)/.09)));   /* (ikona rośnie płynnie od wielkości kropki do pełnej) */const fs=n.length>2?11:12.5;const dx=right?-1:1;const body=s0.shape==='circle'?(()=>{const cr=Math.max(10,n.length*3.8+3.5);return `<circle cx="${dx*(10+cr)}" r="${cr}" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${dx*(10+cr)}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})()
         :(()=>{const q=n.length<=3?24:n.length*7+9,x0=right?-10-q:10;return `<rect x="${x0}" y="-11" width="${q}" height="22" fill="${s0.bg}" stroke="#fff" stroke-width="1.5"/><text x="${x0+q/2}" y="4.3" text-anchor="middle" style="font:700 ${fs}px 'Roboto Condensed',Roboto,sans-serif;fill:${s0.fg}">${esc(n)}</text>`})();
       /* (strzałka kierunku także przy symbolu pojazdu z numerem – zawsze, gdy nie jest to sama kropka) */const am=a!=null?`<g transform="rotate(${Math.round(a/2)*2})"><path d="M19 0 L12.5 -5.5 L12.5 5.5 Z" fill="${pageLight()?'#14171a':'#f1f2f2'}" stroke="${pageLight()?'#fff':'#14171a'}" stroke-width="1.2"/></g>`:'';
       out.push([String(it.v.id),`<g transform="translate(${x} ${y}) scale(${ks.toFixed(5)})">${am}${ring(16)}${body}<circle r="11" fill="#fff" stroke="${s0.bg}" stroke-width="2.5"/>${icAt(14,s0.bg)}</g>`]);return}
@@ -5771,7 +5771,7 @@ function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;l
     for(const [id,e] of D)if(!seen.has(id)){e.g.remove();D.delete(id)}}
   const info=document.getElementById('vehInfo');{const t=document.getElementById('mlTog');if(info&&t&&t.offsetWidth){const w=t.offsetWidth+'px';if(info.style.getPropertyValue('--mlw')!==w)info.style.setProperty('--mlw',w)}}if(info&&VEH.t){const n=flt?VEH.list.filter(it=>flt.has(it.r.id)).length:VEH.list.length;const tx=n+' '+trS(n===1?'pojazd':'pojazdów')+' · '+trS('odświeżane co 10 s')+(VEH.list.some(it=>String(it.v.id).startsWith('zb'))?' · zbiorkom.live':'');if(info.textContent!==tx)info.textContent=tx/* (tekst tylko przy zmianie – bez przeliczania układu w każdej klatce) */}}
 function vehHit(e){const svg=document.getElementById('mapSvg');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const ctm=svg.getScreenCTM();if(!ctm)return null;const q=pt.matrixTransform(ctm.inverse());
-  const k=unitsPerPx();let best=null,bd=(24*k)**2;VEH.xy.forEach(([x,y,it])=>{const d=(x-q.x)**2+(y-q.y)**2;if(d<bd){bd=d;best=it}});return best}
+  const k=unitsPerPx();let best=null,bd=(28*k)**2;VEH.xy.forEach(([x,y,it])=>{const d=(x-q.x)**2+(y-q.y)**2;if(d<bd){bd=d;best=it}});return best}
 // a vehicle tapped: its run in the timetable (line, start time, way), shown as the reduced view of a run (its course, stops,
 // times, the vehicle's number and model); where the run cannot be found, a small window with what is known
 async function vehRun(it){const r=it.r,v=it.v;if(!r.id||r.id[0]==='v')return null;let L;try{L=await loadRoute(r.id)}catch(e){return null}
@@ -5895,7 +5895,7 @@ function drawVeh(){const svg=document.getElementById('mapSvg');if(!svg)return;le
   if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapVeh'}if(svg.lastElementChild!==g)svg.appendChild(g);const k=unitsPerPx();const [x,y]=RUN.pos.xy;const s0=depStyle(RUN.d.r);
   // (ta sama wielkość i rysunek co pełny symbol pojazdu w pojazdach na żywo – wybranie nie powiększa ikony; zaznaczenie to tylko
   //  pierścień, który pojawia się łagodnie; przy ruchu zmienia się samo położenie, wnętrze tylko przy zmianie)
-  const sc=Math.min(.8,Math.max(.61,.61+(.03-k)*20));
+  const sc=1.15*Math.min(.8,Math.max(.61,.61+(.03-k)*20));   /* (jak VZ w drawVehs) */
   // the vehicle: its kind (bus, tram, trolleybus, train, metro, ferry) in a white circle in the line's colour, the line's number
   // beside it, and an arrow the way it goes; a dashed ring where the position comes from the timetable, not the vehicle
   const r=RUN.d.r;const kind=r.cat==='ferry'?'ferry':r.cat==='metro'?'metro':r.cat==='cable'?'cable':r.t==='trol'?'trol':r.t==='tram'?'tram':r.t==='rail'?'rail':'bus';
