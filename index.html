@@ -2116,7 +2116,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796658275;
+const APP_BUILD=1796684363;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8503,7 +8503,11 @@ function uiAsk(title,msg,ok){return new Promise(res=>{const D=document.createEle
   const end=v=>{D.remove();document.removeEventListener('keydown',kd,true);res(v)},kd=e=>{if(e.key==='Escape'){e.stopPropagation();end(false)}};
   D.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>end(b.dataset.v==='1'));D.querySelector('.depX').onclick=()=>end(false);D.onclick=e=>{if(e.target===D)end(false)};
   document.addEventListener('keydown',kd,true);document.body.append(D);D.querySelector('[data-v="1"]').focus()})}
-function admDlg(title,html,k,a){admDlgClose();const D=document.createElement('div');D.className='alertDlg depDlg admDlg';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');
+function admDlg(title,html,k,a){
+  // (okienko już otwarte – np. przełączenie kod dostępu ↔ login i hasło: podmieniana tylko zawartość, bez zamykania i ponownego
+  //  otwierania z tłem i animacją, przez które migała cała strona)
+  if(ADM.dlg&&ADM.dlg.D.isConnected){const D=ADM.dlg.D;D.querySelector('h2').textContent=title;const B=D.querySelector('.depBody');B.innerHTML=html;ADM.dlg.k=k;ADM.dlg.a=a;return B}
+  admDlgClose();const D=document.createElement('div');D.className='alertDlg depDlg admDlg';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');
   D.innerHTML=`<div class="depBox alertBox"><div class="depHead"><h2></h2><button type="button" class="depX" aria-label="${esc(trS('Zamknij'))}">×</button></div><div class="depBody">${html}</div></div>`;D.querySelector('h2').textContent=title;
   D.querySelector('.depX').onclick=admDlgClose;D.onclick=e=>{if(e.target===D)admDlgClose()};document.body.append(D);ADM.dlg={D,k,a};return D.querySelector('.depBody')}
 function admDlgClose(){if(ADM.dlg){ADM.dlg.D.remove();ADM.dlg=null}}
@@ -8598,6 +8602,7 @@ function admImport(){const i=document.createElement('input');i.type='file';i.acc
 // sposób logowania konta: kod dostępu albo login (nazwa konta) i hasło; hasło tymczasowe widać tylko zaraz po nadaniu – administrator
 // nie ma podglądu hasła, może je tylko zresetować
 function admAuthWire(B,a){B.querySelectorAll('[data-au]').forEach(b=>b.onclick=async()=>{const to=b.dataset.au;if(to===(a.auth||'code'))return;
+  B.querySelectorAll('[data-au]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));   /* (od razu, nie dopiero po odpowiedzi serwera) */
   try{if(to==='pw'){const r=await accApi('admin/konta/'+a.id+'/haslo',{method:'POST'});a.auth='pw';a.pwTmp=true;admTable();admPwDlg(a,r.password)}
     else{const r=await accApi('admin/konta/'+a.id,{method:'PUT',body:{auth:'code'}});Object.assign(a,r);const t=await accApi('admin/konta/'+a.id+'/token',{method:'POST',body:{}});a.auth='code';admTable();admKeyDlg(a,t.token)}}
   catch(e){const m=B.querySelector('.accMsg');if(m)m.textContent=trS(e.st===409?'Inne konto ma już taki login – zmień nazwę konta.':e.st===404||e.st===405?'Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js':'Nie udało się zapisać.')}})}
@@ -9719,25 +9724,30 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
 
   /* ---- Pictograms (final resolution) ---- */
   const PICTOS = {
+    // (pociąg węższy – narysowany w pełnej wysokości)
     train: toBmp([
-      '...#########...',
-      '......#.#......',
-      '.......#.......',
-      '..###########..',
-      '.#############.',
-      '.##.........##.',
-      '.##.........##.',
-      '.##.........##.',
-      '.##.........##.',
-      '.#############.',
-      '.#############.',
-      '.##..#####..##.',
-      '.##..#####..##.',
-      '.#############.',
-      '..###########..',
-      '...##.....##...',
-      '###############',
-      '#..#..#..#..#..',
+      '..#########..',
+      '....#.#.#....',
+      '.....#.#.....',
+      '..#########..',
+      '.###########.',
+      '.##.......##.',
+      '.##.......##.',
+      '.##.......##.',
+      '.##.......##.',
+      '.##.......##.',
+      '.###########.',
+      '.###########.',
+      '.##..###..##.',
+      '.##..###..##.',
+      '.###########.',
+      '.###########.',
+      '..#########..',
+      '...##...##...',
+      '..##.....##..',
+      '.##.......##.',
+      '#############',
+      '#..#..#..#..#',
     ]),
     plane: toBmp([
       '.......#.......',
@@ -9979,27 +9989,32 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
       '.###################.',
       '..#################..',
     ]),
+    // (praskie metro: litera M przechodząca w strzałkę w dół – znak Jiřího Rathouskiego)
     metroPrg: toBmp([
-      '.#############.',
-      '###############',
-      '###############',
-      '###..#####..###',
-      '###...###...###',
-      '###..#.#.#..###',
-      '###..##.##..###',
-      '###..#####..###',
-      '###..#####..###',
-      '###..#####..###',
-      '###############',
-      '###############',
-      '###.........###',
-      '####.......####',
-      '#####.....#####',
-      '######...######',
-      '#######.#######',
-      '###############',
-      '###############',
-      '.#############.',
+      '###...............###',
+      '####.............####',
+      '#####...........#####',
+      '#####...........#####',
+      '######.........######',
+      '#######.......#######',
+      '###.####.....####.###',
+      '###..####...####..###',
+      '###...####.####...###',
+      '###...####.####...###',
+      '###....#######....###',
+      '###.....#####.....###',
+      '###......###......###',
+      '####......#......####',
+      '#####...........#####',
+      '.#####.........#####.',
+      '..#####.......#####..',
+      '...#####.....#####...',
+      '....#####...#####....',
+      '.....#####.#####.....',
+      '......#########......',
+      '.......#######.......',
+      '........#####........',
+      '.........###.........',
     ]),
     hospital: toBmp([
       '.###################.',
@@ -10061,45 +10076,31 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
       '....#######....',
       '###############',
     ]),
-    car: toBmp([
-      '...............',
-      '...............',
-      '....#######....',
-      '...##.#.#.##...',
-      '..##..#.#..##..',
-      '.##...#.#...##.',
-      '###############',
-      '###############',
-      '###############',
-      '##.#########.##',
-      '###############',
-      '.###.......###.',
-      '.###.......###.',
-      '...............',
-    ]),
-    // P+R: a lit square with the letters dark (as the sign: black on white, or on amber)
+
+    // P+R: kwadrat bez zaokrągleń, duże ciemne litery (jak znak)
     pr: toBmp([
-      '..###################..',
-      '.#####################.',
-      '#######################',
-      '#######################',
-      '#######################',
-      '#######################',
-      '###....########....####',
-      '###.....#######.....###',
-      '###..#..###.###..#..###',
-      '###..#..###.###..#..###',
-      '###.....#.....#.....###',
-      '###....####.###....####',
-      '###..######.###..#..###',
-      '###..##########..#..###',
-      '###..##########..#..###',
-      '#######################',
-      '#######################',
-      '#######################',
-      '#######################',
-      '.#####################.',
-      '..###################..',
+      '######################',
+      '######################',
+      '######################',
+      '######################',
+      '#....#########.....###',
+      '#.....########......##',
+      '#..#..########..##..##',
+      '#..#..########..##..##',
+      '#..#..###..###..##..##',
+      '#..#..###..###......##',
+      '#.....#......#.....###',
+      '#....##......#..#..###',
+      '#..######..###..#..###',
+      '#..######..###..##..##',
+      '#..###########..##..##',
+      '#..###########..##..##',
+      '#..###########..##..##',
+      '#..###########..##..##',
+      '######################',
+      '######################',
+      '######################',
+      '######################',
     ]),
     castle: toBmp([
       '#.#.........#.#',
@@ -10143,11 +10144,11 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
       '..#################..',
     ]),
   };
-  // the pictograms a little larger on the board: each drawn up to 22 LEDs high (at most 1.4 times), sampled again so that its
+  // the pictograms a little larger on the board: each drawn up to 24 LEDs high – the whole board (at most 1.6 times), sampled again so that its
   // strokes stay even and its middle stays in the middle
   // (narysowane od razu w pełnej wielkości – bez przeskalowania, które psuło drobne szczegóły: metro, P+R, objazd, prom)
-  const NATIVE = new Set(['metroWaw', 'hospital', 'pr', 'faehre', 'ferry', 'detour']);
-  for (const k in PICTOS) { const b = PICTOS[k], f = Math.min(22 / b.h, 1.4); if (f < 1.06 || NATIVE.has(k)) continue;
+  const NATIVE = new Set(['metroWaw', 'metroPrg', 'train', 'hospital', 'pr', 'faehre', 'ferry', 'detour']);
+  for (const k in PICTOS) { const b = PICTOS[k], f = Math.min(24 / b.h, 1.6);   /* (symbole większe: do pełnej wysokości tablicy – 24 diody) */ if (f < 1.06 || NATIVE.has(k)) continue;
     const W = b.w + 2 * Math.round((b.w * f - b.w) / 2), H = b.h + 2 * Math.round((b.h * f - b.h) / 2), fx = W / b.w, fy = H / b.h, px = new Uint8Array(W * H), N = 4;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let c = 0; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const sx = Math.floor((x + (i + .5) / N) / fx), sy = Math.floor((y + (j + .5) / N) / fy); if (sx < b.w && sy < b.h && b.px[sy * b.w + sx]) c++ } if (c >= N * N / 2) px[y * W + x] = 1 }
     PICTOS[k] = { w: W, h: H, px } }
@@ -10523,7 +10524,7 @@ const DBD_LANG={pl:{line:'6',color:'#d2001a',top:'Jelitkowo'},en:{line:'74',colo
   sk:{line:'3',color:'#d2001a',top:'Petržalka'},cs:{line:'199',mode:'amber',top:'Želivského'}};
 const DBD_BASE={line:'',color:'#0063b5',digits:'auto',mode:'color',box:'on',top:'',bottom:'',align:'center',picto:'none',anim:'none',alts:'',every:6,ink:'white',rows2:'small',long:'fit',case:'upper',id:null};
 const dbdDef=()=>Object.assign({},DBD_BASE,DBD_LANG[LANG]||DBD_LANG.pl);
-const DBD_PIC=[['none','Brak'],['train','Pociąg'],['plane','Samolot'],['cemetery','Cmentarz'],['candle','Znicz'],['ferry','Prom'],['lion','Lew'],['pine','Sosna'],['sbahn','S-Bahn'],['ubahn','U-Bahn'],['faehre','Prom (F)'],['metroWaw','Metro (Warszawa)'],['metroPrg','Metro (Praga)'],['hospital','Szpital'],['factory','Fabryka'],['park','Park'],['car','Samochód'],['pr','P+R'],['castle','Zamek'],['shipyard','Stocznia'],['beach','Plaża'],['detour','Objazd']];
+const DBD_PIC=[['none','Brak'],['train','Pociąg'],['plane','Samolot'],['cemetery','Cmentarz'],['candle','Znicz'],['ferry','Prom'],['lion','Lew'],['pine','Sosna'],['sbahn','S-Bahn'],['ubahn','U-Bahn'],['faehre','Prom (F)'],['metroWaw','Metro (Warszawa)'],['metroPrg','Metro (Praga)'],['hospital','Szpital'],['factory','Fabryka'],['park','Park'],['pr','P+R'],['castle','Zamek'],['shipyard','Stocznia'],['beach','Plaża'],['detour','Objazd']];
 // (nazwa tablicy w folderze linii: sam kierunek – numer linii mówi już nazwa folderu)
 const dbdDirTxt=b=>String(b.top||'').trim()||dbdTitle(b);
 // przeciąganie przytrzymaniem samego wiersza (bez osobnego uchwytu): przytrzymanie ok. 0,35 s albo przesunięcie myszą z

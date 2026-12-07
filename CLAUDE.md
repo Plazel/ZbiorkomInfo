@@ -77,3 +77,5 @@
   dopasowanie do dróg robiło z nich zygzaki przez łąki i rzekę. W NEW_AREAS takie kursy (poza metrem/koleją/promami) po ulicach
   i torach (street_shapes). SHAPES wczytywane są później – grubość kształtu sprawdzać na shapes.txt miasta.
 - **Jedno źródło przebiegu dla wszystkiego, co widać na mapie** (linia, pojazd, śledzenie) – nie dopisywać nowego widoku z własnym liczeniem pozycji.
+- **Okienka panelu (admDlg) przy zmianie zawartości zamykane i otwierane od nowa** – tło i animacja → miganie całej strony.
+  Otwarte okienko: podmieniać tylko tytuł i treść.
