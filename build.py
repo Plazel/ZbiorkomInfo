@@ -1824,6 +1824,28 @@ for area, A in NEW_AREAS.items():
         if area == 'fl' and not os.path.exists(SCR + '/fl/shapes.txt'): street_shapes(groups, 'Flensburg')   # only if the feed has no shapes
         if area in ('brn', 'ost', 'ffm') and not os.path.exists(SCR + '/' + area + '/shapes.txt'):   # (bez przebiegów w pliku: po ulicach i torach z OpenStreetMap)
             street_shapes(groups, A['op'], trams={rk for rk, m in meta_of.items() if m['t'] == 'tram'})
+        else:
+            # (przebiegi z pliku, które są tylko przystankami połączonymi prosto – Bratysława: ~10 punktów na 5 km – nie nadają się do
+            #  dopasowania do dróg (wychodziły zygzaki przez łąki i rzekę): takie kursy po ulicach i torach od przystanku do przystanku,
+            #  jak w miastach bez przebiegów; bez metra, kolei, promów i kolejek, które jeżdżą poza drogami)
+            try:
+                import dopasuj
+                _off = {rk for rk, m in meta_of.items() if m.get('t') in ('rail', 'metro', 'ferry', 'cable') or m.get('cat') in ('metro', 'ferry', 'cable')}
+                _mine = {key: v for key, v in SHAPE_OF.items() if key[0] in groups and key[0] not in _off and isinstance(v, str)}
+                _need = {v.partition('|')[0] for v in _mine.values()}; _pts = collections.defaultdict(list)
+                for _fd, _pre in A['feeds']:   # (kształty z pliku miasta – SHAPES wczytywane są dopiero później)
+                    _sp = os.path.join(SCR, _fd, 'shapes.txt')
+                    if not os.path.exists(_sp): continue
+                    for _r in csv.DictReader(open(_sp, encoding='utf-8-sig')):
+                        _k = _pre + 's' + _r['shape_id']
+                        if _k in _need: _pts[_k].append((int(_r['shape_pt_sequence']), float(_r['shape_pt_lat']), float(_r['shape_pt_lon'])))
+                _co = {k for k, v in _pts.items() if dopasuj.is_coarse([[x[1], x[2]] for x in sorted(v)])}
+                _drop = [key for key, v in _mine.items() if v.partition('|')[0] in _co]
+                if _drop:
+                    for key in _drop: del SHAPE_OF[key]
+                    print('%s: %d przebiegów z pliku to proste odcinki – po ulicach' % (A['op'], len(_drop)))
+                    street_shapes({rk: tl for rk, tl in groups.items() if rk not in _off}, A['op'], trams={rk for rk, m in meta_of.items() if m['t'] == 'tram'})
+            except Exception as e: print('%s: przebiegi po ulicach pominięte (%s)' % (A['op'], e))
         n0 = len(ROUTES_OUT); build_routes(groups, meta_of)
         for r in ROUTES_OUT[n0:]: r['c'] = [area]; NEW_ROUTE_IDS[area].append(r['id'])
         for r in ROUTES_OUT[n0:]:   # night trams (Poznań 2xx, Kraków 62, 64, 69): night lines, drawn round like trams

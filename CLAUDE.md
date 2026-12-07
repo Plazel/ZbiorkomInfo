@@ -73,3 +73,7 @@
   Zapis `{c: miasto/grupa, l: linie}`; stare listy = Trójmiasto.
 - **Pojazdy estymowane „obok ulicy”**: segPos brał najbliższą z linii rysowanych na mapie (inny wariant, odcinek prosty), a śledzenie –
   przebieg kierunku z pliku linii. Teraz oba z przebiegu kierunku (`estShape`), przystanki po kolei wzdłuż przebiegu; segPos tylko awaryjnie.
+- **Przebiegi z pliku „tylko przystanki połączone prosto”** (Bratysława DPB: 363 z 374 kształtów, ~500 m między punktami) –
+  dopasowanie do dróg robiło z nich zygzaki przez łąki i rzekę. W NEW_AREAS takie kursy (poza metrem/koleją/promami) po ulicach
+  i torach (street_shapes). SHAPES wczytywane są później – grubość kształtu sprawdzać na shapes.txt miasta.
+- **Jedno źródło przebiegu dla wszystkiego, co widać na mapie** (linia, pojazd, śledzenie) – nie dopisywać nowego widoku z własnym liczeniem pozycji.
