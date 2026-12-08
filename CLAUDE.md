@@ -107,3 +107,9 @@
 - **Przystanki znikające przy przesuwaniu mapy (oddalenie)**: w widoku scalonych przystanków symbol nachodzący na inny był pomijany,
   a kolejność zależała od kadru – po przesunięciu znikała część przystanków. Teraz każdy przystanek w kadrze; miejsce szukane tylko
   dla nazw. Test: t/stp.js – liczba symboli w kadrze = liczba przystanków w kadrze, po kilku przesunięciach.
+- **Hub – przycisk wciśnięty (`aria-pressed`) w pasku górnym**: reguły podświetlenia pod kursorem (`html.flat button.plus:hover`,
+  `#topMoreMenu .plus:hover`, osobno `… :hover svg{color}`) są silniejsze i ustawiają kolor także na samej ikonie – po kliknięciu
+  ołówek był ciemnym kwadratem bez ikony. Stan wciśnięty musi mieć równie silny selektor dla przycisku I dla `svg`. Test: zrzut
+  po kliknięciu (kursor zostaje na przycisku).
+- **Hub – skala**: wszystko w `calc(…*var(--hk))` (`hubScale`, 1 przy 1440×900, 0,8–1,8); nowy element Huba bez `--hk` nie skaluje
+  się. Test: t/hubt.js w 390×844, 1024×700, 1440×900, 1920×1080 – `scrollWidth > clientWidth` widżetów i tablic = 0.
