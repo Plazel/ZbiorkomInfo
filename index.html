@@ -2232,7 +2232,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796773885;
+const APP_BUILD=1796774020;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8347,23 +8347,26 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   S.forEach((s,i)=>{const pv=i?S[i-1].street:null,nx=S[i+1]&&S[i+1].cand;s.street=s.cand.find(c=>c===pv)||s.cand.find(c=>nx&&nx.includes(c))||s.cand[0]||null});
   /* (dzielnica/osiedle z najbliższego punktu: pojedynczy przystanek innej części między dwoma tej samej – do sąsiadów) */
   for(let i=1;i<S.length-1;i++)if(S[i-1].dist&&S[i-1].dist===S[i+1].dist&&S[i].dist!==S[i-1].dist)S[i].dist=S[i-1].dist;
-  const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12,x0=M+8,top=50,SF=4.2,RA=30*Math.PI/180;
+  const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12;let x0=M+8;const top=50,SF=4.2,RA=30*Math.PI/180;
   const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em);
   let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,xs=i=>x0+i*sp,xl=xs(n-1);
   // pod linią: odcinki kolejnych przystanków o tej samej wartości (ulica, dzielnica, miejscowość)
   const runs=key=>{const R=[];S.forEach((s,i)=>{const v=s[key]||'';if(R.length&&R[R.length-1].v===v)R[R.length-1].b=i;else R.push({v,a:i,b:i})});
     return R.map((q,k)=>({...q,l:k?(xs(q.a)+xs(q.a-1))/2:xs(0),r:k<R.length-1?(xs(q.b)+xs(q.b+1))/2:xl}))};
-  const SR=S.some(s=>s.street)?runs('street'):null;
+  let SR=S.some(s=>s.street)?runs('street'):null;
   // nazwa ulicy zawsze tym samym krojem: gdy nie mieści się w odcinku – na ukos
-  if(SR)SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0;q.rot=q.w>q.r-q.l-2});
-  const rowH=SR?Math.max(9,...SR.filter(q=>q.rot).map(q=>4.5+q.w*Math.sin(RA)+2)):0;
+  /* (gdy choć jedna nie mieści się w swoim odcinku – wszystkie pochylone, jak nazwy przystanków: ten sam kąt i kierunek) */
+  if(SR)SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0});const ROT=!!SR&&SR.some(q=>q.v&&q.w>q.r-q.l-2);
+  /* (pochylone nazwy ulic wiszą pod paskami – kończą się przy swoim odcinku, biegną w lewo w dół; pierwsze mogą wymagać miejsca z lewej) */
+  if(ROT){const ov=M-Math.min(...SR.filter(q=>q.v).map(q=>(q.l+q.r)/2+1-q.w*cA));if(ov>0){x0+=ov;SR=runs('street');SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0})}}
+  const rowH=SR?(ROT?Math.max(9,...SR.map(q=>q.w*sA+SF+3)):9):0;
   const ar0=(IDX.stops[S[0]&&S[0].id]||[])[4]||'',towns=new Set(S.map(s=>s.town||''));
   const bands=[];if(S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
   const below=3+(SR?rowH+.6:0)+bands.length*7+10;
   /* (wysokość arkusza: A4 poziomo, a gdy najdłuższa nazwa się nie mieści – wysokość A3, A2 albo A1; nigdy mniej niż A4) */
   const H=[210,297,420,594].find(h=>top+6+longest*fs*sA+below<=h)||594,maxLy=H-below;
   if(top+6+longest*fs*sA>maxLy)fs=Math.max(3.2,(maxLy-top-6)/(longest*sA));
-  const Ly=maxLy,W=Math.max(297,Math.ceil(Math.max(xl+M+6,...S.map((s,i)=>xs(i)+em[i]*fs*cA+fs*.6+M),...(SR||[]).filter(q=>q.rot).map(q=>q.l+1.2+q.w*Math.cos(RA)+M))));
+  const Ly=maxLy,W=Math.max(297,Math.ceil(Math.max(xl+M+6,...S.map((s,i)=>xs(i)+em[i]*fs*cA+fs*.6+M),...(ROT?SR:[]).map(q=>(q.l+q.r)/2+SF+M))));
   const BS=30,hb=st.shape==='circle'?`<circle cx="${M+BS/2}" cy="${10+BS/2}" r="${BS/2}" fill="${st.bg}"/>`:`<rect x="${M}" y="10" width="${BS}" height="${BS}" fill="${st.bg}"/>`;
   const nfs=String(r.n).length>3?11:String(r.n).length>2?13.5:16;
   let g=`${hb}<text x="${M+BS/2}" y="${10+BS/2}" dy="${(nfs*.36).toFixed(2)}" text-anchor="middle" font-family="RC" font-size="${nfs}" fill="${st.fg}">${korEsc(r.n)}</text>`;
@@ -8377,18 +8380,19 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
     const col=cur?lc:past?'#1d1d1b':'#7d858e';
     g+=`<text transform="translate(${(x-fs*.15).toFixed(2)} ${(Ly-5.4).toFixed(2)}) rotate(-55)" font-family="Roboto"${end||cur?' font-weight="bold"':''} font-size="${fs.toFixed(2)}" fill="${col}">${korEsc(s.lab)}</text>`});
   let y=Ly+3.4;
-  if(SR){const yb=y+rowH;
-    SR.forEach((q,k)=>{if(!k)g+=`<line x1="${q.l.toFixed(2)}" y1="${y}" x2="${q.l.toFixed(2)}" y2="${yb}" stroke="${grey}" stroke-width=".35"/>`;
-      g+=`<line x1="${q.r.toFixed(2)}" y1="${y}" x2="${q.r.toFixed(2)}" y2="${yb}" stroke="${grey}" stroke-width=".35"/>`;
-      if(!q.v)return;const cx=(q.l+q.r)/2;
-      g+=q.rot?`<text transform="translate(${(q.l+1.2).toFixed(2)} ${(y+4.5).toFixed(2)}) rotate(30)" font-family="Roboto" font-size="${SF}" fill="#7d858e">${korEsc(q.v)}</text>`
-        :`<text x="${cx.toFixed(2)}" y="${(y+5.8).toFixed(2)}" text-anchor="middle" font-family="Roboto" font-size="${SF}" fill="#7d858e">${korEsc(q.v)}</text>`});
-    y=yb+.6}
+  // pod linią: najpierw miejscowości i dzielnice, pod nimi ulice
   const fit=(t,w,f0)=>{const e=korTW(t,1,true);return e*f0<=w?f0:e*3<=w?w/e:0};
   bands.forEach((key,bi)=>{const fill=bi?'#4a525b':lc,fg=bi?'#ffffff':(st.fg||'#ffffff');
     runs(key).forEach(q=>{if(!q.v)return;const l=q.l+.3,w=Math.max(.5,q.r-q.l-.6);g+=`<rect x="${l.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="6.4" fill="${fill}"/>`;
       const f=fit(q.v,w-2,4.2);if(f)g+=`<text x="${(l+w/2).toFixed(2)}" y="${(y+3.2+f*.36).toFixed(2)}" text-anchor="middle" font-family="Roboto" font-weight="bold" font-size="${f.toFixed(2)}" fill="${fg}">${korEsc(q.v)}</text>`});
     y+=7});
+  if(SR){const yb=y+rowH,yt=ROT?y+2.4:yb;   /* (pochylone: krótkie kreski podziału, tekst od dołu wiersza ku górze) */
+    SR.forEach((q,k)=>{if(!k)g+=`<line x1="${q.l.toFixed(2)}" y1="${y.toFixed(2)}" x2="${q.l.toFixed(2)}" y2="${yt.toFixed(2)}" stroke="${grey}" stroke-width=".35"/>`;
+      g+=`<line x1="${q.r.toFixed(2)}" y1="${y.toFixed(2)}" x2="${q.r.toFixed(2)}" y2="${yt.toFixed(2)}" stroke="${grey}" stroke-width=".35"/>`;
+      if(!q.v)return;const cx=(q.l+q.r)/2;
+      g+=ROT?`<text transform="translate(${(cx+1+SF*.6).toFixed(2)} ${(y+2.4).toFixed(2)}) rotate(-55)" text-anchor="end" font-family="Roboto" font-size="${SF}" fill="#7d858e">${korEsc(q.v)}</text>`
+        :`<text x="${cx.toFixed(2)}" y="${(y+5.8).toFixed(2)}" text-anchor="middle" font-family="Roboto" font-size="${SF}" fill="#7d858e">${korEsc(q.v)}</text>`});
+    y=yb}
   return `<svg class="korSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" data-w="${W}" data-h="${H}">${g}</svg>`}
 // arkusz koralików (A4 / A5 poziomo) – w tym samym miejscu co arkusz rozkładu
 function korSheet(r,L,di,hi,fmt){let host=document.getElementById('printSheet');if(!host){host=document.createElement('div');host.id='printSheet';document.body.appendChild(host)}
