@@ -136,3 +136,7 @@
   wycofane na życzenie; zostały tylko węższe M/W/m/w.
 - **Hub – tło**: `#tdHub` ma `min-height` do dołu okna (hubScale), inaczej tło kończyło się z widżetami. Nazwa miejsca pogody z przystanków
   (bez Nominatim, bez podpisu OSM).
+- **Osiedla w Krynicy/Muszynie (koraliki)**: OSM nie ma tam dzielnic – części miejscowości (TERYT/SIMC: Słotwiny, Stara Droga, Zawodzie…;
+  w OSM jako neighbourhood/hamlet) z najbliższego punktu bywały sąsiednim osiedlem („Czarny Potok - Osiedle” → Krynica Wieś). Część
+  wymieniona w nazwie przystanku ma pierwszeństwo; środek miejscowości = „Centrum”; pojedynczy inny przystanek między dwoma tej samej części –
+  do sąsiadów. `python3 ulice.py data --osiedla` liczy osiedla od nowa po zmianie reguły.

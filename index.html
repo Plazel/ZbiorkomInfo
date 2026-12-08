@@ -2232,7 +2232,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796773670;
+const APP_BUILD=1796773885;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8341,10 +8341,12 @@ function korInfo(id,name){const X=IDX.stops[id]||[],ar=X[4]||'',o=((KOR_OSM[ar]|
   const ul=ar==='gda'&&KOR_UL&&KOR_UL[id];
   if(['km','kmx','ns','byd'].includes(ar)){const m=/^(.+?)\s+[-–]\s+(.+)$/.exec(lab);if(m){cand=[m[1]];if(!/^pętla\b/iu.test(m[2]))lab=m[2]}   /* („Słotwińska - Pętla”: nazwa w całości – sama „Pętla” nic nie mówi) */}
   else if(ul)cand=[ul,...cand.filter(c=>c!==ul)];
-  return {lab,town,cand,dist:o[2]||null}}
+  return {lab,town,cand,dist:(['km','kmx'].includes(ar)?o[4]:o[2])||null}}   /* (Krynica, Muszyna: osiedle – część miejscowości z OSM/TERYT, ulice.py) */
 function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...korInfo(s.id,s.name)})),n=S.length,st=depStyle(r),lc=badgeColor(r),grey='#b9bec4';
   // ulica przystanku przy skrzyżowaniu: ta z jego dwóch, którą jedzie poprzedni albo następny przystanek
   S.forEach((s,i)=>{const pv=i?S[i-1].street:null,nx=S[i+1]&&S[i+1].cand;s.street=s.cand.find(c=>c===pv)||s.cand.find(c=>nx&&nx.includes(c))||s.cand[0]||null});
+  /* (dzielnica/osiedle z najbliższego punktu: pojedynczy przystanek innej części między dwoma tej samej – do sąsiadów) */
+  for(let i=1;i<S.length-1;i++)if(S[i-1].dist&&S[i-1].dist===S[i+1].dist&&S[i].dist!==S[i-1].dist)S[i].dist=S[i-1].dist;
   const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12,x0=M+8,top=50,SF=4.2,RA=30*Math.PI/180;
   const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em);
   let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,xs=i=>x0+i*sp,xl=xs(n-1);

@@ -4,8 +4,11 @@
 - ulica: najbliższe nazwane drogi (warstwa transportation_name) w promieniu 40 m – do dwóch nazw (przystanek przy skrzyżowaniu:
   strona wybiera tę, którą jedzie linia, po sąsiednich przystankach),
 - dzielnica: najbliższy punkt dzielnicy (place: suburb, quarter) w promieniu 2,5 km,
-- miejscowość: najbliższe miasto, miasteczko albo wieś (place: city, town, village) w promieniu 4 km.
-Wynik: data/ulice/<obszar>.json – {przystanek: "ulica|druga ulica|dzielnica|miejscowość"}. Wyniki są pamiętane
+- miejscowość: najbliższe miasto, miasteczko albo wieś (place: city, town, village) w promieniu 4 km,
+- osiedle (tylko OS_AREAS – Krynica-Zdrój, Muszyna i okolice, gdzie OSM nie ma dzielnic): najbliższa część miejscowości (place:
+  neighbourhood, hamlet, quarter, suburb – w OSM są tam części miast z TERYT/SIMC: Słotwiny, Stara Droga, Zawodzie, Czarny Potok…)
+  w promieniu 1,2 km; bliżej punktu samej miejscowości (jej środka) – „Centrum”.
+Wynik: data/ulice/<obszar>.json – {przystanek: "ulica|druga ulica|dzielnica|miejscowość|osiedle"}. Wyniki są pamiętane
 w reczne/ulice_cache.json (po położeniu przystanku), więc kafelki pobierane są tylko dla nowych lub przesuniętych przystanków.
 Użycie: python3 ulice.py [data]   (albo z build.py: ulice.build(STOPS, OUT))"""
 import json, math, os, sys, collections, concurrent.futures
@@ -14,6 +17,8 @@ import basemap
 Z = 14
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, 'reczne', 'ulice_cache.json')
+OS_AREAS = {'km', 'kmx'}
+REDO_OS = '--osiedla' in sys.argv   # (ponowne wyznaczenie osiedli po zmianie reguły)
 SKIP = {'rail', 'transit', 'path', 'track', 'ferry', 'aerialway', 'pier', 'bridge', 'raceway', 'busway'}
 
 
@@ -33,7 +38,7 @@ def build(stops, out, log=print):
     """stops: {id: [nazwa, słupek, lat, lon, obszar, …]}; zapisuje out/ulice/<obszar>.json"""
     cache = json.load(open(CACHE, encoding='utf-8')) if os.path.exists(CACHE) else {}
     key = lambda sid, v: '%s|%.5f|%.5f' % (sid, v[2], v[3])
-    todo = {sid: v for sid, v in stops.items() if v[2] and key(sid, v) not in cache}
+    todo = {sid: v for sid, v in stops.items() if v[2] and (key(sid, v) not in cache or (v[4] in OS_AREAS and cache[key(sid, v)].count('|') < 4) or (v[4] in OS_AREAS and REDO_OS))}
     if todo:
         tj = json.loads(basemap.fetch(basemap.TILEJSON)); url = tj['tiles'][0]
         need = collections.defaultdict(set)   # kafelek -> warstwy
@@ -72,12 +77,21 @@ def build(stops, out, log=print):
                 c = [(_m(p, q[2]), q[1]) for q in places if q[0] in cls]
                 c = [z for z in c if z[0] < lim]
                 return min(c)[1] if c else ''
-            cache[key(sid, v)] = '|'.join([(streets + ['', ''])[0], (streets + ['', ''])[1], near({'suburb', 'quarter'}, 2500), near({'city', 'town', 'village'}, 4000)])
+            row = [(streets + ['', ''])[0], (streets + ['', ''])[1], near({'suburb', 'quarter'}, 2500), near({'city', 'town', 'village'}, 4000)]
+            if v[4] in OS_AREAS:
+                c = [(_m(p, q[2]), q[1]) for q in places if q[0] in ('neighbourhood', 'hamlet', 'quarter', 'suburb', 'locality')]
+                c += [(_m(p, q[2]), 'Centrum') for q in places if q[0] in ('town', 'city')]
+                # (część wymieniona w nazwie przystanku – „Czarny Potok - Osiedle”, „Stara Droga - Kościół” – ma pierwszeństwo: punkty
+                #  części w OSM stoją gdziekolwiek w ich obrębie i najbliższy bywa sąsiednim osiedlem)
+                nm = v[0].lower(); hit = [z for z in c if z[1] != 'Centrum' and z[0] < 3000 and z[1].lower() in nm]
+                c = hit or [z for z in c if z[0] < 1200]
+                row.append(min(c)[1] if c else '')
+            cache[key(sid, v)] = '|'.join(row)
         json.dump(cache, open(CACHE, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     by = collections.defaultdict(dict)
     for sid, v in stops.items():
         r = cache.get(key(sid, v)) if v[2] else None
-        if r and r != '|||': by[v[4]][sid] = r
+        if r and r.strip('|'): by[v[4]][sid] = r
     os.makedirs(os.path.join(out, 'ulice'), exist_ok=True)
     for a, d in by.items():
         json.dump(d, open(os.path.join(out, 'ulice', a + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
