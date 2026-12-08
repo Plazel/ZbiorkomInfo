@@ -2232,7 +2232,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796773513;
+const APP_BUILD=1796773670;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8339,7 +8339,7 @@ async function korLoad(ids){if(!KOR_UL)KOR_UL=await dtStreets()||{};const ars=[.
 function korInfo(id,name){const X=IDX.stops[id]||[],ar=X[4]||'',o=((KOR_OSM[ar]||{})[id]||'|||').split('|');let lab=name,town=null,cand=[o[0],o[1]].filter(Boolean);
   const t=townSplit(name);if(t){town=t[0];lab=t[1]}else if(KOR_ARC[ar])town=KOR_ARC[ar];else if(['oth','km','kmx'].includes(ar)&&o[3])town=o[3];   /* (miejscowość z OSM – najbliższy punkt – tylko poza miastami: przy granicy miasta wskazywała sąsiednią wieś) */
   const ul=ar==='gda'&&KOR_UL&&KOR_UL[id];
-  if(['km','kmx','ns','byd'].includes(ar)){const m=/^(.+?)\s+[-–]\s+(.+)$/.exec(lab);if(m){cand=[m[1]];lab=m[2]}}
+  if(['km','kmx','ns','byd'].includes(ar)){const m=/^(.+?)\s+[-–]\s+(.+)$/.exec(lab);if(m){cand=[m[1]];if(!/^pętla\b/iu.test(m[2]))lab=m[2]}   /* („Słotwińska - Pętla”: nazwa w całości – sama „Pętla” nic nie mówi) */}
   else if(ul)cand=[ul,...cand.filter(c=>c!==ul)];
   return {lab,town,cand,dist:o[2]||null}}
 function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...korInfo(s.id,s.name)})),n=S.length,st=depStyle(r),lc=badgeColor(r),grey='#b9bec4';
