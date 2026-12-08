@@ -2232,7 +2232,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796774152;
+const APP_BUILD=1796774209;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8340,9 +8340,10 @@ function korInfo(id,name){const X=IDX.stops[id]||[],ar=X[4]||'',o=((KOR_OSM[ar]|
   const dist=(['km','kmx'].includes(ar)?o[4]:o[2])||null;   /* (Krynica, Muszyna: osiedle – część miejscowości z OSM/TERYT, ulice.py) */
   // dworce i stacje zawsze z nazwą miejscowości („Muszyna PKP”, „Krynica-Zdrój Dworzec PKP”)
   const STN=/(^|\s)(PKP|PKS|Dworzec|Dw\.|Stacja(?! Narciarska)|SKM|PKM|Główny|Główna)(\s|$)/u;
-  const t=townSplit(name);if(t){town=t[0];if(!STN.test(t[1]))lab=t[1]}else if(KOR_ARC[ar])town=KOR_ARC[ar];else if(['oth','km','kmx'].includes(ar)&&o[3])town=o[3];   /* (miejscowość z OSM – najbliższy punkt – tylko poza miastami: przy granicy miasta wskazywała sąsiednią wieś) */
+  const KEEP=r=>STN.test(r)||/^([IVX]+|\d+[a-z]?)$/u.test(r.trim());   /* (sam numer po miejscowości – „Szczawnik I” – też z miejscowością) */
+  const t=townSplit(name);if(t){town=t[0];if(!KEEP(t[1]))lab=t[1]}else if(KOR_ARC[ar])town=KOR_ARC[ar];else if(['oth','km','kmx'].includes(ar)&&o[3])town=o[3];   /* (miejscowość z OSM – najbliższy punkt – tylko poza miastami: przy granicy miasta wskazywała sąsiednią wieś) */
   const ul=ar==='gda'&&KOR_UL&&KOR_UL[id];
-  if(['km','kmx','ns','byd'].includes(ar)){const base=t&&!STN.test(t[1])?t[1]:lab,m=/^(.+?)\s+[-–]\s+(.+)$/.exec(base);
+  if(['km','kmx','ns','byd'].includes(ar)){const base=t&&!KEEP(t[1])?t[1]:lab,m=/^(.+?)\s+[-–]\s+(.+)$/.exec(base);
     if(m){const f=m[1].toLowerCase(),isPart=[o[4],o[2]].some(x=>x&&x.toLowerCase()===f);
       // (pierwszy człon będący nazwą osiedla/dzielnicy – „Czarny Potok - Osiedle”, „Stara Droga - Kościół” – zostaje w nazwie przystanku, ulica wtedy z OSM)
       if(!isPart){cand=[m[1]];if(!/^pętla\b/iu.test(m[2])&&!STN.test(base))lab=m[2]}}}
