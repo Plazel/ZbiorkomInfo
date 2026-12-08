@@ -1153,6 +1153,8 @@ ROWS = [
     ('Przelotny śnieg', 'Snow showers', 'Schneeschauer', 'Snehové prehánky', 'Sněhové přeháňky'),
     ('Burza', 'Thunderstorm', 'Gewitter', 'Búrka', 'Bouřka'),
     ('Burza z gradem', 'Thunderstorm with hail', 'Gewitter mit Hagel', 'Búrka s krupobitím', 'Bouřka s krupobitím'),
+    ('Koraliki', 'Route strip', 'Linienband', 'Pás trasy', 'Pás trasy'),
+    ('Osobno dla każdego przystanku', 'Separately for each stop', 'Für jede Haltestelle einzeln', 'Osobitne pre každú zastávku', 'Zvlášť pro každou zastávku'),
 ]
 
 WEEKDAYS = {

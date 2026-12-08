@@ -1151,6 +1151,8 @@ NLNO = {
     'Przelotny śnieg': ('Sneeuwbuien', 'Snøbyger'),
     'Burza': ('Onweer', 'Tordenvær'),
     'Burza z gradem': ('Onweer met hagel', 'Tordenvær med hagl'),
+    'Koraliki': ('Lijnstrook', 'Linjestripe'),
+    'Osobno dla każdego przystanku': ('Apart voor elke halte', 'Separat for hver holdeplass'),
 }
 
 WEEKDAYS_NLNO = {

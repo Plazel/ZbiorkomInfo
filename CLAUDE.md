@@ -117,3 +117,14 @@
   od góry, więc dolna połowa litery dostawała inne pasma niż górna. Teraz dolna połowa = lustro górnej; małe litery skalowane strefami
   (`lcScale`: wydłużenie górne, wysokość x – nieparzysta, dolne). Szkielety też muszą być symetryczne (Z, N, z poprawione).
   Test: t/sym.js – S, Z, N obrotowo, O, C, X w pionie we wszystkich krojach (także `D…` po wyrenderowaniu napisów).
+- **Hub w zwykłym widoku za duży na dużym monitorze**: skala `--hk` do 1,8 także poza pełnym ekranem. Teraz powiększanie (>1) tylko w `html.hubFs`.
+- **Koraliki**: SVG w arkuszu `.ps.korPs` (bez paddingu siatki `.ps`) → `vectorPDF` (svg2pdf, czcionki Roboto/RC). Szerokość arkusza zmienna
+  (`data-w` w mm, stały odstęp przystanków), wysokość A4/A5 – `vectorPDF` bierze format z `data-w`. Ulice tylko ze źródła (Gdańsk:
+  data/ulice_tri.json, tylko przystanki obszaru `gda` – identyfikatory liczbowe innych miast by się pokrywały) albo z nazwy dwuczłonowej
+  (km/kmx/ns/byd) – reszta strony bez zmian nazw.
+- **dBoard – grubość**: pogrubianie `dx=1`, `dy` tylko dla krojów ≥15 wierszy; Z ze środkiem jednokolumnowym (dwukolumnowy wyglądał jak Ż).
+- **Luka w kursach w środku dnia**: `hourUnion` zwracał tylko godziny z odjazdami – teraz ciągły zakres (`o.real` = godziny z kursami,
+  do `roundClock`), puste godziny luki mają klasę `gp` i nie są ukrywane jak zwykłe `eh` w widoku zakładek/zawijania.
+- **Linie na mapie przy rondach (wiązka linii)**: przesunięta linia po wewnętrznej stronie ostrego zakrętu cofała się (ząbki). updatePar pomija
+  punkt, do którego przesunięty odcinek biegnie wstecz. Wygładzanie samych przebiegów (Chaikin w build.py) sprawdzone i odrzucone –
+  parLayout rozjeżdżał wiązkę (strzałki przy rondzie). Test: t/krmap1.js (wszystkie linie Krynicy przy Kraszewskiego – Szpital).
