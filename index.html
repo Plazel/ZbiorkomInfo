@@ -32,7 +32,8 @@
   window.bootAccDone=function(){if(!window.BOOT_ACC_WAIT)return;window.BOOT_ACC_WAIT=false;if(window.BOOT_END_PEND)window.bootEnd(true)};
   setTimeout(()=>window.bootAccDone(),2500);setTimeout(()=>window.bootEnd(true),8000)})();
 (()=>{try{if(location.hash==='#transitmaker')history.replaceState(null,'',location.pathname+location.search+'#networkmaker');   /* (the section's old address) */
-const h=location.hash.slice(1);if(/^(mapa|odjazdy|polaczenia|msip|takty|brygady|hub|konta|mkomputer|mkomputer-ustawienia|wiadomosci|kreator|dboard|networkmaker|aktualnosci)$/.test(h)){const d=document.documentElement;d.classList.add('navBoot');d.dataset.navBoot=h}}catch(e){}})();</script>
+if(location.hash==='#kreator')history.replaceState(null,'',location.pathname+location.search);   /* (usunięta sekcja – adres nie udaje, że coś otwiera) */
+const h=location.hash.slice(1);if(/^(mapa|odjazdy|polaczenia|msip|msip-test|takty|brygady|hub|konta|mkomputer|mkomputer-test|mkomputer-ustawienia|wiadomosci|dboard|networkmaker|aktualnosci)$/.test(h)){const d=document.documentElement;d.classList.add('navBoot');d.dataset.navBoot=h}}catch(e){}})();</script>
 <style>html.booting body{visibility:hidden!important}html.booting{background:var(--bg,#fff)}html.navBoot #app{visibility:hidden!important}html.navBoot #alertBar{display:none!important}#appTip{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
 html.gsOff .gsWrap{opacity:.55;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}html.gsOff #gsIn{background:var(--stripe,#f1f3f5)}
 html.navBoot #app{visibility:hidden}   /* (odświeżenie w sekcji: bez migania listy linii pod spodem) */
@@ -1758,7 +1759,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
    ukryta do chwili otwarcia sekcji – wcześniej mignęła przed nią */
 (function(){var R=document.querySelector('nav.rail');if(!R)return;
  try{var tk=JSON.parse(localStorage.getItem('ztm.token')||'""'),lm=JSON.parse(localStorage.getItem('ztm.lastMode')||'null'),RK='zi.rail.'+(tk?(lm||'user'):'anon');var V=JSON.parse(localStorage.getItem(RK)||localStorage.getItem('zi.rail')||'null');if(V&&V.length)R.querySelectorAll('button[data-nav]').forEach(function(b){b.hidden=V.indexOf(b.dataset.nav)<0})}catch(e){}
- var H={mapa:'map',odjazdy:'dep',polaczenia:'jp',msip:'guide','msip-test':'guide',takty:'takt',brygady:'bryg',hub:'hub',konta:'adm',mkomputer:'mk','mkomputer-test':'mk','mkomputer-ustawienia':'mkadm',wiadomosci:'msgadm',kreator:'krt',dboard:'dbd',networkmaker:'tm',aktualnosci:'news'};
+ var H={mapa:'map',odjazdy:'dep',polaczenia:'jp',msip:'guide','msip-test':'guide',takty:'takt',brygady:'bryg',hub:'hub',konta:'mkadm',mkomputer:'mk','mkomputer-test':'mk','mkomputer-ustawienia':'mkadm',wiadomosci:'msgadm',dboard:'dbd',networkmaker:'tm',aktualnosci:'news'};
  var v=H[location.hash.slice(1)];if(!v)return;var b=R.querySelector('[data-nav="'+v+'"]');if(b){R.querySelectorAll('[aria-current]').forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','page')}
  document.documentElement.classList.add('navBoot')})();</script>
 <div class="mapModal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
@@ -2116,7 +2117,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796687017;
+const APP_BUILD=1796688266;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7291,7 +7292,13 @@ const navMd=()=>(typeof ACC!=='undefined'&&ACC.user&&ACC.mode)||'';let NAV_SKIP=
 let NAV_READY=false,NAV_LAST='tt',NAV_CUR='tt',NAV_POP=false,NAV_SILENT=false,NAV_T=0;
 // every section its own address, like the pages of a website: #mapa, #odjazdy, #polaczenia, #msip, #takty, #brygady; the
 // timetables keep theirs (#l…, #t…, #s…), given back on the way back to them
-const NAV_HASH={map:'mapa',dep:'odjazdy',jp:'polaczenia',guide:'msip',gdt:'msip-test',mkt:'mkomputer-test',takt:'takty',bryg:'brygady',hub:'hub',adm:'konta',mk:'mkomputer',mkadm:'mkomputer-ustawienia',msgadm:'wiadomosci',krt:'kreator',dbd:'dboard',tm:'networkmaker',news:'aktualnosci'};let NAV_PEND='';let TT_HASH='';
+const NAV_HASH={map:'mapa',dep:'odjazdy',jp:'polaczenia',guide:'msip',gdt:'msip-test',mkt:'mkomputer-test',takt:'takty',bryg:'brygady',hub:'hub',adm:'konta',mk:'mkomputer',mkadm:'mkomputer-ustawienia',msgadm:'wiadomosci',dbd:'dboard',tm:'networkmaker',news:'aktualnosci'};let NAV_PEND='';let TT_HASH='';
+// (sekcja z adresu / zapamiętana po odświeżeniu: otwierana, gdy wolno ją otworzyć – także gdy jej przycisk w pasku jest ukryty:
+//  Konta otwierane z Zarządzania, Takty, Brygady i dBoard przy wyłączonych narzędziach; wcześniej klikano tylko widoczny przycisk
+//  i strona zostawała na rozkładach z adresem sekcji)
+const NAV_TOOLS=['takt','bryg','hub','adm','mkadm','msgadm','tm','dbd','mk','mkt','news'];
+function navCan(v){return NAV_TOOLS.includes(v)?toolAllowed(v==='mkt'?'mk':v):!!document.querySelector(`[data-nav="${v}"]`)}
+function navDrop(){NAV_PEND='';try{if(location.hash&&Object.values(NAV_HASH).includes(location.hash.slice(1)))history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}}
 // (widoczne przyciski paska bocznego – na następne wczytanie strony, po ustaleniu konta; zapis z opóźnieniem)
 let RAIL_T=0;function railSave(){clearTimeout(RAIL_T);RAIL_T=setTimeout(()=>{if(!NAV_READY||performance.now()<4000)return railSave();try{const tk=store.get('ztm.token',''),RK='zi.rail.'+(tk?(typeof ACC!=='undefined'&&ACC.mode||store.get('ztm.lastMode','user')||'user'):'anon');localStorage.setItem(RK,JSON.stringify([...document.querySelectorAll('nav.rail button[data-nav]')].filter(b=>!b.hidden).map(b=>b.dataset.nav)))}catch(e){}},1500)}
 {const R=document.querySelector('nav.rail');if(R)new MutationObserver(()=>railSave()).observe(R,{subtree:true,attributes:true,attributeFilter:['hidden']})}
@@ -7763,10 +7770,10 @@ const NAV0=(()=>{let v='';try{v=sessionStorage.getItem('ztm.nav')||''}catch(e){}
   if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
   IDX=j;IDX_HAS.add(j.area||'*');cityAvail();hideRoutes();nightTrams();try{autoColors()}catch(e){}setByName();setCorridors();await route();if(typeof alertBar==='function')alertBar();
   NAV_READY=true;{const hs=location.hash.slice(1),hv=Object.keys(NAV_HASH).find(k=>NAV_HASH[k]===hs);const v0=hv||(location.hash&&!hv?'':NAV0);   // (an address of a section opens it; a timetable's address its timetable)
-    if(v0&&v0!=='tt'){const b=document.querySelector(`[data-nav="${v0}"]`);if(b&&!b.hidden)b.click();else if(v0==='tm'&&(ACC.token||store.get('ztm.token',''))&&store.get('ztm.lastMode',null)==='admin'&&ACC.state!=='bad'){   // (NetworkMaker left open by the administrator: opened at once, not after the account's login – which only confirms it; a failed login closes it again)
+    if(v0&&v0!=='tt'){const b=document.querySelector(`[data-nav="${v0}"]`);if(b&&(!b.hidden||navCan(v0)))b.click();else if(v0==='tm'&&(ACC.token||store.get('ztm.token',''))&&store.get('ztm.lastMode',null)==='admin'&&ACC.state!=='bad'){   // (NetworkMaker left open by the administrator: opened at once, not after the account's login – which only confirms it; a failed login closes it again)
       window.ACC_ADMIN=true;NAV_PEND='';openTool('tm')}
     else{NAV_PEND=v0;const d=document.documentElement;   // (still hidden while the account logs in – the section opens then, with no glimpse of the timetables; no account: shown at once)
-      if(!(ACC.token||store.get('ztm.token',''))||ACC.state==='out'||ACC.state==='bad'||ACC.state==='nosrv'||ACC.state==='net')bootEnd();else setTimeout(()=>bootEnd(),6500)}}else bootEnd()}})   // (a section of the account's not there yet: opened once logged in)
+      if(!(ACC.token||store.get('ztm.token',''))||ACC.state==='out'||ACC.state==='bad'||ACC.state==='nosrv'||ACC.state==='net'){navDrop();bootEnd()}else setTimeout(()=>{if(NAV_PEND)navDrop();bootEnd()},6500)}}else bootEnd()}})   // (a section of the account's not there yet: opened once logged in)
  .catch(()=>{app.innerHTML='<p class="loading err">Nie udało się wczytać rozkładów</p>';bootEnd(true)});
 </script>
 <script>
@@ -7869,7 +7876,7 @@ async function accLogin0(tok,quiet,isSess){tok=(tok||'').trim();if(!tok)return f
     try{ACC.data=await accApi('konto/dane')||{};ACC.dataOk=true}catch(e){ACC.data={};ACC.dataOk=false}accClose();accShow();accStApply();try{navBadges()}catch(e){}if(u.pwTmp)setTimeout(accPwChange,300);
     if(typeof TD!=='undefined'&&TD.view==='dbd'&&typeof dbdRender==='function')dbdRender();
     // (the section left open last time that needs the account – Hub, mKomputer, the administrator's – opened again)
-    {const v=NAV_PEND||(!location.hash.slice(1)&&NAV0)||'';if(quiet&&v&&IDX&&!TD.view){const b=document.querySelector(`[data-nav="${v}"]`);if(b&&!b.hidden){NAV_PEND='';b.click()}}if(IDX&&NAV_PEND)bootEnd()}
+    {const v=NAV_PEND||(!location.hash.slice(1)&&NAV0)||'';if(quiet&&v&&IDX&&!TD.view){const b=document.querySelector(`[data-nav="${v}"]`);if(b&&(!b.hidden||navCan(v))){NAV_PEND='';b.click()}else if(NAV_PEND)navDrop()}if(IDX&&NAV_PEND)bootEnd()}
     return true}
   catch(e){ACC.user=null;ACC.state=e.st===401?'bad':e.st===503||e.st===404||e.st===405?'nosrv':'net';
     if(e.st===401&&tok===ACC.token){ACC.token='';store.set('ztm.token','')}accShow();if(IDX&&NAV_PEND)bootEnd();if(quiet&&e.st!==401)ACC.state='out';return false}}
@@ -9763,32 +9770,33 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
 
   /* ---- Pictograms (final resolution) ---- */
   const PICTOS = {
-    // (pociąg na wzór symbolu ZbiorkomInfo – obrys, pantograf, okno, światła, wózki)
+    // (pociąg na wzór symbolu kolei ZbiorkomInfo – czoło: pantograf na maszcie, dach ze skośnymi bokami, wyświetlacz kierunku,
+    //  szyba ze ściętymi rogami, reflektory, sprzęg, koła; obrys 2 diody jak litery, 17 × 24 – bez przeskalowania)
     train: toBmp([
-      '...#########...',
-      '.......#.......',
-      '.......#.......',
-      '...#########...',
-      '..#.........#..',
-      '..#..#####..#..',
-      '.#...........#.',
-      '.#############.',
-      '#.............#',
-      '#.............#',
-      '#.............#',
-      '#.............#',
-      '###############',
-      '#.............#',
-      '#.............#',
-      '#.##.......##.#',
-      '#.............#',
-      '#.....###.....#',
-      '#.....#.#.....#',
-      '#.....###.....#',
-      '#.............#',
-      '###############',
-      '.#.#.......#.#.',
-      '.###.......###.',
+      '....#########....',
+      '........#........',
+      '........#........',
+      '.....#######.....',
+      '....##.....##....',
+      '...##.#####.##...',
+      '...##.......##...',
+      '..##.........##..',
+      '..##.#######.##..',
+      '.##.#########.##.',
+      '.##.#########.##.',
+      '.##.#########.##.',
+      '.##..#######..##.',
+      '.##...........##.',
+      '.##...........##.',
+      '.##.##.....##.##.',
+      '.##...........##.',
+      '.##....###....##.',
+      '.##....###....##.',
+      '.###############.',
+      '..#############..',
+      '...##.......##...',
+      '...##.......##...',
+      '.................',
     ]),
     plane: toBmp([
       '.......#.......',

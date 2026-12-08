@@ -99,3 +99,8 @@
   wyraźnie zbliża się do drugiej linii (łuk ronda, zbiegające się ulice) – przy dwóch jezdniach jednej ulicy najwyżej 3 kroki
   (inaczej podwójna linia z łącznikiem). Test: merged_lines starą i nową wersją na kształtach z dopasowanie_cache (t/gl.py) i rysunek
   na tle dróg OSM (t/plot2.py) – nowa nie może rysować więcej linii obok.
+- **Odświeżenie w sekcji z ukrytym przyciskiem paska** (Konta – otwierane z Zarządzania; Takty, Brygady, dBoard przy wyłączonych
+  narzędziach; mSIP): start i powrót po zalogowaniu klikały tylko WIDOCZNY przycisk – strona zostawała na rozkładach z adresem sekcji.
+  Teraz `navCan(v)` (uprawnienie, nie widoczność); gdy nie wolno – `navDrop()` czyści adres. Listy adresów sekcji są w trzech
+  miejscach (pierwszy skrypt `<head>`, skrypt paska `H`, `NAV_HASH`) – zmieniać wszystkie; usunięta sekcja (#kreator) przekierowana.
+  Test: t/navr.js dla każdego adresu – po przeładowaniu ten sam adres, ten sam widok, zaznaczony przycisk.
