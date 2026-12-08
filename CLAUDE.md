@@ -128,3 +128,11 @@
 - **Linie na mapie przy rondach (wiązka linii)**: przesunięta linia po wewnętrznej stronie ostrego zakrętu cofała się (ząbki). updatePar pomija
   punkt, do którego przesunięty odcinek biegnie wstecz. Wygładzanie samych przebiegów (Chaikin w build.py) sprawdzone i odrzucone –
   parLayout rozjeżdżał wiązkę (strzałki przy rondzie). Test: t/krmap1.js (wszystkie linie Krynicy przy Kraszewskiego – Szpital).
+- **Ulice, dzielnice, miejscowości przystanków (koraliki)**: ulice.py z kafelków OpenFreeMap (transportation_name, place) → data/ulice/<obszar>.json,
+  pamięć w reczne/ulice_cache.json (dodana do commita w update.yml). Miejscowość z najbliższego punktu OSM bywa sąsiednią wsią przy granicy
+  miasta – w miastach z obszaru (gda/gdy/sop) albo nazwy przystanku, z OSM tylko poza miastami (oth, km, kmx). Dwie ulice przy skrzyżowaniu –
+  wybór po sąsiednich przystankach. Nazwy ulic zawsze 4,2 mm, za długie – na ukos.
+- **dBoard – litery w naturalnej szerokości**: wyrównanie wszystkich liter do jednej szerokości (monoSk) dawało za dużo miejsca wokół I, l, t –
+  wycofane na życzenie; zostały tylko węższe M/W/m/w.
+- **Hub – tło**: `#tdHub` ma `min-height` do dołu okna (hubScale), inaczej tło kończyło się z widżetami. Nazwa miejsca pogody z przystanków
+  (bez Nominatim, bez podpisu OSM).

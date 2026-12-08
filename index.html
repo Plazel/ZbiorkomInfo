@@ -783,7 +783,7 @@ header.top #cityBtn>svg:last-child{display:none!important}
 #cityMenu[hidden]{display:none}
 /* Hub: na całą szerokość; przyciski usuwania i wybór peronów tylko w trybie personalizacji; ulubione jako symbole linii; pełny ekran i osobna karta bez pasków strony */
 #tdHub.tdBody{max-width:none;padding-left:24px;padding-right:24px}#tdHub:not(.hubEdit) .hubEd{display:none!important}
-.hubFav{display:flex;flex-wrap:wrap;gap:10px}.hubFavI{position:relative;display:inline-flex}.hubFavB{border:0;background:none;padding:0;cursor:pointer;display:inline-flex}.hubFavI .hubX{position:absolute;right:-12px;top:-12px;width:24px;height:24px;background:var(--bg);border:1px solid var(--line)}
+.hubFav{display:flex;flex-wrap:wrap;gap:calc(10px*var(--hk))}.hubFav .chip.big{min-width:calc(48px*var(--hk));height:calc(48px*var(--hk));font-size:calc(22px*var(--hk))}.hubFav .chip.tram.big,.hubFav .chip.night.nt.big,.hubFav .chip.rail.circle.big{width:calc(48px*var(--hk));min-width:0}.hubFavI{position:relative;display:inline-flex}.hubFavB{border:0;background:none;padding:0;cursor:pointer;display:inline-flex}.hubFavI .hubX{position:absolute;right:-12px;top:-12px;width:24px;height:24px;background:var(--bg);border:1px solid var(--line)}
 .hubAl .hubAlI{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px;text-align:left}.hubAlL{display:inline-flex;gap:3px;flex:none}.hubAlL .chip{margin:0}.hubAlT{display:flex;flex-direction:column;min-width:0}
 .hubTT .hubTTBox{width:min(1100px,100%)!important;max-width:none!important;height:min(90vh,900px)!important;max-height:none!important;display:flex!important;flex-direction:column;background:var(--bg)!important;overflow:hidden;padding:0!important}.hubTT .hubTTBox .depHead{flex:none;padding:14px 18px}.hubTT .hubTTBox iframe{flex:1 1 auto;height:calc(min(90vh,900px) - 64px);min-height:0;border:0;width:100%;background:var(--bg);display:block}
 html.hubFs header.top,html.hubFs nav.rail,html.hubFs .alertBar{display:none!important}html.hubFs .toolsDr{inset:0!important;top:0!important;left:0!important;bottom:0!important}
@@ -911,7 +911,7 @@ html:not(.isAdm) label[for=gdShowMap],html:not(.isAdm) label[for=gdShowMapB]{dis
 }
 svg .fl{fill:transparent}svg .fd{fill:currentColor}:root[data-theme="dark"] svg .fl{fill:currentColor}:root[data-theme="dark"] svg .fd{fill:transparent}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg .fl{fill:currentColor}:root:not([data-theme="light"]) svg .fd{fill:transparent}}
 #gdToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:var(--fg);color:var(--bg);padding:10px 16px;font-size:.92rem;max-width:min(520px,calc(100vw - 32px));text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}#gdToast[hidden]{display:none}
-html #pdfBtn{border:1px solid var(--line)!important;border-radius:0!important}   /* (obramowanie jak przy pozostałych przyciskach także w płaskim motywie) */
+html #pdfBtn,html #korGo{border:1px solid var(--line)!important;border-radius:0!important}   /* (obramowanie jak przy pozostałych przyciskach także w płaskim motywie) */
 
 /* ---- departure board (Odjazdy): a stop's departures as on a stop display, from the timetables ---- */
 .depModal{position:fixed;left:var(--rail-w);top:var(--top-h);right:0;bottom:0;z-index:34;display:grid;grid-template-rows:1fr auto;
@@ -1149,7 +1149,7 @@ nav.rail .navMore button{flex-direction:column!important;justify-content:center!
 .hubWrap .hubAl>.accBtn{margin-top:calc(8px*var(--hk));align-self:flex-start}
 .hubWrap .hubAl>.hint{margin:0}
 .hubWxSrc a{color:var(--muted)}
-.hubNtBar{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:8px}
+.hubNtBar{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
 .hubNtBar .annFb{display:flex;align-items:center;justify-content:center;width:32px;height:30px;font-size:calc(15px*var(--hk))}
 .hubNtSep{width:1px;background:var(--line);margin:4px 6px}
 .hubNtL{display:flex;flex-direction:column;gap:2px;max-height:calc(320px*var(--hk));overflow:auto;border:1px solid var(--line);background:var(--stripe);padding:8px 10px}
@@ -2232,7 +2232,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796771839;
+const APP_BUILD=1796773513;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3307,14 +3307,14 @@ async function vectorPDF(ps,doc0){
   // (A5 to arkusz A4 pomniejszony przez zoom: położenia z prostokątów są już pomniejszone, a wartości stylów nie – mnożymy je przez skalę)
   const ZS=(()=>{const w=parseFloat(getComputedStyle(ps).width)||0,rw=ps.getBoundingClientRect().width;return w>0&&rw>0?rw/w:1})(),pz=v=>parseFloat(v)*ZS;
   // (koraliki: arkusz szerszy niż A4 – data-w w mm, wysokość jak A4/A5 poziomo)
-  const CW=+ps.dataset.w||0,FMT=CW>297?(a5?[148,CW*148/210]:[210,CW]):(a5?'a5':'a4');
+  const CW=+ps.dataset.w||0,CH=+ps.dataset.h||210,FMT=CW?[CH,CW]:(a5?'a5':'a4');
   if(doc)doc.addPage(FMT,'landscape');
   else{doc=new jsPDF({unit:'mm',format:FMT,orientation:'landscape',compress:true});
     const vfs=window.pdfMake.vfs;
     doc.addFileToVFS('Roboto-Regular.ttf',vfs['Roboto-Regular.ttf']);doc.addFont('Roboto-Regular.ttf','Roboto','normal');
     doc.addFileToVFS('Roboto-Medium.ttf',vfs['Roboto-Medium.ttf']);doc.addFont('Roboto-Medium.ttf','Roboto','bold');
     if(RC_B64){doc.addFileToVFS('RC.ttf',RC_B64);doc.addFont('RC.ttf','RC','normal')}}
-  const k=25.4/96,o=ps.getBoundingClientRect(),X=x=>(x-o.left)*k,Y=y=>(y-o.top)*k,W=CW>297?(a5?CW*148/210:CW):a5?210:297,H=a5?148:210;
+  const k=25.4/96,o=ps.getBoundingClientRect(),X=x=>(x-o.left)*k,Y=y=>(y-o.top)*k,W=CW||(a5?210:297),H=CW?CH:a5?148:210;
   const inside=r=>r.width>0&&r.height>0&&r.right>o.left&&r.left<o.right&&r.bottom>o.top&&r.top<o.bottom;
   const fill=c=>doc.setFillColor(c.r,c.g,c.b),stroke=c=>doc.setDrawColor(c.r,c.g,c.b);
   const alpha=a=>doc.setGState(new doc.GState({opacity:a,'stroke-opacity':a}));
@@ -8328,56 +8328,73 @@ function korXfers(r,name){if(!KOR_SN||KOR_SN.c!==city){const m=new Map();IDX.rou
 function korStops(L,di){const d=L.dirs[di],p=d.pats[0];return p.filter(si=>!d.stops[si][4]).map(si=>({si,id:d.stops[si][0],name:sName(d.stops[si][0])})).filter((x,i,a)=>!i||a[i-1].name!==x.name)}
 const korEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let KOR_CTX=null;const korTW=(t,fs,b)=>{if(!KOR_CTX)KOR_CTX=document.createElement('canvas').getContext('2d');KOR_CTX.font=(b?'500 ':'400 ')+(fs*10)+'px Roboto,Arial,sans-serif';return KOR_CTX.measureText(t).width/10};
-// przystanek na koralikach: miejscowość z nazwy (lista TOWNS; bez niej – miasto obszaru), ulica (Gdańsk: ulica przystanku ze stron linii
-// ZTM, data/ulice_tri.json; Krynica, Nowy Sącz, Bydgoszcz: pierwszy człon nazwy dwuczłonowej „Kraszewskiego - Szkoła”) i nazwa
-// przystanku bez tego, co jest już pod linią. Tylko dla koralików – nazwy w reszcie strony bez zmian.
-const KOR_TOWN={ns:'Nowy Sącz',byd:'Bydgoszcz'};let KOR_UL=null;
-function korInfo(id,name){const X=IDX.stops[id]||[],ar=X[4]||'';let lab=name,town=null,street=null;
-  const t=townSplit(name);if(t){town=t[0];lab=t[1]}else if(KOR_TOWN[ar])town=KOR_TOWN[ar];
+// przystanek na koralikach: ulica, dzielnica i miejscowość. Ulica: Gdańsk – ulica przystanku ze stron linii ZTM (data/ulice_tri.json);
+// Krynica, Muszyna, Nowy Sącz, Bydgoszcz – pierwszy człon nazwy dwuczłonowej („Kraszewskiego - Szkoła”: ulica Kraszewskiego, przystanek
+// Szkoła); poza tym (i gdy tamtego brak) – najbliższe nazwane drogi z OpenStreetMap (data/ulice/<obszar>.json, ulice.py), z dwóch
+// przy skrzyżowaniu ta, którą jadą sąsiednie przystanki. Dzielnica z OSM; miejscowość z nazwy przystanku (lista TOWNS), inaczej z OSM.
+// Tylko dla koralików – nazwy w reszcie strony bez zmian.
+let KOR_UL=null;const KOR_OSM={},KOR_ARC={gda:'Gdańsk',gdy:'Gdynia',sop:'Sopot'};
+async function korLoad(ids){if(!KOR_UL)KOR_UL=await dtStreets()||{};const ars=[...new Set(ids.map(id=>(IDX.stops[id]||[])[4]).filter(Boolean))];
+  await Promise.all(ars.filter(a=>!(a in KOR_OSM)).map(a=>fetch(dv('data/ulice/'+a+'.json')).then(x=>x.ok?x.json():{}).catch(()=>({})).then(j=>{KOR_OSM[a]=j})))}
+function korInfo(id,name){const X=IDX.stops[id]||[],ar=X[4]||'',o=((KOR_OSM[ar]||{})[id]||'|||').split('|');let lab=name,town=null,cand=[o[0],o[1]].filter(Boolean);
+  const t=townSplit(name);if(t){town=t[0];lab=t[1]}else if(KOR_ARC[ar])town=KOR_ARC[ar];else if(['oth','km','kmx'].includes(ar)&&o[3])town=o[3];   /* (miejscowość z OSM – najbliższy punkt – tylko poza miastami: przy granicy miasta wskazywała sąsiednią wieś) */
   const ul=ar==='gda'&&KOR_UL&&KOR_UL[id];
-  if(ul)street=ul;
-  else if(['km','kmx','ns','byd'].includes(ar)){const m=/^(.+?)\s+[-–]\s+(.+)$/.exec(lab);if(m){street=m[1];lab=m[2]}}
-  return {lab,town,street}}
-function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...korInfo(s.id,s.name)})),n=S.length,H=210,st=depStyle(r),lc=badgeColor(r),grey='#b9bec4';
-  const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12,x0=M+6,top=40;
-  // nazwy w stałym odstępie (jak na wzorze); arkusz tak szeroki, jak trzeba – wysokość stała
+  if(['km','kmx','ns','byd'].includes(ar)){const m=/^(.+?)\s+[-–]\s+(.+)$/.exec(lab);if(m){cand=[m[1]];lab=m[2]}}
+  else if(ul)cand=[ul,...cand.filter(c=>c!==ul)];
+  return {lab,town,cand,dist:o[2]||null}}
+function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...korInfo(s.id,s.name)})),n=S.length,st=depStyle(r),lc=badgeColor(r),grey='#b9bec4';
+  // ulica przystanku przy skrzyżowaniu: ta z jego dwóch, którą jedzie poprzedni albo następny przystanek
+  S.forEach((s,i)=>{const pv=i?S[i-1].street:null,nx=S[i+1]&&S[i+1].cand;s.street=s.cand.find(c=>c===pv)||s.cand.find(c=>nx&&nx.includes(c))||s.cand[0]||null});
+  const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12,x0=M+8,top=50,SF=4.2,RA=30*Math.PI/180;
   const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em);
-  let fs=7;const maxLy=168;if(top+6+longest*fs*sA>maxLy)fs=Math.max(3.2,(maxLy-top-6)/(longest*sA));
-  const sp=n>1?Math.max(9,fs*2.85):0,Ly=maxLy;   /* (linia zawsze nisko, nazwy ku górze – jak na wzorze) */
-  const xs=i=>x0+i*sp,xl=xs(n-1),W=Math.max(297,Math.ceil(Math.max(xl+M+6,...S.map((s,i)=>xs(i)+em[i]*fs*cA+fs*.6+M))));
-  const hb=st.shape==='circle'?`<circle cx="${M+11}" cy="21" r="11" fill="${st.bg}"/>`:`<rect x="${M}" y="10" width="22" height="22" fill="${st.bg}"/>`;
-  const nfs=String(r.n).length>3?8:String(r.n).length>2?10:12;
-  let g=`${hb}<text x="${M+11}" y="21" dy="${(nfs*.36).toFixed(2)}" text-anchor="middle" font-family="RC" font-size="${nfs}" fill="${st.fg}">${korEsc(r.n)}</text>`;
-  g+=`<text x="${W-M}" y="18" text-anchor="end" font-family="Roboto" font-size="4.5" fill="#5d6977">${korEsc(trS('Kierunek'))}: ${korEsc(d.head)}</text>`;
-  if(hi>=0)g+=`<text x="${M+28}" y="${21+3}" font-family="Roboto" font-weight="bold" font-size="8.5" fill="#1d1d1b">${korEsc(S[hi].lab)}</text>`;
-  // linia: przejechany odcinek w kolorze linii, dalszy szary (bez wybranego przystanku – cała w kolorze linii)
-  const hx=hi>=0?xs(hi):xl;
-  if(n>1){g+=`<line x1="${x0}" y1="${Ly}" x2="${hx.toFixed(2)}" y2="${Ly}" stroke="${lc}" stroke-width="2.4"/>`;if(hi>=0&&hi<n-1)g+=`<line x1="${hx.toFixed(2)}" y1="${Ly}" x2="${xl.toFixed(2)}" y2="${Ly}" stroke="${grey}" stroke-width="2.4"/>`}
-  S.forEach((s,i)=>{const x=xs(i),past=hi<0||i<=hi,cur=i===hi,end=i===0||i===n-1;
-    g+=`<circle cx="${x.toFixed(2)}" cy="${Ly}" r="${cur?2.1:1.6}" fill="#ffffff" stroke="${past?lc:grey}" stroke-width="${cur?1.2:.9}"/>`;
-    const col=cur?lc:past?'#1d1d1b':'#7d858e';
-    g+=`<text transform="translate(${(x-fs*.15).toFixed(2)} ${(Ly-3.4).toFixed(2)}) rotate(-55)" font-family="Roboto"${end||cur?' font-weight="bold"':''} font-size="${fs.toFixed(2)}" fill="${col}">${korEsc(s.lab)}</text>`});
-  // pod linią: ulice (gdy są znane) i miejscowości – odcinki kolejnych przystanków o tej samej wartości
+  let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,xs=i=>x0+i*sp,xl=xs(n-1);
+  // pod linią: odcinki kolejnych przystanków o tej samej wartości (ulica, dzielnica, miejscowość)
   const runs=key=>{const R=[];S.forEach((s,i)=>{const v=s[key]||'';if(R.length&&R[R.length-1].v===v)R[R.length-1].b=i;else R.push({v,a:i,b:i})});
     return R.map((q,k)=>({...q,l:k?(xs(q.a)+xs(q.a-1))/2:xs(0),r:k<R.length-1?(xs(q.b)+xs(q.b+1))/2:xl}))};
-  const fit=(t,w,f0,b)=>{const e=korTW(t,1,b);return e*f0<=w?f0:e*3.2<=w?w/e:0};
-  let y=Ly+3;
-  if(S.some(s=>s.street)){const R=runs('street'),yb=y+9;
-    R.forEach((q,k)=>{if(!k)g+=`<line x1="${q.l.toFixed(2)}" y1="${y}" x2="${q.l.toFixed(2)}" y2="${yb}" stroke="${grey}" stroke-width=".35"/>`;
+  const SR=S.some(s=>s.street)?runs('street'):null;
+  // nazwa ulicy zawsze tym samym krojem: gdy nie mieści się w odcinku – na ukos
+  if(SR)SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0;q.rot=q.w>q.r-q.l-2});
+  const rowH=SR?Math.max(9,...SR.filter(q=>q.rot).map(q=>4.5+q.w*Math.sin(RA)+2)):0;
+  const ar0=(IDX.stops[S[0]&&S[0].id]||[])[4]||'',towns=new Set(S.map(s=>s.town||''));
+  const bands=[];if(S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
+  const below=3+(SR?rowH+.6:0)+bands.length*7+10;
+  /* (wysokość arkusza: A4 poziomo, a gdy najdłuższa nazwa się nie mieści – wysokość A3, A2 albo A1; nigdy mniej niż A4) */
+  const H=[210,297,420,594].find(h=>top+6+longest*fs*sA+below<=h)||594,maxLy=H-below;
+  if(top+6+longest*fs*sA>maxLy)fs=Math.max(3.2,(maxLy-top-6)/(longest*sA));
+  const Ly=maxLy,W=Math.max(297,Math.ceil(Math.max(xl+M+6,...S.map((s,i)=>xs(i)+em[i]*fs*cA+fs*.6+M),...(SR||[]).filter(q=>q.rot).map(q=>q.l+1.2+q.w*Math.cos(RA)+M))));
+  const BS=30,hb=st.shape==='circle'?`<circle cx="${M+BS/2}" cy="${10+BS/2}" r="${BS/2}" fill="${st.bg}"/>`:`<rect x="${M}" y="10" width="${BS}" height="${BS}" fill="${st.bg}"/>`;
+  const nfs=String(r.n).length>3?11:String(r.n).length>2?13.5:16;
+  let g=`${hb}<text x="${M+BS/2}" y="${10+BS/2}" dy="${(nfs*.36).toFixed(2)}" text-anchor="middle" font-family="RC" font-size="${nfs}" fill="${st.fg}">${korEsc(r.n)}</text>`;
+  g+=`<text x="${W-M}" y="18" text-anchor="end" font-family="Roboto" font-size="4.5" fill="#5d6977">${korEsc(trS('Kierunek'))}: ${korEsc(d.head)}</text>`;
+  if(hi>=0)g+=`<text x="${M+BS+7}" y="${10+BS/2+3.4}" font-family="Roboto" font-weight="bold" font-size="9.5" fill="#1d1d1b">${korEsc(S[hi].lab)}</text>`;
+  // linia: przejechany odcinek w kolorze linii, dalszy szary (bez wybranego przystanku – cała w kolorze linii)
+  const hx=hi>=0?xs(hi):xl,LW=3.6;
+  if(n>1){g+=`<line x1="${x0}" y1="${Ly}" x2="${hx.toFixed(2)}" y2="${Ly}" stroke="${lc}" stroke-width="${LW}"/>`;if(hi>=0&&hi<n-1)g+=`<line x1="${hx.toFixed(2)}" y1="${Ly}" x2="${xl.toFixed(2)}" y2="${Ly}" stroke="${grey}" stroke-width="${LW}"/>`}
+  S.forEach((s,i)=>{const x=xs(i),past=hi<0||i<=hi,cur=i===hi,end=i===0||i===n-1;
+    g+=`<circle cx="${x.toFixed(2)}" cy="${Ly}" r="${cur?2.8:2.2}" fill="#ffffff" stroke="${past?lc:grey}" stroke-width="${cur?1.4:1.1}"/>`;
+    const col=cur?lc:past?'#1d1d1b':'#7d858e';
+    g+=`<text transform="translate(${(x-fs*.15).toFixed(2)} ${(Ly-5.4).toFixed(2)}) rotate(-55)" font-family="Roboto"${end||cur?' font-weight="bold"':''} font-size="${fs.toFixed(2)}" fill="${col}">${korEsc(s.lab)}</text>`});
+  let y=Ly+3.4;
+  if(SR){const yb=y+rowH;
+    SR.forEach((q,k)=>{if(!k)g+=`<line x1="${q.l.toFixed(2)}" y1="${y}" x2="${q.l.toFixed(2)}" y2="${yb}" stroke="${grey}" stroke-width=".35"/>`;
       g+=`<line x1="${q.r.toFixed(2)}" y1="${y}" x2="${q.r.toFixed(2)}" y2="${yb}" stroke="${grey}" stroke-width=".35"/>`;
-      const f=q.v?fit(q.v,q.r-q.l-2,4.2,false):0;if(f)g+=`<text x="${((q.l+q.r)/2).toFixed(2)}" y="${(y+5.6).toFixed(2)}" text-anchor="middle" font-family="Roboto" font-size="${f.toFixed(2)}" fill="#7d858e">${korEsc(q.v)}</text>`});
+      if(!q.v)return;const cx=(q.l+q.r)/2;
+      g+=q.rot?`<text transform="translate(${(q.l+1.2).toFixed(2)} ${(y+4.5).toFixed(2)}) rotate(30)" font-family="Roboto" font-size="${SF}" fill="#7d858e">${korEsc(q.v)}</text>`
+        :`<text x="${cx.toFixed(2)}" y="${(y+5.8).toFixed(2)}" text-anchor="middle" font-family="Roboto" font-size="${SF}" fill="#7d858e">${korEsc(q.v)}</text>`});
     y=yb+.6}
-  if(S.some(s=>s.town&&!KOR_TOWN[(IDX.stops[s.id]||[])[4]])||new Set(S.map(s=>s.town||'')).size>1){   /* (samo miasto obszaru – Bydgoszcz, Nowy Sącz – bez paska) */const R=runs('town');
-    R.forEach(q=>{if(!q.v)return;const l=q.l+.3,w=Math.max(.5,q.r-q.l-.6);g+=`<rect x="${l.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="6.4" fill="${lc}"/>`;
-      const f=fit(q.v,w-2,4.2,true);if(f)g+=`<text x="${(l+w/2).toFixed(2)}" y="${(y+3.2+f*.36).toFixed(2)}" text-anchor="middle" font-family="Roboto" font-weight="bold" font-size="${f.toFixed(2)}" fill="${st.fg||'#ffffff'}">${korEsc(q.v)}</text>`})}
-  return `<svg class="korSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" data-w="${W}">${g}</svg>`}
+  const fit=(t,w,f0)=>{const e=korTW(t,1,true);return e*f0<=w?f0:e*3<=w?w/e:0};
+  bands.forEach((key,bi)=>{const fill=bi?'#4a525b':lc,fg=bi?'#ffffff':(st.fg||'#ffffff');
+    runs(key).forEach(q=>{if(!q.v)return;const l=q.l+.3,w=Math.max(.5,q.r-q.l-.6);g+=`<rect x="${l.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="6.4" fill="${fill}"/>`;
+      const f=fit(q.v,w-2,4.2);if(f)g+=`<text x="${(l+w/2).toFixed(2)}" y="${(y+3.2+f*.36).toFixed(2)}" text-anchor="middle" font-family="Roboto" font-weight="bold" font-size="${f.toFixed(2)}" fill="${fg}">${korEsc(q.v)}</text>`});
+    y+=7});
+  return `<svg class="korSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" data-w="${W}" data-h="${H}">${g}</svg>`}
 // arkusz koralików (A4 / A5 poziomo) – w tym samym miejscu co arkusz rozkładu
 function korSheet(r,L,di,hi,fmt){let host=document.getElementById('printSheet');if(!host){host=document.createElement('div');host.id='printSheet';document.body.appendChild(host)}
-  const sv=korSVG(r,L,di,hi),w=+(/data-w="(\d+)"/.exec(sv)||[0,297])[1];
-  host.innerHTML=`<div class="ps korPs${fmt==='a5'?' a5':''}" data-w="${w}" style="width:${w}mm">${sv}</div>`;return host}
+  const sv=korSVG(r,L,di,hi),w=+(/data-w="(\d+)"/.exec(sv)||[0,297])[1],h=+(/data-h="(\d+)"/.exec(sv)||[0,210])[1];
+  host.innerHTML=`<div class="ps korPs" data-w="${w}" data-h="${h}" style="width:${w}mm;height:${h}mm">${sv}</div>`;return host}
 const korName=(r,L,di,hi)=>('koraliki-'+r.n+'-'+(hi>=0?korStops(L,di)[hi].name:L.dirs[di].head)).replace(/[^\p{L}\p{N}+]+/gu,'-').replace(/-+$/,'');
 // J: [[linia, kierunki], …]; each: dla każdego przystanku osobny arkusz z wyróżnionym przystankiem
-async function korMake(J,fmt,each,prog){await loadVec();if(!KOR_UL)KOR_UL=await dtStreets()||{};const Ls=await Promise.all(J.map(([r])=>loadRoute(r.id))),multi=J.length>1;
+async function korMake(J,fmt,each,prog){await loadVec();const Ls=await Promise.all(J.map(([r])=>loadRoute(r.id))),multi=J.length>1;await korLoad(Ls.flatMap(L=>L.dirs.flatMap(d=>d.stops.map(x=>x[0]))));
   const list=J.flatMap(([r,D],i)=>D.flatMap(di=>each?korStops(Ls[i],di).slice(0,-1).map((s,k)=>[r,Ls[i],di,k]):[[r,Ls[i],di,-1]]));
   const files=[],pages=[];let all=null,k=0;const clean=t=>String(t).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim();
   for(const [r,L,di,hi] of list){prog(++k,list.length);await new Promise(ok=>setTimeout(ok));const host=korSheet(r,L,di,hi,fmt);host.classList.add('measure');
@@ -8389,13 +8406,12 @@ async function korMake(J,fmt,each,prog){await loadVec();if(!KOR_UL)KOR_UL=await 
 function korLineBtns(r,L){const host=document.querySelector('.lhead .tools');if(!host)return;const w=document.createElement('span');w.className='expWrap';
   w.innerHTML=`<button class="btn ibtn" type="button" id="korBtn" aria-expanded="false" aria-controls="korPanel" title="${esc(trS('Koraliki'))}" aria-label="${esc(trS('Koraliki'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8"/><path d="M7 14h10v7H7z"/></svg></button>
     <div class="expPanel" id="korPanel" hidden role="group" aria-label="${esc(trS('Koraliki'))}"><div class="expFmt expDays" role="radiogroup" aria-label="${esc(trS('Kierunek'))}"><span>${esc(trS('Kierunek'))}</span>${L.dirs.map((d,di)=>`<label><input type="radio" name="korDir" value="${di}"${di?'':' checked'}> ${esc(d.head)}</label>`).join('')}</div>
-    <div class="expFmt" role="radiogroup" aria-label="${esc(trS('Format'))}"><span>${esc(trS('Format'))}</span><label><input type="radio" name="korFmt" value="a4"> A4</label><label><input type="radio" name="korFmt" value="a5"> A5</label></div>
     <div class="expBtns"><button class="btn" type="button" id="korGo">${esc(trS('Eksportuj'))}</button></div></div>`;
-  host.prepend(w);const b=w.querySelector('#korBtn'),pn=w.querySelector('#korPanel'),go=w.querySelector('#korGo');const fm=store.get('ztm.expFmt','a4');w.querySelectorAll('[name=korFmt]').forEach(i=>{i.checked=i.value===fm;i.onchange=()=>store.set('ztm.expFmt',i.value)});
+  host.prepend(w);const b=w.querySelector('#korBtn'),pn=w.querySelector('#korPanel'),go=w.querySelector('#korGo');
   const show=on=>{pn.hidden=!on;b.setAttribute('aria-expanded',String(on))};b.onclick=e=>{e.stopPropagation();show(pn.hidden)};
   document.addEventListener('click',e=>{if(!pn.hidden&&!e.target.closest('.expWrap'))show(false)});
-  go.onclick=async()=>{const di=+((w.querySelector('[name=korDir]:checked')||{}).value||0),fmt=(w.querySelector('[name=korFmt]:checked')||{}).value||'a4';show(false);const old=go.textContent;go.disabled=true;
-    try{await loadVec();if(!KOR_UL)KOR_UL=await dtStreets()||{};const host=korSheet(r,L,di,-1,fmt);host.classList.add('measure');try{const ps=host.querySelector('.ps');pdfPreview(await vectorPDF(ps),korName(r,L,di,-1)+'.pdf',[ps])}finally{host.classList.remove('measure')}}
+  go.onclick=async()=>{const di=+((w.querySelector('[name=korDir]:checked')||{}).value||0),fmt='a4';show(false);const old=go.textContent;go.disabled=true;
+    try{await loadVec();await korLoad(L.dirs[di].stops.map(x=>x[0]));const host=korSheet(r,L,di,-1,fmt);host.classList.add('measure');try{const ps=host.querySelector('.ps');pdfPreview(await vectorPDF(ps),korName(r,L,di,-1)+'.pdf',[ps])}finally{host.classList.remove('measure')}}
     catch(e){console.error(e);alert(trS('Nie udało się utworzyć pliku PDF.'))}finally{go.disabled=false;go.textContent=old}}}
 // ---- batch printing (Zarządzanie → Druk seryjny): the timetable of every stop of a line, direction by direction, as PDF
 // – then either a ZIP of the files (a folder per direction) or one PDF to print, a stop on each page (shown first)
@@ -8451,7 +8467,7 @@ function batchAdmRender(A,back){if(!IDX){A.innerHTML=back;return}
       ${md==='stop'?`<div class="admRow"><span>${esc(trS('Przystanek'))}</span><button type="button" class="btPick" id="btStop" aria-haspopup="dialog" disabled></button></div>`:''}</div>
     <div id="btDirs" class="btDirs"${md!=='stop'?'':' hidden'}></div>
     ${md==='kor'?`<div class="btEach"><label class="sw-depot" for="btEach"><input type="checkbox" id="btEach" role="switch"${store.get('ztm.korEach',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Osobno dla każdego przystanku'))}</span></label></div>`:''}
-    <div class="admRows"><div class="admRow"><span>${esc(trS('Format'))}</span>${seg('fmt',[['a4','A4'],['a5','A5']],fm)}</div><div class="admRow"><span>${esc(trS('Plik'))}</span>${seg('file',[['pdf','PDF'],['zip','ZIP']],ff)}</div></div>
+    <div class="admRows">${md==='kor'?'':`<div class="admRow"><span>${esc(trS('Format'))}</span>${seg('fmt',[['a4','A4'],['a5','A5']],fm)}</div>`}<div class="admRow"><span>${esc(trS('Plik'))}</span>${seg('file',[['pdf','PDF'],['zip','ZIP']],ff)}</div></div>
     <div class="btGo"><button type="button" class="accBtn pri btExp" id="btGo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC.zip}</svg>${esc(trS('Eksportuj'))}</button></div><span class="accMsg btSt" id="btSt" role="status"></span>`;
   const go=A.querySelector('#btGo'),dirs=A.querySelector('#btDirs'),st=A.querySelector('#btSt'),pick=A.querySelector('#btPick'),key=md==='stop'?'srids':'rids';
   {const e=A.querySelector('#btEach');if(e)e.onchange=()=>store.set('ztm.korEach',e.checked)}
@@ -9769,11 +9785,10 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   // (krój B liczony z L_SK przeskalowanego do 7 kolumn: wąskie litery dla niego wprost z oryginału w szerokości 7 – po przeskalowaniu
   //  rozszerzonej szóstki pionowa stała pół kolumny obok środka)
   const L_SK0 = Object.assign({}, L_SK);
-  monoSk(L_SK); monoSk(M_SK); monoSk(S_SK);
+  /* (litery w naturalnej szerokości – wyrównanie wszystkich do jednej szerokości (monoSk) dawało za dużo miejsca wokół I, l, t…) */
   const BIG_H = 15;
   const BIG_SK = {}, BIG_RAW = {};
   for (const k in L_SK) { const r = parse(L_SK[k]); BIG_SK[k] = rescale(r, r[0].length === 6 ? 7 : r[0].length, BIG_H).join(' '); }
-  for (const k in L_SK0) { const r = parse(L_SK0[k]); if (isLetter(k) && r[0].length < 6) BIG_SK[k] = rescale(monoNarrow(r, 7), 7, BIG_H).join(' '); }
   BIG_SK.T = rescale(parse('####### ...#...*13'), 7, BIG_H).join(' ');   // (T kroju B: pionowa na środku 7 kolumn – z 6-kolumnowego L_SK stałaby obok)
   // letters with a centre stem or diagonals are redrawn for the odd 7-column grid
   Object.assign(BIG_SK, {
@@ -9954,8 +9969,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
     return out;
   }
   const LC_BIG_H = Math.round(16 * BIG_H / 13);
-  const LC_B = Object.assign({}, LC_L); monoSk(LC_B, 7);   // (B: małe litery w 7 kolumnach szkieletu – jak wielkie, patrz L_SK0)
-  monoSk(LC_L); monoSk(LC_M); monoSk(LC_S);
+  const LC_B = Object.assign({}, LC_L);   // (B: małe litery w 7 kolumnach szkieletu – jak wielkie, patrz L_SK0)
   FONTS.L.lc = buildLc(LC_L, LC_L_RAW, 16, 1);
   FONTS.B.lc = buildLc(LC_B, LC_B_RAW, LC_BIG_H, 1, (r, isRaw) => lcScale(rescale(r, isRaw ? r[0].length : (r[0].length === 6 ? 7 : r[0].length), r.length), LC_BIG_H));
   FONTS.M.lc = buildLc(LC_M, LC_M_RAW, 12, 1);
@@ -10442,7 +10456,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   Object.assign(DISP_SK, {
     M: '#.....# ##...## #.#.#.# #..#..#*4 #.....#*6', W: '#.....#*6 #..#..#*4 #.#.#.# ##...## #.....#',   // (środek M i W do połowy wysokości – płytki W wyglądał jak U)
     N: '#.....# ##....#*2 #.#...#*2 #..#..#*3 #...#.#*2 #....##*2 #.....#',
-    T: '####### ...#...*12', I: '...#...*13', Z: '####### ......#*2 .....#.*2 ....#.. ...#... ..#.... .#.....*2 #......*2 #######', Y: '#.....#*3 .#...#.*2 ..#.#..*2 ...#...*6',
+    T: '####### ...#...*12', I: '#*13', Z: '####### ......#*2 .....#.*2 ....#.. ...#... ..#.... .#.....*2 #......*2 #######', Y: '#.....#*3 .#...#.*2 ..#.#..*2 ...#...*6',
     V: '#.....#*8 .#...#.*2 ..#.#..*2 ...#...', X: '#.....#*3 .#...#.*2 ..#.#.. ...#... ..#.#.. .#...#.*2 #.....#*3',
   });
   for (const k of ['M', 'W', 'N', 'T', 'I', 'Z', 'Y', 'V', 'X']) DISP_SK[k] = parse(DISP_SK[k]);
@@ -11142,7 +11156,9 @@ function hubScale(){const B=document.getElementById('tdHub');if(!B||TD.view!=='h
   // (pełny ekran i nowa karta: Hub wypełnia ekran – skala do 1,8; na stronie – wielkość interfejsu strony, najwyżej 1, mniej
   //  tylko na małym ekranie: wcześniej na dużym monitorze Hub był ~1,5 raza większy od paska i menu strony)
   const fs=document.documentElement.classList.contains('hubFs'),k0=Math.min(w/1440,h/900)*(innerWidth<760?1.1:1);
-  const k=fs?Math.max(.8,Math.min(1.8,k0)):Math.max(.8,Math.min(1,k0));W.style.setProperty('--hk',k.toFixed(3))}
+  const k=fs?Math.max(.8,Math.min(1.8,k0)):Math.max(.8,Math.min(1,k0));W.style.setProperty('--hk',k.toFixed(3));
+  /* (tło do dołu ekranu – wcześniej kończyło się razem z widżetami, niżej biało) */
+  const mh=Math.max(0,Math.floor(innerHeight-(B.getBoundingClientRect().top+scrollY)))+'px';if(B.style.minHeight!==mh)B.style.minHeight=mh}
 function hubBgApply(){const B=document.getElementById('tdHub');if(!B)return;const u=ACC.user?hubUI():null,bg=u&&TD.view==='hub'&&HUB_BG.find(x=>x[0]===u.bg);
   B.classList.toggle('hubHasBg',!!bg);B.style.backgroundImage=bg?`url(icons/hub/${bg[0]}.svg)`:'';B.style.backgroundColor=bg?bg[2]:''}
 function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='hub')return;
@@ -11193,7 +11209,7 @@ function hubBgDlg(){const u=hubUI();const D=document.createElement('div');D.clas
   D.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{u.bg=b.dataset.bg;accSave();D.querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));hubBgApply()})}
 // widżety
 function hubWidget(el){const t=el.dataset.w,B=el.querySelector('.hubWB');
-  if(t==='clock')B.innerHTML='<div class="hubClk"><span class="hubClkT"></span><span class="hubClkS"></span></div><div class="hubDate"></div>';
+  if(t==='clock')B.innerHTML='<div class="hubClk"><span class="hubClkT"></span><span class="hubClkS"></span></div>';
   else if(t==='aclock'){const ticks=Array.from({length:12},(_,i)=>`<line x1="50" y1="${i%3?8:6}" x2="50" y2="${i%3?11:15}" stroke-width="${i%3?1.2:2.6}" transform="rotate(${i*30} 50 50)"/>`).join('');
     B.innerHTML=`<svg class="hubAna" viewBox="0 0 100 100" role="img" aria-label="${esc(trS('Zegar analogowy'))}"><circle cx="50" cy="50" r="47" class="hubAnaF"/><g class="hubAnaK">${ticks}</g><line class="hubAnaH" x1="50" y1="50" x2="50" y2="27"/><line class="hubAnaM" x1="50" y1="50" x2="50" y2="14"/><line class="hubAnaS" x1="50" y1="57" x2="50" y2="12"/><circle cx="50" cy="50" r="2.6" class="hubAnaC"/></svg>`}
   else if(t==='cal')hubCal(B);
@@ -11203,7 +11219,7 @@ function hubWidget(el){const t=el.dataset.w,B=el.querySelector('.hubWB');
 function hubTick(){clearInterval(HUB.tick);const run=()=>{const B=document.getElementById('tdHub');if(!B||TD.view!=='hub'){clearInterval(HUB.tick);return}
     const d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),p=n=>String(n).padStart(2,'0');
     B.querySelectorAll('.hubClkT').forEach(e=>{const v=p(h)+':'+p(m);if(e.textContent!==v)e.textContent=v});B.querySelectorAll('.hubClkS').forEach(e=>{const v=':'+p(s);if(e.textContent!==v)e.textContent=v});
-    B.querySelectorAll('.hubDate').forEach(e=>{let v;try{v=new Intl.DateTimeFormat(LANG,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(x){v=d.toDateString()}if(e.textContent!==v)e.textContent=v});
+    B.querySelectorAll('.hubW-clock .hubWX').forEach(e=>{let v;try{v=new Intl.DateTimeFormat(LANG,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(x){v=d.toDateString()}if(e.textContent!==v)e.textContent=v});
     B.querySelectorAll('.hubAna').forEach(a=>{a.querySelector('.hubAnaH').setAttribute('transform',`rotate(${(h%12)*30+m/2} 50 50)`);a.querySelector('.hubAnaM').setAttribute('transform',`rotate(${m*6+s/10} 50 50)`);a.querySelector('.hubAnaS').setAttribute('transform',`rotate(${s*6} 50 50)`)});
     const day=d.toDateString();if(HUB.calDay&&HUB.calDay!==day)B.querySelectorAll('.hubW-cal .hubWB').forEach(hubCal);
     B.querySelectorAll('.dClock').forEach(e=>{const v=depClockHTML();if(e.innerHTML!==v)e.innerHTML=v})};
@@ -11211,7 +11227,8 @@ function hubTick(){clearInterval(HUB.tick);const run=()=>{const B=document.getEl
 // kalendarz: bieżący miesiąc, dziś zaznaczone, niedziele i święta (te same co w rozkładach) czerwone
 function hubCal(B){const d=new Date(),y=d.getFullYear(),mo=d.getMonth(),first=new Date(y,mo,1),n=new Date(y,mo+1,0).getDate(),off=(first.getDay()+6)%7;HUB.calDay=d.toDateString();
   let title,wd;try{title=new Intl.DateTimeFormat(LANG,{month:'long',year:'numeric'}).format(first);const f=new Intl.DateTimeFormat(LANG,{weekday:'short'});wd=Array.from({length:7},(_,i)=>f.format(new Date(2024,0,1+i)))}catch(x){title=(mo+1)+'.'+y;wd=['1','2','3','4','5','6','7']}
-  let h=`<div class="hubCalT">${esc(title.charAt(0).toUpperCase()+title.slice(1))}</div><div class="hubCalG">${wd.map(x=>`<span class="hubCalW">${esc(x)}</span>`).join('')}`;
+  {const X=B.closest('.hubW')&&B.closest('.hubW').querySelector('.hubWX'),v=title.charAt(0).toUpperCase()+title.slice(1);if(X&&X.textContent!==v)X.textContent=v}
+  let h=`<div class="hubCalG">${wd.map(x=>`<span class="hubCalW">${esc(x)}</span>`).join('')}`;
   for(let i=0;i<off;i++)h+='<span></span>';
   for(let k=1;k<=n;k++){const iso=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(k).padStart(2,'0'),dow=(off+k-1)%7;let hol=false;try{hol=isHoliday(iso)}catch(x){}
     h+=`<span class="${k===d.getDate()?'hubCalD':''}${dow===6||hol?' hubCalH':''}">${k}</span>`}
@@ -11223,17 +11240,20 @@ const HUB_WXI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V
   snow:'<path d="M7 14h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6-1A4.5 4.5 0 0 0 7 14z"/><path d="M9 18h.01M13 20h.01M17 18h.01M11 22h.01"/>',storm:'<path d="M7 14h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6-1A4.5 4.5 0 0 0 7 14z"/><path d="M13 14l-2 4h3l-2 4"/>'};
 function hubCityLL(){const A=typeof cityArea==='function'?cityArea(city):'',all=Object.values(IDX.stops||{}).filter(v=>v&&v[2]&&v[3]);let L=all.filter(v=>v[4]===A);if(!L.length)L=all;
   if(!L.length)return null;const md=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};return [md(L.map(v=>v[2])),md(L.map(v=>v[3]))]}
-// miejsce pogody: lokalizacja urządzenia (jak „Moja lokalizacja” na mapie), nazwa miejscowości z OpenStreetMap (Nominatim,
-// zapamiętana dla zaokrąglonego położenia); bez zgody na lokalizację – główne miasto obszaru (Trójmiasto → Gdańsk: pogoda
+// miejsce pogody: lokalizacja urządzenia (jak „Moja lokalizacja” na mapie), nazwa miejscowości z przystanków (hubPlaceName); bez zgody na lokalizację – główne miasto obszaru (Trójmiasto → Gdańsk: pogoda
 // w Gdyni bywa inna niż „średnia” dla całego obszaru), w pozostałych miastach – środek miasta z przystanków
 const HUB_MAINC={all:[54.352,18.6466,'Gdańsk'],km:[49.4177,20.9603,'Krynica-Zdrój']};
 function hubWxPlace(){return new Promise(res=>{let done=false;
   const fb=()=>{if(done)return;done=true;const m=HUB_MAINC[city];if(m)return res({ll:[m[0],m[1]],name:m[2]});const ll=hubCityLL();res(ll?{ll,name:(document.getElementById('cityName')||{}).textContent||''}:null)};
   if(!navigator.geolocation)return fb();const to=setTimeout(fb,9000);
-  try{navigator.geolocation.getCurrentPosition(async p=>{if(done)return;done=true;clearTimeout(to);const ll=[p.coords.latitude,p.coords.longitude];res({ll,name:await hubPlaceName(ll),geo:true})},()=>{clearTimeout(to);fb()},{maximumAge:30*60000,timeout:8000})}catch(e){clearTimeout(to);fb()}})}
-async function hubPlaceName(ll){const k='ztm.wxPlace.'+LANG+'.'+ll.map(x=>x.toFixed(2)).join(',');try{const c=localStorage.getItem(k);if(c)return c}catch(e){}
-  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${ll[0].toFixed(4)}&lon=${ll[1].toFixed(4)}&accept-language=${encodeURIComponent(LANG)}`);if(!r.ok)throw 0;const j=await r.json(),a=j.address||{};
-    const n=a.city||a.town||a.village||a.municipality||j.name||'';if(n)try{localStorage.setItem(k,n)}catch(e){}return n}catch(e){return ''}}
+  try{navigator.geolocation.getCurrentPosition(async p=>{if(done)return;done=true;clearTimeout(to);const ll=[p.coords.latitude,p.coords.longitude];res({ll,name:hubPlaceName(ll),geo:true})},()=>{clearTimeout(to);fb()},{maximumAge:30*60000,timeout:8000})}catch(e){clearTimeout(to);fb()}})}
+// nazwa miejsca pogody z własnych danych (najbliższy przystanek w promieniu 8 km): miejscowość z nazwy przystanku, miasto
+// obszaru (Gdańsk, Gdynia, Sopot…) albo nazwa wybranego miasta – bez zapytań do zewnętrznych usług
+const HUB_ARN={gda:'Gdańsk',gdy:'Gdynia',sop:'Sopot',ns:'Nowy Sącz',byd:'Bydgoszcz'};
+function hubPlaceName(ll){const k=Math.cos(ll[0]*Math.PI/180);let best=null,bd=1e9;
+  for(const id in IDX.stops||{}){const v=IDX.stops[id];if(!v||!v[2])continue;const d=Math.hypot(v[2]-ll[0],(v[3]-ll[1])*k);if(d<bd){bd=d;best=v}}
+  if(!best||bd*111>8)return '';const t=townSplit(best[0]);if(t)return t[0];if(HUB_ARN[best[4]])return HUB_ARN[best[4]];
+  return best[4]==='oth'?'':((document.getElementById('cityName')||{}).textContent||'')}
 async function hubWeather(B){const W0=B.closest('.hubW'),X=W0&&W0.querySelector('.hubWX');
   if(!(HUB.wxPl&&Date.now()-HUB.wxPl.t<30*60000&&HUB.wxPl.city===city)){B.innerHTML=`<p class="hint">${esc(trS('Wczytywanie…'))}</p>`;const pl=await hubWxPlace();HUB.wxPl=pl?{...pl,t:Date.now(),city}:null}
   const pl=HUB.wxPl;if(!pl){B.innerHTML=`<p class="hint">${esc(trS('Brak danych pogodowych.'))}</p>`;return}
@@ -11244,16 +11264,16 @@ async function hubWeather(B){const W0=B.closest('.hubW'),X=W0&&W0.querySelector(
   if(!B.isConnected)return;const c=W.current||{},cw=HUB_WX[c.weather_code]||['','cloud'];
   let df;try{df=new Intl.DateTimeFormat(LANG,{weekday:'short'})}catch(x){df={format:d=>d.getDay()}}
   const days=(W.daily&&W.daily.time||[]).slice(1,5).map((t,i)=>{const w=HUB_WX[W.daily.weather_code[i+1]]||['','cloud'];return `<div class="hubWxD"><span>${esc(df.format(new Date(t+'T12:00')))}</span>${hubIco(HUB_WXI[w[1]],22)}<b>${Math.round(W.daily.temperature_2m_max[i+1])}°</b><small>${Math.round(W.daily.temperature_2m_min[i+1])}°</small></div>`}).join('');
-  B.innerHTML=`<div class="hubWx"><span class="hubWxI" role="img" aria-label="${esc(trS(cw[0]))}">${hubIco(HUB_WXI[cw[1]],48)}</span><div><div class="hubWxT">${Math.round(c.temperature_2m)}°</div><div class="hubWxS">${esc(trS(cw[0]))}</div></div></div><div class="hubWxF">${days}</div><p class="hubWxSrc"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>${pl.geo?' · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>':''}</p>`}
+  B.innerHTML=`<div class="hubWx"><span class="hubWxI" role="img" aria-label="${esc(trS(cw[0]))}">${hubIco(HUB_WXI[cw[1]],48)}</span><div><div class="hubWxT">${Math.round(c.temperature_2m)}°</div><div class="hubWxS">${esc(trS(cw[0]))}</div></div></div><div class="hubWxF">${days}</div><p class="hubWxSrc"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>`}
 // notatki: wiersze tekstu, listy punktowane i numerowane, zadania do odhaczenia (jak notatki w NetworkMakerze) i proste
 // formatowanie (pogrubienie, kursywa, podkreślenie – jak w komunikatach: zapis z <b>, <i>, <u>); „- ”, „1. ”, „[] ” na początku
 // wiersza zmienia jego rodzaj, Enter – następny wiersz tego rodzaju, Enter w pustym punkcie listy kończy listę
 function hubNotes(B){const u=hubUI(),N=u.notes;let foc=Math.min(HUB.ntFoc||0,N.length-1),caret=null;
   const tb=`<div class="hubNtBar" role="toolbar" aria-label="${esc(trS('Formatowanie'))}">${ANN_FMT.map(([c,k])=>`<button type="button" class="annFb annFb-${c}" data-fmt="${c}" aria-pressed="false" title="${esc(trS(k))}" aria-label="${esc(trS(k))}">${annFmtL(c)}</button>`).join('')}<span class="hubNtSep"></span>${[['ul','Lista punktowana'],['ol','Lista numerowana'],['todo','Zadanie']].map(([k,t])=>`<button type="button" class="annFb" data-nk="${k}" aria-pressed="false" title="${esc(trS(t))}" aria-label="${esc(trS(t))}">${hubIco(HUB_I[k],17)}</button>`).join('')}</div>`;
   const save=()=>{HUB.ntFoc=foc;accSave()};
-  const draw=()=>{let n=0;B.innerHTML=tb+'<div class="hubNtL">'+N.map((x,i)=>{if(x.k==='ol')n++;else n=0;
+  const draw=()=>{let n=0;B.innerHTML='<div class="hubNtL">'+N.map((x,i)=>{if(x.k==='ol')n++;else n=0;
       const mk=x.k==='ul'?'<span class="hubNtM">•</span>':x.k==='ol'?`<span class="hubNtM">${n}.</span>`:x.k==='todo'?`<input type="checkbox" class="hubNtC" data-c="${i}"${x.done?' checked':''} aria-label="${esc(trS('Zrobione'))}">`:'';
-      return `<div class="hubNtR ${x.k}${x.done?' done':''}">${mk}<div class="hubNtE" contenteditable="true" role="textbox" aria-label="${esc(trS('Notatki'))}" data-i="${i}"${i===0&&N.length===1&&!x.h?` data-ph="${esc(trS('Notatki'))}"`:''}>${annRtHtml(x.h||'')}</div></div>`}).join('')+'</div>';
+      return `<div class="hubNtR ${x.k}${x.done?' done':''}">${mk}<div class="hubNtE" contenteditable="true" role="textbox" aria-label="${esc(trS('Notatki'))}" data-i="${i}"${i===0&&N.length===1&&!x.h?` data-ph="${esc(trS('Notatki'))}"`:''}>${annRtHtml(x.h||'')}</div></div>`}).join('')+'</div>'+tb;   /* (pasek pod notatkami: pojawiający się nad nimi przesuwał stronę) */
     B.querySelectorAll('.hubNtE').forEach(el=>{const i=+el.dataset.i,x=N[i];
       el.onfocus=()=>{foc=i;sync()};
       el.oninput=()=>{const tx=el.textContent;let m;

@@ -2492,6 +2492,10 @@ print('Paczki tras:', len(os.listdir(OUT + '/rp')), 'plików')
 try:
     import krynica_nazwy; krynica_nazwy.apply(OUT)
 except Exception as e: print('Krynica bez „-Zdrój”: pominięto (%s)' % e)
+# street, district and town of every stop, for the line diagrams (koraliki): OpenStreetMap (ulice.py; cached in reczne/ulice_cache.json)
+try:
+    import ulice; ulice.build(json.load(open(OUT + '/index.json', encoding='utf-8'))['stops'], OUT)
+except Exception as e: print('Ulice przystanków: pominięto (%s)' % e)
 # BVG's disruption notices for Berlin (bvg_utrudnienia.py; also refreshed hourly by their own workflow)
 try:
     import bvg_utrudnienia; bvg_utrudnienia.fetch(OUT)
