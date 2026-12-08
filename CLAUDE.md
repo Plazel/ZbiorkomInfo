@@ -140,3 +140,6 @@
   w OSM jako neighbourhood/hamlet) z najbliższego punktu bywały sąsiednim osiedlem („Czarny Potok - Osiedle” → Krynica Wieś). Część
   wymieniona w nazwie przystanku ma pierwszeństwo; środek miejscowości = „Centrum”; pojedynczy inny przystanek między dwoma tej samej części –
   do sąsiadów. `python3 ulice.py data --osiedla` liczy osiedla od nowa po zmianie reguły.
+- **Koraliki – przesunięcie początku (`x0`) dla pochylonych ulic**: `xl` (położenie ostatniego przystanku) liczone wcześniej zostawało stare –
+  linia kończyła się przed ostatnim przystankiem (Bydgoszcz 2). Po zmianie `x0` przeliczać `xl` i odcinki. Nazwy: dworce/stacje zawsze z
+  miejscowością, pierwszy człon będący osiedlem/dzielnicą (z ulice.py) zostaje w nazwie przystanku.

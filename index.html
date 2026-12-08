@@ -2232,7 +2232,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796774020;
+const APP_BUILD=1796774152;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8337,11 +8337,17 @@ let KOR_UL=null;const KOR_OSM={},KOR_ARC={gda:'Gdańsk',gdy:'Gdynia',sop:'Sopot'
 async function korLoad(ids){if(!KOR_UL)KOR_UL=await dtStreets()||{};const ars=[...new Set(ids.map(id=>(IDX.stops[id]||[])[4]).filter(Boolean))];
   await Promise.all(ars.filter(a=>!(a in KOR_OSM)).map(a=>fetch(dv('data/ulice/'+a+'.json')).then(x=>x.ok?x.json():{}).catch(()=>({})).then(j=>{KOR_OSM[a]=j})))}
 function korInfo(id,name){const X=IDX.stops[id]||[],ar=X[4]||'',o=((KOR_OSM[ar]||{})[id]||'|||').split('|');let lab=name,town=null,cand=[o[0],o[1]].filter(Boolean);
-  const t=townSplit(name);if(t){town=t[0];lab=t[1]}else if(KOR_ARC[ar])town=KOR_ARC[ar];else if(['oth','km','kmx'].includes(ar)&&o[3])town=o[3];   /* (miejscowość z OSM – najbliższy punkt – tylko poza miastami: przy granicy miasta wskazywała sąsiednią wieś) */
+  const dist=(['km','kmx'].includes(ar)?o[4]:o[2])||null;   /* (Krynica, Muszyna: osiedle – część miejscowości z OSM/TERYT, ulice.py) */
+  // dworce i stacje zawsze z nazwą miejscowości („Muszyna PKP”, „Krynica-Zdrój Dworzec PKP”)
+  const STN=/(^|\s)(PKP|PKS|Dworzec|Dw\.|Stacja(?! Narciarska)|SKM|PKM|Główny|Główna)(\s|$)/u;
+  const t=townSplit(name);if(t){town=t[0];if(!STN.test(t[1]))lab=t[1]}else if(KOR_ARC[ar])town=KOR_ARC[ar];else if(['oth','km','kmx'].includes(ar)&&o[3])town=o[3];   /* (miejscowość z OSM – najbliższy punkt – tylko poza miastami: przy granicy miasta wskazywała sąsiednią wieś) */
   const ul=ar==='gda'&&KOR_UL&&KOR_UL[id];
-  if(['km','kmx','ns','byd'].includes(ar)){const m=/^(.+?)\s+[-–]\s+(.+)$/.exec(lab);if(m){cand=[m[1]];if(!/^pętla\b/iu.test(m[2]))lab=m[2]}   /* („Słotwińska - Pętla”: nazwa w całości – sama „Pętla” nic nie mówi) */}
+  if(['km','kmx','ns','byd'].includes(ar)){const base=t&&!STN.test(t[1])?t[1]:lab,m=/^(.+?)\s+[-–]\s+(.+)$/.exec(base);
+    if(m){const f=m[1].toLowerCase(),isPart=[o[4],o[2]].some(x=>x&&x.toLowerCase()===f);
+      // (pierwszy człon będący nazwą osiedla/dzielnicy – „Czarny Potok - Osiedle”, „Stara Droga - Kościół” – zostaje w nazwie przystanku, ulica wtedy z OSM)
+      if(!isPart){cand=[m[1]];if(!/^pętla\b/iu.test(m[2])&&!STN.test(base))lab=m[2]}}}
   else if(ul)cand=[ul,...cand.filter(c=>c!==ul)];
-  return {lab,town,cand,dist:(['km','kmx'].includes(ar)?o[4]:o[2])||null}}   /* (Krynica, Muszyna: osiedle – część miejscowości z OSM/TERYT, ulice.py) */
+  return {lab,town,cand,dist}}
 function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...korInfo(s.id,s.name)})),n=S.length,st=depStyle(r),lc=badgeColor(r),grey='#b9bec4';
   // ulica przystanku przy skrzyżowaniu: ta z jego dwóch, którą jedzie poprzedni albo następny przystanek
   S.forEach((s,i)=>{const pv=i?S[i-1].street:null,nx=S[i+1]&&S[i+1].cand;s.street=s.cand.find(c=>c===pv)||s.cand.find(c=>nx&&nx.includes(c))||s.cand[0]||null});
@@ -8349,7 +8355,7 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   for(let i=1;i<S.length-1;i++)if(S[i-1].dist&&S[i-1].dist===S[i+1].dist&&S[i].dist!==S[i-1].dist)S[i].dist=S[i-1].dist;
   const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12;let x0=M+8;const top=50,SF=4.2,RA=30*Math.PI/180;
   const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em);
-  let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,xs=i=>x0+i*sp,xl=xs(n-1);
+  let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,xs=i=>x0+i*sp;let xl=xs(n-1);
   // pod linią: odcinki kolejnych przystanków o tej samej wartości (ulica, dzielnica, miejscowość)
   const runs=key=>{const R=[];S.forEach((s,i)=>{const v=s[key]||'';if(R.length&&R[R.length-1].v===v)R[R.length-1].b=i;else R.push({v,a:i,b:i})});
     return R.map((q,k)=>({...q,l:k?(xs(q.a)+xs(q.a-1))/2:xs(0),r:k<R.length-1?(xs(q.b)+xs(q.b+1))/2:xl}))};
@@ -8358,7 +8364,7 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   /* (gdy choć jedna nie mieści się w swoim odcinku – wszystkie pochylone, jak nazwy przystanków: ten sam kąt i kierunek) */
   if(SR)SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0});const ROT=!!SR&&SR.some(q=>q.v&&q.w>q.r-q.l-2);
   /* (pochylone nazwy ulic wiszą pod paskami – kończą się przy swoim odcinku, biegną w lewo w dół; pierwsze mogą wymagać miejsca z lewej) */
-  if(ROT){const ov=M-Math.min(...SR.filter(q=>q.v).map(q=>(q.l+q.r)/2+1-q.w*cA));if(ov>0){x0+=ov;SR=runs('street');SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0})}}
+  if(ROT){const ov=M-Math.min(...SR.filter(q=>q.v).map(q=>(q.l+q.r)/2+1-q.w*cA));if(ov>0){x0+=ov;xl=xs(n-1);SR=runs('street');SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0})}}
   const rowH=SR?(ROT?Math.max(9,...SR.map(q=>q.w*sA+SF+3)):9):0;
   const ar0=(IDX.stops[S[0]&&S[0].id]||[])[4]||'',towns=new Set(S.map(s=>s.town||''));
   const bands=[];if(S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
