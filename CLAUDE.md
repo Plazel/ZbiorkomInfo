@@ -104,3 +104,6 @@
   Teraz `navCan(v)` (uprawnienie, nie widoczność); gdy nie wolno – `navDrop()` czyści adres. Listy adresów sekcji są w trzech
   miejscach (pierwszy skrypt `<head>`, skrypt paska `H`, `NAV_HASH`) – zmieniać wszystkie; usunięta sekcja (#kreator) przekierowana.
   Test: t/navr.js dla każdego adresu – po przeładowaniu ten sam adres, ten sam widok, zaznaczony przycisk.
+- **Przystanki znikające przy przesuwaniu mapy (oddalenie)**: w widoku scalonych przystanków symbol nachodzący na inny był pomijany,
+  a kolejność zależała od kadru – po przesunięciu znikała część przystanków. Teraz każdy przystanek w kadrze; miejsce szukane tylko
+  dla nazw. Test: t/stp.js – liczba symboli w kadrze = liczba przystanków w kadrze, po kilku przesunięciach.

@@ -2117,7 +2117,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796688266;
+const APP_BUILD=1796688443;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4210,7 +4210,8 @@ function renderStopSyms(g,k,v){const LY=symLayers(g);
       l.forEach(u=>{const w=u.sy.length*21+6;const d=(off+w/2)*k;off+=w;u.x+=d*ca;u.y+=d*sa})})}
   const labelled=new Set(),KEYS=new Set();
   U.forEach(u=>{const [sx,sy]=scr(u.x,u.y);const hw=u.sy.length*10.5+1;const b=[sx-hw,sy-11,sx+hw,sy+11];
-    if(!split&&hit(b))return;add(b);u.sx=sx;u.sy2=sy;u.hw=hw;u.shown=true;
+    /* (każdy przystanek w kadrze – wcześniej scalone przystanki zasłaniające inny były pomijane, a po przesunięciu mapy zmieniała się
+       kolejność i znikała część z nich; miejsce szukane już tylko dla nazw) */ add(b);u.sx=sx;u.sy2=sy;u.hw=hw;u.shown=true;
     {const base=(split?'p':'g')+u.gi+(split?'|'+u.name+'|'+u.pole:'');let key=base,i=1;while(KEYS.has(key))key=base+'#'+(i++);KEYS.add(key);
      marks.push({key,split,gi:u.gi,sn:u.name,sp:u.pole,m:!!u.m,x:u.x,y:u.y,inner:`<title>${esc(u.name)}${u.pole?' '+esc(u.pole):''}</title>${symsSVG(u.sy)}`})}});
   U.forEach(u=>{if(!u.shown)return;
