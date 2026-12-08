@@ -2221,7 +2221,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796690373;
+const APP_BUILD=1796718803;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -9448,7 +9448,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
     F: '###### #.....*5 #####. #.....*6',
     G: '.####. #....# #.....*4 #..### #....#*5 .####.',
     H: '#....#*6 ###### #....#*6',
-    I: '### .#.*11 ###',
+    I: '#*13',   // (I bez kresek u góry i u dołu – sama pionowa, na środek przez monoNarrow)
     J: '.....#*10 #....#*2 .####.',
     K: '#....# #...#.*2 #..#..*2 #.#... ##.... #.#... #..#..*2 #...#.*2 #....#',
     L: '#.....*12 ######',
@@ -9458,12 +9458,12 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
     Q: '.####. #....#*9 #..#.# #...#. .###.#',
     R: '#####. #....#*5 #####. #..#..*2 #...#.*2 #....#*2',
     S: '.####. #....# #.....*4 .####. .....#*4 #....# .####.',
-    T: '###### ..##..*12',
+    T: '#####. ..#...*12',   // (pionowa grubości pozostałych – po pogrubieniu 2 diody, nie 3; poprzeczka symetrycznie wokół niej)
     U: '#....#*12 .####.',
     V: '#....#*8 .#..#.*2 ..##..*3',
     X: '#....#*3 .#..#.*2 ..##..*3 .#..#.*2 #....#*3',
     Y: '#....#*3 .#..#.*2 ..##..*8',
-    Z: '###### .....# ....#.*2 ...#..*2 ..#...*2 .#....*2 #.....*2 ######',
+    Z: '###### .....#*2 ....#.*2 ...#.. ..##.. ..#... .#....*2 #.....*2 ######',   // (ukośna symetryczna – zakończenia u góry i u dołu tej samej długości)
     0: '.####. #....#*11 .####.',
     1: '..# .## #.# ..#*10',
     2: '.####. #....# .....#*3 ....#. ...#.. ..#... .#.... #.....*3 ######',
@@ -9489,7 +9489,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   const L_RAW = {
     M: '##...## ###.### ####### ##.#.## ##.#.## ##...##*8',
     W: '##...##*8 ##.#.##*2 ####### ###.### ##...##',
-    N: '##...## ###..##*3 ####.##*3 ##.####*3 ##..###*2 ##...##',
+    N: '##...## ###..##*3 ####.##*2 ##.#.## ##.####*2 ##..###*3 ##...##',
   };
 
   /* ---- Medium font: 10-row capitals (upper row of two) ---- */
@@ -9502,7 +9502,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
     F: '##### #....*3 ####. #....*5',
     G: '.###. #...# #....*3 #..## #...#*3 .###.',
     H: '#...#*4 ##### #...#*5',
-    I: '### .#.*8 ###',
+    I: '#*10',
     J: '....#*7 #...#*2 .###.',
     K: '#...# #..#.*2 #.#.. ##... #.#.. #..#.*2 #...#*2',
     L: '#....*9 #####',
@@ -9556,7 +9556,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
     F: '##### #....*2 ####. #....*3',
     G: '.#### #.... #.... #..## #...#*2 .###.',   // (not like a 6 when emboldened: an open top, a short bar)
     H: '#...#*3 ##### #...#*3',
-    I: '### .#.*5 ###',
+    I: '#*7',
     J: '..### ...#.*4 #..#. .##..',
     K: '#...# #..#. #.#.. ##... #.#.. #..#. #...#',
     L: '#....*6 #####',
@@ -9628,10 +9628,13 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   // nearest-neighbour resize of a glyph drawing (used to derive the 15-row single-line face)
   function rescale(rows, tw, th) {
     const w = rows[0].length, h = rows.length, out = [];
+    // (dolna połowa wierszy i prawa kolumn jako lustro górnej / lewej – symetryczne litery zostają symetryczne)
+    const sY = Y => 2 * Y + 1 < th ? Math.min(h - 1, Math.floor((Y + 0.5) * h / th)) : h - 1 - Math.min(h - 1, Math.floor((th - 1 - Y + 0.5) * h / th));
+    const sX = X => 2 * X + 1 < tw ? Math.min(w - 1, Math.floor((X + 0.5) * w / tw)) : w - 1 - Math.min(w - 1, Math.floor((tw - 1 - X + 0.5) * w / tw));
     for (let Y = 0; Y < th; Y++) {
-      const sy = Math.min(h - 1, Math.floor((Y + 0.5) * h / th));
+      const sy = sY(Y);
       let r = '';
-      for (let X = 0; X < tw; X++) r += rows[sy][Math.min(w - 1, Math.floor((X + 0.5) * w / tw))];
+      for (let X = 0; X < tw; X++) r += rows[sy][sX(X)];
       out.push(r);
     }
     return out;
@@ -9667,6 +9670,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   const BIG_SK = {}, BIG_RAW = {};
   for (const k in L_SK) { const r = parse(L_SK[k]); BIG_SK[k] = rescale(r, r[0].length === 6 ? 7 : r[0].length, BIG_H).join(' '); }
   for (const k in L_SK0) { const r = parse(L_SK0[k]); if (isLetter(k) && r[0].length < 6) BIG_SK[k] = rescale(monoNarrow(r, 7), 7, BIG_H).join(' '); }
+  BIG_SK.T = rescale(parse('####### ...#...*13'), 7, BIG_H).join(' ');   // (T kroju B: pionowa na środku 7 kolumn – z 6-kolumnowego L_SK stałaby obok)
   // letters with a centre stem or diagonals are redrawn for the odd 7-column grid
   Object.assign(BIG_SK, {
     T: '####### ...#...*14',
@@ -9757,7 +9761,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
     w: '.......*4 #..#..#*8 .##.##. .......*3',
     x: '......*4 #....#*2 .#..#.*2 ..##.. .#..#.*2 #....#*2 ......*3',
     y: '......*4 #....#*5 .#..#.*2 ..##..*2 .##... .#.... ##....',   // (a y with arms meeting and a tail: not a u with a hook)
-    z: '......*4 ###### .....# ....#. ...#..*2 ..#... .#.... #..... ###### ......*3',
+    z: '......*4 ###### .....# ....#. ...#.. ..##.. ..#... .#.... #..... ###### ......*3',
   };
   const LC_L_RAW = {
     m: '.......*4 ######. ##.#.##*8 .......*3',
@@ -9849,7 +9853,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   const LC_B = Object.assign({}, LC_L); monoSk(LC_B, 7);   // (B: małe litery w 7 kolumnach szkieletu – jak wielkie, patrz L_SK0)
   monoSk(LC_L); monoSk(LC_M); monoSk(LC_S);
   FONTS.L.lc = buildLc(LC_L, LC_L_RAW, 16, 1);
-  FONTS.B.lc = buildLc(LC_B, LC_B_RAW, LC_BIG_H, 1, (r, isRaw) => rescale(r, isRaw ? r[0].length : (r[0].length === 6 ? 7 : r[0].length), LC_BIG_H));
+  FONTS.B.lc = buildLc(LC_B, LC_B_RAW, LC_BIG_H, 1, (r, isRaw) => lcScale(rescale(r, isRaw ? r[0].length : (r[0].length === 6 ? 7 : r[0].length), r.length), LC_BIG_H));
   FONTS.M.lc = buildLc(LC_M, LC_M_RAW, 12, 1);
   FONTS.S.lc = buildLc(LC_S, LC_S_RAW, 9, 1);
   FONTS.T.lc = buildLc(LC_S, null, 9, 0);
@@ -10334,13 +10338,13 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   Object.assign(DISP_SK, {
     M: '#.....# ##...## #.#.#.# #..#..# #.....#*9', W: '#.....#*9 #..#..# #.#.#.# ##...## #.....#',
     N: '#.....# ##....#*2 #.#...#*2 #..#..#*3 #...#.#*2 #....##*2 #.....#',
-    T: '####### ...#...*12', Y: '#.....#*3 .#...#.*2 ..#.#..*2 ...#...*6',
+    T: '####### ...#...*12', I: '...#...*13', Y: '#.....#*3 .#...#.*2 ..#.#..*2 ...#...*6',
     V: '#.....#*8 .#...#.*2 ..#.#..*2 ...#...', X: '#.....#*3 .#...#.*2 ..#.#.. ...#... ..#.#.. .#...#.*2 #.....#*3',
   });
-  for (const k of ['M', 'W', 'N', 'T', 'Y', 'V', 'X']) DISP_SK[k] = parse(DISP_SK[k]);
-  const DISP6 = { N: parse('#....# ##...#*2 #.#..#*3 #..#.#*3 #...##*3 #....#'),
+  for (const k of ['M', 'W', 'N', 'T', 'I', 'Y', 'V', 'X']) DISP_SK[k] = parse(DISP_SK[k]);
+  const DISP6 = { N: parse('#....# ##...#*3 #.#..#*2 #.##.# #..#.#*2 #...##*3 #....#'),
     M: parse('#....# ##..##*2 #.##.#*2 #....#*8'), W: parse('#....#*8 #.##.#*2 ##..##*2 #....#') };
-  for (const k of ['T', 'Y', 'V', 'X']) DISP6[k] = parse(L_SK[k]);
+  for (const k of ['T', 'I', 'Y', 'V', 'X']) DISP6[k] = parse(L_SK[k]);
   const fatPat = (p, dx) => p.map(r => { let o = ''; for (let i = 0; i < r.length + dx; i++) { let on = false; for (let j = 0; j <= dx; j++) if (r[i - j] === '#') on = true; o += on ? '#' : '.'; } return o; });
   // widen a 1-px skeleton without thickening its strokes: every source column lands on exactly one
   // target column, and a gap is filled only where the source row runs across it (horizontal bars)
@@ -10359,12 +10363,30 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   }
   // f = skeleton width per row of height (6-wide letters become round(6·f·h/13·…))
   // growing duplicates rows; shrinking ORs each band of source rows, so thin bars never vanish
+  // małe litery (16 wierszy: wydłużenie górne 0–3, wysokość x 4–12, dolne 13–15) skalowane strefami, każda symetrycznie;
+  // wysokość x zachowuje nieparzystość (9 → 7, 11…) – środkowa kreska s, e, z zostaje pojedyncza i na środku. Całość naraz
+  // przesuwała granice stref: podwojona górna kreska s i z w kroju B, spłaszczone o w małych napisach.
+  function lcScale(rows, th) {
+    const h = rows.length;
+    if (th === h) return rows;
+    if (h !== 16) return shrinkOrGrow(rows, th);
+    const f = 9 * th / 16; let xh = Math.round(f); if (xh % 2 === 0) xh += f > xh ? 1 : -1; xh = Math.max(1, Math.min(th, xh));
+    const rest = th - xh, asc = Math.round(rest * 4 / 7), desc = rest - asc;
+    const part = (a, b, n) => n <= 0 ? [] : shrinkOrGrow(rows.slice(a, b), n);
+    return [...part(0, 4, asc), ...part(4, 13, xh), ...part(13, 16, desc)];
+  }
   function shrinkOrGrow(rows, th) {
     const h = rows.length, w = rows[0].length;
     if (th >= h) return rescale(rows, w, th);
     const out = [];
+    // (pasma wierszy dolnej połowy = lustro górnej: inaczej litery symetryczne traciły symetrię – O spłaszczone u dołu,
+    //  dolny ogonek S krótszy niż górny; środkowe pasmo przy nieparzystej wysokości – symetrycznie wokół środka)
+    const band = Y => { const a = Math.floor(Y * h / th); return [a, Math.max(a + 1, Math.floor((Y + 1) * h / th))]; };
     for (let Y = 0; Y < th; Y++) {
-      const a = Math.floor(Y * h / th), b = Math.max(a + 1, Math.floor((Y + 1) * h / th));
+      let a, b;
+      if (2 * Y + 1 < th) [a, b] = band(Y);
+      else if (2 * Y + 1 === th) { a = Math.floor(Y * h / th); b = Math.max(a + 1, h - a); }
+      else { const m = band(th - 1 - Y); a = h - m[1]; b = h - m[0]; }
       let r = '';
       for (let x = 0; x < w; x++) { let on = false; for (let y = a; y < b; y++) if (rows[y][x] === '#') on = true; r += on ? '#' : '.'; }
       out.push(r);
@@ -10400,9 +10422,9 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
       glyphs[k] = embolden(toBmp(widen(shrinkOrGrow(r, h - dy), tw)), dx, dy);
     }
     const lc = {}, lh = Math.round(16 * (h - dy) / 13), mtOf = b => { for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.px[y * b.w + x]) return y; return 0; };
-    for (const k in LC_L) { const r = parse(LC_L[k]), w = r[0].length, tw = Math.max(w, Math.round(w * f * h / 6)); const b = embolden(toBmp(widen(shrinkOrGrow(r, lh), tw)), dx, dy); b.mt = mtOf(b); lc[k] = b; }
+    for (const k in LC_L) { const r = parse(LC_L[k]), w = r[0].length, tw = Math.max(w, Math.round(w * f * h / 6)); const b = embolden(toBmp(widen(lcScale(r, lh), tw)), dx, dy); b.mt = mtOf(b); lc[k] = b; }
     // (m i w: trzy pionowe w szerokości pozostałych liter – ze szkieletu po pogrubieniu zlewały się albo były szersze)
-    { const Wt = Math.max(6, Math.round(6 * f * h / 6)) + dx; for (const k of ['m', 'w']) { const b = embolden(toBmp(monoMW(k, shrinkOrGrow(parse(LC_L[k]), lh), Wt, dx + 1)), 0, dy); b.mt = mtOf(b); lc[k] = b; } }
+    { const Wt = Math.max(6, Math.round(6 * f * h / 6)) + dx; for (const k of ['m', 'w']) { const b = embolden(toBmp(monoMW(k, lcScale(parse(LC_L[k]), lh), Wt, dx + 1)), 0, dy); b.mt = mtOf(b); lc[k] = b; } }
     const Lm = FONTS.L.marks, marks = {};
     for (const k in Lm) marks[k] = Object.assign({}, Lm[k], { p: fatPat(Lm[k].p, dx - 1) });
     marks.lcaron.x = glyphs.L.w - 3;

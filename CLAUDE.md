@@ -113,3 +113,7 @@
   po kliknięciu (kursor zostaje na przycisku).
 - **Hub – skala**: wszystko w `calc(…*var(--hk))` (`hubScale`, 1 przy 1440×900, 0,8–1,8); nowy element Huba bez `--hk` nie skaluje
   się. Test: t/hubt.js w 390×844, 1024×700, 1440×900, 1920×1080 – `scrollWidth > clientWidth` widżetów i tablic = 0.
+- **dBoard – litery niesymetryczne (O spłaszczone u dołu, dolny ogonek S krótszy)**: `shrinkOrGrow`/`rescale` liczyły pasma wierszy
+  od góry, więc dolna połowa litery dostawała inne pasma niż górna. Teraz dolna połowa = lustro górnej; małe litery skalowane strefami
+  (`lcScale`: wydłużenie górne, wysokość x – nieparzysta, dolne). Szkielety też muszą być symetryczne (Z, N, z poprawione).
+  Test: t/sym.js – S, Z, N obrotowo, O, C, X w pionie we wszystkich krojach (także `D…` po wyrenderowaniu napisów).
