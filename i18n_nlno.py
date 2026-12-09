@@ -1156,6 +1156,7 @@ NLNO = {
     'Wersja': ('Versie', 'Versjon'),
     'Kompaktowa': ('Compact', 'Kompakt'),
     'Szeroka': ('Breed', 'Bred'),
+    'Bez ulic': ('Zonder straten', 'Uten gater'),
 }
 
 WEEKDAYS_NLNO = {

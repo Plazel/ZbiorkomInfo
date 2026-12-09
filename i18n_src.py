@@ -1157,6 +1157,7 @@ ROWS = [
     ('Wersja', 'Version', 'Version', 'Verzia', 'Verze'),
     ('Kompaktowa', 'Compact', 'Kompakt', 'Kompaktná', 'Kompaktní'),
     ('Szeroka', 'Wide', 'Breit', 'Široká', 'Široká'),
+    ('Bez ulic', 'Without streets', 'Ohne Straßen', 'Bez ulíc', 'Bez ulic'),
     ('Osobno dla każdego przystanku', 'Separately for each stop', 'Für jede Haltestelle einzeln', 'Osobitne pre každú zastávku', 'Zvlášť pro každou zastávku'),
 ]
 
