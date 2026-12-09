@@ -181,3 +181,6 @@
   to prawidłowy komunikat. KVB nie ma w nv_free z gtfs.de (sprawdzone) – nowy rozkład przyjdzie sam z kolejną wersją pliku VRS.
 - **Koraliki – odgałęzienia wariantów**: jak na schematach przewoźników – własny tor `KVO` niżej, ukośne zjazdy z zaokrągleniem, nazwy przystanków
   odgałęzienia POD torem (tym samym skosem, `text-anchor=end`); ich długość nie liczy się do wysokości nazw nad linią, miejsce pod linią `VB`.
+- **Symbole przystanków na mapie**: kwadraty w kolorze rodzaju transportu z białą ikoną z `ICONS` (te same co w sekcjach rozkładów, `SYM_IC`),
+  kreska 3,4 w jednostkach ikony. Dawne okrągłe znaki z literą zachowane jako `symSVG_ring` (nieużywane) – powrót: zamienić nazwy funkcji.
+  Ikony brać z `ICONS` (nie przepisywać ścieżek ręcznie – w podglądzie zgubiły się światła pociągu i okno promu). Test: t/symt.js (Gdańsk, Praga).

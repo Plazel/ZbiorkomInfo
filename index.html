@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796854953;
+const APP_BUILD=1796855269;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4287,7 +4287,15 @@ function buildStopSyms(){const D=MAP.data.routes;const poles=new Map();
 const STOPW=new Set(['gdansk','gdynia','sopot','warszawa','krakow','praha','poznan','lodz','bydgoszcz','pkp','skm','pkm','ska','dworzec','nadrazi','stacja','zastavka','wkd','glowna']);
 function nameKeys(n){return n.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOPW.has(w)).map(w=>w.slice(0,6))}
 // one round sign (r 9, a thick ring); several colours share the ring in equal arcs
-function symSVG(o,x){const R=9.2,W=2.5;
+// symbol przystanku: kwadrat w kolorze rodzaju transportu z białą ikoną pojazdu (tą samą co w sekcjach rozkładów);
+// kilka kolorów (S1 | S2, Esko) – kwadrat dzielony w pionie. Dawne okrągłe znaki z literą zostają niżej (symSVG_ring), nieużywane.
+const SYM_IC={A:'bus',T:'tram',F:'ferry',M:'metro',S:'rail',TRAIN:'rail',ESKO:'rail'};
+const symIcPaths=k=>{const m=/^<svg[^>]*>([\s\S]*)<\/svg>$/.exec(ICONS[k]||'');return m?m[1]:''};
+function symSVG(o,x){const D=19,h=D/2,cs=o.t==='ESKO'?['#00377a','#00a0e1']:o.cs,n=cs.length,w=D/n;
+  const fill=cs.map((c,i)=>`<rect x="${(x-h+i*w).toFixed(2)}" y="${-h}" width="${(i===n-1?D-i*w:w+.05).toFixed(2)}" height="${D}" fill="${c}"/>`).join('');
+  const sc=D*.77/64,off=(D-64*sc)/2;
+  return fill+`<g transform="translate(${(x-h+off).toFixed(2)} ${(-h+off).toFixed(2)}) scale(${sc.toFixed(4)})" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">${symIcPaths(SYM_IC[o.t]||'bus')}</g>`}
+function symSVG_ring(o,x){const R=9.2,W=2.5;
   if(o.t==='TRAIN'){const c=o.cs[0];return `<rect x="${x-R}" y="${-R}" width="${2*R}" height="${2*R}" class="ms0" style="stroke:${c}"/><g transform="translate(${x} -0.4)"><path d="M-4.4 3.2V-3.4Q-4.4-5.8-2-5.8H2Q4.4-5.8 4.4-3.4V3.2Z" fill="${c}"/><rect x="-3" y="-4.4" width="6" height="3" fill="#fff"/><circle cx="-2.3" cy="1.3" r=".95" fill="#fff"/><circle cx="2.3" cy="1.3" r=".95" fill="#fff"/><path d="M-2.6 3.4L-4.2 6.2M2.6 3.4L4.2 6.2" stroke="${c}" stroke-width="1.3" fill="none"/></g>`}
   if(o.t==='ESKO'){   // the Esko sign in the style of the others: the ring in dark and light blue, cut on the diagonal, with the S
     const p=a=>[(x+R*Math.cos(a)).toFixed(2),(R*Math.sin(a)).toFixed(2)];const a0=-1.15,a1=a0+Math.PI;const [x0,y0]=p(a0),[x1,y1]=p(a1);
