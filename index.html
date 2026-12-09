@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796854863;
+const APP_BUILD=1796854953;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8453,8 +8453,8 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   for(let i=1;i<S.length-1;i++)if(S[i-1].dist&&S[i-1].dist===S[i+1].dist&&S[i].dist!==S[i-1].dist)S[i].dist=S[i-1].dist;
   S.forEach(s=>{if(s.street)s.street=korShort(s.street)});
   /* (symbol linii po lewej od przystanku początkowego, na wysokości linii; wersja bez ulic – arkusz tylko tak wysoki, jak trzeba) */
-  const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12,BS=30,KVO=5,NOST=store.get('ztm.korVer','c')==='n';let x0=M+BS+8;const top=NOST?28:40,SF=4.2,RA=30*Math.PI/180;
-  const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em);
+  const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12,BS=30,KVO=13,NOST=store.get('ztm.korVer','c')==='n';let x0=M+BS+8;const top=NOST?28:40,SF=4.2,RA=30*Math.PI/180;
+  const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em.filter((_,i)=>!S[i].v)),HV=S.some(s=>s.v),VB=HV?KVO+3.5+Math.max(0,...em.filter((_,i)=>S[i].v))*7*sA:0;   /* (odgałęzienia: tor niżej, nazwy pod nim – miejsce pod linią) */
   // wersja: kompaktowa (stały odstęp, za długie ulice na ukos) albo szeroka (ulice zawsze poziomo – odstępy w odcinku ulicy rosną, aż nazwa się mieści)
   const WIDE=store.get('ztm.korVer','c')==='w';
   let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,G=S.map((_,i)=>i?sp:0);let CX=[];const cum=()=>{let a=0;CX=G.map(g=>a+=g)};cum();
@@ -8479,11 +8479,11 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   const rowH=SR?(ROT?Math.max(9,...SR.map(q=>q.w*sA+SF+3)):9):0;
   const ar0=(IDX.stops[S[0]&&S[0].id]||[])[4]||'',towns=new Set(S.map(s=>s.town||''));
   const bands=[];if(KOR_DIST&&S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
-  const below=Math.max(10,5.2+(S.some(s=>s.v)?KVO:0)+(SR?rowH+.6:0)+bands.length*7+10);
+  const below=Math.max(10,5.2+VB+(SR?rowH+.6:0)+bands.length*7+10);
   /* (wysokość arkusza: A4 poziomo, a gdy najdłuższa nazwa się nie mieści – wysokość A3, A2 albo A1; nigdy mniej niż A4) */
   const need=Math.max(top+6+longest*fs*sA,10+BS+12)+below,H=NOST?Math.ceil(need):([210,297,420,594].find(h=>need<=h)||594),maxLy=H-below;
   if(top+6+longest*fs*sA>maxLy)fs=Math.max(3.2,(maxLy-top-6)/(longest*sA));
-  const Ly=maxLy,W=Math.max(297,Math.ceil(Math.max(xl+M+6,...S.map((s,i)=>xs(i)+em[i]*fs*cA+fs*.6+M),...(ROT?SR:[]).map(q=>(q.l+q.r)/2+SF+M))));
+  const Ly=maxLy,W=Math.max(297,Math.ceil(Math.max(xl+M+6,...S.map((s,i)=>xs(i)+(s.v?0:em[i]*fs*cA)+fs*.6+M),...(ROT?SR:[]).map(q=>(q.l+q.r)/2+SF+M))));
   /* (symbol linii w lewym górnym rogu, nad początkiem linii – linia zaczyna się na prawo od niego) */
   const BY=10+BS/2,hb=st.shape==='circle'?`<circle cx="${M+BS/2}" cy="${BY}" r="${BS/2}" fill="${st.bg}"/>`:`<rect x="${M}" y="10" width="${BS}" height="${BS}" fill="${st.bg}"/>`;
   const nfs=String(r.n).length>3?11:String(r.n).length>2?13.5:16;
@@ -8494,18 +8494,22 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   const BI=S.map((s,i)=>s.v?-1:i).filter(i=>i>=0),bx0=xs(BI[0]),bx1=xs(BI[BI.length-1]),hx=hi>=0?xs(hi):bx1,LW=3.6;
   // odgałęzienia wariantów: bledsza linia od przystanku, z którego odchodzą, przez ich przystanki (nieco niżej) do przystanku, do którego wracają
   {const runsV=[];S.forEach((s,i)=>{if(!s.v)return;const r_=runsV[runsV.length-1];if(r_&&r_.g===s.g&&r_.m===i-1)r_.m=i;else runsV.push({g:s.g,k:i,m:i})});
-    runsV.forEach(q=>{const sg=S[q.k],ia=sg.va>=0?BI[sg.va]:-1,ib=sg.vb>=0?BI[sg.vb]:-1,pts=[];
-      if(ia>=0)pts.push([xs(ia),Ly]);for(let i=q.k;i<=q.m;i++)pts.push([xs(i),Ly+KVO]);if(ib>=0)pts.push([xs(ib),Ly]);
-      if(pts.length<2)pts.unshift([xs(q.k)-sp*.5,Ly+KVO]);   /* (pojedynczy przystanek wariantu na końcu: krótka kreska) */
-      g+=`<polyline points="${pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')}" fill="none" stroke="${lc}" stroke-opacity=".38" stroke-width="${(LW*.62).toFixed(2)}" stroke-linejoin="round"/>`})}
+    /* (jak na schematach: od przystanku ukośnie w dół na własny tor, po nim przez przystanki wariantu i ukośnie z powrotem; zaokrąglone załamania) */
+    const rnd=P=>{let d='M'+P[0][0].toFixed(2)+' '+P[0][1].toFixed(2);for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),r_=Math.min(3.2,l1/2,l2/2);
+      const p1=[b[0]+(a[0]-b[0])*r_/(l1||1),b[1]+(a[1]-b[1])*r_/(l1||1)],p2=[b[0]+(c[0]-b[0])*r_/(l2||1),b[1]+(c[1]-b[1])*r_/(l2||1)];d+=`L${p1[0].toFixed(2)} ${p1[1].toFixed(2)}Q${b[0].toFixed(2)} ${b[1].toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`}
+      const z=P[P.length-1];return d+`L${z[0].toFixed(2)} ${z[1].toFixed(2)}`};
+    runsV.forEach(q=>{const sg=S[q.k],ia=sg.va>=0?BI[sg.va]:-1,ib=sg.vb>=0?BI[sg.vb]:-1,x1=xs(q.k),xm=xs(q.m),yb=Ly+KVO,pad=sp*.35,P=[];
+      if(ia>=0){const xa=xs(ia),ext=Math.min(KVO*1.25,Math.max(2,x1-pad-xa-2));P.push([xa,Ly],[x1-pad-ext,Ly],[x1-pad,yb])}else P.push([x1-pad,yb]);
+      if(ib>=0){const xb=xs(ib),ext=Math.min(KVO*1.25,Math.max(2,xb-xm-pad-2));P.push([xm+pad,yb],[xm+pad+ext,Ly],[xb,Ly])}else P.push([xm+pad,yb]);
+      g+=`<path d="${rnd(P)}" fill="none" stroke="${lc}" stroke-opacity=".38" stroke-width="${LW}" stroke-linejoin="round" stroke-linecap="round"/>`})}
   if(n>1){g+=`<line x1="${bx0.toFixed(2)}" y1="${Ly}" x2="${hx.toFixed(2)}" y2="${Ly}" stroke="${lc}" stroke-width="${LW}"/>`;if(hi>=0&&hx<bx1)g+=`<line x1="${hx.toFixed(2)}" y1="${Ly}" x2="${bx1.toFixed(2)}" y2="${Ly}" stroke="${grey}" stroke-width="${LW}"/>`}
   S.forEach((s,i)=>{const x=xs(i),past=hi<0||i<=hi,cur=i===hi,end=!s.v&&(i===BI[0]||i===BI[BI.length-1]);
-    if(s.v){g+=`<circle cx="${x.toFixed(2)}" cy="${Ly+KVO}" r="1.7" fill="#ffffff" stroke="${lc}" stroke-opacity=".5" stroke-width=".9"/>`;
-      g+=`<text transform="translate(${(x-fs*.15).toFixed(2)} ${(Ly-5.4).toFixed(2)}) rotate(-55)" font-family="Roboto" font-size="${fs.toFixed(2)}" fill="#a3abb4">${korEsc(s.lab)}</text>`;return}
+    if(s.v){const yb=Ly+KVO;g+=`<circle cx="${x.toFixed(2)}" cy="${yb}" r="2.2" fill="#ffffff" stroke="${lc}" stroke-opacity=".45" stroke-width="1.1"/>`;
+      g+=`<text transform="translate(${(x+fs*.15).toFixed(2)} ${(yb+5.4).toFixed(2)}) rotate(-55)" text-anchor="end" font-family="Roboto" font-size="${fs.toFixed(2)}" fill="#a3abb4">${korEsc(s.lab)}</text>`;return}   /* (nazwy przystanków odgałęzienia pod nim, tym samym skosem) */
     g+=`<circle cx="${x.toFixed(2)}" cy="${Ly}" r="${cur?2.8:2.2}" fill="#ffffff" stroke="${past?lc:grey}" stroke-width="${cur?1.4:1.1}"/>`;
     const col=cur?lc:past?'#1d1d1b':'#7d858e';
     g+=`<text transform="translate(${(x-fs*.15).toFixed(2)} ${(Ly-5.4).toFixed(2)}) rotate(-55)" font-family="Roboto"${end||cur?' font-weight="bold"':''} font-size="${fs.toFixed(2)}" fill="${col}">${korEsc(s.lab)}</text>`});
-  let y=Ly+5.6+(S.some(s=>s.v)?KVO:0);   /* (pasek miejscowości wyraźnie odsunięty od linii – przy 3,4 mm kółka przystanków niemal go dotykały) */
+  let y=Ly+5.6+VB;   /* (pasek miejscowości wyraźnie odsunięty od linii – przy 3,4 mm kółka przystanków niemal go dotykały) */
   // pod linią: najpierw miejscowości i dzielnice, pod nimi ulice
   const fit=(t,w,f0)=>{const e=korTW(t,1,true);return e*f0<=w?f0:e*3<=w?w/e:0};
   bands.forEach((key,bi)=>{const fill=bi?'#7d858e':'#4a525b',fg='#ffffff';   /* (paski miejscowości/dzielnic szare – nie w kolorze linii) */

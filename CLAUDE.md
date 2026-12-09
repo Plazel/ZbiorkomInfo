@@ -179,3 +179,5 @@
   blado). Teraz przy dostępnym wyborze kierunku – trasa podstawowa obu kierunków (`both:true`, przystanki jako zwykłe kropki). Test: t/mapboth.js.
 - **Kolonia (VRS) – „rozkład nie został jeszcze opublikowany”**: plik VRS kończy się 12.12.2026 (zmiana rozkładu 13.12), `opEnd` KVB = 20261212 –
   to prawidłowy komunikat. KVB nie ma w nv_free z gtfs.de (sprawdzone) – nowy rozkład przyjdzie sam z kolejną wersją pliku VRS.
+- **Koraliki – odgałęzienia wariantów**: jak na schematach przewoźników – własny tor `KVO` niżej, ukośne zjazdy z zaokrągleniem, nazwy przystanków
+  odgałęzienia POD torem (tym samym skosem, `text-anchor=end`); ich długość nie liczy się do wysokości nazw nad linią, miejsce pod linią `VB`.
