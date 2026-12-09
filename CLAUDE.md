@@ -151,3 +151,8 @@
 - **Koraliki – pasek dzielnic/osiedli wyłączony** (`KOR_DIST=false`; dane i kod zostają). Ulice skrótowo (`korShort`): bez „Aleja/ulica”, tytułów
   i imion z listy `KOR_IMIONA`; „Świętego” zdejmowane tylko przed imieniem (Świętego Ducha zostaje), imię z liczbą rzymską i przydomek zostają.
   Test: t/ksh.js (lista przykładów).
+- **Koraliki – skróty ulic: imię przed „z/od”** („Jana z Kolna” → „z Kolna”) – imię i tytuł zostają; imiona połączone „i” zdejmowane razem;
+  pseudonim w cudzysłowie po nazwisku pomijany tylko u osób; tytuł przed samym imieniem zostaje (Księcia Bolesława, Św. Antoniego);
+  nazwisko nieodmienne (Plater, Callas) – z imieniem. Test na wszystkich ulicach z data/ulice + ulice_tri: t/ks_all.js (zmiany przejrzeć).
+- **Koraliki – wersja szeroka** (`ztm.korVer='w'`): ulice zawsze poziomo, odstępy w odcinku ulicy powiększane (pozycje przystanków z tablicy
+  odstępów `G`, nie `i*sp`); kompaktowa – stały odstęp i pochylone ulice.

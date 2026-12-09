@@ -1153,6 +1153,9 @@ NLNO = {
     'Burza z gradem': ('Onweer met hagel', 'Tordenvær med hagl'),
     'Koraliki': ('Lijnstrook', 'Linjestripe'),
     'Osobno dla każdego przystanku': ('Apart voor elke halte', 'Separat for hver holdeplass'),
+    'Wersja': ('Versie', 'Versjon'),
+    'Kompaktowa': ('Compact', 'Kompakt'),
+    'Szeroka': ('Breed', 'Bred'),
 }
 
 WEEKDAYS_NLNO = {

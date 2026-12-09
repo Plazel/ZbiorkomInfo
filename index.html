@@ -765,7 +765,7 @@ nav.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--
 .expDays{flex-wrap:wrap;gap:6px 14px}.expDays label{white-space:nowrap}.expDays[hidden]{display:none}
 .expFmt{display:flex;gap:14px;align-items:center;padding:6px 2px 2px;font-size:.92rem}.expFmt span{color:var(--muted)}.expFmt label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
 /* (kierunki koralików jeden pod drugim, wyrównane – w wierszu drugi zawijał się pod napis „Kierunek”) */
-.expFmt.korDirs{align-items:flex-start}.expFmt.korDirs>div{display:flex;flex-direction:column;gap:6px}
+.expFmt.korDirs{align-items:flex-start}.expFmt.korDirs>span{min-width:5.4em}.expFmt.korDirs>div{display:flex;flex-direction:column;gap:6px}
 .expBtns{display:flex;gap:8px}
 /* telefon i tablet (ekran dotykowy): strona przewija się w <body>, nie w oknie przeglądarki – bez jej paska przewijania i przycisku „na górę” (Samsung Internet) */
 @media (max-width:760px),(hover:none) and (pointer:coarse){html{height:100%;overflow:hidden}body{height:calc(100% - 1px);box-sizing:border-box;margin-top:0;margin-bottom:0;overflow-y:auto;overscroll-behavior-y:contain}}
@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796843385;
+const APP_BUILD=1796844185;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8343,16 +8343,28 @@ const KOR_DIST=false;
 // ulica skrótowo, jak na tabliczkach przystanków: bez „Aleja/ulica”, tytułów (Generała, Świętego, Księdza…) i imion przed nazwiskiem
 // („Aleja Generała Józefa Hallera” → „Hallera”, „Józefa Piłsudskiego” → „Piłsudskiego”); imię z liczbą rzymską zostaje („Jana Pawła II”,
 // „Jana III Sobieskiego”), tak samo przydomek („Kazimierza Wielkiego”)
-const KOR_TIT=/^(aleja|aleje|al\.|ulica|ul\.|osiedle|os\.|generała|gen\.|księdza|ks\.|kardynała|kard\.|marszałka|marsz\.|profesora|prof\.|doktora|dr\.?|majora|mjr\.?|pułkownika|płk\.?|admirała|adm\.|króla|królowej|biskupa|bpa|rotmistrza|rtm\.|kapitana|kpt\.|porucznika|por\.|hetmana|komandora|kmdr\.?|inżyniera|inż\.|błogosławionego|bł\.|papieża|prymasa|arcybiskupa|abpa|kapelana|siostry|matki|ojca|o\.|harcmistrza|hm\.)$/iu;
-const KOR_IMIONA=new Set('józefa jana adama marii henryka stefana władysława tadeusza ignacego juliusza kazimierza bolesława stanisława fryderyka karola ludwika jerzego zygmunta aleksandra andrzeja piotra pawła wojciecha mikołaja michała antoniego franciszka feliksa jakuba jędrzeja marka macieja romana ryszarda czesława edwarda eugeniusza gabriela grzegorza jacka janusza krzysztofa leona leonarda łukasza mieczysława rafała sebastiana seweryna tomasza witolda wiktora zbigniewa elizy anny heleny zofii ireny haliny wandy emilii barbary danuty jadwigi krystyny agnieszki magdaleny ewy teresy leszka mariana augusta artura bronisława dominika daniela emila floriana hieronima ksawerego konstantego lucjana marcina mateusza norberta przemysława romualda waleriana walentego wacława zenona juliana kornela benedykta bogusława jarosława tymoteusza józefy stanisławy marianny aleksandry bogdana ludwiki natalii oskara wawrzyńca kajetana szymona damiana dawida eryka erazma ernesta hugona izydora klemensa konrada lecha leopolda olgierda rudolfa teodora tytusa zdzisława ziemowita'.split(' '));
-const KOR_EPI=/^(wielkiego|chrobrego|krzywoustego|śmiałego|łokietka|jagiełły|odnowiciela|sprawiedliwego|pobożnego|wstydliwego|czarnego|białego|starego|młodego|kędzierzawego|mieszka|kopernika)$/iu;
-function korShort(st){let w=String(st).trim().split(/\s+/);
-  while(w.length>1&&(KOR_TIT.test(w[0])||(/^(świętego|świętej|św\.)$/iu.test(w[0])&&KOR_IMIONA.has((w[1]||'').toLowerCase()))))w.shift();   /* (Świętego Jana Pawła II → Jana Pawła II; Świętego Ducha zostaje) */
-  if(w.some(x=>/^[IVX]+$/.test(x)))return korCap(w.join(' '));            /* (Jana Pawła II, Jana III Sobieskiego) */
-  let k=0;while(k<w.length-1&&KOR_IMIONA.has(w[k].toLowerCase()))k++;
+const KOR_TIT=/^(aleja|aleje|al\.|ulica|ul\.|generała|gen\.|księdza|ks\.|kardynała|kard\.|marszałka|marsz\.|profesora|prof\.|doktora|dr\.?|majora|mjr\.?|pułkownika|płk\.?|admirała|adm\.|króla|królowej|biskupa|bpa|rotmistrza|rtm\.|kapitana|kpt\.|porucznika|por\.|hetmana|komandora|kmdr\.?|inżyniera|inż\.|błogosławionego|bł\.|papieża|prymasa|arcybiskupa|abpa|kapelana|siostry|matki|ojca|o\.|harcmistrza|hm\.|prezydenta|prałata|podporucznika|podpułkownika|kontradmirała|wiceadmirała|sierżanta|kaprala|plutonowego|kanonika|proboszcza|burmistrza|senatora|hrabiego|księcia|księżnej|brygady|pilota)$/iu;
+const KOR_IMIONA=new Set('józefa jana adama marii henryka stefana władysława tadeusza ignacego juliusza kazimierza bolesława stanisława fryderyka karola ludwika jerzego zygmunta aleksandra andrzeja piotra pawła wojciecha mikołaja michała antoniego franciszka feliksa jakuba jędrzeja marka macieja romana ryszarda czesława edwarda eugeniusza gabriela grzegorza jacka janusza krzysztofa leona leonarda łukasza mieczysława rafała sebastiana seweryna tomasza witolda wiktora zbigniewa elizy anny heleny zofii ireny haliny wandy emilii barbary danuty jadwigi krystyny agnieszki magdaleny ewy teresy leszka mariana augusta artura bronisława dominika daniela emila floriana hieronima ksawerego konstantego lucjana marcina mateusza norberta przemysława romualda waleriana walentego wacława zenona juliana kornela benedykta bogusława jarosława tymoteusza józefy stanisławy marianny aleksandry bogdana ludwiki natalii oskara wawrzyńca kajetana szymona damiana dawida eryka erazma ernesta hugona izydora klemensa konrada lecha leopolda olgierda rudolfa teodora tytusa zdzisława ziemowita adolfa augustyna sylwestra walerego mariusza ludomira krystiana onufrego paschalisa pauli ursyna herberta nepomucena ireneusza eustachego wiesława wincentego vaclava meriana zygfryda ottona arkadiusza dariusza grażyny haliny jolanty kingi ludmiły marty stefanii urszuli weroniki wiesławy władysławy józefiny aurelii xawerego'.split(' '));
+const KOR_EPI=/^(wielkiego|chrobrego|krzywoustego|śmiałego|łokietka|jagiełły|odnowiciela|sprawiedliwego|pobożnego|wstydliwego|czarnego|białego|starego|młodego|kędzierzawego|mieszka|kopernika|opolczyka|opolskiego|pomorskiego|mazowieckiego|śląskiego|odonica|laskonogiego|plątonogiego|brodatego|rogatki|garbatego)$/iu;
+function korShort(st){let w=String(st).trim().split(/\s+/),pre='';
+  if(w.length>1&&/^(osiedle|os\.)$/iu.test(w[0])){w.shift();pre='os. '}                     /* (os. Izabelin, os. Przyjaźń) */
+  else if(w.length>1&&/^(plac|pl\.)$/iu.test(w[0])){w.shift();pre='pl. '}                 /* (pl. Solidarności, pl. Hallera) */
+  else if(w.length===2&&/^(aleja|al\.)$/iu.test(w[0])&&(w[1].length<=4||/^[„"A-ZĄĆĘŁŃÓŚŹŻ]+[”"]?$|^„/u.test(w[1])))pre='al. ';   /* (al. Róż, al. ZHP, al. „Solidarności”) */
+  if(w.length>2&&w.slice(0,-1).some(x=>KOR_IMIONA.has(x.toLowerCase())||KOR_TIT.test(x)))while(w.length>1&&/^[„"].*[”"]$/u.test(w[w.length-1]))w.pop();   /* (pseudonim osoby: Chruściela „Montera” → Chruściela; „Batalionu „Miotła”” zostaje) */
+  let st0=false;const tw=[];
+  while(w.length>1&&(KOR_TIT.test(w[0])||(/^(świętego|świętej|św\.)$/iu.test(w[0])&&KOR_IMIONA.has((w[1]||'').toLowerCase())))){if(/^św/iu.test(w[0]))st0=true;tw.push(w.shift())}
+  if(!st0&&tw.length&&w.length===1&&KOR_IMIONA.has(w[0].toLowerCase()))return pre+korCap([...tw,...w].join(' '));   /* (Księcia Bolesława – sam tytuł z imieniem zostaje) */
+  if(w.some(x=>/^[IVX]+$/.test(x)))return pre+korCap(w.join(' '));            /* (Jana Pawła II, Jana III Sobieskiego) */
+  /* imiona przed nazwiskiem – też połączone „i” („Jana i Jędrzeja Śniadeckich” → „Śniadeckich”); imię przed „z/od…” zostaje („Jana z Kolna”) */
+  let k=0;while(k<w.length-1&&(KOR_IMIONA.has(w[k].toLowerCase())||(k&&w[k]==='i'&&KOR_IMIONA.has((w[k+1]||'').toLowerCase()))))k++;
+  if(k&&/^(z|ze|od|spod|znad|zza)$/.test(w[k]))return pre+korCap([...tw,...w].join(' '));   /* (Matki Teresy z Kalkuty) */
   if(k&&k===w.length-1&&KOR_EPI.test(w[k]))k--;                          /* (Kazimierza Wielkiego, Bolesława Chrobrego) */
-  return korCap(w.slice(k).join(' '))}
-function korCap(s){return s.split(' ').map((x,i)=>!i||!/^(i|w|z|na|nad|pod|do|od|we|ze)$/.test(x)?x.charAt(0).toUpperCase()+x.slice(1):x).join(' ')}
+  if(k&&!/(a|y|i|ego|ej|ów|ich|ych|u|e|ki)$/u.test(w[w.length-1]))k=0;    /* (nazwisko nieodmienne: Emilii Plater, Marii Callas, Stanisława Dubois) */
+  if(k&&k===w.length-1&&/^Pola$/.test(w[k]))k--;                          /* (Wincentego Pola – samo „Pola” niejasne) */
+  if(k&&/^(le|de|von|van|da|di|du|del)$/.test(w[k]))return pre+w.slice(k).join(' ');   /* (Henryka le Ronda → le Ronda) */
+  if(st0&&w.length===1)return 'Św. '+korCap(w[0]);                          /* (Świętego Antoniego → Św. Antoniego) */
+  return pre+korCap(w.slice(k).join(' '))}
+function korCap(s){return s.split(' ').map((x,i)=>!i||KOR_IMIONA.has(x.toLowerCase())?x.charAt(0).toUpperCase()+x.slice(1):x).join(' ')}   /* (wielka litera tylko na początku i w imionach – „świętego jana pawła II”) */
 function korDzKey(s){s=String(s||'').toUpperCase().replace(/\./g,'. ').replace(/\s+/g,' ').trim();return s.replace(/^(UL\.|ULICA|AL\.|ALEJA|ALEJE|PL\.|PLAC|OS\.|OSIEDLE|SKWER|RONDO IM\. |RONDO)\s*/,'').trim()}
 let KOR_DZL=null;
 function korDz(street){if(!KOR_DZ||!street)return [];const k=korDzKey(street);if(KOR_DZ[k])return KOR_DZ[k];
@@ -8394,14 +8406,25 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   S.forEach(s=>{if(s.street)s.street=korShort(s.street)});
   const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12;let x0=M+8;const top=50,SF=4.2,RA=30*Math.PI/180;
   const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em);
-  let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,xs=i=>x0+i*sp;let xl=xs(n-1);
+  // wersja: kompaktowa (stały odstęp, za długie ulice na ukos) albo szeroka (ulice zawsze poziomo – odstępy w odcinku ulicy rosną, aż nazwa się mieści)
+  const WIDE=store.get('ztm.korVer','c')==='w';
+  let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,G=S.map((_,i)=>i?sp:0);let CX=[];const cum=()=>{let a=0;CX=G.map(g=>a+=g)};cum();
+  const xs=i=>x0+CX[i];let xl=xs(n-1);
   // pod linią: odcinki kolejnych przystanków o tej samej wartości (ulica, dzielnica, miejscowość)
   const runs=key=>{const R=[];S.forEach((s,i)=>{const v=s[key]||'';if(R.length&&R[R.length-1].v===v)R[R.length-1].b=i;else R.push({v,a:i,b:i})});
     return R.map((q,k)=>({...q,l:k?(xs(q.a)+xs(q.a-1))/2:xs(0),r:k<R.length-1?(xs(q.b)+xs(q.b+1))/2:xl}))};
   let SR=S.some(s=>s.street)?runs('street'):null;
   // nazwa ulicy zawsze tym samym krojem: gdy nie mieści się w odcinku – na ukos
   /* (gdy choć jedna nie mieści się w swoim odcinku – wszystkie pochylone, jak nazwy przystanków: ten sam kąt i kierunek) */
-  if(SR)SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0});const ROT=!!SR&&SR.some(q=>q.v&&q.w>q.r-q.l-2);
+  if(SR)SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0});
+  if(WIDE&&SR&&n>1)for(let it=0;it<3;it++){let ch=false;
+    for(const q of SR){const d=q.w+3-(q.r-q.l);if(!q.v||d<=.01)continue;ch=true;
+      /* (szerokość odcinka: pełne odstępy wewnątrz i połowy odstępów na brzegach; brzeg arkusza liczy się całym odstępem) */
+      const inner=q.b-q.a,lh=q.a>0?.5:0,rh=q.b<n-1?.5:0,u=inner+lh+rh;
+      if(u<=0){if(q.a>0)G[q.a]+=2*d;else G[1]+=2*d;continue}
+      const e=d/u;for(let i=q.a+1;i<=q.b;i++)G[i]+=e;if(lh)G[q.a]+=e;if(rh)G[q.b+1]+=e}
+    if(!ch)break;cum();xl=xs(n-1);SR=runs('street');SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0})}
+  const ROT=!WIDE&&!!SR&&SR.some(q=>q.v&&q.w>q.r-q.l-2);
   /* (pochylone nazwy ulic wiszą pod paskami – kończą się przy swoim odcinku, biegną w lewo w dół; pierwsze mogą wymagać miejsca z lewej) */
   if(ROT){const ov=M-Math.min(...SR.filter(q=>q.v).map(q=>(q.l+q.r)/2+1-q.w*cA));if(ov>0){x0+=ov;xl=xs(n-1);SR=runs('street');SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0})}}
   const rowH=SR?(ROT?Math.max(9,...SR.map(q=>q.w*sA+SF+3)):9):0;
@@ -8456,11 +8479,12 @@ async function korMake(J,fmt,each,prog){await loadVec();const Ls=await Promise.a
 // przycisk drukarki na trasie linii: wybór kierunku i formatu, potem podgląd PDF (jak eksport rozkładu przystanku)
 function korLineBtns(r,L){const host=document.querySelector('.lhead .tools');if(!host)return;const w=document.createElement('span');w.className='expWrap';
   w.innerHTML=`<button class="btn ibtn" type="button" id="korBtn" aria-expanded="false" aria-controls="korPanel" title="${esc(trS('Koraliki'))}" aria-label="${esc(trS('Koraliki'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8"/><path d="M7 14h10v7H7z"/></svg></button>
-    <div class="expPanel" id="korPanel" hidden role="group" aria-label="${esc(trS('Koraliki'))}"><div class="expFmt korDirs" role="radiogroup" aria-label="${esc(trS('Kierunek'))}"><span>${esc(trS('Kierunek'))}</span><div>${L.dirs.map((d,di)=>`<label><input type="radio" name="korDir" value="${di}"${di?'':' checked'}> ${esc(d.head)}</label>`).join('')}</div></div>
+    <div class="expPanel" id="korPanel" hidden role="group" aria-label="${esc(trS('Koraliki'))}"><div class="expFmt korDirs" role="radiogroup" aria-label="${esc(trS('Kierunek'))}"><span>${esc(trS('Kierunek'))}</span><div>${L.dirs.map((d,di)=>`<label><input type="radio" name="korDir" value="${di}"${di?'':' checked'}> ${esc(d.head)}</label>`).join('')}</div></div><div class="expFmt korDirs" role="radiogroup" aria-label="${esc(trS('Wersja'))}"><span>${esc(trS('Wersja'))}</span><div>${[['c','Kompaktowa'],['w','Szeroka']].map(([v,t])=>`<label><input type="radio" name="korVer" value="${v}"${store.get('ztm.korVer','c')===v?' checked':''}> ${esc(trS(t))}</label>`).join('')}</div></div>
     <div class="expBtns"><button class="btn" type="button" id="korGo">${esc(trS('Eksportuj'))}</button></div></div>`;
   host.prepend(w);const b=w.querySelector('#korBtn'),pn=w.querySelector('#korPanel'),go=w.querySelector('#korGo');
   const show=on=>{pn.hidden=!on;b.setAttribute('aria-expanded',String(on))};b.onclick=e=>{e.stopPropagation();show(pn.hidden)};
   document.addEventListener('click',e=>{if(!pn.hidden&&!e.target.closest('.expWrap'))show(false)});
+  w.querySelectorAll('[name=korVer]').forEach(i=>i.onchange=()=>store.set('ztm.korVer',i.value));
   go.onclick=async()=>{const di=+((w.querySelector('[name=korDir]:checked')||{}).value||0),fmt='a4';show(false);const old=go.textContent;go.disabled=true;
     try{await loadVec();await korLoad(L.dirs[di].stops.map(x=>x[0]));const host=korSheet(r,L,di,-1,fmt);host.classList.add('measure');try{const ps=host.querySelector('.ps');pdfPreview(await vectorPDF(ps),korName(r,L,di,-1)+'.pdf',[ps])}finally{host.classList.remove('measure')}}
     catch(e){console.error(e);alert(trS('Nie udało się utworzyć pliku PDF.'))}finally{go.disabled=false;go.textContent=old}}}
@@ -8518,13 +8542,13 @@ function batchAdmRender(A,back){if(!IDX){A.innerHTML=back;return}
       ${md==='stop'?`<div class="admRow"><span>${esc(trS('Przystanek'))}</span><button type="button" class="btPick" id="btStop" aria-haspopup="dialog" disabled></button></div>`:''}</div>
     <div id="btDirs" class="btDirs"${md!=='stop'?'':' hidden'}></div>
     ${md==='kor'?`<div class="btEach"><label class="sw-depot" for="btEach"><input type="checkbox" id="btEach" role="switch"${store.get('ztm.korEach',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Osobno dla każdego przystanku'))}</span></label></div>`:''}
-    <div class="admRows">${md==='kor'?'':`<div class="admRow"><span>${esc(trS('Format'))}</span>${seg('fmt',[['a4','A4'],['a5','A5']],fm)}</div>`}<div class="admRow"><span>${esc(trS('Plik'))}</span>${seg('file',[['pdf','PDF'],['zip','ZIP']],ff)}</div></div>
+    <div class="admRows">${md==='kor'?`<div class="admRow"><span>${esc(trS('Wersja'))}</span>${seg('kver',[['c',trS('Kompaktowa')],['w',trS('Szeroka')]],store.get('ztm.korVer','c')==='w'?'w':'c')}</div>`:`<div class="admRow"><span>${esc(trS('Format'))}</span>${seg('fmt',[['a4','A4'],['a5','A5']],fm)}</div>`}<div class="admRow"><span>${esc(trS('Plik'))}</span>${seg('file',[['pdf','PDF'],['zip','ZIP']],ff)}</div></div>
     <div class="btGo"><button type="button" class="accBtn pri btExp" id="btGo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC.zip}</svg>${esc(trS('Eksportuj'))}</button></div><span class="accMsg btSt" id="btSt" role="status"></span>`;
   const go=A.querySelector('#btGo'),dirs=A.querySelector('#btDirs'),st=A.querySelector('#btSt'),pick=A.querySelector('#btPick'),key=md==='stop'?'srids':'rids';
   {const e=A.querySelector('#btEach');if(e)e.onchange=()=>store.set('ztm.korEach',e.checked)}
   A.querySelectorAll('[data-sg]').forEach(g=>g.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const k=g.dataset.sg,v=b.dataset.sv;
     if(k==='mode'){if(BATCH.mode!==v){BATCH.mode=v;batchAdmRender(A,back)}return}
-    store.set(k==='fmt'?'ztm.expFmt':'ztm.expFile',v);g.querySelectorAll('[data-sv]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+    store.set(k==='fmt'?'ztm.expFmt':k==='kver'?'ztm.korVer':'ztm.expFile',v);g.querySelectorAll('[data-sv]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
   const run=async(J,file)=>{const fmt=store.get('ztm.expFmt','a4')==='a5'?'a5':'a4',rn=++BATCH.run;go.disabled=true;st.textContent='';const pg=progDlg(trS('Przygotowywanie')+'…');
     try{const pf=(k,n)=>{if(BATCH.run===rn)pg.set(k,n)},o=md==='kor'?await korMake(J,fmt,store.get('ztm.korEach',false),pf):await batchMake(J,fmt,null,pf);if(BATCH.run!==rn)return;pg.close();
       if(file==='zip'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js').catch(()=>{});if(!window.JSZip)throw new Error('JSZip');

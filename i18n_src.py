@@ -1154,6 +1154,9 @@ ROWS = [
     ('Burza', 'Thunderstorm', 'Gewitter', 'Búrka', 'Bouřka'),
     ('Burza z gradem', 'Thunderstorm with hail', 'Gewitter mit Hagel', 'Búrka s krupobitím', 'Bouřka s krupobitím'),
     ('Koraliki', 'Route strip', 'Linienband', 'Pás trasy', 'Pás trasy'),
+    ('Wersja', 'Version', 'Version', 'Verzia', 'Verze'),
+    ('Kompaktowa', 'Compact', 'Kompakt', 'Kompaktná', 'Kompaktní'),
+    ('Szeroka', 'Wide', 'Breit', 'Široká', 'Široká'),
     ('Osobno dla każdego przystanku', 'Separately for each stop', 'Für jede Haltestelle einzeln', 'Osobitne pre každú zastávku', 'Zvlášť pro každou zastávku'),
 ]
 
