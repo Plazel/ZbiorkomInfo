@@ -175,3 +175,7 @@
   przenoszone do okna na czas eksportu i odkładane – nie dodawać im zamykania kliknięciem poza panelem. Test: t/kexp.js (zmiana ustawień →
   przerysowanie, kółko myszy → przycisk „Cały plik”, pobranie).
 - **Kolor linii ze zmiennej CSS (`var(--night)`) w SVG koralików** – svg2pdf nie zna `var()`, linia nocna znikała z PDF. Kolor rozwiązywany przez getComputedStyle.
+- **Mapa – „Oba kierunki” pokazywało wszystkie warianty**: `varOfLine(id,'main')` bez wybranego kierunku dawał `{main:true}` (cała linia, warianty
+  blado). Teraz przy dostępnym wyborze kierunku – trasa podstawowa obu kierunków (`both:true`, przystanki jako zwykłe kropki). Test: t/mapboth.js.
+- **Kolonia (VRS) – „rozkład nie został jeszcze opublikowany”**: plik VRS kończy się 12.12.2026 (zmiana rozkładu 13.12), `opEnd` KVB = 20261212 –
+  to prawidłowy komunikat. KVB nie ma w nv_free z gtfs.de (sprawdzone) – nowy rozkład przyjdzie sam z kolejną wersją pliku VRS.

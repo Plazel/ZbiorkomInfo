@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796854380;
+const APP_BUILD=1796854863;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4548,6 +4548,8 @@ function lineDir(id){const D=lineDirs(id);MAP.dirOf=MAP.dirOf||{};if(D.includes(
   // (a detour shown, in one direction only: that direction first)
   const c=typeof DT!=='undefined'&&DT.on&&DT.res[id]&&DT.res[id].v;if(c){const k=Object.keys(c).map(Number).find(d=>D.includes(d));if(k!=null)return k}return D[0]}
 function varOfLine(id,v){const M=MAP.data&&MAP.data.routes[id];if(v==null||!M)return null;
+  /* (oba kierunki: trasa podstawowa w obu kierunkach – bez pozostałych wariantów) */
+  if(v==='main'&&dirAvail(id)&&!dirMode(id)&&lineDirs(id).length>1){const es=M.vr.filter(e=>e.m&&e.g&&e.g.length>1);if(es.length)return {id,es,r:MAP.byId[id],l:'main',both:true}}
   if(v==='main'){if(!dirMode(id))return {id,main:true,r:MAP.byId[id]};const d=lineDir(id);const es=M.vr.filter(e=>e.m&&e.d===d&&e.g&&e.g.length>1);return es.length?{id,es,r:MAP.byId[id],l:'main',dir:d}:{id,main:true,r:MAP.byId[id]}}
   if(v.run)return {id,es:[v.run],r:MAP.byId[id],l:'run'};
   let es=(M.vr||[]).filter(e=>e.l===v&&!(hideDepot&&e.dp));
@@ -4612,7 +4614,7 @@ function variantItems(vs,k,v,m){
       const key=S[0]+'|'+isT;if(seen.has(key))return;seen.add(key);
       const [x,y]=proj(S[2],S[3]);const sn=path.length>1?snapTo(x,y):{p:[x,y],seg:[1,0]};
       const X=sn.p[0],Y=sn.p[1];if(X<v.x-m||X>v.x+v.w+m||Y<v.y-m||Y>v.y+v.h+m)return;
-      const L={name:S[0],lines:new Set([id]),vlines:new Set(),dirs:{[id]:vs.l==='run'?{0:sn.seg,1:sn.seg}:{0:sn.seg}}};   // (one run followed: plain dots, its direction needs no marking)
+      const L={name:S[0],lines:new Set([id]),vlines:new Set(),dirs:{[id]:vs.l==='run'||vs.both?{0:sn.seg,1:sn.seg}:{0:sn.seg}}};   /* (oba kierunki: zwykłe kropki) */   // (one run followed: plain dots, its direction needs no marking)
       // (śledzony kurs: przystanki już minięte – obwódka szara, jak przebyta część trasy)
       const cut=vs.l==='run'&&RUN.cut&&RUN.e===e?RUN.cut:null,ct=cut?(()=>{const A=path[cut.ci],B=path[cut.ci+1];if(!A||!B)return 0;const dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy;return l2?Math.max(0,Math.min(1,((cut.pt[0]-A[0])*dx+(cut.pt[1]-A[1])*dy)/l2)):0})():0,past=!!cut&&sn.at!=null&&sn.at<cut.ci+ct-1e-6;
       last={L,mine:[id],X,Y,SEG:sn.seg,term:isT?[r]:[],vterm:[],isT,past,pri:(isT?2000:0)+1};items.push(last)})});
