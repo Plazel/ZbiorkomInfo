@@ -612,7 +612,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .newsNone .bgWarn{color:var(--muted);margin-bottom:6px}
 .depDlg .depBox.pdfPvBox{width:min(1180px,100%);max-width:none;height:min(92vh,980px);max-height:calc(100dvh - var(--top-h) - 40px);display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border-color:var(--line)}
 .pdfPv .depHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pdfPv .depHead h2{margin:0}.pdfPvN{color:var(--muted);font-size:.85rem;flex:1 1 100%;order:9;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pdfPv .depHead{flex:none}.pdfPv .depHead h2{flex:1;min-width:0}@media (max-width:560px){.pdfPv .depHead h2{flex-basis:100%}.pdfPvBox{height:calc(100dvh - var(--top-h) - 24px)}}
-.pdfPvBody{flex:1;min-height:0;min-width:0;overflow:auto;background:var(--stripe);display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:12px;touch-action:pan-x pan-y;transition:opacity .15s}.pdfPvBody.busy{opacity:.55}.pdfPvBody.zoomed{cursor:grab}.pdfPvBody.zoomed:active{cursor:grabbing}.pdfPv{grid-template-columns:minmax(0,1fr)}.pdfPv .pdfPvBox{justify-self:center;min-width:0}.pdfPvWrap{flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}.pdfPvMain{flex:1;min-width:0;position:relative;display:flex;overflow:hidden}.pdfPvSide{flex:none;width:300px;overflow:auto;border-right:1px solid var(--line);padding:12px 14px}.pdfPvSide .expPanel,.pdfPvSide .expPanel[hidden]{display:flex;position:static;box-shadow:none;border:0;padding:0;width:auto;max-width:none;max-height:none;overflow:visible}.pdfPvFit{position:absolute;top:10px;right:22px;width:34px;height:34px;display:grid;place-items:center;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;padding:0;border-radius:0}.pdfPvFit[hidden]{display:none}.pdfPvFit:hover{background:var(--stripe)}@media (max-width:760px){.pdfPvWrap{flex-direction:column}.pdfPvSide{width:auto;max-height:38%;border-right:0;border-bottom:1px solid var(--line)}}
+.pdfPvBody{flex:1;min-height:0;min-width:0;overflow:auto;background:var(--stripe);display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:12px;touch-action:pan-x pan-y;transition:opacity .15s}.pdfPvBody.busy{opacity:.55}.pdfPvBody.zoomed{cursor:grab}.pdfPvBody.zoomed:active{cursor:grabbing}.pdfPv{grid-template-columns:minmax(0,1fr)}.pdfPv .pdfPvBox{justify-self:center;min-width:0}.pdfPvWrap{flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}.pdfPvMain{flex:1;min-width:0;position:relative;display:flex;overflow:hidden}.pdfPvSide{flex:none;width:300px;overflow:auto;border-right:1px solid var(--line);padding:12px 14px}.pdfPvSide .expFmt{flex-direction:column;align-items:flex-start;gap:8px;padding:0}.pdfPvSide .expFmt>span{text-transform:uppercase;font-size:.75rem;letter-spacing:.06em;min-width:0!important;color:var(--muted)}.pdfPvSide .expFmt>div{padding-left:0}.pdfPvSide .korSel,.pdfPvSide .ssel.korSel{max-width:100%;width:100%}.pdfPvSide .expPanel,.pdfPvSide .expPanel[hidden]{display:flex;position:static;box-shadow:none;border:0;padding:0;width:auto;max-width:none;max-height:none;overflow:visible}.pdfPvFit{position:absolute;top:10px;right:22px;width:34px;height:34px;display:grid;place-items:center;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;padding:0;border-radius:0}.pdfPvFit[hidden]{display:none}.pdfPvFit:hover{background:var(--stripe)}@media (max-width:760px){.pdfPvWrap{flex-direction:column}.pdfPvSide{width:auto;max-height:38%;border-right:0;border-bottom:1px solid var(--line)}}
 .pdfPvBody iframe{width:100%;flex:1;min-height:60vh;border:0;background:#fff}
 .pdfPvPg{flex:none;margin:0 auto;position:relative;box-shadow:0 1px 6px rgba(0,0,0,.25);background:#fff}.pdfPvPg>.ps{position:absolute;left:0;top:0;transform-origin:0 0}
 #printSheet.measure{display:block;position:fixed;left:-20000px;top:0;visibility:visible}
@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796855269;
+const APP_BUILD=1796855431;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3452,7 +3452,7 @@ function hookPrint(make){const p=document.getElementById('prBtn'),b=document.get
   const hasX=!!(S0.cols.x&&S0.cols.x.length);xx.closest('label').hidden=!hasX;xx.checked=hasX&&store.get('ztm.expNoX',false);xx.onchange=()=>store.set('ztm.expNoX',xx.checked);
   // the days on the sheet (only the kinds of day the line has)
   const dbox=document.getElementById('expDays');const dk=['w','f','s','h'].filter(k=>S0.cols[k]&&S0.cols[k].length);
-  dbox.hidden=dk.length<2;dbox.innerHTML=dk.map(k=>`<label><input type="checkbox" value="${k}" checked> ${esc(dayLbl(k,S0.cols))}</label>`).join('');
+  dbox.hidden=dk.length<2;dbox.innerHTML=`<span>${esc(trS('Dni w rozkładzie'))}</span>`+dk.map(k=>`<label><input type="checkbox" value="${k}" checked> ${esc(dayLbl(k,S0.cols))}</label>`).join('');
   dbox.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(!dbox.querySelector('input:checked'))i.checked=true});   // at least one day stays
   const fm=store.get('ztm.expFmt','a4');document.querySelectorAll('[name=expFmt]').forEach(i=>{i.checked=i.value===fm;i.onchange=()=>store.set('ztm.expFmt',i.value)});
   const mk=()=>{const S=make();S.fmt=(document.querySelector('[name=expFmt]:checked')||{}).value||'a4';S.short=long&&sh.checked;S.noNotes=hasNotes&&nt.checked;S.noLines=!!S.combo&&ln.checked;S.noRoute=rt.checked;S.noX=hasX&&xx.checked;
@@ -8461,7 +8461,7 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   for(let i=1;i<S.length-1;i++)if(S[i-1].dist&&S[i-1].dist===S[i+1].dist&&S[i].dist!==S[i-1].dist)S[i].dist=S[i-1].dist;
   S.forEach(s=>{if(s.street)s.street=korShort(s.street)});
   /* (symbol linii po lewej od przystanku początkowego, na wysokości linii; wersja bez ulic – arkusz tylko tak wysoki, jak trzeba) */
-  const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12,BS=30,KVO=13,NOST=store.get('ztm.korVer','c')==='n';let x0=M+BS+8;const top=NOST?28:40,SF=4.2,RA=30*Math.PI/180;
+  const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12,BS=30,KVO=13,NOST=store.get('ztm.korVer','c')==='n';let x0=M+BS+8;const top=24,SF=4.2,RA=30*Math.PI/180;
   const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em.filter((_,i)=>!S[i].v)),HV=S.some(s=>s.v),VB=HV?KVO+3.5+Math.max(0,...em.filter((_,i)=>S[i].v))*7*sA:0;   /* (odgałęzienia: tor niżej, nazwy pod nim – miejsce pod linią) */
   // wersja: kompaktowa (stały odstęp, za długie ulice na ukos) albo szeroka (ulice zawsze poziomo – odstępy w odcinku ulicy rosną, aż nazwa się mieści)
   const WIDE=store.get('ztm.korVer','c')==='w';
@@ -8489,7 +8489,7 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   const bands=[];if(KOR_DIST&&S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
   const below=Math.max(10,5.2+VB+(SR?rowH+.6:0)+bands.length*7+10);
   /* (wysokość arkusza: A4 poziomo, a gdy najdłuższa nazwa się nie mieści – wysokość A3, A2 albo A1; nigdy mniej niż A4) */
-  const need=Math.max(top+6+longest*fs*sA,10+BS+12)+below,H=NOST?Math.ceil(need):([210,297,420,594].find(h=>need<=h)||594),maxLy=H-below;
+  const need=Math.max(top+6+longest*fs*sA,10+BS+12)+below,H=Math.ceil(need),maxLy=H-below;   /* (wysokość z treści – bez pustego pasa nad nazwami przystanków) */
   if(top+6+longest*fs*sA>maxLy)fs=Math.max(3.2,(maxLy-top-6)/(longest*sA));
   const Ly=maxLy,W=Math.max(297,Math.ceil(Math.max(xl+M+6,...S.map((s,i)=>xs(i)+(s.v?0:em[i]*fs*cA)+fs*.6+M),...(ROT?SR:[]).map(q=>(q.l+q.r)/2+SF+M))));
   /* (symbol linii w lewym górnym rogu, nad początkiem linii – linia zaczyna się na prawo od niego) */

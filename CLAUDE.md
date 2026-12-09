@@ -184,3 +184,5 @@
 - **Symbole przystanków na mapie**: kwadraty w kolorze rodzaju transportu z białą ikoną z `ICONS` (te same co w sekcjach rozkładów, `SYM_IC`),
   kreska 3,4 w jednostkach ikony. Dawne okrągłe znaki z literą zachowane jako `symSVG_ring` (nieużywane) – powrót: zamienić nazwy funkcji.
   Ikony brać z `ICONS` (nie przepisywać ścieżek ręcznie – w podglądzie zgubiły się światła pociągu i okno promu). Test: t/symt.js (Gdańsk, Praga).
+- **Koraliki – wysokość arkusza z treści we wszystkich wersjach** (nie A4/A3… – pusty pas nad nazwami przystanków), margines górny `top=24`.
+  Pasek boczny okna eksportu: nagłówki grup (`.expFmt>span`) wielkimi literami NAD opcjami (`.pdfPvSide .expFmt` w kolumnie).
