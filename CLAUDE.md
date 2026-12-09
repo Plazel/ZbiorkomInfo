@@ -148,3 +148,6 @@
   spisu zaczynają się od punktora (U+F09E w pdftotext -layout) – bez tego nazwy z drugiej kolumny i przeniesione do następnego wiersza się zlewały;
   spis bywa na kilku stronach (nagłówek strony pomijać, nie przerywać). Ulica w kilku dzielnicach (Grunwaldzka) – zawężenie po dzielnicy z OSM,
   inaczej cała ulica dostawała dzielnicę pierwszego przystanku. Orunia Górna-Gdańsk Południe nie ma spisu w wydaniu 2018.
+- **Koraliki – pasek dzielnic/osiedli wyłączony** (`KOR_DIST=false`; dane i kod zostają). Ulice skrótowo (`korShort`): bez „Aleja/ulica”, tytułów
+  i imion z listy `KOR_IMIONA`; „Świętego” zdejmowane tylko przed imieniem (Świętego Ducha zostaje), imię z liczbą rzymską i przydomek zostają.
+  Test: t/ksh.js (lista przykładów).

@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796800285;
+const APP_BUILD=1796843385;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8338,6 +8338,21 @@ let KOR_CTX=null;const korTW=(t,fs,b)=>{if(!KOR_CTX)KOR_CTX=document.createEleme
 // dzielnice Gdańska po ulicach: spis ulic dzielnic Urzędu Miejskiego („Gdańskie dzielnice – tu mieszkam, tu działam”, 2018;
 // reczne/narzedzia/dzielnice_gda.py → data/dzielnice_gda.json); ulica w kilku dzielnicach (wg numerów) – ta zgodna z sąsiednim przystankiem
 let KOR_DZ=null;
+// pasek dzielnic/osiedli wyłączony na życzenie (dane i kod zostają – włączenie: true)
+const KOR_DIST=false;
+// ulica skrótowo, jak na tabliczkach przystanków: bez „Aleja/ulica”, tytułów (Generała, Świętego, Księdza…) i imion przed nazwiskiem
+// („Aleja Generała Józefa Hallera” → „Hallera”, „Józefa Piłsudskiego” → „Piłsudskiego”); imię z liczbą rzymską zostaje („Jana Pawła II”,
+// „Jana III Sobieskiego”), tak samo przydomek („Kazimierza Wielkiego”)
+const KOR_TIT=/^(aleja|aleje|al\.|ulica|ul\.|osiedle|os\.|generała|gen\.|księdza|ks\.|kardynała|kard\.|marszałka|marsz\.|profesora|prof\.|doktora|dr\.?|majora|mjr\.?|pułkownika|płk\.?|admirała|adm\.|króla|królowej|biskupa|bpa|rotmistrza|rtm\.|kapitana|kpt\.|porucznika|por\.|hetmana|komandora|kmdr\.?|inżyniera|inż\.|błogosławionego|bł\.|papieża|prymasa|arcybiskupa|abpa|kapelana|siostry|matki|ojca|o\.|harcmistrza|hm\.)$/iu;
+const KOR_IMIONA=new Set('józefa jana adama marii henryka stefana władysława tadeusza ignacego juliusza kazimierza bolesława stanisława fryderyka karola ludwika jerzego zygmunta aleksandra andrzeja piotra pawła wojciecha mikołaja michała antoniego franciszka feliksa jakuba jędrzeja marka macieja romana ryszarda czesława edwarda eugeniusza gabriela grzegorza jacka janusza krzysztofa leona leonarda łukasza mieczysława rafała sebastiana seweryna tomasza witolda wiktora zbigniewa elizy anny heleny zofii ireny haliny wandy emilii barbary danuty jadwigi krystyny agnieszki magdaleny ewy teresy leszka mariana augusta artura bronisława dominika daniela emila floriana hieronima ksawerego konstantego lucjana marcina mateusza norberta przemysława romualda waleriana walentego wacława zenona juliana kornela benedykta bogusława jarosława tymoteusza józefy stanisławy marianny aleksandry bogdana ludwiki natalii oskara wawrzyńca kajetana szymona damiana dawida eryka erazma ernesta hugona izydora klemensa konrada lecha leopolda olgierda rudolfa teodora tytusa zdzisława ziemowita'.split(' '));
+const KOR_EPI=/^(wielkiego|chrobrego|krzywoustego|śmiałego|łokietka|jagiełły|odnowiciela|sprawiedliwego|pobożnego|wstydliwego|czarnego|białego|starego|młodego|kędzierzawego|mieszka|kopernika)$/iu;
+function korShort(st){let w=String(st).trim().split(/\s+/);
+  while(w.length>1&&(KOR_TIT.test(w[0])||(/^(świętego|świętej|św\.)$/iu.test(w[0])&&KOR_IMIONA.has((w[1]||'').toLowerCase()))))w.shift();   /* (Świętego Jana Pawła II → Jana Pawła II; Świętego Ducha zostaje) */
+  if(w.some(x=>/^[IVX]+$/.test(x)))return korCap(w.join(' '));            /* (Jana Pawła II, Jana III Sobieskiego) */
+  let k=0;while(k<w.length-1&&KOR_IMIONA.has(w[k].toLowerCase()))k++;
+  if(k&&k===w.length-1&&KOR_EPI.test(w[k]))k--;                          /* (Kazimierza Wielkiego, Bolesława Chrobrego) */
+  return korCap(w.slice(k).join(' '))}
+function korCap(s){return s.split(' ').map((x,i)=>!i||!/^(i|w|z|na|nad|pod|do|od|we|ze)$/.test(x)?x.charAt(0).toUpperCase()+x.slice(1):x).join(' ')}
 function korDzKey(s){s=String(s||'').toUpperCase().replace(/\./g,'. ').replace(/\s+/g,' ').trim();return s.replace(/^(UL\.|ULICA|AL\.|ALEJA|ALEJE|PL\.|PLAC|OS\.|OSIEDLE|SKWER|RONDO IM\. |RONDO)\s*/,'').trim()}
 let KOR_DZL=null;
 function korDz(street){if(!KOR_DZ||!street)return [];const k=korDzKey(street);if(KOR_DZ[k])return KOR_DZ[k];
@@ -8376,6 +8391,7 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
     // (ulica w kilku dzielnicach: zgodna z poprzednim przystankiem, potem z następnym, potem pierwsza ze spisu)
     S.forEach((s,i)=>{if(s.dzc&&!s.dist){const nx=S.slice(i+1).find(q=>q.dzc&&q.dzc.length===1);s.dist=s.dzc.find(d=>nx&&nx.dzc[0]===d)||s.dzc[0]}})}
   for(let i=1;i<S.length-1;i++)if(S[i-1].dist&&S[i-1].dist===S[i+1].dist&&S[i].dist!==S[i-1].dist)S[i].dist=S[i-1].dist;
+  S.forEach(s=>{if(s.street)s.street=korShort(s.street)});
   const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12;let x0=M+8;const top=50,SF=4.2,RA=30*Math.PI/180;
   const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em);
   let fs=7;const sp=n>1?Math.max(9,fs*2.85):0,xs=i=>x0+i*sp;let xl=xs(n-1);
@@ -8390,7 +8406,7 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   if(ROT){const ov=M-Math.min(...SR.filter(q=>q.v).map(q=>(q.l+q.r)/2+1-q.w*cA));if(ov>0){x0+=ov;xl=xs(n-1);SR=runs('street');SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0})}}
   const rowH=SR?(ROT?Math.max(9,...SR.map(q=>q.w*sA+SF+3)):9):0;
   const ar0=(IDX.stops[S[0]&&S[0].id]||[])[4]||'',towns=new Set(S.map(s=>s.town||''));
-  const bands=[];if(S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
+  const bands=[];if(KOR_DIST&&S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
   const below=3+(SR?rowH+.6:0)+bands.length*7+10;
   /* (wysokość arkusza: A4 poziomo, a gdy najdłuższa nazwa się nie mieści – wysokość A3, A2 albo A1; nigdy mniej niż A4) */
   const H=[210,297,420,594].find(h=>top+6+longest*fs*sA+below<=h)||594,maxLy=H-below;
