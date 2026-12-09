@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796846065;
+const APP_BUILD=1796846156;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2717,7 +2717,7 @@ async function renderLine(id){const H0=location.hash;
   const SV=IDX.routes.find(x=>x.id===r.id+'E'&&x.n===r.n&&x.t==='repl');let LSV=null;if(SV){try{LSV=await loadRoute(SV.id)}catch(e){}}
   // (komunikaty o linii wczytane przed trasą – do 1,2 s – żeby nie wskakiwały potem nad nią i nie przesuwały listy przystanków)
   {const g=alertGrp(city);if(g){await Promise.race([ztmAlerts(g).catch(()=>{}),new Promise(z=>setTimeout(z,1200))]);if(location.hash!==H0)return}}
-  const d0=L.dirs[0],p0=d0&&d0.pats[0],ft=p0?ft2(sName(d0.stops[p0[0]][0]),d0.head):'';
+  const d0=L.dirs[0],p0=d0&&(d0.brk&&d0.seg!=null&&d0.pats[d0.seg]&&d0.pats[d0.seg][0]<d0.pats[0][0]?d0.pats[d0.seg]:d0.pats[0]),ft=p0?ft2(sName(d0.stops[p0[0]][0]),d0.head):'';   /* (S2: początek pierwszej części – Gdańsk Wrzeszcz) */
   app.innerHTML=headerHTML(r,null,ft,null,false)+'<div class="dirs" id="dirs"></div>';
   document.getElementById('hc').appendChild(chip(r,'big'));korLineBtns(r,L);
   {const w=lineWarn(r,L);if(w)lwPlace(w);lineWarnLive(r)}
@@ -8327,7 +8327,10 @@ function awrPick(near,done){const c=IDX.stops[near]||[0,0,0,0],ids=[];for(const 
 let KOR_SN=null;
 function korXfers(r,name){if(!KOR_SN||KOR_SN.c!==city){const m=new Map();IDX.routes.filter(inCity).forEach(x=>(x.sn||[]).forEach(n=>{let a=m.get(n);if(!a)m.set(n,a=[]);a.push(x)}));KOR_SN={c:city,m}}
   return (KOR_SN.m.get(name)||[]).filter(x=>x.id!==r.id&&String(x.n)!==String(r.n)&&x.t!=='repl').sort((a,b)=>lineAsc(a.n,b.n)).filter((x,i,a)=>a.findIndex(y=>String(y.n)===String(x.n))===i)}
-function korStops(L,di){const d=L.dirs[di],p=d.pats[0];return p.filter(si=>!d.stops[si][4]).map(si=>({si,id:d.stops[si][0],name:sName(d.stops[si][0])})).filter((x,i,a)=>!i||a[i-1].name!==x.name)}
+function korStops(L,di){const d=L.dirs[di];let p=d.pats[0];
+  /* (linia w dwóch częściach – S2: obie części po kolei, Wrzeszcz – Osowa – Gdynia; stacja przesiadki raz) */
+  if(d.brk&&d.seg!=null&&d.pats[d.seg]){const a=d.pats[0],b=d.pats[d.seg];p=b[0]<a[0]?b.concat(a):a.concat(b)}
+  return p.filter(si=>!d.stops[si][4]).map(si=>({si,id:d.stops[si][0],name:sName(d.stops[si][0])})).filter((x,i,a)=>!i||a[i-1].name!==x.name)}
 const korEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let KOR_CTX=null;const korTW=(t,fs,b)=>{if(!KOR_CTX)KOR_CTX=document.createElement('canvas').getContext('2d');KOR_CTX.font=(b?'500 ':'400 ')+(fs*10)+'px Roboto,Arial,sans-serif';return KOR_CTX.measureText(t).width/10};
 // przystanek na koralikach: ulica, dzielnica i miejscowość. Ulica: Gdańsk – ulica przystanku ze stron linii ZTM (data/ulice_tri.json);
