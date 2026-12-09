@@ -160,3 +160,5 @@
   Wrzeszcz – Sopot – Gdynia – Karwiny – Osowa) wrzucał „Wrzeszcz → Osowa” i „Gdynia → Osowa” do jednego kierunku – przesiadka w złym miejscu,
   przystanki w złej kolejności. Teraz odniesienie dla S2 to ciąg Wrzeszcz – (przez Rębiechowo) – Osowa – (przez Karwiny) – Gdynia Główna (`_via`).
   Test: t/s2h.py (sekcja kolei + add_rail + blok Trójmiasta na pliku kolej_zb w /tmp/kz/tr) i t/s2p.js (strona z podmienionym data/rp).
+- **Ręczna poprawka danych między aktualizacjami nie widoczna od razu**: sw.js podaje zapisaną kopię plików data/ (do 6 h), a adres pakietu
+  linii zawiera tylko `generated` z indeksu – po podmianie data/rp/… zmienić też `generated` w data/ix/*.json i data/index.json.
