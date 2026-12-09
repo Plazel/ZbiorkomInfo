@@ -677,12 +677,12 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .ps .psr td{padding:.7mm 1.2mm;font-size:calc(var(--pf) * .98);line-height:1.2;vertical-align:middle}
 .ps .psr td.m{width:7mm;text-align:right;color:#222}
 .ps .psr td.d{width:5mm;padding:0;position:relative}
-.ps .psr td.d b{position:absolute;left:calc(50% - .25mm);top:0;bottom:0;width:0;border-left:.5mm solid var(--lc);opacity:.6}
+.ps .psr td.d b{position:absolute;left:calc(50% - .25mm);top:0;bottom:0;width:.5mm;background:var(--lc)}
 .ps .psr tr:first-child td.d b{top:50%}
 .ps .psr tr:last-child td.d b{bottom:50%}
-.ps .psr tr.gap td.d b{border-left-style:dotted;opacity:1}
+
 .ps .psr tr.brk td{padding-block:.2mm;height:4.6mm}
-.ps .psr tr.brk td.d b{border-left-style:dotted;opacity:1}
+.ps .psr tr.brk td.d b{background:none;width:0;border-left:.5mm dotted var(--lc)}
 .ps .psr tr.brk td.d s{position:absolute;left:calc(50% - 2mm);width:4mm;height:.5mm;background:#6b7480}
 .ps .psr tr.brk td.d s:nth-of-type(1){top:calc(50% - 1mm)}.ps .psr tr.brk td.d s:nth-of-type(2){top:calc(50% - .22mm)}.ps .psr tr.brk td.d s:nth-of-type(3){top:calc(50% + .56mm)}
 .ps .psr td.d i{position:relative;display:block;width:2.6mm;height:2.6mm;margin:auto;border-radius:50%;border:.5mm solid var(--lc);background:#fff;box-sizing:border-box}
@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796855431;
+const APP_BUILD=1796855722;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7756,7 +7756,7 @@ async function renderStopPage(name,pole,town){
   const poles=[...poleSet].sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));
   // the chosen platforms (several may be chosen: "01,03" in the address)
   const PS=new Set(String(pole||'').split(',').filter(p=>poles.includes(p)));pole=[...PS].join(',');const inP=pl=>!PS.size||PS.has(pl);
-  app.innerHTML=`<button class="crumb" type="button" data-go="">← Wszystkie linie</button><h1 class="boardH spHead">${esc(name)}${town&&city==='all'?' <span class="spTown">'+esc(CITIES[town][0])+'</span>':''}${pole?' <span class="spPole">'+POLE+esc([...PS].join(', '))+'</span>':''}<button type="button" class="btn spMapBtn" data-focusn="${esc(name)}" data-focusp="${esc(pole||'')}" title="Pokaż na mapie" aria-label="Pokaż na mapie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 1 6.5 6.5c0 4.8-6.5 12.5-6.5 12.5S5.5 13.8 5.5 9A6.5 6.5 0 0 1 12 2.5z"/><circle cx="12" cy="9" r="2.3" fill="currentColor" stroke="none"/></svg></button></h1>
+  app.innerHTML=`<h1 class="boardH spHead">${esc(name)}${town&&city==='all'?' <span class="spTown">'+esc(CITIES[town][0])+'</span>':''}${pole?' <span class="spPole">'+POLE+esc([...PS].join(', '))+'</span>':''}<button type="button" class="btn spMapBtn" data-focusn="${esc(name)}" data-focusp="${esc(pole||'')}" title="Pokaż na mapie" aria-label="Pokaż na mapie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 1 6.5 6.5c0 4.8-6.5 12.5-6.5 12.5S5.5 13.8 5.5 9A6.5 6.5 0 0 1 12 2.5z"/><circle cx="12" cy="9" r="2.3" fill="currentColor" stroke="none"/></svg></button></h1>
    <div class="spFilt" id="spFilt">${poles.length>1?'<label><span>Peron</span><span class="msel" id="spPoleSel"></span></label>':''}
     <label><span>Kierunek</span><span class="msel" id="spDirSel"></span></label>
     <label><span>Data</span><select class="btn" id="spDaySel"></select></label>
