@@ -162,3 +162,6 @@
   Test: t/s2h.py (sekcja kolei + add_rail + blok Trójmiasta na pliku kolej_zb w /tmp/kz/tr) i t/s2p.js (strona z podmienionym data/rp).
 - **Ręczna poprawka danych między aktualizacjami nie widoczna od razu**: sw.js podaje zapisaną kopię plików data/ (do 6 h), a adres pakietu
   linii zawiera tylko `generated` z indeksu – po podmianie data/rp/… zmienić też `generated` w data/ix/*.json i data/index.json.
+- **S2 – stacja przesiadki dwa razy** (koniec pierwszej części → przesiadka → Osowa z odjazdami drugiej części): build_routes zostawia drugi
+  wiersz tej samej stacji (`base = first + second`), a `pat_idx` dla przystanku początkowego obecnego w kilku wierszach bierze wiersz tuż przed
+  następnym przystankiem kursu (inaczej druga część zaczynała się w pierwszym wierszu). Test: t/s2d.js – odjazdy w obu wierszach Osowej.

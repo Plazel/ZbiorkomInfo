@@ -540,7 +540,8 @@ def build_routes(groups, meta_of):
                 after = (lname(main[-1]) == lname(seg[0])) if (mnames & {lname(x) for x in seg}) else dist(main[-1], seg[0]) <= dist(seg[-1], main[0])
                 first, second = (main, seg) if after else (seg, main)
                 if lname(first[-1]) == lname(second[0]):   # one stop of both: the change there
-                    base = list(first) + [x for x in second if x != first[-1]]; brk = [len(first) - 1, 'p', lname(first[-1]), '']   # (another pole there: both kept)
+                    # (stacja przesiadki dwa razy: koniec pierwszej części, przesiadka, początek drugiej – tu odjazdy drugiej części)
+                    base = list(first) + list(second); brk = [len(first) - 1, 'p', lname(first[-1]), '']
                 else:   # a gap between them (a replacement bus)
                     base = list(first) + list(second); brk = [len(first) - 1, 'z', lname(first[-1]), lname(second[0])]
                 merged = base
@@ -584,6 +585,10 @@ def build_routes(groups, meta_of):
                 r = []; prev = -1
                 for s in p:
                     l = mall[s]; i = next((x for x in l if x > prev), l[-1]); r.append(i); prev = i
+                # (przystanek początkowy obecny w kilku wierszach – stacja przesiadki S2: wiersz tuż przed następnym przystankiem kursu)
+                if len(r) > 1 and len(mall[p[0]]) > 1:
+                    c = [x for x in mall[p[0]] if x < r[1]]
+                    if c: r[0] = max(c)
                 return r
             for p in pats:
                 pat_out.append(pat_idx(p))
