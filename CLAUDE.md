@@ -165,3 +165,8 @@
 - **S2 – stacja przesiadki dwa razy** (koniec pierwszej części → przesiadka → Osowa z odjazdami drugiej części): build_routes zostawia drugi
   wiersz tej samej stacji (`base = first + second`), a `pat_idx` dla przystanku początkowego obecnego w kilku wierszach bierze wiersz tuż przed
   następnym przystankiem kursu (inaczej druga część zaczynała się w pierwszym wierszu). Test: t/s2d.js – odjazdy w obu wierszach Osowej.
+- **Uwagi „Kurs rozpoczyna się na przystanku …” – miało ich nie być**: build.py już ich nie tworzy (kurs zaczynający się dalej bez uwagi;
+  bez zabezpieczenia `late` wpadał w „kurs nie zatrzymuje się na: …”), a strona czyści je w danych sprzed zmiany (`noteClean` w loadRoute).
+- **S2 na próbę bez podziału na części** (`split_ok` bez kS2). direction_id w pliku kolej_zb jest dla S2 pomieszany (w jednym kierunku kursy
+  w obie strony) – kierunki dalej z ciągu Wrzeszcz – Osowa – Gdynia.
+- **Koraliki – symbol linii** na wysokości linii, po lewej od pierwszego przystanku (`x0 = M+BS+8`); wersja bez ulic – wysokość arkusza z treści.

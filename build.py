@@ -528,7 +528,7 @@ def build_routes(groups, meta_of):
             # (only where a line is known to be cut: S2, and the trams and U-Bahn of Berlin and Hamburg during building works;
             # elsewhere – trains run through the main station as two halves in the data, regional buses – it would mislead)
             rid_ = str(m.get('id', key))
-            split_ok = rid_ == 'kS2' or (rid_[:2] in ('be', 'hh') and not rid_.endswith('E') and (m.get('t') == 'tram' or re.fullmatch(r'(be|hh)U\d+', rid_)))
+            split_ok = (rid_[:2] in ('be', 'hh') and not rid_.endswith('E') and (m.get('t') == 'tram' or re.fullmatch(r'(be|hh)U\d+', rid_)))
             for p_ in [] if not split_ok else sorted((p for p in pats[1:] if len(p) >= 3), key=lambda p: -base_c.get(p, 0)):
                 if base_c.get(p_, 0) < .25 * base_c[main]: break
                 common = mnames & {lname(x) for x in p_}
@@ -594,10 +594,12 @@ def build_routes(groups, meta_of):
                 pat_out.append(pat_idx(p))
                 if p == main or p == seg: notes.append(''); continue
                 parts = []
-                if lname(p[0]) != lname(main[0]): parts.append('kurs rozpoczyna się na przystanku ' + lname(p[0]))
+                # (bez uwagi o przystanku początkowym – kurs zaczynający się dalej widać po samych odjazdach; uwaga nie jest istotna)
+                late = lname(p[0]) != lname(main[0])
                 if lname(p[-1]) != lname(main[-1]): parts.append('kurs kończy bieg na przystanku ' + lname(p[-1]))
                 extra = [lname(s) for s in p[1:-1] if s not in main_set and lname(s) not in (lname(p[0]), lname(p[-1]))]
                 if extra: parts.append('kurs jedzie przez ' + ', '.join(dict.fromkeys(extra)))
+                if not parts and late: notes.append(''); continue
                 if not parts:
                     pset = set(p); pn = {lname(s) for s in p}
                     skipped = [lname(s) for s in main if s not in pset and lname(s) not in pn]
