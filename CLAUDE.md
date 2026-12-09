@@ -143,3 +143,8 @@
 - **Koraliki – przesunięcie początku (`x0`) dla pochylonych ulic**: `xl` (położenie ostatniego przystanku) liczone wcześniej zostawało stare –
   linia kończyła się przed ostatnim przystankiem (Bydgoszcz 2). Po zmianie `x0` przeliczać `xl` i odcinki. Nazwy: dworce/stacje zawsze z
   miejscowością, pierwszy człon będący osiedlem/dzielnicą (z ulice.py) zostaje w nazwie przystanku.
+- **Dzielnice Gdańska (koraliki)**: najbliższy punkt dzielnicy z OSM dawał złe dzielnice – teraz urzędowy spis ulic dzielnic („Gdańskie dzielnice –
+  tu mieszkam, tu działam”, gdansk.pl/download/2018-12/119497…119531.pdf; reczne/narzedzia/dzielnice_gda.py → data/dzielnice_gda.json). Pozycje
+  spisu zaczynają się od punktora (U+F09E w pdftotext -layout) – bez tego nazwy z drugiej kolumny i przeniesione do następnego wiersza się zlewały;
+  spis bywa na kilku stronach (nagłówek strony pomijać, nie przerywać). Ulica w kilku dzielnicach (Grunwaldzka) – zawężenie po dzielnicy z OSM,
+  inaczej cała ulica dostawała dzielnicę pierwszego przystanku. Orunia Górna-Gdańsk Południe nie ma spisu w wydaniu 2018.

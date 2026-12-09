@@ -764,6 +764,8 @@ nav.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--
 .expPanel .sw-depot small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
 .expDays{flex-wrap:wrap;gap:6px 14px}.expDays label{white-space:nowrap}.expDays[hidden]{display:none}
 .expFmt{display:flex;gap:14px;align-items:center;padding:6px 2px 2px;font-size:.92rem}.expFmt span{color:var(--muted)}.expFmt label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+/* (kierunki koralików jeden pod drugim, wyrównane – w wierszu drugi zawijał się pod napis „Kierunek”) */
+.expFmt.korDirs{align-items:flex-start}.expFmt.korDirs>div{display:flex;flex-direction:column;gap:6px}
 .expBtns{display:flex;gap:8px}
 /* telefon i tablet (ekran dotykowy): strona przewija się w <body>, nie w oknie przeglądarki – bez jej paska przewijania i przycisku „na górę” (Samsung Internet) */
 @media (max-width:760px),(hover:none) and (pointer:coarse){html{height:100%;overflow:hidden}body{height:calc(100% - 1px);box-sizing:border-box;margin-top:0;margin-bottom:0;overflow-y:auto;overscroll-behavior-y:contain}}
@@ -2232,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796774209;
+const APP_BUILD=1796800285;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8333,8 +8335,17 @@ let KOR_CTX=null;const korTW=(t,fs,b)=>{if(!KOR_CTX)KOR_CTX=document.createEleme
 // Szkoła); poza tym (i gdy tamtego brak) – najbliższe nazwane drogi z OpenStreetMap (data/ulice/<obszar>.json, ulice.py), z dwóch
 // przy skrzyżowaniu ta, którą jadą sąsiednie przystanki. Dzielnica z OSM; miejscowość z nazwy przystanku (lista TOWNS), inaczej z OSM.
 // Tylko dla koralików – nazwy w reszcie strony bez zmian.
+// dzielnice Gdańska po ulicach: spis ulic dzielnic Urzędu Miejskiego („Gdańskie dzielnice – tu mieszkam, tu działam”, 2018;
+// reczne/narzedzia/dzielnice_gda.py → data/dzielnice_gda.json); ulica w kilku dzielnicach (wg numerów) – ta zgodna z sąsiednim przystankiem
+let KOR_DZ=null;
+function korDzKey(s){s=String(s||'').toUpperCase().replace(/\./g,'. ').replace(/\s+/g,' ').trim();return s.replace(/^(UL\.|ULICA|AL\.|ALEJA|ALEJE|PL\.|PLAC|OS\.|OSIEDLE|SKWER|RONDO IM\. |RONDO)\s*/,'').trim()}
+let KOR_DZL=null;
+function korDz(street){if(!KOR_DZ||!street)return [];const k=korDzKey(street);if(KOR_DZ[k])return KOR_DZ[k];
+  if(!KOR_DZL){KOR_DZL={};for(const q in KOR_DZ){const w=q.split(' ').pop();(KOR_DZL[w]=KOR_DZL[w]||new Set());KOR_DZ[q].forEach(d=>KOR_DZL[w].add(d))}}
+  const w=k.split(' ').pop();return KOR_DZL[w]?[...KOR_DZL[w]]:[]}
 let KOR_UL=null;const KOR_OSM={},KOR_ARC={gda:'Gdańsk',gdy:'Gdynia',sop:'Sopot'};
 async function korLoad(ids){if(!KOR_UL)KOR_UL=await dtStreets()||{};const ars=[...new Set(ids.map(id=>(IDX.stops[id]||[])[4]).filter(Boolean))];
+  if(ars.includes('gda')&&!KOR_DZ)KOR_DZ=await fetch(dv('data/dzielnice_gda.json')).then(x=>x.ok?x.json():{}).catch(()=>({}));
   await Promise.all(ars.filter(a=>!(a in KOR_OSM)).map(a=>fetch(dv('data/ulice/'+a+'.json')).then(x=>x.ok?x.json():{}).catch(()=>({})).then(j=>{KOR_OSM[a]=j})))}
 function korInfo(id,name){const X=IDX.stops[id]||[],ar=X[4]||'',o=((KOR_OSM[ar]||{})[id]||'|||').split('|');let lab=name,town=null,cand=[o[0],o[1]].filter(Boolean);
   const dist=(['km','kmx'].includes(ar)?o[4]:o[2])||null;   /* (Krynica, Muszyna: osiedle – część miejscowości z OSM/TERYT, ulice.py) */
@@ -8353,6 +8364,17 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   // ulica przystanku przy skrzyżowaniu: ta z jego dwóch, którą jedzie poprzedni albo następny przystanek
   S.forEach((s,i)=>{const pv=i?S[i-1].street:null,nx=S[i+1]&&S[i+1].cand;s.street=s.cand.find(c=>c===pv)||s.cand.find(c=>nx&&nx.includes(c))||s.cand[0]||null});
   /* (dzielnica/osiedle z najbliższego punktu: pojedynczy przystanek innej części między dwoma tej samej – do sąsiadów) */
+  /* Gdańsk: dzielnica z urzędowego spisu ulic (ulica przystanku albo druga z jego ulic); bez ulicy w spisie – nazwa z OSM tylko gdy jest
+     częścią urzędowej nazwy dzielnicy („Ujeścisko” → „Ujeścisko-Łostowice”), inaczej bez dzielnicy */
+  if(KOR_DZ){const ALL=[...new Set(Object.values(KOR_DZ).flat())];
+    S.forEach((s,i)=>{if((IDX.stops[s.id]||[])[4]!=='gda')return;let c=korDz(s.street);if(!c.length)for(const x of s.cand){c=korDz(x);if(c.length)break}
+      if(c.length){const pv=i?S[i-1].dist:null,o=s.dist,parts=d=>d.split(/[-–]/).map(x=>x.trim());
+        /* (ulica w kilku dzielnicach – Grunwaldzka, Rzeczypospolitej: zawężenie do dzielnicy wskazanej przez OSM, najbliższy punkt dzielnicy) */
+        const h=o?c.filter(d=>d===o||parts(d).includes(o)||parts(d).some(p=>o.startsWith(p))):[];
+        s.dzc=h.length?h:c;s.dist=s.dzc.length===1?s.dzc[0]:(s.dzc.find(d=>d===pv)||null)}
+      else{const o=s.dist;s.dist=o?(ALL.find(d=>d===o)||ALL.find(d=>d.split(/[-–]/).map(x=>x.trim()).includes(o))||null):null}});
+    // (ulica w kilku dzielnicach: zgodna z poprzednim przystankiem, potem z następnym, potem pierwsza ze spisu)
+    S.forEach((s,i)=>{if(s.dzc&&!s.dist){const nx=S.slice(i+1).find(q=>q.dzc&&q.dzc.length===1);s.dist=s.dzc.find(d=>nx&&nx.dzc[0]===d)||s.dzc[0]}})}
   for(let i=1;i<S.length-1;i++)if(S[i-1].dist&&S[i-1].dist===S[i+1].dist&&S[i].dist!==S[i-1].dist)S[i].dist=S[i-1].dist;
   const A=55*Math.PI/180,sA=Math.sin(A),cA=Math.cos(A),M=12;let x0=M+8;const top=50,SF=4.2,RA=30*Math.PI/180;
   const em=S.map((s,i)=>korTW(s.lab,1,i===0||i===n-1||i===hi)),longest=Math.max(1,...em);
@@ -8418,7 +8440,7 @@ async function korMake(J,fmt,each,prog){await loadVec();const Ls=await Promise.a
 // przycisk drukarki na trasie linii: wybór kierunku i formatu, potem podgląd PDF (jak eksport rozkładu przystanku)
 function korLineBtns(r,L){const host=document.querySelector('.lhead .tools');if(!host)return;const w=document.createElement('span');w.className='expWrap';
   w.innerHTML=`<button class="btn ibtn" type="button" id="korBtn" aria-expanded="false" aria-controls="korPanel" title="${esc(trS('Koraliki'))}" aria-label="${esc(trS('Koraliki'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8"/><path d="M7 14h10v7H7z"/></svg></button>
-    <div class="expPanel" id="korPanel" hidden role="group" aria-label="${esc(trS('Koraliki'))}"><div class="expFmt expDays" role="radiogroup" aria-label="${esc(trS('Kierunek'))}"><span>${esc(trS('Kierunek'))}</span>${L.dirs.map((d,di)=>`<label><input type="radio" name="korDir" value="${di}"${di?'':' checked'}> ${esc(d.head)}</label>`).join('')}</div>
+    <div class="expPanel" id="korPanel" hidden role="group" aria-label="${esc(trS('Koraliki'))}"><div class="expFmt korDirs" role="radiogroup" aria-label="${esc(trS('Kierunek'))}"><span>${esc(trS('Kierunek'))}</span><div>${L.dirs.map((d,di)=>`<label><input type="radio" name="korDir" value="${di}"${di?'':' checked'}> ${esc(d.head)}</label>`).join('')}</div></div>
     <div class="expBtns"><button class="btn" type="button" id="korGo">${esc(trS('Eksportuj'))}</button></div></div>`;
   host.prepend(w);const b=w.querySelector('#korBtn'),pn=w.querySelector('#korPanel'),go=w.querySelector('#korGo');
   const show=on=>{pn.hidden=!on;b.setAttribute('aria-expanded',String(on))};b.onclick=e=>{e.stopPropagation();show(pn.hidden)};
