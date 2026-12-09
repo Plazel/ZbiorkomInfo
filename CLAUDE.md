@@ -156,3 +156,7 @@
   nazwisko nieodmienne (Plater, Callas) – z imieniem. Test na wszystkich ulicach z data/ulice + ulice_tri: t/ks_all.js (zmiany przejrzeć).
 - **Koraliki – wersja szeroka** (`ztm.korVer='w'`): ulice zawsze poziomo, odstępy w odcinku ulicy powiększane (pozycje przystanków z tablicy
   odstępów `G`, nie `i*sp`); kompaktowa – stały odstęp i pochylone ulice.
+- **S2 w dwóch częściach – kierunki** (już raz poprawiane): kierunek kursu z direction_id pliku albo z najdłuższego kursu (kurs z Somonina, kurs
+  Wrzeszcz – Sopot – Gdynia – Karwiny – Osowa) wrzucał „Wrzeszcz → Osowa” i „Gdynia → Osowa” do jednego kierunku – przesiadka w złym miejscu,
+  przystanki w złej kolejności. Teraz odniesienie dla S2 to ciąg Wrzeszcz – (przez Rębiechowo) – Osowa – (przez Karwiny) – Gdynia Główna (`_via`).
+  Test: t/s2h.py (sekcja kolei + add_rail + blok Trójmiasta na pliku kolej_zb w /tmp/kz/tr) i t/s2p.js (strona z podmienionym data/rp).

@@ -1045,6 +1045,27 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
             runs.append((tid, lst, run))
         if not runs: continue
         ref = seq or [x[1] for x in max((r[2] for r in runs), key=len)]
+        if num == 'S2':
+            # S2 – jeden ciąg Gdańsk Główny – Wrzeszcz – … – Osowa – Karwiny – Stadion – Gdynia Główna, złożony z najdłuższego kursu
+            # przez Wrzeszcz do Osowej i najdłuższego z Osowej do Gdyni. Dawniej odniesieniem był najdłuższy kurs (np. z Somonina) albo
+            # direction_id pliku – w okresie, gdy linia jeździ w dwóch częściach, oba kursy „do Osowej” (z Wrzeszcza i z Gdyni)
+            # trafiały do jednego kierunku i przesiadka wypadała w złym miejscu, a przystanki szły w złej kolejności
+            _nms = lambda r_: [nm_(x[1]) for x in r_]
+            def _via(r_, a_, m_, b_):   # (m_ między a_ i b_ w przebiegu kursu)
+                n_ = _nms(r_)
+                if not {a_, m_, b_} <= set(n_): return False
+                i_, j_, k_ = n_.index(a_), n_.index(m_), n_.index(b_); return min(i_, k_) < j_ < max(i_, k_)
+            _A = max((r_[2] for r_ in runs if _via(r_[2], 'Gdańsk Wrzeszcz', 'Gdańsk Rębiechowo', 'Gdańsk Osowa')), key=len, default=None)   # (przez lotnisko – nie kurs przez Sopot i Karwiny)
+            _B = max((r_[2] for r_ in runs if _via(r_[2], 'Gdańsk Osowa', 'Gdynia Karwiny', 'Gdynia Główna')), key=len, default=None)
+            if _A and _B:
+                _a = [x[1] for x in _A]; _na = _nms(_A)
+                if _na.index('Gdańsk Osowa') < _na.index('Gdańsk Wrzeszcz'): _a, _na = _a[::-1], _na[::-1]
+                _a = _a[:_na.index('Gdańsk Osowa') + 1]
+                _b = [x[1] for x in _B]; _nb = _nms(_B)
+                if _nb.index('Gdańsk Osowa') > _nb.index('Gdynia Główna'): _b, _nb = _b[::-1], _nb[::-1]
+                _b = _b[_nb.index('Gdańsk Osowa'):_nb.index('Gdynia Główna') + 1]
+                _r2 = _a + [x for x in _b[1:] if x not in _a]
+                if len(set(_r2)) == len(_r2): ref = _r2
         def d_ref(run):
             c = [x[1] for x in run if x[1] in ref]
             return ('0' if ref.index(c[-1]) > ref.index(c[0]) else '1') if len(c) >= 2 else None
