@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796853222;
+const APP_BUILD=1796853379;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8439,16 +8439,17 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   const rowH=SR?(ROT?Math.max(9,...SR.map(q=>q.w*sA+SF+3)):9):0;
   const ar0=(IDX.stops[S[0]&&S[0].id]||[])[4]||'',towns=new Set(S.map(s=>s.town||''));
   const bands=[];if(KOR_DIST&&S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
-  const below=Math.max(BS/2+10,5.2+(SR?rowH+.6:0)+bands.length*7+10);
+  const below=Math.max(10,5.2+(SR?rowH+.6:0)+bands.length*7+10);
   /* (wysokość arkusza: A4 poziomo, a gdy najdłuższa nazwa się nie mieści – wysokość A3, A2 albo A1; nigdy mniej niż A4) */
-  const need=top+6+longest*fs*sA+below,H=NOST?Math.ceil(need):([210,297,420,594].find(h=>need<=h)||594),maxLy=H-below;
+  const need=Math.max(top+6+longest*fs*sA,10+BS+12)+below,H=NOST?Math.ceil(need):([210,297,420,594].find(h=>need<=h)||594),maxLy=H-below;
   if(top+6+longest*fs*sA>maxLy)fs=Math.max(3.2,(maxLy-top-6)/(longest*sA));
   const Ly=maxLy,W=Math.max(297,Math.ceil(Math.max(xl+M+6,...S.map((s,i)=>xs(i)+em[i]*fs*cA+fs*.6+M),...(ROT?SR:[]).map(q=>(q.l+q.r)/2+SF+M))));
-  const hb=st.shape==='circle'?`<circle cx="${M+BS/2}" cy="${Ly}" r="${BS/2}" fill="${st.bg}"/>`:`<rect x="${M}" y="${Ly-BS/2}" width="${BS}" height="${BS}" fill="${st.bg}"/>`;
+  /* (symbol linii w lewym górnym rogu, nad początkiem linii – linia zaczyna się na prawo od niego) */
+  const BY=10+BS/2,hb=st.shape==='circle'?`<circle cx="${M+BS/2}" cy="${BY}" r="${BS/2}" fill="${st.bg}"/>`:`<rect x="${M}" y="10" width="${BS}" height="${BS}" fill="${st.bg}"/>`;
   const nfs=String(r.n).length>3?11:String(r.n).length>2?13.5:16;
-  let g=`${hb}<text x="${M+BS/2}" y="${Ly}" dy="${(nfs*.36).toFixed(2)}" text-anchor="middle" font-family="RC" font-size="${nfs}" fill="${st.fg}">${korEsc(r.n)}</text>`;
+  let g=`${hb}<text x="${M+BS/2}" y="${BY}" dy="${(nfs*.36).toFixed(2)}" text-anchor="middle" font-family="RC" font-size="${nfs}" fill="${st.fg}">${korEsc(r.n)}</text>`;
   g+=`<text x="${W-M}" y="18" text-anchor="end" font-family="Roboto" font-size="4.5" fill="#5d6977">${korEsc(trS('Kierunek'))}: ${korEsc(d.head)}</text>`;
-  if(hi>=0)g+=`<text x="${M}" y="20" font-family="Roboto" font-weight="bold" font-size="9.5" fill="#1d1d1b">${korEsc(S[hi].lab)}</text>`;
+  if(hi>=0)g+=`<text x="${M+BS+7}" y="${10+BS/2+3.4}" font-family="Roboto" font-weight="bold" font-size="9.5" fill="#1d1d1b">${korEsc(S[hi].lab)}</text>`;
   // linia: przejechany odcinek w kolorze linii, dalszy szary (bez wybranego przystanku – cała w kolorze linii)
   const hx=hi>=0?xs(hi):xl,LW=3.6;
   if(n>1){g+=`<line x1="${x0}" y1="${Ly}" x2="${hx.toFixed(2)}" y2="${Ly}" stroke="${lc}" stroke-width="${LW}"/>`;if(hi>=0&&hi<n-1)g+=`<line x1="${hx.toFixed(2)}" y1="${Ly}" x2="${xl.toFixed(2)}" y2="${Ly}" stroke="${grey}" stroke-width="${LW}"/>`}

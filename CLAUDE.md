@@ -169,4 +169,4 @@
   bez zabezpieczenia `late` wpadał w „kurs nie zatrzymuje się na: …”), a strona czyści je w danych sprzed zmiany (`noteClean` w loadRoute).
 - **S2 na próbę bez podziału na części** (`split_ok` bez kS2). direction_id w pliku kolej_zb jest dla S2 pomieszany (w jednym kierunku kursy
   w obie strony) – kierunki dalej z ciągu Wrzeszcz – Osowa – Gdynia.
-- **Koraliki – symbol linii** na wysokości linii, po lewej od pierwszego przystanku (`x0 = M+BS+8`); wersja bez ulic – wysokość arkusza z treści.
+- **Koraliki – symbol linii** w lewym górnym rogu, linia zaczyna się na prawo od niego (`x0 = M+BS+8`); wersja bez ulic – wysokość arkusza z treści.
