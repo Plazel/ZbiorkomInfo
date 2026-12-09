@@ -1157,6 +1157,10 @@ NLNO = {
     'Kompaktowa': ('Compact', 'Kompakt'),
     'Szeroka': ('Breed', 'Bred'),
     'Bez ulic': ('Zonder straten', 'Uten gater'),
+    'Podstawowy': ('Basis', 'Grunnleggende'),
+    'Odgałęzienia wariantów': ('Aftakkingen van varianten', 'Avgreninger av varianter'),
+    'Eksport trasy': ('Route exporteren', 'Eksporter trasé'),
+    'Cały plik': ('Hele bestand', 'Hele filen'),
 }
 
 WEEKDAYS_NLNO = {

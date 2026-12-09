@@ -821,6 +821,8 @@ ROWS = [
 ("przystanek na objeździe", "stop on the detour", "Haltestelle auf der Umleitung", "zastávka na obchádzke", "zastávka na objížďce"),
 ("bez zatrzymania", "no stop", "ohne Halt", "bez zastavenia", "bez zastavení"),
 ("Podgląd PDF", "PDF preview", "PDF-Vorschau", "Náhľad PDF", "Náhled PDF"),
+("Eksport trasy", "Export route", "Linienweg exportieren", "Export trasy", "Export trasy"),
+("Cały plik", "Whole file", "Ganze Datei", "Celý súbor", "Celý soubor"),
 ("str.", "pp.", "S.", "str.", "str."),
 ("Nie udało się zapisać pliku.", "Could not save the file.", "Datei konnte nicht gespeichert werden.", "Súbor sa nepodarilo uložiť.", "Soubor se nepodařilo uložit."),
 ("Druk seryjny", "Batch printing", "Seriendruck", "Hromadná tlač", "Hromadný tisk"),
@@ -1158,6 +1160,9 @@ ROWS = [
     ('Kompaktowa', 'Compact', 'Kompakt', 'Kompaktná', 'Kompaktní'),
     ('Szeroka', 'Wide', 'Breit', 'Široká', 'Široká'),
     ('Bez ulic', 'Without streets', 'Ohne Straßen', 'Bez ulíc', 'Bez ulic'),
+    ('Wariant', 'Variant', 'Variante', 'Variant', 'Varianta'),
+    ('Podstawowy', 'Basic', 'Standard', 'Základný', 'Základní'),
+    ('Odgałęzienia wariantów', 'Variant branches', 'Abzweige der Varianten', 'Odbočky variantov', 'Odbočky variant'),
     ('Osobno dla każdego przystanku', 'Separately for each stop', 'Für jede Haltestelle einzeln', 'Osobitne pre každú zastávku', 'Zvlášť pro každou zastávku'),
 ]
 

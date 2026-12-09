@@ -170,3 +170,8 @@
 - **S2 na próbę bez podziału na części** (`split_ok` bez kS2). direction_id w pliku kolej_zb jest dla S2 pomieszany (w jednym kierunku kursy
   w obie strony) – kierunki dalej z ciągu Wrzeszcz – Osowa – Gdynia.
 - **Koraliki – symbol linii** w lewym górnym rogu, linia zaczyna się na prawo od niego (`x0 = M+BS+8`); wersja bez ulic – wysokość arkusza z treści.
+- **Okno eksportu (pvDlg) – siatka `.depDlg` (place-items:center) rozszerzała kolumnę do szerokości powiększonego podglądu** – okno wyjeżdżało
+  poza ekran. `.pdfPv{grid-template-columns:minmax(0,1fr)}` + `min-width:0` na kolejnych pojemnikach flex. Panele ustawień (#expPanel, #korPanel)
+  przenoszone do okna na czas eksportu i odkładane – nie dodawać im zamykania kliknięciem poza panelem. Test: t/kexp.js (zmiana ustawień →
+  przerysowanie, kółko myszy → przycisk „Cały plik”, pobranie).
+- **Kolor linii ze zmiennej CSS (`var(--night)`) w SVG koralików** – svg2pdf nie zna `var()`, linia nocna znikała z PDF. Kolor rozwiązywany przez getComputedStyle.
