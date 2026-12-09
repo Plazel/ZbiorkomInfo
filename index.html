@@ -594,7 +594,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 /* printed stop timetable (A4 landscape) */
 #printSheet{display:none}
 .ps.korPs{padding:0;display:block;overflow:hidden}.korSvg{display:block}
-.korSvg text[font-family=RC]{font-family:'Roboto Condensed',Roboto,Arial,sans-serif}
+.korSvg text[font-family=RC]{font-family:'Roboto Condensed',Roboto,Arial,sans-serif;font-weight:600}   /* (numer linii jak w rozkładach: Roboto Condensed SemiBold – także w podglądzie) */
 .btDirs{display:flex;flex-direction:column;gap:4px;margin:10px 0}.btDirs small{color:var(--muted)}.btFmt{display:flex;gap:14px}.btFmt label{display:flex;align-items:center;gap:5px}
 .persRst{justify-content:flex-end}.persRst #persReset{border:1px solid var(--line);background:var(--bg);color:var(--fg);font-weight:400;padding:8px 14px}.persRst #persReset:hover{background:var(--stripe)}
 #tdMkAdm{max-width:none;padding-left:32px;padding-right:32px}
@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796844185;
+const APP_BUILD=1796844962;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8430,7 +8430,7 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   const rowH=SR?(ROT?Math.max(9,...SR.map(q=>q.w*sA+SF+3)):9):0;
   const ar0=(IDX.stops[S[0]&&S[0].id]||[])[4]||'',towns=new Set(S.map(s=>s.town||''));
   const bands=[];if(KOR_DIST&&S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
-  const below=3+(SR?rowH+.6:0)+bands.length*7+10;
+  const below=5.2+(SR?rowH+.6:0)+bands.length*7+10;
   /* (wysokość arkusza: A4 poziomo, a gdy najdłuższa nazwa się nie mieści – wysokość A3, A2 albo A1; nigdy mniej niż A4) */
   const H=[210,297,420,594].find(h=>top+6+longest*fs*sA+below<=h)||594,maxLy=H-below;
   if(top+6+longest*fs*sA>maxLy)fs=Math.max(3.2,(maxLy-top-6)/(longest*sA));
@@ -8447,10 +8447,10 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
     g+=`<circle cx="${x.toFixed(2)}" cy="${Ly}" r="${cur?2.8:2.2}" fill="#ffffff" stroke="${past?lc:grey}" stroke-width="${cur?1.4:1.1}"/>`;
     const col=cur?lc:past?'#1d1d1b':'#7d858e';
     g+=`<text transform="translate(${(x-fs*.15).toFixed(2)} ${(Ly-5.4).toFixed(2)}) rotate(-55)" font-family="Roboto"${end||cur?' font-weight="bold"':''} font-size="${fs.toFixed(2)}" fill="${col}">${korEsc(s.lab)}</text>`});
-  let y=Ly+3.4;
+  let y=Ly+5.6;   /* (pasek miejscowości wyraźnie odsunięty od linii – przy 3,4 mm kółka przystanków niemal go dotykały) */
   // pod linią: najpierw miejscowości i dzielnice, pod nimi ulice
   const fit=(t,w,f0)=>{const e=korTW(t,1,true);return e*f0<=w?f0:e*3<=w?w/e:0};
-  bands.forEach((key,bi)=>{const fill=bi?'#4a525b':lc,fg=bi?'#ffffff':(st.fg||'#ffffff');
+  bands.forEach((key,bi)=>{const fill=bi?'#7d858e':'#4a525b',fg='#ffffff';   /* (paski miejscowości/dzielnic szare – nie w kolorze linii) */
     runs(key).forEach(q=>{if(!q.v)return;const l=q.l+.3,w=Math.max(.5,q.r-q.l-.6);g+=`<rect x="${l.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="6.4" fill="${fill}"/>`;
       const f=fit(q.v,w-2,4.2);if(f)g+=`<text x="${(l+w/2).toFixed(2)}" y="${(y+3.2+f*.36).toFixed(2)}" text-anchor="middle" font-family="Roboto" font-weight="bold" font-size="${f.toFixed(2)}" fill="${fg}">${korEsc(q.v)}</text>`});
     y+=7});
