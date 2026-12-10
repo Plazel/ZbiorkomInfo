@@ -192,3 +192,6 @@
 - Strona przystanku: usunięty przycisk „← Wszystkie linie” (rolę pełni strzałka przy logo).
 - **Koraliki – pasek z nazwami miast**: przełącznik `ztm.korTown` (domyślnie włączony) w panelu eksportu i w druku seryjnym; zapis w `KOR_OPT.town`
   (warunek przy `bands.push('town')`). Test: t/town3.js (N3 – pasek włączony i wyłączony) i t/town2.js (trasy z paskiem).
+- **Koraliki – odgałęzienia wariantów w jednolitym jasnym kolorze**: obrys półprzezroczysty (`stroke-opacity`) nakładał się w miejscach
+  styku (kropka na linii, skrzyżowane odcinki) i wychodził ciemniej niż reszta. Teraz pełny jasny kolor `korPale(lc)` bez `stroke-opacity`.
+  Test: t/palet.js (N=127, warianty włączone) – w SVG nie ma `stroke-opacity` .38/.45, zrzut kropki na odgałęzieniu jednolity.

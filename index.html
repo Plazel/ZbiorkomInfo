@@ -8443,7 +8443,9 @@ function korInfo(id,name){const X=IDX.stops[id]||[],ar=X[4]||'',o=((KOR_OSM[ar]|
       if(!isPart){cand=[m[1]];if(!/^pętla\b/iu.test(m[2])&&!STN.test(base))lab=m[2]}}}
   else if(ul)cand=[ul,...cand.filter(c=>c!==ul)];
   return {lab,town,cand,dist}}
-function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...korInfo(s.id,s.name)})),n=S.length,st=depStyle(r),lc=(c=>{const m=/^var\((--[\w-]+)\)$/.exec(c);return m?(getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()||'#333'):c})(badgeColor(r)),grey='#b9bec4';   /* (kolor ze zmiennej CSS – linie nocne: PDF nie zna var()) */
+/* odgałęzienia wariantów: jednolity jaśniejszy odcień linii (nie półprzezroczysty – nakładki nie ciemnieją) */
+function korPale(c){const m=/^#([0-9a-f]{6})$/i.exec(c||'');if(!m)return c;const v=parseInt(m[1],16),mx=k=>{const x=(v>>k)&255;return Math.round(x+(255-x)*.6).toString(16).padStart(2,'0')};return '#'+mx(16)+mx(8)+mx(0)}
+function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...korInfo(s.id,s.name)})),n=S.length,st=depStyle(r),lc=(c=>{const m=/^var\((--[\w-]+)\)$/.exec(c);return m?(getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()||'#333'):c})(badgeColor(r)),grey='#b9bec4',pale=korPale(lc);   /* (kolor ze zmiennej CSS – linie nocne: PDF nie zna var()) */
   // ulica przystanku przy skrzyżowaniu: ta z jego dwóch, którą jedzie poprzedni albo następny przystanek
   S.forEach((s,i)=>{const pv=i?S[i-1].street:null,nx=S[i+1]&&S[i+1].cand;s.street=s.cand.find(c=>c===pv)||s.cand.find(c=>nx&&nx.includes(c))||s.cand[0]||null});
   /* (dzielnica/osiedle z najbliższego punktu: pojedynczy przystanek innej części między dwoma tej samej – do sąsiadów) */
@@ -8509,10 +8511,10 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
     runsV.forEach(q=>{const sg=S[q.k],ia=sg.va>=0?BI[sg.va]:-1,ib=sg.vb>=0?BI[sg.vb]:-1,x1=xs(q.k),xm=xs(q.m),yb=Ly+KVO,pad=sp*.35,P=[];
       if(ia>=0){const xa=xs(ia),ext=Math.min(KVO*1.25,Math.max(2,x1-pad-xa-2));P.push([xa,Ly],[x1-pad-ext,Ly],[x1-pad,yb])}else P.push([x1-pad,yb]);
       if(ib>=0){const xb=xs(ib),ext=Math.min(KVO*1.25,Math.max(2,xb-xm-pad-2));P.push([xm+pad,yb],[xm+pad+ext,Ly],[xb,Ly])}else P.push([xm+pad,yb]);
-      g+=`<path d="${rnd(P)}" fill="none" stroke="${lc}" stroke-opacity=".38" stroke-width="${LW}" stroke-linejoin="round" stroke-linecap="round"/>`})}
+      g+=`<path d="${rnd(P)}" fill="none" stroke="${pale}" stroke-width="${LW}" stroke-linejoin="round" stroke-linecap="round"/>`})}
   if(n>1){g+=`<line x1="${bx0.toFixed(2)}" y1="${Ly}" x2="${hx.toFixed(2)}" y2="${Ly}" stroke="${lc}" stroke-width="${LW}"/>`;if(hi>=0&&hx<bx1)g+=`<line x1="${hx.toFixed(2)}" y1="${Ly}" x2="${bx1.toFixed(2)}" y2="${Ly}" stroke="${grey}" stroke-width="${LW}"/>`}
   S.forEach((s,i)=>{const x=xs(i),past=hi<0||i<=hi,cur=i===hi,end=!s.v&&(i===BI[0]||i===BI[BI.length-1]);
-    if(s.v){const yb=Ly+KVO;g+=`<circle cx="${x.toFixed(2)}" cy="${yb}" r="2.2" fill="#ffffff" stroke="${lc}" stroke-opacity=".45" stroke-width="1.1"/>`;
+    if(s.v){const yb=Ly+KVO;g+=`<circle cx="${x.toFixed(2)}" cy="${yb}" r="2.2" fill="#ffffff" stroke="${pale}" stroke-width="1.1"/>`;
       g+=`<text transform="translate(${(x+fs*.15).toFixed(2)} ${(yb+5.4).toFixed(2)}) rotate(-55)" text-anchor="end" font-family="Roboto" font-size="${fs.toFixed(2)}" fill="#a3abb4">${korEsc(s.lab)}</text>`;return}   /* (nazwy przystanków odgałęzienia pod nim, tym samym skosem) */
     g+=`<circle cx="${x.toFixed(2)}" cy="${Ly}" r="${cur?2.8:2.2}" fill="#ffffff" stroke="${past?lc:grey}" stroke-width="${cur?1.4:1.1}"/>`;
     const col=cur?lc:past?'#1d1d1b':'#7d858e';
