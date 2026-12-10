@@ -1161,6 +1161,7 @@ NLNO = {
     'Odgałęzienia wariantów': ('Aftakkingen van varianten', 'Avgreninger av varianter'),
     'Eksport trasy': ('Route exporteren', 'Eksporter trasé'),
     'Cały plik': ('Hele bestand', 'Hele filen'),
+    'Pasek z nazwami miast': ('Stripe med bynavn', 'Stripe med bynavn'),
 }
 
 WEEKDAYS_NLNO = {

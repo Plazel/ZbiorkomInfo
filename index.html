@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796855722;
+const APP_BUILD=1796943121;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8367,7 +8367,7 @@ function korXfers(r,name){if(!KOR_SN||KOR_SN.c!==city){const m=new Map();IDX.rou
   return (KOR_SN.m.get(name)||[]).filter(x=>x.id!==r.id&&String(x.n)!==String(r.n)&&x.t!=='repl').sort((a,b)=>lineAsc(a.n,b.n)).filter((x,i,a)=>a.findIndex(y=>String(y.n)===String(x.n))===i)}
 // przystanki koralików: wybrany wariant (domyślnie podstawowy), a z odgałęzieniami – dodatkowo przystanki innych wariantów (v), wstawione
 // między przystanki wariantu wybranego, od którego odchodzą (a) i do którego wracają (b)
-let KOR_OPT={pat:0,vars:false};
+let KOR_OPT={pat:0,vars:false,town:true};   /* town: pasek z nazwami miast pod ulicami */
 function korVarLabel(L,d,pi){if(!pi)return trS('Podstawowy');const p=d.pats[pi]||[],nt=noteClean((d.notes||[])[pi]||'');
   return nt||(p.length?sName(d.stops[p[0]][0])+' – '+sName(d.stops[p[p.length-1]][0]):'')}
 function korStops(L,di,opt){opt=opt||KOR_OPT;const d=L.dirs[di],pi=d.pats[opt.pat]?opt.pat:0;let p=d.pats[pi];
@@ -8486,7 +8486,7 @@ function korSVG(r,L,di,hi){const d=L.dirs[di],S=korStops(L,di).map(s=>({...s,...
   if(ROT){const ov=M+BS+2-Math.min(...SR.filter(q=>q.v).map(q=>(q.l+q.r)/2+1-q.w*cA));if(ov>0){x0+=ov;xl=xs(n-1);SR=runs('street');SR.forEach(q=>{q.w=q.v?korTW(q.v,1,false)*SF:0})}}
   const rowH=SR?(ROT?Math.max(9,...SR.map(q=>q.w*sA+SF+3)):9):0;
   const ar0=(IDX.stops[S[0]&&S[0].id]||[])[4]||'',towns=new Set(S.map(s=>s.town||''));
-  const bands=[];if(KOR_DIST&&S.some(s=>s.dist))bands.push('dist');if(S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
+  const bands=[];if(KOR_DIST&&S.some(s=>s.dist))bands.push('dist');if(KOR_OPT.town!==false&&S.some(s=>s.town)&&(ar0==='km'||ar0==='kmx'||towns.size>1))bands.push('town');
   const below=Math.max(10,5.2+VB+(SR?rowH+.6:0)+bands.length*7+10);
   /* (wysokość arkusza: A4 poziomo, a gdy najdłuższa nazwa się nie mieści – wysokość A3, A2 albo A1; nigdy mniej niż A4) */
   const need=Math.max(top+6+longest*fs*sA,10+BS+12)+below,H=Math.ceil(need),maxLy=H-below;   /* (wysokość z treści – bez pustego pasa nad nazwami przystanków) */
@@ -8538,7 +8538,7 @@ function korSheet(r,L,di,hi,fmt){let host=document.getElementById('printSheet');
   host.innerHTML=`<div class="ps korPs" data-w="${w}" data-h="${h}" style="width:${w}mm;height:${h}mm">${sv}</div>`;return host}
 const korName=(r,L,di,hi)=>('koraliki-'+r.n+'-'+(hi>=0?korStops(L,di)[hi].name:L.dirs[di].head)).replace(/[^\p{L}\p{N}+]+/gu,'-').replace(/-+$/,'');
 // J: [[linia, kierunki], …]; each: dla każdego przystanku osobny arkusz z wyróżnionym przystankiem
-async function korMake(J,fmt,each,prog){await loadVec();KOR_OPT={pat:0,vars:store.get('ztm.korVars',false)};const Ls=await Promise.all(J.map(([r])=>loadRoute(r.id))),multi=J.length>1;await korLoad(Ls.flatMap(L=>L.dirs.flatMap(d=>d.stops.map(x=>x[0]))));
+async function korMake(J,fmt,each,prog){await loadVec();KOR_OPT={pat:0,vars:store.get('ztm.korVars',false),town:store.get('ztm.korTown',true)};const Ls=await Promise.all(J.map(([r])=>loadRoute(r.id))),multi=J.length>1;await korLoad(Ls.flatMap(L=>L.dirs.flatMap(d=>d.stops.map(x=>x[0]))));
   const list=J.flatMap(([r,D],i)=>D.flatMap(di=>each?korStops(Ls[i],di).slice(0,-1).map((s,k)=>[r,Ls[i],di,k]):[[r,Ls[i],di,-1]]));
   const files=[],pages=[];let all=null,k=0;const clean=t=>String(t).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim();
   for(const [r,L,di,hi] of list){prog(++k,list.length);await new Promise(ok=>setTimeout(ok));const host=korSheet(r,L,di,hi,fmt);host.classList.add('measure');
@@ -8551,7 +8551,8 @@ function korLineBtns(r,L){const host=document.querySelector('.lhead .tools');if(
   w.innerHTML=`<button class="btn ibtn" type="button" id="korBtn" aria-expanded="false" aria-controls="korPanel" title="${esc(trS('Koraliki'))}" aria-label="${esc(trS('Koraliki'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8"/><path d="M7 14h10v7H7z"/></svg></button>
     <div class="expPanel" id="korPanel" hidden role="group" aria-label="${esc(trS('Koraliki'))}"><div class="expFmt korDirs" role="radiogroup" aria-label="${esc(trS('Kierunek'))}"><span>${esc(trS('Kierunek'))}</span><div>${L.dirs.map((d,di)=>`<label><input type="radio" name="korDir" value="${di}"${di?'':' checked'}> ${esc(d.head)}</label>`).join('')}</div></div><div class="expFmt korDirs" role="radiogroup" aria-label="${esc(trS('Wersja'))}"><span>${esc(trS('Wersja'))}</span><div>${[['c','Kompaktowa'],['w','Szeroka'],['n','Bez ulic']].map(([v,t])=>`<label><input type="radio" name="korVer" value="${v}"${store.get('ztm.korVer','c')===v?' checked':''}> ${esc(trS(t))}</label>`).join('')}</div></div>
     <div class="expFmt korDirs"><span>${esc(trS('Wariant'))}</span><div><select id="korPat" class="korSel" aria-label="${esc(trS('Wariant'))}"></select>
-      <label class="sw-depot" for="korVars"><input type="checkbox" id="korVars" role="switch"${store.get('ztm.korVars',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Odgałęzienia wariantów'))}</span></label></div></div>
+      <label class="sw-depot" for="korVars"><input type="checkbox" id="korVars" role="switch"${store.get('ztm.korVars',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Odgałęzienia wariantów'))}</span></label>
+      <label class="sw-depot" for="korTown"><input type="checkbox" id="korTown" role="switch"${store.get('ztm.korTown',true)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Pasek z nazwami miast'))}</span></label></div></div>
     </div>`;
   host.prepend(w);const b=w.querySelector('#korBtn'),pn=w.querySelector('#korPanel');
   b.setAttribute('aria-haspopup','dialog');b.removeAttribute('aria-expanded');
@@ -8561,8 +8562,8 @@ function korLineBtns(r,L){const host=document.querySelector('.lhead .tools');if(
   const fillPat=()=>{const di=+((w.querySelector('[name=korDir]:checked')||{}).value||0),d=L.dirs[di],seen=new Set();
     ps.innerHTML=d.pats.map((p,pi)=>{if(pi&&(pi===d.seg||p.length<2||p.some(si=>d.stops[si][4])))return'';const t=korVarLabel(L,d,pi);if(seen.has(t))return'';seen.add(t);
       return `<option value="${pi}">${esc(t.length>70?t.slice(0,68)+'…':t)}</option>`}).join('')};
-  fillPat();w.querySelectorAll('[name=korDir]').forEach(i=>i.addEventListener('change',fillPat));vs.onchange=()=>store.set('ztm.korVars',vs.checked);
-  b.onclick=e=>{e.stopPropagation();expOpen('Eksport trasy',pn,async()=>{const di=+((w.querySelector('[name=korDir]:checked')||{}).value||0);KOR_OPT={pat:+ps.value||0,vars:vs.checked};
+  fillPat();w.querySelectorAll('[name=korDir]').forEach(i=>i.addEventListener('change',fillPat));vs.onchange=()=>store.set('ztm.korVars',vs.checked);const tw=w.querySelector('#korTown');if(tw)tw.onchange=()=>store.set('ztm.korTown',tw.checked);
+  b.onclick=e=>{e.stopPropagation();expOpen('Eksport trasy',pn,async()=>{const di=+((w.querySelector('[name=korDir]:checked')||{}).value||0);KOR_OPT={pat:+ps.value||0,vars:vs.checked,town:!tw||tw.checked};
     await korLoad(L.dirs[di].stops.map(x=>x[0]));return {host:korSheet(r,L,di,-1,'a4'),name:korName(r,L,di,-1)+'.pdf'}})}}
 // ---- batch printing (Zarządzanie → Druk seryjny): the timetable of every stop of a line, direction by direction, as PDF
 // – then either a ZIP of the files (a folder per direction) or one PDF to print, a stop on each page (shown first)
@@ -8617,11 +8618,11 @@ function batchAdmRender(A,back){if(!IDX){A.innerHTML=back;return}
     <div class="admRows"><div class="admRow"><span>${esc(trS('Linie'))}</span><button type="button" class="btPick" id="btPick" aria-haspopup="dialog"></button></div>
       ${md==='stop'?`<div class="admRow"><span>${esc(trS('Przystanek'))}</span><button type="button" class="btPick" id="btStop" aria-haspopup="dialog" disabled></button></div>`:''}</div>
     <div id="btDirs" class="btDirs"${md!=='stop'?'':' hidden'}></div>
-    ${md==='kor'?`<div class="btEach"><label class="sw-depot" for="btEach"><input type="checkbox" id="btEach" role="switch"${store.get('ztm.korEach',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Osobno dla każdego przystanku'))}</span></label><label class="sw-depot" for="btVars"><input type="checkbox" id="btVars" role="switch"${store.get('ztm.korVars',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Odgałęzienia wariantów'))}</span></label></div>`:''}
+    ${md==='kor'?`<div class="btEach"><label class="sw-depot" for="btEach"><input type="checkbox" id="btEach" role="switch"${store.get('ztm.korEach',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Osobno dla każdego przystanku'))}</span></label><label class="sw-depot" for="btVars"><input type="checkbox" id="btVars" role="switch"${store.get('ztm.korVars',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Odgałęzienia wariantów'))}</span></label><label class="sw-depot" for="btTown"><input type="checkbox" id="btTown" role="switch"${store.get('ztm.korTown',true)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Pasek z nazwami miast'))}</span></label></div>`:''}
     <div class="admRows">${md==='kor'?`<div class="admRow"><span>${esc(trS('Wersja'))}</span>${seg('kver',[['c',trS('Kompaktowa')],['w',trS('Szeroka')],['n',trS('Bez ulic')]],['w','n'].includes(store.get('ztm.korVer','c'))?store.get('ztm.korVer','c'):'c')}</div>`:`<div class="admRow"><span>${esc(trS('Format'))}</span>${seg('fmt',[['a4','A4'],['a5','A5']],fm)}</div>`}<div class="admRow"><span>${esc(trS('Plik'))}</span>${seg('file',[['pdf','PDF'],['zip','ZIP']],ff)}</div></div>
     <div class="btGo"><button type="button" class="accBtn pri btExp" id="btGo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC.zip}</svg>${esc(trS('Eksportuj'))}</button></div><span class="accMsg btSt" id="btSt" role="status"></span>`;
   const go=A.querySelector('#btGo'),dirs=A.querySelector('#btDirs'),st=A.querySelector('#btSt'),pick=A.querySelector('#btPick'),key=md==='stop'?'srids':'rids';
-  {const e=A.querySelector('#btEach');if(e)e.onchange=()=>store.set('ztm.korEach',e.checked);const v=A.querySelector('#btVars');if(v)v.onchange=()=>store.set('ztm.korVars',v.checked)}
+  {const e=A.querySelector('#btEach');if(e)e.onchange=()=>store.set('ztm.korEach',e.checked);const v=A.querySelector('#btVars');if(v)v.onchange=()=>store.set('ztm.korVars',v.checked);const t=A.querySelector('#btTown');if(t)t.onchange=()=>store.set('ztm.korTown',t.checked)}
   A.querySelectorAll('[data-sg]').forEach(g=>g.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const k=g.dataset.sg,v=b.dataset.sv;
     if(k==='mode'){if(BATCH.mode!==v){BATCH.mode=v;batchAdmRender(A,back)}return}
     store.set(k==='fmt'?'ztm.expFmt':k==='kver'?'ztm.korVer':'ztm.expFile',v);g.querySelectorAll('[data-sv]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));

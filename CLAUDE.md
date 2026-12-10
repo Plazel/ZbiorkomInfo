@@ -190,3 +190,5 @@
   z `opacity:.6`, a w skróconej liście (`tr.gap`) kropkowana bez przezroczystości – linia „przerywała się i bladła”. Teraz pasek `background`
   szerokości .5mm w pełnym kolorze, bez kropkowania przy pominiętych przystankach (kropkowanie tylko `tr.brk`). Test: t/ttl.js (podgląd i PDF).
 - Strona przystanku: usunięty przycisk „← Wszystkie linie” (rolę pełni strzałka przy logo).
+- **Koraliki – pasek z nazwami miast**: przełącznik `ztm.korTown` (domyślnie włączony) w panelu eksportu i w druku seryjnym; zapis w `KOR_OPT.town`
+  (warunek przy `bands.push('town')`). Test: t/town3.js (N3 – pasek włączony i wyłączony) i t/town2.js (trasy z paskiem).

@@ -1163,6 +1163,7 @@ ROWS = [
     ('Wariant', 'Variant', 'Variante', 'Variant', 'Varianta'),
     ('Podstawowy', 'Basic', 'Standard', 'Základný', 'Základní'),
     ('Odgałęzienia wariantów', 'Variant branches', 'Abzweige der Varianten', 'Odbočky variantov', 'Odbočky variant'),
+    ('Pasek z nazwami miast', 'Strip with city names', 'Leiste mit Stadtnamen', 'Pás s názvy měst', 'Pás s názvami miest'),
     ('Osobno dla każdego przystanku', 'Separately for each stop', 'Für jede Haltestelle einzeln', 'Osobitne pre každú zastávku', 'Zvlášť pro každou zastávku'),
 ]
 
