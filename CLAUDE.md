@@ -205,3 +205,12 @@
   każdy peron z nazwą i numerem ze znakiem słupka (`g.msp`). Wszystkie pociągi (SKM, S-Bahn, Esko, kolej) jednym zielonym symbolem `SYM_R`.
   Przycisk czyszczenia (#mapClear) przenoszony przez renderMapList do wiersza Kafelki/Lista – referencję brać PRZED `box.innerHTML=''`.
   Test: t/np.js (Nowy Port i Śródmieście przy kilku przybliżeniach – liczba symboli = liczba etykiet), t/mtop.js.
+- **Hub – przenoszenie widżetów**: HTML5 drag & drop dawał półprzezroczystą kopię i kursor zakazu. Teraz własne przeciąganie (pointer events,
+  `setPointerCapture`): widżet `position:fixed` za kursorem, w jego miejscu `.hubPh`, kolejność z DOM po puszczeniu (widżety ukryte w stylu – zostają).
+  Test: t/hubdrag.js.
+- **Hub – „skok” lewej części po kliknięciu notatek**: kolumna boczna obejmuje dwa wiersze siatki (`main side`/`wide side`); pasek formatowania
+  notatek (widoczny tylko przy fokusie) wydłużał ją, a nadmiar wysokości szedł do wiersza `main` – sekcja `wide` zjeżdżała w dół. `.hubS-a` ma
+  `grid-template-rows:auto auto 1fr` (nadmiar trafia do ostatniego wiersza). Test: t/hubdrag.js (położenie `.hubWide` przed i po fokusie).
+- **Hub – przypomnienia** (`hubUI().rem`, widżet `rem`): data strzałkami albo kliknięciem dnia w kalendarzu (dodaje widżet, jeśli go nie ma), godzina
+  wpisywana (bez systemowego wybieraka). Kalendarz: przełączanie miesięcy (`HUB.calOff`), znacznik pod dniem z przypomnieniem. Test: t/hubrem.js.
+- **i18n_src.py – kolejność języków w ROWS: pl, en, de, sk, cs** (wcześniej dopisano „Pasek z nazwami miast” z cs i sk zamienionymi). NLNO: (nl, no).

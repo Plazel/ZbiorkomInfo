@@ -1161,7 +1161,15 @@ NLNO = {
     'Odgałęzienia wariantów': ('Aftakkingen van varianten', 'Avgreninger av varianter'),
     'Eksport trasy': ('Route exporteren', 'Eksporter trasé'),
     'Cały plik': ('Hele bestand', 'Hele filen'),
-    'Pasek z nazwami miast': ('Stripe med bynavn', 'Stripe med bynavn'),
+    'Pasek z nazwami miast': ('Balk met plaatsnamen', 'Stripe med stedsnavn'),
+    'Przypomnienia': ('Herinneringen', 'Påminnelser'),
+    'Dodaj przypomnienie': ('Herinnering toevoegen', 'Legg til påminnelse'),
+    'Treść przypomnienia': ('Tekst van de herinnering', 'Tekst i påminnelsen'),
+    'Brak przypomnień.': ('Geen herinneringen.', 'Ingen påminnelser.'),
+    'Usuń przypomnienie': ('Herinnering verwijderen', 'Slett påminnelse'),
+    'Poprzedni dzień': ('Vorige dag', 'Forrige dag'),
+    'Następny dzień': ('Volgende dag', 'Neste dag'),
+    'gg:mm': ('uu:mm', 'tt:mm'),
 }
 
 WEEKDAYS_NLNO = {

@@ -1163,7 +1163,15 @@ ROWS = [
     ('Wariant', 'Variant', 'Variante', 'Variant', 'Varianta'),
     ('Podstawowy', 'Basic', 'Standard', 'Základný', 'Základní'),
     ('Odgałęzienia wariantów', 'Variant branches', 'Abzweige der Varianten', 'Odbočky variantov', 'Odbočky variant'),
-    ('Pasek z nazwami miast', 'Strip with city names', 'Leiste mit Stadtnamen', 'Pás s názvy měst', 'Pás s názvami miest'),
+    ('Pasek z nazwami miast', 'Strip with city names', 'Leiste mit Stadtnamen', 'Pás s názvami miest', 'Pás s názvy měst'),
+    ('Przypomnienia', 'Reminders', 'Erinnerungen', 'Pripomienky', 'Připomínky'),
+    ('Dodaj przypomnienie', 'Add reminder', 'Erinnerung hinzufügen', 'Pridať pripomienku', 'Přidat připomínku'),
+    ('Treść przypomnienia', 'Reminder text', 'Text der Erinnerung', 'Text pripomienky', 'Text připomínky'),
+    ('Brak przypomnień.', 'No reminders.', 'Keine Erinnerungen.', 'Žiadne pripomienky.', 'Žádné připomínky.'),
+    ('Usuń przypomnienie', 'Delete reminder', 'Erinnerung löschen', 'Odstrániť pripomienku', 'Smazat připomínku'),
+    ('Poprzedni dzień', 'Previous day', 'Vorheriger Tag', 'Predchádzajúci deň', 'Předchozí den'),
+    ('Następny dzień', 'Next day', 'Nächster Tag', 'Nasledujúci deň', 'Následující den'),
+    ('gg:mm', 'hh:mm', 'hh:mm', 'hh:mm', 'hh:mm'),
     ('Osobno dla każdego przystanku', 'Separately for each stop', 'Für jede Haltestelle einzeln', 'Osobitne pre každú zastávku', 'Zvlášť pro každou zastávku'),
 ]
 

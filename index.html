@@ -1077,7 +1077,7 @@ nav.rail .navMore button{flex-direction:column!important;justify-content:center!
 .hubSide{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:calc(16px*var(--hk))}
 .hubWide{grid-area:wide;min-width:0;display:flex;flex-direction:column;gap:calc(16px*var(--hk))}
 .hubWide:empty{display:none}
-.hubS-a{grid-template-columns:minmax(0,1fr) minmax(calc(290px*var(--hk)),26%);grid-template-areas:"hi hi" "main side" "wide side"}
+.hubS-a{grid-template-columns:minmax(0,1fr) minmax(calc(290px*var(--hk)),26%);grid-template-areas:"hi hi" "main side" "wide side";grid-template-rows:auto auto 1fr}.hubWrap .hubW.hubLift{background:var(--bg)!important}
 .hubS-b{grid-template-columns:minmax(calc(270px*var(--hk)),calc(340px*var(--hk))) minmax(0,1fr);grid-template-areas:"side hi" "side wide" "side main";grid-template-rows:auto auto 1fr}
 .hubS-c{grid-template-columns:minmax(0,1fr);grid-template-areas:"hi" "main" "wide" "side"}
 .hubS-b .hubSide{align-self:stretch;background:var(--bg);color:var(--fg);padding:calc(6px*var(--hk)) calc(20px*var(--hk));gap:0}
@@ -1094,11 +1094,11 @@ nav.rail .navMore button{flex-direction:column!important;justify-content:center!
 .hubWE{display:flex;gap:2px}
 .hubIB{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;background:none;color:var(--muted);cursor:pointer;padding:0}
 .hubIB:hover{color:var(--fg);background:var(--stripe)}
-.hubDrag{cursor:grab}
+.hubDrag{cursor:grab;touch-action:none}html.hubGrab,html.hubGrab *{cursor:grabbing!important;user-select:none}.hubW.hubLift{box-shadow:0 10px 30px rgba(0,0,0,.25)}.hubPh{outline:2px dashed var(--muted);outline-offset:-2px;background:color-mix(in srgb,var(--bg) 35%,transparent)}
 #tdHub.hubEdit .hubW{outline:2px dashed var(--muted);outline-offset:-2px}
 #tdHub.hubEdit .hubS-b .hubSide>.hubW{outline-offset:2px}
 #tdHub .hubW.hubDrop{outline:2px solid var(--fg)!important}
-.hubW.hubDragging{opacity:.45}
+
 .hubAddW{display:flex;align-items:center;justify-content:center;gap:8px;min-height:calc(48px*var(--hk));box-sizing:border-box;border:2px dashed var(--muted);background:var(--bg);color:var(--fg);font:inherit;font-weight:500;cursor:pointer;padding:0 14px}
 .hubAddW:hover{border-color:var(--fg)}
 .hubMain .hubFind{margin:0}
@@ -1131,7 +1131,13 @@ nav.rail .navMore button{flex-direction:column!important;justify-content:center!
 .hubAnaC{fill:var(--accent)}
 .hubCalT{font-weight:500;margin-bottom:calc(8px*var(--hk));font-size:calc(15px*var(--hk))}
 .hubCalG{display:grid;grid-template-columns:repeat(7,calc(32px*var(--hk)));justify-content:space-between;row-gap:calc(4px*var(--hk));font-size:calc(13px*var(--hk));font-variant-numeric:tabular-nums}
-.hubCalG>span{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}   /* (pola dni kwadratowe) */
+.hubCalG>span,.hubCalG>button{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
+.hubCalB{position:relative;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}.hubCalB:hover{background:var(--stripe)}.hubCalB.hubCalD:hover{background:var(--fg)}
+.hubCalR::after{content:"";position:absolute;left:30%;right:30%;bottom:12%;height:2px;background:currentColor}
+.hubCalN{display:flex;align-items:center;justify-content:space-between;margin:calc(-6px*var(--hk)) 0 calc(6px*var(--hk))}.hubCalN .hubCalT{margin:0}
+.hubRemL{display:flex;flex-direction:column}.hubRemI{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(10px*var(--hk));padding:calc(6px*var(--hk)) 0;border-top:1px solid var(--line)}.hubRemI:first-child{border-top:0}
+.hubRemD{font-size:.85em;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:8.6em}.hubRemI.today .hubRemD{color:var(--fg);font-weight:700}.hubRemI.past{opacity:.55}.hubRemT{overflow-wrap:anywhere}
+.hubRemNone{margin:0;color:var(--muted)}.hubRemF{display:flex;flex-direction:column;gap:6px;margin-bottom:calc(8px*var(--hk))}.hubRemDt{display:flex;align-items:center;gap:2px}.hubRemDv{flex:1;text-align:center;font-weight:500;white-space:nowrap}.hubRemH{width:4.6em;text-align:center;margin-left:6px}.hubW-rem .hubWX{max-width:none}   /* (pola dni kwadratowe) */
 .hubCalW{color:var(--muted);font-size:.9em}
 .hubCalH{color:var(--alert)}
 .hubCalD{background:var(--fg);color:var(--bg)!important;font-weight:700}
@@ -2236,7 +2242,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797029565;
+const APP_BUILD=1797029921;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -11306,7 +11312,7 @@ async function hubDeps(st){const a=[];for(const [k,sh] of depDayKeys())a.push(..
 // Minitablice i wspólna tablica stylu C to panel dużej tablicy odjazdów (.dP: pasek, nagłówek, wiersze, depBadge, brdTime).
 // Wszystko skalowane do wielkości okna (--hk: 1 przy 1440×900, od 0,8 do 1,8).
 const HUB_BG=[['teal','Noc w lesie','#9fd6d2'],['blue','Góry nocą','#c9dcf0'],['violet','Fioletowe góry','#e7dcf2'],['dunes','Wydmy','#f7efcf'],['arctic','Arktyka','#5a6280'],['green','Zielona dolina','#c8e04a'],['winter','Zima w górach','#4e9bd6'],['sea','Morze','#d4f0f2']];
-const HUB_W={clock:'Zegar',aclock:'Zegar analogowy',cal:'Kalendarz',weather:'Pogoda',notes:'Notatki',alerts:'Zmiany w ruchu',fav:'Ulubione'};
+const HUB_W={clock:'Zegar',aclock:'Zegar analogowy',cal:'Kalendarz',rem:'Przypomnienia',weather:'Pogoda',notes:'Notatki',alerts:'Zmiany w ruchu',fav:'Ulubione'};
 const HUB_WIDE=new Set(['alerts','fav']);
 const HUB_STYLES=[['a','Kafelki'],['b','Kolumna'],['c','Tablica dworcowa']];
 function hubUI(){const u=ACC.data.hubUI=ACC.data.hubUI||{};if(!['a','b','c'].includes(u.style))u.style='a';
@@ -11316,7 +11322,7 @@ const hubIco=(d,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill
 const HUB_I={x:'<path d="M6 6l12 12M18 6L6 18"/>',drag:'<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',stop:'<rect x="8" y="3" width="8" height="8"/><path d="M12 11v10"/>',
   ul:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
   ol:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5h1.5v4M4 9h3M4 14.5c.4-.6 1-1 1.7-1 .8 0 1.3.5 1.3 1.1 0 1.2-3 1.6-3 3.4h3"/>',
-  todo:'<rect x="3.5" y="4.5" width="6" height="6"/><path d="M5 7.5l1.3 1.3L8.5 6.3"/><rect x="3.5" y="13.5" width="6" height="6"/><path d="M13 7.5h8M13 16.5h8"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'};
+  lt:'<path d="M15 6l-6 6 6 6"/>',gt:'<path d="M9 6l6 6-6 6"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',todo:'<rect x="3.5" y="4.5" width="6" height="6"/><path d="M5 7.5l1.3 1.3L8.5 6.3"/><rect x="3.5" y="13.5" width="6" height="6"/><path d="M13 7.5h8M13 16.5h8"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'};
 // skala: 1 przy 1440×900; mniejsze okno – mniej, pełny ekran telewizora – więcej (tablice, zegary, czcionki widżetów)
 function hubScale(){const B=document.getElementById('tdHub');if(!B||TD.view!=='hub')return;const W=B.querySelector('.hubWrap');if(!W)return;
   const w=B.clientWidth||innerWidth,h=Math.max(400,innerHeight-(document.documentElement.classList.contains('hubFs')?0:56));
@@ -11355,11 +11361,25 @@ function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='
   B.querySelectorAll('.hubW').forEach(el=>hubWidget(el));
   hubScale();hubTick();hubFill()}
 // przenoszenie widżetów: przeciągnięcie za uchwyt na miejsce innego widżetu (także między kolumną a szerokim pasem)
-function hubDnD(B){const u=hubUI();let drag=null;
-  B.querySelectorAll('.hubDrag').forEach(h=>{h.ondragstart=e=>{const w=h.closest('.hubW');drag=w.dataset.w;w.classList.add('hubDragging');try{e.dataTransfer.setData('text/plain',drag);e.dataTransfer.setDragImage(w,20,20)}catch(x){}};
-    h.ondragend=()=>{drag=null;B.querySelectorAll('.hubDragging,.hubDrop').forEach(x=>x.classList.remove('hubDragging','hubDrop'))}});
-  B.querySelectorAll('.hubW').forEach(w=>{w.ondragover=e=>{if(!drag||drag===w.dataset.w)return;e.preventDefault();B.querySelectorAll('.hubDrop').forEach(x=>x.classList.remove('hubDrop'));w.classList.add('hubDrop')};
-    w.ondrop=e=>{e.preventDefault();if(!drag||drag===w.dataset.w)return;const L=u.widgets,a=L.findIndex(x=>x.t===drag),b=L.findIndex(x=>x.t===w.dataset.w);if(a<0||b<0)return;const [m]=L.splice(a,1);L.splice(b,0,m);accSave();hubRender()}})}
+function hubDnD(B){const u=hubUI();
+  /* przenoszenie przesuwa sam widżet za kursorem (bez półprzezroczystej kopii przeglądarki i bez znaku zakazu); w jego miejscu
+     pusta ramka, która przeskakuje przed/za widżet pod kursorem w tej samej kolumnie; po puszczeniu – nowa kolejność */
+  B.querySelectorAll('.hubDrag').forEach(h=>{h.removeAttribute('draggable');h.ondragstart=e=>e.preventDefault();
+    h.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const w=h.closest('.hubW'),L=w.parentElement,r=w.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;
+      const ph=document.createElement('div');ph.className='hubPh';ph.style.height=r.height+'px';if(getComputedStyle(L).flexDirection==='row')ph.style.flex='0 0 '+r.width+'px';
+      L.insertBefore(ph,w);Object.assign(w.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',zIndex:60,pointerEvents:'none',margin:0});
+      w.classList.add('hubLift');document.documentElement.classList.add('hubGrab');try{h.setPointerCapture(e.pointerId)}catch(x){}
+      const row=getComputedStyle(L).flexDirection==='row';
+      const mv=ev=>{w.style.transform=`translate(${ev.clientX-x0}px,${ev.clientY-y0}px)`;
+        const t=document.elementFromPoint(ev.clientX,ev.clientY),o=t&&t.closest('.hubW');if(!o||o===w||o.parentElement!==L)return;
+        const q=o.getBoundingClientRect(),after=row?(ev.clientX>q.left+q.width/2):(ev.clientY>q.top+q.height/2);
+        const ref=after?o.nextSibling:o;if(ref!==ph&&ph.nextSibling!==ref)L.insertBefore(ph,ref)};
+      const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+        document.documentElement.classList.remove('hubGrab');L.insertBefore(w,ph);ph.remove();w.removeAttribute('style');w.classList.remove('hubLift');
+        const dom=[...B.querySelectorAll('.hubW')].map(x=>x.dataset.w),old=u.widgets.map(x=>x.t);
+        const nw=[...dom.map(t=>u.widgets.find(x=>x.t===t)).filter(Boolean),...u.widgets.filter(x=>!dom.includes(x.t))];
+        if(nw.map(x=>x.t).join()!==old.join()){u.widgets=nw;accSave()}};
+      h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)}})}
 // „Dodaj widżet”: lista widżetów, których jeszcze nie ma
 function hubAddWPop(anchor){document.querySelectorAll('.hubPop').forEach(x=>x.remove());const u=hubUI(),have=new Set(u.widgets.map(w=>w.t)),miss=Object.keys(HUB_W).filter(t=>!have.has(t));
   const p=document.createElement('div');p.className='hubPop';p.setAttribute('role','menu');
@@ -11381,7 +11401,8 @@ function hubWidget(el){const t=el.dataset.w,B=el.querySelector('.hubWB');
     B.innerHTML=`<svg class="hubAna" viewBox="0 0 100 100" role="img" aria-label="${esc(trS('Zegar analogowy'))}"><circle cx="50" cy="50" r="47" class="hubAnaF"/><g class="hubAnaK">${ticks}</g><line class="hubAnaH" x1="50" y1="50" x2="50" y2="27"/><line class="hubAnaM" x1="50" y1="50" x2="50" y2="14"/><line class="hubAnaS" x1="50" y1="57" x2="50" y2="12"/><circle cx="50" cy="50" r="2.6" class="hubAnaC"/></svg>`}
   else if(t==='cal')hubCal(B);
   else if(t==='weather')hubWeather(B);
-  else if(t==='notes')hubNotes(B)}
+  else if(t==='notes')hubNotes(B);
+  else if(t==='rem')hubRem(B)}
 // zegary: co sekundę (tylko teksty i obrót wskazówek – bez przebudowy)
 function hubTick(){clearInterval(HUB.tick);const run=()=>{const B=document.getElementById('tdHub');if(!B||TD.view!=='hub'){clearInterval(HUB.tick);return}
     const d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),p=n=>String(n).padStart(2,'0');
@@ -11389,17 +11410,55 @@ function hubTick(){clearInterval(HUB.tick);const run=()=>{const B=document.getEl
     B.querySelectorAll('.hubW-clock .hubWX').forEach(e=>{let v;try{v=new Intl.DateTimeFormat(LANG,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(x){v=d.toDateString()}if(e.textContent!==v)e.textContent=v});
     B.querySelectorAll('.hubAna').forEach(a=>{a.querySelector('.hubAnaH').setAttribute('transform',`rotate(${(h%12)*30+m/2} 50 50)`);a.querySelector('.hubAnaM').setAttribute('transform',`rotate(${m*6+s/10} 50 50)`);a.querySelector('.hubAnaS').setAttribute('transform',`rotate(${s*6} 50 50)`)});
     const day=d.toDateString();if(HUB.calDay&&HUB.calDay!==day)B.querySelectorAll('.hubW-cal .hubWB').forEach(hubCal);
+    if(HUB.remMin!==m){HUB.remMin=m;if(!HUB.remForm)B.querySelectorAll('.hubW-rem .hubWB').forEach(hubRem)}
     B.querySelectorAll('.dClock').forEach(e=>{const v=depClockHTML();if(e.innerHTML!==v)e.innerHTML=v})};
   run();HUB.tick=setInterval(run,1000)}
 // kalendarz: bieżący miesiąc, dziś zaznaczone, niedziele i święta (te same co w rozkładach) czerwone
-function hubCal(B){const d=new Date(),y=d.getFullYear(),mo=d.getMonth(),first=new Date(y,mo,1),n=new Date(y,mo+1,0).getDate(),off=(first.getDay()+6)%7;HUB.calDay=d.toDateString();
+function hubCal(B){const d=new Date(),off0=HUB.calOff||0,first=new Date(d.getFullYear(),d.getMonth()+off0,1),y=first.getFullYear(),mo=first.getMonth(),n=new Date(y,mo+1,0).getDate(),off=(first.getDay()+6)%7;HUB.calDay=d.toDateString();
   let title,wd;try{title=new Intl.DateTimeFormat(LANG,{month:'long',year:'numeric'}).format(first);const f=new Intl.DateTimeFormat(LANG,{weekday:'short'});wd=Array.from({length:7},(_,i)=>f.format(new Date(2024,0,1+i)))}catch(x){title=(mo+1)+'.'+y;wd=['1','2','3','4','5','6','7']}
-  {const X=B.closest('.hubW')&&B.closest('.hubW').querySelector('.hubWX'),v=title.charAt(0).toUpperCase()+title.slice(1);if(X&&X.textContent!==v)X.textContent=v}
-  let h=`<div class="hubCalG">${wd.map(x=>`<span class="hubCalW">${esc(x)}</span>`).join('')}`;
+  title=title.charAt(0).toUpperCase()+title.slice(1);
+  {const X=B.closest('.hubW')&&B.closest('.hubW').querySelector('.hubWX');if(X&&X.textContent)X.textContent=''}
+  /* przypomnienia w kalendarzu: dzień z przypomnieniem ma znacznik; kliknięcie dnia dodaje przypomnienie na ten dzień */
+  const R=hubRemList(),byD=new Map();R.forEach(r=>{const l=byD.get(r.d)||[];l.push(r);byD.set(r.d,l)});const today=hubISO(d);
+  let h=`<div class="hubCalN"><button type="button" class="hubIB" data-cm="-1" title="${esc(trS('Poprzedni miesiąc'))}" aria-label="${esc(trS('Poprzedni miesiąc'))}">${hubIco(HUB_I.lt)}</button><span class="hubCalT">${esc(title)}</span><button type="button" class="hubIB" data-cm="1" title="${esc(trS('Następny miesiąc'))}" aria-label="${esc(trS('Następny miesiąc'))}">${hubIco(HUB_I.gt)}</button></div><div class="hubCalG">${wd.map(x=>`<span class="hubCalW">${esc(x)}</span>`).join('')}`;
   for(let i=0;i<off;i++)h+='<span></span>';
-  for(let k=1;k<=n;k++){const iso=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(k).padStart(2,'0'),dow=(off+k-1)%7;let hol=false;try{hol=isHoliday(iso)}catch(x){}
-    h+=`<span class="${k===d.getDate()?'hubCalD':''}${dow===6||hol?' hubCalH':''}">${k}</span>`}
-  B.innerHTML=h+'</div>'}
+  for(let k=1;k<=n;k++){const iso=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(k).padStart(2,'0'),dow=(off+k-1)%7;let hol=false;try{hol=isHoliday(iso)}catch(x){}const rs=byD.get(iso);
+    h+=`<button type="button" data-iso="${iso}" class="hubCalB${iso===today?' hubCalD':''}${dow===6||hol?' hubCalH':''}${rs?' hubCalR':''}" title="${esc(rs?rs.map(r=>(r.h?r.h+' ':'')+r.t).join('\n'):trS('Dodaj przypomnienie'))}">${k}</button>`}
+  B.innerHTML=h+'</div>';
+  B.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{HUB.calOff=(HUB.calOff||0)+(+b.dataset.cm);hubCal(B)});
+  B.querySelectorAll('[data-iso]').forEach(b=>b.onclick=()=>hubRemOpen(b.dataset.iso))}
+// przypomnienia: lista według daty i godziny; dodawanie w widżecie (data strzałkami albo kliknięciem dnia w kalendarzu, godzina opcjonalna)
+function hubRemList(){const u=hubUI();if(!Array.isArray(u.rem))u.rem=[];return u.rem}
+const hubISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function hubRemOpen(iso){const u=hubUI();HUB.remForm={d:iso};if(!u.widgets.some(w=>w.t==='rem')){u.widgets.push({t:'rem'});accSave();hubRender();return}
+  document.querySelectorAll('#tdHub .hubW-rem .hubWB').forEach(hubRem)}
+function hubRemRefresh(){document.querySelectorAll('#tdHub .hubW-rem .hubWB').forEach(b=>{if(!HUB.remForm)hubRem(b)});document.querySelectorAll('#tdHub .hubW-cal .hubWB').forEach(hubCal)}
+function hubRem(B){const L=hubRemList(),now=new Date(),today=hubISO(now),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const fd=iso=>{const [Y,M,D]=iso.split('-').map(Number);try{return new Intl.DateTimeFormat(LANG,{weekday:'short',day:'numeric',month:'short'}).format(new Date(Y,M-1,D))}catch(x){return D+'.'+M+'.'}};
+  const W=B.closest('.hubW'),X=W&&W.querySelector('.hubWX');
+  if(X&&!X.querySelector('[data-radd]'))X.innerHTML=`<button type="button" class="hubIB" data-radd title="${esc(trS('Dodaj przypomnienie'))}" aria-label="${esc(trS('Dodaj przypomnienie'))}">${hubIco(HUB_I.plus)}</button>`;
+  L.sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));
+  const F=HUB.remForm;
+  const list=L.length?L.map(r=>{const past=r.d<today||(r.d===today&&r.h&&r.h<=hm);
+      return `<div class="hubRemI${past?' past':r.d===today?' today':''}"><span class="hubRemD">${esc(r.d===today?trS('Dzisiaj'):fd(r.d))}${r.h?' '+esc(r.h):''}</span><span class="hubRemT">${esc(r.t)}</span><button type="button" class="hubIB" data-rdel="${esc(r.id)}" title="${esc(trS('Usuń przypomnienie'))}" aria-label="${esc(trS('Usuń przypomnienie'))}">${hubIco(HUB_I.x,16)}</button></div>`}).join('')
+    :F?'':`<p class="hubRemNone">${esc(trS('Brak przypomnień.'))}</p>`;
+  const form=F?`<div class="hubRemF"><input type="text" class="tdIn hubRemIn" maxlength="120" placeholder="${esc(trS('Treść przypomnienia'))}" aria-label="${esc(trS('Treść przypomnienia'))}" value="${esc(F.t||'')}">
+    <div class="hubRemDt"><button type="button" class="hubIB" data-rd="-1" title="${esc(trS('Poprzedni dzień'))}" aria-label="${esc(trS('Poprzedni dzień'))}">${hubIco(HUB_I.lt)}</button><span class="hubRemDv">${esc(F.d===today?trS('Dzisiaj'):fd(F.d))}</span><button type="button" class="hubIB" data-rd="1" title="${esc(trS('Następny dzień'))}" aria-label="${esc(trS('Następny dzień'))}">${hubIco(HUB_I.gt)}</button>
+    <input type="text" class="tdIn hubRemH" inputmode="numeric" maxlength="5" placeholder="${esc(trS('gg:mm'))}" aria-label="${esc(trS('Godzina'))}" value="${esc(F.h||'')}">
+    <button type="button" class="hubIB" data-rok title="${esc(trS('Zapisz'))}" aria-label="${esc(trS('Zapisz'))}">${hubIco(HUB_I.ok)}</button><button type="button" class="hubIB" data-rx title="${esc(trS('Anuluj'))}" aria-label="${esc(trS('Anuluj'))}">${hubIco(HUB_I.x)}</button></div></div>`:'';
+  B.innerHTML=form+`<div class="hubRemL">${list}</div>`;
+  const keep=()=>{const t=B.querySelector('.hubRemIn'),h=B.querySelector('.hubRemH');if(F){if(t)F.t=t.value;if(h)F.h=h.value}};
+  if(X)X.querySelector('[data-radd]').onclick=()=>{HUB.remForm=HUB.remForm||{d:today};hubRem(B);const t=B.querySelector('.hubRemIn');t&&t.focus()};
+  B.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{const u=hubUI();u.rem=L.filter(r=>r.id!==b.dataset.rdel);accSave();hubRemRefresh();if(HUB.remForm)hubRem(B)});
+  if(!F)return;const t=B.querySelector('.hubRemIn'),hh=B.querySelector('.hubRemH');
+  B.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{keep();const [Y,M,D]=F.d.split('-').map(Number);F.d=hubISO(new Date(Y,M-1,D+(+b.dataset.rd)));hubRem(B)});
+  hh.oninput=()=>{let v=hh.value.replace(/[^\d]/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+':'+v.slice(2);if(hh.value!==v)hh.value=v};
+  const save=()=>{keep();const tx=(F.t||'').trim();if(!tx){t.focus();return}let h=(F.h||'').trim();
+    if(h){const m=/^(\d{1,2}):?(\d{2})$/.exec(h);if(!m||+m[1]>23||+m[2]>59){hh.focus();hh.select();return}h=m[1].padStart(2,'0')+':'+m[2]}
+    L.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:tx,d:F.d,h});HUB.remForm=null;accSave();hubRemRefresh()};
+  B.querySelector('[data-rok]').onclick=save;B.querySelector('[data-rx]').onclick=()=>{HUB.remForm=null;hubRem(B)};
+  [t,hh].forEach(e=>e.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();save()}else if(ev.key==='Escape'){HUB.remForm=null;hubRem(B)}});
+  if(document.activeElement===document.body||!B.contains(document.activeElement))t.focus()}
 // pogoda: Open-Meteo (bez klucza, CC BY 4.0 – podpis w widżecie), dla środka miasta wyliczonego z przystanków; odświeżana co 30 min
 const HUB_WX={0:['Bezchmurnie','sun'],1:['Przeważnie słonecznie','sun'],2:['Częściowe zachmurzenie','pc'],3:['Pochmurno','cloud'],45:['Mgła','fog'],48:['Mgła','fog'],51:['Mżawka','rain'],53:['Mżawka','rain'],55:['Mżawka','rain'],56:['Marznąca mżawka','rain'],57:['Marznąca mżawka','rain'],61:['Słaby deszcz','rain'],63:['Deszcz','rain'],65:['Ulewa','rain'],66:['Marznący deszcz','rain'],67:['Marznący deszcz','rain'],71:['Słaby śnieg','snow'],73:['Śnieg','snow'],75:['Intensywny śnieg','snow'],77:['Śnieg','snow'],80:['Przelotny deszcz','rain'],81:['Przelotny deszcz','rain'],82:['Ulewa','rain'],85:['Przelotny śnieg','snow'],86:['Przelotny śnieg','snow'],95:['Burza','storm'],96:['Burza z gradem','storm'],99:['Burza z gradem','storm']};
 const HUB_WXI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',pc:'<path d="M9 4.5a4 4 0 0 1 6.6 3"/><path d="M8 19h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6-1A4.5 4.5 0 0 0 8 19z"/>',
