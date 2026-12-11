@@ -195,3 +195,7 @@
 - **Koraliki – odgałęzienia wariantów w jednolitym jasnym kolorze**: obrys półprzezroczysty (`stroke-opacity`) nakładał się w miejscach
   styku (kropka na linii, skrzyżowane odcinki) i wychodził ciemniej niż reszta. Teraz pełny jasny kolor `korPale(lc)` bez `stroke-opacity`.
   Test: t/palet.js (N=127, warianty włączone) – w SVG nie ma `stroke-opacity` .38/.45, zrzut kropki na odgałęzieniu jednolity.
+- **Spójność wyglądu (przegląd 12.2026)**: jeden przycisk główny – tło `var(--fg)`, tekst `var(--bg)` (jak `.accBtn.pri`), nie czerwony `--brand`;
+  tytuły sekcji 1,35rem/700 (`.boardH`, `.jpSide h2`, `.tdBody>h2`), nagłówki podsekcji .98rem/600 (`.side h2`, `.notes h3`); przyciski
+  ikon w treści `var(--ib)` (nie stałe 40 px); przyciski mapy Połączeń z klasą `mapZoom` (te same co w Mapie, nie osobny styl `.jpZoom`);
+  ikony w przyciskach opcji 18 px. Test: t/audit2.js (zaokrąglenia, cienie, kolory przycisków, rozmiary nagłówków we wszystkich widokach) i t/vfix.js.

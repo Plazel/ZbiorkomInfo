@@ -356,7 +356,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .mselBtn::after{content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
 .mselList{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:100%;width:max-content;max-width:min(360px,calc(100vw - 32px));max-height:300px;overflow:auto;margin:0;padding:6px 0;list-style:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .mselList label{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}.mselList label:hover{background:var(--panel)}
-.spHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spMapBtn{margin-left:auto;display:inline-grid;place-items:center;width:40px;height:40px;padding:0}
+.spHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spMapBtn{margin-left:auto;display:inline-grid;place-items:center;width:var(--ib,38px);height:var(--ib,38px);padding:0;box-sizing:border-box}
 .stopPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);gap:28px;align-items:start}
 @media (max-width:900px){.stopPage{grid-template-columns:1fr}.stopPage>.miniBoard{order:-1}}
 .spLines{list-style:none;margin:0;padding:0}
@@ -407,7 +407,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .mins span.cxl,.cxl{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}.mins span.cxl{opacity:.75}.jpBadge.cx{background:#c62828}.chip.cxl{opacity:.55}
 .empty{padding:16px;color:var(--muted);font-size:.9rem}
 .notes{padding:26px 16px 10px;border-top:1px solid var(--line)}
-.notes h3{font-family:var(--font-display);font-weight:500;font-size:1.3rem;margin:0 0 12px}
+.notes h3{font-family:var(--font-display);font-weight:600;font-size:.98rem;margin:8px 0 14px}
 .notes p{margin:0 0 8px;max-width:90ch;font-size:.92rem;color:var(--muted)}
 .notes b.k{color:var(--accent);display:inline-block;min-width:22px}
 .tools{display:flex;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap}@media (max-width:760px){.lhead .tools,.fromto2+.tools{margin:0 auto;justify-content:center;flex-basis:100%}}
@@ -823,7 +823,8 @@ header.top .themebar>.setWrap>.setPanel,header.top .themebar>.langWrap>.langMenu
 .dbdDev{position:relative}.dbdBEd{position:absolute;box-sizing:border-box;border:0;background:transparent;color:transparent;caret-color:transparent;font:700 1.1rem Roboto,sans-serif;padding:0;border-radius:0;outline:none;resize:none;overflow:hidden;opacity:.01;cursor:text}.dbdEdOn #dbdMx{outline:2px solid var(--brand);outline-offset:2px}.dbdBEd[hidden]{display:none}
 .dbdFdCur>div{display:flex;align-items:center;justify-content:flex-start!important;gap:8px}.dbdFdCur .dbdUp{width:auto!important;flex:none;border:0!important;background:none;padding:4px;margin:0 4px 0 0;cursor:pointer;color:var(--fg);display:inline-grid;place-items:center}
 @media (max-width:760px){.dbdGrid{grid-template-columns:minmax(0,1fr)!important}.dbdGrid>*{grid-column:1/-1!important}}
-.jpOptB{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.jpOptB svg{flex:none}.jpOptP{display:flex;flex-direction:column;gap:8px;left:0;right:auto}.jpOptP label{display:flex;align-items:center;gap:8px}.jpOptP b{margin-top:4px}
+.jpOptB{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.jpOptB svg{flex:none}
+.jpWhen .tpBtn>svg{width:18px;height:18px;flex:none}.jpOptP{display:flex;flex-direction:column;gap:8px;left:0;right:auto}.jpOptP label{display:flex;align-items:center;gap:8px}.jpOptP b{margin-top:4px}
 .jmIc{display:inline-flex;width:20px;height:20px;flex:none;color:var(--fg)}.jmIc svg{width:20px;height:20px}
 #jpPrefP{gap:0;padding:4px 0}#jpPrefP>b{display:none}#jpPrefP>label:not(.sw-depot){display:block;cursor:pointer;padding:8px 12px;margin:0;gap:0;border-left:3px solid transparent}#jpPrefP>label:not(.sw-depot):hover{background:var(--hover,rgba(127,127,127,.12))}
 #jpPrefP>label:not(.sw-depot):has(input:checked){border-left-color:var(--fg);font-weight:600;background:rgba(127,127,127,.1)}#jpPrefP input[type=radio]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
@@ -1177,7 +1178,7 @@ html.flat button.plus.hubTop[aria-pressed=true] svg,html.flat button.plus.hubTop
 .hubWrap .hubDep .dTitle .dClock{font-size:calc(17px*var(--hk))}
 .hubOne .hubDep .dTitle b,.hubOne .hubDep .dTitle .dClock{font-size:calc(22px*var(--hk))}
 @media (max-width:760px){.hubS-a,.hubS-b,.hubS-c{grid-template-columns:minmax(0,1fr);grid-template-areas:"hi" "main" "wide" "side";grid-template-rows:none}.hubS-b .hubSide{align-self:auto}.hubBgG{grid-template-columns:repeat(2,minmax(0,1fr))}.hubOne .hubDep{--rowh:calc(42px*var(--hk));--c-badge:calc(46px*var(--hk));--c-time:calc(74px*var(--hk));--c-code:calc(92px*var(--hk))}.hubOne .hubDep .dCode{font-size:calc(14px*var(--hk))}.hubOne .hubDep .dTitle b,.hubOne .hubDep .dTitle .dClock{font-size:calc(18px*var(--hk))}}
-.tdBody>h2{font-size:1.4rem;margin:0 0 4px}
+.tdBody>h2{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}.tdBody>h2.newsH{margin-bottom:14px}
 .admMsgs{display:flex;flex-direction:column;gap:6px;margin:6px 0}#admMk>:not(.admTiles):not(.admH){max-width:780px;width:100%;margin-left:0;margin-right:0;box-sizing:border-box}#admMk>h3:first-child{margin-top:0}#admMk .admHRow h3{margin:0;line-height:1.25}#admMk .accRow{align-items:center}#admMk .admLB{display:inline-flex;align-items:center;gap:8px}#admMk .admLB svg{flex:none}.admOk:empty{display:none}.admHRow .admOk{margin-left:auto;font-size:.85rem}.admOk.ok{background:#e4f5e8;border:1px solid #a9dbb4;color:#1d5a2b;padding:4px 12px}:root[data-theme=dark] .admOk.ok{background:#1f3a26;border-color:#3d7a4c;color:#cdebd4}.awList{display:flex;flex-direction:column;border:1px solid var(--line)}.awList:empty{display:none}.awI{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}.awI:first-child{border-top:0}.awHd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .awStops{list-style:none;margin:0;padding:0;border:1px solid var(--line)}.awS{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;border-top:1px solid var(--line)}.awS:first-child{border-top:0}.awN{flex:1;min-width:0}.awS.off .awN{text-decoration:line-through;color:var(--muted)}.awS.ins{box-shadow:inset 4px 0 0 #f0a400}.awS.ins .awN{font-weight:600}.awS .awN{cursor:pointer}.awS.anc{box-shadow:inset 4px 0 0 var(--brand)}.awS.anc .awN{font-weight:700}
 .awTx{position:relative;flex:1 1 auto;min-width:0;display:block;width:100%;max-width:560px;margin-left:16px}.awTx input{position:relative;width:100%;box-sizing:border-box;background:transparent;font:inherit}.awGh{position:absolute;inset:0;padding:inherit;display:flex;align-items:center;color:var(--muted);white-space:pre;overflow:hidden;pointer-events:none;font:inherit}.awFoot{justify-content:center}
@@ -1383,7 +1384,7 @@ button.gnRow{cursor:default}button.gnRow.pick{cursor:pointer}
 @media (max-width:760px){.guideModal{left:0;bottom:calc(60px + env(safe-area-inset-bottom,0px))}}
 .jpModal{position:fixed;left:var(--rail-w);top:var(--top-h);right:0;bottom:0;z-index:34;background:var(--bg);display:grid;grid-template-columns:min(520px,48vw) 1fr}
 .jpSide{overflow:auto;border-right:1px solid var(--line);padding:16px 16px 40px}
-.jpSide h2{font-size:1.15rem;margin:0 0 12px}.jpGrab{display:none}
+.jpSide h2{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;margin:0 0 12px}.jpGrab{display:none}
 .jpPts{position:relative;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 .jpPtL{display:flex;flex-direction:column;gap:8px}
 .jpPt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 8px}
@@ -1416,7 +1417,7 @@ button.gnRow{cursor:default}button.gnRow.pick{cursor:pointer}
 .jpWhen select,.jpWhen input{font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .jpPrefLine{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);margin:2px 0 12px}
 .jpPrefLine button{border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:.82rem;padding:0;text-decoration:underline}
-.jpGo{width:100%;border:0;border-radius:10px;background:var(--brand,#d71920);color:#fff;font:600 .98rem var(--font-body);padding:11px;cursor:pointer}
+.jpGo{width:100%;border:0;border-radius:10px;background:var(--fg);color:var(--bg);font:600 .98rem var(--font-body);padding:11px;cursor:pointer}
 .jpGo:disabled{opacity:.6;cursor:progress}
 .jpMsg{margin:10px 0 0}
 .jpRes{list-style:none;margin:14px 0 0;padding:0}
@@ -1437,8 +1438,7 @@ button.gnRow{cursor:default}button.gnRow.pick{cursor:pointer}
 .jpMap{position:relative;overflow:hidden;background:var(--bm-land);touch-action:none}
 .jpMap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;transform-origin:50% 50%;will-change:transform}
 .jpPick{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:.82rem;box-shadow:0 2px 10px rgba(0,0,0,.1)}
-.jpZoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
-.jpZoom button{border:0;background:var(--bg);color:var(--fg);width:34px;height:34px;font-size:1.1rem;cursor:pointer}.jpZoom button+button{border-top:1px solid var(--line)}
+.jpZoom{z-index:2}
 .mapAttr.jpAttr2{bottom:8px!important;z-index:2}
 .jpSet{display:flex;flex-direction:column;gap:6px;font-size:.88rem}.jpSet b{font-size:.78rem;color:var(--muted);font-weight:500;margin-top:4px}
 .jpSet label{display:flex;align-items:center;gap:8px;cursor:pointer}
@@ -1502,7 +1502,7 @@ button.gnRow{cursor:default}button.gnRow.pick{cursor:pointer}
   /* journey planner: a smaller map, the form right under it */
   .jpModal{grid-template-rows:var(--jpMapH,34vh) auto}
   /* the form's top edge: drawn down (or up) with a finger, the map above it grows (or shrinks) */
-  .jpGrab{display:block;margin:-16px -16px 2px;padding:8px 0 10px;touch-action:none;cursor:ns-resize}.jpGrab i{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+  .jpGrab{display:block;margin:-16px -16px 2px;padding:8px 0 10px;touch-action:none;cursor:ns-resize}.jpGrab i{display:block;width:44px;height:4px;border-radius:0;background:var(--line);margin:0 auto}
   /* the views over the whole screen end where the bottom bar begins (taller with the phone's gesture area) */
   .mapModal,.depModal,.toolsDr,.jpModal{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
   .jpSide{padding-bottom:24px}
@@ -1947,7 +1947,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
   <ol class="jpRes" id="jpRes"></ol>
  </div>
  <div class="jpMap" id="jpMap"><canvas id="jpCv"></canvas>
-  <div class="jpZoom"><button type="button" id="jpIn" aria-label="Przybliż"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" id="jpOut" aria-label="Oddal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+  <div class="jpZoom mapZoom"><button type="button" id="jpIn" aria-label="Przybliż"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" id="jpOut" aria-label="Oddal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
   <p class="mapAttr jpAttr2">Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">autorzy OpenStreetMap</a>, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></p></div>
 </div>
 <div class="alertDlg depDlg accDlg" id="persDlg" hidden role="dialog" aria-modal="true" aria-labelledby="persDlgT"><div class="depBox alertBox"><div class="depHead"><h2 id="persDlgT">Personalizacja</h2><button type="button" class="depX" id="persClose" aria-label="Zamknij">×</button></div><div class="depBody" id="persBody"></div><div hidden id="persKeep"></div></div></div><div class="alertDlg depDlg accDlg" id="accDlg" hidden role="dialog" aria-modal="true" aria-labelledby="accDlgT"><div class="depBox alertBox"><div class="depHead"><h2 id="accDlgT">Konto</h2><button type="button" class="depX" id="accClose" aria-label="Zamknij">×</button></div><div class="depBody" id="accBody"></div></div></div><div class="alertWrap" id="alertBar" hidden></div><div class="alertDlg depDlg" id="alertDlg" hidden role="dialog" aria-modal="true" aria-labelledby="alertDlgT"><div class="depBox alertBox"><div class="depHead"><h2 id="alertDlgT">Zmiany w ruchu</h2><button type="button" class="depX" id="alertClose" aria-label="Zamknij">×</button></div><div class="depBody" id="alertBody"></div></div></div>
@@ -2234,7 +2234,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1796943121;
+const APP_BUILD=1797028457;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
