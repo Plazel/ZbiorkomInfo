@@ -831,6 +831,8 @@ NLNO = {
     'Standardowy': ('Standaard', 'Standard'),
     'Rozmiar wiersza dolnego': ('Grootte van de onderste rij', 'Størrelse på nederste rad'),
     'Mały': ('Klein', 'Liten'),
+    'Średni': ('Middel', 'Middels'),
+    'Duży': ('Groot', 'Stor'),
     'Wyrównanie kierunku': ('Uitlijning van de bestemming', 'Justering av destinasjonen'),
     'Wyrównaj do lewej': ('Links uitlijnen', 'Venstrejuster'),
     'Wyśrodkuj': ('Centreren', 'Midtstill'),

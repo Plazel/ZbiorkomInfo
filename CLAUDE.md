@@ -214,3 +214,14 @@
 - **Hub – przypomnienia** (`hubUI().rem`, widżet `rem`): data strzałkami albo kliknięciem dnia w kalendarzu (dodaje widżet, jeśli go nie ma), godzina
   wpisywana (bez systemowego wybieraka). Kalendarz: przełączanie miesięcy (`HUB.calOff`), znacznik pod dniem z przypomnieniem. Test: t/hubrem.js.
 - **i18n_src.py – kolejność języków w ROWS: pl, en, de, sk, cs** (wcześniej dopisano „Pasek z nazwami miast” z cs i sk zamienionymi). NLNO: (nl, no).
+- **Wstawianie CSS do index.html: NIE przed pierwszym `</style>`** – pierwszy taki tekst jest w napisie `document.write('<style id="thBoot">…</style>')`
+  w skrypcie `<head>` (motyw ciemny przed startem); wstawka tam psuje skrypt startowy. Wstawiać przed `</style>` bloku z regułami, do których się dopisuje.
+- **Mapa – przystanki tylko w dawnym kadrze**: renderLabels liczy przystanki dla widoku z chwili rysowania, a część zmian widoku (śledzenie pojazdu
+  `runCenter`, dopasowanie, powrót) wołała samo `applyVB()` bez renderLabels – po oddaleniu/przesunięciu przystanki były tylko tam, gdzie wcześniej
+  widok. Teraz applyVB po 120 ms porównuje `MAP.lblVB` (widok ostatniego renderLabels) z `MAP.vb` i rysuje ponownie. Test: t/runf.js.
+- **Śledzony pojazd**: bez numeru linii obok symbolu i bez symboli linii przy krańcach (`term` pusty dla `vs.l==='run'`) – numer jest w nagłówku.
+- **Hub „Kafelki” – siatka** (`hubGridRender`, `hubPack`, `hubGridDnD`): 12 kolumn (8 przy ≥600 px, 4 na telefonie: mały – pół, średni/duży – cała),
+  wiersz 64 px·hk; `u.grid[klucz]={s,x,y}` (klucz: typ widżetu albo `st:<id przystanku>` – przystanki mają stałe `id`); rozmiary w `HUB_SZ` (na typ),
+  zawartość wg `data-sz` kafelka (CSS + hubCal/hubRem/hubFill). Pakowanie „grawitacją w górę” – brak dziur i nakładania. Test: t/hubgrid.js
+  (rozmiary s/m/l bez przewijania treści, zmiana rozmiaru, przeniesienie, 0 nałożeń) i t/hubt.js.
+- **Hub na tle**: widżety, tablice i pasek powitania z matowego szkła (`--hubGlass` = `--bg` 80 % + `backdrop-filter`), nie białe prostokąty.

@@ -880,6 +880,8 @@ ROWS = [
     ('Standardowy', 'Standard', 'Standard', 'Štandardný', 'Standardní'),
     ('Rozmiar wiersza dolnego', 'Size of the bottom row', 'Größe der unteren Zeile', 'Veľkosť dolného riadku', 'Velikost dolního řádku'),
     ('Mały', 'Small', 'Klein', 'Malý', 'Malý'),
+    ('Średni', 'Medium', 'Mittel', 'Stredný', 'Střední'),
+    ('Duży', 'Large', 'Groß', 'Veľký', 'Velký'),
     ('Wyrównanie kierunku', 'Alignment of the destination', 'Ausrichtung des Ziels', 'Zarovnanie smeru', 'Zarovnání směru'),
     ('Wyrównaj do lewej', 'Align left', 'Linksbündig', 'Zarovnať doľava', 'Zarovnat doleva'),
     ('Wyśrodkuj', 'Centre', 'Zentrieren', 'Vycentrovať', 'Vystředit'),
