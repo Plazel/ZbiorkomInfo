@@ -199,3 +199,9 @@
   tytuły sekcji 1,35rem/700 (`.boardH`, `.jpSide h2`, `.tdBody>h2`), nagłówki podsekcji .98rem/600 (`.side h2`, `.notes h3`); przyciski
   ikon w treści `var(--ib)` (nie stałe 40 px); przyciski mapy Połączeń z klasą `mapZoom` (te same co w Mapie, nie osobny styl `.jpZoom`);
   ikony w przyciskach opcji 18 px. Test: t/audit2.js (zaokrąglenia, cienie, kolory przycisków, rozmiary nagłówków we wszystkich widokach) i t/vfix.js.
+- **Mapa – przystanki i etykiety (12.2026)**: przy oddaleniu powyżej `SYM_K1` przystanki jako kropki (jedna ścieżka na kolor, `vector-effect:
+  non-scaling-stroke` – stała wielkość w pikselach także w klatkach przybliżania); etykiety „wszystkie albo żadna”: do `SYM_KL` każdy
+  przystanek ma nazwę (12 miejsc wokół symbolu, a bez wolnego – miejsce z najmniejszym nakładaniem), dalej żadnych; perony osobno (`split`) –
+  każdy peron z nazwą i numerem ze znakiem słupka (`g.msp`). Wszystkie pociągi (SKM, S-Bahn, Esko, kolej) jednym zielonym symbolem `SYM_R`.
+  Przycisk czyszczenia (#mapClear) przenoszony przez renderMapList do wiersza Kafelki/Lista – referencję brać PRZED `box.innerHTML=''`.
+  Test: t/np.js (Nowy Port i Śródmieście przy kilku przybliżeniach – liczba symboli = liczba etykiet), t/mtop.js.

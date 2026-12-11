@@ -431,7 +431,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .mlh:first-child{margin-top:0}
 .mlc{display:flex;flex-wrap:wrap;gap:6px}
 .mlc .chip{cursor:pointer;flex:none}
-.mlMode{margin:0 0 8px;display:inline-flex}.mlMode button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.mlMode{margin:0 0 8px;display:inline-flex}
+.mlTop{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin:0 0 8px}.mlTop .mlMode{margin:0}.mlTop .mapErase{width:33px;height:auto;min-height:0;box-sizing:border-box;flex:none}.mlMode button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 .mlc.mll{flex-direction:column;flex-wrap:nowrap;gap:4px}.mlr{display:flex;align-items:center;gap:10px;font-size:.86rem;line-height:1.25;cursor:pointer}.mlr span{min-width:0}
 .mlc .chip.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
 .mlc .chip.off{opacity:.3}
@@ -506,6 +507,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 #mapLabels .msn{font-size:14px;font-weight:500;fill:var(--fg)}
 #mapLabels .mss{pointer-events:auto;cursor:pointer}
 #mapLabels .msp{font-weight:700;fill:var(--muted)}
+#mapLabels g.msp{fill:none;stroke:var(--muted);stroke-width:1.5}#mapLabels .msd,#mapLabels .msdW{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}#mapLabels .msd{stroke-width:5}#mapLabels .msdW{stroke:var(--bg);stroke-width:7.5}
 #mapLabels .mss text{stroke:none;font-family:Roboto,"Segoe UI",sans-serif;font-weight:900;font-size:12.5px;text-anchor:middle}
 #mapLabels .mss text.s{font-size:7.8px;font-weight:900}
 #mapLabels .ms0{fill:#fff;stroke-width:2.5px}#mapLabels .mk{fill:var(--bg);stroke-width:2.5px}:root:not([data-theme=dark]) #mapLabels .mk{fill:#fff}
@@ -1882,7 +1884,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 <div class="mapModal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
  <div class="mapHead"><div class="seg mapViews" role="group" aria-label="Widok"><button type="button" data-mv="osm">Mapa</button><button type="button" data-mv="schema">Schemat</button><button type="button" data-mv="schemaN" class="mvHid" hidden>Linie nocne</button><button type="button" data-mv="veh">Pojazdy</button></div><button type="button" class="vehEst" id="vehEst" hidden aria-expanded="false"></button><h2 id="mapTitle">Schemat sieci</h2><span id="mapStatus" class="hint"></span>
   <label class="mapNightL" style="display:none"><input type="checkbox" id="mapNight"> linie nocne</label>
-  <button class="btn mapErase mapGuideB" type="button" id="mapGuide" hidden title="Otwórz w mSIP" aria-label="Otwórz w mSIP"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--bg)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></button><button class="btn mapErase" type="button" id="mapClear" disabled title="Wyczyść podświetlenie" aria-label="Wyczyść podświetlenie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20.5 3.6 15.6a1.5 1.5 0 0 1 0-2.1L13.4 3.7a1.5 1.5 0 0 1 2.1 0l4.8 4.8a1.5 1.5 0 0 1 0 2.1L10.6 20.5z"/><path d="M8.5 20.5H21M8.6 8.6l6.8 6.8"/></svg></button><button class="btn mapErase mapRunX" type="button" id="mapRunX" title="Zamknij" aria-label="Zamknij"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="btn mapErase mapGuideB" type="button" id="mapGuide" hidden title="Otwórz w mSIP" aria-label="Otwórz w mSIP"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--bg)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></button><button class="btn mapErase" type="button" id="mapClear" disabled title="Wyczyść podświetlenie" aria-label="Wyczyść podświetlenie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10M3 12h7M3 17h10"/><path d="M15.5 10.5l5 5M20.5 10.5l-5 5"/></svg></button><button class="btn mapErase mapRunX" type="button" id="mapRunX" title="Zamknij" aria-label="Zamknij"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button class="btn" type="button" id="mapClose" aria-label="Zamknij schemat" style="display:none">✕ Zamknij</button></div>
  <div class="mapBody"><button type="button" id="mlTog" aria-expanded="false" aria-controls="mapList"><span>Lista linii</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><aside id="mapList" aria-label="Linie do podświetlenia"></aside><div id="mlRes" role="separator" aria-orientation="vertical" aria-label="Szerokość listy linii" title="Przeciągnij, aby zmienić szerokość listy"></div>
   <div class="mapArea"><div id="mapRot"><canvas id="mapBase" aria-hidden="true"></canvas><svg id="mapSvg" preserveAspectRatio="xMidYMid meet"></svg></div>
@@ -2234,7 +2236,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797028457;
+const APP_BUILD=1797029565;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4243,15 +4245,11 @@ function buildLabels(){
 // ---- stops on the map (no line chosen): a round sign per kind of transport, as at the stops themselves ----
 // bus and trolleybus A (blue), tram T (red), Tricity SKM as S (S1 dark green, S2/S22 dark red, both: half and half),
 // metro M in the line's colour, other trains S (S-lines) or K in the line's colour
-const SYM_A='#2f63ad',SYM_T='#d71920',SKM_S1='#0b6b39',SKM_S2='#8d1b21';
+const SYM_A='#2f63ad',SYM_T='#d71920',SYM_R='#1d8a3e',SKM_S1='#0b6b39',SKM_S2='#8d1b21';
 function symKey(r){
   if(r.t==='rail'){
     if(r.cat==='metro')return {o:0,t:'M',c:colOf(r)};
-    if((r.c||[]).some(c=>c==='gda'||c==='gdy'||c==='sop')&&/^S\d/.test(r.n))return {o:1,t:'S',c:r.n==='S1'?SKM_S1:SKM_S2};
-    if((r.c||[]).includes('prg')&&/^S\d/.test(r.n))return {o:1,t:'ESKO',c:'#00377a'};   // Prague: the Esko sign
-    if(/^SKA\d/.test(r.n))return {o:1,t:'S',c:colOf(r)};   // Kraków: SKA as S in the line's colour
-    if(!/^S\d/.test(r.n))return {o:1,t:'TRAIN',c:colOf(r)};   // other trains (Krynica: PKP, Polregio): a square with a train
-    return {o:1,t:'S',c:colOf(r)}}
+    return {o:1,t:'TRAIN',c:SYM_R}}   /* SKM, S-Bahn, Esko i zwykła kolej – jeden zielony symbol pociągu */
   if(r.t==='tram')return {o:2,t:'T',c:SYM_T};
   if(r.cat==='ferry')return {o:2.5,t:'F',c:'#0277bd'};
   return {o:3,t:'A',c:SYM_A}}
@@ -4311,7 +4309,7 @@ function symSVG_ring(o,x){const R=9.2,W=2.5;
   return ring+tx}
 const SYM_Y=(12.5*.3555).toFixed(2);
 function symsSVG(sy){const n=sy.length,st=21;const hw=(n-1)*st/2+11;return `<rect x="${-hw}" y="-11" width="${2*hw}" height="22" fill="transparent"/>`+sy.map((o,i)=>symSVG(o,+((i-(n-1)/2)*st).toFixed(1))).join('')}
-const SYM_K1=.13,SYM_K2=.012;   // map units per pixel: stops appear below K1 (about 14 m/px), single platforms below K2 (about 2.5 m/px)
+const SYM_K1=.13,SYM_K2=.012,SYM_KL=.03;   // map units per pixel: stops appear below K1 (about 14 m/px), single platforms below K2 (about 2.5 m/px)
 // ---- symbole przystanków jako trwałe elementy (klucz: zespół albo peron): przy przybliżaniu zostają na miejscu i tylko
 // zmieniają skalę (nie znikają na czas ruchu), a przy przejściu ze scalonego przystanku na perony i z powrotem płynnie się
 // rozchodzą / schodzą do jednego punktu; pojawiające się i znikające – zanikają łagodnie
@@ -4346,10 +4344,16 @@ function labelsZoom(k){const g=document.getElementById('mapLabels');if(!g)return
 // (w czasie przybliżania: tylko skala symboli – co klatkę, bez przebudowy)
 function symsZoom(){const k0=unitsPerPx();labelsZoom(k0);const S=MAP.symDG;if(!S||!S.isConnected||!MAP.symD)return;const k=k0;for(const e of MAP.symD.values()){const t=symTr(e.x,e.y,k);if(e.tr!==t){e.el.setAttribute('transform',t);e.tr=t}}}
 function renderStopSyms(g,k,v){const LY=symLayers(g);
-  if(k>SYM_K1||!MAP.stopG){LY.N.replaceChildren();symSync(LY.S,[],k);return}
+  if(!MAP.stopG){LY.N.replaceChildren();symSync(LY.S,[],k);return}
+  /* przy dużym oddaleniu przystanki jako małe kropki w kolorze rodzaju transportu (jak pojazdy w widoku pojazdów), nie znikają */
+  if(k>SYM_K1){symSync(LY.S,[],k);const m0=20*k,byC=new Map();
+    MAP.stopG.forEach(G=>{if(G.x<v.x-m0||G.x>v.x+v.w+m0||G.y<v.y-m0||G.y>v.y+v.h+m0)return;const c=(G.sy[0]&&G.sy[0].cs[0])||SYM_A;
+      byC.set(c,(byC.get(c)||'')+`M${G.x.toFixed(2)} ${G.y.toFixed(2)}h0`)});
+    const order=[SYM_A,SYM_T,SYM_R];const cs=[...byC.keys()].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+    LY.N.innerHTML=cs.map(c=>`<path class="msdW" d="${byC.get(c)}"/><path class="msd" d="${byC.get(c)}" style="stroke:${c}"/>`).join('');return}
   const ra=(MAP.rot||0)*Math.PI/180,rc=Math.cos(ra),rs=Math.sin(ra);const scr=(X,Y)=>{const lx=(X-v.x)/k,ly=(Y-v.y)/k;return [lx*rc-ly*rs,lx*rs+ly*rc]};
   const urot=MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:'';const m=40*k+(MAP.rot?(Math.hypot(v.w,v.h)-Math.min(v.w,v.h))/2:0);
-  const each=k<=.006;   // (from the former closest zoom on)   // closest zoom: every platform with its own name and number
+  let each=k<=.006;   // (from the former closest zoom on)   // closest zoom: every platform with its own name and number
   const grid=new Map(),C=64;
   const cells=(b,f)=>{for(let i=Math.floor(b[0]/C);i<=Math.floor(b[2]/C);i++)for(let j=Math.floor(b[1]/C);j<=Math.floor(b[3]/C);j++)f(i+','+j)};
   const hit=b=>{let h=false;cells(b,c=>{if(h)return;const l=grid.get(c);if(l)for(const o of l)if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]){h=true;break}});return h};
@@ -4357,6 +4361,7 @@ function renderStopSyms(g,k,v){const LY=symLayers(g);
   const vis=MAP.stopG.filter(G=>G.x>v.x-m&&G.x<v.x+v.w+m&&G.y>v.y-m&&G.y<v.y+v.h+m).sort((a,b)=>b.pri-a.pri);
   const out=[];const marks=[];
   const split=store.get('ztm.mapMerge',true)===false||k<SYM_K2;
+  if(split)each=true;   /* perony osobno – każdy peron z nazwą i numerem (wszystkie etykiety, nie tylko pierwsza z zespołu) */
   // the signs: one per stop (with its neighbours of other kinds) when zoomed out; close up every platform, a station as one
   const U=[];
   vis.forEach(G=>{const gi=MAP.stopG.indexOf(G);
@@ -4378,11 +4383,17 @@ function renderStopSyms(g,k,v){const LY=symLayers(g);
   U.forEach(u=>{if(!u.shown)return;
     // names: close up each platform with its number; otherwise one per stop, beside its first sign, where there is room
     if(!each){const key=u.gi+'|'+u.name;if(labelled.has(key))return;labelled.add(key)}
-    const t=u.name+(each&&u.pole?' '+u.pole:''),tw=TW(t,false),hgt=17,sx=u.sx,sy=u.sy2,hw=u.hw;
-    const cand=[[hw+5,-hgt/2],[-hw-5-tw,-hgt/2],[-tw/2,-12-hgt],[-tw/2,12]];
-    let pos=cand.find(c=>!hit([sx+c[0]-2,sy+c[1]-1,sx+c[0]+tw+2,sy+c[1]+hgt+1]));if(!pos&&each)pos=cand[0];if(!pos)return;
-    add([sx+pos[0]-2,sy+pos[1]-1,sx+pos[0]+tw+2,sy+pos[1]+hgt+1]);
-    out.push(`<g transform="translate(${u.x.toFixed(2)} ${u.y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><text x="${pos[0].toFixed(1)}" y="${(pos[1]+13).toFixed(1)}" class="msn">${esc(u.name)}${each&&u.pole?`<tspan class="msp"> ${esc(u.pole)}</tspan>`:''}</text></g>`)});
+    /* nazwy: wszystkie albo żadna – przy przybliżeniu SYM_KL każdy przystanek dostaje nazwę (wolne miejsce szukane wokół symbolu,
+       a gdy go nie ma – miejsce z najmniejszym nakładaniem), dalej żadnych nazw; numer peronu ze znakiem słupka */
+    if(k>SYM_KL)return;const pl=each&&u.pole,nw=TW(u.name,false),pw=pl?TW(' '+u.pole,false)+9:0;
+    const tw=nw+pw,hgt=17,sx=u.sx,sy=u.sy2,hw=u.hw;
+    const cand=[[hw+5,-hgt/2],[-hw-5-tw,-hgt/2],[-tw/2,-12-hgt],[-tw/2,12],[hw+3,-hgt-6],[hw+3,6],[-hw-3-tw,-hgt-6],[-hw-3-tw,6],[hw+5,-hgt*1.5-6],[hw+5,hgt/2+6],[-tw/2,-24-hgt],[-tw/2,24]];
+    const bx=c=>[sx+c[0]-2,sy+c[1]-1,sx+c[0]+tw+2,sy+c[1]+hgt+1];
+    let pos=cand.find(c=>!hit(bx(c)));
+    if(!pos){const ov=b=>{let a=0;cells(b,c=>{const l=grid.get(c);if(l)for(const o of l)a+=Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0]))*Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1]))});return a};
+      pos=cand.slice(0,4).reduce((p,c)=>ov(bx(c))<ov(bx(p))?c:p,cand[0])}
+    add(bx(pos));const X=pos[0],Y=pos[1]+13;
+    out.push(`<g transform="translate(${u.x.toFixed(2)} ${u.y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" class="msn">${esc(u.name)}</text>${pl?`<g class="msp" transform="translate(${(X+nw+4).toFixed(1)} ${(Y-10.6).toFixed(1)}) scale(.8)"><rect x="0.75" y="0.75" width="7.5" height="6" rx="1.5"/><path d="M4.5 6.75V13.5M2.5 13.25h4"/></g><text x="${(X+nw+12).toFixed(1)}" y="${Y.toFixed(1)}" class="msn msp">${esc(u.pole)}</text>`:''}</g>`)});
   LY.N.innerHTML=out.join('');symSync(LY.S,marks,k)}
 // a long name (Rafatex, Krynica-Bardejov) gets a wider rectangle, as on the page
 function badgeW(r){const round=r.t==='tram'||r.t==='rail'||r.nt;return (round||r.n.length<=3)?25:Math.max(25,TWL(r.n)/16*12.5+8)}
@@ -4703,12 +4714,14 @@ function renderLabels(){
 }
 function renderMapList(secs){
   if(MAP.nOnly)secs=secs.map(s=>Object.assign({},s,{lines:s.lines.filter(r=>r.t==='night'||(MAP.nRail&&MAP.nRail.has(r.id)))})).filter(s=>s.lines.length);   // the night diagram: its lines only
-  const box=document.getElementById('mapList');box.innerHTML='';
+  const box=document.getElementById('mapList');const clr=document.getElementById('mapClear');box.innerHTML='';
   // two ways to list the lines: tiles (numbers only) or a list with each line's main route
   const mode=store.get('ztm.mapListMode','tiles');
   const sw=document.createElement('div');sw.className='vbtns mlMode';sw.setAttribute('role','group');sw.setAttribute('aria-label','Widok listy linii');
   [['tiles','Kafelki'],['list','Lista']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(mode===k));
-    b.onclick=()=>{store.set('ztm.mapListMode',k);renderMapList(secs);applyHL()};sw.appendChild(b)});box.appendChild(sw);
+    b.onclick=()=>{store.set('ztm.mapListMode',k);renderMapList(secs);applyHL()};sw.appendChild(b)});
+  /* przycisk czyszczenia w wierszu przełącznika, po prawej */
+  const top=document.createElement('div');top.className='mlTop';top.appendChild(sw);if(clr)top.appendChild(clr);box.appendChild(top);
   secs.forEach(s=>{if(s.icon==='night'&&!MAP.night)return;const h=document.createElement('div');h.className='mlh';h.textContent=s.name;h.setAttribute('role','button');h.tabIndex=0;h.title='Pokaż wszystkie linie: '+s.name;
     // the heading shows all the lines of the group on the map (others stay); clicked again, it takes them off
     const tg=()=>{if(MAP.stopHL){MAP.stopHL=null;MAP.hl.clear();closeStopPop(true)}const ids=s.lines.map(r=>r.id).filter(id=>MAP.data&&MAP.data.routes[id]);const all=ids.length&&ids.every(id=>MAP.hl.has(id));
