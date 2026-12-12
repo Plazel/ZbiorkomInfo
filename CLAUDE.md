@@ -241,3 +241,6 @@
   (`DP`, błąd < 0,05 px), a pod wiązką kopie linii o 0,8 px szersze (`#mapLinesU`, `parUnder`, widoczność z obliczonego stylu linii,
   MutationObserver) – wypełniają szczeliny wygładzania krawędzi. Test: t/parm.js (odległości prostopadłe sąsiednich linii = 5,00 px w kilku miejscach),
   t/parw.js (zrzuty DPR 2), t/paru.js (kopie = widoczne linie po zmianie zaznaczenia).
+- **Mapa – przystanki obok przesuniętych linii**: kółko przystanku stało w punkcie z danych (oś ulicy), a linie wiązki są przesunięte w bok – przystanek
+  wypadał obok swojej linii. renderLabels rzutuje przystanek na narysowane (przesunięte) polilinie zaznaczonych linii przystanku (środek rzutów,
+  gdy przystanek obsługuje kilka). Test: t/stpar.js (odległość znacznika od najbliższej linii ≤ pół szerokości miejsca).

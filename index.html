@@ -2329,7 +2329,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797108452;
+const APP_BUILD=1797108632;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4777,6 +4777,16 @@ function renderLabels(){
     if(!isT&&!zoomed&&!sel)return;
     items.push({L,mine,X,Y,SEG,term,vterm,isT,pri:(isT?1000:0)+(term.length+vterm.length)*20+term.filter(r=>r.f||r.t==='rail'||r.t==='tram').length*40+L.lines.size});
   });
+  /* przystanek na narysowanej linii: linie w wiązce są przesunięte w bok od osi ulicy (każda na swoim miejscu), a punkt przystanku
+     z danych leży na osi – kółko stało obok swojej linii. Teraz rzut na narysowaną (przesuniętą) linię każdej zaznaczonej linii
+     przystanku i środek tych rzutów (przystanek kilku linii – pośrodku nich) */
+  if(sel&&MAP.par&&MAP.drawn==='geo'){const cache=new Map(),lim=(PAR_W*k)*Math.max(4,MAP.hl.size+2);
+    const polys=id=>{let a=cache.get(id);if(a)return a;a=[];document.querySelectorAll(`#mapLines polyline[data-pi][data-id="${CSS.escape(String(id))}"]`).forEach(pl=>{if(getComputedStyle(pl).display==='none')return;
+      a.push(pl.getAttribute('points').trim().split(/\s+/).map(q=>{const c=q.split(',');return [+c[0],+c[1]]}))});cache.set(id,a);return a};
+    const near=(x,y,P)=>{let bd=lim*lim,bx=0,by=0,ok=false;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=t<0?0:t>1?1:t;
+      const px=a[0]+t*dx,py=a[1]+t*dy,d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;bx=px;by=py;ok=true}}return ok?[bx,by,bd]:null};
+    items.forEach(it=>{let sx=0,sy=0,n=0;(it.mine||[]).forEach(id=>{let best=null;polys(id).forEach(P=>{const q=near(it.X,it.Y,P);if(q&&(!best||q[2]<best[2]))best=q});if(best){sx+=best[0];sy+=best[1];n++}});
+      if(n){it.X=sx/n;it.Y=sy/n}})}
   // labels shown before keep their place when zooming or panning (otherwise others take it and names seem to vanish at random)
   const prev=MAP.shownLab||new Set();items.forEach(it=>{if(prev.has(it.L))it.pri+=600});MAP.shownLab=new Set();
   items.sort((a,b)=>b.pri-a.pri);
