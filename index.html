@@ -1843,7 +1843,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 
 /* ---- Hub „Kafelki”: siatka kafelków ---- */
 .hubWrap.hubGridW{grid-template-columns:minmax(0,1fr);grid-template-areas:"hi" "grid" "add";grid-template-rows:none}
-.hubGrid{grid-area:grid;display:grid;grid-template-columns:repeat(var(--hgc,12),minmax(0,1fr));grid-auto-rows:calc(64px*var(--hk));gap:calc(16px*var(--hk));grid-auto-flow:row;position:relative}
+.hubGrid{grid-area:grid;display:grid;grid-template-columns:repeat(var(--hgc,12),minmax(0,1fr));grid-auto-rows:calc(16px*var(--hk));gap:calc(16px*var(--hk));grid-auto-flow:row;position:relative}
 .hubGrid>.hubW,.hubGrid>.hubPh{min-width:0;min-height:0}
 .hubGrid>.hubW{display:flex;flex-direction:column;overflow:hidden;position:relative}
 .hubGrid>.hubW>.hubWB{flex:1;min-height:0;overflow:auto}
@@ -1884,7 +1884,9 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .hubCalS b{font-size:calc(44px*var(--hk));font-weight:300;line-height:1}
 .hubCalSW{color:var(--muted);font-size:calc(13px*var(--hk))}
 .hubCalS small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(12px*var(--hk))}
-.hubGrid>.hubW-cal[data-sz="s"] .hubWH{display:none}
+#tdHub:not(.hubEdit) .hubGrid>.hubW-cal[data-sz="s"] .hubWH{display:none}
+/* przyciski kafelka w edycji nad treścią, w prawym górnym rogu – nie zabierają miejsca treści wąskiego kafelka */
+#tdHub.hubEdit .hubGrid>.hubW>.hubWH>.hubWE{position:absolute;top:0;right:0;z-index:4;background:var(--bg)}
 .hubGrid>.hubW-cal>.hubWB{overflow:hidden}
 .hubFavN{display:none}
 .hubGrid>.hubW-fav[data-sz="l"] .hubFav{flex-direction:column;flex-wrap:nowrap}
@@ -1892,6 +1894,29 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .hubGrid>.hubW-fav[data-sz="l"] .hubFavN{display:block;color:var(--fg)}
 .hubGrid>.hubW-fav[data-sz="l"] .hubFavI .hubX{position:static}
 @media (max-width:760px){.hubGridBtns{grid-template-columns:1fr}}
+
+/* ładowanie w kafelku – kółko i napis jak w innych okienkach, mniejsze */
+.loading.hubLoad{min-height:0;height:100%;font-size:calc(14px*var(--hk));font-weight:500;gap:calc(10px*var(--hk));padding:0}
+.loading.hubLoad::before{width:calc(30px*var(--hk));height:calc(30px*var(--hk));border-width:3px}
+/* tryb edycji: treść kafelków nie reaguje na kliknięcia (tylko przyciski kafelka i wybór przystanku) */
+#tdHub.hubEdit .hubW .hubWB *,#tdHub.hubEdit .hubBoard .dRows *,#tdHub.hubEdit .hubWX{pointer-events:none}
+#tdHub.hubEdit .hubWB [contenteditable]{-webkit-user-modify:read-only;user-select:none}
+#tdHub.hubEdit .hubW .hubWB .hubSE,#tdHub.hubEdit .hubW .hubWB .hubSE *,#tdHub.hubEdit .hubW .hubWB .hubPoles,#tdHub.hubEdit .hubW .hubWB .hubPoles *,#tdHub.hubEdit .hubBoards .hubSE,#tdHub.hubEdit .hubBoards .hubSE *{pointer-events:auto}
+#tdHub.hubEdit .hubGrid .hubWX{display:none}
+/* wybór przystanku w tablicy (edycja): pole w miejscu nazwy */
+.hubSE{display:none;position:relative;flex:1;min-width:0;margin-right:8px}
+#tdHub.hubEdit .hubSE{display:block}#tdHub.hubEdit .hubBoard .dTitle>b,#tdHub.hubEdit .hubGrid .hubBoard .dClock{display:none}
+.hubSE input{width:100%;box-sizing:border-box;font:inherit;font-size:calc(15px*var(--hk));padding:calc(5px*var(--hk)) calc(8px*var(--hk))}
+.hubSE .hubRes{position:absolute;left:0;right:0;top:100%;z-index:5;margin:0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--line);border-top:0;max-height:calc(260px*var(--hk));overflow:auto}
+.hubSE .hubRes:empty{display:none}.hubSE .hubRes button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fg);font:inherit;font-weight:400;padding:calc(7px*var(--hk)) calc(10px*var(--hk));cursor:pointer}
+.hubSE .hubRes button:hover,.hubSE .hubRes li:first-child button{background:var(--stripe)}
+#tdHub.hubEdit .hubGrid>.hubW-stop .dTitle{padding-right:calc(150px*var(--hk))}
+#tdHub.hubHasBg .hubGrid .hubBoard .hubPoles:not(:empty),#tdHub .hubGrid .hubBoard .hubPoles:not(:empty){background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0;padding:calc(6px*var(--hk)) calc(8px*var(--hk))}
+/* pasek peronów w kafelku tablicy: w kolorze tablicy (jej tło), nie białe szkło widżetu */
+#tdHub .hubGrid .hubBoard{background:#30363d!important;color:#f2f4f6}#tdHub .hubGrid .hubBoard.light{background:#d0d5d9!important;color:#14181b}
+#tdHub .hubGrid .hubBoard .hubPole{background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 30%,transparent)}#tdHub .hubGrid .hubBoard .hubPole[aria-pressed=true]{background:#f2f4f6;color:#30363d;border-color:#f2f4f6}#tdHub .hubGrid .hubBoard.light .hubPole[aria-pressed=true]{background:#14181b;color:#d0d5d9;border-color:#14181b}
+#tdHub.hubEdit .hubGrid>.hubW-stop::after{content:"";position:absolute;inset:0;border:2px dashed var(--muted);pointer-events:none;z-index:4}
+.hubGrid>.hubW-stop .hubPoles:not(:empty){border-top:1px solid color-mix(in srgb,var(--fg) 12%,transparent)}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -2302,7 +2327,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797083444;
+const APP_BUILD=1797084620;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -11383,7 +11408,7 @@ const hubIco=(d,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill
 const HUB_I={x:'<path d="M6 6l12 12M18 6L6 18"/>',drag:'<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',stop:'<rect x="8" y="3" width="8" height="8"/><path d="M12 11v10"/>',
   ul:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
   ol:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5h1.5v4M4 9h3M4 14.5c.4-.6 1-1 1.7-1 .8 0 1.3.5 1.3 1.1 0 1.2-3 1.6-3 3.4h3"/>',
-  lt:'<path d="M15 6l-6 6 6 6"/>',gt:'<path d="M9 6l6 6-6 6"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',todo:'<rect x="3.5" y="4.5" width="6" height="6"/><path d="M5 7.5l1.3 1.3L8.5 6.3"/><rect x="3.5" y="13.5" width="6" height="6"/><path d="M13 7.5h8M13 16.5h8"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'};
+  reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',lt:'<path d="M15 6l-6 6 6 6"/>',gt:'<path d="M9 6l6 6-6 6"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',todo:'<rect x="3.5" y="4.5" width="6" height="6"/><path d="M5 7.5l1.3 1.3L8.5 6.3"/><rect x="3.5" y="13.5" width="6" height="6"/><path d="M13 7.5h8M13 16.5h8"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'};
 // skala: 1 przy 1440×900; mniejsze okno – mniej, pełny ekran telewizora – więcej (tablice, zegary, czcionki widżetów)
 function hubScale(){const B=document.getElementById('tdHub');if(!B||TD.view!=='hub')return;const W=B.querySelector('.hubWrap');if(!W)return;
   const w=B.clientWidth||innerWidth,h=Math.max(400,innerHeight-(document.documentElement.classList.contains('hubFs')?0:56));
@@ -11407,7 +11432,6 @@ function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='
   B.innerHTML=`<div class="hubWrap hubS-${st}">
     <h2 class="hubHi"></h2>
     <div class="hubMain"><div class="hubBoards${st==='c'?' hubOne':''}"></div>
-      <button type="button" class="hubAddW hubEd" id="hubAdd">${hubIco(HUB_I.stop)}<span>${esc(trS('Dodaj przystanek'))}</span></button>
       <div class="hubFind hubEd" hidden><input type="search" class="tdIn" id="hubQ" autocomplete="off" placeholder="${esc(trS('Nazwa przystanku'))}" aria-label="${esc(trS('Nazwa przystanku'))}"><ul class="hubRes"></ul></div></div>
     <div class="hubWide" data-wl="wide">${wide.map(wHTML).join('')}</div>
     <div class="hubSide" data-wl="side">${side.map(wHTML).join('')}${addW}</div>
@@ -11415,7 +11439,7 @@ function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='
   B.classList.toggle('hubEdit',!!HUB.edit);
   {const H=B.querySelector('.hubHi');H.innerHTML='<span class="hubHiN"></span><span class="hubHiD"></span>';H.firstChild.textContent=trS('Hej')+', '+ACC.user.name}
   const F=B.querySelector('.hubFind'),q=document.getElementById('hubQ'),res=B.querySelector('.hubRes');
-  document.getElementById('hubAdd').onclick=()=>{F.hidden=!F.hidden;if(!F.hidden)q.focus()};
+  {const ab=document.getElementById('hubAdd');if(ab)ab.onclick=()=>{F.hidden=!F.hidden;if(!F.hidden)q.focus()}}
   q.oninput=()=>{const v=fold(q.value.trim());res.replaceChildren();if(v.length<2)return;
     depStopIndex(city).filter(s=>s.key.includes(v)).slice(0,12).forEach(s=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=s.n;
       b.onclick=()=>{C.stops.push({n:s.n,poles:[]});accSave();F.hidden=true;q.value='';res.replaceChildren();hubRender()};li.append(b);res.append(li)})};   // (ten sam przystanek można dodać kilka razy – np. osobna tablica dla każdego peronu)
@@ -11427,8 +11451,8 @@ function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='
 // ---- styl „Kafelki”: siatka 12 kolumn, do której przyciągane są kafelki (jak widżety telefonu); każdy kafelek ma rozmiar
 // mały / średni / duży (różna liczba szczegółów) i położenie {x,y} w u.grid; przy przenoszeniu pozostałe kafelki ustępują miejsca
 // i „spadają” w górę do wolnych pól (bez dziur). Węższe okno: te same kafelki po kolei, szerokości przeliczone na mniej kolumn.
-const HUB_SZ={clock:{s:[3,2],m:[4,2],l:[6,3]},aclock:{s:[2,3],m:[4,4],l:[4,5]},weather:{s:[2,2],m:[4,3],l:[4,4]},cal:{s:[2,2],m:[4,3],l:[4,5]},
-  notes:{s:[4,2],m:[4,4],l:[4,6]},rem:{s:[4,2],m:[4,3],l:[4,5]},alerts:{s:[4,2],m:[8,3],l:[8,5]},fav:{s:[4,2],m:[8,2],l:[8,3]},stop:{s:[4,3],m:[8,5],l:[8,7]}};
+const HUB_SZ={clock:{s:[3,5],m:[4,5],l:[6,6]},aclock:{s:[2,8],m:[4,10],l:[4,11]},weather:{s:[2,5],m:[4,6],l:[4,9]},cal:{s:[2,4],m:[4,6],l:[4,11]},
+  notes:{s:[4,4],m:[4,8],l:[4,11]},rem:{s:[4,4],m:[4,7],l:[4,10]},alerts:{s:[4,4],m:[8,6],l:[8,10]},fav:{s:[4,4],m:[8,4],l:[8,7]},stop:{s:[4,7],m:[8,10],l:[8,17]}};
 const HUB_SZ0={clock:'m',aclock:'m',weather:'l',cal:'l',notes:'m',rem:'m',alerts:'m',fav:'m',stop:'m'};
 const HUB_SZI={s:'<rect x="8" y="8" width="8" height="8" rx="1"/>',m:'<rect x="3" y="8" width="18" height="8" rx="1"/>',l:'<rect x="4" y="4" width="16" height="16" rx="1"/>'};
 const HUB_SZN={s:'Mały',m:'Średni',l:'Duży'};
@@ -11439,7 +11463,7 @@ function hubTiles(){const u=hubUI(),C=hubCfg();let ch=false;C.stops.forEach(s=>{
   Object.keys(G).forEach(k=>{if(!T.some(t=>t.k===k))delete G[k]});if(ch)accSave();return T}
 const hubGC=()=>{const g=document.querySelector('#tdHub .hubGrid'),w=g?g.clientWidth:innerWidth;return w>=900?12:w>=600?8:4};
 function hubPack(T,G,C,fix){const occ=[],out={};const free=(x,y,w,h)=>!occ.some(o=>x<o.x+o.w&&x+w>o.x&&y<o.y+o.h&&y+h>o.y);
-  const dim=t=>{const z=G[t.k].s;let [w,h]=HUB_SZ[t.t][z];if(C<=4)w=z==='s'&&w<=4?2:C;else if(C<12){w=Math.max(2,Math.round(w*C/12));if(w>=C-1)w=C}return [w,h]};   /* (telefon: mały – pół szerokości, średni i duży – cała) */
+  const dim=t=>{const z=G[t.k].s;let [w,h]=HUB_SZ[t.t][z];if(G[t.k].w)w=G[t.k].w;if(C<=4)w=z==='s'&&w<=4?2:C;else if(C<12){w=Math.max(2,Math.round(w*C/12));if(w>=C-1)w=C}return [w,h]};   /* (telefon: mały – pół szerokości, średni i duży – cała) */
   const put=(k,x,y,w,h)=>{occ.push({x,y,w,h});out[k]={x,y,w,h}};
   if(fix){const t=T.find(t=>t.k===fix.k);if(t){const [w,h]=dim(t);put(t.k,Math.max(0,Math.min(C-w,fix.x)),Math.max(0,fix.y),w,h)}}
   const ord=T.filter(t=>!fix||t.k!==fix.k).sort((a,b)=>{const A=G[a.k],Bq=G[b.k];return ((A.y??1e4)-(Bq.y??1e4))||((A.x??0)-(Bq.x??0))});
@@ -11447,34 +11471,36 @@ function hubPack(T,G,C,fix){const occ=[],out={};const free=(x,y,w,h)=>!occ.some(
     if(C===12&&g.x!=null){const x=Math.min(C-w,g.x);for(let y=0;y<500&&!done;y++)if(free(x,y,w,h)){put(t.k,x,y,w,h);done=true}}
     else for(let y=0;y<500&&!done;y++)for(let x=0;x<=C-w;x++)if(free(x,y,w,h)){put(t.k,x,y,w,h);done=true;break}}
   return out}
-function hubGridApply(B,fix){const g=B.querySelector('.hubGrid');if(!g)return;const u=hubUI(),T=hubTiles(),C=hubGC();g.style.setProperty('--hgc',C);
-  const P=hubPack(T,u.grid,C,fix);
+function hubGridApply(B,fix,GG,still){const g=B.querySelector('.hubGrid');if(!g)return;const u=hubUI(),T=hubTiles(),C=hubGC();g.style.setProperty('--hgc',C);
+  const P=hubPack(T,GG||u.grid,C,fix);HUB.lastP=P;
+  /* (płynnie: zapamiętane położenia przed zmianą, po zmianie kafelek przesuwany od starego miejsca do nowego) */
+  const anim=!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches,old=new Map();if(anim)g.querySelectorAll(':scope>[data-k]').forEach(el=>old.set(el,el.getBoundingClientRect()));
   g.querySelectorAll(':scope>[data-k]').forEach(el=>{const p=P[el.dataset.k];if(!p)return;const c=`${p.x+1} / span ${p.w}`,r=`${p.y+1} / span ${p.h}`;
     if(el.style.gridColumn!==c)el.style.gridColumn=c;if(el.style.gridRow!==r)el.style.gridRow=r});
+  if(anim)old.forEach((a,el)=>{const b=el.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1)return;
+    if(el._fa)el._fa.cancel();el._fa=el.animate([{transform:`translate(${dx}px,${dy}px)`,width:a.width+'px',height:a.height+'px'},{transform:'none',width:b.width+'px',height:b.height+'px'}],{duration:200,easing:'cubic-bezier(.2,.7,.3,1)'})});
   g.classList.toggle('hubGridNarrow',C<12);return P}
 function hubGridRender(B){const u=hubUI(),C=hubCfg(),T=hubTiles(),G=u.grid;
   const ed=k=>`<span class="hubWE hubEd">${['s','m','l'].map(z=>`<button type="button" class="hubIB" data-sz="${z}" data-sk="${esc(k)}" aria-pressed="${G[k].s===z}" title="${esc(trS(HUB_SZN[z]))}" aria-label="${esc(trS(HUB_SZN[z]))}">${hubIco(HUB_SZI[z])}</button>`).join('')}<span class="hubNtSep"></span><button type="button" class="hubIB hubDrag" title="${esc(trS('Przenieś'))}" aria-label="${esc(trS('Przenieś'))}">${hubIco(HUB_I.drag)}</button><button type="button" class="hubIB" ${k.startsWith('st:')?`data-sdel="${esc(k)}"`:`data-wdel="${esc(k)}"`} title="${esc(trS(k.startsWith('st:')?'Usuń':'Usuń widżet'))}" aria-label="${esc(trS(k.startsWith('st:')?'Usuń':'Usuń widżet'))}">${hubIco(HUB_I.x)}</button></span>`;
   const tile=t=>t.t==='stop'?`<section class="hubW hubW-stop" data-k="${esc(t.k)}" data-si="${t.i}" data-sz="${G[t.k].s}">${ed(t.k)}<div class="hubWB"></div></section>`
     :`<section class="hubW hubW-${t.t}" data-w="${t.t}" data-k="${esc(t.k)}" data-sz="${G[t.k].s}"><div class="hubWH"><h3>${esc(trS(HUB_W[t.t]))}</h3><span class="hubWX"></span>${ed(t.k)}</div><div class="hubWB"></div></section>`;
   B.innerHTML=`<div class="hubWrap hubS-a hubGridW"><h2 class="hubHi"></h2><div class="hubGrid">${T.map(tile).join('')}</div>
-    <div class="hubGridAdd">${C.stops.length?'':`<p class="hint hubEmpty">${esc(trS('Dodaj przystanek, aby zobaczyć jego najbliższe odjazdy.'))}</p>`}<div class="hubGridBtns hubEd"><button type="button" class="hubAddW" id="hubAdd">${hubIco(HUB_I.stop)}<span>${esc(trS('Dodaj przystanek'))}</span></button><button type="button" class="hubAddW" id="hubAddW">${hubIco(HUB_I.plus)}<span>${esc(trS('Dodaj widżet'))}</span></button></div>
-    <div class="hubFind hubEd" hidden><input type="search" class="tdIn" id="hubQ" autocomplete="off" placeholder="${esc(trS('Nazwa przystanku'))}" aria-label="${esc(trS('Nazwa przystanku'))}"><ul class="hubRes"></ul></div></div></div>`;
+    <div class="hubGridAdd">${C.stops.length?'':`<p class="hint hubEmpty">${esc(trS('Dodaj przystanek, aby zobaczyć jego najbliższe odjazdy.'))}</p>`}<div class="hubGridBtns hubEd"><button type="button" class="hubAddW" id="hubAddW">${hubIco(HUB_I.plus)}<span>${esc(trS('Dodaj widżet'))}</span></button><button type="button" class="hubAddW" id="hubGridRst">${hubIco(HUB_I.reset)}<span>${esc(trS('Przywróć domyślne'))}</span></button></div></div></div>`;
   B.classList.toggle('hubEdit',!!HUB.edit);
   {const H=B.querySelector('.hubHi');H.innerHTML='<span class="hubHiN"></span><span class="hubHiD"></span>';H.firstChild.textContent=trS('Hej')+', '+ACC.user.name}
-  const F=B.querySelector('.hubFind'),q=document.getElementById('hubQ'),res=B.querySelector('.hubRes');
-  document.getElementById('hubAdd').onclick=()=>{F.hidden=!F.hidden;if(!F.hidden)q.focus()};
-  q.oninput=()=>{const v=fold(q.value.trim());res.replaceChildren();if(v.length<2)return;
-    depStopIndex(city).filter(s=>s.key.includes(v)).slice(0,12).forEach(s=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=s.n;
-      b.onclick=()=>{C.stops.push({n:s.n,poles:[]});accSave();F.hidden=true;q.value='';res.replaceChildren();hubRender()};li.append(b);res.append(li)})};
+  /* przywrócenie domyślnego układu: położenia i rozmiary kafelków (widżety i tablice zostają) */
+  document.getElementById('hubGridRst').onclick=()=>{u.grid={};HUB.calOff=0;accSave();hubRender()};
   B.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{u.widgets=u.widgets.filter(w=>w.t!==b.dataset.wdel);accSave();hubRender()});
   B.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.sdel.slice(3);C.stops=C.stops.filter(s=>s.id!==id);accSave();hubRender()});
-  B.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{if(!b.dataset.sk)return;G[b.dataset.sk].s=b.dataset.sz;if(b.dataset.sk==='cal')HUB.calOff=0;accSave();hubRender()});
+  B.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{if(!b.dataset.sk)return;G[b.dataset.sk].s=b.dataset.sz;delete G[b.dataset.sk].w;if(HUB.lastP)hubUnpair(HUB.lastP);if(b.dataset.sk==='cal')HUB.calOff=0;accSave();hubRender()});
   document.getElementById('hubAddW').onclick=e=>hubAddWPop(e.currentTarget);
   B.querySelectorAll('.hubW[data-w]').forEach(el=>hubWidget(el));
-  hubGridApply(B);hubGridDnD(B);
-  if(!HUB.gridRO){HUB.gridRO=new ResizeObserver(()=>{const b=document.getElementById('tdHub');if(b&&TD.view==='hub'&&b.querySelector('.hubGrid')&&!b.querySelector('.hubLift'))hubGridApply(b)});}
+  hubGridApply(B,null,null,true);hubGridDnD(B);
+  if(!HUB.gridRO){HUB.gridRO=new ResizeObserver(()=>{const b=document.getElementById('tdHub');if(b&&TD.view==='hub'&&b.querySelector('.hubGrid')&&!b.querySelector('.hubLift'))hubGridApply(b,null,null,true)});}
   HUB.gridRO.disconnect();HUB.gridRO.observe(B.querySelector('.hubGrid'));
   hubScale();hubTick();hubFill()}
+function hubUnpair(P){const G=hubUI().grid;Object.keys(G).forEach(k=>{if(!G[k].w||!P[k])return;const a=P[k];
+    const mate=Object.keys(G).some(o=>o!==k&&G[o].w&&P[o]&&P[o].y===a.y&&(P[o].x===a.x+a.w||P[o].x+P[o].w===a.x));if(!mate)delete G[k].w})}
 // przenoszenie kafelka: kafelek za kursorem, w siatce ramka w miejscu, gdzie wyląduje; pozostałe przesuwają się na bieżąco
 function hubGridDnD(B){const u=hubUI(),g=B.querySelector('.hubGrid');
   B.querySelectorAll('.hubGrid .hubDrag').forEach(h=>{h.ondragstart=e=>e.preventDefault();
@@ -11483,15 +11509,24 @@ function hubGridDnD(B){const u=hubUI(),g=B.querySelector('.hubGrid');
       const ph=document.createElement('div');ph.className='hubPh';ph.dataset.k=k;ph.style.gridColumn=w.style.gridColumn;ph.style.gridRow=w.style.gridRow;g.append(ph);
       Object.assign(w.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',zIndex:60,pointerEvents:'none'});w.removeAttribute('data-k');
       w.classList.add('hubLift');document.documentElement.classList.add('hubGrab');try{h.setPointerCapture(e.pointerId)}catch(x){}
-      let cell=null;
+      let cell=null,pair=null;const isSt=k.startsWith('st:');
+      const pk=G0=>{const P=hubPack(hubTiles(),G0,C,cell);return P};
       const mv=ev=>{w.style.transform=`translate(${ev.clientX-x0}px,${ev.clientY-y0}px)`;const gr=g.getBoundingClientRect(),cw=(gr.width-gap*(C-1))/C;
-        const x=Math.round((ev.clientX-dx-gr.left)/(cw+gap)),y=Math.max(0,Math.round((ev.clientY-dy-gr.top)/(rh+gap)));
-        if(cell&&cell.x===x&&cell.y===y)return;cell={k,x,y};hubGridApply(B,cell)};
+        /* tablica nad inną, szeroką tablicą: obie dostają po połowie jej szerokości, nowa po stronie kursora */
+        let np=null;if(isSt&&C===12){const o=document.elementFromPoint(ev.clientX,ev.clientY),ot=o&&o.closest('.hubGrid>.hubW-stop[data-k]');
+          if(ot&&ot.dataset.k!==k){const q=HUB.lastP&&HUB.lastP[ot.dataset.k];
+            if(pair&&pair.o===ot.dataset.k)np=pair;   /* (już obok siebie: zostaje, dopóki kursor jest nad parą) */
+            else if(q&&q.w>=6){const hw=Math.floor(q.w/2),rr=ot.getBoundingClientRect(),left=ev.clientX<rr.left+rr.width/2;np={o:ot.dataset.k,hw,x:left?q.x:q.x+hw,ox:left?q.x+hw:q.x,y:q.y}}}
+          else if(pair){const pr=ph.getBoundingClientRect();if(ev.clientX>=pr.left&&ev.clientX<=pr.right&&ev.clientY>=pr.top&&ev.clientY<=pr.bottom)np=pair}}
+        let x,y;if(np){x=np.x;y=np.y}else{x=Math.round((ev.clientX-dx-gr.left)/(cw+gap));y=Math.max(0,Math.round((ev.clientY-dy-gr.top)/(rh+gap)))}
+        const key=x+','+y+','+(np?np.o+np.ox:'');if(cell&&cell.key===key)return;cell={k,x,y,key};pair=np;
+        const GG={...u.grid};GG[k]={...GG[k]};delete GG[k].w;if(np){GG[k].w=np.hw;GG[np.o]={...GG[np.o],w:np.hw,x:np.ox,y:np.y}}hubGridApply(B,cell,GG)};
       const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);document.documentElement.classList.remove('hubGrab');
-        let P=null;if(cell&&C===12){const T=hubTiles();P=hubPack(T,u.grid,12,cell);Object.entries(P).forEach(([kk,p])=>{u.grid[kk].x=p.x;u.grid[kk].y=p.y})}
-        else if(cell){/* (węższe okno: tylko kolejność – miejsce w kolejce według pola, na które upuszczono) */const T=hubTiles();P=hubPack(T,u.grid,C,cell);Object.entries(P).forEach(([kk,p])=>{u.grid[kk].y=p.y;u.grid[kk].x=Math.round(p.x*12/C)})}
-        ph.remove();w.removeAttribute('style');w.dataset.k=k;w.classList.remove('hubLift');if(P)accSave();hubGridApply(B);
-        if(w.querySelector('.hubAna,.hubCalG'))hubWidget(w)};
+        let P=null;const G=u.grid;if(cell){delete G[k].w;if(pair){G[k].w=pair.hw;G[pair.o].w=pair.hw;G[pair.o].x=pair.ox;G[pair.o].y=pair.y}
+          const T=hubTiles();P=hubPack(T,G,C,cell);Object.entries(P).forEach(([kk,p])=>{G[kk].y=p.y;G[kk].x=C===12?p.x:Math.round(p.x*12/C)});hubUnpair(P)}
+        const from=w.getBoundingClientRect();ph.remove();w.removeAttribute('style');w.dataset.k=k;w.classList.remove('hubLift');if(P)accSave();hubGridApply(B);
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const to=w.getBoundingClientRect();w.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`},{transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.7,.3,1)'})}
+        if(w.querySelector('.hubAna,.hubCalG'))hubWidget(w);hubFill()};
       h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)}})}
 // przenoszenie widżetów: przeciągnięcie za uchwyt na miejsce innego widżetu (także między kolumną a szerokim pasem)
 function hubDnD(B){const u=hubUI();
@@ -11516,10 +11551,10 @@ function hubDnD(B){const u=hubUI();
 // „Dodaj widżet”: lista widżetów, których jeszcze nie ma
 function hubAddWPop(anchor){document.querySelectorAll('.hubPop').forEach(x=>x.remove());const u=hubUI(),have=new Set(u.widgets.map(w=>w.t)),miss=Object.keys(HUB_W).filter(t=>!have.has(t));
   const p=document.createElement('div');p.className='hubPop';p.setAttribute('role','menu');
-  p.innerHTML=miss.length?miss.map(t=>`<button type="button" role="menuitem" data-wadd="${t}">${esc(trS(HUB_W[t]))}</button>`).join(''):`<p>${esc(trS('Wszystkie widżety są już w Hubie.'))}</p>`;
+  p.innerHTML=`<button type="button" role="menuitem" data-wadd="stop">${esc(trS('Tablica odjazdów'))}</button>`+miss.map(t=>`<button type="button" role="menuitem" data-wadd="${t}">${esc(trS(HUB_W[t]))}</button>`).join('');
   document.body.append(p);const r=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px';p.style.top=(r.bottom+p.offsetHeight+8>innerHeight?r.top-p.offsetHeight-4:r.bottom+4)+'px';
   const off=e=>{if(!p.contains(e.target)&&e.target!==anchor){p.remove();removeEventListener('pointerdown',off,true)}};setTimeout(()=>addEventListener('pointerdown',off,true));
-  p.onclick=e=>{const b=e.target.closest('[data-wadd]');if(!b)return;u.widgets.push({t:b.dataset.wadd});accSave();p.remove();removeEventListener('pointerdown',off,true);hubRender()}}
+  p.onclick=e=>{const b=e.target.closest('[data-wadd]');if(!b)return;if(b.dataset.wadd==='stop'){const C=hubCfg();C.stops.push({n:'',poles:[],id:Math.random().toString(36).slice(2,8)});HUB.edit=true}else u.widgets.push({t:b.dataset.wadd});accSave();p.remove();removeEventListener('pointerdown',off,true);hubRender()}}
 // tło: okienko z krajobrazami (tryb personalizacji)
 function hubBgDlg(){const u=hubUI();const D=document.createElement('div');D.className='alertDlg depDlg hubBgDlg';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');
   const cell=(k,n,c)=>`<button type="button" class="hubBgI" data-bg="${k}" aria-pressed="${(u.bg||'')===k}"><span class="hubBgT"${k?` style="background-color:${c};background-image:url(icons/hub/${k}.svg)"`:''}></span><span>${esc(trS(n))}</span></button>`;
@@ -11625,11 +11660,11 @@ function hubPlaceName(ll){const k=Math.cos(ll[0]*Math.PI/180);let best=null,bd=1
   if(!best||bd*111>8)return '';const t=townSplit(best[0]);if(t)return t[0];if(HUB_ARN[best[4]])return HUB_ARN[best[4]];
   return best[4]==='oth'?'':((document.getElementById('cityName')||{}).textContent||'')}
 async function hubWeather(B){const W0=B.closest('.hubW'),X=W0&&W0.querySelector('.hubWX');
-  if(!(HUB.wxPl&&Date.now()-HUB.wxPl.t<30*60000&&HUB.wxPl.city===city)){B.innerHTML=`<p class="hint">${esc(trS('Wczytywanie…'))}</p>`;const pl=await hubWxPlace();HUB.wxPl=pl?{...pl,t:Date.now(),city}:null}
+  if(!(HUB.wxPl&&Date.now()-HUB.wxPl.t<30*60000&&HUB.wxPl.city===city)){B.innerHTML=`<p class="loading hubLoad">${esc(trS('Trwa ładowanie'))}</p>`;const pl=await hubWxPlace();HUB.wxPl=pl?{...pl,t:Date.now(),city}:null}
   const pl=HUB.wxPl;if(!pl){B.innerHTML=`<p class="hint">${esc(trS('Brak danych pogodowych.'))}</p>`;return}
   if(X)X.textContent=pl.name||'';const ll=pl.ll;
   const key=ll.map(x=>x.toFixed(2)).join(',');let W=HUB.wx&&HUB.wx.key===key&&Date.now()-HUB.wx.t<30*60000?HUB.wx.d:null;
-  if(!W){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ll[0].toFixed(3)}&longitude=${ll[1].toFixed(3)}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`);if(!r.ok)throw 0;W=await r.json();HUB.wx={key,t:Date.now(),d:W}}
+  if(!W){if(!B.querySelector('.hubWxN'))B.innerHTML=`<p class="loading hubLoad">${esc(trS('Trwa ładowanie'))}</p>`;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ll[0].toFixed(3)}&longitude=${ll[1].toFixed(3)}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`);if(!r.ok)throw 0;W=await r.json();HUB.wx={key,t:Date.now(),d:W}}
     catch(e){B.innerHTML=`<p class="hint">${esc(trS('Brak danych pogodowych.'))}</p>`;return}}
   if(!B.isConnected)return;const c=W.current||{},cw=HUB_WX[c.weather_code]||['','cloud'];
   let df;try{df=new Intl.DateTimeFormat(LANG,{weekday:'short'})}catch(x){df={format:d=>d.getDay()}}
@@ -11677,7 +11712,15 @@ function hubNotes(B){const u=hubUI(),N=u.notes;let foc=Math.min(HUB.ntFoc||0,N.l
 // minitablice, wspólna tablica stylu C, zmiany w ruchu, ulubione – co 30 s (widżety bez przebudowy)
 function hubBoardEl(i,title,cols3,nrows){const el=document.createElement('div');el.className='hubBoard';el.dataset.i=i;
   el.innerHTML=`<div class="hubDep"><div class="dP"><div class="dTitle"><b></b><div class="dClock"></div>${i>=0?`<button type="button" class="hubX hubEd" aria-label="${esc(trS('Usuń'))}">×</button>`:''}</div><div class="dHead"><div class="l">${esc(trS('Linia'))}</div><div class="l">${esc(trS('Kierunek'))}</div><div class="c">${esc(trS(cols3))}</div><div></div></div><div class="dRows"></div></div></div>${i>=0?'<div class="hubPoles hubEd"></div>':''}`;
-  el.querySelector('b').textContent=title;el.style.setProperty('--nrows',nrows);return el}
+  el.querySelector('b').textContent=title;el.style.setProperty('--nrows',nrows);
+  if(i>=0){const se=document.createElement('div');se.className='hubSE hubEd';se.innerHTML=`<input type="search" class="tdIn" autocomplete="off" placeholder="${esc(trS('Nazwa przystanku'))}" aria-label="${esc(trS('Nazwa przystanku'))}"><ul class="hubRes"></ul>`;
+    const q=se.querySelector('input'),res=se.querySelector('ul');q.value=title||'';
+    q.onfocus=()=>q.select();q.oninput=()=>{const v=fold(q.value.trim());res.replaceChildren();if(v.length<2)return;
+      depStopIndex(city).filter(s=>s.key.includes(v)).slice(0,10).forEach(s=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=s.n;
+        b.onclick=()=>{const C=hubCfg(),st=C.stops[i];if(st){st.n=s.n;st.poles=[]}accSave();hubRender()};li.append(b);res.append(li)})};
+    q.onkeydown=e=>{if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}else if(e.key==='Escape'){q.value=title||'';res.replaceChildren();q.blur()}};
+    el.querySelector('.dTitle').prepend(se)}
+  return el}
 function hubRow(d,L,nowM,code){const row=document.createElement('div');row.className='dRow tap';row.append(depBadge(d.r,'dBadge'));
   const de=document.createElement('div');de.className='dDest';de.textContent=d.head;const c=document.createElement('div');c.className='dCode';if(code!=null)c.textContent=code;else c.innerHTML=d.pole?POLE+esc(d.pole):'';
   const tm=document.createElement('div');tm.className='dTime';tm.innerHTML=brdTime(d,nowM,city);row.append(de,c,tm);row.onclick=()=>{closeTool();openRunOnMap(d,L)};return row}
@@ -11685,7 +11728,7 @@ async function hubFill(){const B=document.getElementById('tdHub');if(!B||TD.view
   const now=new Date(),nowM=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
   const GR=u.style==='a'&&B.querySelector('.hubGrid'),BX=GR||B.querySelector('.hubBoards');if(!BX)return;
   const szOf=el=>{const t=el&&el.closest('[data-sz]');return t?t.dataset.sz:'l'};const light=depCfg.theme==='light'||(depCfg.theme==='page'&&pageLight());
-  const deps=await Promise.all(C.stops.map(async s=>{try{return await hubDeps({n:s.n,poles:s.poles,c:city})}catch(e){return []}}));if(run!==HUB.run)return;
+  const deps=await Promise.all(C.stops.map(async s=>{if(!s.n)return [];try{return await hubDeps({n:s.n,poles:s.poles,c:city})}catch(e){return []}}));if(run!==HUB.run)return;
   if(!C.stops.length){if(!GR)BX.innerHTML=`<p class="hint hubEmpty">${esc(trS('Dodaj przystanek, aby zobaczyć jego najbliższe odjazdy.'))}</p>`}
   else if(u.style==='c'){   // (jedna tablica: odjazdy ze wszystkich przystanków po kolei, z nazwą przystanku w kolumnie peronu)
     let el=BX.querySelector('.hubBoard');if(!el){BX.replaceChildren();el=hubBoardEl(-1,trS('Moje przystanki'),'Przystanek',10);BX.append(el)}
@@ -11697,15 +11740,19 @@ async function hubFill(){const B=document.getElementById('tdHub');if(!B||TD.view
       const P=el.querySelector('.dP');let a=P.querySelector('.hubTick');if(!L.length){if(a)a.remove()}else{if(!a){a=document.createElement('button');a.type='button';a.className='dRow dAlert hubTick';P.append(a)}
         a.innerHTML=hubIco(HUB_I.alert,20)+'<span class="aMq"></span>';a.querySelector('.aMq').textContent=L.map(([x])=>(x.lines||[]).join(', ')+': '+x.title).join('   ·   ');a.onclick=()=>alertShow(null,g)}}}
   else{if(!GR){BX.querySelectorAll('.hubBoard').forEach(el=>{if(+el.dataset.i>=C.stops.length||el.dataset.i==='-1')el.remove()});const ph=BX.querySelector('.hubEmpty');if(ph)ph.remove()}
-    C.stops.forEach((s,i)=>{const host=GR?GR.querySelector(`.hubW-stop[data-si="${i}"] .hubWB`):BX;if(!host)return;const sz=GR?szOf(host):'m',nr=sz==='s'?3:sz==='l'?12:6;
-      let el=host.querySelector(`.hubBoard[data-i="${i}"]`);if(!el){el=hubBoardEl(i,s.n,'Peron',nr);el.querySelector('.hubX').onclick=()=>{C.stops.splice(i,1);accSave();hubRender()};host.append(el)}
-      el.querySelector('.hubDep').classList.toggle('light',light);el.querySelector('.dClock').innerHTML=depClockHTML();
+    C.stops.forEach((s,i)=>{const host=GR?GR.querySelector(`.hubW-stop[data-si="${i}"] .hubWB`):BX;if(!host)return;const sz=GR?szOf(host):'m',nr=GR?16:6;
+      let el=host.querySelector(`.hubBoard[data-i="${i}"]`);if(!el){el=hubBoardEl(i,s.n,'Peron',GR?1:nr);el.querySelector('.hubX').onclick=()=>{C.stops.splice(i,1);accSave();hubRender()};host.append(el)}
+      el.querySelector('.hubDep').classList.toggle('light',light);el.classList.toggle('light',light);el.querySelector('.dClock').innerHTML=depClockHTML();
       const P=el.querySelector('.hubPoles'),allP=(depStopIndex(city).find(x=>x.n===s.n)||{poles:[]}).poles;P.replaceChildren();   // (perony przystanku: żaden nie wybrany = wszystkie)
       if(allP.length>1)allP.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='hubPole';b.textContent=p;b.setAttribute('aria-pressed',String(s.poles.includes(p)));
         b.onclick=()=>{s.poles=s.poles.includes(p)?s.poles.filter(x=>x!==p):[...s.poles,p];accSave();hubFill()};P.append(b)});
       const L=deps[i],R=el.querySelector('.dRows');R.replaceChildren();const list=L.filter(d=>d.t>=nowM-.5).slice(0,nr);
+      if(!s.n){const e=document.createElement('div');e.className='dEmpty';e.textContent=trS('Wybierz przystanek w trybie edycji.');R.append(e);return}
       if(!list.length){const e=document.createElement('div');e.className='dEmpty';e.textContent=trS('Brak odjazdów');R.append(e);return}
-      list.forEach(d=>R.append(hubRow(d,L,nowM)))})}
+      list.forEach(d=>R.append(hubRow(d,L,nowM)));
+      /* (kafelek: tyle wierszy, ile się mieści – bez pustego pasa pod tablicą i bez uciętego wiersza) */
+      if(GR){const lim=(P&&P.offsetHeight&&getComputedStyle(P).display!=='none'?P.getBoundingClientRect().top:host.getBoundingClientRect().bottom)-1;
+        while(R.children.length>1&&R.lastElementChild.getBoundingClientRect().bottom>lim)R.lastElementChild.remove()}})}
   const AX=B.querySelector('.hubW-alerts .hubWB');if(AX){const g=alertGrp(city);
     if(!g)AX.innerHTML=`<p class="hint">${esc(trS('Brak informacji o zmianach w ruchu dla tego miasta.'))}</p>`;
     else{try{await ztmAlerts(g)}catch(e){}if(run!==HUB.run)return;const R=hubMyAlerts(g,deps);AX.replaceChildren();AX.classList.add('hubAl');

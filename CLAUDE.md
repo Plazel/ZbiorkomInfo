@@ -227,3 +227,11 @@
 - **Hub na tle**: widżety, tablice i pasek powitania z matowego szkła (`--hubGlass` = `--bg` 80 % + `backdrop-filter`), nie białe prostokąty.
 - **Komunikaty – pogrubione pierwsze zdanie urwane na skrócie** („Z powodu awarii tramwaju na p.” – „p.” = przystanek): koniec zdania szukany
   po kropce, a `AL_ABBR` nie miał „p.”. Dopisane skróty: p, przyst, kier, ostr i stopnie/tytuły (gen, płk, prof, dr…). Test: t/alp.js.
+- **Hub – siatka, poprawki 12.12**: wiersz siatki 16 px (krok 32 px), wysokości w `HUB_SZ` dobrane pomiarem treści (t/hubmeas.js – każdy kafelek
+  osobno, klon poza siatką; pomiar w siatce przekłamuje, bo kafelki w jednym wierszu wyrównują wysokość). Animacja przestawiania (FLIP, `el.animate`)
+  tylko przy zmianach – przy rysowaniu (`hubGridRender`, ResizeObserver) `still=true`, inaczej pomiary w trakcie animacji (np. przycinanie wierszy
+  tablicy) zostawiały 1 wiersz. Tablica w kafelku: wierszy tyle, ile się mieści (przycinanie po wyrenderowaniu), `--nrows=1`.
+  Tablica upuszczona na tablicę ≥6 kolumn: obie po połowie (`g.w`), para trzymana, dopóki kursor nad partnerem albo nad ramką (inaczej ramka
+  spychała cel spod kursora i para „mrugała”); `hubUnpair` przywraca pełną szerokość samotnej tablicy. Tryb edycji: treść kafelków
+  `pointer-events:none` (wybór przystanku `.hubSE` i perony – wyższa specyficzność), przyciski kafelka nad treścią. Tablicę dodaje się z menu
+  „Dodaj widżet” (pusta, przystanek wybierany w tablicy). Test: t/hubg2.js (menu, pusta tablica, wybór, klik w edycji, para, przywrócenie), t/hubg3.js.

@@ -1174,6 +1174,8 @@ ROWS = [
     ('Poprzedni dzień', 'Previous day', 'Vorheriger Tag', 'Predchádzajúci deň', 'Předchozí den'),
     ('Następny dzień', 'Next day', 'Nächster Tag', 'Nasledujúci deň', 'Následující den'),
     ('Poprzedni tydzień', 'Previous week', 'Vorherige Woche', 'Predchádzajúci týždeň', 'Předchozí týden'),
+    ('Trwa ładowanie', 'Loading', 'Wird geladen', 'Načítava sa', 'Načítá se'),
+    ('Wybierz przystanek w trybie edycji.', 'Choose a stop in edit mode.', 'Haltestelle im Bearbeitungsmodus wählen.', 'Zastávku vyberte v režime úprav.', 'Zastávku vyberte v režimu úprav.'),
     ('Następny tydzień', 'Next week', 'Nächste Woche', 'Nasledujúci týždeň', 'Následující týden'),
     ('gg:mm', 'hh:mm', 'hh:mm', 'hh:mm', 'hh:mm'),
     ('Osobno dla każdego przystanku', 'Separately for each stop', 'Für jede Haltestelle einzeln', 'Osobitne pre každú zastávku', 'Zvlášť pro každou zastávku'),

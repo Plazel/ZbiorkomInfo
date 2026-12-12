@@ -1172,6 +1172,8 @@ NLNO = {
     'Poprzedni dzień': ('Vorige dag', 'Forrige dag'),
     'Następny dzień': ('Volgende dag', 'Neste dag'),
     'Poprzedni tydzień': ('Vorige week', 'Forrige uke'),
+    'Trwa ładowanie': ('Bezig met laden', 'Laster'),
+    'Wybierz przystanek w trybie edycji.': ('Kies een halte in de bewerkmodus.', 'Velg holdeplass i redigeringsmodus.'),
     'Następny tydzień': ('Volgende week', 'Neste uke'),
     'gg:mm': ('uu:mm', 'tt:mm'),
 }
