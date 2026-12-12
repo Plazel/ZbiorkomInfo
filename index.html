@@ -498,6 +498,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 #mapDT polyline{pointer-events:none}#mapDT .dtOff{stroke:#9aa0a6;stroke-width:7}#mapDT .dtCase{stroke:var(--alert);stroke-width:12}#mapDT .dtPath{stroke-width:5}#mapDT .dtX{stroke:var(--alert);stroke-width:4}
 #mapHL polyline{stroke-width:6;opacity:1;pointer-events:none;stroke-linejoin:round;stroke-linecap:round}#mapHL polyline.runPast{stroke:#a3a9b0;stroke-width:4}
 #mapSvg polyline.on{opacity:1;stroke-width:6}
+#mapLines polyline.on{stroke-width:5}
+#mapLinesU polyline{fill:none;stroke-width:5.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 #mapSvg .mstop circle{fill:var(--bg);stroke-width:2.5}
 #mapLabels{pointer-events:none;font-family:var(--font-body)}
 #mapSvg,#mapSvg *,#mapList,#mapList *,.mapPop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -2327,7 +2329,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797084620;
+const APP_BUILD=1797108452;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3562,7 +3564,7 @@ Object.defineProperty(MAP,'variant',{get(){return MAP.lastId&&MAP.lastId in MAP.
 const mapEl=()=>document.getElementById('mapModal');
 function lineColor(r){return (r.f||r.t==='rail')?colOf(r):r.t==='night'?'var(--nightline)':'var(--mapgrey)'}
 function badgeColor(r){return r.t==='night'?'var(--night)':(r.f||r.t==='rail')?colOf(r):'var(--chip-grey)'}
-function lineWidth(r){return r.t==='night'?3:4.4}   // as wide as a slot, so lines side by side touch (one band per corridor)
+function lineWidth(r){return 5}   // as wide as a slot, so lines side by side touch (one band per corridor)
 // polylines come delta-encoded in 1/100 of a map unit: [x0,y0,dx1,dy1,...]
 const decPl=a=>{if(!a||!a.length)return [];if(Array.isArray(a[0]))return a;const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/100,y/100])}return o};
 const DEPOT_STOP=/zajezdni|(?<!\p{L})baza(?!\p{L})|Betriebshof|vozovn|vozovň|(?<!\p{L})depo(?!\p{L})/iu;
@@ -3645,7 +3647,7 @@ function drawMap(){
     MAP.baseAll=a<c?{x:Math.min(a,MAP.base.x),y:Math.min(b,MAP.base.y),w:Math.max(c,MAP.base.x+MAP.base.w)-Math.min(a,MAP.base.x),h:Math.max(d,MAP.base.y+MAP.base.h)-Math.min(b,MAP.base.y)}:null}
   const order={bus:1,night:0,trol:2,repl:2,tram:3,rail:4};
   const sorted=[...vis].sort((a,b)=>(order[a.t]||0)-(order[b.t]||0));
-  const parts=['<g id="mapLines">'];
+  const parts=['<g id="mapLinesU"></g><g id="mapLines">'];
   // lines sharing a street are drawn side by side (MAP.par: their slots across the street, see parLayout)
   MAP.par=null;MAP.parK=null;MAP.layKey=null;
   sorted.forEach(r=>{const tt=`<title>${esc(r.n)}: ${esc(r.ends.join(' – '))}</title>`;
@@ -3670,7 +3672,11 @@ function drawMap(){
 //    they part, the one turning more to the left goes on the left. Two lines can therefore only cross where they part.
 // 3) Drawing: each route is one polyline along the skeleton, offset by its slot (slots are centred on the street). Where its
 //    slot changes it eases over ~100 m on the side of the junction with fewer lines, so the bundle stays tight.
-const PAR_W=4.4;   // slot width on screen (px) = a line's width: lines side by side touch
+const PAR_W=5;   // slot width on screen (px) = a line's width: lines side by side touch
+/* (kreska linii w wiązce = dokładnie szerokość miejsca, więc każda linia ma tę samą widoczną szerokość – wcześniej kreska 6 px przy miejscu
+    4,4 px: linie rysowane później zasłaniały po 1,6 px sąsiednich. Żeby na styku dwóch linii nie prześwitywało tło (wygładzanie krawędzi),
+    pod wiązką leży kopia każdej linii o 0,8 px szersza (#mapLinesU) – wypełnia szczeliny kolorami sąsiadów, a widać ją tylko na zewnętrznych
+    brzegach wiązki) */
 function parLayout(vis){const order={rail:0,tram:1,trol:2,bus:3,repl:3,night:4};
   const S=.25,RS=.42,C=.5,L=4,COS=.75,M=4194304;
   const rs=vis.slice().sort((a,b)=>(order[a.t]??3)-(order[b.t]??3)||a.n.localeCompare(b.n,'pl',{numeric:true}));
@@ -3826,6 +3832,9 @@ function relayout(){if(MAP.drawn!=='geo')return;const svg=document.getElementByI
   updatePar();renderLabels()}
 function updatePar(){if(!MAP.par||MAP.view==='schema'||MAP.drawn!=='geo')return;const k=unitsPerPx();if(MAP.parK&&Math.abs(k/MAP.parK-1)<.04)return;MAP.parK=k;
   const W=PAR_W*k;
+  /* (dokładność zapisu punktów do skali: przy dużym przybliżeniu 0,01 jednostki mapy to ponad 1 px – zaokrąglenie rozsuwało i nakładało
+      sąsiednie linie wiązki o ±0,8 px; teraz błąd < 0,05 px) */
+  const DP=Math.min(7,Math.max(2,Math.ceil(-Math.log10(k*.05))));
   // (przesunięcie linii obok innych zmienia się łagodnie na odcinku kilku szerokości, nie skokiem – wcześniej w miejscu, gdzie
   //  druga linia odchodziła, rysunek „przeskakiwał” na bok)
   const R=W*3;
@@ -3838,8 +3847,18 @@ function updatePar(){if(!MAP.par||MAP.view==='schema'||MAP.drawn!=='geo')return;
     let lx=null,ly=null,li=-1;
     for(let i=0;i<n;i++){const d=sm[i]*W,x=L.pts[i][0]+L.nx[i]*d,y=L.pts[i][1]+L.ny[i]*d;
       if(li>=0&&i<n-1&&d!==0&&(x-lx)*(L.pts[i][0]-L.pts[li][0])+(y-ly)*(L.pts[i][1]-L.pts[li][1])<=0)continue;
-      o.push(x.toFixed(2)+','+y.toFixed(2));lx=x;ly=y;li=i}
-    pl.setAttribute('points',o.join(' '))})}
+      o.push(x.toFixed(DP)+','+y.toFixed(DP));lx=x;ly=y;li=i}
+    pl.setAttribute('points',o.join(' '))});parUnder()}
+// kopie linii pod wiązką: te same punkty, kolor, przerywanie i widoczność co linia (widoczność z obliczonego stylu – klasy linii zmienia wiele miejsc)
+function parUnder(){const G=document.getElementById('mapLinesU'),L=document.getElementById('mapLines');if(!G||!L)return;
+  if(!MAP.parMO){MAP.parMO=new MutationObserver(()=>{if(MAP.parMOq)return;MAP.parMOq=requestAnimationFrame(()=>{MAP.parMOq=0;parUnder()})})}
+  MAP.parMO.disconnect();const want=new Map();
+  if(MAP.par&&MAP.view!=='schema'&&MAP.drawn==='geo')L.querySelectorAll('polyline[data-pi]').forEach(pl=>{const cs=getComputedStyle(pl);if(cs.display==='none'||+cs.opacity<.5||cs.strokeOpacity==='0')return;want.set(pl,cs)});
+  const have=new Map();G.querySelectorAll('polyline').forEach(u=>{if(u._o&&want.has(u._o))have.set(u._o,u);else u.remove()});
+  want.forEach((cs,pl)=>{let u=have.get(pl);if(!u){u=document.createElementNS('http://www.w3.org/2000/svg','polyline');u._o=pl;G.append(u)}
+    const pts=pl.getAttribute('points');if(u.getAttribute('points')!==pts)u.setAttribute('points',pts);const st=cs.stroke;if(u.style.stroke!==st)u.style.stroke=st;
+    const da=pl.getAttribute('stroke-dasharray');if(da)u.setAttribute('stroke-dasharray',da);else u.removeAttribute('stroke-dasharray');const op=cs.opacity;if(u.style.opacity!==op)u.style.opacity=op});
+  MAP.parMO.observe(L,{attributes:true,attributeFilter:['class','style'],subtree:true,childList:true})}
 // (the map kept to the area of the city's lines: not zoomed out much further than all of them, its middle inside them)
 function clampVB(){const v=MAP.vb,B=MAP.base;if(!v||!B||!B.w||!B.h)return;const mw=B.w*1.5,mh=B.h*1.5;let cx=v.x+v.w/2,cy=v.y+v.h/2;
   if(v.w>mw&&v.h>mh){const k=Math.max(mw/v.w,mh/v.h);v.w*=k;v.h*=k}

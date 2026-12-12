@@ -235,3 +235,9 @@
   spychała cel spod kursora i para „mrugała”); `hubUnpair` przywraca pełną szerokość samotnej tablicy. Tryb edycji: treść kafelków
   `pointer-events:none` (wybór przystanku `.hubSE` i perony – wyższa specyficzność), przyciski kafelka nad treścią. Tablicę dodaje się z menu
   „Dodaj widżet” (pusta, przystanek wybierany w tablicy). Test: t/hubg2.js (menu, pusta tablica, wybór, klik w edycji, para, przywrócenie), t/hubg3.js.
+- **Mapa – linie w wiązce różnej szerokości i nieprzylegające**: (1) kreska zaznaczonych linii 6 px przy miejscu 4,4 px – linie rysowane później
+  zasłaniały sąsiednie (widoczne 2–10 px); (2) punkty linii zapisywane `toFixed(2)` w jednostkach mapy – przy dużym przybliżeniu 0,01 j. ≈ 1,7 px,
+  więc sąsiednie linie rozjeżdżały się i nachodziły o ±0,8 px. Teraz miejsce = kreska = `PAR_W` (5 px), dokładność punktów zależna od skali
+  (`DP`, błąd < 0,05 px), a pod wiązką kopie linii o 0,8 px szersze (`#mapLinesU`, `parUnder`, widoczność z obliczonego stylu linii,
+  MutationObserver) – wypełniają szczeliny wygładzania krawędzi. Test: t/parm.js (odległości prostopadłe sąsiednich linii = 5,00 px w kilku miejscach),
+  t/parw.js (zrzuty DPR 2), t/paru.js (kopie = widoczne linie po zmianie zaznaczenia).
