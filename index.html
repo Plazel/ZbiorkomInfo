@@ -2302,7 +2302,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797032719;
+const APP_BUILD=1797083444;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7319,7 +7319,7 @@ function alertLinkStops(h){const re=alStopRe();if(!re)return h;h=h.normalize('NF
   return h.split(/(<[^>]+>)/).map((part,i,arr)=>{if(i%2)return part;const open=arr.slice(0,i).filter((x,j)=>j%2).reduce((n,t)=>/^<a\b/.test(t)?n+1:/^<\/a>/.test(t)?n-1:n,0);if(open>0)return part;
     return part.replace(re,(m,n,pole)=>`<a class="aStop" href="#s${encodeURIComponent(n.replace(/&amp;/g,'&'))}|${pole}">${n}</a>`)}).join('')}
 // one paragraph: the first sentence of the notice in bold (what happens, to which lines); stops suspended as a list
-const AL_ABBR=/(?:^|[\s(])(?:ul|al|Al|Ul|pl|Pl|os|Os|godz|ks|św|im|nr|ok|tj|in|r|dn|tzw|ww|pn|pd|wsch|zach|str|Str|St|Dw|Bhf)\.$/;
+const AL_ABBR=/(?:^|[\s(])(?:ul|al|Al|Ul|pl|Pl|os|Os|godz|ks|św|im|nr|ok|tj|in|r|dn|tzw|ww|pn|pd|wsch|zach|str|Str|St|Dw|Bhf|p|P|przyst|Przyst|kier|ostr|gen|płk|bp|abp|prof|dr|ppor|por|kpt|mjr|kmdr|marsz|pr|ew|bł)\.$/;   /* (p. = przystanek: „awarii tramwaju na p. Dworzec Główny”) */
 const AL_LIST_RE=/^(.*?\b(?:zawiesza się obsługę|zawieszone zostaje funkcjonowanie|zawieszona zostaje obsługa|wyłącza się z obsługi|nieczynne będą|nie będą obsługiwane|nie będą obsługiwane przez autobusy|nie będą obsługiwane przez tramwaje)\s+przystank\p{L}*)\s*:?\s*(.+?)\.?\s*$/iu;
 // a heading of a part of a notice: only the lines ("Linia 132", "Linie 189, 289", "Linia nr N14 i 113:") – bold everywhere
 const AL_HEAD=/^(?:Linia|Linie|Linii|Line|Lines|Linka|Linky|Linien)\s+(?:nr\s+)?[\p{L}\d-]{1,6}(?:\s*(?:,|i|oraz|und|a|and|&)\s*[\p{L}\d-]{1,6})*\s*:?$/u;

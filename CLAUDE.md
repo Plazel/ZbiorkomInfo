@@ -225,3 +225,5 @@
   zawartość wg `data-sz` kafelka (CSS + hubCal/hubRem/hubFill). Pakowanie „grawitacją w górę” – brak dziur i nakładania. Test: t/hubgrid.js
   (rozmiary s/m/l bez przewijania treści, zmiana rozmiaru, przeniesienie, 0 nałożeń) i t/hubt.js.
 - **Hub na tle**: widżety, tablice i pasek powitania z matowego szkła (`--hubGlass` = `--bg` 80 % + `backdrop-filter`), nie białe prostokąty.
+- **Komunikaty – pogrubione pierwsze zdanie urwane na skrócie** („Z powodu awarii tramwaju na p.” – „p.” = przystanek): koniec zdania szukany
+  po kropce, a `AL_ABBR` nie miał „p.”. Dopisane skróty: p, przyst, kier, ostr i stopnie/tytuły (gen, płk, prof, dr…). Test: t/alp.js.

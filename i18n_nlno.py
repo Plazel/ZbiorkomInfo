@@ -1171,6 +1171,8 @@ NLNO = {
     'Usuń przypomnienie': ('Herinnering verwijderen', 'Slett påminnelse'),
     'Poprzedni dzień': ('Vorige dag', 'Forrige dag'),
     'Następny dzień': ('Volgende dag', 'Neste dag'),
+    'Poprzedni tydzień': ('Vorige week', 'Forrige uke'),
+    'Następny tydzień': ('Volgende week', 'Neste uke'),
     'gg:mm': ('uu:mm', 'tt:mm'),
 }
 

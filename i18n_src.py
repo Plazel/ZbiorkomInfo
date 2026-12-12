@@ -1173,6 +1173,8 @@ ROWS = [
     ('Usuń przypomnienie', 'Delete reminder', 'Erinnerung löschen', 'Odstrániť pripomienku', 'Smazat připomínku'),
     ('Poprzedni dzień', 'Previous day', 'Vorheriger Tag', 'Predchádzajúci deň', 'Předchozí den'),
     ('Następny dzień', 'Next day', 'Nächster Tag', 'Nasledujúci deň', 'Následující den'),
+    ('Poprzedni tydzień', 'Previous week', 'Vorherige Woche', 'Predchádzajúci týždeň', 'Předchozí týden'),
+    ('Następny tydzień', 'Next week', 'Nächste Woche', 'Nasledujúci týždeň', 'Následující týden'),
     ('gg:mm', 'hh:mm', 'hh:mm', 'hh:mm', 'hh:mm'),
     ('Osobno dla każdego przystanku', 'Separately for each stop', 'Für jede Haltestelle einzeln', 'Osobitne pre každú zastávku', 'Zvlášť pro každou zastávku'),
 ]
