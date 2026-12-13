@@ -925,7 +925,7 @@ html:not(.isAdm) label[for=gdShowMap],html:not(.isAdm) label[for=gdShowMapB]{dis
 @media (orientation:portrait) and (max-width:900px){.gnMapS{display:none}.gdSip.gn .gnRow .nm{position:relative;align-self:center}.gdSip.gn .gnRow .nm>.chs{position:absolute;left:0;right:0;top:100%;margin-top:.12em;flex-wrap:wrap}.gdSip.gn .gnRow:not(.now):has(.chs){padding-top:calc(var(--gs)*.95 + var(--xp,0px))!important;padding-bottom:calc(var(--gs)*.95 + var(--xp,0px))!important}.gdSip.gn .gnRow:not(.now):has(.chs) .rl{margin:calc(var(--gs)*-.95 - var(--xp,0px) - 1px) 0!important}.gdSip.gn .gnRow .chs{--cw:calc(var(--gs)*.8)!important}}
 /* mSIP: nazwy kolejnych przystanków wielkości kierunków w przesiadkach (mniejsze niż kierunek na górnym pasku) */
 .gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.98)}
-@media (orientation:portrait) and (max-width:900px){.gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.96)}.gdSip.gn .gnTrR .dh{font-size:calc(var(--gs)*.88)!important}}
+@media (orientation:portrait) and (max-width:900px){.gdSip.gn .gnRow:not(.now) .nm b{font-size:calc(var(--gs)*.96)}.gdSip.gn .gnTrR .dh,.gdSip.gn .gnTrR .ds{font-size:calc(var(--gs)*.74*.85)!important}   /* (kierunek tą samą wielkością co przystanek przesiadki) */}
 /* mSIP na telefonie: czas i nazwa aktualnego przystanku na wysokości kropki (napis „Następny przystanek” nad nazwą), przesiadki
    nieco niżej, numery słupków w jednej kolumnie */
 @media (orientation:portrait) and (max-width:900px){
@@ -2453,7 +2453,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797180346;
+const APP_BUILD=1797180520;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
