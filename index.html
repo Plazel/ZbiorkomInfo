@@ -445,7 +445,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .mlc{display:flex;flex-wrap:wrap;gap:6px}
 .mlc .chip{cursor:pointer;flex:none}
 .mlMode{margin:0 0 8px;display:inline-flex}
-.mlTop{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin:0 0 8px}.mlTop .mlMode{margin:0}.mlTop .mapErase{width:33px;height:auto;min-height:0;box-sizing:border-box;flex:none}.mlTop #mapClear{border:1px solid var(--line)!important;border-radius:0;background:var(--bg)}.mlTop #mapClear:disabled{opacity:.45}.mlMode button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.mlTop{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin:0 0 8px}.mlTop .mlMode{margin:0}
+/* (Kafelki/Lista – same ikony, bez ramek, jak przyciski widoków mapy; wiersz z odstępem od nagłówka panelu) */
+html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none!important}html.flat .mlMode>button,.mlMode>button{width:36px;height:36px;padding:0!important;display:inline-grid;place-items:center;border:0!important;background:none!important;color:var(--fg)!important;min-height:0!important}html.flat .mlMode>button[aria-pressed=true],.mlMode>button[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}html.flat .mlMode>button:not([aria-pressed=true]):hover{background:var(--hover,rgba(127,127,127,.12))!important}
+#mapList.shSheet .mlTop{margin-top:14px}.mlTop .mapErase{width:33px;height:auto;min-height:0;box-sizing:border-box;flex:none}.mlTop #mapClear{border:1px solid var(--line)!important;border-radius:0;background:var(--bg)}.mlTop #mapClear:disabled{opacity:.45}.mlMode button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 .mlc.mll{flex-direction:column;flex-wrap:nowrap;gap:4px}.mlr{display:flex;align-items:center;gap:10px;font-size:.86rem;line-height:1.25;cursor:pointer}.mlr span{min-width:0}
 .mlc .chip.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
 .mlc .chip.off{opacity:.3}
@@ -2453,7 +2456,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797180520;
+const APP_BUILD=1797180761;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4977,7 +4980,8 @@ function renderMapList(secs){
   // two ways to list the lines: tiles (numbers only) or a list with each line's main route
   const mode=store.get('ztm.mapListMode','tiles');
   const sw=document.createElement('div');sw.className='vbtns mlMode';sw.setAttribute('role','group');sw.setAttribute('aria-label','Widok listy linii');
-  [['tiles','Kafelki'],['list','Lista']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(mode===k));
+  const MLI={tiles:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".9" fill="currentColor"/><circle cx="4" cy="12" r=".9" fill="currentColor"/><circle cx="4" cy="18" r=".9" fill="currentColor"/>'};
+  [['tiles','Kafelki'],['list','Lista']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.title=t;b.setAttribute('aria-label',t);b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MLI[k]+'</svg>';b.setAttribute('aria-pressed',String(mode===k));
     b.onclick=()=>{store.set('ztm.mapListMode',k);renderMapList(secs);applyHL()};sw.appendChild(b)});
   /* przycisk czyszczenia w wierszu przełącznika, po prawej */
   const top=document.createElement('div');top.className='mlTop';top.appendChild(sw);if(clr)top.appendChild(clr);box.appendChild(top);

@@ -322,3 +322,4 @@
   od nowa. Widok kursu: bez X (`#mapRunX`), bez „Pokaż całość” (`#mapReset`, ikona SVG zamiast znaku ⤢), bez „→” przed kierunkiem. Trzy kropki pionowo.
 - **Menu „⋯”**: etykiety bez bieżącej wartości (txt obcina po „: ”), kropka trybu konta przy ikonie (`#topMoreMenu #accTop.on::after`).
 - **mSIP – przesiadki**: kierunek (`.dh`) i przystanek przesiadki (`.ds`) jedną wielkością (`--gs*.74*.85`). Test: t/gtr.js.
+- **Lista linii – Kafelki/Lista jako ikony** (`.mlMode`, bez ramek, wciśnięty = ciemny kwadrat; `title` przejmuje system podpowiedzi jako `data-tip-t`), w panelu na telefonie odstęp 14 px od nagłówka. Test: t/mlt.js.
