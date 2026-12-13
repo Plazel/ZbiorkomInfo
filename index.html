@@ -1623,7 +1623,11 @@ header.top>.mapViews>button{height:100%!important;width:38px;min-height:0!import
 html.secMap header.top:has(>.mapViews) .themebar{margin-left:0}
 .mapModal:not(.run) .mapHead:not(:has(.vehEst:not([hidden]))){display:none}
 @media (max-width:900px){header.top>.mapViews{margin:0 2px 0 0;height:34px}header.top>.mapViews>button{width:34px}html.secMap header.top>#gsMob{margin:0 auto!important}}
-html:not(.secGuide) #gdFull{display:none!important}#topMoreMenu #gdFull{display:flex!important;align-items:center;width:100%!important;justify-content:flex-start;gap:10px;padding:0 10px!important;height:44px;border:0;background:none;color:var(--fg)}#topMoreMenu #gdFull svg{flex:none}
+html:not(.secGuide) #gdFull{display:none!important}
+/* (telefon: „⋮” przy samej krawędzi ekranu; przyciski nad rozkładem zawsze w jednym rzędzie – mniejsze odstępy, lista okresu skraca się) */
+@media (max-width:760px){header.top{padding-right:4px!important}
+ .lhead .tools{flex-wrap:nowrap!important;gap:2px!important;max-width:100%;min-width:0}.lhead .tools>*{flex:none}.lhead .tools .btn.ibtn{width:40px!important;min-width:40px!important;padding:0!important}
+ .lhead .tools .wkGrp{flex:0 1 auto!important;min-width:0}.lhead .tools .wkGrp *{min-width:0}}#topMoreMenu #gdFull{display:flex!important;align-items:center;width:100%!important;justify-content:flex-start;gap:10px;padding:0 10px!important;height:44px;border:0;background:none;color:var(--fg)}#topMoreMenu #gdFull svg{flex:none}
 @media (max-width:460px){header.top .themebar .plus,header.top #gsMob,header.top #cityBtn{height:34px}header.top .themebar .plus,header.top #gsMob{width:34px}}
 
 #mapVeh .rvRing{transform-box:fill-box;transform-origin:center;animation:rvIn .28s ease-out}
@@ -2456,7 +2460,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797180761;
+const APP_BUILD=1797180897;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
