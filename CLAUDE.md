@@ -277,3 +277,13 @@
   a co godzinę `kolej_zmiana.py` (bramka w update.yml) uruchamia budowanie, gdy przewoźnik wystawił plik z nowszego dnia. Po zmianie rozkładu
   sprawdzić: liczby tras/kursów w logu (`kolej zbiorkom.live: …`) względem bieżących plików i trasy kolejowe znikające z indeksu (t/railchk.js).
   Nowe oznaczenia tras w plikach przewoźników (np. „IC” bez kategorii) dopisywać do KR_LINES.
+- **Przejścia między sekcjami (View Transitions, `railVT`)**: w wywołaniu `startViewTransition` przeglądarka nie rysuje klatek – oczekiwanie na
+  otwarcie sekcji przez `requestAnimationFrame` nigdy się nie kończyło (obraz zamrożony). Sprawdzać `setTimeout`-em; najdłużej 550 ms.
+  Nie przy starcie (`booting`/`navBoot`/`!NAV_READY`).
+- **Wstawianie przed znacznikiem, który występuje też w komentarzu**: `rindex('<script id="gestTest">')` trafił w tekst komentarza wewnątrz tego
+  skryptu – styl wylądował w środku JS. Szukać pełnego otwarcia z początkiem treści (`'<script id="gestTest">/*'`) i sprawdzać `count==1`.
+- **Wersje próbne do usunięcia jednym poleceniem**: gesty – element `<script id="gestTest">`, większe pola dotyku – `<style id="t44Test">`
+  (przed `</body>`); nic poza nimi od nich nie zależy.
+- **Telefon – panele przeciągane** (`sheet()` przy `BRAND`): `#mapList`, `#runPanel`, `#mapPop` (okienko przystanku jako panel u dołu); uchwyt
+  `.shGrab` dokładany MutationObserverem (treść paneli jest przepisywana `innerHTML`). Wysokość w stylu elementu, progi w ułamkach wysokości mapy.
+- **Start**: zarys strony `#bootSk` widoczny tylko z `html.booting`; konto i jego dane pobierane równolegle (`dP` w accLogin0), limit czekania na konto 1,8 s.
