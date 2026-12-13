@@ -324,3 +324,12 @@
 - **mSIP – przesiadki**: kierunek (`.dh`) i przystanek przesiadki (`.ds`) jedną wielkością (`--gs*.74*.85`). Test: t/gtr.js.
 - **Lista linii – Kafelki/Lista jako ikony** (`.mlMode`, bez ramek, wciśnięty = ciemny kwadrat; `title` przejmuje system podpowiedzi jako `data-tip-t`), w panelu na telefonie odstęp 14 px od nagłówka. Test: t/mlt.js.
 - **Telefon: `header.top` z prawym odstępem 4 px** („⋮” przy krawędzi); przyciski nad rozkładem (`.lhead .tools`) w jednym rzędzie (nowrap, 40 px, odstęp 2 px). Test: t/tb2.js, t/tb.js (360 px, dotyk).
+- **Własna lista rozwijana (`sselOpen`) brała tło z przycisku** – półprzezroczyste tło przycisku (okienko brygad) dawało przezroczystą,
+  nieczytelną listę. Tło/ramka listy tylko kryjące, inaczej `var(--bg)`/`var(--line)`. Okienka brygad: „Trwa wczytywanie…” na środku,
+  bez przewijania (`.bgPopB:has(.loading)`). Test: t/bgdd.js.
+- **NetworkMaker – plik z konta otwierał STARĄ wersję**: Cloudflare KV przez kilkadziesiąt sekund po zapisie potrafi oddać poprzednią
+  wersję (pamięć odczytów w punkcie sieci) – otwierał się projekt sprzed zmian (np. z usuniętymi wariantami 112/212), a autozapis
+  nadpisywał nim najnowszy. Teraz czas zapisu każdego pliku pamiętany w przeglądarce (`gdn-acc-saved`), `accFetchFresh` ponawia odczyt
+  do ~1 min, starszej wersji nie otwiera (accOpenFile – komunikat, accAutoOpen – zostaje projekt z przeglądarki). Test: t/nmacc.js.
+- **NetworkMaker – przystanki jak na mapie ZI**: powyżej 14,4 m/px kropki (`NM_DOT_MPP`, = SYM_K1), nazwy od 3,33 m/px (`NM_LBL_MPP`, = SYM_KL);
+  `nmMpp()` z powiększenia i szerokości geograficznej środka. Test: t/nmdot.js.

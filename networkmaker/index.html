@@ -518,10 +518,20 @@ const accNewId=()=>Math.random().toString(36).slice(2,10);
 function accTok(){try{return JSON.parse(localStorage.getItem('ztm.token')||'""')||''}catch(e){return''}}
 function accStat(t){try{svApply()}catch(x){}const e=document.getElementById('fAccSt');if(!e)return;const on=!!accTok();['fAccSave','fAccLoad','fAccAuto'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!on});
  const a=document.getElementById('fAccAuto');if(a)a.checked=on&&ACCP.auto;e.textContent=t!=null?t:on?(ACCP.last?'Ostatni zapis na koncie: '+new Date(ACCP.last).toLocaleTimeString():''):'Zaloguj się w ZbiorkomInfo, aby zapisywać projekt na koncie.'}
+// (czas ostatniego zapisu każdego pliku z tej przeglądarki – serwer kont (Cloudflare KV) przez kilkadziesiąt sekund po zapisie potrafi
+//  oddać POPRZEDNIĄ wersję pliku; bez sprawdzenia otwierała się stara wersja (np. z usuniętymi już wariantami), a autozapis
+//  nadpisywał nią najnowszą)
+const accSavedT=(f,t)=>{let o={};try{o=JSON.parse(localStorage.getItem('gdn-acc-saved')||'{}')||{}}catch(e){}if(t===undefined)return +o[f]||0;o[f]=t;try{localStorage.setItem('gdn-acc-saved',JSON.stringify(o))}catch(e){}};
+async function accFetchFresh(f){const tok=accTok(),want=accSavedT(f);let d=null;
+ for(let i=0;i<9;i++){const r=await fetch(accUrl(f)+'&_='+Date.now(),{headers:{Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);d=await r.json();
+  if(!d||!d.net||!want||(+d.t||0)>=want)return {d,stale:false};
+  if(i===0)say('Serwer podał starszą wersję pliku niż ostatnio zapisana – czekam na najnowszą…');await new Promise(x=>setTimeout(x,Math.min(12000,2000*(i+1))))}
+ return {d,stale:true,want}}
 async function accSaveNet(quiet){clearTimeout(ACCP.t);ACCP.t=null;const tok=accTok();if(!tok||BOOTWAIT||NOSAVE){accStat();return false}
- try{const r=await fetch(accUrl(),{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({t:Date.now(),name:ACCP.name||undefined,net:S})});
+ const t0=Date.now();
+ try{const r=await fetch(accUrl(),{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({t:t0,name:ACCP.name||undefined,net:S})});
   if(!r.ok)throw new Error(r.status===404||r.status===405?'serwer nie obsługuje zapisu projektu – wdróż najnowszy worker.js':r.status===401?'sesja wygasła – zaloguj się ponownie w ZbiorkomInfo':r.status===413?'projekt jest za duży (limit 20 MB)':'HTTP '+r.status);
-  ACCP.last=Date.now();accStat();if(!quiet)say('Projekt zapisano na koncie.');return true}
+  accSavedT(ACCP.f,t0);ACCP.last=Date.now();accStat();if(!quiet)say('Projekt zapisano na koncie.');return true}
  catch(e){const m='Nie udało się zapisać projektu na koncie: '+e.message+'.';accStat(m);if(!quiet||Date.now()-(ACCP.warn||0)>60000){ACCP.warn=Date.now();say(m)}return false}}
 function accAutoQ(){if(!ACCP.auto||!accTok())return;clearTimeout(ACCP.t);ACCP.t=setTimeout(()=>accSaveNet(true),3000)}
 function saveNow(){clearTimeout(_svT);_svT=null;if(BOOTWAIT)return;if(NOSAVE){if(Date.now()-_netW>20000){_netW=Date.now();say('Zmiany nie są zapisywane (nie odczytano projektu z IndexedDB) – wczytaj projekt z pliku: Plik → Otwórz plik projektu.')}return}let j=null;try{j=JSON.stringify(S)}catch(e){}
@@ -1500,6 +1510,10 @@ const STOP_IC={a:['M15 9h34c2 0 4 2 4 4v39H11V13c0-2 2-4 4-4z','M20 13.5h24','M1
  t:['M19 13h26c4 0 6 3 6 6v32c0 2-1 3-3 3H16c-2 0-3-1-3-3V19c0-3 2-6 6-6z','M22 4h20M32 4v9','M24 17h16','M16 22h32v13c0 2-2 4-4 4H20c-2 0-4-2-4-4z','M18 45l5 1M46 45l-5 1M25 49h14','M18 54v4h4v-4M42 54v4h4v-4'],
  r:['M22 13h20c3 0 5 2 6 5l3 8v25c0 1-1 2-2 2H15c-1 0-2-1-2-2V26l3-8c1-3 3-5 6-5z','M22 4h20M32 4v9','M17 20h30l3 11c0 1-1 2-2 2H16c-1 0-2-1-2-2z','M24 17h16','M17 41l6 1M47 41l-6 1','M28 47h8v4h-8z','M18 53v4h4v-4M42 53v4h4v-4']};
 const STOP_C={a:'#2f63ad',t:'#d71920',r:'#1d8a3e'};
+// skala jak na mapie ZbiorkomInfo: metry na piksel w środku mapy; powyżej ~14,4 m/px przystanki jako kropki (SYM_K1), nazwy dopiero
+// od ~3,3 m/px (SYM_KL)
+const NM_DOT_MPP=14.4,NM_LBL_MPP=3.33;
+const nmMpp=()=>{try{const z=map.getZoom(),lat=map.getCenter().lat;return 40075016.686*Math.cos(lat*Math.PI/180)/(256*Math.pow(2,z))}catch(e){return 0}};
 const StopMk=(()=>{try{const P2={};for(const k in STOP_IC)P2[k]=STOP_IC[k].map(d=>new Path2D(d));
   const sq=(ctx,x,y,D,k)=>{ctx.fillStyle=STOP_C[k];ctx.fillRect(x-D/2,y-D/2,D,D);ctx.save();const sc=D*.77/64,off=(D-64*sc)/2;ctx.translate(x-D/2+off,y-D/2+off);ctx.scale(sc,sc);
     ctx.strokeStyle='#fff';ctx.lineWidth=3.4;ctx.lineJoin='round';ctx.lineCap='round';P2[k].forEach(p=>ctx.stroke(p));ctx.restore()};
@@ -1508,6 +1522,9 @@ const StopMk=(()=>{try{const P2={};for(const k in STOP_IC)P2[k]=STOP_IC[k].map(d
   const r=this._renderer,ctx=r&&r._ctx;if(!ctx||r._drawing===false||this._empty())return;
   const p0=this._point,o=this.options,p={x:p0.x+(o.dx||0),y:p0.y+(o.dy||0)},D=o.sz||Math.round(o.radius*2+1);
   ctx.save();ctx.globalAlpha=1;   /* (Leaflet zostawia globalAlpha z fillOpacity niewidocznego koła) */
+  if(nmMpp()>NM_DOT_MPP){const c=STOP_C[o.k==='ta'?'t':o.k==='t'?'t':o.k==='r'?'r':'a'];   /* (duże oddalenie: kropka z jasną obwódką, stała wielkość) */
+    ctx.beginPath();ctx.arc(p.x,p.y,3.75,0,7);ctx.fillStyle=document.body.classList.contains('dark')?'#16181c':'#fff';ctx.fill();
+    ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fillStyle=o.tp?'#ffb347':c;ctx.fill();ctx.restore();return}
   const ks=o.k==='ta'?['t','a']:[o.k==='t'?'t':o.k==='r'?'r':'a'],W=D*ks.length;
   if(o.tp){ctx.lineWidth=2;ctx.strokeStyle='#ffb347';ctx.strokeRect(p.x-W/2-2,p.y-D/2-2,W+4,D+4)}
   ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(p.x-W/2-1,p.y-D/2-1,W+2,D+2);
@@ -1551,7 +1568,7 @@ function drawStops(cb,U0){if(stopsSane())U0=null;
     mk.on('dragend',()=>moveUnit(u,mk.getLatLng()));return mk})()
    :capd?L.circleMarker(u.ll,{radius:11,opacity:0,fillOpacity:0,bubblingMouseEvents:false}):(()=>{const tp=(temp(first)&&!multi);
     return StopMk(u.ll,{radius:k==='ta'?17:9,sz:18,k,tp,bubblingMouseEvents:false})})();
-  const nmShow=UI.nm&&map.getZoom()>=14&&!termSet.has(u.key)&&(used||(!UI.nmu&&!sibUsed(u)));
+  const nmShow=UI.nm&&nmMpp()<=NM_LBL_MPP&&!termSet.has(u.key)&&(used||(!UI.nmu&&!sibUsed(u)));
   if(nmShow){const cl=capLab.get(u.key);StopLab(cl?cl.ll:u.ll,multi?dispName(first):lab(first),cl?Math.round(cl.hx+3):(k==='ta'?22:13)).addTo(stopL)}
   m.bindPopup(()=>multi?popupGroup(u):popup(first),{closeButton:false,autoPan:false,offset:[0,-3]});
   m.on('mouseover',()=>{if(mode==='infra')return;document.body.classList.add('ovstop');keepPop();curM=m;if(!m.isPopupOpen())m.openPopup()});m.on('mouseout',()=>{document.body.classList.remove('ovstop');leavePop(m)});
@@ -3308,8 +3325,8 @@ $('#fAccAuto').onchange=e=>{ACCP.auto=e.target.checked;try{localStorage.setItem(
 const kB=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' kB';
 async function accFiles(){const tok=accTok();if(!tok)throw new Error('nie zalogowano');const r=await fetch(ACCP.url+'/pliki',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
  if(!r.ok)throw new Error(r.status===404||r.status===405?'serwer nie obsługuje plików na koncie – wdróż najnowszy worker.js':'HTTP '+r.status);return (await r.json()).files||[]}
-async function accOpenFile(f,name,noAsk){const tok=accTok();let d;
- try{const r=await fetch(accUrl(f),{headers:{Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);d=await r.json()}
+async function accOpenFile(f,name,noAsk){let d;
+ try{const q=await accFetchFresh(f);d=q.d;if(q.stale){say('Nie otwarto pliku: serwer wciąż podaje wersję starszą ('+(d.t?new Date(+d.t).toLocaleString():'bez daty')+') niż ostatnio zapisana ('+new Date(q.want).toLocaleString()+'). Spróbuj ponownie za minutę.');return false}}
  catch(e){say('Nie udało się wczytać pliku z konta: '+e.message+'.');return false}
  if(!d||!d.net){say('Ten plik na koncie jest pusty.');return false}
  if(!noAsk&&!await confirmReplace())return false;
@@ -4304,7 +4321,7 @@ async function ziNums(ids){if(!ids&&S.numZI&&S.numZI2)return;try{
    free.forEach(st=>{if(!done.has(st)&&st.zn){delete st.num;delete st.zn}})});
   if(!ids){S.numZI=1;S.numZI2=1}if(n||!ids){save();drawStops();renderStops();renderLines();redraw()}if(n)dbg('Numery słupków uzupełnione z danych ZbiorkomInfo: '+n)}catch(e){dbg('Numery słupków z ZbiorkomInfo: '+(e&&e.message||e))}}
 // the project saved on the account opened by itself at the start (when there is one, and it is not older than the changes made here)
-async function accAutoOpen(){try{const tok=accTok();if(!tok)return;const r=await fetch(accUrl(),{headers:{Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok){accAutoLoad(false);return}const d=await r.json();if(!d||!d.net){accAutoLoad(false);return}   // (bieżącego pliku nie ma na koncie: ostatnio zapisany)
+async function accAutoOpen(){try{const tok=accTok();if(!tok)return;let q;try{q=await accFetchFresh(ACCP.f)}catch(e){accAutoLoad(false);return}const d=q.d;if(!d||!d.net){accAutoLoad(false);return}if(q.stale)return;   /* (serwer podaje starszą wersję – zostaje projekt z przeglądarki) */   // (bieżącego pliku nie ma na koncie: ostatnio zapisany)
   if(JSON.stringify(d.net)===JSON.stringify(S)){if(!SV.loc)svLoc('acc');return}
   let mt=0;try{mt=+localStorage.getItem('gdn-mt')||0}catch(e){}
   if(d.t&&mt>d.t+2000){say('Projekt w przeglądarce jest nowszy niż zapisany na koncie – zostawiono bieżący (wersję z konta otworzysz z menu Plik → Otwórz → Z konta).');return}
