@@ -333,3 +333,6 @@
   do ~1 min, starszej wersji nie otwiera (accOpenFile – komunikat, accAutoOpen – zostaje projekt z przeglądarki). Test: t/nmacc.js.
 - **NetworkMaker – przystanki jak na mapie ZI**: powyżej 14,4 m/px kropki (`NM_DOT_MPP`, = SYM_K1), nazwy od 3,33 m/px (`NM_LBL_MPP`, = SYM_KL);
   `nmMpp()` z powiększenia i szerokości geograficznej środka. Test: t/nmdot.js.
+- **Rozkład brygad w widoku linii** (`BG_INLINE=true`): `#l<id>-b` (przycisk `#bgLineBtn` przełącza, wciśnięty = ciemny – selektor także dla `svg`),
+  `#l<id>-b<nr>` z wyszukiwarki (rozwinięta i przewinięta brygada, `scroll-margin-top` pod pasek). Widok zamiast kierunków (`.bgDirs`,
+  `bgLineView` → `bgList`). Powrót do okienka: `BG_INLINE=false` (bgLineDlg/bgPop zostają). Test: t/bgin.js.

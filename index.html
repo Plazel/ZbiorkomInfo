@@ -1616,7 +1616,7 @@ header.top>#gsMob{margin:0 auto!important;flex:none}header.top:has(>#gsMob) .the
 .hphRemR{grid-template-columns:1fr auto;cursor:default}.hphRemT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hphRow .chip{flex:none}
 @media (max-width:600px){#hubFsB,#hubNtB{display:none!important}}
-.hphLoc{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;padding:12px;cursor:pointer;text-align:left}.hphLoc:disabled{color:var(--muted);cursor:default}.bgPopD .bgPopBox{width:min(640px,100%)!important;max-width:none!important;max-height:min(86vh,900px)!important;display:flex!important;flex-direction:column;background:var(--bg)!important;color:var(--fg);border:1px solid var(--line);overflow:hidden;padding:0!important}.bgPopD .bgPopBox .depHead{flex:none;padding:14px 18px}.bgPopD .bgPopBox .depX{color:var(--muted)}.bgPopH{margin:0 0 8px}.bgDay{margin:0 0 10px}
+.hphLoc{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;padding:12px;cursor:pointer;text-align:left}.hphLoc:disabled{color:var(--muted);cursor:default}.bgPopD .bgPopBox{width:min(640px,100%)!important;max-width:none!important;max-height:min(86vh,900px)!important;display:flex!important;flex-direction:column;background:var(--bg)!important;color:var(--fg);border:1px solid var(--line);overflow:hidden;padding:0!important}.bgPopD .bgPopBox .depHead{flex:none;padding:14px 18px}.bgPopD .bgPopBox .depX{color:var(--muted)}.bgPopH{margin:0 0 8px}.bgDay{margin:0 0 10px}.bgDirs{display:block;max-width:900px}.bgDirs .bgWant{scroll-margin-top:calc(var(--top-h,56px) + 12px)}.bgDirs .bgDay{margin:4px 0 12px}html.flat #bgLineBtn[aria-pressed=true],html.flat #bgLineBtn[aria-pressed=true]:hover,#bgLineBtn[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}html.flat #bgLineBtn[aria-pressed=true] svg,html.flat #bgLineBtn[aria-pressed=true]:hover svg,#bgLineBtn[aria-pressed=true] svg{color:var(--bg)!important;stroke:var(--bg)!important}.bgDirs #bgMain>.loading{text-align:center;padding:48px 0}
 /* (okienka brygad: komunikat wczytywania na środku okna, treść bez przewijania w trakcie) */.bgPopD .bgPopBox{position:relative}.bgPopB:has(.loading){overflow:hidden!important}
 .bgPopB .loading{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0!important;text-align:center;pointer-events:none}.bgPopD .bgPopBox:has(.bgPopB .loading){min-height:min(60vh,420px)}.bgDay select{min-width:12em}.bgPopB .bgList{margin:0;padding:0}.bgPopB{overflow:auto;min-height:0;padding:0 16px 16px}.bgPopB .bgTrips{width:100%}.bgPopB tr.bgNow td{font-weight:700}.bgPopB tr.bgNow{box-shadow:inset 3px 0 var(--fg)}.jpSet label.jmCk[hidden]{display:none}
 html:not(.secMap) header.top>.mapViews,html:has(#mapModal.run) header.top>.mapViews{display:none!important}
@@ -2465,7 +2465,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797195658;
+const APP_BUILD=1797196130;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2936,7 +2936,7 @@ function sevMark(ul,d,SV,LSV){const nm=sid=>(IDX.stops[sid]||[''])[0],rows=[...u
     rows[ia].classList.add('sevA');rows.slice(ia+1,ib+1).forEach(li=>li.classList.add('sevSeg'));   // (linia od krańca A do B kropkowana; przystanki wariantów obok – bez zmian)
     rows[ia].before(mk(a,b));done=true;break}
   if(!done){const de=LSV.dirs[0];if(de)ul.prepend(mk(nm(de.stops[0][0]),nm(de.stops[de.stops.length-1][0])))}}
-async function renderLine(id){const H0=location.hash;
+async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
   const r=IDX.routes.find(x=>x.id===id);if(!r)return renderBoard();
   document.title='Linia '+r.n+' – ZTM Gdańsk';
   // (widok całej trasy: przycisk mapy i drukarka koralików w pasku narzędzi linii – w tym samym miejscu co przyciski rozkładu
@@ -2953,6 +2953,7 @@ async function renderLine(id){const H0=location.hash;
   app.innerHTML=headerHTML(r,null,ft,null,false)+'<div class="dirs" id="dirs"></div>';
   document.getElementById('hc').appendChild(chip(r,'big'));korLineBtns(r,L);
   {const w=lineWarn(r,L);if(w)lwPlace(w);lineWarnLive(r)}
+  if(opt.bryg&&BG_INLINE&&BG_SRC[r.op]){const D=document.getElementById('dirs');D.className='bgDirs';const v=bgLineView(r,opt.want);D.replaceChildren(v.W);v.go();return}   /* (widok brygad zamiast kierunków) */
   const box=document.getElementById('dirs');
   L.dirs.forEach((d,di)=>{
     const el=document.createElement('div');el.className='dir';
@@ -8070,9 +8071,9 @@ function gsGo(it){const i=document.getElementById('gsIn');i.value='';gsShow([]);
       if(M){let a=1e9,b=1e9,c=-1e9,d=-1e9;M.g.forEach(q=>q.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}));
         if(c>a){const svg=document.getElementById('mapSvg'),ar=(svg.clientHeight||1)/(svg.clientWidth||1);let w=(c-a)*1.15,h=(d-b)*1.15;if(h>w*ar)w=h/ar;else h=w*ar;MAP.vb={x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h};applyVB();renderLabels()}}return}}
   if(MAP.open){if(it.k==='s')focusStop(it.n,it.p||'');return}   // the map: the stop is brought into view and marked
-  if(it.k==='g'){bgPop(it.r,it.num);return}   /* (rozkład tej brygady w okienku – niezależnie od tego, czy narzędzie Brygady jest włączone) */
+  if(it.k==='g'&&!BG_INLINE){bgPop(it.r,it.num);return}   /* (rozkład tej brygady w okienku – niezależnie od tego, czy narzędzie Brygady jest włączone) */
   if(MAP.open)closeMap();if(typeof DEP!=='undefined'&&DEP.open)closeDep();if(typeof JP!=='undefined'&&JP.open)closeJP();if(typeof TD!=='undefined')closeTool();
-  location.hash=it.k==='l'?'#l'+it.r.id:it.k==='c'?'#c'+it.lines.map(n=>BYNAME[n].id).join('_'):stopHash(it.n,it.p,city==='all'?it.a:'')}
+  location.hash=it.k==='g'?'#l'+it.r.id+'-b'+it.num:it.k==='l'?'#l'+it.r.id:it.k==='c'?'#c'+it.lines.map(n=>BYNAME[n].id).join('_'):stopHash(it.n,it.p,city==='all'?it.a:'')}
 let GS=[],GSi=-1;
 function gsShow(items,q){GS=items;GSi=items.length?0:-1;const ul=document.getElementById('gsList'),inp=document.getElementById('gsIn');
   ul.replaceChildren();ul.hidden=!items.length;inp.setAttribute('aria-expanded',String(!!items.length));
@@ -8226,6 +8227,7 @@ async function route0(){
   try{
     let m;
     if((m=h.match(/^l(\w+)$/)))await renderLine(m[1]);
+     else if((m=h.match(/^l(\w+)-b(\d*)$/)))await renderLine(m[1],{bryg:true,want:m[2]});
     else if((m=h.match(/^t(\w+)-(\d+)-(\d+)$/)))await renderStop(m[1],+m[2],+m[3]);
     else if((m=h.match(/^c([A-Za-z0-9_]+)$/)))await renderCombo(m[1]);
     else if((m=h.match(/^k([A-Za-z0-9_]+)-(\d+)-(\d+)$/)))await renderComboStop(m[1],+m[2],+m[3]);
@@ -8965,7 +8967,8 @@ function korLineBtns(r,L){const host=document.querySelector('.lhead .tools');if(
   // (rozkład brygad linii – dawna sekcja Brygady – w okienku z widoku trasy; tylko u przewoźników, którzy publikują brygady)
   if(BG_SRC[r.op]){const bb=document.createElement('button');bb.className='btn ibtn';bb.type='button';bb.id='bgLineBtn';bb.title=trS('Rozkład brygad');bb.setAttribute('aria-label',trS('Rozkład brygad'));bb.setAttribute('aria-haspopup','dialog');
     bb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17"/><path d="M9 4V2.8h6V4M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/></svg>';
-    bb.onclick=()=>bgLineDlg(r);host.prepend(bb)}
+    const on=BG_INLINE&&/^#l\w+-b\d*$/.test(location.hash);if(on)bb.setAttribute('aria-pressed','true');
+    bb.onclick=()=>{if(!BG_INLINE)return bgLineDlg(r);location.hash=on?'#l'+r.id:'#l'+r.id+'-b'};host.prepend(bb)}
   const b=w.querySelector('#korBtn'),pn=w.querySelector('#korPanel');
   b.setAttribute('aria-haspopup','dialog');b.removeAttribute('aria-expanded');
   w.querySelectorAll('[name=korVer]').forEach(i=>i.onchange=()=>store.set('ztm.korVer',i.value));
@@ -12305,6 +12308,12 @@ async function bgVehicles(src){const now=Date.now();if(BG.vehAt[src]&&now-BG.veh
 function bgLabel(src,b,P){const cnt={};b[2].forEach(t=>cnt[t[0]]=(cnt[t[0]]||0)+1);const main=P.L[+Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]];
   if(src==='ztm'){const m=b[0].match(/-(\d+)$/);return main+'/'+(m?m[1]:b[0])}return b[0]}
 // rozkład jednej brygady (z wyszukiwarki): okienko z kursami pojazdu na dziś – także na innych liniach i zjazdy do zajezdni
+// ROZKŁAD BRYGAD W WIDOKU LINII (#l<id>-b, #l<id>-b<nr> – rozwinięta brygada). Powrót do dawnego okienka: BG_INLINE=false.
+var BG_INLINE=true;
+function bgLineView(r,want){const W=document.createElement('div');W.className='bgLineV';
+  W.innerHTML=`<div class="bgDay"><select id="bgDate" class="btn" aria-label="${esc(trS('Dzień'))}"></select></div><div id="bgMain"></div>`;
+  BG.line=r.n;BG.city=city;BG.open.clear();BG.want=want?want:null;if(!BG.date||!winDays().some(x=>x.ds===BG.date))BG.date=(winDays()[0]||{}).ds||'';
+  return {W,go:()=>{const sel=W.querySelector('#bgDate');BG.date=daySelect(sel,BG.date);sel.onchange=e=>{BG.date=e.target.value;bgList()};bgList()}}}
 function bgLineDlg(r){if(!BG_SRC[r.op])return;document.querySelectorAll('.bgPopD').forEach(x=>x.remove());const D=document.createElement('div');D.className='alertDlg depDlg bgPopD';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');
   D.innerHTML=`<div class="depBox bgPopBox"><div class="depHead"><h2></h2><button type="button" class="depX" aria-label="${esc(trS('Zamknij'))}">×</button></div><div class="bgPopB"><div class="bgDay"><select id="bgDate" class="btn" aria-label="${esc(trS('Dzień'))}"></select></div><div id="bgMain"></div></div></div>`;
   D.querySelector('h2').textContent=trS('Rozkład brygad')+' · '+trS('linia')+' '+r.n;document.body.appendChild(D);
