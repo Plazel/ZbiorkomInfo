@@ -390,3 +390,4 @@
   wejściu z treści/wstecz też aktualizowany). Test: t/navh8.js, t/navh7.js.
 - **Wybór typu dnia brygad dokładany przy każdym wejściu**: lista strony (ssel) dokłada obok `<select>` własny przycisk – usuwanie samego
   `#bgDate` zostawiało przycisk. Wybór w opakowaniu `.bgDayW`, usuwanym w całości (i przed dodaniem nowego). Test: t/bgsw2.js (4× wejście/wyjście).
+- **Start bez szarych pasków**: zarys strony `#bootSk` pokazuje tylko pasek górny (i dolny na telefonie) – pasków treści (`.bsC`) nie ma. Test: t/bsk.js.

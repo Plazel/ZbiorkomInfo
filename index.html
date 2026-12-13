@@ -2105,6 +2105,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 #bootSk .bsH em{font-style:normal;color:#d71920}#bootSk .bsH .w{display:none}
 #bootSk .bsR{position:absolute;left:0;right:0;bottom:0;height:60px;background:#141414}
 #bootSk .bsC{position:absolute;top:70px;left:16px;right:16px}
+#bootSk .bsC{display:none}   /* (bez szarych pasków-zarysu treści przy wczytywaniu – tylko pasek górny i boczny) */
 #bootSk i{display:block;height:14px;margin:0 0 16px;background:var(--line,#e8eaed);animation:bsP 1s ease-in-out infinite alternate}#bootSk i.s{width:55%}#bootSk i.t{height:22px;width:40%;margin-bottom:24px}
 @keyframes bsP{from{opacity:.5}to{opacity:1}}@media (prefers-reduced-motion:reduce){#bootSk i{animation:none}}
 @media (min-width:761px){#bootSk .bsR{top:0;right:auto;width:96px;height:auto}#bootSk .bsH{left:96px;height:58px;padding-left:66px}#bootSk .bsH .m{display:none}#bootSk .bsH .w{display:inline}#bootSk .bsC{left:130px;right:40px;top:92px;max-width:900px}}</style>
@@ -2521,7 +2522,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797200144;
+const APP_BUILD=1797200193;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
