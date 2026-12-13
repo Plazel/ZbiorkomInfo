@@ -917,6 +917,7 @@ KR_LINES = {   # route_id (z kolej_zb.py) -> line id, number, operator, colour
     #  wahadło Nowy Sącz – Marcinkowice w pliku Polregio bez oznaczenia („REG”) – K46, jak w obecnym rozkładzie (Koleo);
     #  wcześniej wszystkie pociągi Polregio były jedną linią K7, a Koleje Małopolskie (K7P, K71) pomijane)
     'IC_IC': ('kIC', 'P30', 'PKP Intercity', '#f28c00'), 'IC_TLK': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),
+    'IC': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),   # (od 13.12.2026 część pociągów IC do Krynicy w pliku przewoźnika bez kategorii – trasa „IC”)
     'PR_K7': ('kPR', 'K7', 'POLREGIO', '#d7141a'),
     'PR_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#d7141a'), 'KML_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#d7141a'),
     'KML_K71': ('kK71', 'K71', 'Koleje Małopolskie', '#5a53a8'),

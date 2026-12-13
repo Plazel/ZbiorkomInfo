@@ -2,7 +2,7 @@
 o takim układzie jak polish_trains.zip z mkuran.pl (ten zostaje ostatecznością): identyfikatory tras „PRZEWOŹNIK_NUMER”
 (np. SKMT_S1, PR_REG, KML_SKA1), linie Polregio w województwie pomorskim „PR_PM_NUMER”, komunikacja zastępcza „…_BUS”.
 Identyfikatory kursów i kalendarzy z przedrostkiem przewoźnika (różne pliki mogą używać tych samych)."""
-import csv, io, os, re, urllib.request, zipfile, collections
+import csv, io, json, os, re, urllib.request, zipfile, collections
 
 BASE = 'https://api.zbiorkom.live/api6-open/pkp/gtfs/'
 OPS = ['PR', 'SKMT', 'IC', 'KM', 'KD', 'KS', 'KML', 'KW', 'SKM', 'WKD', 'LKA', 'AR', 'RJ']
@@ -10,9 +10,18 @@ NEED = {'PR', 'SKMT', 'IC', 'KML', 'KW', 'KM'}   # (bez nich plik nie nadaje si�
 POM = (53.48, 16.68, 54.86, 19.67)   # województwo pomorskie (prostokąt)
 
 
-def _get(url):
+# (wersje plików przewoźników – nagłówek Last-Modified – zapisywane przy budowaniu; kolej_zmiana.py porównuje je co godzinę z bieżącymi
+#  i uruchamia budowanie, gdy przewoźnik wystawił nowy plik. 13.12.2026: budowanie o północy wzięło pliki sprzed zmiany rozkładu
+#  (nowe pojawiły się o 5:30), więc przez cały dzień był stary rozkład pociągów, a WKD zniknęła)
+VER_F = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'kolej_wersje.json')
+VERS = {}
+
+
+def _get(url, op=None):
     req = urllib.request.Request(url, headers={'User-Agent': 'rozklady-trojmiasto/1.0'})
-    with urllib.request.urlopen(req, timeout=300) as r: return r.read()
+    with urllib.request.urlopen(req, timeout=300) as r:
+        if op: VERS[op] = r.headers.get('Last-Modified') or ''
+        return r.read()
 
 
 def _rows(z, name):
@@ -26,7 +35,7 @@ def build(dest, log=print):
     out = collections.defaultdict(list); heads = {}
     stops_seen = set(); agencies = {}
     for op in OPS:
-        try: data = _get(BASE + op)
+        try: data = _get(BASE + op, op)
         except Exception as e:
             if op in NEED: raise RuntimeError('%s: %s' % (op, e))
             log('kolej zbiorkom.live: %s pominięty (%s)' % (op, e)); continue
@@ -79,6 +88,9 @@ def build(dest, log=print):
         for c in _rows(z, 'calendar.txt')[1]: out['calendar.txt'].append(dict(c, service_id=P + c['service_id']))
         log('kolej zbiorkom.live: %s – %d tras, %d kursów' % (op, len(routes), len(trips)))
     out['agency.txt'] = list(agencies.values())
+    try:
+        with open(VER_F, 'w', encoding='utf-8') as f: json.dump(VERS, f, ensure_ascii=False, indent=0, sort_keys=True)
+    except Exception as e: log('kolej: wersje plików nie zapisane (%s)' % e)
     with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as zo:
         for name, rows in out.items():
             if not rows: continue

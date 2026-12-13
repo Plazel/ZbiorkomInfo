@@ -271,3 +271,9 @@
 - **Pasek utrudnień przy przełączaniu sekcji**: między zamknięciem jednej sekcji a otwarciem drugiej `NAV_CUR` chwilowo = 'tt' i Rozkłady (z paskiem)
   były widoczne. Kliknięcie paska ustawia `NAV_GOING`; `abSync()` (w navMark) ukrywa pasek (`html.abHide`) i treść Rozkładów (`html.navGo #app`),
   dopóki sekcja docelowa się nie otworzy (najdłużej 2 s). Test: t/swf.js (klatki: pasek/`#app` w trakcie przejścia).
+- **Zmiana rozkładu 13.12.2026 – pociągi ze starego rozkładu**: budowanie o 0:59 wzięło pliki przewoźników z zbiorkom.live sprzed zmiany
+  (nowe wystawione o 5:30), a codzienne uruchomienie (cron 2:30 UTC) GitHub opóźnia o wiele godzin albo pomija. Skutek: cały dzień stary
+  rozkład pociągów, WKD zniknęła (jej stary plik kończył się 12.12). Teraz kolej_zb.py zapisuje Last-Modified plików (data/kolej_wersje.json),
+  a co godzinę `kolej_zmiana.py` (bramka w update.yml) uruchamia budowanie, gdy przewoźnik wystawił plik z nowszego dnia. Po zmianie rozkładu
+  sprawdzić: liczby tras/kursów w logu (`kolej zbiorkom.live: …`) względem bieżących plików i trasy kolejowe znikające z indeksu (t/railchk.js).
+  Nowe oznaczenia tras w plikach przewoźników (np. „IC” bez kategorii) dopisywać do KR_LINES.

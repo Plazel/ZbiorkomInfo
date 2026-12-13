@@ -27,7 +27,8 @@ jobs:
       - name: Czy budować
         id: gate
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "30 2 * * *" ] || [ -s data/brak_zrodel.json ]; then
+          # (także gdy przewoźnik kolejowy wystawił nowy plik – np. w dniu zmiany rozkładu pliki pojawiają się dopiero rano)
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "30 2 * * *" ] || [ -s data/brak_zrodel.json ] || [ "$(python3 kolej_zmiana.py)" = "1" ]; then
             echo "go=1" >> "$GITHUB_OUTPUT"
           else
             echo "Wszystkie źródła były dostępne – nic do zrobienia."
