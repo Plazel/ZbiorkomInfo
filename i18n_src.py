@@ -1167,6 +1167,8 @@ ROWS = [
     ('Odgałęzienia wariantów', 'Variant branches', 'Abzweige der Varianten', 'Odbočky variantov', 'Odbočky variant'),
     ('Pasek z nazwami miast', 'Strip with city names', 'Leiste mit Stadtnamen', 'Pás s názvami miest', 'Pás s názvy měst'),
     ('Rozkład brygad', 'Duty schedule', 'Umlaufplan', 'Rozpis turnusov', 'Rozpis turnusů'),
+    ('Śledź na mapie', 'Track on the map', 'Auf der Karte verfolgen', 'Sledovať na mape', 'Sledovat na mapě'),
+    ('Pojazd nie jest teraz widoczny na mapie.', 'The vehicle is not on the map right now.', 'Das Fahrzeug ist gerade nicht auf der Karte.', 'Vozidlo teraz nie je na mape.', 'Vozidlo teď není na mapě.'),
     ('dziś', 'today', 'heute', 'dnes', 'dnes'),
     ('Dzień dobry', 'Good morning', 'Guten Tag', 'Dobrý deň', 'Dobrý den'),
     ('Dobry wieczór', 'Good evening', 'Guten Abend', 'Dobrý večer', 'Dobrý večer'),

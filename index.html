@@ -1616,7 +1616,14 @@ header.top>#gsMob{margin:0 auto!important;flex:none}header.top:has(>#gsMob) .the
 .hphRemR{grid-template-columns:1fr auto;cursor:default}.hphRemT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hphRow .chip{flex:none}
 @media (max-width:600px){#hubFsB,#hubNtB{display:none!important}}
-.hphLoc{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;padding:12px;cursor:pointer;text-align:left}.hphLoc:disabled{color:var(--muted);cursor:default}.bgPopD .bgPopBox{width:min(640px,100%)!important;max-width:none!important;max-height:min(86vh,900px)!important;display:flex!important;flex-direction:column;background:var(--bg)!important;color:var(--fg);border:1px solid var(--line);overflow:hidden;padding:0!important}.bgPopD .bgPopBox .depHead{flex:none;padding:14px 18px}.bgPopD .bgPopBox .depX{color:var(--muted)}.bgPopH{margin:0 0 8px}.bgDay{margin:0 0 10px}.bgDirs{display:block;max-width:900px}.bgDirs .bgWant{scroll-margin-top:calc(var(--top-h,56px) + 12px)}.bgDirs .bgDay{margin:4px 0 12px}html.flat #bgLineBtn[aria-pressed=true],html.flat #bgLineBtn[aria-pressed=true]:hover,#bgLineBtn[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}html.flat #bgLineBtn[aria-pressed=true] svg,html.flat #bgLineBtn[aria-pressed=true]:hover svg,#bgLineBtn[aria-pressed=true] svg{color:var(--bg)!important;stroke:var(--bg)!important}.bgDirs #bgMain>.loading{text-align:center;padding:48px 0}
+.hphLoc{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;padding:12px;cursor:pointer;text-align:left}.hphLoc:disabled{color:var(--muted);cursor:default}.bgPopD .bgPopBox{width:min(640px,100%)!important;max-width:none!important;max-height:min(86vh,900px)!important;display:flex!important;flex-direction:column;background:var(--bg)!important;color:var(--fg);border:1px solid var(--line);overflow:hidden;padding:0!important}.bgPopD .bgPopBox .depHead{flex:none;padding:14px 18px}.bgPopD .bgPopBox .depX{color:var(--muted)}.bgPopH{margin:0 0 8px}.bgDay{margin:0 0 10px}.bgDirs{display:block;max-width:760px;margin:0 auto!important;float:none!important;width:100%}
+.bgItem{display:grid!important;grid-template-columns:minmax(0,1fr) 48px}.bgItem>.bgTrips{grid-column:1/-1}
+.bgItem .bgSum{grid-template-columns:auto 1fr auto!important}.bgItem .bgSum .bgN{grid-column:3;grid-row:1;align-self:center}.bgItem .bgSum:has(.bgVeh) .bgN{grid-row:1/span 2}.bgItem .bgSum:has(.bgVeh~.bgVeh) .bgN{grid-row:1/span 3}.bgItem .bgSum .bgVeh{grid-column:1/3}
+html.flat .bgTrack,.bgTrack{border:0!important;background:none!important;color:var(--fg)!important;display:grid;place-items:center;padding:0!important;cursor:pointer;min-height:0;position:relative}.bgTrack::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line)}
+html.flat .bgTrack:not(:disabled):hover,.bgTrack:not(:disabled):hover{background:var(--panel)!important}.bgTrack:disabled{color:var(--muted)!important;opacity:.35;cursor:default}
+.bgFoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:14px 0 4px;font-size:.82rem;color:var(--muted);text-align:center}
+.bgFoot .bgFn{color:var(--fg);font-weight:600}.bgFoot .bgFl::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#1f9a3e;margin-right:6px;vertical-align:1px}
+.bgMiss{margin:0 0 10px;padding:8px 12px;background:var(--panel);font-size:.9rem}.bgDirs .bgWant{scroll-margin-top:calc(var(--top-h,56px) + 12px)}.bgDirs .bgDay{margin:4px 0 12px}html.flat #bgLineBtn[aria-pressed=true],html.flat #bgLineBtn[aria-pressed=true]:hover,#bgLineBtn[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}html.flat #bgLineBtn[aria-pressed=true] svg,html.flat #bgLineBtn[aria-pressed=true]:hover svg,#bgLineBtn[aria-pressed=true] svg{color:var(--bg)!important;stroke:var(--bg)!important}.bgDirs #bgMain>.loading{text-align:center;padding:48px 0}
 /* (okienka brygad: komunikat wczytywania na środku okna, treść bez przewijania w trakcie) */.bgPopD .bgPopBox{position:relative}.bgPopB:has(.loading){overflow:hidden!important}
 .bgPopB .loading{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0!important;text-align:center;pointer-events:none}.bgPopD .bgPopBox:has(.bgPopB .loading){min-height:min(60vh,420px)}.bgDay select{min-width:12em}.bgPopB .bgList{margin:0;padding:0}.bgPopB{overflow:auto;min-height:0;padding:0 16px 16px}.bgPopB .bgTrips{width:100%}.bgPopB tr.bgNow td{font-weight:700}.bgPopB tr.bgNow{box-shadow:inset 3px 0 var(--fg)}.jpSet label.jmCk[hidden]{display:none}
 html:not(.secMap) header.top>.mapViews,html:has(#mapModal.run) header.top>.mapViews{display:none!important}
@@ -2465,7 +2472,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797196130;
+const APP_BUILD=1797196691;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -12311,9 +12318,11 @@ function bgLabel(src,b,P){const cnt={};b[2].forEach(t=>cnt[t[0]]=(cnt[t[0]]||0)+
 // ROZKŁAD BRYGAD W WIDOKU LINII (#l<id>-b, #l<id>-b<nr> – rozwinięta brygada). Powrót do dawnego okienka: BG_INLINE=false.
 var BG_INLINE=true;
 function bgLineView(r,want){const W=document.createElement('div');W.className='bgLineV';
-  W.innerHTML=`<div class="bgDay"><select id="bgDate" class="btn" aria-label="${esc(trS('Dzień'))}"></select></div><div id="bgMain"></div>`;
+  // (dzień brygad w miejscu przełącznika okresu rozkładu – na pasku nad trasą; bez osobnego przycisku nad listą)
+  W.innerHTML=`<div id="bgMain"></div>`;const wk=document.querySelector('.lhead .tools .wkGrp');const sel=document.createElement('select');sel.id='bgDate';sel.className='btn wksel bgDaySel';sel.setAttribute('aria-label',trS('Dzień'));
+  if(wk){wk.hidden=true;wk.before(sel)}else{const d=document.createElement('div');d.className='bgDay';d.append(sel);W.prepend(d)}
   BG.line=r.n;BG.city=city;BG.open.clear();BG.want=want?want:null;if(!BG.date||!winDays().some(x=>x.ds===BG.date))BG.date=(winDays()[0]||{}).ds||'';
-  return {W,go:()=>{const sel=W.querySelector('#bgDate');BG.date=daySelect(sel,BG.date);sel.onchange=e=>{BG.date=e.target.value;bgList()};bgList()}}}
+  return {W,go:()=>{BG.date=daySelect(sel,BG.date);sel.onchange=e=>{BG.date=e.target.value;bgList()};bgList()}}}
 function bgLineDlg(r){if(!BG_SRC[r.op])return;document.querySelectorAll('.bgPopD').forEach(x=>x.remove());const D=document.createElement('div');D.className='alertDlg depDlg bgPopD';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');
   D.innerHTML=`<div class="depBox bgPopBox"><div class="depHead"><h2></h2><button type="button" class="depX" aria-label="${esc(trS('Zamknij'))}">×</button></div><div class="bgPopB"><div class="bgDay"><select id="bgDate" class="btn" aria-label="${esc(trS('Dzień'))}"></select></div><div id="bgMain"></div></div></div>`;
   D.querySelector('h2').textContent=trS('Rozkład brygad')+' · '+trS('linia')+' '+r.n;document.body.appendChild(D);
@@ -12365,9 +12374,11 @@ async function bgList(){const main=document.getElementById('bgMain');if(!main)re
   const li=P.L.indexOf(r.n);const list=li<0?[]:P.B.filter(b=>b[2].some(t=>t[0]===li)).map(b=>[bgLabel(src,b,P),b]).sort((x,y)=>x[0].localeCompare(y[0],'pl',{numeric:true})).map(x=>x[1]);
   if(!list.length){main.innerHTML=`<div class="tdMsg">Linia ${esc(r.n)} nie kursuje tego dnia (brak brygad).</div>`;return}
   const today=BG.date===ymd(new Date());const live=today?await bgVehicles(src):null;const fleet=live&&BG.fleet?await BG.fleet:null;
-  const head=document.createElement('p');head.className='hint';
-  head.textContent=`${list.length} ${list.length===1?'brygada':list.length%10>=2&&list.length%10<=4&&(list.length%100<10||list.length%100>=20)?'brygady':'brygad'} · ${r.op}`+
-    (today?(live?' · pojazdy na trasie według danych na żywo':src==='poz'||src==='krk'?' · pozycje pojazdów na żywo nie są dostępne w tej chwili':src==='ztm'?' · nie udało się pobrać pozycji pojazdów na żywo':''):'');
+  // (podsumowanie POD listą: liczba brygad, przewoźnik, stan danych na żywo)
+  const head=document.createElement('div');head.className='bgFoot';
+  const nB=`${list.length} ${list.length===1?'brygada':list.length%10>=2&&list.length%10<=4&&(list.length%100<10||list.length%100>=20)?'brygady':'brygad'}`;
+  const lvT=today?(live?'pojazdy na trasie według danych na żywo':src==='poz'||src==='krk'?'pozycje pojazdów na żywo nie są dostępne w tej chwili':src==='ztm'?'nie udało się pobrać pozycji pojazdów na żywo':''):'';
+  head.innerHTML=`<span class="bgFn">${esc(nB)}</span><span>${esc(r.op||'')}</span>`+(lvT?`<span class="${live?'bgFl':'bgFo'}">${esc(lvT)}</span>`:'');
   const ul=document.createElement('ul');ul.className='bgList';
   list.forEach(b=>{const lab=bgLabel(src,b,P),T=b[2],id=b[0]+'|'+(b[3]||'');
     const it=document.createElement('li');it.className='bgItem';
@@ -12383,12 +12394,21 @@ async function bgList(){const main=document.getElementById('bgMain');if(!main)re
       tr.innerHTML=`<td class="t">${fmtT(t[1])}</td><td></td><td>${esc(P.S[t[2]])} → ${esc(P.S[t[4]])}</td><td class="t">${fmtT(t[3])}</td>`;
       const lr=lineIn(ln);tr.children[1].appendChild(lr?chip(lr,'small',true):document.createTextNode(ln));det.appendChild(tr)});
     bt.onclick=()=>{const o=det.hidden;det.hidden=!o;bt.setAttribute('aria-expanded',String(o));if(o)BG.open.add(id);else BG.open.delete(id)};
-    it.append(bt,det);ul.appendChild(it);
+    // (śledzenie brygady na mapie – tylko gdy pojazd jest teraz na trasie; inaczej przycisk wyszarzony)
+    const code=live?live[b[3]||b[0]]:null,tk=document.createElement('button');tk.type='button';tk.className='bgTrack';tk.disabled=!code;
+    tk.title=trS('Śledź na mapie');tk.setAttribute('aria-label',trS('Śledź na mapie')+' – '+lab);
+    tk.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></svg>';
+    if(code)tk.onclick=()=>bgTrack(code,r,tk);
+    it.append(bt,tk,det);ul.appendChild(it);
     if(BG.want!=null){const z=t=>String(t).replace(/^0+(?=\d)/,''),last=String(lab).split(/[\/-]/).pop();if(z(last)===z(BG.want)||z(lab)===z(BG.want)){it.classList.add('bgWant');if(det.hidden)bt.click();BG.wantEl=it}}});
-  main.replaceChildren(head,ul);
+  main.replaceChildren(ul,head);
   // (brygada z wyszukiwarki: rozwinięta i przewinięta do widoku; brak takiej – komunikat nad listą)
   if(BG.want!=null){const w=BG.want,el=BG.wantEl;BG.want=null;BG.wantEl=null;if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:'smooth'}));
-    else head.textContent=trS('Nie ma brygady')+' '+r.n+'/'+w+' · '+head.textContent}}
+    else{const m=document.createElement('p');m.className='bgMiss';m.textContent=trS('Nie ma brygady')+' '+r.n+'/'+w+'.';main.prepend(m)}}}
+// (śledzenie pojazdu brygady: pojazd o tym numerze taborowym z danych na żywo miasta → widok kursu na mapie, jak po dotknięciu pojazdu)
+async function bgTrack(code,r,btn){let V=[];try{V=await gdVehicles()||[]}catch(e){}
+  const v=V.find(x=>String(x.label)===String(code)||String(x.id)===String(code));if(!v){if(btn){btn.disabled=true;btn.title=trS('Pojazd nie jest teraz widoczny na mapie.')}return}
+  const rr=(v.rid&&IDX.routes.find(x=>x.id===v.rid))||lineIn(v.line)||r;if(typeof navLink==='function')navLink();await vehOpen({v,r:rr,ang:null})}
 
 /* ======================================================================================================
    Journey planner ("Połączenia"): connection scan over the timetables of the city, with walking to and between stops

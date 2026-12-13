@@ -1165,6 +1165,8 @@ NLNO = {
     'Cały plik': ('Hele bestand', 'Hele filen'),
     'Pasek z nazwami miast': ('Balk met plaatsnamen', 'Stripe med stedsnavn'),
     'Rozkład brygad': ('Dienstrooster', 'Vognløpsplan'),
+    'Śledź na mapie': ('Volgen op de kaart', 'Følg på kartet'),
+    'Pojazd nie jest teraz widoczny na mapie.': ('Het voertuig staat nu niet op de kaart.', 'Kjøretøyet er ikke på kartet nå.'),
     'dziś': ('vandaag', 'i dag'),
     'Dzień dobry': ('Goedendag', 'God dag'),
     'Dobry wieczór': ('Goedenavond', 'God kveld'),

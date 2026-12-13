@@ -336,3 +336,7 @@
 - **Rozkład brygad w widoku linii** (`BG_INLINE=true`): `#l<id>-b` (przycisk `#bgLineBtn` przełącza, wciśnięty = ciemny – selektor także dla `svg`),
   `#l<id>-b<nr>` z wyszukiwarki (rozwinięta i przewinięta brygada, `scroll-margin-top` pod pasek). Widok zamiast kierunków (`.bgDirs`,
   `bgLineView` → `bgList`). Powrót do okienka: `BG_INLINE=false` (bgLineDlg/bgPop zostają). Test: t/bgin.js.
+- **Widok brygad – układ**: dzień w miejscu przełącznika okresu (`.wkGrp` ukryty, `#bgDate.bgDaySel` przed nim), podsumowanie pod listą
+  (`.bgFoot`), lista wyśrodkowana (760 px), przycisk śledzenia `.bgTrack` (wyszarzony bez pojazdu na żywo; `bgTrack` → `gdVehicles` po numerze
+  taborowym → `vehOpen`). Liczba kursów `.bgN` w pionie: `grid-row` tylko na tyle wierszy, ile ich jest (`:has(.bgVeh)`) – span 9 dawał puste
+  wiersze z odstępami. Linie w przyciskach przez `::before` (html.flat zeruje border). Test: t/bgin3.js.
