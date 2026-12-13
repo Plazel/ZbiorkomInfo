@@ -1202,6 +1202,8 @@ NLNO = {
     'Gotowe': ('Klaar', 'Ferdig'),
     'Zmiany w ruchu': ('Dienstwijzigingen', 'Trafikkendringer'),
     'Czy na pewno chcesz zawiesić konto użytkownika': ('Weet je zeker dat je het account wilt blokkeren van', 'Er du sikker på at du vil suspendere kontoen til'),
+    'Usuń znak': ('Teken wissen', 'Slett tegn'),
+    'Znaki diakrytyczne': ('Tekens met accenten', 'Spesialtegn'),
 }
 
 WEEKDAYS_NLNO = {

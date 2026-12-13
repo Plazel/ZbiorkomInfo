@@ -1179,6 +1179,8 @@ ROWS = [
     ('W dół', 'Move down', 'Nach unten', 'Nadol', 'Dolů'),
     ('Dodaj przystanek', 'Add a stop', 'Haltestelle hinzufügen', 'Pridať zastávku', 'Přidat zastávku'),
     ('Gotowe', 'Done', 'Fertig', 'Hotovo', 'Hotovo'),
+    ('Usuń znak', 'Delete character', 'Zeichen löschen', 'Vymazať znak', 'Smazat znak'),
+    ('Znaki diakrytyczne', 'Accented characters', 'Sonderzeichen', 'Diakritické znaky', 'Diakritické znaky'),
     ('Czy na pewno chcesz zawiesić konto użytkownika', 'Are you sure you want to suspend the account of', 'Möchtest du das Konto wirklich sperren von', 'Naozaj chcete pozastaviť účet používateľa', 'Opravdu chcete pozastavit účet uživatele'),
     ('Zmiany w ruchu', 'Service changes', 'Betriebsänderungen', 'Zmeny v doprave', 'Změny v dopravě'),
     ('Pokaż przystanki w pobliżu', 'Show nearby stops', 'Haltestellen in der Nähe zeigen', 'Zobraziť zastávky v okolí', 'Zobrazit zastávky v okolí'),

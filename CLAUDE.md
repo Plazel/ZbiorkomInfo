@@ -360,3 +360,9 @@
   h ≥ 18 `dy=0` – przeskalowany szkielet ma już kreski 2-wierszowe; bez tego wychodziły 3-wierszowe) – tak jak NUM (dx 2, dy 1). Napis
   jednowierszowy wyśrodkowany w pionie razem ze znakami nad literami i ogonkami (`cap = needTop + round((H-needTop-h-dn)/2)`), nie na stałej
   linii bazowej 22. Test: t/dbth2.js (wiersze ASCII – grubość kresek poziomych i pionowych, wiersze puste nad i pod napisem).
+- **dBoard – znaki diakrytyczne**: przycisk klawiatury przy polu górnego i dolnego wiersza (`[data-kb]`, wciśnięty = ciemny) pokazuje zestaw
+  pod polami (`DBD.kb`); każdy znak raz, alfabetycznie w grupach liter podstawowych (`DBD_KBG` z `DBD_KB` – lista sprawdzona renderowaniem
+  tablicy: t/dbkb.js; Ł do L, İ do I). Znak wstawiany w miejsce kursora ostatniego pola (`DBD.kbIn`), `pointerdown` bez utraty fokusu,
+  wielkość liter wg ustawienia tablicy. Test: t/dbkb2.js. (Testy dBoard w Playwright: bez `bootEnd` pola są „niewidoczne” – fill/click czekają.)
+- **mKomputer – klawisze kwadratowe**: numeryczna – bok `--kn` (min(9,5vh, 86px)), pole wpisu tej samej szerokości; literowa – 10 kolumn
+  z `100cqw` (`container-type:inline-size`), funkcyjne 1,5× i też kwadratowe; „Wyczyść” jako symbol kosza. Test: t/mkkp.js (wymiary = kwadraty).
