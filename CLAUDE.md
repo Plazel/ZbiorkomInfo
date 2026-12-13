@@ -287,3 +287,19 @@
 - **Telefon – panele przeciągane** (`sheet()` przy `BRAND`): `#mapList`, `#runPanel`, `#mapPop` (okienko przystanku jako panel u dołu); uchwyt
   `.shGrab` dokładany MutationObserverem (treść paneli jest przepisywana `innerHTML`). Wysokość w stylu elementu, progi w ułamkach wysokości mapy.
 - **Start**: zarys strony `#bootSk` widoczny tylko z `html.booting`; konto i jego dane pobierane równolegle (`dP` w accLogin0), limit czekania na konto 1,8 s.
+- **Widoki mapy w górnym pasku**: `.mapViews` przenoszone przy starcie do `header.top` (klasa `topViews`), widoczne tylko z `html.secMap`
+  (navMark) i poza śledzeniem (`#mapModal.run`); pusty `.mapHead` ukryty (`:has(.vehEst:not([hidden]))`). Motyw/język/konto/ustawienia
+  zawsze w „⋯” – przyciski wstawiane do paska ustawiać przed `#topMoreW`, NIE przed `.langWrap` (ta jest już w menu – gdFull lądował w menu).
+- **Lista linii na telefonie = stały panel** (`sheet(L,{peek:52,label:'Linie'})`): zwinięty pasek u dołu, przeciąganie/dotknięcie uchwytu.
+  Przy `setPointerCapture` cel `pointerup` to panel, nie uchwyt – „dotknięcie uchwytu” zapamiętywać w pointerdown (`st.grab`).
+  Etykieta uchwytu tworzona w `ensure()` (treść panelu przepisywana `innerHTML`). Test: t/mlist.js.
+- **Mapa – rozmiar SVG z ResizeObservera** (`elWH`, unitsPerPx/baseUPP): `clientWidth` czytany w klatce po zmianie atrybutów wymuszał
+  przeliczenie układu (najdroższa funkcja JS w profilu przybliżania). Przy `resize` okna pamięć unieważniana (`_whG`). Pojazdy: indeks tras
+  `VEH.rix` (zamiast `IDX.routes.find` na każdy pojazd) i płynne przejście położenia (`vehLL`, `VEH_AN`, rAF tylko w trakcie przejść,
+  skok >2 km bez animacji, prefers-reduced-motion – bez). Test: t/vanim.js, profil t/mprof.js.
+- **Odjazdy – lokalizacja**: najpierw ostatnie położenie (≤90 s, `ztm.here`), w tle odczyt (koniec ≤25 m albo 4 s, maximumAge 15 s);
+  tablica zmieniana tylko przy przesunięciu >30 m. Testy geolokalizacji: zi.test to http – Chromium odmawia; podmieniać `navigator.geolocation`
+  w addInitScript (t/dloc2.js).
+- **Planer – środki transportu jako pola wyboru** (`label.jmCk`): reguła `display:flex` przesłania atrybut `hidden` – dopisany `[hidden]{display:none}`.
+- **Wyszukiwarka – brygady** (`k:'g'`, „6/3”, „106/03”): tylko gdy przewoźnik linii w BG_SRC i `navCan('bryg')`; otwarcie klikiem przycisku
+  paska (zmiana `location.hash` na #brygady nie otwiera narzędzia), `BG.want` rozwija i przewija brygadę. Test: t/bgs.js.

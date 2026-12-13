@@ -1166,6 +1166,8 @@ ROWS = [
     ('Podstawowy', 'Basic', 'Standard', 'Základný', 'Základní'),
     ('Odgałęzienia wariantów', 'Variant branches', 'Abzweige der Varianten', 'Odbočky variantov', 'Odbočky variant'),
     ('Pasek z nazwami miast', 'Strip with city names', 'Leiste mit Stadtnamen', 'Pás s názvami miest', 'Pás s názvy měst'),
+    ('rozkład brygady', 'duty schedule', 'Umlaufplan', 'rozpis turnusu', 'rozpis turnusu'),
+    ('Nie ma brygady', 'No such duty', 'Kein Umlauf', 'Turnus neexistuje', 'Turnus neexistuje'),
     ('Przypomnienia', 'Reminders', 'Erinnerungen', 'Pripomienky', 'Připomínky'),
     ('Dodaj przypomnienie', 'Add reminder', 'Erinnerung hinzufügen', 'Pridať pripomienku', 'Přidat připomínku'),
     ('Treść przypomnienia', 'Reminder text', 'Text der Erinnerung', 'Text pripomienky', 'Text připomínky'),

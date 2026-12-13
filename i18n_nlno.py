@@ -1164,6 +1164,8 @@ NLNO = {
     'Eksport trasy': ('Route exporteren', 'Eksporter trasé'),
     'Cały plik': ('Hele bestand', 'Hele filen'),
     'Pasek z nazwami miast': ('Balk met plaatsnamen', 'Stripe med stedsnavn'),
+    'rozkład brygady': ('dienstrooster', 'vognløpsplan'),
+    'Nie ma brygady': ('Geen dienst', 'Intet vognløp'),
     'Przypomnienia': ('Herinneringen', 'Påminnelser'),
     'Dodaj przypomnienie': ('Herinnering toevoegen', 'Legg til påminnelse'),
     'Treść przypomnienia': ('Tekst van de herinnering', 'Tekst i påminnelsen'),
