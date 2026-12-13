@@ -2472,7 +2472,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797196691;
+const APP_BUILD=1797197003;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -6412,14 +6412,14 @@ function drawVeh(){const svg=document.getElementById('mapSvg');if(!svg)return;le
   // (ta sama wielkość i rysunek co pełny symbol pojazdu w pojazdach na żywo – wybranie nie powiększa ikony; zaznaczenie to tylko
   //  pierścień, który pojawia się łagodnie; przy ruchu zmienia się samo położenie, wnętrze tylko przy zmianie)
   const sc=1.15*Math.min(.8,Math.max(.61,.61+(.03-k)*20));   /* (jak VZ w drawVehs) */
-  // the vehicle: its kind (bus, tram, trolleybus, train, metro, ferry) in a white circle in the line's colour, the line's number
-  // beside it, and an arrow the way it goes; a dashed ring where the position comes from the timetable, not the vehicle
+  // the vehicle: its kind (bus, tram, trolleybus, train, metro, ferry) in a white circle in the line's colour and an arrow the way
+  // it goes; position from the timetable (not the vehicle) – the circle's own edge dashed (bez dodatkowego pierścienia – migał przy
+  // każdej zmianie skali, bo był rysowany od nowa z animacją pojawienia)
   const r=RUN.d.r;const kind=r.cat==='ferry'?'ferry':r.cat==='metro'?'metro':r.cat==='cable'?'cable':r.t==='trol'?'trol':r.t==='tram'?'tram':r.t==='rail'?'rail':'bus';
   const ic=(ICONS[kind]||ICONS.bus).replace('<svg ','<svg x="-12" y="-12" width="24" height="24" style="color:'+s0.bg+'" ');
   const n=String(r.n);const RT=MAP.rot||0,a=RUN.pos.ang!=null?RUN.pos.ang+RT:null;const ad=a!=null?Math.round(a/2)*2:null,right=a!=null&&Math.cos(a*Math.PI/180)>0.3;
   const inner=`${ad!=null?`<g transform="rotate(${ad})"><path d="M31 0 L21 -8 L21 8 Z" fill="${pageLight()?'#14171a':'#f1f2f2'}" stroke="${pageLight()?'#fff':'#14171a'}" stroke-width="1.5"/></g>`:''}
-    <circle class="rvRing" r="25" fill="none" stroke="${s0.bg}" stroke-width="2.5"${RUN.pos.gps?'':' stroke-dasharray="4 4"'}/>
-    <circle r="20" cy="1.2" fill="rgba(0,0,0,.18)"/><circle r="18" fill="#fff" stroke="${s0.bg}" stroke-width="3.5"/>${ic}
+    <circle r="20" cy="1.2" fill="rgba(0,0,0,.18)"/><circle r="18" fill="#fff" stroke="${s0.bg}" stroke-width="3.5"${RUN.pos.gps?'':' stroke-dasharray="5 3.5"'}/>${ic}
 `;
   let t=g.firstElementChild;if(!t){t=document.createElementNS('http://www.w3.org/2000/svg','g');g.appendChild(t);g._in=null;g._tr=null}
   const tr=`translate(${x} ${y}) scale(${(k*sc).toFixed(5)})${RT?` rotate(${(-RT).toFixed(1)})`:''}`;if(g._tr!==tr){t.setAttribute('transform',tr);g._tr=tr}if(g._in!==inner){t.innerHTML=inner;g._in=inner}}
@@ -10842,32 +10842,32 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
       '#####################',
       '#####################',
     ]),
-    // (praskie metro: M w prostokącie, pod nim strzałka w dół – jak dawniej)
+    // (praskie metro jak na tablicach autobusów DPP: jeden świecący prostokąt na całą wysokość, w nim ciemne M i ciemny trójkąt w dół)
     metroPrg: toBmp([
-      '###################',
-      '###################',
-      '###################',
-      '####..#######..####',
-      '####...#####...####',
-      '####....###....####',
-      '####..#..#..#..####',
-      '####..##...##..####',
-      '####..###.###..####',
-      '####..#######..####',
-      '####..#######..####',
-      '####..#######..####',
-      '###################',
-      '###################',
-      '###################',
-      '...................',
-      '.#################.',
-      '..###############..',
-      '...#############...',
-      '....###########....',
-      '.....#########.....',
-      '......#######......',
-      '.......#####.......',
-      '........###........',
+      '#############',
+      '#############',
+      '#############',
+      '##..#####..##',
+      '##...###...##',
+      '##....#....##',
+      '##..#...#..##',
+      '##..##.##..##',
+      '##..#####..##',
+      '##..#####..##',
+      '##..#####..##',
+      '##..#####..##',
+      '##..#####..##',
+      '#############',
+      '#############',
+      '#############',
+      '##.........##',
+      '###.......###',
+      '####.....####',
+      '#####...#####',
+      '######.######',
+      '#############',
+      '#############',
+      '#############',
     ]),
     hospital: toBmp([
       '#####################',
@@ -11106,14 +11106,15 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   function dispFont(h, dx, f) {
     const key = 'D' + h + '_' + dx + '_' + f;
     if (FONTS[key]) return key;
-    const dy = dx > 1 || h >= 15 ? 1 : 0, glyphs = {};   // (duże napisy: poziome kreski 2 wiersze, jak pionowe 2 kolumny)
+    const dy = h >= 15 ? dx : dx > 1 ? 1 : 0, glyphs = {};   // (kreski 3 diody w pionie i w poziomie przy dużych napisach – jak na tablicach DPP)   // (duże napisy: poziome kreski 2 wiersze, jak pionowe 2 kolumny)
     // (każda litera tej samej szerokości tw6: litery z pionową na środku – szkielet 7 kolumn – przy nieparzystej szerokości z niego,
     //  przy parzystej z 6-kolumnowego DISP6; wcześniej T, V, X, Y, N wychodziły o 1–2 kolumny szersze)
     const tw6 = Math.max(6, Math.round(f * h));
     for (const k in DISP_SK) {
       let r = DISP_SK[k], w = r[0].length;
       if (isLetter(k) && w === 7 && !(tw6 % 2 && tw6 >= 7)) { r = DISP6[k]; w = 6; }
-      const tw = isLetter(k) && w >= 6 ? tw6 : Math.max(w, Math.round(w * f * h / 6));
+      let tw = isLetter(k) && w >= 6 ? tw6 : Math.max(w, Math.round(w * f * h / 6));
+      if (dx >= 2 && (k === 'W' || k === 'M')) tw += 4;   /* (kreski 3-diodowe: W i M szersze – inaczej trzy pionowe zlewały się w blok) */
       glyphs[k] = embolden(toBmp(widen(shrinkOrGrow(r, h - dy), tw)), dx, dy);
     }
     const lc = {}, lh = Math.round(16 * (h - dy) / 13), mtOf = b => { for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.px[y * b.w + x]) return y; return 0; };
@@ -11351,12 +11352,13 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
       const BASE0 = 22, desc = probe.items.some(it => it.g && it.g.h > FONTS.L.cap);
       const maxH = Math.min(21, BASE0 - needTop);
       let s = null, key = 'L', cap = 7;
-      outer: for (let h = maxH; h >= (desc ? 13 : 15); h--) {
+      // (grubość jak na praskich autobusach: najpierw kreski 3-diodowe (pionowe i poziome) – wolą niższe napisy (do 15 wierszy) niż cieńsze;
+      //  dopiero gdy napis nie mieści się nawet w 15 wierszach – kreski 2-diodowe, jak dawniej)
+      outer: for (const pass of [2, 1]) for (let h = maxH; h >= (pass === 2 ? 15 : desc ? 13 : 15); h--) {
         // (descenders: as many rows below the baseline as the face's letters have, the baseline raised to make room)
         const BASE = desc ? Math.min(BASE0, H - Math.round(3 * h / 13)) : BASE0; if (BASE - h < needTop) continue;
         // widest and boldest first; narrow the letters, then thin the strokes, before losing height
-        // (kreski 2 diody – pionowe i poziome; 3-diodowe zatykały wnętrza W, N, M i obniżały czytelność)
-        for (const [f, dx, sp] of [[.45, 1, 2], [.45, 1, 1], [.39, 1, 2], [.39, 1, 1], [.33, 1, 1], [.27, 1, 1]]) {
+        for (const [f, dx, sp] of pass === 2 ? [[.5, 2, 2], [.5, 2, 1], [.45, 2, 1], [.42, 2, 1]] : [[.45, 1, 2], [.45, 1, 1], [.39, 1, 2], [.39, 1, 1], [.33, 1, 1], [.27, 1, 1]]) {
           const k = dispFont(h, dx, f), t = shape(txt, k, sp);
           if (t.w <= fitW) { s = t; key = k; cap = BASE - h; break outer; }
         }

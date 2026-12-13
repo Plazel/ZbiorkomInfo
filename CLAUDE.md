@@ -340,3 +340,8 @@
   (`.bgFoot`), lista wyśrodkowana (760 px), przycisk śledzenia `.bgTrack` (wyszarzony bez pojazdu na żywo; `bgTrack` → `gdVehicles` po numerze
   taborowym → `vehOpen`). Liczba kursów `.bgN` w pionie: `grid-row` tylko na tyle wierszy, ile ich jest (`:has(.bgVeh)`) – span 9 dawał puste
   wiersze z odstępami. Linie w przyciskach przez `::before` (html.flat zeruje border). Test: t/bgin3.js.
+- **dBoard – grubość jak na tablicach DPP (Praga)**: napisy jednowierszowe najpierw z kreskami 3-diodowymi (`dispFont(h,2,f)`, dy=dx przy h≥15),
+  wolą niższe napisy (do 15 wierszy) niż cieńsze; 2-diodowe dopiero, gdy nic się nie mieści. Przy dx=2 W i M o 4 kolumny szersze (bez tego trzy
+  pionowe zlewały się w blok). Symbol metra Praga: jeden świecący prostokąt 13×24 z ciemnym M i trójkątem. Podgląd siatki: t/dbth.js + t/dbimg.py.
+- **Śledzony pojazd bez dodatkowego pierścienia** (`.rvRing` z animacją pojawienia migał przy każdej zmianie skali – innerHTML rysowany od nowa);
+  położenie z rozkładu = przerywana krawędź samego kółka.
