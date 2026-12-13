@@ -244,3 +244,7 @@
 - **Mapa – przystanki obok przesuniętych linii**: kółko przystanku stało w punkcie z danych (oś ulicy), a linie wiązki są przesunięte w bok – przystanek
   wypadał obok swojej linii. renderLabels rzutuje przystanek na narysowane (przesunięte) polilinie zaznaczonych linii przystanku (środek rzutów,
   gdy przystanek obsługuje kilka). Test: t/stpar.js (odległość znacznika od najbliższej linii ≤ pół szerokości miejsca).
+- **Zapowiedzi – „Janowo SKM” z pauzą**: `gdTownSay` dzielił nazwę z miejscowością z listy TOWNS („Janowo: SKM”). Sam dopisek stacji (PKP/SKM/PKM/PKS)
+  nie jest częścią miejscowości – bez podziału. Skróty czytane literami dopisywać do GD_SAY („ROS” → „er o es”, inaczej głos czyta „rosyjski”).
+- **mKomputer – ustawienia (Wygląd, Zapowiedzi)** jako duże przyciski wyboru `.mkSO` (aria-pressed), nie listy rozwijane; łapa „na żądanie” zaraz
+  po nazwie (`.mkStops b{flex:0 1 auto}`, `.pf` z `margin-left:auto`) i w kolorze tekstu wiersza (biała na tle aktualnego przystanku).

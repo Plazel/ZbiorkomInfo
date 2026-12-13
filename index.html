@@ -1687,8 +1687,8 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .mkStops button{flex:1;min-width:0;display:flex;align-items:center;gap:calc(var(--u)*.9);padding:0 calc(var(--u)*.9);border:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--fg);text-align:left;font-size:calc(var(--u)*1.55)}
 .mkStops button:active{background-image:linear-gradient(rgba(0,0,0,.07),rgba(0,0,0,.07))}
 .mkStops .t{flex:none;font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted)}
-.mkStops b{flex:1;min-width:0;font-weight:700;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mkStops i{flex:none;display:inline-flex;align-items:center;font-style:normal;line-height:0}.mkStops i .hand{width:.85em;height:.85em;margin-left:.2em;vertical-align:0}.mkStops i:empty{display:none}.mkStops .pf{flex:none;display:flex;align-items:center;gap:.3em;margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;font-size:.85em;opacity:.85}.mkStops .pf[hidden]{display:none}.mkStops .pf svg{height:1.1em;width:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.mkStops .pf rect{fill:currentColor;fill-opacity:.25}
+.mkStops b{flex:0 1 auto;min-width:0;font-weight:700;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkStops i{flex:none;display:inline-flex;align-items:center;font-style:normal;line-height:0}.mkStops i .hand{width:.85em;height:.85em;margin-left:.1em;vertical-align:0;color:currentColor}.mkStops i:empty{display:none}.mkStops .pf{flex:none;display:flex;align-items:center;gap:.3em;margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;font-size:.85em;opacity:.85}.mkStops .pf[hidden]{display:none}.mkStops .pf svg{height:1.1em;width:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.mkStops .pf rect{fill:currentColor;fill-opacity:.25}
 .mkStops li.end b::after{content:" ◼";font-size:.6em;vertical-align:.15em;opacity:.6}
 .mkStops li.cur button{background:var(--g);border-color:var(--g);color:#fff;font-size:calc(var(--u)*2.15)}.mkStops li.cur .t{color:#fff;opacity:.9}.mkStops li.cur b{font-weight:800}
 .mkStops li.cur:not(.at) button{background:color-mix(in srgb,var(--g) 82%,#000)}
@@ -1782,6 +1782,13 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .mkRowS{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}.mkRowS:first-child{border-top:0}
 .mkRowS>span{display:flex;flex-direction:column;min-width:0;font-size:max(.95rem,calc(var(--u)*.95))}.mkRowS small{color:var(--muted);font-size:.78rem}
 .mkRowS .ssel{min-width:150px}.mkFixed{opacity:.55}
+.mkSegs{display:flex;flex-direction:column;gap:calc(var(--gap)*2)}.mkSeg{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mkSegL{font-size:max(.95rem,calc(var(--u)*.95));font-weight:600}
+.mkSegO{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(118px,calc(var(--u)*8)),1fr));gap:var(--gap)}
+.mkSO{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:max(52px,calc(var(--u)*3.2));padding:6px 10px;border:0;border-radius:0;background:var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;font-size:max(.95rem,calc(var(--u)*.95));text-align:center;line-height:1.15}
+.mkSO[aria-pressed=true]{background:var(--g);color:#fff;box-shadow:none}.mkSO:has(i){flex-direction:column;gap:5px;padding:6px 4px}.mkSO:disabled{cursor:default}
+.mkSO i{flex:none;width:1.1em;height:1.1em;box-shadow:0 0 0 2px rgba(255,255,255,.85)}.mkSO[aria-pressed=false] i{box-shadow:none}
+.mkRowsS .mkVeh{width:min(260px,45vw);height:max(52px,calc(var(--u)*3.2));font-size:max(1.3rem,calc(var(--u)*1.4));font-weight:700;text-align:center;font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--fg)}
 /* choosing the run */
 .mkPick{display:grid;grid-template-rows:auto minmax(0,1fr);gap:calc(var(--u)*.7);padding:calc(var(--u)*.7)}
 .mkPH{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*.8);min-width:0}
@@ -2329,7 +2336,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797108632;
+const APP_BUILD=1797154192;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5061,7 +5068,7 @@ const GD_SAY=[[/Groddecka/g,'Grodeka'],[/Traugutta/g,'Trauguta'],[/Westerplatte/
   [/\bMPGK\b/g,'Miejskie Przedsiębiorstwo Gospodarki Komunalnej'],[/\bZAiKS\b/g,'Związek Autorów i Kompozytorów Scenicznych'],
   [/\bOSP\b/g,'Ochotnicza Straż Pożarna'],[/\bRSP\b/g,'Rolnicza Spółdzielnia Produkcyjna'],[/\bGS\b/g,'Gminna Spółdzielnia'],
   [/\bUKW\b/g,'Uniwersytet Kazimierza Wielkiego'],[/(^|[^\p{L}])Ł\.\s*(?=\p{L})/gu,'$1Łódź '],[/(^|[^\p{L}.])Dw\.\s*(?=\p{L})/gu,'$1Dworzec '],   // (Łódź: "Dw. Ł. Kaliska" said "Dworzec Łódź Kaliska")
-  [/Gł\.(?=\s|$)/g,'Główny'],
+  [/Gł\.(?=\s|$)/g,'Główny'],[/(?<!\p{L})ROS(?!\p{L})/gu,'er o es'],   // (Rokietnica/ROS – litery, nie „rosyjski”)
   // "Św.": Świętego before a genitive (Wzgórze Św. Maksymiliana), Świętej before a woman's name in it (Św. Barbary), else Święty
   [/Św\.\s*(\p{Lu}\p{L}*)/gu,(m,w)=>(/[aą]$/.test(w)?'Świętego ':/[yi]$/.test(w)?'Świętej ':'Święty ')+w],
   [/Grudnia\s*['‘’]70/g,'Grudnia siedemdziesiątego roku'],[/Experyment/g,'Eksperyment'],[/\bFoch/g,'Fosz'],
@@ -5081,7 +5088,7 @@ const GD_SAY_AS={Munketoft:'Mungketoft',ZOB:'Zentraler Omnibusbahnhof',Stolema:'
 const gdSayAs=t=>t.replace(/[A-Za-zÀ-ž]+/g,w=>GD_SAY_AS[w]||w);
 // (Bratysława: „OC” w nazwach przystanków to obchodné centrum – centrum handlowe; czytane w całości po słowacku)
 // (nazwa z miejscowością na początku – „Krynica Słotwińska - Sielanka”: po miejscowości opadający ton jak po dwukropku, przy łączniku przerwa)
-const gdTownSay=(t,name)=>{const ts=typeof townSplit==='function'&&name&&townSplit(name);return ts&&t.includes(name)?t.split(name).join(ts[0]+': '+ts[1].replace(/\s*[-–]\s*/g,' – ')):t};
+const gdTownSay=(t,name)=>{const ts=typeof townSplit==='function'&&name&&townSplit(name);return ts&&!/^(PKP|SKM|PKM|PKS)(\s*\/?\s*(PKP|SKM|PKM|PKS))*$/.test(ts[1])&&t.includes(name)?t.split(name).join(ts[0]+': '+ts[1].replace(/\s*[-–]\s*/g,' – ')):t};
 function gdSegs(kind,name,isLast,req,zc){return gdSegs0(kind,name,isLast,req,zc).map(([t,l])=>[l==='pl'?gdSayFix(gdTownSay(t,name)):l==='cs'?t.replace(/\blinky S\b/g,'linky es'):l==='sk'?t.replace(/(?<!\p{L})OC(?!\p{L})/gu,'obchodné centrum'):t,l])}
 // a stop's name as said: in Krynica and Muszyna the town apart from the place in it ("Muszyna, Granica", not "Muszynagranica";
 // a station, "… PKP", said in one go), the numbers I and II as words, and with the voice going down at its end (a full stop)
@@ -9301,21 +9308,24 @@ function mkMenu(lv){const P=document.querySelector('#tdMk [data-pane=menu]');if(
   const head=t=>`<div class="mkMH"><h3>${esc(t)}</h3></div>`;   // (going back: the button above the panes)
   const IC={look:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',spec:'<path d="M3 11v3a1 1 0 0 0 1 1h2l6 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M17 8v5M17 16v.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',gps:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',chg:'<path d="M4 7h13l-3-3M20 17H7l3 3"/>',voice:'<path d="M3 10v4h3l5 4V6L6 10z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',voiceOff:'<path d="M3 10v4h3l5 4V6L6 10z"/><path d="m16 9 5 6M21 9l-5 6"/>',rc:'<path d="M5 21V9a4 4 0 0 1 4-4h8"/><path d="M14 2l3 3-3 3"/><path d="M5 13h6a4 4 0 0 1 4 4v4"/>',veh:'<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 21v-3M16 21v-3M7.5 14.5h.01M16.5 14.5h.01"/>',end:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',set:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',ann:'<path d="M3 10v4h4l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'};
   const item=(lv,t)=>`<div class="mkMT"><button type="button" class="mkMI" data-mlv="${lv}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[lv==='voice'&&!MK.voice?'voiceOff':lv]}</svg><span>${esc(t)}</span></button></div>`;
-  const row=(k,opts,cur,fixed)=>`<label class="mkRowS${fixed?' mkFixed':''}"><span>${esc(trS(MK_ANN_L[k]))}</span><select data-set="${k}"${fixed?' disabled':''} aria-label="${esc(trS(MK_ANN_L[k]))}">${optsH(opts,cur)}</select></label>`;
+  // (ustawienia jako duże przyciski wyboru – wygodne dotykiem, jak kafelki menu; nie małe listy rozwijane)
+  const seg=(at,k,lab,opts,cur,fixed)=>`<div class="mkSeg${fixed?' mkFixed':''}" role="group" aria-label="${esc(lab)}"><span class="mkSegL">${esc(lab)}</span><div class="mkSegO">${opts.map(([v,t])=>`<button type="button" class="mkSO" data-${at}="${k}" data-v="${esc(v)}" aria-pressed="${String(cur)===String(v)}"${fixed?' disabled':''}>${/^#[0-9a-f]{6}$/i.test(v)?`<i style="background:${v}"></i>`:''}<span>${esc(t)}</span></button>`).join('')}</div></div>`;
+  const row=(k,opts,cur,fixed)=>seg('set',k,trS(MK_ANN_L[k]),opts,cur,fixed);
   if(lv==='root'){const pm=mkPerm(),T=[['chg',trS('Zmień kurs')],['end',trS('Wymelduj')],...(pm.mic?[['mic',trS('Mikrofon'),!!MK.mic]]:[]),...(pm.spec?[['spec',trS('Komunikaty specjalne')]]:[]),['rc',trS('Zmiana trasy'),MK.rc?true:undefined],...(pm.voice?[['voice',trS(MK.voice?'Zapowiedzi: wł.':'Zapowiedzi: wył.'),MK.voice]]:[]),['fs',trS('Pełny ekran'),!!MK.fs],['veh',trS('Pojazd')],['set',trS('Ustawienia')]];
     P.innerHTML=head(trS('Menu'))+`<div class="mkMT">`+T.map(([k,t,on])=>item(k,t).replace(/^<div class="mkMT">|<\/div>$/g,'').replace('<button ',on==null?'<button ':`<button aria-pressed="${on}" `)).join('')+`</div>`;
     P.querySelectorAll('[data-mlv]').forEach(b=>{const k=b.dataset.mlv;if(k!=='set'&&k!=='veh')b.onclick=e=>{e.stopPropagation();if(k!=='spec'&&k!=='rc')P.hidden=true;mkAct(k)}});}
   else if(lv==='set'){P.innerHTML=head(trS('Ustawienia'),'root')+`<div class="mkMT">`+item('ann',trS('Zapowiedzi')).replace(/^<div class="mkMT">|<\/div>$/g,'')+item('look',trS('Wygląd')).replace(/^<div class="mkMT">|<\/div>$/g,'')+`</div>`;if(o.fixed.voice&&o.fixed.lang&&o.fixed.gong){const b=P.querySelector('[data-mlv=ann]');b.classList.add('mkOff');b.title=trS('zablokowane przez administratora')}}
   else if(lv==='veh'){P.innerHTML=head(trS('Pojazd'))+`<div class="mkRowsS"><label class="mkRowS"><span>${esc(trS('Numer pojazdu'))}</span><input class="mkVeh" id="mkVehIn" maxlength="12" inputmode="numeric" autocomplete="off" spellcheck="false"></label></div>`;
     const i=document.getElementById('mkVehIn');i.value=store.get('ztm.mkVeh','')||'';i.oninput=()=>{store.set('ztm.mkVeh',i.value.trim());clearTimeout(MK.vehT);MK.vehT=setTimeout(mkStatusTick,1500)}}
-  else if(lv==='look'){const o=mkLook(),rw=(k,lab,opts)=>`<label class="mkRowS"><span>${esc(trS(lab))}</span><select data-look="${k}" aria-label="${esc(trS(lab))}">${optsH(opts,o[k])}</select></label>`;
-    P.innerHTML=head(trS('Wygląd'),'set')+`<div class="mkRowsS">`+rw('th','Motyw',[['page',trS('Jak strona')],['light',trS('Jasny')],['dark',trS('Ciemny')]])+rw('ac','Kolor akcentu',Object.entries(MK_LOOK_C).map(([v,t])=>[v,trS(t)]))+rw('sz','Wielkość tekstu',[['s',trS('Mniejsza')],['m',trS('Standardowa')],['l',trS('Większa')]])+`</div>`;
-    P.querySelectorAll('[data-look]').forEach(s=>s.onchange=()=>{const v=mkLook();v[s.dataset.look]=s.value;store.set('ztm.mkLook',v);mkRender();const M=document.querySelector('#tdMk [data-pane=menu]');if(M){M.hidden=false;mkMenu('look')}})}
-  else{const O=mkAnnOpts();P.innerHTML=head(trS('Zapowiedzi'),'set')+`<div class="mkRowsS">`+row('voice',O.voice,o.voice,o.fixed.voice)+row('lang',O.lang,o.lang,o.fixed.lang)+
+  else if(lv==='look'){const o=mkLook(),rw=(k,lab,opts)=>seg('look',k,trS(lab),opts,o[k]);
+    P.innerHTML=head(trS('Wygląd'),'set')+`<div class="mkSegs">`+rw('th','Motyw',[['page',trS('Jak strona')],['light',trS('Jasny')],['dark',trS('Ciemny')]])+rw('ac','Kolor akcentu',Object.entries(MK_LOOK_C).map(([v,t])=>[v,trS(t)]))+rw('sz','Wielkość tekstu',[['s',trS('Mniejsza')],['m',trS('Standardowa')],['l',trS('Większa')]])+`</div>`;
+    P.querySelectorAll('[data-look]').forEach(s=>s.onclick=()=>{const v=mkLook();v[s.dataset.look]=s.dataset.v;store.set('ztm.mkLook',v);mkRender();const M=document.querySelector('#tdMk [data-pane=menu]');if(M){M.hidden=false;mkMenu('look')}})}
+  else{const O=mkAnnOpts();P.innerHTML=head(trS('Zapowiedzi'),'set')+`<div class="mkSegs">`+row('voice',O.voice,o.voice,o.fixed.voice)+row('lang',O.lang,o.lang,o.fixed.lang)+
     row('gong',O.gong,o.gong,o.fixed.gong)+row('en',O.en,o.en?'1':'0',true)+`</div>`}
   P.querySelectorAll('[data-mlv]').forEach(b=>{if(!b.onclick)b.onclick=()=>mkMenu(b.dataset.mlv)});
-  P.querySelectorAll('select[data-set]:not([disabled])').forEach(b=>b.onchange=()=>{const c=store.get('ztm.mkSet',{})||{},a=(ACC.user&&ACC.user.mk)||{};c[b.dataset.set]={v:b.value,base:a[b.dataset.set]||null};store.set('ztm.mkSet',c);mkOvr(true);
-    if(b.dataset.set==='gong'&&GD_GONGS[b.value]){try{GD_GONG.currentTime=0;GD_GONG.play().catch(()=>{})}catch(e){}}})}
+  P.querySelectorAll('button[data-set]:not([disabled])').forEach(b=>b.onclick=()=>{const c=store.get('ztm.mkSet',{})||{},a=(ACC.user&&ACC.user.mk)||{};c[b.dataset.set]={v:b.dataset.v,base:a[b.dataset.set]||null};store.set('ztm.mkSet',c);mkOvr(true);
+    P.querySelectorAll(`button[data-set="${b.dataset.set}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    if(b.dataset.set==='gong'&&GD_GONGS[b.dataset.v]){try{GD_GONG.currentTime=0;GD_GONG.play().catch(()=>{})}catch(e){}}})}
 // the administrator's messages: fetched every minute while the computer is open; the unread ones counted on the envelope
 async function mkInboxLoad(){try{const L=await accApi('konto/komunikaty');if(Array.isArray(L))MK.inbox=L}catch(e){}mkBadge();if(TD.view==='mk'){const P=document.querySelector('#tdMk [data-pane=inbox]');if(P&&!P.hidden)mkInbox()}}
 function mkBadge(){if(typeof navBadges==='function')navBadges();const b=document.querySelector('#tdMk .mkBadge');if(!b)return;const n=(MK.inbox||[]).filter(m=>!m.r||(m.ack&&!m.c)).length;b.hidden=!n;b.textContent=n}
