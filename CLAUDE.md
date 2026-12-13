@@ -350,3 +350,9 @@
   Puste sekcje (bez przystanków, bez ulubionych) UKRYTE – bez podpowiedzi „dodaj…”. Treść kart z hubPhoneFill (`.hphStops`, `.hphFav`, `.hphNear`).
   Powrót do siatki kafelków: `HUB2=false`. Test: t/h2t.js (1440/1920/390, panel edycji: dodanie przystanku, wyłączenie sekcji).
 - **uiAsk** (okno potwierdzenia): bez X (Esc/tło/Anuluj zamykają), mały odstęp tytuł–treść, przyciski do prawej. Test: t/uia.js.
+- **Przybliżanie map (12.2026) – bez widocznego doczytywania** (drawTiles, wspólne dla Mapy i Połączeń): brak kafelka = grubszy (do 4 poziomów)
+  i NA NIM drobniejsze już wczytane (z+1, z+2 – przy oddalaniu poprzedni poziom); nowy kafelek wchodzi przenikaniem 180 ms (`t.lt`, rAF);
+  zapas na oddalanie: kafelki z−3 dla obszaru 4× większego; w ruchu kafelki zamawiane, gdy poziom stoi ≥120 ms (`TILES.zs`); pamięć LRU 1600.
+  Połączenia: kółko płynnie (jak Mapa), w ruchu `jpDraw(true)` co klatkę (bez skalowania obrazu). NetworkMaker: `zoomSnap:0`, `zoomDelta:.5`.
+  Dane mapy pobierane w tle po starcie (`mapPrefetch`, nie przy saveData/2g); `loadMapData` – jedno wczytywanie naraz.
+  Test: t/mz.js (fałszywe kafelki z opóźnieniem – udział pustego płótna w trakcie i po przybliżaniu/oddalaniu = 0), t/mfps.js, t/jpz.js, t/nmz.js.

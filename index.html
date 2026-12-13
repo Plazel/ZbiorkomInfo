@@ -2494,7 +2494,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797197475;
+const APP_BUILD=1797197947;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3750,7 +3750,13 @@ function decodeMap(D){if(D._dec)return D;Object.values(D.routes).forEach(M=>{M.g
   if(tv.length){const at=x=>M.sn[x]||(IDX.stops[x]?proj(IDX.stops[x][2],IDX.stops[x][3]):null);const nearPt=(p,q)=>p&&q&&Math.hypot(p[0]-q[0],p[1]-q[1])<.6;
     M.vtech=M.v.map(c=>tv.some(e=>{const a=at(e.s[0]),b=at(e.s[1]);const s0=c[0],s1=c[c.length-1];return (nearPt(s0,a)&&nearPt(s1,b))||(nearPt(s0,b)&&nearPt(s1,a))}))}});D._dec=1;return D}
 const depPiece=(M,vi)=>(hideDepot&&M.vdp&&M.vdp[vi])||(M.vtech&&M.vtech[vi]&&!store.get('ztm.tools',false));
-async function loadMapData(){
+// (jedno wczytywanie naraz – wcześniejsze wczytanie w tle i otwarcie mapy w trakcie korzystają z tego samego)
+function loadMapData(){const a=areaNow();if(MAP._ldp&&MAP._lda===a)return MAP._ldp;MAP._lda=a;const P=MAP._ldp=loadMapData0();P.then(()=>{if(MAP._ldp===P)MAP._ldp=null},()=>{if(MAP._ldp===P)MAP._ldp=null});return P}
+/* (dane mapy – kilka MB – pobierane w tle chwilę po starcie strony, gdy przeglądarka nic nie robi: pierwsze otwarcie Mapy bez czekania;
+    nie przy oszczędzaniu danych ani wolnym łączu) */
+function mapPrefetch(){if(MAP._pf)return;MAP._pf=1;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+  setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{if(!IDX||MAP.open)return;loadMapData().catch(()=>{})},{timeout:6000})},2500)}
+async function loadMapData0(){
   if(!MAP.data){
     if(window.EMBEDDED_DATA&&EMBEDDED_DATA.map)MAP.data=decodeMap(EMBEDDED_DATA.map);
     else{const r=await fetch(dv('data/map.json'));if(!r.ok)throw new Error('Brak danych schematu');MAP.data=decodeMap(await r.json())}}
@@ -4089,36 +4095,52 @@ const TILE_URL=(st,z,x,y)=>st==='orto'?ORTO_URL(z,x,y):CARTO_KEY?`https://${'abc
 const TILES={c:new Map(),ok:0,bad:0};
 const PJC=Math.cos(54.45*Math.PI/180)*1000;
 const tLon=(x,z)=>x/2**z*360-180,tLat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(Math.sinh(n))};
-function tileImg(st,z,x,y){const k=st+'/'+z+'/'+x+'/'+y;let t=TILES.c.get(k);
+function tileImg(st,z,x,y){const k=st+'/'+z+'/'+x+'/'+y;let t=TILES.c.get(k);if(t&&t.ok){TILES.c.delete(k);TILES.c.set(k,t)}   // (ostatnio użyte na końcu: usuwane najdawniej oglądane)
+  
   if(!t){const img=new Image();if(st!=='orto')img.crossOrigin='anonymous';t={img,ok:false};TILES.c.set(k,t);
-    img.onload=()=>{t.ok=true;TILES.ok++;cancelAnimationFrame(TILES.raf);TILES.raf=requestAnimationFrame(()=>{drawBase();if(typeof JP!=='undefined'&&JP.open)jpDraw()})};img.onerror=()=>{TILES.bad++;TILES.c.delete(k)};img.src=TILE_URL(st,z,x,y);
-    if(TILES.c.size>800){const it=TILES.c.keys();for(let i=0;i<200;i++)TILES.c.delete(it.next().value)}}
+    img.onload=()=>{t.ok=true;t.lt=performance.now();TILES.ok++;cancelAnimationFrame(TILES.raf);TILES.raf=requestAnimationFrame(()=>{drawBase();if(typeof JP!=='undefined'&&JP.open)jpDraw()})};img.onerror=()=>{TILES.bad++;TILES.c.delete(k)};img.src=TILE_URL(st,z,x,y);
+    if(TILES.c.size>1600){const it=TILES.c.keys();for(let i=0;i<300;i++)TILES.c.delete(it.next().value)}}
   return t}
 function drawTiles(ctx,s,ox,oy,cw,ch,cs,own='m'){
   // (kafelki z widoków już opuszczonych – np. pośrednie powiększenia przy szybkim przybliżaniu – są przerywane: inaczej zajmowały
   //  połączenia z serwerem i kafelki bieżącego widoku czekały za nimi, podkład długo „doganiał” powiększenie – Amsterdam)
   // (w trakcie przybliżania podkład rysowany w każdej klatce tylko z kafelków już wczytanych – nowe dopiero po zatrzymaniu ruchu;
   //  wcześniej każda klatka zamawiała kafelki pośrednich powiększeń, ~150 przy jednym przybliżeniu)
-  const nr=own==='m'&&TILES.noReq;const cur=nr?-1:((TILES.cur=TILES.cur||{})[own]=(TILES.seq=(TILES.seq||0)+1));
   if(TILES.bad>6&&!TILES.ok)return false;   // tiles blocked here (no network or not allowed): the drawn base instead
-  const z=Math.max(2,Math.min(19,Math.round(Math.log2(360*PJC/(256*s)))));const n=2**z;
+  const z=Math.max(2,Math.min(19,Math.round(Math.log2(360*PJC/(256*s)))));const n=2**z,now=performance.now();
+  /* (w ruchu kafelki zamawiane, gdy poziom powiększenia nie zmienia się od 120 ms – przy dłuższym przybliżaniu i przy przesuwaniu
+      dochodzą w trakcie ruchu, a nie dopiero po zatrzymaniu; pośrednie poziomy szybkiego przybliżania dalej pomijane) */
+  const zs=(TILES.zs=TILES.zs||{})[own]||(TILES.zs[own]={z:-1,t:0});if(zs.z!==z){zs.z=z;zs.t=now}
+  const nr=TILES.noReq&&now-zs.t<120;const cur=nr?-1:((TILES.cur=TILES.cur||{})[own]=(TILES.seq=(TILES.seq||0)+1));
   const lon0=ox/PJC,lon1=(ox+cw*s)/PJC,lat0=-oy/1000,lat1=-(oy+ch*s)/1000;
   const tx=l=>Math.floor((l+180)/360*n),ty=l=>{const r=l*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
   const x0=Math.max(0,tx(lon0)),x1=Math.min(n-1,tx(lon1)),y0=Math.max(0,ty(lat0)),y1=Math.min(n-1,ty(lat1));
   if((x1-x0+1)*(y1-y0+1)>200)return false;
   const dark=(()=>{const c=cs.getPropertyValue('--bg').trim();const m=c.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);return m?(parseInt(m[1],16)+parseInt(m[2],16)+parseInt(m[3],16))<300:false})();
-  const st=MAP.orto?'orto':CARTO_KEY?(dark?'dark_all':'rastertiles/voyager'):'osm';ctx.save();ctx.imageSmoothingQuality='high';
+  const st=MAP.orto?'orto':CARTO_KEY?(dark?'dark_all':'rastertiles/voyager'):'osm';ctx.save();ctx.imageSmoothingQuality='high';let fade=false;
   // (kolory podkładu OSM filtrem CSS na całym płótnie – na karcie graficznej; filtr rysowania na płótnie (ctx.filter) liczony jest przy
   // każdym rysowaniu na procesorze i przy przesuwaniu mapy nie nadążał)
   TILES.css=MAP.orto?(dark?'brightness(.6) saturate(.8)':'brightness(.8) saturate(.9)'):CARTO_KEY?'':dark?'invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)':'saturate(.65) brightness(1.04)';
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
     const X0=tLon(x,z)*PJC,X1=tLon(x+1,z)*PJC,Y0=-tLat(y,z)*1000,Y1=-tLat(y+1,z)*1000;
     const t=nr?(TILES.c.get(st+'/'+z+'/'+x+'/'+y)||{ok:false}):tileImg(st,z,x,y);if(!nr)t['w'+own]=cur;
-    if(t.ok){ctx.drawImage(t.img,X0,Y0,X1-X0+s*.6,Y1-Y0+s*.6);continue}
-    // until it arrives: the same place from a coarser tile already loaded
-    for(let d=1;d<=4&&z-d>=0;d++){const zz=z-d,f=2**d,px=Math.floor(x/f),py=Math.floor(y/f);const p=TILES.c.get(st+'/'+zz+'/'+px+'/'+py);
-      if(p&&p.ok){const sz=p.img.naturalWidth/f;ctx.drawImage(p.img,(x-px*f)*sz,(y-py*f)*sz,sz,sz,X0,Y0,X1-X0+s*.6,Y1-Y0+s*.6);break}}}
+    const a=t.ok?Math.min(1,(now-(t.lt||0))/180):0;
+    if(a<1){
+      // until it arrives (and while it fades in): the same place from a coarser tile already loaded, and over it the finer tiles
+      // already loaded (przy oddalaniu – kafelki poprzedniego poziomu; bez nich puste pola do czasu wczytania)
+      for(let d=1;d<=4&&z-d>=0;d++){const zz=z-d,f=2**d,px=Math.floor(x/f),py=Math.floor(y/f);const p=TILES.c.get(st+'/'+zz+'/'+px+'/'+py);
+        if(p&&p.ok){const sz=p.img.naturalWidth/f;ctx.drawImage(p.img,(x-px*f)*sz,(y-py*f)*sz,sz,sz,X0,Y0,X1-X0+s*.6,Y1-Y0+s*.6);break}}
+      for(let d=1;d<=2&&z+d<=19;d++){const f=2**d,zz=z+d;for(let i=0;i<f;i++)for(let j=0;j<f;j++){const cx=x*f+i,cy=y*f+j,c=TILES.c.get(st+'/'+zz+'/'+cx+'/'+cy);
+        if(c&&c.ok){const a0=tLon(cx,zz)*PJC,a1=tLon(cx+1,zz)*PJC,b0=-tLat(cy,zz)*1000,b1=-tLat(cy+1,zz)*1000;ctx.drawImage(c.img,a0,b0,a1-a0+s*.6,b1-b0+s*.6)}}}}
+    // (nowy kafelek pojawia się łagodnie, 180 ms, na tle zastępczego – bez „wskakiwania” ostrego obrazu)
+    if(t.ok){if(a<1){ctx.globalAlpha=a;fade=true}ctx.drawImage(t.img,X0,Y0,X1-X0+s*.6,Y1-Y0+s*.6);ctx.globalAlpha=1}}
   ctx.restore();
+  /* (zapas na oddalanie: kafelki 3 poziomy grubsze dla obszaru 4× większego niż widok – kilka sztuk; przy oddalaniu poza wczytany
+      obszar jest pod spodem ich obraz zamiast pustego tła) */
+  if(!nr&&z>5){const zc=z-3,nc=2**zc,cx=(lon0+lon1)/2,cy=(lat0+lat1)/2,dx=(lon1-lon0)*2,dy=(lat0-lat1)*2,
+      X=l=>Math.floor((l+180)/360*nc),Y=l=>{const r=l*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*nc)};
+    for(let x=Math.max(0,X(cx-dx));x<=Math.min(nc-1,X(cx+dx));x++)for(let y=Math.max(0,Y(cy+dy));y<=Math.min(nc-1,Y(cy-dy));y++)tileImg(st,zc,x,y)['w'+own]=cur}
+  if(fade){const F=TILES.fr=TILES.fr||{};cancelAnimationFrame(F[own]);F[own]=requestAnimationFrame(()=>{F[own]=0;if(own==='j'){if(typeof JP!=='undefined'&&JP.open&&!JP.praf)jpDraw(true)}else if(!MAP.pvRaf)drawBase()})}
   if(!nr)TILES.c.forEach((t,k)=>{if(t.ok)return;const C=TILES.cur;if(Object.keys(C).some(o=>t['w'+o]===C[o]))return;t.img.onload=t.img.onerror=null;t.img.src='';TILES.c.delete(k)});
   return true}
 function drawBase(){
@@ -8366,7 +8388,7 @@ const NAV0=(()=>{let v='';try{v=sessionStorage.getItem('ztm.nav')||''}catch(e){}
   // (the data may come from the phone's store at once – before the page's later scripts have been read: wait for them first)
   if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
   IDX=j;IDX_HAS.add(j.area||'*');cityAvail();hideRoutes();nightTrams();try{autoColors()}catch(e){}setByName();setCorridors();await route();if(typeof alertBar==='function')alertBar();
-  NAV_READY=true;{const hs=location.hash.slice(1),hv=Object.keys(NAV_HASH).find(k=>NAV_HASH[k]===hs);const v0=hv||(location.hash&&!hv?'':NAV0);   // (an address of a section opens it; a timetable's address its timetable)
+  NAV_READY=true;try{mapPrefetch()}catch(e){}{const hs=location.hash.slice(1),hv=Object.keys(NAV_HASH).find(k=>NAV_HASH[k]===hs);const v0=hv||(location.hash&&!hv?'':NAV0);   // (an address of a section opens it; a timetable's address its timetable)
     if(v0&&v0!=='tt'){const b=document.querySelector(`[data-nav="${v0}"]`);if(b&&(!b.hidden||navCan(v0)))b.click();else if(v0==='tm'&&(ACC.token||store.get('ztm.token',''))&&store.get('ztm.lastMode',null)==='admin'&&ACC.state!=='bad'){   // (NetworkMaker left open by the administrator: opened at once, not after the account's login – which only confirms it; a failed login closes it again)
       window.ACC_ADMIN=true;NAV_PEND='';openTool('tm')}
     else{NAV_PEND=v0;const d=document.documentElement;   // (still hidden while the account logs in – the section opens then, with no glimpse of the timetables; no account: shown at once)
@@ -12872,10 +12894,14 @@ function jpClamp(){const v=JP.vb;if(!v)return;if(!JP.cb||JP.cbC!==city){const [a
   const B=JP.cb;if(!(B[2]>B[0]))return;const {W,H}=jpView();const smax=Math.max((B[2]-B[0])/W,(B[3]-B[1])/H)*1.5;if(v.s>smax)v.s=smax;
   v.cx=Math.max(B[0],Math.min(B[2],v.cx));v.cy=Math.max(B[1],Math.min(B[3],v.cy))}
 function jpPreview(){jpClamp();const C=JP.vbC,v=JP.vb,cv=document.getElementById('jpCv');if(!C||!v){jpDraw();return}
+  /* (mapa rysowana na nowo w każdej klatce ruchu – z kafelków już wczytanych, bez pustych brzegów i rozmytego powiększenia; tylko gdy
+      rysowanie trwa ponad 20 ms – dawne przesuwanie i skalowanie obrazu do zatrzymania) */
+  if(!(JP.ms>20)){if(!JP.praf)JP.praf=requestAnimationFrame(()=>{JP.praf=0;const t=performance.now();TILES.noReq=true;try{jpDraw(true)}finally{TILES.noReq=false}const ms=performance.now()-t;JP.ms=JP.ms==null?ms:JP.ms*.8+ms*.2});
+    clearTimeout(JP.cmt);JP.cmt=setTimeout(()=>{JP.cmt=0;jpDraw()},140);return}
   const k=C.s/v.s;if(k>4||k<.25){jpDraw();return}
   if(!JP.praf)JP.praf=requestAnimationFrame(()=>{JP.praf=0;const v2=JP.vb,k2=C.s/v2.s;cv.style.transform=`translate(${((C.cx-v2.cx)/v2.s).toFixed(1)}px,${((C.cy-v2.cy)/v2.s).toFixed(1)}px) scale(${k2.toFixed(4)})`});
   clearTimeout(JP.cmt);JP.cmt=setTimeout(()=>{JP.cmt=0;jpDraw()},130)}
-function jpDraw(){const cv=document.getElementById('jpCv');if(!JP.open||!cv)return;clearTimeout(JP.cmt);JP.cmt=0;if(JP.praf){cancelAnimationFrame(JP.praf);JP.praf=0}cv.style.transform='';const {W,H}=jpView();const dpr=window.devicePixelRatio||1;
+function jpDraw(live){const cv=document.getElementById('jpCv');if(!JP.open||!cv)return;if(!live){clearTimeout(JP.cmt);JP.cmt=0;if(JP.praf){cancelAnimationFrame(JP.praf);JP.praf=0}}cv.style.transform='';const {W,H}=jpView();const dpr=window.devicePixelRatio||1;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   if(!JP.vb)jpFit();jpClamp();const v=JP.vb,s=v.s;JP.vbC={...v};const ox=v.cx-W*s/2,oy=v.cy-H*s/2;
   const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
@@ -12986,7 +13012,11 @@ function jpZoom(f,e){const v=JP.vb;if(!v)return;let p=[v.cx,v.cy];if(e)p=jpXY(e)
       jpSet(JP.pick,jpPoint(lat,lon))}
     drag=null};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  cv.addEventListener('wheel',e=>{e.preventDefault();jpZoom(e.deltaY>0?1.25:.8,e)},{passive:false});
+  // (kółko myszy: ząbek rozłożony płynnie na kilka klatek wokół kursora, jak na Mapie; gładzik – od razu)
+  cv.addEventListener('wheel',e=>{e.preventDefault();if(!JP.vb)return;const dy=e.deltaY*(e.deltaMode?33:1),f=Math.pow(1.0022,dy),P={clientX:e.clientX,clientY:e.clientY};
+    if(Math.abs(dy)<40&&!JP.zA){jpZoom(f,P);return}
+    const A=JP.zA||(JP.zA={l:0});A.l+=Math.log(f);A.p=P;
+    if(!A.raf){const st=()=>{const q=A.l*.28;A.l-=q;jpZoom(Math.exp(q),A.p);if(Math.abs(A.l)>.002)A.raf=requestAnimationFrame(st);else JP.zA=null};A.raf=requestAnimationFrame(st)}},{passive:false});
   document.getElementById('jpIn').onclick=()=>jpZoom(.7);document.getElementById('jpOut').onclick=()=>jpZoom(1.4);
   window.addEventListener('resize',()=>{if(JP.open)jpDraw()})}
 

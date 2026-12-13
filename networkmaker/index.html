@@ -651,7 +651,7 @@ const ic=(n,z=16)=>VEH[n]?`<svg class="ic veh" width="${z}" height="${z}" viewBo
 const icons=()=>document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
 const LOG=[];const dbg=m=>{LOG.push(new Date().toLocaleTimeString()+' '+m);if(LOG.length>300)LOG.shift();const t=$('#dbg');if(t){t.value=LOG.join('\n');t.scrollTop=t.scrollHeight}};
 dbg('start: '+location.protocol+' | '+navigator.userAgent.slice(0,70));
-const map=L.map('map',{preferCanvas:true,renderer:L.canvas({padding:.25}),zoomControl:false,maxZoom:20})   // (the lines drawn a quarter of a screen beyond the view: fewer empty edges while dragging, the redraw still quick)
+const map=L.map('map',{preferCanvas:true,renderer:L.canvas({padding:.25}),zoomControl:false,maxZoom:20,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90,wheelDebounceTime:10})   // (płynne przybliżanie kółkiem: ułamkowe powiększenia zamiast skoków o cały poziom)   // (the lines drawn a quarter of a screen beyond the view: fewer empty edges while dragging, the redraw still quick)
 .setView([54.352,18.6466],13);
 // (bez przycisków przybliżania i oddalania – kółko myszy, gesty)
 // (kafelki do poziomu 18 – dalej powiększane: na poziomach 19–20 podkłady często nie mają kafelków albo ich odmawiają, a mapa robiła się szara)
