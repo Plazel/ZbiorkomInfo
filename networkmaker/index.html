@@ -660,6 +660,7 @@ const ortoMake=()=>L.layerGroup([
     {maxZoom:20,maxNativeZoom:19,keepBuffer:4,bounds:[[48.95,14.05],[54.95,24.2]],attribution:'Ortofotomapa: <a href="https://www.geoportal.gov.pl" target="_blank" rel="noopener">GUGiK – Geoportal</a>'})]);
 const BASES={osm,osmde,carto:cartoMake(false),orto:ortoMake()};let curBase=null,cartoDk=false;
 function setBase(k){
+ if(!k&&!fromFile)k='carto';   /* (domyślnie CARTO, jak w mapie ZbiorkomInfo) */
  if(k==='maptiler')k='carto';
  if(k==='carto'&&cartoDk!==!!UI.dark){if(curBase==='carto'){map.removeLayer(BASES.carto);curBase=null}cartoDk=!!UI.dark;BASES.carto=cartoMake(cartoDk)}
  if(k==='osmfr'||(k==='osmde'&&!fromFile))k='osm';if(!BASES[k])k=fromFile?'osmde':'osm';if(curBase===k)return;if(curBase)map.removeLayer(BASES[curBase]);BASES[k].addTo(map);curBase=k}
@@ -1493,15 +1494,26 @@ function stopOf(id){const A=S.stops;
  return A.find(s=>s.id===id)}
 const visOf=id=>linesOf(id).filter(l=>!l.hidden);
 // symbol przystanku rysowany bezpośrednio na canvasie mapy (tysiące elementów DOM spowalniały przesuwanie mapy)
-const StopMk=(()=>{try{const C=L.CircleMarker.extend({_updatePath(){
-  L.CircleMarker.prototype._updatePath.call(this); // standardowe koło (fill/stroke z opcji) + rejestracja do obsługi myszy
+// symbol przystanku jak na mapie ZbiorkomInfo: kwadrat w kolorze rodzaju transportu z białą ikoną pojazdu (autobus niebieski,
+// tramwaj czerwony, kolej zielona); przystanek autobusowo-tramwajowy – dwa kwadraty obok siebie
+const STOP_IC={a:['M15 9h34c2 0 4 2 4 4v39H11V13c0-2 2-4 4-4z','M20 13.5h24','M14 18h36v15L16 38c-1 0-2-1-2-2z','M11 19H7v9M53 19h4v9','M15 45h6M43 45h6M27 47h10','M15 52v4h6v-4M43 52v4h6v-4'],
+ t:['M19 13h26c4 0 6 3 6 6v32c0 2-1 3-3 3H16c-2 0-3-1-3-3V19c0-3 2-6 6-6z','M22 4h20M32 4v9','M24 17h16','M16 22h32v13c0 2-2 4-4 4H20c-2 0-4-2-4-4z','M18 45l5 1M46 45l-5 1M25 49h14','M18 54v4h4v-4M42 54v4h4v-4'],
+ r:['M22 13h20c3 0 5 2 6 5l3 8v25c0 1-1 2-2 2H15c-1 0-2-1-2-2V26l3-8c1-3 3-5 6-5z','M22 4h20M32 4v9','M17 20h30l3 11c0 1-1 2-2 2H16c-1 0-2-1-2-2z','M24 17h16','M17 41l6 1M47 41l-6 1','M28 47h8v4h-8z','M18 53v4h4v-4M42 53v4h4v-4']};
+const STOP_C={a:'#2f63ad',t:'#d71920',r:'#1d8a3e'};
+const StopMk=(()=>{try{const P2={};for(const k in STOP_IC)P2[k]=STOP_IC[k].map(d=>new Path2D(d));
+  const sq=(ctx,x,y,D,k)=>{ctx.fillStyle=STOP_C[k];ctx.fillRect(x-D/2,y-D/2,D,D);ctx.save();const sc=D*.77/64,off=(D-64*sc)/2;ctx.translate(x-D/2+off,y-D/2+off);ctx.scale(sc,sc);
+    ctx.strokeStyle='#fff';ctx.lineWidth=3.4;ctx.lineJoin='round';ctx.lineCap='round';P2[k].forEach(p=>ctx.stroke(p));ctx.restore()};
+  const C=L.CircleMarker.extend({_updatePath(){
+  L.CircleMarker.prototype._updatePath.call(this); // (koło niewidoczne – tylko rejestracja do obsługi myszy)
   const r=this._renderer,ctx=r&&r._ctx;if(!ctx||r._drawing===false||this._empty())return;
-  const p0=this._point,o=this.options,p={x:p0.x+(o.dx||0),y:p0.y+(o.dy||0)},rad=o.radius,txt=o.k==='ta'?'A+T':o.k==='t'?'T':o.k==='r'?'S':'A';
-  ctx.save();
-  if(o.tp){ctx.beginPath();ctx.arc(p.x,p.y,rad+2,0,6.2832);ctx.lineWidth=2;ctx.strokeStyle='#ffb347';ctx.stroke()}
-  ctx.fillStyle='#fff';ctx.font=(o.k==='ta'?'700 8px':'700 10px')+' Roboto,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,p.x,p.y+.5);ctx.restore()}});
+  const p0=this._point,o=this.options,p={x:p0.x+(o.dx||0),y:p0.y+(o.dy||0)},D=o.sz||Math.round(o.radius*2+1);
+  ctx.save();ctx.globalAlpha=1;   /* (Leaflet zostawia globalAlpha z fillOpacity niewidocznego koła) */
+  const ks=o.k==='ta'?['t','a']:[o.k==='t'?'t':o.k==='r'?'r':'a'],W=D*ks.length;
+  if(o.tp){ctx.lineWidth=2;ctx.strokeStyle='#ffb347';ctx.strokeRect(p.x-W/2-2,p.y-D/2-2,W+4,D+4)}
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(p.x-W/2-1,p.y-D/2-1,W+2,D+2);
+  ks.forEach((k,i)=>sq(ctx,p.x-W/2+D*(i+.5),p.y,D,k));ctx.restore()}});
   new C([0,0],{radius:5});
-  return function(ll,o){o=o||{};const k=o.k||'a';return new C(ll,{...o,color:k==='ta'?'#d32f2f':'#fff',weight:k==='ta'?2.5:1.5,opacity:1,fillColor:k==='t'?'#d32f2f':k==='r'?'#1b8a3a':'#1e6fe0',fillOpacity:1})}}catch(e){return function(ll,o){return L.circleMarker(ll,{radius:o&&o.radius?o.radius/2:4,weight:2,color:'#d32f2f',fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false})}}})();
+  return function(ll,o){o=o||{};const k=o.k||'a';return new C(ll,{...o,radius:k==='ta'?o.radius:o.radius,opacity:0,fillOpacity:0,weight:0})}}catch(e){return function(ll,o){return L.circleMarker(ll,{radius:o&&o.radius?o.radius/2:4,weight:2,color:'#d32f2f',fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false})}}})();
 // nazwy przystanków rysowane na osobnym canvasie nad liniami (setki etykiet DOM z obwódką text-shadow mocno spowalniały przesuwanie i zbliżanie mapy)
 map.createPane('stlPane');map.getPane('stlPane').style.zIndex=450;map.getPane('stlPane').style.pointerEvents='none';
 const stlCv=L.canvas({pane:'stlPane',padding:.25});
@@ -1538,9 +1550,9 @@ function drawStops(cb,U0){if(stopsSane())U0=null;
     mk.on('dragstart',()=>{map.closePopup();document.body.classList.remove('ovstop')});
     mk.on('dragend',()=>moveUnit(u,mk.getLatLng()));return mk})()
    :capd?L.circleMarker(u.ll,{radius:11,opacity:0,fillOpacity:0,bubblingMouseEvents:false}):(()=>{const tp=(temp(first)&&!multi);
-    return StopMk(u.ll,{radius:k==='ta'?12:8,k,tp,bubblingMouseEvents:false})})();
+    return StopMk(u.ll,{radius:k==='ta'?17:9,sz:18,k,tp,bubblingMouseEvents:false})})();
   const nmShow=UI.nm&&map.getZoom()>=14&&!termSet.has(u.key)&&(used||(!UI.nmu&&!sibUsed(u)));
-  if(nmShow){const cl=capLab.get(u.key);StopLab(cl?cl.ll:u.ll,multi?dispName(first):lab(first),cl?Math.round(cl.hx+3):11).addTo(stopL)}
+  if(nmShow){const cl=capLab.get(u.key);StopLab(cl?cl.ll:u.ll,multi?dispName(first):lab(first),cl?Math.round(cl.hx+3):(k==='ta'?22:13)).addTo(stopL)}
   m.bindPopup(()=>multi?popupGroup(u):popup(first),{closeButton:false,autoPan:false,offset:[0,-3]});
   m.on('mouseover',()=>{if(mode==='infra')return;document.body.classList.add('ovstop');keepPop();curM=m;if(!m.isPopupOpen())m.openPopup()});m.on('mouseout',()=>{document.body.classList.remove('ovstop');leavePop(m)});
   m.on('click',()=>{if(vs&&vsPick(u.members.map(x=>x.id)))return;if(mode==='pick'){if(lkSay(selLine()))return;const ok=u.members.find(pickOk);if(ok)addToLine(ok.id);else say('Ta linia przyjmuje tylko przystanki '+pickName()+'.');map.closePopup()}else if(mode!=='nav')map.closePopup();if(mode==='draw'||mode==='infra')clickAt(u.ll)});

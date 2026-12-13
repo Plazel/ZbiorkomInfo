@@ -248,3 +248,17 @@
   nie jest częścią miejscowości – bez podziału. Skróty czytane literami dopisywać do GD_SAY („ROS” → „er o es”, inaczej głos czyta „rosyjski”).
 - **mKomputer – ustawienia (Wygląd, Zapowiedzi)** jako duże przyciski wyboru `.mkSO` (aria-pressed), nie listy rozwijane; łapa „na żądanie” zaraz
   po nazwie (`.mkStops b{flex:0 1 auto}`, `.pf` z `margin-left:auto`) i w kolorze tekstu wiersza (biała na tle aktualnego przystanku).
+- **Ekran przystanku**: ustawienia (`data-ctx="sp"`, wybierane przy adresie `#s…`) – tylko „Pokazuj przeszłe kursy” (`ztm.spPast`, domyślnie
+  wyłączone; minione kursy ukryte, opóźnione wg odjazdów na żywo zostają). Lista dnia dopisuje kursy dnia poprzedniego po północy (godziny ≥ 24:00
+  z `prevDs`, przesunięte o −1440) – bez tego linii nocnych nie było rano. Minitablica: dotknięcie → `openRunOnMap(d, sch)`.
+- **Leaflet (NetworkMaker) – rysowanie własne w `_updatePath` po niewidocznym kole**: `_fillStroke` zostawia `ctx.globalAlpha` = fillOpacity (0),
+  więc własny rysunek był niewidoczny. Ustawić `ctx.globalAlpha=1` w `save()`. Symbole przystanków jak na mapie ZI (STOP_IC/STOP_C), podkład domyślnie CARTO.
+- **Etykieta peronu na mapie**: symbol słupka rysowany PO numerze (`text.msn.msp`) – obwódka tekstu (stroke 5 px) numeru zasłaniała prawy górny róg symbolu.
+- **Przycisk w `html.flat`**: reguła `html.flat button:not(...)…{border-color:transparent!important}` ma dużą specyficzność (wiele `:not()`) – ramkę
+  przycisku nadawać selektorem z id (`#mapClear`, `#jpPrefB`…), klasa nie wystarcza.
+- **Cofanie tylko w obrębie sekcji** (`navStep`): zmiana sekcji paskiem zwija historię (`history.go(-_i)`, popstate/hashchange przechwycone w fazie
+  capture, zarejestrowane PRZED innymi) i zastępuje pierwszy wpis. Przejścia z treści do innej sekcji – `navLink()` przed otwarciem (kurs na mapie,
+  „Pokaż na mapie”, mSIP z mapy, Konta z Zarządzania) albo zmiana `location.hash` przy `NAV_SILENT` (przystanek z mapy, z Aktualności) – zwykły wpis.
+  Po własnym `replaceState` w przechwyconym popstate wywołać `navHistSync()` (licznik `_i` dla wpisów z samego adresu), inaczej `_i` rośnie od starej
+  wartości i `history.go(-_i)` wychodzi poza historię (nic nie robi). Test: t/navb.js, t/navb2.js.
+- **Pojazd bez rozpoznanego kursu**: ten sam widok śledzenia (`d.noRoute`, `runTickNR` – pozycja z `gdVehicles()` po id), w panelu „Brak informacji o trasie”.
