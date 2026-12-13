@@ -372,3 +372,8 @@
   admin/konta, potem /haslo (hasło tymczasowe = kod jednorazowy); 409 (login zajęty u innego administratora) – PUT nowej nazwy z kolejnym
   numerem i ponowienie. Worker: po zalogowaniu hasłem tymczasowym `a.pw` usuwane (kod traci ważność), /konto/haslo przyjmuje zmianę przy
   `pwTmp` bez hasła. PDF: arkusze `.ps.accPs` (3×4 kartki do rozcięcia) przez vectorPDF → pdfPreview. Test: t/bulk.js (atrapa accApi).
+- **Rozkład linii ↔ rozkład brygad bez migania strony**: renderLine z tym samym `#hc[data-rl=id]` (`swap`) podmienia tylko `#dirs` (klasa `swapIn` –
+  krótkie przenikanie), nagłówek i pasek zostają; route bez animacji `pgIn` i bez przewijania na górę (ten sam numer linii). Brygady: przełącznik okresu
+  jak w rozkładzie („Obecnie”, `weekPicker`, po zmianie okresu odświeżany także w trybie swap) i obok typ dnia (`bgTypes`: dni robocze / soboty /
+  niedziele i święta – pierwszy taki dzień okresu od dziś). Wczytywanie brygad: komunikat u góry sekcji (`min-height:0`) – strona się nie przewija.
+  Test: t/bgsw.js (ten sam `#hc` po przełączeniu, wybór typów dnia, brak przewijania przy wczytywaniu).
