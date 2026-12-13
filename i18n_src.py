@@ -1176,6 +1176,7 @@ ROWS = [
     ('Poprzedni tydzień', 'Previous week', 'Vorherige Woche', 'Predchádzajúci týždeň', 'Předchozí týden'),
     ('Trwa ładowanie', 'Loading', 'Wird geladen', 'Načítava sa', 'Načítá se'),
     ('Pokazuj przeszłe kursy', 'Show past departures', 'Vergangene Abfahrten anzeigen', 'Zobrazovať minulé spoje', 'Zobrazovat minulé spoje'),
+    ('Pojazdy w kolorach opóźnień', 'Vehicles coloured by delay', 'Fahrzeuge nach Verspätung färben', 'Vozidlá vo farbách meškania', 'Vozidla v barvách zpoždění'),
     ('Brak informacji o trasie', 'No route information', 'Keine Informationen zur Strecke', 'Žiadne informácie o trase', 'Žádné informace o trase'),
     ('Wybierz przystanek w trybie edycji.', 'Choose a stop in edit mode.', 'Haltestelle im Bearbeitungsmodus wählen.', 'Zastávku vyberte v režime úprav.', 'Zastávku vyberte v režimu úprav.'),
     ('Następny tydzień', 'Next week', 'Nächste Woche', 'Nasledujúci týždeň', 'Následující týden'),

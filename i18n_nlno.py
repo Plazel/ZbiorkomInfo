@@ -1174,6 +1174,7 @@ NLNO = {
     'Poprzedni tydzień': ('Vorige week', 'Forrige uke'),
     'Trwa ładowanie': ('Bezig met laden', 'Laster'),
     'Pokazuj przeszłe kursy': ('Vertrokken ritten tonen', 'Vis tidligere avganger'),
+    'Pojazdy w kolorach opóźnień': ('Voertuigen gekleurd naar vertraging', 'Kjøretøy farget etter forsinkelse'),
     'Brak informacji o trasie': ('Geen informatie over de route', 'Ingen informasjon om ruten'),
     'Wybierz przystanek w trybie edycji.': ('Kies een halte in de bewerkmodus.', 'Velg holdeplass i redigeringsmodus.'),
     'Następny tydzień': ('Volgende week', 'Neste uke'),

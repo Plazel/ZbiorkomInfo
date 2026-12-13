@@ -262,3 +262,12 @@
   Po własnym `replaceState` w przechwyconym popstate wywołać `navHistSync()` (licznik `_i` dla wpisów z samego adresu), inaczej `_i` rośnie od starej
   wartości i `history.go(-_i)` wychodzi poza historię (nic nie robi). Test: t/navb.js, t/navb2.js.
 - **Pojazd bez rozpoznanego kursu**: ten sam widok śledzenia (`d.noRoute`, `runTickNR` – pozycja z `gdVehicles()` po id), w panelu „Brak informacji o trasie”.
+- **Mapa – pojazd dotknięty w widoku pojazdów**: `runInit` (ukrycie mapy do ustawienia widoku) tylko przy wejściu z innej sekcji; z samej mapy
+  mapa zostaje (`RUN.fly`), `mapKeepView(r0)` przesuwa widok tak, by po zmianie układu (panel, ukryta lista) mapa stała w miejscu, a `mapFly`
+  zbliża płynnie (skala wokół stałego punktu, `previewVB` w klatkach, dotyk/kółko przerywa). Panel wsuwa się (`.rpIn`), na telefonie stała wysokość 42 %.
+- **Mapa na telefonie**: „Lista linii” w pasku nad mapą (`#mlTog` przenoszony do `.mapHead`), bez +/−, ortofotomapa w ustawieniach (`mapOrtoSw`,
+  przycisk `#mapOrto` ukryty, ale zostaje – przełącznik go klika), liczba pojazdów w pasku przy dolnej nawigacji. Kolory opóźnień: `ztm.vehDl`,
+  `vehDlOf` (ZTM Gdańsk – `vehDelay` jak na tablicach, wcześniej wartość z pliku; zbiorkom/VBB/szacowane – `delay` w s), `vehDlCol`.
+- **Pasek utrudnień przy przełączaniu sekcji**: między zamknięciem jednej sekcji a otwarciem drugiej `NAV_CUR` chwilowo = 'tt' i Rozkłady (z paskiem)
+  były widoczne. Kliknięcie paska ustawia `NAV_GOING`; `abSync()` (w navMark) ukrywa pasek (`html.abHide`) i treść Rozkładów (`html.navGo #app`),
+  dopóki sekcja docelowa się nie otworzy (najdłużej 2 s). Test: t/swf.js (klatki: pasek/`#app` w trakcie przejścia).
