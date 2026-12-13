@@ -744,6 +744,8 @@ header.top .themebar{max-width:none;margin:0 0 0 auto;padding:0;flex-wrap:nowrap
 .moreWrap{position:relative;flex:none}
 /* the buttons of the top bar that do not fit: in the list of the "⋯" button, each with its name; their menus open as before */
 .moreMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;display:flex;flex-direction:column;gap:4px;min-width:230px;padding:6px;background:var(--bg);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+/* (panel z menu „⋮” – ustawienia, konto: obok menu, przyklejony do jego lewej krawędzi; na wąskim ekranie pod pozycją, jak dawniej) */
+@media (min-width:700px){#topMoreMenu #setPanel,#topMoreMenu #accMenu{position:absolute!important;left:auto!important;right:calc(100% + 6px)!important;top:-7px!important;bottom:auto!important;transform:none!important;margin:0!important}}
 #topMoreMenu .plus{display:flex!important;align-items:center;width:100%!important;min-width:0!important;justify-content:flex-start;gap:10px;padding:0 10px!important;height:44px;border:0;background:none}#topMoreMenu .plus:hover{background:rgba(127,127,127,.1)}#topMoreMenu .plus svg{flex:none}
 .moreMenu .mlbl{font-size:.95rem;font-weight:500;white-space:nowrap;color:var(--fg)}
 .moreMenu .langWrap,.moreMenu .setWrap{display:block;position:relative}#topMoreMenu .langMenu{position:static!important;inset:auto!important;transform:none!important;box-shadow:none;border:0;border-left:2px solid var(--line);margin:2px 0 4px 18px;max-height:none;min-width:0}
@@ -1617,7 +1619,7 @@ header.top>#gsMob{margin:0 auto!important;flex:none}header.top:has(>#gsMob) .the
 .hphRow .chip{flex:none}
 @media (max-width:600px){#hubFsB,#hubNtB{display:none!important}}
 /* ---- Hub 2 ---- */
-#tdHub .hubPhn.h2{max-width:1240px;padding:20px 20px 40px}#tdHub:has(>.h2){min-height:calc(100vh - var(--top-h,56px));box-sizing:border-box}
+#tdHub .hubPhn.h2{max-width:1240px;padding:20px 20px 40px;--hk:1}#tdHub .h2 #h2AddW{width:100%;margin:0 0 16px}#tdHub:has(>.h2){min-height:calc(100vh - var(--top-h,56px));box-sizing:border-box}
 #tdHub.hubHasBg .h2S .hint{background:var(--hubGlass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 12px;margin:0;color:var(--fg)}
 .h2Hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 2px 6px}
 .h2Hd .hphHi h2{font-size:1.55rem;margin:0 0 2px}.h2Hd .hphHi p{margin:0}
@@ -2519,7 +2521,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797199101;
+const APP_BUILD=1797199941;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7924,7 +7926,9 @@ function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();railSave();if(type
   // (one history step per change of section, taken when the change is complete: closing one view to open another is one step)
   if(v!=='tt')bootEnd();
   NAV_CUR=v;if(NAV_GOING&&NAV_GOING.v===v)NAV_GOING=null;abSync();document.documentElement.classList.toggle('secMap',v==='map');document.documentElement.classList.toggle('secGuide',v==='guide'||v==='gdt');if(window.topFit)topFit();if(NAV_READY&&!NAV_POP&&!NAV_SILENT){clearTimeout(NAV_T);NAV_T=setTimeout(()=>{if(NAV_CUR==='tt'&&Date.now()-NAV_LINK<4000)return;   /* (Rozkłady tylko w drodze do sekcji otwieranej z treści – bez wpisu) */
-    if(!NAV_POP&&NAV_CUR!==NAV_LAST){try{navStep({ov:NAV_CUR,md:navMd()},navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){}else NAV_LAST=v;
+    /* (także gdy adres nie zgadza się z sekcją – np. sekcja otwarta z treści (NAV_SILENT) albo wstecz nie zmieniła NAV_LAST: Hub zostawał
+       z adresem poprzedniej sekcji) */
+    if(!NAV_POP&&(NAV_CUR!==NAV_LAST||NAV_HASH[NAV_CUR]&&location.hash!=='#'+NAV_HASH[NAV_CUR])){try{navStep({ov:NAV_CUR,md:navMd()},navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){NAV_LAST=v}else NAV_LAST=v;
   {const gi=document.getElementById('gsIn');if(gi){const off=v==='tm'||v==='takt';gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur()}const ph=off?(v==='takt'?'Funkcja niedostępna w Taktach':'Funkcja niedostępna w NetworkMaker'):v==='map'?'Wyszukaj przystanek na mapie':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'?'mkadm':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // (przejście między sekcjami nakładanymi – np. Mapa → mSIP – na moment przechodzi przez Rozkłady: ich strona, z paskiem komunikatów, odsłaniana dopiero, gdy to naprawdę one)
   if(v!=='tt'){clearTimeout(navMark.ovT);document.body.classList.add('ovl');document.documentElement.classList.add('ovl')}else{clearTimeout(navMark.ovT);navMark.ovT=setTimeout(()=>{if(NAV_CUR==='tt'){document.body.classList.remove('ovl');document.documentElement.classList.remove('ovl')}},180)}
@@ -8401,7 +8405,11 @@ window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.
     if(cb){const c=cb.getBoundingClientRect();if(c.right>gr.left-6)cb.style.maxWidth=Math.max(40,gr.left-6-c.left)+'px'}};
   const close=()=>{M.hidden=true;B.setAttribute('aria-expanded','false');M.querySelectorAll('.langMenu,.setPanel').forEach(x=>{x.hidden=true});M.querySelectorAll('[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'))};
   B.onclick=e=>{e.stopPropagation();if(M.hidden){M.hidden=false;B.setAttribute('aria-expanded','true')}else close()};
-  M.addEventListener('click',e=>{const path=e.composedPath();if(path.some(n=>n.getAttribute&&/^menuitem/.test(n.getAttribute('role')||'')))setTimeout(close,0);else if(path.some(n=>n.id==='themeBtn'))setTimeout(close,150)});
+  /* (opcja zmieniana w miejscu – motyw, język – i panel obok menu (ustawienia, konto) – menu zostaje otwarte; opcja otwierająca
+      okno (np. ustawienia odjazdów, logowanie): menu znika) */
+  const DLG='.alertDlg:not([hidden]),#accDlg:not([hidden]),#persDlg:not([hidden]),#depDlg:not([hidden])';
+  M.addEventListener('click',()=>{const d0=new Set(document.querySelectorAll(DLG));setTimeout(()=>{if(M.hidden)return;
+    if([...document.querySelectorAll(DLG)].some(d=>!d0.has(d)&&!M.contains(d)))close()},80)},true);
   document.addEventListener('pointerdown',e=>{if(!M.hidden&&!W.contains(e.target)&&!e.target.closest('.setPanel,.langMenu'))close()});
   let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};window.topFit=later;
   addEventListener('resize',later);new MutationObserver(ms=>{if(!busy&&ms.some(m=>m.attributeName==='hidden'&&m.target!==M&&m.target!==W&&!M.contains(m.target)&&!m.target.closest('.langMenu,.setPanel,.accMenu,.cityMenu,.gsList')))later()}).observe(document.querySelector('.themebar'),{attributes:true,subtree:true,attributeFilter:['hidden']});
@@ -10524,8 +10532,8 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   BIG_RAW.M = '##....## ###..### ######## ##.##.##*5 ##....##*7';
   BIG_RAW.W = '##....##*7 ##.##.##*5 ######## ###..### ##....##';
   const S_RAW = {
-    M: '##..## ###### #.##.# ##..##*4',
-    W: '##..##*4 #.##.# ###### ##..##',
+    M: '##...## ###.### ##.#.##*2 ##...##*3',   /* (7 kolumn: w 6 kolumnach środek M rozpadał się na „#.##.#”) */
+    W: '##...##*3 ##.#.##*2 ###.### ##...##',
     N: '##..## ###.##*2 ###### ##.###*2 ##..##',
   };
   const FONTS = {
@@ -11869,7 +11877,7 @@ function hubTopUpd(){const on=typeof TD!=='undefined'&&TD.view==='hub'&&!!ACC.us
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!document.documentElement.classList.contains('hubOnly')){document.documentElement.classList.remove('hubFs');hubTopUpd()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('hubFs')&&!document.documentElement.classList.contains('hubOnly')){document.documentElement.classList.remove('hubFs');hubTopUpd()}});
   nt.onclick=()=>window.open('index.html?hubonly=1&miasto='+encodeURIComponent(city)+'#hub','_blank','noopener');
-  ed.onclick=()=>{HUB.edit=!HUB.edit;const B=document.getElementById('tdHub');if(B)B.classList.toggle('hubEdit',HUB.edit);if(HUB2||hubPhoneOn()){hubRender();hubTopUpd();return}if(!HUB.edit){const F=B&&B.querySelector('.hubFind');if(F)F.hidden=true}hubTopUpd()};
+  ed.onclick=()=>{HUB.edit=!HUB.edit;const B=document.getElementById('tdHub');if(B)B.classList.toggle('hubEdit',HUB.edit);if(HUB2&&(hubUI().style||'a')==='a'||hubPhoneOn()){hubRender();hubTopUpd();return}if(!HUB.edit){const F=B&&B.querySelector('.hubFind');if(F)F.hidden=true}hubTopUpd()};
   document.getElementById('hubBgB').onclick=()=>{if(ACC.user)hubBgDlg()};
   addEventListener('resize',()=>{if(TD.view==='hub')hubScale()});document.addEventListener('fullscreenchange',()=>setTimeout(()=>{if(TD.view==='hub')hubScale()},60));
   setInterval(hubTopUpd,800)}
@@ -11912,7 +11920,7 @@ function hubBgApply(){const B=document.getElementById('tdHub');if(!B)return;cons
   if(bg){const v=parseInt(bg[2].slice(1),16),L=(.2126*((v>>16)&255)+.7152*((v>>8)&255)+.0722*(v&255))/255;B.style.setProperty('--hubInk',L>.6?'#17323a':'#fff');B.style.setProperty('--hubInkSh',L>.6?'0 0 18px '+bg[2]+',0 0 6px '+bg[2]:'0 1px 2px rgba(0,0,0,.55),0 0 14px rgba(20,24,40,.55)');B.style.setProperty('--hubSky',bg[2])}else{B.style.removeProperty('--hubInk');B.style.removeProperty('--hubSky');B.style.removeProperty('--hubInkSh')}}
 function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='hub')return;
   if(!ACC.user){hubBgApply();B.innerHTML=`<h2>Hub</h2><p class="hint">${esc(trS('Zaloguj się, aby korzystać z Hubu.'))}</p><button type="button" class="accBtn pri" id="hubLog">${esc(trS('Zaloguj'))}</button>`;document.getElementById('hubLog').onclick=accOpen;return}
-  if(HUB2){hub2(B);return}   /* (nowy Hub – jeden układ kart na każdą szerokość; dawne style: HUB2=false) */
+  if(HUB2&&(hubUI().style||'a')==='a'){hub2(B);return}   /* (styl „Kafelki”: nowy Hub – karty o wysokości treści; Kolumna i Tablica dworcowa jak dawniej; HUB2=false – dawne kafelki) */
   if(hubPhoneOn()&&!HUB.edit){hubPhone(B);return}
   const u=hubUI(),C=hubCfg(),st=u.style,ws=u.widgets;hubBgApply();
   const wHTML=w=>`<section class="hubW hubW-${w.t}" data-w="${w.t}"><div class="hubWH"><h3>${esc(trS(HUB_W[w.t]))}</h3><span class="hubWX"></span><span class="hubWE hubEd"><button type="button" class="hubIB hubDrag" draggable="true" title="${esc(trS('Przenieś'))}" aria-label="${esc(trS('Przenieś'))}">${hubIco(HUB_I.drag)}</button><button type="button" class="hubIB" data-wdel="${w.t}" title="${esc(trS('Usuń widżet'))}" aria-label="${esc(trS('Usuń widżet'))}">${hubIco(HUB_I.x)}</button></span></div><div class="hubWB"></div></section>`;
@@ -12336,14 +12344,23 @@ function hub2(B){const o=h2Cfg(),u=hubUI();if(!Array.isArray(u.notes)||!u.notes.
     :k==='near'?`<section class="hphS h2S" data-s="near">${hd(k)}<div class="hphNear"></div></section>`
     :k==='stops'?`<section class="hphS h2S" data-s="stops">${hd(k)}<div class="hphStops hphFavL"></div></section>`
     :k==='fav'?`<section class="hphS h2S h2Fav" data-s="fav">${hd(k)}<div class="hphFav"></div></section>`
-    :`<section class="hphS h2S hubW hubW-${k}" data-s="${k}" data-w="${k}"${k==='cal'?' data-sz="m"':''}><div class="h2H">${hd(k)}<span class="hubWX"></span></div><div class="hubWB h2B hphCard"></div></section>`;
+    :`<section class="hphS h2S hubW hubW-${k}" data-s="${k}" data-w="${k}"${k==='cal'?' data-sz="l"':''}><div class="h2H">${hd(k)}<span class="hubWX"></span></div><div class="hubWB h2B hphCard"></div></section>`;
   B.innerHTML=`<div class="hubPhn h2"><div class="h2Hd"><div class="hphHi"><h2></h2><p><span class="hphDt"></span><span class="hphWx"></span></p></div><div class="h2Clk" aria-hidden="true"></div></div>
-    ${HUB.edit?'<div class="h2Ed"></div>':''}<div class="h2Cols">${o.order.filter(k=>!o.off.includes(k)).map(sec).join('')}</div></div>`;
+    ${HUB.edit?`<div class="h2Ed"></div><button type="button" class="hubAddW" id="h2AddW">${hubIco(HUB_I.plus)}<span>${esc(trS('Dodaj widżet'))}</span></button>`:''}<div class="h2Cols">${o.order.filter(k=>!o.off.includes(k)).map(sec).join('')}</div></div>`;
   B.querySelector('.hphHi h2').textContent=trS(hi)+', '+ACC.user.name;B.querySelector('.hphDt').textContent=df;
   const ck=B.querySelector('.h2Clk'),tk=()=>{const d=new Date();ck.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};tk();clearInterval(HUB.clkT);HUB.clkT=setInterval(()=>{if(!ck.isConnected){clearInterval(HUB.clkT);return}tk()},10000);
   B.querySelectorAll('.h2S.hubW').forEach(el=>{const b=el.querySelector('.hubWB');try{if(el.dataset.s==='rem')hubRem(b);else if(el.dataset.s==='notes')hubNotes(b);else if(el.dataset.s==='cal')hubCal(b)}catch(e){}});
-  if(HUB.edit)h2Edit(B.querySelector('.h2Ed'));
+  if(HUB.edit){h2Edit(B.querySelector('.h2Ed'));B.querySelector('#h2AddW').onclick=e=>h2AddPop(e.currentTarget)}
   hubPhoneWx(B);hubPhoneFill();clearInterval(HUB.phT);HUB.phT=setInterval(()=>{if(TD.view!=='hub'||document.hidden){if(TD.view!=='hub')clearInterval(HUB.phT);return}hubPhoneFill()},30000)}
+// „Dodaj widżet”: ukryte sekcje i tablica odjazdów przystanku (pole dodawania przystanku)
+function h2AddPop(anchor){document.querySelectorAll('.hubPop').forEach(x=>x.remove());const o=h2Cfg();
+  const p=document.createElement('div');p.className='hubPop';p.setAttribute('role','menu');
+  p.innerHTML=`<button type="button" role="menuitem" data-wadd="stop">${esc(trS('Tablica odjazdów'))}</button>`+o.off.map(k=>`<button type="button" role="menuitem" data-wadd="${k}">${esc(trS(H2_SEC[k]))}</button>`).join('');
+  document.body.append(p);const r=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px';p.style.top=(r.bottom+p.offsetHeight+8>innerHeight?r.top-p.offsetHeight-4:r.bottom+4)+'px';
+  const off=e=>{if(!p.contains(e.target)&&e.target!==anchor){p.remove();removeEventListener('pointerdown',off,true)}};setTimeout(()=>addEventListener('pointerdown',off,true));
+  p.onclick=e=>{const b=e.target.closest('[data-wadd]');if(!b)return;p.remove();removeEventListener('pointerdown',off,true);const k=b.dataset.wadd;
+    if(k==='stop'){o.off=o.off.filter(x=>x!=='stops');accSave();hubRender();const q=document.querySelector('#tdHub .h2Add input');if(q)q.focus();return}
+    o.off=o.off.filter(x=>x!==k);accSave();hubRender()}}
 function h2Edit(E){const o=h2Cfg(),C=hubCfg(),IB=(a,t,d)=>`<button type="button" class="hubIB" ${a} title="${esc(trS(t))}" aria-label="${esc(trS(t))}">${hubIco(d,16)}</button>`,UP='<path d="M12 19V5M6 11l6-6 6 6"/>',DN='<path d="M12 5v14M6 13l6 6 6-6"/>';
   const mv=(A,i,d)=>{const j=i+d;if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]]};
   E.innerHTML=`<div class="h2EdC"><h3>${esc(trS('Sekcje'))}</h3>${o.order.map((k,i)=>`<div class="h2ER"><label class="jmCk"><input type="checkbox" data-on="${k}"${o.off.includes(k)?'':' checked'}><span>${esc(trS(H2_SEC[k]))}</span></label>${IB(`data-up="${i}"`,'W górę',UP)}${IB(`data-dn="${i}"`,'W dół',DN)}</div>`).join('')}</div>

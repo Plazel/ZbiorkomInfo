@@ -377,3 +377,14 @@
   jak w rozkładzie („Obecnie”, `weekPicker`, po zmianie okresu odświeżany także w trybie swap) i obok typ dnia (`bgTypes`: dni robocze / soboty /
   niedziele i święta – pierwszy taki dzień okresu od dziś). Wczytywanie brygad: komunikat u góry sekcji (`min-height:0`) – strona się nie przewija.
   Test: t/bgsw.js (ten sam `#hc` po przełączeniu, wybór typów dnia, brak przewijania przy wczytywaniu).
+- **dBoard – M i W w dolnym wierszu (krój S, 7 px)**: w 6 kolumnach środek M pogrubionego wychodził „#.##.#” – M/W w S_RAW mają 7 kolumn
+  (`##...## ###.### ##.#.##`). Test: t/dbth3.js (dwa wiersze, „przez CHEŁM”).
+- **Menu „⋮”**: zmiana w miejscu (motyw, język) nie zamyka menu; panel z menu (#setPanel, #accMenu) na szerokim ekranie obok menu, przyklejony
+  do jego lewej krawędzi (`right:calc(100% + 6px)`, ≥700 px); opcja otwierająca okno (alertDlg, #accDlg, #persDlg, #depDlg) zamyka menu
+  (sprawdzane 80 ms po kliknięciu, nasłuch w fazie capture – przyciski menu zatrzymują propagację). Cień zostaje – listy rozwijane strony
+  (sselList, lnAc, gsList, setPanel) też go mają. Test: t/menu2.js.
+- **Hub – style**: Hub 2 tylko dla stylu „Kafelki” (`style 'a'`), Kolumna i Tablica dworcowa jak dawniej (wcześniej HUB2 przesłaniał wszystkie –
+  „zmiana stylu nie działa”). W edycji przycisk „Dodaj widżet” (`h2AddPop`: ukryte sekcje + tablica odjazdów). Kalendarz w Hub 2: `data-sz="l"`
+  i `--hk:1` (bez `--hk` siatka `calc(32px*var(--hk))` była nieprawidłowa – dni w jednej kolumnie). Test: t/h2s.js.
+- **Adres sekcji**: navMark dopisuje wpis także, gdy sekcja się nie zmieniła względem NAV_LAST, a adres nie jest adresem sekcji (NAV_LAST po
+  wejściu z treści/wstecz też aktualizowany). Test: t/navh8.js, t/navh7.js.
