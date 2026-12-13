@@ -356,3 +356,7 @@
   Połączenia: kółko płynnie (jak Mapa), w ruchu `jpDraw(true)` co klatkę (bez skalowania obrazu). NetworkMaker: `zoomSnap:0`, `zoomDelta:.5`.
   Dane mapy pobierane w tle po starcie (`mapPrefetch`, nie przy saveData/2g); `loadMapData` – jedno wczytywanie naraz.
   Test: t/mz.js (fałszywe kafelki z opóźnieniem – udział pustego płótna w trakcie i po przybliżaniu/oddalaniu = 0), t/mfps.js, t/jpz.js, t/nmz.js.
+- **dBoard – grubość jak numer linii, napis na środku w pionie**: przy kreskach 3-diodowych (dx=2) poziome kreski 2-wierszowe (`dy=1`, a przy
+  h ≥ 18 `dy=0` – przeskalowany szkielet ma już kreski 2-wierszowe; bez tego wychodziły 3-wierszowe) – tak jak NUM (dx 2, dy 1). Napis
+  jednowierszowy wyśrodkowany w pionie razem ze znakami nad literami i ogonkami (`cap = needTop + round((H-needTop-h-dn)/2)`), nie na stałej
+  linii bazowej 22. Test: t/dbth2.js (wiersze ASCII – grubość kresek poziomych i pionowych, wiersze puste nad i pod napisem).

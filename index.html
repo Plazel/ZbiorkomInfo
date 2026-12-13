@@ -2494,7 +2494,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797197947;
+const APP_BUILD=1797198073;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -11150,7 +11150,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
   function dispFont(h, dx, f) {
     const key = 'D' + h + '_' + dx + '_' + f;
     if (FONTS[key]) return key;
-    const dy = h >= 15 ? dx : dx > 1 ? 1 : 0, glyphs = {};   // (kreski 3 diody w pionie i w poziomie przy dużych napisach – jak na tablicach DPP)   // (duże napisy: poziome kreski 2 wiersze, jak pionowe 2 kolumny)
+    const dy = dx > 1 ? (h >= 18 ? 0 : 1) : h >= 15 ? dx : 0, glyphs = {};   /* (h ≥ 18: szkielet przeskalowany ma już poziome kreski 2-wierszowe) */   /* (kreski 3-diodowe pionowe, poziome 2-diodowe – jak numer linii (NUM: dx 2, dy 1)) */   // (kreski 3 diody w pionie i w poziomie przy dużych napisach – jak na tablicach DPP)   // (duże napisy: poziome kreski 2 wiersze, jak pionowe 2 kolumny)
     // (każda litera tej samej szerokości tw6: litery z pionową na środku – szkielet 7 kolumn – przy nieparzystej szerokości z niego,
     //  przy parzystej z 6-kolumnowego DISP6; wcześniej T, V, X, Y, N wychodziły o 1–2 kolumny szersze)
     const tw6 = Math.max(6, Math.round(f * h));
@@ -11404,7 +11404,10 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
         // widest and boldest first; narrow the letters, then thin the strokes, before losing height
         for (const [f, dx, sp] of pass === 2 ? [[.5, 2, 2], [.5, 2, 1], [.45, 2, 1], [.42, 2, 1]] : [[.45, 1, 2], [.45, 1, 1], [.39, 1, 2], [.39, 1, 1], [.33, 1, 1], [.27, 1, 1]]) {
           const k = dispFont(h, dx, f), t = shape(txt, k, sp);
-          if (t.w <= fitW) { s = t; key = k; cap = BASE - h; break outer; }
+          if (t.w <= fitW) { s = t; key = k;
+            /* (napis wyśrodkowany w pionie: znaki nad literami i ogonki/wydłużenia dolne mieszczą się w tablicy) */
+            const dn = desc ? Math.round(3 * h / 13) : probe.items.some(it => it.marks && it.marks.includes('ogonek')) ? 2 : 0;
+            cap = Math.max(needTop, Math.min(H - dn - h, needTop + Math.round((H - needTop - h - dn) / 2))); break outer; }
         }
       }
       if (!s) { s = shape(txt, 'L'); key = 'L'; cap = 7; }
