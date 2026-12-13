@@ -1648,7 +1648,7 @@ html.flat .bgTrack:not(:disabled):hover,.bgTrack:not(:disabled):hover{background
 .bgFoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:14px 0 4px;font-size:.82rem;color:var(--muted);text-align:center}
 .bgFoot .bgFn{color:var(--fg);font-weight:600}.bgFoot .bgFl::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#1f9a3e;margin-right:6px;vertical-align:1px}
 .bgMiss{margin:0 0 10px;padding:8px 12px;background:var(--panel);font-size:.9rem}.bgDirs .bgWant{scroll-margin-top:calc(var(--top-h,56px) + 12px)}.bgDirs .bgDay{margin:4px 0 12px}html.flat #bgLineBtn[aria-pressed=true],html.flat #bgLineBtn[aria-pressed=true]:hover,#bgLineBtn[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}html.flat #bgLineBtn[aria-pressed=true] svg,html.flat #bgLineBtn[aria-pressed=true]:hover svg,#bgLineBtn[aria-pressed=true] svg{color:var(--bg)!important;stroke:var(--bg)!important}.bgDirs #bgMain>.loading{text-align:center;padding:56px 0 0;margin:0;min-height:0;justify-content:flex-start}   /* (niżej niż pusta strona: nagłówek linii i dolny pasek – bez przewijania w trakcie wczytywania) */
-.swapIn{animation:swapIn .18s ease-out}@keyframes swapIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.swapIn{animation:none}}
+.bgDayW{display:inline-flex;align-items:center;gap:inherit}.swapIn{animation:swapIn .18s ease-out}@keyframes swapIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.swapIn{animation:none}}
 /* (okienka brygad: komunikat wczytywania na środku okna, treść bez przewijania w trakcie) */.bgPopD .bgPopBox{position:relative}.bgPopB:has(.loading){overflow:hidden!important}
 .bgPopB .loading{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0!important;text-align:center;pointer-events:none}.bgPopD .bgPopBox:has(.bgPopB .loading){min-height:min(60vh,420px)}.bgDay select{min-width:12em}.bgPopB .bgList{margin:0;padding:0}.bgPopB{overflow:auto;min-height:0;padding:0 16px 16px}.bgPopB .bgTrips{width:100%}.bgPopB tr.bgNow td{font-weight:700}.bgPopB tr.bgNow{box-shadow:inset 3px 0 var(--fg)}.jpSet label.jmCk[hidden]{display:none}
 html:not(.secMap) header.top>.mapViews,html:has(#mapModal.run) header.top>.mapViews{display:none!important}
@@ -2521,7 +2521,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797199941;
+const APP_BUILD=1797200144;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3010,7 +3010,7 @@ async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
   {const g=alertGrp(city);if(g){await Promise.race([ztmAlerts(g).catch(()=>{}),new Promise(z=>setTimeout(z,1200))]);if(location.hash!==H0)return}}
   const d0=L.dirs[0],p0=d0&&(d0.brk&&d0.seg!=null&&d0.pats[d0.seg]&&d0.pats[d0.seg][0]<d0.pats[0][0]?d0.pats[d0.seg]:d0.pats[0]),ft=p0?ft2(sName(d0.stops[p0[0]][0]),d0.head):'';   /* (S2: początek pierwszej części – Gdańsk Wrzeszcz) */
   if(swap){const o=document.getElementById('dirs'),n=document.createElement('div');n.className='dirs swapIn';n.id='dirs';o.replaceWith(n);
-    document.querySelectorAll('#bgDate').forEach(x=>x.remove());document.querySelectorAll('.lhead .tools .wkGrp').forEach(x=>x.hidden=false);
+    document.querySelectorAll('.bgDayW,#bgDate').forEach(x=>x.remove());document.querySelectorAll('.lhead .tools .wkGrp').forEach(x=>x.hidden=false);
     const bb=document.getElementById('bgLineBtn');if(bb)bb.setAttribute('aria-pressed',String(!!opt.bryg));
     const wg=document.querySelector('.lhead .tools .wkGrp');if(wg){const t=document.createElement('div');t.innerHTML=weekPicker();if(t.firstElementChild)wg.replaceWith(t.firstElementChild)}}
   else{app.innerHTML=headerHTML(r,null,ft,null,false)+'<div class="dirs" id="dirs"></div>';
@@ -12548,7 +12548,10 @@ function bgLineView(r,want){const W=document.createElement('div');W.className='b
   W.innerHTML=`<div id="bgMain"></div>`;const wk=document.querySelector('.lhead .tools .wkGrp');const sel=document.createElement('select');sel.id='bgDate';sel.className='btn wksel bgDaySel';sel.setAttribute('aria-label',trS('Dzień'));
   /* (jak w rozkładzie linii: okres obowiązywania tym samym przełącznikiem („Obecnie”, „od …”), obok typ dnia – brygady pierwszego takiego
       dnia okresu, dla którego są dane) */
-  const tl=document.querySelector('.lhead .tools');if(wk)wk.after(sel);else if(tl)tl.prepend(sel);else{const d=document.createElement('div');d.className='bgDay';d.append(sel);W.prepend(d)}
+  /* (wybór w osobnym opakowaniu: lista strony (ssel) dokłada obok własny przycisk – usuwane razem, inaczej każde wejście w brygady
+      dokładało kolejny wybór typu dnia) */
+  document.querySelectorAll('.bgDayW').forEach(x=>x.remove());const sw=document.createElement('span');sw.className='bgDayW';sw.append(sel);
+  const tl=document.querySelector('.lhead .tools');if(wk)wk.after(sw);else if(tl)tl.prepend(sw);else{const d=document.createElement('div');d.className='bgDay';d.append(sw);W.prepend(d)}
   BG.line=r.n;BG.city=city;BG.open.clear();BG.want=want?want:null;
   return {W,go:()=>{const T=bgTypes();const pref=T.find(t=>t.k===BG.btype)||T[0];
     sel.innerHTML=T.map(t=>`<option value="${t.k}"${t===pref?' selected':''}>${esc(trS(t.lab))}</option>`).join('');BG.date=pref?pref.ds:'';

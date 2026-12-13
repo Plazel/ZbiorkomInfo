@@ -388,3 +388,5 @@
   i `--hk:1` (bez `--hk` siatka `calc(32px*var(--hk))` była nieprawidłowa – dni w jednej kolumnie). Test: t/h2s.js.
 - **Adres sekcji**: navMark dopisuje wpis także, gdy sekcja się nie zmieniła względem NAV_LAST, a adres nie jest adresem sekcji (NAV_LAST po
   wejściu z treści/wstecz też aktualizowany). Test: t/navh8.js, t/navh7.js.
+- **Wybór typu dnia brygad dokładany przy każdym wejściu**: lista strony (ssel) dokłada obok `<select>` własny przycisk – usuwanie samego
+  `#bgDate` zostawiało przycisk. Wybór w opakowaniu `.bgDayW`, usuwanym w całości (i przed dodaniem nowego). Test: t/bgsw2.js (4× wejście/wyjście).
