@@ -210,6 +210,9 @@ async function konta(req, env, cors) {
       const id = await env.KONTA.get(lk), a = id && await env.KONTA.get('u:' + id, 'json');
       const ok = a && a.pw && typeof b.password === 'string' && same(await pwHash(b.password, a.pw.s), a.pw.h);
       if (!ok) { await env.KONTA.put(fk, String(fails + 1), { expirationTtl: 900 }); return J({ error: 'unauthorized' }, 401); }
+      // (hasło tymczasowe = kod jednorazowy: po pierwszym zalogowaniu przestaje działać; sesja zostaje tylko do ustawienia własnego hasła,
+      //  które strona wymusza – bez niego kolejne logowanie wymaga nowego kodu od administratora)
+      if (a.pwTmp) { delete a.pw; await env.KONTA.put('u:' + a.id, JSON.stringify(a), { metadata: { name: a.name, role: a.role, created: a.created, emp: a.emp || null, fn: (a.fn || '').slice(0, 60), ln: (a.ln || '').slice(0, 60), own: ownerOf(a) } }); }
       await env.KONTA.delete(fk); return J({ session: await sessNew(env, a.id), pwTmp: !!a.pwTmp });
     }
     const a = await who(req, env, true); if (!a) return J({ error: 'unauthorized' }, 401);
@@ -232,7 +235,7 @@ async function konta(req, env, cors) {
     if (mk && u.role !== 'admin') delete mk.ucomp; else if (mk && mk.ucomp) { const own = await ownIds(env, u.id); for (const k of Object.keys(mk.ucomp)) if (!own.has(k)) delete mk.ucomp[k]; } return J({ id: u.id, name: u.name, role: u.role, emp: u.emp || null, grant, mk, auth: u.auth || 'code', pwTmp: !!u.pwTmp }); }
   // zmiana hasła przez użytkownika: {old, new} (przy haśle tymczasowym stare hasło nie jest potrzebne)
   if (p === '/konto/haslo' && req.method === 'POST') {
-    if (u.id === 'admin' || !u.pw) return J({ error: 'no password' }, 400);
+    if (u.id === 'admin' || !u.pw && !u.pwTmp) return J({ error: 'no password' }, 400);
     let b = {}; try { b = await req.json(); } catch (e) {}
     const nw = String(b.new || ''); if (nw.length < 8 || nw.length > 200) return J({ error: 'format' }, 400);
     if (!u.pwTmp && !(typeof b.old === 'string' && same(await pwHash(b.old, u.pw.s), u.pw.h))) return J({ error: 'old' }, 403);

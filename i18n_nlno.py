@@ -1204,6 +1204,22 @@ NLNO = {
     'Czy na pewno chcesz zawiesić konto użytkownika': ('Weet je zeker dat je het account wilt blokkeren van', 'Er du sikker på at du vil suspendere kontoen til'),
     'Usuń znak': ('Teken wissen', 'Slett tegn'),
     'Znaki diakrytyczne': ('Tekens met accenten', 'Spesialtegn'),
+    'Utwórz wiele kont': ('Meerdere accounts aanmaken', 'Opprett flere kontoer'),
+    'Imiona i nazwiska': ('Voor- en achternamen', 'For- og etternavn'),
+    'Utwórz konta': ('Accounts aanmaken', 'Opprett kontoer'),
+    'Brak nazwy konta': ('Geen accountnaam', 'Mangler kontonavn'),
+    'Ta nazwa powtarza się na liście': ('Deze naam komt meerdere keren voor', 'Dette navnet gjentas i listen'),
+    'Konto o tej nazwie już istnieje': ('Er bestaat al een account met deze naam', 'En konto med dette navnet finnes allerede'),
+    'Popraw zaznaczone nazwy kont.': ('Corrigeer de gemarkeerde accountnamen.', 'Rett de markerte kontonavnene.'),
+    'Nie udało się nadać kodu.': ('Kon geen code toewijzen.', 'Kunne ikke tildele kode.'),
+    'Utworzone konta:': ('Aangemaakte accounts:', 'Opprettede kontoer:'),
+    'nieudane:': ('mislukt:', 'mislyktes:'),
+    'Kod jednorazowy': ('Eenmalige code', 'Engangskode'),
+    'Kody jednorazowe nie będą już widoczne. Zamknąć bez pobrania listy?': ('De eenmalige codes zijn daarna niet meer zichtbaar. Sluiten zonder de lijst te downloaden?', 'Engangskodene vil ikke lenger være synlige. Lukke uten å laste ned listen?'),
+    'kod wpisz w polu hasła; po zalogowaniu ustawisz własne hasło': ('voer de code in als wachtwoord; na het inloggen stel je een eigen wachtwoord in', 'skriv inn koden i passordfeltet; etter innlogging lager du ditt eget passord'),
+    'Kolejność': ('Volgorde', 'Rekkefølge'),
+    'Imię Nazwisko': ('Voornaam Achternaam', 'Fornavn Etternavn'),
+    'Nazwisko Imię': ('Achternaam Voornaam', 'Etternavn Fornavn'),
 }
 
 WEEKDAYS_NLNO = {
