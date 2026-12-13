@@ -1164,6 +1164,7 @@ NLNO = {
     'Eksport trasy': ('Route exporteren', 'Eksporter trasé'),
     'Cały plik': ('Hele bestand', 'Hele filen'),
     'Pasek z nazwami miast': ('Balk met plaatsnamen', 'Stripe med stedsnavn'),
+    'Rozkład brygad': ('Dienstrooster', 'Vognløpsplan'),
     'dziś': ('vandaag', 'i dag'),
     'Dzień dobry': ('Goedendag', 'God dag'),
     'Dobry wieczór': ('Goedenavond', 'God kveld'),

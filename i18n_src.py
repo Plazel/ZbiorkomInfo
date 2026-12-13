@@ -1166,6 +1166,7 @@ ROWS = [
     ('Podstawowy', 'Basic', 'Standard', 'Základný', 'Základní'),
     ('Odgałęzienia wariantów', 'Variant branches', 'Abzweige der Varianten', 'Odbočky variantov', 'Odbočky variant'),
     ('Pasek z nazwami miast', 'Strip with city names', 'Leiste mit Stadtnamen', 'Pás s názvami miest', 'Pás s názvy měst'),
+    ('Rozkład brygad', 'Duty schedule', 'Umlaufplan', 'Rozpis turnusov', 'Rozpis turnusů'),
     ('dziś', 'today', 'heute', 'dnes', 'dnes'),
     ('Dzień dobry', 'Good morning', 'Guten Tag', 'Dobrý deň', 'Dobrý den'),
     ('Dobry wieczór', 'Good evening', 'Guten Abend', 'Dobrý večer', 'Dobrý večer'),

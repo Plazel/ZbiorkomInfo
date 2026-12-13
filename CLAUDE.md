@@ -312,3 +312,12 @@
 - **Brygada z wyszukiwarki = okienko z rozkładem tej brygady** (`bgPop`), nie sekcja Brygady (może być wyłączona). Test: t/bgs2.js.
 - **gdFull poza mSIP**: topFit przywraca przeniesione elementy na miejsca w pasku po `gdTopBtns(false)` – przycisk zostawał w pasku/menu
   w innych sekcjach. Widoczność z `html.secGuide` (navMark), wygląd w menu `#topMoreMenu #gdFull`. Widoki mapy w pasku – same ikony z title.
+- **Sekcja Brygady usunięta** (`toolAllowed('bryg')` = false, przycisk paska usunięty – NAV_DEF czytane z DOM): rozkład brygad linii w okienku
+  z widoku trasy (`#bgLineBtn` w `korLineBtns`, `bgLineDlg` → `bgList` do `#bgMain` w okienku). Test: t/bgl.js. **Wiadomości** – funkcja Zarządzania
+  (`data-mka="msg"`, przycisk paska ukryty jak Konta).
+- **Lupa na środku paska (telefon)**: `gsCenter()` po każdym topFit – `header.top.gsMid>#gsMob` absolutnie na środku, nazwa miasta przycinana
+  przed lupą, a gdy przyciski z prawej sięgają środka – `gsFree` (dawne położenie). Reguła `html.secMap header.top:has(>.mapViews) .themebar
+  {margin-left:0}` działa też w widoku kursu (widoki ukryte) – osobne `margin-left:auto` dla `#mapModal.run`. Test: t/gsc.js (środek lupy = W/2 we wszystkich sekcjach).
+- **Obrócona mapa – pojazdy prosto**: grupa pojazdu z `rotate(-MAP.rot)`, strzałka i strona numeru z kąta `ang+MAP.rot`; setMapRot rysuje pojazdy
+  od nowa. Widok kursu: bez X (`#mapRunX`), bez „Pokaż całość” (`#mapReset`, ikona SVG zamiast znaku ⤢), bez „→” przed kierunkiem. Trzy kropki pionowo.
+- **Menu „⋯”**: etykiety bez bieżącej wartości (txt obcina po „: ”), kropka trybu konta przy ikonie (`#topMoreMenu #accTop.on::after`).
