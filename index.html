@@ -1592,13 +1592,34 @@ header.top #cityBtn:focus-visible{outline:2px solid var(--brand);outline-offset:
 /* (telefon: przycisk wyszukiwania na środku między logo/miastem a przyciskami po prawej) */
 @media (max-width:900px){header.top>#gsMob{margin:0 auto!important;flex:none}header.top:has(>#gsMob) .themebar{margin-left:0}}
 #jpMap .jpZoom{display:none!important}
-.jpSet label.jmCk{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;min-height:32px}.jpSet label.jmCk .jmIc{display:inline-flex}.jpSet label.jmCk[hidden]{display:none}
+.jpSet label.jmCk{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;min-height:32px}.jpSet label.jmCk .jmIc{display:inline-flex}
+/* Hub na telefonie (hubPhone): jedna kolumna kart w stylu strony */
+.hubPhn{padding:14px 12px 24px;display:flex;flex-direction:column;gap:0;max-width:600px;margin:0 auto}
+.hphHi h2{margin:4px 2px 2px;font-size:1.35rem;font-weight:700}.hphHi p{margin:0 2px 14px;color:var(--muted);font-size:.9rem}
+.hphAl{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}.hphAl:empty{display:none}
+.hphAlI{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-left:4px solid var(--alert);background:color-mix(in srgb,var(--fg) 5%,var(--bg));color:var(--fg);font:500 .9rem/1.35 Roboto,system-ui,sans-serif;padding:9px 10px;cursor:pointer}
+.hphAlI{position:relative;padding-left:14px!important}.hphAlI::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--alert)}.hphAlI>svg{flex:none;width:18px;height:18px;color:var(--alert)}.hphMore{align-self:flex-start;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;padding:4px 2px;cursor:pointer;text-decoration:underline}
+.hphS h3{margin:16px 2px 8px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hphNear,.hphFav{display:flex;flex-direction:column;gap:10px}
+.hphCard{border:1px solid var(--line);background:var(--bg)}
+.hphCH{display:flex;align-items:baseline;gap:8px;width:100%;border:0;box-shadow:inset 0 -1px var(--line);background:none;color:var(--fg);font:inherit;text-align:left;padding:10px 12px;cursor:pointer}
+.hphCH b{font-weight:700;font-size:1rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hphCH .hphP{color:var(--muted);font-size:.85rem;white-space:nowrap;display:inline-flex;align-items:center;gap:2px}.hphCH .hphP svg{width:12px;height:12px}
+.hphCH small{margin-left:auto;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.hphRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--fg);font:inherit;font-size:.95rem;text-align:left;padding:8px 12px;cursor:pointer;min-height:44px;box-sizing:border-box}
+.hphRow{position:relative}.hphRow+.hphRow::before,.hphCH::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);pointer-events:none}.hphCH{position:relative}.hphCH::after{top:auto;bottom:0}.hphRow .hphH{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hphT{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.hphT.live{color:#1f7a34}:root[data-theme=dark] .hphT.live{color:#5fd07a}
+.hphE{color:var(--muted);grid-template-columns:1fr;cursor:default}
+.hphRemR{grid-template-columns:1fr auto;cursor:default}.hphRemT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hphRow .chip{flex:none}
+@media (max-width:600px){#hubFsB,#hubNtB{display:none!important}}
+.hphLoc{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;padding:12px;cursor:pointer;text-align:left}.hphLoc:disabled{color:var(--muted);cursor:default}.bgPopD .bgPopBox{width:min(640px,100%)!important;max-width:none!important;max-height:min(86vh,900px)!important;display:flex!important;flex-direction:column;background:var(--bg)!important;color:var(--fg);border:1px solid var(--line);overflow:hidden;padding:0!important}.bgPopD .bgPopBox .depHead{flex:none;padding:14px 18px}.bgPopD .bgPopBox .depX{color:var(--muted)}.bgPopH{margin:0 0 8px}.bgPopB{overflow:auto;min-height:0;padding:0 16px 16px}.bgPopB .bgTrips{width:100%}.bgPopB tr.bgNow td{font-weight:700}.bgPopB tr.bgNow{box-shadow:inset 3px 0 var(--fg)}.jpSet label.jmCk[hidden]{display:none}
 html:not(.secMap) header.top>.mapViews,html:has(#mapModal.run) header.top>.mapViews{display:none!important}
 header.top>.mapViews{flex:none;display:inline-flex;height:36px;box-sizing:border-box;margin:0 4px 0 auto;align-self:center}
-header.top>.mapViews>button{height:100%!important;min-height:0!important;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;line-height:1;font-size:.92rem}
+header.top>.mapViews>button{height:100%!important;width:38px;min-height:0!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important;line-height:0}header.top>.mapViews>button svg{width:20px;height:20px;flex:none}
 html.secMap header.top:has(>.mapViews) .themebar{margin-left:0}
 .mapModal:not(.run) .mapHead:not(:has(.vehEst:not([hidden]))){display:none}
-@media (max-width:900px){header.top>.mapViews{margin:0 2px 0 0;height:34px}header.top>.mapViews>button{padding:0 9px;font-size:.88rem}html.secMap header.top>#gsMob{margin:0 auto!important}}
+@media (max-width:900px){header.top>.mapViews{margin:0 2px 0 0;height:34px}header.top>.mapViews>button{width:36px}html.secMap header.top>#gsMob{margin:0 auto!important}}
+html:not(.secGuide) #gdFull{display:none!important}#topMoreMenu #gdFull{display:flex!important;align-items:center;width:100%!important;justify-content:flex-start;gap:10px;padding:0 10px!important;height:44px;border:0;background:none;color:var(--fg)}#topMoreMenu #gdFull svg{flex:none}
 @media (max-width:460px){header.top .themebar .plus,header.top #gsMob,header.top #cityBtn{height:34px}header.top .themebar .plus,header.top #gsMob{width:34px}}
 
 #mapVeh .rvRing{transform-box:fill-box;transform-origin:center;animation:rvIn .28s ease-out}
@@ -2074,7 +2095,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
  var v=H[location.hash.slice(1)];if(!v)return;var b=R.querySelector('[data-nav="'+v+'"]');if(b){R.querySelectorAll('[aria-current]').forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','page')}
  document.documentElement.classList.add('navBoot')})();</script>
 <div class="mapModal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
- <div class="mapHead"><div class="seg mapViews" role="group" aria-label="Widok"><button type="button" data-mv="osm">Mapa</button><button type="button" data-mv="schema">Schemat</button><button type="button" data-mv="schemaN" class="mvHid" hidden>Linie nocne</button><button type="button" data-mv="veh">Pojazdy</button></div><button type="button" class="vehEst" id="vehEst" hidden aria-expanded="false"></button><h2 id="mapTitle">Schemat sieci</h2><span id="mapStatus" class="hint"></span>
+ <div class="mapHead"><div class="seg mapViews" role="group" aria-label="Widok"><button type="button" data-mv="osm" title="Mapa" aria-label="Mapa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button><button type="button" data-mv="schema" title="Schemat" aria-label="Schemat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7 6h3l2 4M14 12h3l2 4"/></svg></button><button type="button" data-mv="schemaN" class="mvHid" hidden title="Linie nocne" aria-label="Linie nocne"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button type="button" data-mv="veh" title="Pojazdy" aria-label="Pojazdy"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 21l1.5-3M16 21l-1.5-3"/><circle cx="8" cy="14.5" r=".8" fill="currentColor"/><circle cx="16" cy="14.5" r=".8" fill="currentColor"/></svg></button></div><button type="button" class="vehEst" id="vehEst" hidden aria-expanded="false"></button><h2 id="mapTitle">Schemat sieci</h2><span id="mapStatus" class="hint"></span>
   <label class="mapNightL" style="display:none"><input type="checkbox" id="mapNight"> linie nocne</label>
   <button class="btn mapErase mapGuideB" type="button" id="mapGuide" hidden title="Otwórz w mSIP" aria-label="Otwórz w mSIP"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--bg)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></button><button class="btn mapErase" type="button" id="mapClear" disabled title="Wyczyść podświetlenie" aria-label="Wyczyść podświetlenie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10M3 12h7M3 17h10"/><path d="M15.5 10.5l5 5M20.5 10.5l-5 5"/></svg></button><button class="btn mapErase mapRunX" type="button" id="mapRunX" title="Zamknij" aria-label="Zamknij"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button class="btn" type="button" id="mapClose" aria-label="Zamknij schemat" style="display:none">✕ Zamknij</button></div>
@@ -2431,7 +2452,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797173973;
+const APP_BUILD=1797175433;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -7803,7 +7824,7 @@ function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();railSave();if(type
   if(NAV_READY){try{sessionStorage.setItem('ztm.nav',v)}catch(e){}store.set('ztm.nav',[v,Date.now()])}
   // (one history step per change of section, taken when the change is complete: closing one view to open another is one step)
   if(v!=='tt')bootEnd();
-  NAV_CUR=v;if(NAV_GOING&&NAV_GOING.v===v)NAV_GOING=null;abSync();document.documentElement.classList.toggle('secMap',v==='map');if(window.topFit)topFit();if(NAV_READY&&!NAV_POP&&!NAV_SILENT){clearTimeout(NAV_T);NAV_T=setTimeout(()=>{if(NAV_CUR==='tt'&&Date.now()-NAV_LINK<4000)return;   /* (Rozkłady tylko w drodze do sekcji otwieranej z treści – bez wpisu) */
+  NAV_CUR=v;if(NAV_GOING&&NAV_GOING.v===v)NAV_GOING=null;abSync();document.documentElement.classList.toggle('secMap',v==='map');document.documentElement.classList.toggle('secGuide',v==='guide'||v==='gdt');if(window.topFit)topFit();if(NAV_READY&&!NAV_POP&&!NAV_SILENT){clearTimeout(NAV_T);NAV_T=setTimeout(()=>{if(NAV_CUR==='tt'&&Date.now()-NAV_LINK<4000)return;   /* (Rozkłady tylko w drodze do sekcji otwieranej z treści – bez wpisu) */
     if(!NAV_POP&&NAV_CUR!==NAV_LAST){try{navStep({ov:NAV_CUR,md:navMd()},navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){}else NAV_LAST=v;
   {const gi=document.getElementById('gsIn');if(gi){const off=v==='tm'||v==='takt';gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur()}const ph=off?(v==='takt'?'Funkcja niedostępna w Taktach':'Funkcja niedostępna w NetworkMaker'):v==='map'?'Wyszukaj przystanek na mapie':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'?'mkadm':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // (przejście między sekcjami nakładanymi – np. Mapa → mSIP – na moment przechodzi przez Rozkłady: ich strona, z paskiem komunikatów, odsłaniana dopiero, gdy to naprawdę one)
@@ -8003,7 +8024,7 @@ function gsItems(q){const out=[];const raw=q.trim();if(!raw)return out;const f=f
   if(raw.includes('+')){const {ok}=parseLines(raw);if(ok.length>=2)out.push({k:'c',lines:ok,score:0})}
   // (brygada: „6/3”, „106/03”, „N1-2” – linia przewoźnika, który publikuje brygady → narzędzie Brygady z rozwiniętą brygadą)
   {const bm=raw.match(/^([\p{L}\d]+)\s*[\/-]\s*(\d{1,3})$/u);if(bm&&!MAP.open){const r=lineIn(bm[1].toUpperCase())||lineIn(bm[1]);
-    try{if(r&&BG_SRC[r.op]&&navCan('bryg'))out.push({k:'g',r,num:bm[2],score:.4})}catch(e){}}}
+    try{if(r&&BG_SRC[r.op])out.push({k:'g',r,num:bm[2],score:.4})}catch(e){}}}
   const R=IDX.routes.filter(inCity);
   R.forEach(r=>{const n=r.n.toLowerCase();if(n===f)out.push({k:'l',r,score:1});else if(n.startsWith(f))out.push({k:'l',r,score:2+n.length/100})});
   // a stop with its pole: "Chałubińskiego 01" (or the poles of a stop written in full)
@@ -8034,9 +8055,7 @@ function gsGo(it){const i=document.getElementById('gsIn');i.value='';gsShow([]);
       if(M){let a=1e9,b=1e9,c=-1e9,d=-1e9;M.g.forEach(q=>q.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}));
         if(c>a){const svg=document.getElementById('mapSvg'),ar=(svg.clientHeight||1)/(svg.clientWidth||1);let w=(c-a)*1.15,h=(d-b)*1.15;if(h>w*ar)w=h/ar;else h=w*ar;MAP.vb={x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h};applyVB();renderLabels()}}return}}
   if(MAP.open){if(it.k==='s')focusStop(it.n,it.p||'');return}   // the map: the stop is brought into view and marked
-  if(it.k==='g'){BG.line=it.r.n;BG.city=city;BG.open.clear();BG.want=it.num;BG.date='';store.set('ztm.bryg.'+city,it.r.n);
-    if(typeof TD!=='undefined'&&TD.view==='bryg'){bgRender();return}
-    const nb=document.querySelector('nav.rail [data-nav="bryg"]');if(nb)nb.click();else openTool('bryg');return}
+  if(it.k==='g'){bgPop(it.r,it.num);return}   /* (rozkład tej brygady w okienku – niezależnie od tego, czy narzędzie Brygady jest włączone) */
   if(MAP.open)closeMap();if(typeof DEP!=='undefined'&&DEP.open)closeDep();if(typeof JP!=='undefined'&&JP.open)closeJP();if(typeof TD!=='undefined')closeTool();
   location.hash=it.k==='l'?'#l'+it.r.id:it.k==='c'?'#c'+it.lines.map(n=>BYNAME[n].id).join('_'):stopHash(it.n,it.p,city==='all'?it.a:'')}
 let GS=[],GSi=-1;
@@ -8389,7 +8408,12 @@ const accModes=()=>ACC.user?MODES[ACC.user.role]||['user']:['user'];
 function accMode(m){const ok=accModes();const mk_='ztm.mode.'+(ACC.user?ACC.user.id:'');if(m==null)m=store.get(mk_,null)||(ACC.user?ACC.user.role:'user');   /* (nothing chosen yet: the account's own role) */if(!ok.includes(m))m=ok.includes(ACC.user&&ACC.user.role)?ACC.user.role:ok[0];
   ACC.mode=m;if(ACC.user){store.set(mk_,m);store.set('ztm.lastMode',m)}setTimeout(()=>{try{cityLockApply()}catch(e){}},0);const h=document.documentElement;if(m==='user')delete h.dataset.mode;else h.dataset.mode=m;if(typeof setBrand==='function')setBrand();try{compApply()}catch(e){}return m}
 // logowanie: kod wymieniany w workerze na sesję – na urządzeniu zostaje tylko identyfikator sesji, nie kod (stary worker bez /konto/login: jak dawniej)
-async function accLogin(tok,quiet,isSess){try{return await accLogin0(tok,quiet,isSess)}finally{bootAccDone()}}
+async function accLogin(tok,quiet,isSess){try{return await accLogin0(tok,quiet,isSess)}finally{try{hubStartPhone()}catch(e){}bootAccDone()}}
+// (telefon: Hub jako ekran startowy – tylko przy wejściu na stronę bez adresu sekcji, z kontem i Hubem na pasku)
+var HUB_START_H=location.hash;
+function hubStartPhone(){if(hubStartPhone.done)return;hubStartPhone.done=true;if(HUB_START_H&&HUB_START_H!=='#')return;if(location.hash&&location.hash!=='#'||performance.now()>15000)return;
+  if(!matchMedia('(max-width:760px)').matches||!ACC.user||ACC.mode==='guest')return;if(new URLSearchParams(location.search).has('pop'))return;
+  if((persCfg().place||{}).hub)return;const b=document.querySelector('nav.rail [data-nav="hub"]');if(b)b.click()}
 async function accLogin0(tok,quiet,isSess){tok=(tok||'').trim();if(!tok)return false;ACC.state='wait';accRender();
   try{let ses=tok,sx=!!isSess;if(!isSess){try{const r=await accApi('konto/login',{tok,method:'POST'});if(r&&r.session){ses=r.session;sx=true}}catch(e){if(e.st!==404&&e.st!==405)throw e}}
     // (konto i jego dane naraz – jedno oczekiwanie na serwer mniej przy starcie strony)
@@ -11583,7 +11607,7 @@ function mkNav(){const drv=!!(ACC.user&&ACC.mode==='driver');window.ACC_DRV=drv;
 // or not at all, their order; and, where the bar has no room (a phone), the last ones put into "Więcej" by themselves. Kept
 // with the account. (A section the account or the settings do not offer – the tools, mKomputer… – is listed only when offered)
 const NAV_N={hub:'Hub',tt:'Rozkłady',map:'Mapa',dep:'Odjazdy',jp:'Połączenia',news:'Aktualności',guide:'mSIP',mk:'mKomputer',mkt:'mKomputer (TEST)',gdt:'mSIP (TEST)',bryg:'Brygady',takt:'Takty',adm:'Konta',mkadm:'Zarządzanie',msgadm:'Wiadomości',tm:'NetworkMaker',dbd:'Tablica Kierunkowa'};
-const persCfg=()=>{const c=ACC.data.navCfg=ACC.data.navCfg||{place:{},auto:true};c.place=c.place||{};c.auto=true;   /* (what does not fit on the bar always goes to „Więcej”) */if(!c.dbd0){c.dbd0=1;if(!c.place.dbd)c.place.dbd='off'}if(!c.hub0){c.hub0=1;if(!c.place.hub)c.place.hub='off'}return c};   // (dBoard and the Hub: hidden until shown in the personalisation)
+const persCfg=()=>{const c=ACC.data.navCfg=ACC.data.navCfg||{place:{},auto:true};c.place=c.place||{};c.auto=true;   /* (what does not fit on the bar always goes to „Więcej”) */if(!c.dbd0){c.dbd0=1;if(!c.place.dbd)c.place.dbd='off'}if(!c.hub0){c.hub0=1;if(!c.place.hub)c.place.hub='off'}if(!c.hub1){c.hub1=1;if(c.place.hub==='off')delete c.place.hub}   /* (Hub od 12.2026 na pasku – ekran startowy na telefonie) */return c};   // (dBoard and the Hub: hidden until shown in the personalisation)
 function navApply(){const nav=document.querySelector('nav.rail');if(!nav)return;const c=ACC.user?persCfg():{place:{dbd:'off'},auto:false};
   const all=[...nav.querySelectorAll('[data-nav]:not([data-nav=more])')];all.forEach(b=>{const pl=c.place[b.dataset.nav]||'bar';b.classList.toggle('navOff',pl!=='bar'&&b.dataset.nav!=='tt');b.classList.remove('navOver')});
   // (no room: the last ones on the bar into "Więcej")
@@ -11638,7 +11662,7 @@ function hubTopUpd(){const on=typeof TD!=='undefined'&&TD.view==='hub'&&!!ACC.us
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!document.documentElement.classList.contains('hubOnly')){document.documentElement.classList.remove('hubFs');hubTopUpd()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('hubFs')&&!document.documentElement.classList.contains('hubOnly')){document.documentElement.classList.remove('hubFs');hubTopUpd()}});
   nt.onclick=()=>window.open('index.html?hubonly=1&miasto='+encodeURIComponent(city)+'#hub','_blank','noopener');
-  ed.onclick=()=>{HUB.edit=!HUB.edit;const B=document.getElementById('tdHub');if(B)B.classList.toggle('hubEdit',HUB.edit);if(!HUB.edit){const F=B&&B.querySelector('.hubFind');if(F)F.hidden=true}hubTopUpd()};
+  ed.onclick=()=>{HUB.edit=!HUB.edit;const B=document.getElementById('tdHub');if(B)B.classList.toggle('hubEdit',HUB.edit);if(hubPhoneOn()){hubRender();hubTopUpd();return}if(!HUB.edit){const F=B&&B.querySelector('.hubFind');if(F)F.hidden=true}hubTopUpd()};
   document.getElementById('hubBgB').onclick=()=>{if(ACC.user)hubBgDlg()};
   addEventListener('resize',()=>{if(TD.view==='hub')hubScale()});document.addEventListener('fullscreenchange',()=>setTimeout(()=>{if(TD.view==='hub')hubScale()},60));
   setInterval(hubTopUpd,800)}
@@ -11681,6 +11705,7 @@ function hubBgApply(){const B=document.getElementById('tdHub');if(!B)return;cons
   if(bg){const v=parseInt(bg[2].slice(1),16),L=(.2126*((v>>16)&255)+.7152*((v>>8)&255)+.0722*(v&255))/255;B.style.setProperty('--hubInk',L>.6?'#17323a':'#fff');B.style.setProperty('--hubInkSh',L>.6?'0 0 18px '+bg[2]+',0 0 6px '+bg[2]:'0 1px 2px rgba(0,0,0,.55),0 0 14px rgba(20,24,40,.55)');B.style.setProperty('--hubSky',bg[2])}else{B.style.removeProperty('--hubInk');B.style.removeProperty('--hubSky');B.style.removeProperty('--hubInkSh')}}
 function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='hub')return;
   if(!ACC.user){hubBgApply();B.innerHTML=`<h2>Hub</h2><p class="hint">${esc(trS('Zaloguj się, aby korzystać z Hubu.'))}</p><button type="button" class="accBtn pri" id="hubLog">${esc(trS('Zaloguj'))}</button>`;document.getElementById('hubLog').onclick=accOpen;return}
+  if(hubPhoneOn()&&!HUB.edit){hubPhone(B);return}
   const u=hubUI(),C=hubCfg(),st=u.style,ws=u.widgets;hubBgApply();
   const wHTML=w=>`<section class="hubW hubW-${w.t}" data-w="${w.t}"><div class="hubWH"><h3>${esc(trS(HUB_W[w.t]))}</h3><span class="hubWX"></span><span class="hubWE hubEd"><button type="button" class="hubIB hubDrag" draggable="true" title="${esc(trS('Przenieś'))}" aria-label="${esc(trS('Przenieś'))}">${hubIco(HUB_I.drag)}</button><button type="button" class="hubIB" data-wdel="${w.t}" title="${esc(trS('Usuń widżet'))}" aria-label="${esc(trS('Usuń widżet'))}">${hubIco(HUB_I.x)}</button></span></div><div class="hubWB"></div></section>`;
   if(st==='a'){hubGridRender(B);return}
@@ -12032,6 +12057,63 @@ async function hubFill(){const B=document.getElementById('tdHub');if(!B||TD.view
 function hubMyAlerts(g,deps){const C=hubCfg(),L=alertsOf(g);if(!L.length)return [];
   const mine=new Set(C.mini.map(m=>{const r=IDX.routes.find(x=>x.id===m.id);return r&&String(r.n)}).filter(Boolean));deps.forEach(D=>D.forEach(d=>mine.add(String(d.r.n))));
   return L.map((a,i)=>[a,i]).filter(([a])=>(a.lines||[]).some(n=>mine.has(String(n))))}
+// ---- Hub na telefonie: jedna kolumna – powitanie, zmiany w ruchu, przystanki najbliżej, ulubione przystanki i rozkłady,
+// przypomnienia. Edycja (ołówek w pasku) – zwykła siatka kafelków.
+const hubPhoneOn=()=>matchMedia('(max-width:600px)').matches;
+matchMedia('(max-width:600px)').addEventListener('change',()=>{if(typeof TD!=='undefined'&&TD.view==='hub')hubRender()});
+function hubPhone(B){const u=hubUI(),C=hubCfg();hubBgApply();B.classList.remove('hubHasBg');B.style.backgroundImage='';B.style.backgroundColor='';B.classList.toggle('hubEdit',false);
+  const h=new Date().getHours(),hi=h<5||h>=18?'Dobry wieczór':'Dzień dobry';let df='';try{df=new Intl.DateTimeFormat(LANG,{weekday:'long',day:'numeric',month:'long'}).format(new Date())}catch(e){}
+  B.innerHTML=`<div class="hubPhn"><div class="hphHi"><h2></h2><p><span class="hphDt"></span><span class="hphWx"></span></p></div>
+    <div class="hphAl"></div>
+    <section class="hphS hphNearS"><h3>${esc(trS('Najbliżej ciebie'))}</h3><div class="hphNear"></div></section>
+    <section class="hphS"><h3>${esc(trS('Ulubione'))}</h3><div class="hphFav"></div></section>
+    <section class="hphS hphRemS" hidden><h3>${esc(trS('Przypomnienia'))}</h3><div class="hphRem hphCard"></div></section></div>`;
+  B.querySelector('.hphHi h2').textContent=trS(hi)+', '+ACC.user.name;B.querySelector('.hphDt').textContent=df;
+  hubPhoneRem(B);hubPhoneWx(B);hubPhoneFill();clearInterval(HUB.phT);HUB.phT=setInterval(()=>{if(TD.view!=='hub'||!hubPhoneOn()||HUB.edit||document.hidden){if(TD.view!=='hub')clearInterval(HUB.phT);return}hubPhoneFill()},30000)}
+function hubPhoneRem(B){const L=hubRemList(),now=new Date(),today=hubISO(now),S=B.querySelector('.hphRemS');if(!S)return;
+  const up=L.filter(r=>r&&r.d&&r.d>=today).sort((a,b)=>(a.d+(a.h||'')).localeCompare(b.d+(b.h||''))).slice(0,3);S.hidden=!up.length;const X=B.querySelector('.hphRem');X.replaceChildren();
+  const tm=new Date(now);tm.setDate(tm.getDate()+1);const tmr=hubISO(tm);
+  up.forEach(r=>{const row=document.createElement('div');row.className='hphRow hphRemR';const t=document.createElement('span');t.className='hphRemT';t.textContent=r.t||'';
+    const w=document.createElement('b');w.className='hphT';w.textContent=(r.d===today?trS('dziś'):r.d===tmr?trS('jutro'):r.d.slice(8,10).replace(/^0/,'')+'.'+r.d.slice(5,7))+(r.h?' '+r.h:'');row.append(t,w);X.append(row)})}
+async function hubPhoneWx(B){const S=B.querySelector('.hphWx');if(!S)return;const m=HUB_MAINC[city];const ll=HUB.here?[HUB.here[0],HUB.here[1]]:m?[m[0],m[1]]:hubCityLL();if(!ll)return;
+  const key=ll.map(x=>x.toFixed(2)).join(',');let W=HUB.wx&&HUB.wx.key===key&&Date.now()-HUB.wx.t<30*60000?HUB.wx.d:null;
+  if(!W){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ll[0].toFixed(3)}&longitude=${ll[1].toFixed(3)}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`);if(!r.ok)return;W=await r.json();HUB.wx={key,t:Date.now(),d:W}}catch(e){return}}
+  const c=W.current||{};if(c.temperature_2m==null||!S.isConnected)return;const cw=HUB_WX[c.weather_code]||['',''];S.textContent=' · '+Math.round(c.temperature_2m)+'°C'+(cw[0]?', '+trS(cw[0]).toLowerCase():'')}
+// najbliższe przystanki: położenie bez pytania tylko przy udzielonej już zgodzie (albo świeże z mapy/odjazdów); inaczej przycisk
+async function hubPhoneHere(ask){const h=store.get('ztm.here',null);if(!ask&&h&&Date.now()-h[2]<5*60000)return [h[0],h[1]];
+  let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}if(st==='denied')return null;if(st!=='granted'&&!ask)return h&&Date.now()-h[2]<60*60000?[h[0],h[1]]:false;
+  return await new Promise(res=>{try{navigator.geolocation.getCurrentPosition(p=>{const q=[p.coords.latitude,p.coords.longitude];store.set('ztm.here',[q[0],q[1],Date.now()]);res(q)},()=>res(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}catch(e){res(null)}})}
+function hubNearStops(ll,n){const names=new Set(),areas=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>{(r.sn||[]).forEach(x=>names.add(x));(r.c||[]).forEach(c=>areas.add(c))});
+  const k=Math.cos(ll[0]*Math.PI/180),D=(a,b)=>Math.hypot((b-ll[1])*k*111320,(a-ll[0])*110540),by=new Map();
+  for(const X of Object.values(IDX.stops)){if(!X||!names.has(X[0])||(X[4]&&!areas.has(X[4]))||!X[2])continue;const d=D(X[2],X[3]),key=X[0]+'|'+(X[4]||'');let o=by.get(key);if(!o){o={n:X[0],c:X[4]&&CITIES[X[4]]?X[4]:city,d:1e9,P:[]};by.set(key,o)}o.P.push([X[1]||'',d]);if(d<o.d)o.d=d}
+  return [...by.values()].filter(o=>o.d<1500).sort((a,b)=>a.d-b.d).slice(0,n).map(o=>({n:o.n,c:o.c,d:o.d,poles:[...new Set(o.P.filter(p=>p[0]&&p[1]<=o.d+150).map(p=>p[0]))].sort()}))}
+function hubPhoneCard(title,poles,dist,deps,nowM,onHead){const el=document.createElement('div');el.className='hphCard';const hd=document.createElement('button');hd.type='button';hd.className='hphCH';
+  const b=document.createElement('b');b.textContent=title;hd.append(b);if(poles&&poles.length){const p=document.createElement('span');p.className='hphP';p.innerHTML=POLE+esc(poles.join(', '));hd.append(p)}
+  if(dist!=null){const m=document.createElement('small');m.textContent=dist<1000?Math.round(dist/10)*10+' m':(dist/1000).toFixed(1).replace('.',',')+' km';hd.append(m)}hd.onclick=onHead;el.append(hd);
+  const list=deps.filter(d=>d.t>=nowM-.5).slice(0,3);if(!list.length){const e=document.createElement('div');e.className='hphRow hphE';e.textContent=trS('Brak odjazdów');el.append(e)}
+  list.forEach(d=>{const row=document.createElement('button');row.type='button';row.className='hphRow';row.append(chip(d.r,'small',true));const h=document.createElement('span');h.className='hphH';h.textContent=d.head;
+    const t=document.createElement('span');t.className='hphT'+(d.live?' live':'');t.innerHTML=brdTime(d,nowM,city);row.append(h,t);row.onclick=()=>{closeTool();openRunOnMap(d,deps)};el.append(row)});return el}
+async function hubPhoneFill(){const B=document.getElementById('tdHub');if(!B||TD.view!=='hub'||!ACC.user||!B.querySelector('.hubPhn'))return;const run=++HUB.run,C=hubCfg();
+  const now=new Date(),nowM=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  // zmiany w ruchu: komunikaty miasta (jak pasek utrudnień), najwyżej dwa, reszta pod przyciskiem
+  {const g=alertGrp(city),A=B.querySelector('.hphAl');if(g&&A){try{await ztmAlerts(g)}catch(e){}if(run!==HUB.run)return;const L=alertsOf(g).map((a,i)=>[a,i]).filter(([a])=>!alertInfo(a));A.replaceChildren();
+    L.slice(0,2).forEach(([a,i])=>{const b=document.createElement('button');b.type='button';b.className='hphAlI';b.innerHTML=ALERT_IC+'<span></span>';b.querySelector('span').innerHTML=lineSigns(esc(a.title),a.lines||[]);b.onclick=()=>alertShow(i);A.append(b)});
+    if(L.length>2){const m=document.createElement('button');m.type='button';m.className='hphMore';m.textContent=trS('Wszystkie zmiany')+' ('+L.length+')';m.onclick=()=>alertShow(null,g);A.append(m)}}}
+  // najbliżej
+  const NX=B.querySelector('.hphNear');let ll=HUB.here&&Date.now()-HUB.here[2]<120000?HUB.here:await hubPhoneHere(false);if(run!==HUB.run)return;
+  if(ll&&ll.length===2)HUB.here=[ll[0],ll[1],Date.now()];
+  if(!ll){NX.innerHTML='';const b=document.createElement('button');b.type='button';b.className='hphLoc';b.innerHTML=hubIco('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',18)+'<span></span>';
+    b.querySelector('span').textContent=ll===null?trS('Lokalizacja niedostępna'):trS('Pokaż przystanki w pobliżu');b.disabled=ll===null;b.onclick=async()=>{b.disabled=true;const q=await hubPhoneHere(true);if(q){HUB.here=[q[0],q[1],Date.now()];hubPhoneFill();hubPhoneWx(B)}else{b.querySelector('span').textContent=trS('Lokalizacja niedostępna')}};NX.append(b)}
+  else{const S=hubNearStops(ll,2);const D=await Promise.all(S.map(async s=>{try{return await hubDeps({n:s.n,c:s.c,poles:s.poles})}catch(e){return []}}));if(run!==HUB.run)return;NX.replaceChildren();
+    if(!S.length){NX.innerHTML=`<p class="hint">${esc(trS('Brak przystanków w pobliżu.'))}</p>`}
+    S.forEach((s,i)=>NX.append(hubPhoneCard(s.n,s.poles,s.d,D[i],nowM,()=>{closeTool();location.hash=stopHash(s.n,'',city==='all'?s.c:'')})))}
+  // ulubione: tablice Huba i rozkłady dodane gwiazdką
+  const FX=B.querySelector('.hphFav');const SS=C.stops.filter(s=>s.n);const D2=await Promise.all(SS.map(async s=>{try{return await hubDeps({n:s.n,poles:s.poles,c:city})}catch(e){return []}}));if(run!==HUB.run)return;FX.replaceChildren();
+  SS.forEach((s,i)=>FX.append(hubPhoneCard(s.n,s.poles,null,D2[i],nowM,()=>{closeTool();location.hash=stopHash(s.n,s.poles.length===1?s.poles[0]:'','')})));
+  if(C.mini.length){const el=document.createElement('div');el.className='hphCard';C.mini.forEach(m=>{const r=IDX.routes.find(x=>x.id===m.id);const row=document.createElement('button');row.type='button';row.className='hphRow';
+      if(r)row.append(chip(r,'small',true));const h=document.createElement('span');h.className='hphH';row.append(h);loadRoute(m.id).then(L=>{const d=L&&L.dirs[m.di];if(d&&d.stops[m.si])h.textContent=sName(d.stops[m.si][0])+' → '+sName(d.stops[d.stops.length-1][0])}).catch(()=>{});
+      row.onclick=()=>hubTTPop(m);el.append(row)});FX.append(el)}
+  if(!SS.length&&!C.mini.length){FX.innerHTML=`<p class="hint">${esc(trS('Dodaj rozkład przyciskiem ☆ na stronie rozkładu przystanku.'))}</p>`}}
 // ustawienia: styl Huba
 function hubStyleSeg(){const st=ACC.user?hubUI().style:'a';document.querySelectorAll('[data-hst]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hst===st)))}
 document.querySelectorAll('[data-hst]').forEach(b=>b.onclick=()=>{if(!ACC.user)return;hubUI().style=b.dataset.hst;accSave();hubStyleSeg();if(TD.view==='hub')hubRender()});
@@ -12195,6 +12277,25 @@ async function bgVehicles(src){const now=Date.now();if(BG.vehAt[src]&&now-BG.veh
   BG.veh[src]=out;return out}
 function bgLabel(src,b,P){const cnt={};b[2].forEach(t=>cnt[t[0]]=(cnt[t[0]]||0)+1);const main=P.L[+Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]];
   if(src==='ztm'){const m=b[0].match(/-(\d+)$/);return main+'/'+(m?m[1]:b[0])}return b[0]}
+// rozkład jednej brygady (z wyszukiwarki): okienko z kursami pojazdu na dziś – także na innych liniach i zjazdy do zajezdni
+async function bgPop(r,num){const src=BG_SRC[r.op];if(!src)return;const D=document.createElement('div');D.className='alertDlg depDlg bgPopD';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');
+  D.innerHTML=`<div class="depBox bgPopBox"><div class="depHead"><h2></h2><button type="button" class="depX" aria-label="${esc(trS('Zamknij'))}">×</button></div><div class="bgPopB"><p class="loading">${esc(trS('Trwa wczytywanie danych brygad'))}</p></div></div>`;
+  D.querySelector('h2').textContent=trS('Brygada')+' '+r.n+'/'+num;document.body.appendChild(D);const cl=()=>{D.remove();document.removeEventListener('keydown',ke)},ke=e=>{if(e.key==='Escape')cl()};
+  D.querySelector('.depX').onclick=cl;D.onclick=e=>{if(e.target===D)cl()};document.addEventListener('keydown',ke);const B=D.querySelector('.bgPopB');
+  const ds=(winDays()[0]||{}).ds||ymd(new Date());let P;try{P=await bgPlan(src,ds)}catch(e){P=null}
+  if(!P){B.innerHTML=`<p class="hint">${esc(trS('Nie udało się wczytać rozkładów brygad.'))}</p>`;return}
+  const z=t=>String(t).replace(/^0+(?=\d)/,''),li=P.L.indexOf(r.n);
+  const b=li<0?null:P.B.find(b=>{if(!b[2].some(t=>t[0]===li))return false;const lab=bgLabel(src,b,P),last=String(lab).split(/[\/-]/).pop();return z(last)===z(num)||z(lab)===z(num)});
+  if(!b){B.innerHTML=`<p class="hint">${esc(trS('Nie ma brygady')+' '+r.n+'/'+num+'.')}</p>`;return}
+  const lab=bgLabel(src,b,P),T=b[2];D.querySelector('h2').textContent=trS('Brygada')+' '+lab;
+  const head=document.createElement('p');head.className='hint bgPopH';head.textContent=`${fmtT(T[0][1])} – ${fmtT(T[T.length-1][3])} · ${T.length} ${T.length===1?'kurs':T.length%10>=2&&T.length%10<=4&&(T.length%100<10||T.length%100>=20)?'kursy':'kursów'} · ${r.op}`;
+  const tb=document.createElement('table');tb.className='bgTrips';const nowM=new Date().getHours()*60+new Date().getMinutes();let cur=null;
+  T.forEach(t=>{const tr=document.createElement('tr');const ln=P.L[t[0]];if(ln!==r.n)tr.className='oth';
+    tr.innerHTML=`<td class="t">${fmtT(t[1])}</td><td></td><td>${esc(P.S[t[2]])} → ${esc(P.S[t[4]])}</td><td class="t">${fmtT(t[3])}</td>`;
+    const lr=lineIn(ln);tr.children[1].appendChild(lr?chip(lr,'small',true):document.createTextNode(ln));if(ds===ymd(new Date())&&cur==null&&t[3]>=nowM){cur=tr;tr.classList.add('bgNow')}tb.appendChild(tr)});
+  B.replaceChildren(head,tb);if(cur)requestAnimationFrame(()=>cur.scrollIntoView({block:'center'}));
+  if(ds===ymd(new Date())){try{const live=await bgVehicles(src),code=live&&live[b[3]||b[0]];if(code&&D.isConnected){const f=BG.fleet?await BG.fleet:null,v=f&&f[code];const s2=document.createElement('span');s2.className='bgVeh';
+    s2.innerHTML=` · <span class="live">● teraz</span> pojazd <b>${esc(code)}</b>`+(v?` – ${esc([v.brand,v.model].filter(Boolean).join(' '))}`:'');head.append(s2)}}catch(e){}}}
 async function bgRender(){if(!IDX)return;const box=document.getElementById('tdBryg');
   if(BG.city!==city){BG.city=city;BG.line=store.get('ztm.bryg.'+city,'');BG.open.clear()}
   // a city where no operator publishes its brigades: just that, on the whole page

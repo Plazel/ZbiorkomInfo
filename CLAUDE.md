@@ -303,3 +303,12 @@
 - **Planer – środki transportu jako pola wyboru** (`label.jmCk`): reguła `display:flex` przesłania atrybut `hidden` – dopisany `[hidden]{display:none}`.
 - **Wyszukiwarka – brygady** (`k:'g'`, „6/3”, „106/03”): tylko gdy przewoźnik linii w BG_SRC i `navCan('bryg')`; otwarcie klikiem przycisku
   paska (zmiana `location.hash` na #brygady nie otwiera narzędzia), `BG.want` rozwija i przewija brygadę. Test: t/bgs.js.
+- **Hub na telefonie** (`hubPhone`, ≤600 px, poza edycją): jedna kolumna – powitanie z pogodą, zmiany w ruchu, „Najbliżej ciebie”
+  (2 przystanki z `hubNearStops`, położenie tylko przy udzielonej zgodzie albo świeże `ztm.here`; inaczej przycisk), ulubione tablice
+  i rozkłady ☆, przypomnienia. Ołówek – zwykła siatka. Klasa `.hubPh` jest ZAJĘTA (miejsce przeciąganego kafelka, obrys kreskowy) – układ
+  telefonu to `.hubPhn`. Ramki/linie w przyciskach przez pseudoelementy (`html.flat button` zeruje border i box-shadow).
+  Hub domyślnie na pasku (`persCfg` `hub1`) i – na telefonie, z kontem, bez adresu sekcji – ekran startowy (`hubStartPhone` w accLogin).
+  Test: t/hph1.js, t/hph5.js (komunikaty: `ALERT_BY.tri={list}` – `alertsOf` to const, podmiana window.alertsOf nic nie daje).
+- **Brygada z wyszukiwarki = okienko z rozkładem tej brygady** (`bgPop`), nie sekcja Brygady (może być wyłączona). Test: t/bgs2.js.
+- **gdFull poza mSIP**: topFit przywraca przeniesione elementy na miejsca w pasku po `gdTopBtns(false)` – przycisk zostawał w pasku/menu
+  w innych sekcjach. Widoczność z `html.secGuide` (navMark), wygląd w menu `#topMoreMenu #gdFull`. Widoki mapy w pasku – same ikony z title.
