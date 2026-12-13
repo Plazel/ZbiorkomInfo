@@ -2519,7 +2519,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797199053;
+const APP_BUILD=1797199101;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -9432,11 +9432,18 @@ const admFold=t=>String(t||'').replace(/[łŁ]/g,c=>c==='ł'?'l':'L').normalize(
 function admBulkParse(txt,lf){return String(txt||'').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean).map(l=>{let fn,ln;
   if(l.includes(',')){const [a,...b]=l.split(',');ln=a.trim();fn=b.join(' ').trim()}else if(lf){const w=l.split(' ');ln=w.shift();fn=w.join(' ')}else{const w=l.split(' ');ln=w.length>1?w.pop():'';fn=w.join(' ')}
   return {fn,ln}})}
-function admBulkNames(P,man){const taken=new Set((Array.isArray(ACC.admin)?ACC.admin:[]).map(a=>String(a.name||'').toLowerCase()));const base=P.map(p=>admFold(p.ln)+admFold(p.fn).slice(0,1));
-  const cnt={};base.forEach(b=>cnt[b]=(cnt[b]||0)+1);const used=new Set(P.map((p,i)=>man[i]).filter(Boolean).map(x=>x.toLowerCase()));
-  return P.map((p,i)=>{if(man[i])return man[i];const b=base[i];if(!b)return '';
-    if(cnt[b]===1&&!taken.has(b)&&!used.has(b)){used.add(b);return b}
-    for(let n=1;;n++){const c=b+n;if(!taken.has(c)&&!used.has(c)){used.add(c);return c}}})}
+// (nazwisko + pierwsza litera imienia; gdy takich kilka albo zajęta – dwie pierwsze litery; gdy i te się pokrywają – numer 01, 02 … 99, 100 …)
+const admNum=n=>n<100?String(n).padStart(2,'0'):String(n);
+function admBulkNames(P,man){const taken=new Set((Array.isArray(ACC.admin)?ACC.admin:[]).map(a=>String(a.name||'').toLowerCase()));
+  const used=new Set(P.map((p,i)=>man[i]).filter(Boolean).map(x=>x.toLowerCase()));const free=c=>!taken.has(c)&&!used.has(c);
+  const b1=P.map(p=>admFold(p.ln)?admFold(p.ln)+admFold(p.fn).slice(0,1):''),b2=P.map(p=>admFold(p.ln)?admFold(p.ln)+admFold(p.fn).slice(0,2):'');
+  const cnt=A=>{const c={};A.forEach((b,i)=>{if(!man[i]&&b)c[b]=(c[b]||0)+1});return c},c1=cnt(b1);
+  const out=P.map((p,i)=>man[i]||'');
+  P.forEach((p,i)=>{if(man[i]||!b1[i])return;if(c1[b1[i]]===1&&free(b1[i])){out[i]=b1[i];used.add(b1[i])}});
+  const left=P.map((p,i)=>!man[i]&&b1[i]&&!out[i]);const c2={};b2.forEach((b,i)=>{if(left[i])c2[b]=(c2[b]||0)+1});
+  P.forEach((p,i)=>{if(!left[i])return;if(c2[b2[i]]===1&&free(b2[i])){out[i]=b2[i];used.add(b2[i]);left[i]=false}});
+  P.forEach((p,i)=>{if(!left[i])return;for(let n=1;;n++){const c=b2[i]+admNum(n);if(free(c)){out[i]=c;used.add(c);break}}});
+  return out}
 function admBulkDlg(){const st={txt:'',man:{},role:'driver',lf:false};
   const B=admDlg(trS('Utwórz wiele kont'),`<div class="admBulk"><div class="admForm"><label>${esc(trS('Imiona i nazwiska'))}<textarea class="tdIn admBulkT" rows="7" spellcheck="false" placeholder="Jan Kowalski&#10;Anna Nowak"></textarea></label>
       <div class="admRole"><span>${esc(trS('Rola'))}</span><span class="seg">${['user','driver','admin'].map(x=>`<button type="button" data-ar="${x}" aria-pressed="${x===st.role}">${esc(trS(ROLE_N[x]))}</button>`).join('')}</span></div>
@@ -9462,7 +9469,7 @@ function admBulkDlg(){const st={txt:'',man:{},role:'driver',lf:false};
       try{const r=await accApi('admin/konta',{method:'POST',body:{name,fn:p.fn,ln:p.ln,role:st.role}});const a=Object.assign({},r);delete a.token;if(Array.isArray(ACC.admin))ACC.admin.push(a);
         // (nazwa zajęta jako login przez konto innego administratora – kolejny numer)
         for(let t=0;t<12;t++){try{const h=await accApi('admin/konta/'+a.id+'/haslo',{method:'POST'});row.login=h.login||name;row.pw=h.password;a.auth='pw';a.pwTmp=true;a.name=row.login;break}
-          catch(e){if(e.st!==409)throw e;const m=name.match(/^(.*?)(\d*)$/);name=m[1]+((+m[2]||0)+1);const u=await accApi('admin/konta/'+a.id,{method:'PUT',body:{name}});Object.assign(a,u)}}
+          catch(e){if(e.st!==409)throw e;const m=name.match(/^(.*?)(\d*)$/);name=m[1]+admNum((+m[2]||0)+1);const u=await accApi('admin/konta/'+a.id,{method:'PUT',body:{name}});Object.assign(a,u)}}
         if(!row.pw)row.err=trS('Nie udało się nadać kodu.')}
       catch(e){row.err=trS('Nie udało się utworzyć konta.')}
       out.push(row)}

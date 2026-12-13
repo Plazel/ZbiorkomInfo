@@ -368,7 +368,7 @@
   z `100cqw` (`container-type:inline-size`), funkcyjne 1,5× i też kwadratowe; „Wyczyść” jako symbol kosza. Test: t/mkkp.js (wymiary = kwadraty).
 - **Masowe tworzenie kont** (`admBulkDlg` → `admBulkDone` → `admBulkPDF`): wiersz = osoba („Imię [drugie] Nazwisko”, „Nazwisko, Imię” albo
   przełącznik Kolejność), nazwa = `admFold(nazwisko)+pierwsza litera imienia` (ł→l, bez znaków diakrytycznych, małe litery), przy powtórzeniu
-  albo istniejącym koncie numer od 1; poprawki ręczne w tabeli, powtórzenia/zajęte podświetlone i blokują utworzenie. Każde konto: POST
+  albo istniejącym koncie dwie pierwsze litery imienia, a gdy i te się pokrywają – numer 01, 02 … 99, 100 (`admNum`; test: t/bulkn.js); poprawki ręczne w tabeli, powtórzenia/zajęte podświetlone i blokują utworzenie. Każde konto: POST
   admin/konta, potem /haslo (hasło tymczasowe = kod jednorazowy); 409 (login zajęty u innego administratora) – PUT nowej nazwy z kolejnym
   numerem i ponowienie. Worker: po zalogowaniu hasłem tymczasowym `a.pw` usuwane (kod traci ważność), /konto/haslo przyjmuje zmianę przy
   `pwTmp` bez hasła. PDF: arkusze `.ps.accPs` (3×4 kartki do rozcięcia) przez vectorPDF → pdfPreview. Test: t/bulk.js (atrapa accApi).
