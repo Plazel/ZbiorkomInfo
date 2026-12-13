@@ -1194,6 +1194,14 @@ NLNO = {
     'Wybierz przystanek w trybie edycji.': ('Kies een halte in de bewerkmodus.', 'Velg holdeplass i redigeringsmodus.'),
     'Następny tydzień': ('Volgende week', 'Neste uke'),
     'gg:mm': ('uu:mm', 'tt:mm'),
+    'Twoje przystanki': ('Jouw haltes', 'Dine holdeplasser'),
+    'Ulubione rozkłady': ('Favoriete dienstregelingen', 'Favorittruteplaner'),
+    'W górę': ('Omhoog', 'Opp'),
+    'W dół': ('Omlaag', 'Ned'),
+    'Dodaj przystanek': ('Halte toevoegen', 'Legg til holdeplass'),
+    'Gotowe': ('Klaar', 'Ferdig'),
+    'Zmiany w ruchu': ('Dienstwijzigingen', 'Trafikkendringer'),
+    'Czy na pewno chcesz zawiesić konto użytkownika': ('Weet je zeker dat je het account wilt blokkeren van', 'Er du sikker på at du vil suspendere kontoen til'),
 }
 
 WEEKDAYS_NLNO = {

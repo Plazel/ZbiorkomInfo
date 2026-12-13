@@ -345,3 +345,8 @@
   pionowe zlewały się w blok). Symbol metra Praga: jeden świecący prostokąt 13×24 z ciemnym M i trójkątem. Podgląd siatki: t/dbth.js + t/dbimg.py.
 - **Śledzony pojazd bez dodatkowego pierścienia** (`.rvRing` z animacją pojawienia migał przy każdej zmianie skali – innerHTML rysowany od nowa);
   położenie z rozkładu = przerywana krawędź samego kółka.
+- **Hub 2** (`HUB2=true`, `hub2`, `h2Cfg` → `u.h2={order,off}`, `h2Edit`): karty o wysokości treści w kolumnach CSS (`column-width:350px`), nagłówek
+  z powitaniem, pogodą i zegarem; personalizacja ołówkiem – sekcje (pokaż/ukryj, kolejność) i przystanki (dodaj/usuń/kolejność) w jednym panelu.
+  Puste sekcje (bez przystanków, bez ulubionych) UKRYTE – bez podpowiedzi „dodaj…”. Treść kart z hubPhoneFill (`.hphStops`, `.hphFav`, `.hphNear`).
+  Powrót do siatki kafelków: `HUB2=false`. Test: t/h2t.js (1440/1920/390, panel edycji: dodanie przystanku, wyłączenie sekcji).
+- **uiAsk** (okno potwierdzenia): bez X (Esc/tło/Anuluj zamykają), mały odstęp tytuł–treść, przyciski do prawej. Test: t/uia.js.
