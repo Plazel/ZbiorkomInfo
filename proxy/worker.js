@@ -172,14 +172,18 @@ async function tmList(env, id) {
 async function tmAll(env, id) { const o = {}; for (const x of await tmList(env, id)) { const v = await env.KONTA.get(tmKey(id, x.f)); if (v) o[x.f] = v; } return o; }
 async function tmDelAll(env, id) { for (const x of await tmList(env, id)) await env.KONTA.delete(tmKey(id, x.f)); await Promise.all([env.KONTA.delete('tm:' + id), env.KONTA.delete('tmf:' + id)]); }
 async function sessNew(env, id) { const sid = newTok(40), sh = await sha(sid);
-  await env.KONTA.put('s:' + sh, JSON.stringify({ id, at: new Date().toISOString() }), { expirationTtl: SESS_TTL });
+  const now = new Date().toISOString();
+  await Promise.all([env.KONTA.put('s:' + sh, JSON.stringify({ id, at: now, la: now }), { expirationTtl: SESS_TTL }), env.KONTA.put('la:' + id, now)]);
   const L = ((await env.KONTA.get('ss:' + id, 'json')) || []).filter(Boolean); L.unshift(sh); for (const x of L.splice(30)) await env.KONTA.delete('s:' + x);
   await env.KONTA.put('ss:' + id, JSON.stringify(L)); return sid; }
 async function sessEndAll(env, id) { const L = (await env.KONTA.get('ss:' + id, 'json')) || []; await Promise.all([...L.map(x => env.KONTA.delete('s:' + x)), env.KONTA.delete('ss:' + id)]); }
 async function who(req, env, viaCode) {
   const m = (req.headers.get('Authorization') || '').match(/^Bearer\s+([A-Za-z0-9_\-+/=]{8,200})$/);
   if (!m) return null;
-  {const se = await env.KONTA.get('s:' + await sha(m[1]), 'json'); if (se && se.id) { if (viaCode) return null; if (se.id === 'admin') return env.ADMIN_TOKEN ? ADMIN0 : null; const a = await env.KONTA.get('u:' + se.id, 'json'); if (a) a._sid = m[1]; return a; }}
+  {const sh = await sha(m[1]), se = await env.KONTA.get('s:' + sh, 'json'); if (se && se.id) {
+    // ostatnia aktywność konta (kolumna w panelu kont): zapis najwyżej raz na godzinę na sesję – sesja wygasa jak dotąd, od utworzenia
+    { const now = Date.now(), la = Date.parse(se.la || se.at || 0) || 0; if (now - la > 3600e3) { const left = Math.floor(SESS_TTL - (now - (Date.parse(se.at) || now)) / 1000);
+      if (left > 60) { se.la = new Date(now).toISOString(); try { await Promise.all([env.KONTA.put('s:' + sh, JSON.stringify(se), { expirationTtl: left }), env.KONTA.put('la:' + se.id, se.la)]); } catch (e) {} } } } if (viaCode) return null; if (se.id === 'admin') return env.ADMIN_TOKEN ? ADMIN0 : null; const a = await env.KONTA.get('u:' + se.id, 'json'); if (a) a._sid = m[1]; return a; }}
   if (env.ADMIN_TOKEN && same(m[1], env.ADMIN_TOKEN)) return ADMIN0;
   const id = await env.KONTA.get('t:' + await sha(m[1]));
   if (!id) return null;
@@ -389,7 +393,7 @@ async function konta(req, env, cors) {
       // (the whole record for each account: the profile's fields; accounts from before the numbers get theirs now, in the order made)
       const all = (await Promise.all(keys.map(k => env.KONTA.get(k.name, 'json')))).filter(Boolean).sort((a, b) => (a.created || '').localeCompare(b.created || ''));
       for (const a of all) if (!a.emp) { a.emp = await nextEmp(); await putU(a); }
-      return J(all.filter(mine_).map(pub));
+      const out = all.filter(mine_).map(pub); await Promise.all(out.map(async a => { a.la = await env.KONTA.get('la:' + a.id); })); return J(out);
     }
     if (!m[1] && req.method === 'POST') {
       let b; try { b = await req.json(); } catch (e) { return J({ error: 'bad json' }, 400); }

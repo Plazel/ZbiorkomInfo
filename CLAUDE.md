@@ -391,3 +391,16 @@
 - **Wybór typu dnia brygad dokładany przy każdym wejściu**: lista strony (ssel) dokłada obok `<select>` własny przycisk – usuwanie samego
   `#bgDate` zostawiało przycisk. Wybór w opakowaniu `.bgDayW`, usuwanym w całości (i przed dodaniem nowego). Test: t/bgsw2.js (4× wejście/wyjście).
 - **Start bez szarych pasków**: zarys strony `#bootSk` pokazuje tylko pasek górny (i dolny na telefonie) – pasków treści (`.bsC`) nie ma. Test: t/bsk.js.
+- **Okno masowego tworzenia kont**: tło nic nie robi (`D.onclick=null`), krzyżyk/Esc/„Gotowe” → `ADM.dlg.guard` (dwa potwierdzenia `admAsk2`,
+  gdy coś wpisano / kody niepobrane); Esc przy otwartym uiAsk nie zamyka okna. Na telefonie okno zakrywa też dolny pasek (`top/bottom:0`,
+  z-index 9000) – inaczej dotknięcie paska zamykało sekcję razem z oknem. Przewija się tylko tabela (`.admBulkBox` flex, `max-height:100dvh-40px`).
+- **Panel kont – zaznaczanie** (`ADM.sel`, „Zaznacz konta”): pole wyboru w komórce numeru, pasek `.admSelBar` – „Usuń konta” (dwa potwierdzenia,
+  konta administratorów i własne pomijane) i „Kody jednorazowe (PDF)” (`admCodesGo`: konta ze stałym hasłem lub kodem dostępu → `admPermAsk`
+  z listą do podejrzenia, „Pomiń te konta”/„Kontynuuj”; potem /haslo i `admBulkDone(R,'Kody jednorazowe')`). Szerokości kolumn: status bez
+  stałej szerokości dostawał 0 px (suma stałych > tabela) – `.cAcc 15%`, `.cName 20%`, `.cRole 11%`. Test: t/admsel.js, t/bulk2.js.
+- **Ostatnia aktywność** (kolumna panelu kont): worker zapisuje `la:<id>` przy logowaniu i w `who()` najwyżej raz na godzinę na sesję (w rekordzie
+  sesji `se.la`, TTL sesji liczone od utworzenia – bez przedłużania); GET admin/konta dokłada `a.la`. Strona: `admLa` (dziś/wczoraj z godziną).
+- **dBoard – małe napisy z kreskami 2-diodowymi** (dwa równe wiersze, `dispFont(h≤10,1)`): M/W ze szkieletu wychodziły z pełnym wierszem w środku –
+  rysowane wprost (9 kolumn, V do połowy). Grubość: przy dx=2 zawsze `dy=1` (poziome 3-diodowe przy dużych), numer linii `build(N_SK,null,19,2,2)`
+  – ta sama grubość. Test: t/dbth4.js, t/dbth5.js, t/dbth2.js.
+- **Wybór roli pod nagłówkiem** (`.admRole` w kolumnie); w okienku masowym „Kolejność” w wierszu nagłówka (`.admBkTop .admRole` w wierszu).
