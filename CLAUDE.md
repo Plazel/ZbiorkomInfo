@@ -364,8 +364,10 @@
   pod polami (`DBD.kb`); każdy znak raz, alfabetycznie w grupach liter podstawowych (`DBD_KBG` z `DBD_KB` – lista sprawdzona renderowaniem
   tablicy: t/dbkb.js; Ł do L, İ do I). Znak wstawiany w miejsce kursora ostatniego pola (`DBD.kbIn`), `pointerdown` bez utraty fokusu,
   wielkość liter wg ustawienia tablicy. Test: t/dbkb2.js. (Testy dBoard w Playwright: bez `bootEnd` pola są „niewidoczne” – fill/click czekają.)
-- **mKomputer – klawisze kwadratowe**: numeryczna – bok `--kn` (min(9,5vh, 86px)), pole wpisu tej samej szerokości; literowa – 10 kolumn
-  z `100cqw` (`container-type:inline-size`), funkcyjne 1,5× i też kwadratowe; „Wyczyść” jako symbol kosza. Test: t/mkkp.js (wymiary = kwadraty).
+- **mKomputer – klawiatury ekranu startowego** (`.mkEnter .mkKeys2`): wszystkie klawisze kwadratowe o boku `--ku` z szerokości `.mkEnter`
+  (`container-type:inline-size`, cqw) i wysokości okna – numeryczna min(⅓ szer., 11,5vh, 112 px), literowa min(1/10 szer., 8vh, 64 px), odstęp
+  `--kg` 5–8 px; funkcyjne (ABC/123, kosz, ⌫ jako SVG) tej samej wielkości, w osobnym wyśrodkowanym rzędzie; pole wpisu szerokości klawiatury;
+  w trybie liter kolumna klawiatury szersza (`.mkSLine.abc` 62 %, do 740 px). Test: t/mkkp2.js (konto kierowcy; wymiary i zrzuty 412–1920).
 - **Masowe tworzenie kont** (`admBulkDlg` → `admBulkDone` → `admBulkPDF`): wiersz = osoba („Imię [drugie] Nazwisko”, „Nazwisko, Imię” albo
   przełącznik Kolejność), nazwa = `admFold(nazwisko)+pierwsza litera imienia` (ł→l, bez znaków diakrytycznych, małe litery), przy powtórzeniu
   albo istniejącym koncie dwie pierwsze litery imienia, a gdy i te się pokrywają – numer 01, 02 … 99, 100 (`admNum`; test: t/bulkn.js); poprawki ręczne w tabeli, powtórzenia/zajęte podświetlone i blokują utworzenie. Każde konto: POST

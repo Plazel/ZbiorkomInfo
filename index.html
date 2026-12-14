@@ -1956,7 +1956,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .mkPB{min-height:0;display:flex}
 
 .mkSLine{flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,min(56%,760px)) minmax(280px,460px);gap:calc(var(--u)*1);align-items:stretch}
-.mkSLine.abc{grid-template-columns:minmax(0,min(56%,760px)) minmax(280px,1fr)}   /* (the full keyboard: wider into the free space on the right, the box as it was) */
+.mkSLine.abc{grid-template-columns:minmax(0,1fr) minmax(320px,min(62%,740px))}   /* (the full keyboard: wider into the free space on the right, the box as it was) */
 .mkRes{min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto;border:1px solid var(--line);border-radius:0;padding:10px;background:var(--panel)}
 .mkHint{display:none!important;margin:auto;max-width:28em;text-align:center;color:var(--muted);font-size:max(1.1rem,calc(var(--u)*1.3));font-weight:500;line-height:1.4}
 .mkLines{display:flex;flex-direction:column;gap:6px}
@@ -1974,18 +1974,20 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .mkKeys2 .mkKm{background:var(--g);border-color:var(--g);color:#fff;font-size:1rem}
 /* klawiatura zmiany krańca: zwarta, bez rozciągania na całą wysokość */
 .mkKbR .mkKeys2,.mkKbR .mkKeys2>div{flex:none!important}.mkKbR .mkKeys2.abc{gap:9px}.mkKbR .mkKeys2.abc>div{gap:9px}.mkKbR .mkKeys2.abc button{height:clamp(46px,7.6vh,74px)!important;font-size:1.4rem}.mkKbR .mkKeys2.abc button.mkAlt{flex:1.6}.mkKbR .mkKeys2.abc button.mkAlt[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}.mkRcF{display:flex;flex-direction:column;gap:6px;flex:none}.mkRcF button{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr);align-items:center;gap:12px;text-align:left;font:inherit;font-size:max(1.05rem,calc(var(--u)*1.2));padding:10px 14px;min-height:54px;border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:0;cursor:pointer}.mkRcF button[aria-pressed=true]{border-color:var(--g);background:var(--bg)}.mkRcF small{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.mkRcF b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mkRcF b:empty::after{content:'–';color:var(--muted)}.mkRcW .mkKeys2.abc{flex:1 1 0!important;min-height:0}.mkRcW .mkKeys2.abc>div{flex:1 1 0!important;min-height:0}.mkRcW .mkKeys2.abc button{height:auto!important;min-height:36px}.mkRcW .mkRcF button{min-height:46px;padding:6px 14px}.mkRcW .mkKbQ{padding:6px 14px}.mkRcW .mkRcErr:empty{display:none}.mkRcGo{flex:none;min-height:54px;font:inherit;font-weight:700;font-size:1.2rem;border:0;border-radius:0;background:var(--g);color:#fff;cursor:pointer}.mkRcGo:disabled{opacity:.45}.mkRcErr{color:#c4161c;font-weight:600;min-height:1.2em;margin:0}.mkKbR .mkKeys2.abc button svg{width:22px;height:22px}
-/* (klawisze kwadratowe: numeryczna – 3 kolumny o boku --kn, pole wpisu tej samej szerokości; literowa – 10 kolumn z szerokości klawiatury
-   (jednostki kontenera cqw); klawisze funkcyjne też kwadratowe, „Wyczyść” jako symbol) */
-.mkEnter{--kn:min(9.5vh,86px)}
-.mkEnter:has(.mkKeys2:not(.abc)) .mkFind,.mkEnter .mkKeys2:not(.abc){width:min(100%,calc(3*var(--kn) + 12px));margin-inline:auto;align-self:center}
-.mkKeys2{container-type:inline-size}
-.mkKeys2>div{justify-content:center}
-.mkKeys2:not(.abc) button{flex:1 1 0;height:auto!important;aspect-ratio:1}
-.mkKeys2.abc button,.mkKbR .mkKeys2.abc button,.mkKbR .mkKeys2.abc button.mkAlt{flex:0 0 calc((100cqw - 9*var(--kg,5px))/10)!important;height:auto!important;aspect-ratio:1;font-size:clamp(.95rem,4.2cqw,1.4rem)}
-.mkKbR .mkKeys2.abc{--kg:9px}
-.mkKeys2.abc .mkKm,.mkKbR .mkKeys2.abc .mkKm{flex-basis:calc(1.5*(100cqw - 9*var(--kg,5px))/10)!important;font-size:clamp(.85rem,3.6cqw,1.2rem)}
-.mkKeys2 .mkKm[data-k=del]{font-size:clamp(1.1rem,5cqw,1.6rem)}
-.mkKeys2 .mkKm svg{width:46%;height:46%}
+/* (klawiatury ekranu startowego: wszystkie klawisze kwadratowe o boku --ku z szerokości klawiatury (cqw) i wysokości okna; numeryczna 3×5,
+   literowa 10 w rzędzie; funkcyjne (ABC/123, Wyczyść, ⌫) – takie same kwadraty, symbole SVG ½ klawisza; pole wpisu szerokości klawiatury) */
+.mkEnter{container-type:inline-size;--kg:clamp(5px,1.3cqw,8px)}
+.mkEnter .mkKeys2{flex:none!important;gap:var(--kg)!important;align-items:center}
+.mkEnter .mkKeys2>div{flex:none!important;gap:var(--kg)!important;justify-content:center}
+.mkEnter .mkKeys2:not(.abc){--ku:min(calc((100cqw - 2*var(--kg))/3),11.5vh,112px)}
+.mkEnter .mkKeys2.abc{--ku:min(calc((100cqw - 9*var(--kg))/10),8vh,64px)}
+.mkEnter .mkKeys2 button{flex:none!important;width:var(--ku)!important;height:var(--ku)!important;aspect-ratio:auto!important;font-size:calc(var(--ku)*.34)!important;font-weight:700}
+.mkEnter .mkKeys2.abc button{font-size:max(15px,calc(var(--ku)*.4))!important}
+.mkEnter .mkKeys2 .mkKm{font-size:max(13px,calc(var(--ku)*.26))!important;letter-spacing:.02em}
+.mkEnter .mkKeys2 .mkKm svg{display:block;margin:auto;width:48%;height:48%;min-width:18px;min-height:18px}.mkEnter .mkKeys2 .mkKm{display:flex;align-items:center;justify-content:center}
+.mkEnter .mkFind{width:min(100%,calc(10*var(--kuA,64px) + 9*var(--kg)));margin-inline:auto;align-self:center}
+.mkEnter:has(.mkKeys2:not(.abc)) .mkFind{width:min(100%,calc(3*min(calc((100cqw - 2*var(--kg))/3),11.5vh,112px) + 2*var(--kg)))}
+.mkEnter:has(.mkKeys2.abc) .mkFind{width:min(100%,calc(10*min(calc((100cqw - 9*var(--kg))/10),8vh,64px) + 9*var(--kg)))}
 .mkSH{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;gap:12px;min-width:0;margin:-10px -10px 0;padding:10px;background:var(--panel);border-bottom:1px solid var(--line)}.mkSH h3{margin:0;display:flex;align-items:center;gap:8px;min-width:0;font-size:max(1.1rem,calc(var(--u)*1.2))}
 .mkBack{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:0;background:var(--g);color:#fff;font-weight:700;font-size:1rem}
 .mkDutyG{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;align-content:start}
@@ -2527,7 +2529,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797258028;
+const APP_BUILD=1797258315;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -10222,7 +10224,7 @@ function mkPickRender(B){const wm=trS('mKomputer'),FS=on=>on?'<path d="M9 4v5H4M
   const K=B.querySelector('.mkKeys2');let abc=false;
   const draw=()=>{const rows=abc?['1234567890','QWERTYUIOP','ASDFGHJKL/','ZXCVBNM-']:['123','456','789','-0/'];
     K.className='mkKeys2'+(abc?' abc':'');B.querySelector('.mkSLine').classList.toggle('abc',abc);K.innerHTML=rows.map(r=>'<div>'+[...r].map(c=>`<button type="button" data-k="${c}">${c}</button>`).join('')+'</div>').join('')+
-      `<div><button type="button" data-k="mode" class="mkKm">${abc?'123':'ABC'}</button><button type="button" data-k="clr" class="mkKm" title="${esc(trS('Wyczyść'))}" aria-label="${esc(trS('Wyczyść'))}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button type="button" data-k="del" class="mkKm" title="${esc(trS('Usuń znak'))}" aria-label="${esc(trS('Usuń znak'))}">⌫</button></div>`;
+      `<div><button type="button" data-k="mode" class="mkKm">${abc?'123':'ABC'}</button><button type="button" data-k="clr" class="mkKm" title="${esc(trS('Wyczyść'))}" aria-label="${esc(trS('Wyczyść'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button><button type="button" data-k="del" class="mkKm" title="${esc(trS('Usuń znak'))}" aria-label="${esc(trS('Usuń znak'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/></svg></button></div>`;
     K.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='mode'){abc=!abc;draw();return}q.value=k==='clr'?'':k==='del'?q.value.slice(0,-1):(q.value+k).slice(0,10);q.oninput()})};
   draw();lines('');if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>q.focus(),50);
   // (back from a run – "Zmień kurs": the line's duties or trips again)
