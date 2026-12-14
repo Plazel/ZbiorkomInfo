@@ -1648,7 +1648,8 @@ html.flat .bgTrack:not(:disabled):hover,.bgTrack:not(:disabled):hover{background
 .bgFoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:14px 0 4px;font-size:.82rem;color:var(--muted);text-align:center}
 .bgFoot .bgFn{color:var(--fg);font-weight:600}.bgFoot .bgFl::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#1f9a3e;margin-right:6px;vertical-align:1px}
 .bgMiss{margin:0 0 10px;padding:8px 12px;background:var(--panel);font-size:.9rem}.bgDirs .bgWant{scroll-margin-top:calc(var(--top-h,56px) + 12px)}.bgDirs .bgDay{margin:4px 0 12px}html.flat #bgLineBtn[aria-pressed=true],html.flat #bgLineBtn[aria-pressed=true]:hover,#bgLineBtn[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}html.flat #bgLineBtn[aria-pressed=true] svg,html.flat #bgLineBtn[aria-pressed=true]:hover svg,#bgLineBtn[aria-pressed=true] svg{color:var(--bg)!important;stroke:var(--bg)!important}.bgDirs #bgMain>.loading{text-align:center;padding:56px 0 0;margin:0;min-height:0;justify-content:flex-start}   /* (niżej niż pusta strona: nagłówek linii i dolny pasek – bez przewijania w trakcie wczytywania) */
-.bgDayW{display:inline-flex;align-items:center;gap:inherit}.swapIn{animation:swapIn .18s ease-out}@keyframes swapIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.swapIn{animation:none}}
+.bgDayW{display:inline-flex;align-items:center;gap:inherit}.bgTrips tr.bgTr{cursor:pointer}.bgTrips tr.bgTr:hover td,.bgTrips tr.bgTr:focus-visible td{background:color-mix(in srgb,var(--fg) 6%,transparent)}.bgTrips tr.bgMissT td{opacity:.55}
+.swapIn{animation:swapIn .18s ease-out}@keyframes swapIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.swapIn{animation:none}}
 /* (okienka brygad: komunikat wczytywania na środku okna, treść bez przewijania w trakcie) */.bgPopD .bgPopBox{position:relative}.bgPopB:has(.loading){overflow:hidden!important}
 .bgPopB .loading{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0!important;text-align:center;pointer-events:none}.bgPopD .bgPopBox:has(.bgPopB .loading){min-height:min(60vh,420px)}.bgDay select{min-width:12em}.bgPopB .bgList{margin:0;padding:0}.bgPopB{overflow:auto;min-height:0;padding:0 16px 16px}.bgPopB .bgTrips{width:100%}.bgPopB tr.bgNow td{font-weight:700}.bgPopB tr.bgNow{box-shadow:inset 3px 0 var(--fg)}.jpSet label.jmCk[hidden]{display:none}
 html:not(.secMap) header.top>.mapViews,html:has(#mapModal.run) header.top>.mapViews{display:none!important}
@@ -2529,7 +2530,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797258315;
+const APP_BUILD=1797258593;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3022,7 +3023,7 @@ async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
     const bb=document.getElementById('bgLineBtn');if(bb)bb.setAttribute('aria-pressed',String(!!opt.bryg));
     const wg=document.querySelector('.lhead .tools .wkGrp');if(wg){const t=document.createElement('div');t.innerHTML=weekPicker();if(t.firstElementChild)wg.replaceWith(t.firstElementChild)}}
   else{app.innerHTML=headerHTML(r,null,ft,null,false)+'<div class="dirs" id="dirs"></div>';
-  document.getElementById('hc').appendChild(chip(r,'big'));document.getElementById('hc').dataset.rl=id;korLineBtns(r,L);
+  document.getElementById('hc').appendChild(chip(r,'big'));document.getElementById('hc').dataset.rl=id;korLineBtns(r,L);/* (rozkład brygad tej linii wczytywany w tle – przełączenie na brygady bez czekania) */if(BG_INLINE&&BG_SRC[r.op]&&!opt.bryg)setTimeout(()=>{try{bgPlan(BG_SRC[r.op],ymd(new Date())).catch(()=>{})}catch(e){}},400);
   {const w=lineWarn(r,L);if(w)lwPlace(w);lineWarnLive(r)}}
   if(opt.bryg&&BG_INLINE&&BG_SRC[r.op]){const D=document.getElementById('dirs');D.className='bgDirs';const v=bgLineView(r,opt.want);D.replaceChildren(v.W);v.go();return}   /* (widok brygad zamiast kierunków) */
   const box=document.getElementById('dirs');
@@ -6405,7 +6406,7 @@ function runAge(){const el=document.getElementById('rpAge');if(!el)return;if(!RU
 function runTitle(d,lab,cls){const h=document.getElementById('mapTitle');if(!h)return;const s0=depStyle(d.r);h.classList.add('rpT');
   h.innerHTML=`<span class="mb ${s0.shape}${sqCls(d.r)}" style="background:${s0.bg};color:${s0.fg}">${esc(d.r.n)}</span>${d.head?`<span class="rpD">${esc(d.head)}</span>`:''}${lab?`<span class="rpL ${cls||''}">${esc(lab)}</span>`:''}`}
 function runVehHtml(d){const a=[];if(d.vlabel)a.push(`${esc(trS('Pojazd'))} <b>${esc(d.vlabel)}</b>`);if(d.brig)a.push(`${esc(trS('Brygada'))} <b>${esc(d.brig)}</b>`);
-  return `<span class="rpV">${a.length?a.join(' · ')+(d.vmodel?'<small class="rpM">'+esc(d.vmodel)+'</small>':''):`<small>${esc(trS('Brak danych o pojeździe'))}</small>`}</span>`}
+  if(d.dayLab)a.push(esc(d.dayLab));return `<span class="rpV">${a.length?a.join(' · ')+(d.vmodel?'<small class="rpM">'+esc(d.vmodel)+'</small>':''):`<small>${esc(trS('Brak danych o pojeździe'))}</small>`}</span>`}
 // the run window's ×: back to the page the run was opened from (the guide, the departures, a stop), not to the full map
 function runExit(){if(RUN.fromMap){const b=RUN.fromMap;closeRun();   // back to the stop and its board, where the run was chosen
     if(b&&b.vb){MAP.vb=b.vb;applyVB();renderLabels()}if(b&&b.pop)setTimeout(()=>reopenStopPop(b.pop),60);return}if(VEH.back){const b=VEH.back;VEH.back=false;closeRun();   // back to the live vehicles as they were: the lines chosen before (none: no line marked), the same place
@@ -6427,14 +6428,14 @@ async function runTickNR(d){let v=null;try{const V=await gdVehicles();v=V&&V.fin
   pn.innerHTML=`<div class="rpH">${runVehHtml(d)}<span class="rpAge" id="rpAge"></span><button type="button" class="mpX" aria-label="Zamknij">×</button></div><div class="rpNone">${INFO_IC.replace(/"26"/g,'"40"')}<p>${esc(trS('Brak informacji o trasie'))}</p></div>`;
   runAge();pn.querySelector('.mpX').onclick=runExit}
 async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);return}if(d.noRoute)return runTickNR(d);
-  const base=new Date();base.setHours(0,0,0,0);const nowM=(Date.now()-base)/60000;let dl=(d.delay||0)/60,gps=null;
+  const base=new Date();base.setHours(0,0,0,0);const nowM=d.noVeh?-1e6:(Date.now()-base)/60000;let dl=(d.delay||0)/60,gps=null;   /* (noVeh: kurs z rozkładu brygad innego dnia – sama trasa i godziny, bez pojazdu) */
   // ZTM Gdańsk: the vehicle's own position (a run from the guide's board: its vehicle found by line, start time and headsign)
-  if(!d.trip&&['gda','sop','gdy','all'].includes(city)){try{const V=await gpsVehicles();const b0=new Date();b0.setHours(0,0,0,0);
+  if(!d.noVeh&&!d.trip&&['gda','sop','gdy','all'].includes(city)){try{const V=await gpsVehicles();const b0=new Date();b0.setHours(0,0,0,0);
     const vid=d.veh&&/^z/.test(d.veh)?d.veh.slice(1):null;const veh=V&&(vid&&V.find(x=>String(x.vehicleId)===vid)||V.find(x=>String(x.routeShortName)===d.r.n&&Math.abs((Date.parse(x.scheduledTripStartTime)-b0)/60000-d.t0)<=2&&gdSameHead(x.headsign,d.head)));if(veh)d.trip=veh.scheduledTripStartTime}catch(e){}}
   // elsewhere (GTFS-RT vehicle positions: Poznań, Kraków, Praga): the run's vehicle by its id from the guide, or by line and start time
   let rtOnly=false,gdLive=false;
   const tri=['gda','sop','gdy','all'].includes(city);
-  if((!tri&&(VP_FEEDS[RT_GTFS[city]]||ZB_OPEN[city]||TU_VEH[city]))||(tri&&!d.trip)){try{const V=await gdVehicles();const R={r:d.r,ps:d.ps,off:d.off,head:d.head,t0:d.t0};
+  if(!d.noVeh&&((!tri&&(VP_FEEDS[RT_GTFS[city]]||ZB_OPEN[city]||TU_VEH[city]))||(tri&&!d.trip))){try{const V=await gdVehicles();const R={r:d.r,ps:d.ps,off:d.off,head:d.head,t0:d.t0};
     let v=d.veh&&V&&V.find(x=>x.id===d.veh);
     if(!v&&V){const C=V.filter(x=>x.line===d.r.n&&!x.start&&(x.up?zbOnRun(R,x)&&gdSameHead(x.head,d.head):Math.abs(x.t0-d.t0)<=3&&gdOnRun(R,x))).sort((a,b)=>(a.up?0:Math.abs(a.t0-d.t0))-(b.up?0:Math.abs(b.t0-d.t0)));v=C[0];if(v)d.veh=v.id}
     if(v&&!v.start){gps=[v.lat,v.lon];rtOnly=true;if(v.tid)d.tid=v.tid;RUN.fixT=v.ts||Date.now();d.vlabel=v.label||'';if(v.brig)d.brig=v.brig;if(v.model)d.vmodel=v.model;if(v.delay!=null)dl=v.delay/60}}catch(e){}}
@@ -6470,6 +6471,8 @@ async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);r
   const old=RUN.pos;RUN.pos={xy:sxy,gps:!!gps,dl,ang};if(!gps)RUN.fixT=null;
   if(old&&old.xy&&!RUN.first){const from=old.xy.slice(),to=sxy.slice(),dd=Math.hypot(to[0]-from[0],to[1]-from[1]);if(dd>0&&dd<3){cancelAnimationFrame(RUN.raf);const t0=performance.now();RUN.pos.xy=from;
     const step=now=>{if(!RUN.pos)return;const f=Math.min(1,(now-t0)/1200),e=f<.5?2*f*f:1-2*(1-f)*(1-f);RUN.pos.xy=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e];drawVeh();if(f<1)RUN.raf=requestAnimationFrame(step)};RUN.raf=requestAnimationFrame(step)}}
+  if(RUN.first&&d.noVeh){RUN.first=false;let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;P.forEach(X=>{if(!X)return;const [x,y]=proj(X[2],X[3]);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});   /* (kurs bez pojazdu: widok na całą trasę) */
+    const v=MAP.vb,pw=(x1-x0)*.12+.002,ph=(y1-y0)*.12+.002,w=x1-x0+2*pw,h=y1-y0+2*ph,k=Math.max(w/v.w,h/v.h),T2={w:v.w*k,h:v.h*k};T2.x=(x0+x1)/2-T2.w/2;T2.y=(y0+y1)/2-T2.h/2;if(RUN.fly){RUN.fly=false;mapFly(T2)}else{MAP.vb=T2;applyVB()}}
   if(RUN.first){RUN.first=false;const [x,y]=RUN.pos.xy;const v=MAP.vb,f=Math.min(1,.02/unitsPerPx()),T={x:x-v.w*f/2,y:y-v.h*f/2,w:v.w*f,h:v.h*f};if(RUN.fly){RUN.fly=false;mapFly(T)}else{MAP.vb=T;applyVB()}}
   else if(RUN.follow){cancelAnimationFrame(RUN.raf);RUN.pos.xy=sxy.slice();runCenter()}
   drawVeh();renderLabels();
@@ -6478,7 +6481,7 @@ async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);r
   document.getElementById('mapModal').classList.add('run');
   const s0=depStyle(d.r);let m=Math.round(dl);const live=!!tuD||(d.live||gps||bydLive)&&(!rtOnly||rtDelay)&&(!tri||!gps||gdLive);   // (ZTM Gdańsk's vehicle seen but no delay worked out: "na żywo", not a guess)
   // as on the guide's display: the line of the route, the stops passed dimmed, the next one marked; times with the delay
-  const nx=gps&&segJ!=null?segJ:Math.max(0,T.findIndex(t=>t>=nowM-.25));const last=d.ps.length-1;   // (the vehicle seen: the next stop by its position)
+  const nx=d.noVeh?-1:gps&&segJ!=null?segJ:Math.max(0,T.findIndex(t=>t>=nowM-.25));const last=d.ps.length-1;   // (the vehicle seen: the next stop by its position)
   if(tuD){const v=tuD[Math.min(nx,last)];if(v!=null)m=Math.round(v/60)}   // (the delay shown: at the next stop, as on its board)
   // (the stops on request marked with the hand, as everywhere)
   const RQ=(()=>{try{const L=CACHE[d.r.id],D=L&&L.dirs[d.di];return new Set(D?D.stops.filter(x=>x[2]).map(x=>x[0]):[])}catch(e){return new Set()}})();
@@ -6503,7 +6506,7 @@ function runCut(d,xy,segJ){const e=RUN.e;if(!e||!e.g||e.g.length<2||segJ==null)r
     const u=Math.max(0,Math.min(1,((xy[0]-A[0])*dx+(xy[1]-A[1])*dy)/l2));const px=A[0]+u*dx,py=A[1]+u*dy,dd=(px-xy[0])**2+(py-xy[1])**2;if(!best||dd<best.dd)best={dd,ci:i-1,pt:[px,py],dx,dy}}
   return best&&best.dd<9?best:null}
 /* (śledzony pojazd: bez numeru linii obok – numer jest w nagłówku i na liście przystanków) */
-function drawVeh(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapVeh');
+function drawVeh(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapVeh');if(RUN.d&&RUN.d.noVeh){if(g)g.remove();return}   /* (kurs bez pojazdu – z rozkładu brygad: sama trasa i godziny) */
   if(!RUN.d||!RUN.pos||MAP.view==='schema'){if(g)g.remove();return}
   if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapVeh'}if(svg.lastElementChild!==g)svg.appendChild(g);const k=unitsPerPx();const [x,y]=RUN.pos.xy;const s0=depStyle(RUN.d.r);
   // (ta sama wielkość i rysunek co pełny symbol pojazdu w pojazdach na żywo – wybranie nie powiększa ikony; zaznaczenie to tylko
@@ -12691,12 +12694,13 @@ async function bgList(){const main=document.getElementById('bgMain');if(!main)re
   if(!P){main.innerHTML='<div class="tdMsg">Brak danych o brygadach na ten dzień.</div>';return}
   const li=P.L.indexOf(r.n);const list=li<0?[]:P.B.filter(b=>b[2].some(t=>t[0]===li)).map(b=>[bgLabel(src,b,P),b]).sort((x,y)=>x[0].localeCompare(y[0],'pl',{numeric:true})).map(x=>x[1]);
   if(!list.length){main.innerHTML=`<div class="tdMsg">Linia ${esc(r.n)} nie kursuje tego dnia (brak brygad).</div>`;return}
-  const today=BG.date===ymd(new Date());const live=today?await bgVehicles(src):null;const fleet=live&&BG.fleet?await BG.fleet:null;
+  const today=BG.date===ymd(new Date());const live=null,fleet=null;   /* (lista od razu; pojazdy na żywo dokładane po wczytaniu – pobieranie pozycji trwało kilka sekund) */
+  const ds0=BG.date,rows=[];
   // (podsumowanie POD listą: liczba brygad, przewoźnik, stan danych na żywo)
   const head=document.createElement('div');head.className='bgFoot';
   const nB=`${list.length} ${list.length===1?'brygada':list.length%10>=2&&list.length%10<=4&&(list.length%100<10||list.length%100>=20)?'brygady':'brygad'}`;
-  const lvT=today?(live?'pojazdy na trasie według danych na żywo':src==='poz'||src==='krk'?'pozycje pojazdów na żywo nie są dostępne w tej chwili':src==='ztm'?'nie udało się pobrać pozycji pojazdów na żywo':''):'';
-  head.innerHTML=`<span class="bgFn">${esc(nB)}</span><span>${esc(r.op||'')}</span>`+(lvT?`<span class="${live?'bgFl':'bgFo'}">${esc(lvT)}</span>`:'');
+  const lvTx=lv=>today?(lv?'pojazdy na trasie według danych na żywo':src==='poz'||src==='krk'?'pozycje pojazdów na żywo nie są dostępne w tej chwili':src==='ztm'?'nie udało się pobrać pozycji pojazdów na żywo':''):'';
+  const headSet=(lv,pend)=>{const t=pend?'':lvTx(lv);head.innerHTML=`<span class="bgFn">${esc(nB)}</span><span>${esc(r.op||'')}</span>`+(t?`<span class="${lv?'bgFl':'bgFo'}">${esc(t)}</span>`:'')};headSet(null,today);
   const ul=document.createElement('ul');ul.className='bgList';
   list.forEach(b=>{const lab=bgLabel(src,b,P),T=b[2],id=b[0]+'|'+(b[3]||'');
     const it=document.createElement('li');it.className='bgItem';
@@ -12709,20 +12713,35 @@ async function bgList(){const main=document.getElementById('bgMain');if(!main)re
       (lines.length>1?`<span class="bgVeh">linie: ${lines.map(esc).join(', ')}</span>`:'')+(veh?`<span class="bgVeh">${veh}</span>`:'');
     const det=document.createElement('table');det.className='bgTrips';det.hidden=!BG.open.has(id);
     T.forEach(t=>{const tr=document.createElement('tr');const ln=P.L[t[0]];if(ln!==r.n)tr.className='oth';
+      // (kurs dotknięty: jego przebieg na mapie z godzinami na przystankach – widok kursu; pojazd tylko dziś i gdy jest)
+      tr.tabIndex=0;tr.setAttribute('role','button');tr.classList.add('bgTr');tr.onclick=()=>bgOpenTrip(t,P,ds0,tr,lab);tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bgOpenTrip(t,P,ds0,tr,lab)}};
       tr.innerHTML=`<td class="t">${fmtT(t[1])}</td><td></td><td>${esc(P.S[t[2]])} → ${esc(P.S[t[4]])}</td><td class="t">${fmtT(t[3])}</td>`;
       const lr=lineIn(ln);tr.children[1].appendChild(lr?chip(lr,'small',true):document.createTextNode(ln));det.appendChild(tr)});
     bt.onclick=()=>{const o=det.hidden;det.hidden=!o;bt.setAttribute('aria-expanded',String(o));if(o)BG.open.add(id);else BG.open.delete(id)};
     // (śledzenie brygady na mapie – tylko gdy pojazd jest teraz na trasie; inaczej przycisk wyszarzony)
-    const code=live?live[b[3]||b[0]]:null,tk=document.createElement('button');tk.type='button';tk.className='bgTrack';tk.disabled=!code;
+    const code=null,tk=document.createElement('button');tk.type='button';tk.className='bgTrack';tk.disabled=!code;
     tk.title=trS('Śledź na mapie');tk.setAttribute('aria-label',trS('Śledź na mapie')+' – '+lab);
     tk.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></svg>';
     if(code)tk.onclick=()=>bgTrack(code,r,tk);
-    it.append(bt,tk,det);ul.appendChild(it);
+    it.append(bt,tk,det);ul.appendChild(it);rows.push({b,bt,tk,lab});
     if(BG.want!=null){const z=t=>String(t).replace(/^0+(?=\d)/,''),last=String(lab).split(/[\/-]/).pop();if(z(last)===z(BG.want)||z(lab)===z(BG.want)){it.classList.add('bgWant');if(det.hidden)bt.click();BG.wantEl=it}}});
   main.replaceChildren(ul,head);
+  if(today)bgVehicles(src).then(async lv=>{if(!head.isConnected||BG.date!==ds0)return;headSet(lv);if(!lv)return;const fl=BG.fleet?await BG.fleet:null;
+    rows.forEach(({b,bt,tk,lab})=>{const code=lv[b[3]||b[0]];if(!code)return;const v=fl&&fl[code];const s2=document.createElement('span');s2.className='bgVeh';
+      s2.innerHTML=`<span class="live">● teraz</span> pojazd <b>${esc(code)}</b>`+(v?` – ${esc([v.brand,v.model].filter(Boolean).join(' '))}${v.productionYear?' ('+v.productionYear+')':''}`:'');
+      const old=[...bt.querySelectorAll('.bgVeh')].find(x=>/planowany tabor/.test(x.textContent));if(old)old.replaceWith(s2);else bt.append(s2);
+      tk.disabled=false;tk.onclick=()=>bgTrack(code,r,tk)})}).catch(()=>{});
   // (brygada z wyszukiwarki: rozwinięta i przewinięta do widoku; brak takiej – komunikat nad listą)
   if(BG.want!=null){const w=BG.want,el=BG.wantEl;BG.want=null;BG.wantEl=null;if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:'smooth'}));
     else{const m=document.createElement('p');m.className='bgMiss';m.textContent=trS('Nie ma brygady')+' '+r.n+'/'+w+'.';main.prepend(m)}}}
+// kurs brygady na mapie: ten kurs linii z rozkładu (dzień brygady, ten sam przystanek początkowy i odjazd ±1 min) → widok kursu
+async function bgOpenTrip(t,P,ds,el,lab){const lr=lineIn(P.L[t[0]]);if(!lr)return;let L;try{L=await loadRoute(lr.id)}catch(e){return}
+  const k=dayKeyOf(ds,L)||depDayKeys()[1][0],nm=String(P.S[t[2]]||'').replace(/\s+\d{2}$/,'');let best=null,bd=9;
+  L.dirs.forEach((d,di)=>{planOf(d,k).forEach(([t0,pi])=>{const [pat,off]=d.prof[pi],ps=(d._ids||(d._ids={}))[pat]||(d._ids[pat]=d.pats[pat].map(i=>d.stops[i][0]));
+    const e=Math.abs(t0+off[0]-t[1])+(nm&&sName(ps[0])!==nm?.5:0);if(e<bd){bd=e;best={r:lr,di,t0,ps,off,head:sName(ps[ps.length-1]),from:sName(ps[0]),t:t0+off[0]}}})});
+  if(!best||bd>1.6){if(el){el.classList.add('bgMissT');el.title=trS('Nie znaleziono tego kursu w rozkładzie linii.')}return}
+  {const n=new Date(),b0=new Date(n);b0.setHours(0,0,0,0);const nm=(n-b0)/60000,e=best.t0+best.off[best.off.length-1];if(ds!==ymd(n)||nm<best.t-3||nm>e+5)best.noVeh=true}
+  if(lab)best.brig=String(lab);if(ds!==ymd(new Date())){const D=dOf(ds);best.dayLab=D.toLocaleDateString(LANG==='cs'?'cs':LANG,{weekday:'long',day:'numeric',month:'numeric'})}   /* (pojazd tylko dla kursu jadącego teraz) */if(typeof navLink==='function')navLink();openRunOnMap(best,[])}
 // (śledzenie pojazdu brygady: pojazd o tym numerze taborowym z danych na żywo miasta → widok kursu na mapie, jak po dotknięciu pojazdu)
 async function bgTrack(code,r,btn){let V=[];try{V=await gdVehicles()||[]}catch(e){}
   const v=V.find(x=>String(x.label)===String(code)||String(x.id)===String(code));if(!v){if(btn){btn.disabled=true;btn.title=trS('Pojazd nie jest teraz widoczny na mapie.')}return}

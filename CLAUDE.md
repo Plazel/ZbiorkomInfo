@@ -414,3 +414,7 @@
 - **Zapowiedzi w Bratysławie – skróty w całości** (`GD_SAY_SK`, `gdSaySk` dla segmentów `sk`): lista ze wszystkich nazw przystanków data/ix/bts.json
   (MiÚ, Stn., nám., OC, ZŠ, BSK, SNP, P. Biskupice, Dev., V. hrdlo, T. P. Kolakoviča, II, „29. augusta”…). Nowe nazwy ze skrótami – sprawdzić
   skryptem z t/sksay.js (lista nazw z kropką albo ≥2 wielkimi literami) i dopisać.
+- **Brygady – kurs na mapie i lista bez czekania** (`bgOpenTrip`, `d.noVeh`): kliknięcie kursu w rozkładzie brygad otwiera widok kursu (kurs rozkładowy
+  linii najbliższy godzinie odjazdu, ±1,6 min, inaczej wiersz `.bgMissT`); poza czasem kursu albo w inny dzień `noVeh` – bez szukania pojazdu (runTick
+  bez GPS/gdVehicles, drawVeh nic nie rysuje), bez wyróżnionego następnego przystanku, widok na całą trasę, w nagłówku brygada (i dzień). Lista brygad
+  rysowana od razu – pozycje na żywo (`bgVehicles`, długie limity czasu) dopisywane później; plan brygad pobierany w tle po otwarciu linii. Test: t/bgtrip.js.
