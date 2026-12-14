@@ -2527,7 +2527,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797247151;
+const APP_BUILD=1797247648;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -9208,7 +9208,10 @@ const tmOk=()=>!!(window.ACC_ADMIN||(ACC.user&&!compOff('a.tm')));
 function compApply(){const h=document.documentElement;[...h.classList].filter(c=>c.startsWith('co-')).forEach(c=>h.classList.remove(c));
   COMP.forEach(([,L])=>L.forEach(([k])=>{if(compOff(k))h.classList.add('co-'+k.replace('.','-'))}));
   // (a section switched off and open now: back to the timetables)
-  const v=typeof NAV_CUR!=='undefined'?NAV_CUR:'';if(v&&compOff(v)){const t=document.querySelector('nav.rail [data-nav=tt]');if(t)t.click()}
+  /* (nie w trakcie logowania: konfiguracja wczytana przed kontem liczy rolę „gość” – dBoard/Hub otwarte z adresu zamykały się po
+      odświeżeniu, zanim konto (z innymi uprawnieniami) się wczytało; po zalogowaniu compApply wołane ponownie) */
+  const pend=!ACC.user&&!!(ACC.token||store.get('ztm.token',''))&&!['bad','out','nosrv','net','susp'].includes(ACC.state);
+  const v=typeof NAV_CUR!=='undefined'?NAV_CUR:'';if(v&&compOff(v)&&!pend){const t=document.querySelector('nav.rail [data-nav=tt]');if(t)t.click()}
   if(typeof navApply==='function')navApply()}
 // the settings for every visitor (logged in or not), read once at the start: the components, the approved proposals
 async function cfgLoad(){if(!RT_PROXY)return;try{const r=await fetch(RT_PROXY+'konto/konfig',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(r.ok){const j=await r.json();CFG.comp=j.comp||null;CFG.ok=Array.isArray(j.ok)?j.ok:[];CFG.ann=Array.isArray(j.ann)&&(j.ann.length||j.annSet)?j.ann:null;   /* (pusta lista bez znacznika zapisu: jeszcze nic nie zapisano – domyślne) */self.ANN_LIST=CFG.ann;annRefresh()}}catch(e){}compApply();if(typeof propApplyAll==='function')propApplyAll()}
@@ -11905,7 +11908,7 @@ window.addEventListener('resize',()=>{clearTimeout(navApply.t);navApply.t=setTim
 new MutationObserver(()=>{clearTimeout(navApply.m);navApply.m=setTimeout(navApply,30)}).observe(document.querySelector('nav.rail'),{subtree:true,attributes:true,attributeFilter:['hidden','aria-current']});
 function persOpen(){document.getElementById('persDlg').hidden=false;persRender()}
 function persRender(){const B=document.getElementById('persBody');if(!B||document.getElementById('persDlg').hidden||!ACC.user)return;const c=persCfg(),nav=document.querySelector('nav.rail');
-  const items=[...nav.querySelectorAll('[data-nav]:not([data-nav=more])')].filter(b=>!b.hidden||b.classList.contains('navOff'));
+  const items=[...nav.querySelectorAll('[data-nav]:not([data-nav=more])')].filter(b=>(!b.hidden||b.classList.contains('navOff'))&&!(typeof compOff==='function'&&compOff(b.dataset.nav)));   /* (sekcja wyłączona przez administratora w „Dostępnych komponentach” – bez pozycji w personalizacji: była na liście, ale nigdy na pasku) */
   const nerd=document.querySelector('label[for=toolsSw]');if(nerd)document.getElementById('persKeep').append(nerd);
   B.innerHTML=`<ul class="persList"></ul>
     <span id="persNerd"></span><div class="accRow persRst"><button type="button" class="accBtn" id="persReset">${esc(trS('Przywróć domyślne'))}</button></div>`;

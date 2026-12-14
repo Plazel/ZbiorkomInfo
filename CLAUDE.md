@@ -404,3 +404,8 @@
   rysowane wprost (9 kolumn, V do połowy). Grubość: przy dx=2 zawsze `dy=1` (poziome 3-diodowe przy dużych), numer linii `build(N_SK,null,19,2,2)`
   – ta sama grubość. Test: t/dbth4.js, t/dbth5.js, t/dbth2.js.
 - **Wybór roli pod nagłówkiem** (`.admRole` w kolumnie); w okienku masowym „Kolejność” w wierszu nagłówka (`.admBkTop .admRole` w wierszu).
+- **Odświeżenie na dBoard/Hubie przenosiło do Rozkładów**: cfgLoad (konfiguracja komponentów) przychodzi PRZED kontem – compApply liczył rolę
+  „gość” i dla sekcji wyłączonej gościom klikał Rozkłady. Teraz w trakcie logowania (token, brak ACC.user) bez przekierowania; po zalogowaniu
+  compApply ponownie, już z rolą konta. Test: t/navdbd6.js (ślad wywołań closeTool / kliknięcia Rozkładów), t/navdbd7.js.
+- **Personalizacja paska pokazywała sekcje wyłączone przez administratora** („Dostępne komponenty”, klasa `co-…` ukrywa przycisk) – Hub był
+  na liście, ale nigdy na pasku. persRender pomija sekcje z `compOff`.
