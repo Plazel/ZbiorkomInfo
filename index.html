@@ -2527,7 +2527,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797247648;
+const APP_BUILD=1797258028;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5324,7 +5324,18 @@ const gdSayAs=t=>t.replace(/[A-Za-zÀ-ž]+/g,w=>GD_SAY_AS[w]||w);
 // (Bratysława: „OC” w nazwach przystanków to obchodné centrum – centrum handlowe; czytane w całości po słowacku)
 // (nazwa z miejscowością na początku – „Krynica Słotwińska - Sielanka”: po miejscowości opadający ton jak po dwukropku, przy łączniku przerwa)
 const gdTownSay=(t,name)=>{const ts=typeof townSplit==='function'&&name&&townSplit(name);return ts&&!/^(PKP|SKM|PKM|PKS)(\s*\/?\s*(PKP|SKM|PKM|PKS))*$/.test(ts[1])&&t.includes(name)?t.split(name).join(ts[0]+': '+ts[1].replace(/\s*[-–]\s*/g,' – ')):t};
-function gdSegs(kind,name,isLast,req,zc){return gdSegs0(kind,name,isLast,req,zc).map(([t,l])=>[l==='pl'?gdSayFix(gdTownSay(t,name)):l==='cs'?t.replace(/\blinky S\b/g,'linky es'):l==='sk'?t.replace(/(?<!\p{L})OC(?!\p{L})/gu,'obchodné centrum'):t,l])}
+// (Bratysława: skróty w nazwach przystanków czytane w całości po słowacku – lista ze wszystkich nazw data/ix/bts.json; najpierw dłuższe)
+const W_=x=>new RegExp('(?<![\\p{L}.])'+x+'(?![\\p{L}])','gu');
+const GD_SAY_SK=[[W_('MiÚ'),'Miestny úrad'],[W_('Stn\\.\\s*ÚNS'),'Stanica ústredná nákladná stanica'],[W_('Stn\\.'),'Stanica'],[W_('Pod Dev\\.'),'Pod Devínskou'],[W_('Dev\\.'),'Devínska'],
+  [W_('Nem\\.'),'Nemocnica'],[W_('PD'),'Poľnohospodárske družstvo'],[W_('P\\.\\s*Biskupice'),'Podunajské Biskupice'],[W_('Záh\\.'),'Záhorská'],[W_('V\\.\\s*hrdlo'),'Vlčie hrdlo'],
+  [W_('T\\.\\s*P\\.\\s*Kolakoviča'),'Tomislava Poglajena Kolakoviča'],[W_('Nám\\.\\s*A\\.'),'Námestie Andreja'],[W_('Nám\\.\\s*Ľ\\.'),'Námestie Ľudovíta'],[W_('Nám\\.'),'Námestie'],[W_('nám\\.'),'námestie'],
+  [W_('sv\\.'),'svätého'],[W_('nábr\\.'),'nábrežie'],[W_('Slov\\.\\s*nár\\.'),'Slovenský národný'],[W_('Nár\\.\\s*onkol\\.'),'Národný onkologický'],[W_('Ekonom\\.'),'Ekonomická'],
+  [W_('Prezident\\.'),'Prezidentská'],[W_('Shop\\.'),'Shopping'],[W_('vod\\.'),'vodných'],[W_('OC'),'obchodné centrum'],[W_('DK'),'Dom kultúry'],[W_('ZŠ'),'Základná škola'],
+  [W_('Úrad BSK'),'Úrad Bratislavského samosprávneho kraja'],[W_('BSK'),'Bratislavský samosprávny kraj'],[W_('SR'),'Slovenskej republiky'],[W_('SNP'),'Slovenského národného povstania'],
+  [W_('SND'),'Slovenské národné divadlo'],[W_('STU'),'Slovenská technická univerzita'],[W_('NÚSCH'),'Národný ústav srdcových a cievnych chorôb'],[W_('ČOV'),'Čistiareň odpadových vôd'],
+  [W_('MVE'),'Malá vodná elektráreň'],[W_('VE'),'Vodné elektrárne'],[W_('NKD'),'en ká dé'],[W_('II'),'dva'],[/(?<!\d)29\.\s*augusta/g,'dvadsiateho deviateho augusta'],[/(?<!\d)8\.\s*mája/g,'ôsmeho mája']];
+const gdSaySk=t=>GD_SAY_SK.reduce((x,[a,b])=>x.replace(a,b),t);
+function gdSegs(kind,name,isLast,req,zc){return gdSegs0(kind,name,isLast,req,zc).map(([t,l])=>[l==='pl'?gdSayFix(gdTownSay(t,name)):l==='cs'?t.replace(/\blinky S\b/g,'linky es'):l==='sk'?gdSaySk(t):t,l])}
 // a stop's name as said: in Krynica and Muszyna the town apart from the place in it ("Muszyna, Granica", not "Muszynagranica";
 // a station, "… PKP", said in one go), the numbers I and II as words, and with the voice going down at its end (a full stop)
 // dzielnice i osiedla Trójmiasta oraz miejscowości wokół – pierwszy człon nazw typu „Łostowice Świętokrzyska”, „Sopot Kamienny Potok”

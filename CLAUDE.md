@@ -409,3 +409,6 @@
   compApply ponownie, już z rolą konta. Test: t/navdbd6.js (ślad wywołań closeTool / kliknięcia Rozkładów), t/navdbd7.js.
 - **Personalizacja paska pokazywała sekcje wyłączone przez administratora** („Dostępne komponenty”, klasa `co-…` ukrywa przycisk) – Hub był
   na liście, ale nigdy na pasku. persRender pomija sekcje z `compOff`.
+- **Zapowiedzi w Bratysławie – skróty w całości** (`GD_SAY_SK`, `gdSaySk` dla segmentów `sk`): lista ze wszystkich nazw przystanków data/ix/bts.json
+  (MiÚ, Stn., nám., OC, ZŠ, BSK, SNP, P. Biskupice, Dev., V. hrdlo, T. P. Kolakoviča, II, „29. augusta”…). Nowe nazwy ze skrótami – sprawdzić
+  skryptem z t/sksay.js (lista nazw z kropką albo ≥2 wielkimi literami) i dopisać.
