@@ -418,3 +418,24 @@
   linii najbliższy godzinie odjazdu, ±1,6 min, inaczej wiersz `.bgMissT`); poza czasem kursu albo w inny dzień `noVeh` – bez szukania pojazdu (runTick
   bez GPS/gdVehicles, drawVeh nic nie rysuje), bez wyróżnionego następnego przystanku, widok na całą trasę, w nagłówku brygada (i dzień). Lista brygad
   rysowana od razu – pozycje na żywo (`bgVehicles`, długie limity czasu) dopisywane później; plan brygad pobierany w tle po otwarciu linii. Test: t/bgtrip.js.
+- **Hub 2 – układ na komputerze (12.2026)**: nagłówek (powitanie, data, pogoda, zegar), siatka `.h2Grid` – kolumna główna `.h2Main`
+  (najbliżej, przystanki, zmiany w ruchu, ulubione) i boczna `.h2Side` 300–360 px (przypomnienia, notatki, kalendarz), kolejność z `u.h2.order`
+  w obrębie kolumny. Każda sekcja = jeden panel z nagłówkiem `.h2H` w środku (dawne „etykiety” na tle i kolumny CSS dawały różne odcienie i dziury);
+  tablice przystanków w siatce `auto-fit minmax(290px,1fr)` rozdzielone liniami, 4 odjazdy (`HUB.nDep`) od 1000 px. Na tle: panele 91 % `--bg` +
+  rozmycie; reguła `#tdHub.hubHasBg .hubW{background:var(--hubGlass)!important}` dotyczy też sekcji Huba 2 – nadpisana selektorem `.h2 .h2S.hubW`.
+  Edycja: jeden panel (Sekcje | Twoje przystanki), stopka z „Dodaj widżet” i „Gotowe”. Test: t/hubnow.js (szer. wys. motyw tło [e]), t/hubint.js.
+- **Trzy kropki zawsze ostatnie**: `#topMoreW{order:99}` w `.themebar`; topFull w mKomputerze wstawiany przed `#topMoreW` (wcześniej przed
+  `.langWrap`, która jest już w menu – przycisk lądował za kropkami). Test: t/dots.js (żaden przycisk paska na prawo od kropek, wszystkie sekcje).
+- **Menu ⋮ – jedno miejsce na ikonę** (20×20, `.plus>:first-child`): flaga języka (22 px) i litera motywu „A” przesuwały napis.
+- **Konta – zaznaczanie zawsze**: pierwsza wąska kolumna z polami wyboru (`.admCkC`, w nagłówku „zaznacz wszystkie” `#admSelAll`), „Usuń konta”
+  i „Kody jednorazowe (PDF)” stale w nagłówku (nieaktywne bez zaznaczenia), „Dodaj konto” = okno masowego tworzenia (z „Wczytaj konta”), bez
+  „Nowe konto”/paska zaznaczania. Reguły telefonu `nth-child` przesunięte o 1 i zawężone do `#tdAdm` (tabela okna `.admBulkL` też ma klasę admT).
+  Tabela w oknie dodawania widoczna od początku, stała wysokość (`.admBulk .admBulkW`). Test: t/accnew.js.
+- **Mapa – przystanki ukryte w kadrze**: (1) przystanki obsługiwane tylko przez warianty (Chełm Witosa) nie trafiały do `stopG` – buildStopSyms
+  brał tylko `M.d`; teraz też `M.vr[].s` i `M.ve`; (2) zespół peronów o tej samej nazwie (do 6 j. od siebie) wybierany do kadru po środku zespołu –
+  perony w kadrze znikały, gdy środek był poza nim (zwłaszcza po przybliżeniu). Teraz po zasięgu peronów `G.bb`. Test: t/mst3.js (6 miejsc ×
+  7 przybliżeń: każdy przystanek/peron w kadrze ma symbol), t/mst4.js (kółko myszy).
+- **Koraliki**: odgałęzienie bez połączenia z linią kończy się w środku kropki (nie `pad` dalej); wersja szeroka usunięta (`WIDE=false`), zamiast
+  wyboru wersji przełącznik „Pokazuj nazwy ulic” (`ztm.korVer` c/n); nazwa pliku w oknie podglądu ukryta (`.pdfPvN`); w Zarządzaniu koraliki zawsze
+  dla każdego przystanku (`korMake(J,fmt,true)`). Test: t/k6.js (linia 6, Chełm Witosa), t/kexp.js.
+- **propApplyAll przed indeksem** (cfgLoad wcześniej niż IDX) wołał route → renderLine z IDX=null – teraz tylko przy wczytanym indeksie.

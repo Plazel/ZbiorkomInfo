@@ -1247,6 +1247,8 @@ NLNO = {
     'Tej operacji nie można cofnąć.': ('Dit kan niet ongedaan worden gemaakt.', 'Dette kan ikke angres.'),
     'Usuwanie…': ('Verwijderen…', 'Sletter…'),
     'Nie udało się usunąć części kont:': ('Sommige accounts konden niet worden verwijderd:', 'Noen kontoer kunne ikke slettes:'),
+    'Dodaj konto': ('Account toevoegen', 'Legg til konto'),
+    'Pokazuj nazwy ulic': ('Straatnamen tonen', 'Vis gatenavn'),
 }
 
 WEEKDAYS_NLNO = {

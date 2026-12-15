@@ -1179,6 +1179,8 @@ ROWS = [
     ('W dół', 'Move down', 'Nach unten', 'Nadol', 'Dolů'),
     ('Dodaj przystanek', 'Add a stop', 'Haltestelle hinzufügen', 'Pridať zastávku', 'Přidat zastávku'),
     ('Gotowe', 'Done', 'Fertig', 'Hotovo', 'Hotovo'),
+    ('Dodaj konto', 'Add account', 'Konto hinzufügen', 'Pridať účet', 'Přidat účet'),
+    ('Pokazuj nazwy ulic', 'Show street names', 'Straßennamen anzeigen', 'Zobrazovať názvy ulíc', 'Zobrazovat názvy ulic'),
     ('Zaznacz konta', 'Select accounts', 'Konten auswählen', 'Vybrať účty', 'Vybrat účty'),
     ('Zaznacz wszystkie', 'Select all', 'Alle auswählen', 'Vybrať všetky', 'Vybrat vše'),
     ('Usuń konta', 'Delete accounts', 'Konten löschen', 'Odstrániť účty', 'Smazat účty'),
