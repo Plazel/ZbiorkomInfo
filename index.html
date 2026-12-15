@@ -1021,6 +1021,9 @@ html #pdfBtn,html #korGo{border:1px solid var(--line)!important;border-radius:0!
 .depBtn.primary{background:var(--d-acc);border-color:var(--d-acc);color:var(--d-bar)}
 .depModal.light .depBtn.primary{color:#fff}.dEmpty .depBtn.primary,.depModal.light .dEmpty .depBtn.primary{background:var(--brand,#d71920);border-color:var(--brand,#d71920);color:#fff}
 .depDlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
+/* zmienne --d-* (okna, pola, przyciski) domyślnie z kolorów strony – wcześniej były tylko w .depModal i okna poza tablicą Odjazdów
+   (np. Tło w Hubie) wychodziły przezroczyste; .depModal i .depModal.light nadpisują je swoimi */
+:root{--d-panel:var(--bg);--d-bg:var(--bg);--d-fg:var(--fg);--d-line:var(--line);--d-in:var(--bg);--d-dim:var(--muted);--d-sep:var(--line);--d-acc:var(--fg);--d-head:var(--panel);--d-bar:var(--bg);--d-row:var(--bg);--d-row2:var(--panel);--d-alert:var(--alert)}
 .depDlg[hidden]{display:none}
 .depBox{width:min(760px,100%);max-height:min(88vh,820px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--d-panel);color:var(--d-fg);border:1px solid var(--d-line);box-shadow:0 20px 60px rgba(0,0,0,.4);font-size:15px}
 .depHead{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 10px}
@@ -2542,7 +2545,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797295344;
+const APP_BUILD=1797295756;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -11306,9 +11309,28 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
     const part = (a, b, n) => n <= 0 ? [] : shrinkOrGrow(rows.slice(a, b), n);
     return [...part(0, 4, asc), ...part(4, 13, xh), ...part(13, 16, desc)];
   }
+  // powiększanie w pionie: powielane tylko wiersze bez poziomej kreski (pionowe, ukośne) – kreski poziome zostają pojedyncze
+  // (po pogrubieniu wszystkie tej samej grubości; wcześniej najbliższy sąsiad podwajał je losowo: środek E i A grubszy niż góra,
+  // wcięcia w B, schodki ukośnych N, Z, K różnej długości); dodatkowe wiersze rozdzielane równo i symetrycznie (lustro góra–dół)
+  function growRows(rows, th) {
+    const h = rows.length, E = th - h; if (E <= 0) return rows;
+    const bar = r => /###/.test(r), G = []; rows.forEach((r, i) => { if (!bar(r)) G.push(i); });
+    if (!G.length) return null;
+    const n = G.length, add = new Array(h).fill(0), base = Math.floor(E / n); let rem = E - base * n;
+    G.forEach(i => add[i] = base);
+    // reszta: pary symetryczne (k, n-1-k) rozłożone równo od środka na zewnątrz; nieparzysta – środkowy wiersz (gdy n nieparzyste)
+    const pick = [], half = Math.floor(n / 2);
+    if (rem % 2 && n % 2) { pick.push(half); rem--; }
+    const pairs = Math.floor(rem / 2), cand = []; for (let k = 0; k < half; k++) cand.push(k);
+    for (let j = 0; j < pairs && cand.length; j++) { const k = cand[Math.min(cand.length - 1, Math.floor((j + 0.5) * half / Math.max(1, pairs)))]; cand.splice(cand.indexOf(k), 1); pick.push(k, n - 1 - k); }
+    let left = E - base * n - pick.length; for (let k = half; left > 0 && k < n; k++) if (!pick.includes(k)) { pick.push(k); left--; } for (let k = 0; left > 0 && k < n; k++) if (!pick.includes(k)) { pick.push(k); left--; }
+    pick.forEach(k => add[G[k]]++);
+    const out = []; rows.forEach((r, i) => { for (let j = 0; j <= add[i]; j++) out.push(r); });
+    return out;
+  }
   function shrinkOrGrow(rows, th) {
     const h = rows.length, w = rows[0].length;
-    if (th >= h) return rescale(rows, w, th);
+    if (th >= h) return growRows(rows, th) || rescale(rows, w, th);
     const out = [];
     // (pasma wierszy dolnej połowy = lustro górnej: inaczej litery symetryczne traciły symetrię – O spłaszczone u dołu,
     //  dolny ogonek S krótszy niż górny; środkowe pasmo przy nieparzystej wysokości – symetrycznie wokół środka)
@@ -11339,6 +11361,29 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
       return i === n - 2 ? '#'.repeat(Wt) : stem;
     });
   }
+  // ukośne litery (N, Z, K) w dużych napisach rysowane wprost w docelowej wielkości (linia z równymi schodkami) – ze szkieletu 13-wierszowego
+  // po powiększeniu ukośna miała schodki różnej długości i zgrubienia (N: 2,3,1,3…; K: „###...#####” przy końcach ramion)
+  function diagSk(k, W, H, dx) {
+    if (H < 11 || W < 5 || !'NZK'.includes(k)) return null;
+    const g = Array.from({ length: H }, () => new Array(W).fill('.')), set = (x, y) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = '#'; };
+    const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) set(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)); };
+    if (k === 'N') { line(0, 0, 0, H - 1); line(W - 1, 0, W - 1, H - 1); line(0, 0, W - 1, H - 1); }
+    else if (k === 'Z') { line(0, 0, W - 1, 0); line(0, H - 1, W - 1, H - 1); line(W - 1, 1, 0, H - 2); }
+    else if (k === 'K') { const m = Math.floor((H - 1) / 2), j = Math.min(W - 2, dx + 1); line(0, 0, 0, H - 1); line(W - 1, 0, j, m); line(j, m, W - 1, H - 1); }
+    return g.map(r => r.join(''));
+  }
+  // R i Q w dużych napisach: górna część / owal ze szkieletu, noga R i ogonek Q dorysowane linią (powiększone schodki były nierówne)
+  function legFix(k, rows, dx) {
+    const H = rows.length, W = rows[0].length; if (H < 11 || W < 5 || (k !== 'R' && k !== 'Q')) return rows;
+    const g = rows.map(r => r.split('')), set = (x, y) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = '#'; };
+    const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) set(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)); };
+    if (k === 'R') { let m = -1; for (let y = 1; y < H - 2; y++) if (/###/.test(rows[y]) && y > H / 3) { m = y; break; } if (m < 0) return rows;
+      for (let y = m + 1; y < H; y++) for (let x = 1; x < W; x++) g[y][x] = '.';
+      line(Math.max(dx + 1, Math.round((W - 1) / 2) - 1), m + 1, W - 1, H - 1); }
+    else { const q = Math.max(2, Math.round(H / 4));
+      line(Math.round((W - 1) / 2), H - 1 - q, W - 1, H - 1); }
+    return g.map(r => r.join(''));
+  }
   function dispFont(h, dx, f) {
     const key = 'D' + h + '_' + dx + '_' + f;
     if (FONTS[key]) return key;
@@ -11351,7 +11396,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
       if (isLetter(k) && w === 7 && !(tw6 % 2 && tw6 >= 7)) { r = DISP6[k]; w = 6; }
       let tw = isLetter(k) && w >= 6 ? tw6 : Math.max(w, Math.round(w * f * h / 6));
       if (k === 'W' || k === 'M') tw += dx >= 2 ? 4 : dx === 1 ? 2 : 0;   /* (przy kreskach 2-diodowych też szersze o 2 – środek M zlewał się w blok) */   /* (kreski 3-diodowe: W i M szersze – inaczej trzy pionowe zlewały się w blok) */
-      glyphs[k] = embolden(toBmp(widen(shrinkOrGrow(r, h - dy), tw)), dx, dy);
+      glyphs[k] = embolden(toBmp(diagSk(k, tw, h - dy, dx) || legFix(k, widen(shrinkOrGrow(k === 'Q' && h - dy >= 11 ? DISP_SK.O : r, h - dy), tw), dx)), dx, dy);
     }
     /* (małe napisy z kreskami 2-diodowymi – np. dwa równe wiersze: M i W ze szkieletu wychodziły z pełnym wierszem w środku (blok);
         rysowane wprost, 9 kolumn: V do połowy wysokości) */
@@ -11646,7 +11691,7 @@ function dpbInit(){if(DPB)return DPB;DPB=(() => {
     return { grid, notes, sizes, floats, areaL };
   }
 
-  return { W, H, render, PICTOS, luminance, FONTS };
+  return { W, H, render, PICTOS, luminance, FONTS, dispFont };
 })();
 return DPB}
 // ---- dBoard (for nerds): the front destination display of a bus – a 200 × 24 LED matrix after those of DPB Bratislava: the line

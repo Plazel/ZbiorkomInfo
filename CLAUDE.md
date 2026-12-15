@@ -439,3 +439,12 @@
   wyboru wersji przełącznik „Pokazuj nazwy ulic” (`ztm.korVer` c/n); nazwa pliku w oknie podglądu ukryta (`.pdfPvN`); w Zarządzaniu koraliki zawsze
   dla każdego przystanku (`korMake(J,fmt,true)`). Test: t/k6.js (linia 6, Chełm Witosa), t/kexp.js.
 - **propApplyAll przed indeksem** (cfgLoad wcześniej niż IDX) wołał route → renderLine z IDX=null – teraz tylko przy wczytanym indeksie.
+- **Przezroczyste okna (powracało)**: `.depBox` i pola/przyciski okien biorą kolory ze zmiennych `--d-*`, a te były zdefiniowane tylko w
+  `.depModal` (tablica Odjazdów) – okno dodane do `<body>` bez nadpisania (np. Tło w Hubie) miało tło `transparent`. Teraz `:root` ma
+  domyślne `--d-*` z kolorów strony. Test: t/varscan.js (reguły `background:var(--x)` z niezdefiniowaną zmienną w `:root` – dozwolone tylko
+  zmienne ustawiane przez swój pojemnik: --lc, --bH, --sB, --bR, --sR, --sM, --g, --hubGlass), t/dlgbg.js.
+- **dBoard – powiększanie liter (12.2026)**: szkielety 13-wierszowe powiększane `growRows` – powielane tylko wiersze bez poziomej kreski
+  (`###`), równo i symetrycznie; wcześniej najbliższy sąsiad podwajał losowo poziome kreski (środek E/A grubszy niż góra, wcięcie w B).
+  N, Z, K od 11 wierszy rysowane wprost linią (`diagSk`), noga R i ogonek Q dorysowane (`legFix`, Q z owalu O). Test: t/dbglyph.js
+  (zrzut glifów krojów `D…` – `dpbInit().dispFont` udostępnione), t/dbascii.py, t/dbsheet.py; wysokość wszystkich wielkich liter = cap (t/dbchk.py).
+  t/sym.js zgłasza 4 przypadki w stałych krojach (L Z, M S/H, B z) – parzystość wysokości/szerokości, nie do usunięcia bez zmiany wymiarów.
