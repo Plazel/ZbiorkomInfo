@@ -472,3 +472,6 @@
 - **Pasek komunikatów w rozkładzie linii** (`.lhead .lineWarn`) wygląda jak pasek nad listą linii (`.alertBar`): szare tło
   `color-mix(fg 5%)`, kreska 4 px `--alert`/`--info`, ikona 20 px, tekst .97rem/500, `line-height` 1,4 (reguła `.lineWarn b{line-height:1.7}`
   podnosiła wysokość). Test: t/lwbar.js (atrapa `ztmAlerts`, obie wysokości przy tekście w jednym wierszu ≈ 40 px).
+- **Podgląd PDF (`pvDlg`) – wszystkie podglądy**: okno prawie na cały ekran (`calc(100vw-48px)` × `calc(100dvh-48px)`, nad paskiem górnym,
+  z-index 9100), bez przycisku Drukuj (kod obsługi zostaje, `prB` może nie istnieć); kółko – zwykłe przewijanie, Ctrl/⌘ + kółko (i uszczypnięcie
+  gładzika) – powiększanie wokół kursora, lewy przycisk + przeciąganie – przesuwanie zawsze (nie tylko po powiększeniu). Test: t/pvnav.js.
