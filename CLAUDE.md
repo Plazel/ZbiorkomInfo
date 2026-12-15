@@ -456,3 +456,4 @@
   przełączenie przenosi wpisane osoby). Tabela przebudowywana przy każdym wpisaniu – fokus i zaznaczenie przywracane po `data-r`/`data-f`.
   Błędy: `accApi` dokłada `e.ec` (pole `error` odpowiedzi workera), `admErrWhy` → ikona informacji `.admWhy` z `title` (okienko podpowiedzi);
   błąd po utworzeniu konta (nadawanie kodu) – „Nie udało się nadać kodu.”, nie „utworzyć konta”. Test: t/bulktab.js, t/bulk.js.
+  W trybie tabeli bez nagłówka „Imiona i nazwiska”; w trybie listy tabela przewija się na dół, gdy przybywa osób (t/bulkscr.js).
