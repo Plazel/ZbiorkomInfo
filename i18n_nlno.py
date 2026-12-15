@@ -1249,6 +1249,8 @@ NLNO = {
     'Nie udało się usunąć części kont:': ('Sommige accounts konden niet worden verwijderd:', 'Noen kontoer kunne ikke slettes:'),
     'Dodaj konto': ('Account toevoegen', 'Legg til konto'),
     'Pokazuj nazwy ulic': ('Straatnamen tonen', 'Vis gatenavn'),
+    'Tworzenie kont': ('Accounts aanmaken', 'Oppretter kontoer'),
+    'Usuwanie kont': ('Accounts verwijderen', 'Sletter kontoer'),
 }
 
 WEEKDAYS_NLNO = {

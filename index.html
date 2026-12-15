@@ -2545,7 +2545,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797295756;
+const APP_BUILD=1797295887;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -9117,6 +9117,11 @@ const BATCH={rids:[],dirs:{},out:null,run:0};
 const SELALL_IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M6.5 9.5l2.2 2.2 4-4.4"/><path d="M8 20h11a2 2 0 0 0 2-2V8"/></svg>';
 const selAllSet=(b,allOn)=>{const t=trS(allOn?'Odznacz widocznych':'Zaznacz widocznych');b.innerHTML=SELALL_IC;b.title=t;b.setAttribute('aria-label',t);b.classList.add('icoBtn');b.classList.toggle('on',!!allOn)};
 // okienko postępu na środku strony (jak w NetworkMakerze): kółko, tytuł, pasek z procentem
+// okna nakładane w kolejności otwierania: nowe okno (podgląd PDF, potwierdzenie, postęp) zawsze nad tym, z którego je otwarto
+// (stałe z-index różnych okien – np. okno kont 9000, podgląd PDF 70 – chowały nowe okno pod starym)
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||!n.matches('.depDlg,.alertDlg,.progDlg,.updDlg'))continue;
+  let top=0;for(const o of document.body.children)if(o!==n&&o.matches('.depDlg,.alertDlg,.progDlg,.updDlg')){const z=+getComputedStyle(o).zIndex||0;if(z>top)top=z}
+  const own=+getComputedStyle(n).zIndex||0;if(top>=own)n.style.zIndex=String(top+1)}}).observe(document.body,{childList:true});
 function progDlg(title){const D=document.createElement('div');D.className='progDlg';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');
   D.innerHTML=`<div class="progBox" role="status"><span class="progSpin" aria-hidden="true"></span><b></b><div class="progBar"><i></i></div><span class="progPct">0%</span></div>`;
   D.querySelector('b').textContent=title;document.body.appendChild(D);const bar=D.querySelector('.progBar i'),pct=D.querySelector('.progPct'),tt=D.querySelector('b');
@@ -9528,16 +9533,16 @@ function admBulkDlg(){const st={txt:'',man:{},role:'driver',lf:false};
       tr.children[0].textContent=p.fn;tr.children[1].textContent=p.ln;const i=tr.querySelector('input');i.value=N[k];
       i.oninput=()=>{const v=i.value.toLowerCase().replace(/\s+/g,'');if(v!==i.value){const c=i.selectionStart;i.value=v;try{i.setSelectionRange(c,c)}catch(e){}}st.man[k]=v;N[k]=v;check()};TB.append(tr)});check()};
   T.oninput=()=>{st.man={};draw()};T.focus();B.querySelector('#admBkImp').onclick=admImport;   /* (wczytanie kont z pliku eksportu – w oknie dodawania) */
-  go.onclick=async()=>{go.disabled=true;T.disabled=true;B.querySelectorAll('[data-ar],[data-lf],.admBulkN').forEach(x=>x.disabled=true);const out=[];
-    for(let k=0;k<P.length;k++){M.textContent=trS('Tworzenie…')+' '+(k+1)+' / '+P.length;const p=P[k];let name=N[k],row={fn:p.fn,ln:p.ln,login:name,pw:'',err:''};
+  go.onclick=async()=>{go.disabled=true;T.disabled=true;B.querySelectorAll('[data-ar],[data-lf],.admBulkN').forEach(x=>x.disabled=true);const out=[],pg=progDlg(trS('Tworzenie kont'));pg.set(0,P.length);
+    for(let k=0;k<P.length;k++){const p=P[k];let name=N[k],row={fn:p.fn,ln:p.ln,login:name,pw:'',err:''};
       try{const r=await accApi('admin/konta',{method:'POST',body:{name,fn:p.fn,ln:p.ln,role:st.role}});const a=Object.assign({},r);delete a.token;if(Array.isArray(ACC.admin))ACC.admin.push(a);
         // (nazwa zajęta jako login przez konto innego administratora – kolejny numer)
         for(let t=0;t<12;t++){try{const h=await accApi('admin/konta/'+a.id+'/haslo',{method:'POST'});row.login=h.login||name;row.pw=h.password;a.auth='pw';a.pwTmp=true;a.name=row.login;break}
           catch(e){if(e.st!==409)throw e;const m=name.match(/^(.*?)(\d*)$/);name=m[1]+admNum((+m[2]||0)+1);const u=await accApi('admin/konta/'+a.id,{method:'PUT',body:{name}});Object.assign(a,u)}}
         if(!row.pw)row.err=trS('Nie udało się nadać kodu.')}
       catch(e){row.err=trS('Nie udało się utworzyć konta.')}
-      out.push(row)}
-    admTable();admBulkDone(out)};
+      out.push(row);pg.set(k+1,P.length)}
+    pg.close();admTable();admBulkDone(out)};
   draw()}
 function admBulkDone(R,ttl){const ok=R.filter(r=>r.pw),bad=R.filter(r=>!r.pw);
   const B=admDlg(trS(ttl||'Dodaj konto'),`<p class="hint">${esc(trS(ttl?'Nowe kody:':'Utworzone konta:'))} ${ok.length}${bad.length?' · '+esc(trS('nieudane:'))+' '+bad.length:''}</p>
@@ -9554,8 +9559,8 @@ async function admDelGo(){const L=(Array.isArray(ACC.admin)?ACC.admin:[]).filter
   if(!use.length){await uiAsk(trS('Usuń konta'),trS('Konta administratorów usuwa się pojedynczo (Dane osoby → Usuń konto).'),'OK');return}
   const msg=trS('Usunąć zaznaczone konta i wszystkie ich dane?')+' ('+use.length+')'+(adm.length?' '+trS('Konta administratorów zostaną pominięte:')+' '+adm.length+'.':'');
   if(!await uiAsk(trS('Usuń konta'),msg,trS('Usuń')))return;if(!await uiAsk(trS('Czy na pewno?'),trS('Tej operacji nie można cofnąć.'),trS('Usuń konta')))return;
-  const b=document.getElementById('admSelDel');if(b){b.disabled=true;b.textContent=trS('Usuwanie…')}let bad=0;
-  for(const a of use){try{await accApi('admin/konta/'+a.id,{method:'DELETE'});ACC.admin=ACC.admin.filter(x=>x.id!==a.id);ADM.sel.delete(a.id)}catch(e){bad++}}
+  let bad=0,k=0;const pg=progDlg(trS('Usuwanie kont'));pg.set(0,use.length);
+  for(const a of use){try{await accApi('admin/konta/'+a.id,{method:'DELETE'});ACC.admin=ACC.admin.filter(x=>x.id!==a.id);ADM.sel.delete(a.id)}catch(e){bad++}pg.set(++k,use.length)}pg.close();
   if(bad)await uiAsk(trS('Usuń konta'),trS('Nie udało się usunąć części kont:')+' '+bad,'OK');ADM.sel=new Set();accAdminRender()}
 // kody jednorazowe dla zaznaczonych kont: konta ze stałym hasłem albo kodem dostępu – pytanie (z listą do podejrzenia): pominąć je czy
 // zresetować; potem dla każdego nowe hasło tymczasowe (= kod jednorazowy) i lista do wydruku
@@ -9563,11 +9568,11 @@ async function admCodesGo(){const L=(Array.isArray(ACC.admin)?ACC.admin:[]).filt
   const perm=L.filter(a=>!(a.auth==='pw'&&a.pwTmp));let use=L;
   if(perm.length){const ch=await admPermAsk(perm);if(!ch)return;if(ch==='skip')use=L.filter(a=>!perm.includes(a))}
   if(!use.length)return;
-  const B=admDlg(trS('Kody jednorazowe'),`<p class="loading">${esc(trS('Tworzenie…'))}</p>`,'codes');B.closest('.depBox').classList.add('admBulkBox');ADM.dlg.D.onclick=null;ADM.dlg.guard=()=>{};
+  const pg=progDlg(trS('Kody jednorazowe'));pg.set(0,use.length);
   const out=[];for(const a of use){const row={fn:a.fn||'',ln:a.ln||(a.fn?'':a.name),login:a.name,pw:'',err:''};
     try{const h=await accApi('admin/konta/'+a.id+'/haslo',{method:'POST'});row.login=h.login||a.name;row.pw=h.password;a.auth='pw';a.pwTmp=true}catch(e){row.err=trS(e.st===409?'Nazwa konta jest zajęta jako login innego konta.':'Nie udało się nadać kodu.')}
-    out.push(row);const pl=B.querySelector('.loading');if(pl)pl.textContent=trS('Tworzenie…')+' '+out.length+' / '+use.length}
-  ADM.sel=new Set();accAdminRender();admBulkDone(out,'Kody jednorazowe')}
+    out.push(row);pg.set(out.length,use.length)}
+  pg.close();ADM.sel=new Set();accAdminRender();admBulkDone(out,'Kody jednorazowe')}
 function admPermAsk(perm){return new Promise(res=>{const D=document.createElement('div');D.className='alertDlg depDlg admDlg uiAsk admPerm';D.setAttribute('role','alertdialog');D.setAttribute('aria-modal','true');
   D.innerHTML=`<div class="depBox alertBox"><div class="depHead"><h2>${esc(trS('Kody jednorazowe'))}</h2></div><div class="depBody"><p>${esc(trS('Niektóre z wybranych kont mają już stałe hasło, czy na pewno chcesz je zresetować?'))}</p>
     <button type="button" class="accLink admPermT" aria-expanded="false">${esc(trS('Pokaż konta'))} (${perm.length})</button><ul class="admPermL" hidden></ul>

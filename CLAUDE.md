@@ -448,3 +448,6 @@
   N, Z, K od 11 wierszy rysowane wprost linią (`diagSk`), noga R i ogonek Q dorysowane (`legFix`, Q z owalu O). Test: t/dbglyph.js
   (zrzut glifów krojów `D…` – `dpbInit().dispFont` udostępnione), t/dbascii.py, t/dbsheet.py; wysokość wszystkich wielkich liter = cap (t/dbchk.py).
   t/sym.js zgłasza 4 przypadki w stałych krojach (L Z, M S/H, B z) – parzystość wysokości/szerokości, nie do usunięcia bez zmiany wymiarów.
+- **Okna nakładane w kolejności otwierania**: stałe z-index (okno kont `.admDlg` 9000, podgląd PDF `.depDlg` 70) chowały nowe okno pod
+  oknem, z którego je otwarto. MutationObserver na `<body>`: dodane `.depDlg/.alertDlg/.progDlg/.updDlg` dostaje z-index ponad najwyższe
+  otwarte okno. Postęp tworzenia kont, kodów i usuwania – `progDlg` (kółko i pasek). Test: t/bulk.js (z-index pdfPv > admDlg), t/bulk_s.js.
