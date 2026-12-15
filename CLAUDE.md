@@ -480,3 +480,11 @@
   nagłówka → `alertShow` (okienko z pełną treścią). Test: t/lwbar2.js (1500 i 820 px, kliknięcie otwiera okienko).
 - **Lista rozwijana (`sselOpen`) pod oknem**: stały z-index 400 listy był niższy niż okno podglądu PDF (9100) – lista otwierała się pod nim.
   z-index listy = najwyższy z-index przodków przycisku + 1. Test: t/kexp.js (wybór wariantu w podglądzie).
+- **Przełącznik ortofotomapy w ustawieniach zamykał panel**: `ob.click()` na ukrytym `#mapOrto` szedł przez nasłuch kliknięć dokumentu
+  (kliknięcie poza panelem → zamknięcie). Wołać `ob.onclick()`, nie syntetyczne `click()`. Podpis źródła podkładu (`#ortoAttr`, `MAP.attrK` w drawBase):
+  ortofotomapa – GUGiK w Polsce, Esri poza nią; CARTO ukryte przy ortofotomapie. Test: t/om.js, t/om4.js (telefon).
+- **Panel obok menu ⋮ nachodził na menu**: liczony od `.setWrap/.accWrap` (pozycjonowanych przycisków w menu), nie od menu – w menu
+  wrappery `position:static`, panel `right:calc(100% + 6px);top:-1px`. Menu, listy i panele rozwijane bez cieni (wymaganie 12.2026 –
+  zastępuje dawną uwagę „cień zostaje”). Otwarta pozycja menu (`aria-expanded`) jak pod kursorem – wcześniej biała ikona na przezroczystym tle.
+- **Widok „Pojazdy” na mapie**: ikona = `ICONS.bus` (wstawiana skryptem po definicji ICONS, stroke 4,2 przy 22 px). Test: t/mvb.js.
+- **Logowanie – „Użyj kodu dostępu”** jako `accBtn` z ramką (`html.flat #accMode` – ramka selektorem z id). Test: t/acm.js.
