@@ -1704,7 +1704,9 @@ html:not(.secGuide) #gdFull{display:none!important}
 .lhead .lineWarn.lwInfo,:root[data-theme=dark] .lhead .lineWarn.lwInfo{border-left-color:var(--info,#1565c0)}
 .lhead .lineWarn.lwAlert>svg,:root[data-theme=dark] .lhead .lineWarn.lwAlert>svg{color:var(--alert);width:20px;height:20px;margin:0}
 .lhead .lineWarn.lwInfo>svg,:root[data-theme=dark] .lhead .lineWarn.lwInfo>svg{color:var(--info,#1565c0);width:20px;height:20px;margin:0}
-.lhead .lineWarn>div{padding:9px 0;line-height:1.4}.lhead .lineWarn .lwItem,.lhead .lineWarn .lwItem>b{font-weight:500;line-height:1.4}.lhead .lineWarn .lwTx{font-size:.88rem;color:var(--muted)}body.abOff #alertBar{display:none!important}:root[data-theme=dark] .infoBox.warn p{color:#fff4c2}
+.lhead .fromto2:has(+.lineWarn){flex:0 1 auto}.lhead .lineWarn{flex:1 1 320px;min-width:0}.lhead .lineWarn .lwTx,.lhead .lineWarn .lwMore{display:none}
+.lhead .lineWarn .lwItem{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.lhead .lineWarn .lwItem:hover{text-decoration:underline}.lhead .lineWarn .lwItem>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lhead .lineWarn>div{padding:9px 0;line-height:1.4}   /* (pasek tak szeroki, jak się da – między nazwami krańców a przyciskami; tylko nagłówki komunikatów, każdy w jednym wierszu) */.lhead .lineWarn .lwItem,.lhead .lineWarn .lwItem>b{font-weight:500;line-height:1.4}.lhead .lineWarn .lwTx{font-size:.88rem;color:var(--muted)}body.abOff #alertBar{display:none!important}:root[data-theme=dark] .infoBox.warn p{color:#fff4c2}
 .infoBox b{display:block;font-size:.95rem;margin-bottom:3px}
 /* (a note folded at first: its title only, the text after a click) */
 .infoFold{cursor:pointer;align-items:center}.infoFold[aria-expanded="false"] p{display:none}.infoFold[aria-expanded="false"] b{margin:0}
@@ -2467,6 +2469,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const SSEL={open:null};
 function sselClose(){const o=SSEL.open;if(!o)return;SSEL.open=null;o.ul.remove();o.b.setAttribute('aria-expanded','false')}
 function sselOpen(sel,b){sselClose();if(sel.disabled)return;const ul=document.createElement('ul');ul.className='sselList';ul.setAttribute('role','listbox');
+  {let z=400;for(let e=b;e&&e!==document.body;e=e.parentElement){const v=parseInt(getComputedStyle(e).zIndex);if(v>=z)z=v+1}ul.style.zIndex=z}   /* (lista nad oknem, w którym jest przycisk – podgląd PDF ma z-index 9100, lista 400 otwierała się pod nim) */
   const O=[...sel.options].filter(o=>!o.hidden);let k=Math.max(0,O.findIndex(o=>o.selected));
   ul.innerHTML=O.map((o,i)=>`<li role="option" data-i="${i}" aria-selected="${o.selected}"${o.disabled?' aria-disabled="true"':''}>${esc(o.textContent)}</li>`).join('');
   const cs=getComputedStyle(b);
@@ -2557,7 +2560,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797365063;
+const APP_BUILD=1797365487;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -3135,6 +3138,7 @@ function lineWarnRep(r){if(r.t==='repl')return '';const rep=IDX.routes.filter(x=
 // on a narrow screen a long notice block is cut off (faded) – but only when what is hidden is more than a line and a half;
 // a notice ending a line below the limit is shown whole
 function lwFit(el){const d=el.querySelector(':scope>div');if(!d||el.classList.contains('lwRep'))return;
+  if(el.closest('.lhead')){el.classList.remove('lwCut','lwOpen','lwHd');el.removeAttribute('tabindex');el.removeAttribute('aria-expanded');return}   /* (w rozkładzie linii same nagłówki – pełna treść w okienku po kliknięciu) */
   // higher than the limit: folded (a tap anywhere on it opens and closes it)
   const fs=parseFloat(getComputedStyle(d).fontSize),lh=parseFloat(getComputedStyle(d).lineHeight)||fs*1.4,em=3;
   // (domyślnie zwinięte do nagłówka: wysokość do dołu pierwszego pogrubionego tytułu – bez cieniowania; bez tytułu dwa wiersze)

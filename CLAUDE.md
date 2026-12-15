@@ -475,3 +475,8 @@
 - **Podgląd PDF (`pvDlg`) – wszystkie podglądy**: okno prawie na cały ekran (`calc(100vw-48px)` × `calc(100dvh-48px)`, nad paskiem górnym,
   z-index 9100), bez przycisku Drukuj (kod obsługi zostaje, `prB` może nie istnieć); kółko – zwykłe przewijanie, Ctrl/⌘ + kółko (i uszczypnięcie
   gładzika) – powiększanie wokół kursora, lewy przycisk + przeciąganie – przesuwanie zawsze (nie tylko po powiększeniu). Test: t/pvnav.js.
+- **Pasek komunikatów w rozkładzie linii – same nagłówki**: `.lhead .lineWarn` wypełnia miejsce między nazwami krańców (`.fromto2:has(+.lineWarn)
+  {flex:0 1 auto}`) a przyciskami; każdy komunikat jednym wierszem (wielokropek), bez treści (`.lwTx`); lwFit nie zwija w `.lhead`; kliknięcie
+  nagłówka → `alertShow` (okienko z pełną treścią). Test: t/lwbar2.js (1500 i 820 px, kliknięcie otwiera okienko).
+- **Lista rozwijana (`sselOpen`) pod oknem**: stały z-index 400 listy był niższy niż okno podglądu PDF (9100) – lista otwierała się pod nim.
+  z-index listy = najwyższy z-index przodków przycisku + 1. Test: t/kexp.js (wybór wariantu w podglądzie).
