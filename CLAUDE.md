@@ -488,3 +488,8 @@
   zastępuje dawną uwagę „cień zostaje”). Otwarta pozycja menu (`aria-expanded`) jak pod kursorem – wcześniej biała ikona na przezroczystym tle.
 - **Widok „Pojazdy” na mapie**: ikona = `ICONS.bus` (wstawiana skryptem po definicji ICONS, stroke 4,2 przy 22 px). Test: t/mvb.js.
 - **Logowanie – „Użyj kodu dostępu”** jako `accBtn` z ramką (`html.flat #accMode` – ramka selektorem z id). Test: t/acm.js.
+- **Mapa – „Scalaj kierunki” (próbnie, `ztm.mapMgDir`, przełącznik `#mapMgSw`)**: przy „Oba kierunki” (`vs.both`) layoutHL rysuje wynik
+  `mergeDirs` – nitki obu kierunków ≤ `MG_D` (60 m), równoległe (|cos| > .8), ≥ 60 m razem: jedna linia środkiem (rzut na odcinki DRUGIEJ nitki,
+  nie najbliższa próbka – inaczej zygzaki; własna nitka nie jest parowana sama ze sobą – pętle). 100 m łączyło już sąsiednie ulice (Plac Kaszubski).
+  Przystanki rzutowane na wynik (`MAP.mg` w renderLabels). Tylko jedna zaznaczona linia (przy wiązce parLayout – bez scalania).
+  `#mapHL` jest przepisywany przy każdej zmianie widoku – zmiany wprowadzać w layoutHL, nie w DOM. Test: t/mg.js (194 Gdynia, 127 Gdańsk).

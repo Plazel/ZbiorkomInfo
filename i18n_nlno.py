@@ -1254,6 +1254,7 @@ NLNO = {
     'Wpisywanie': ('Invoer', 'Inntasting'),
     'Tabela': ('Tabel', 'Tabell'),
     'Spróbuj ponownie': ('Opnieuw proberen', 'Prøv igjen'),
+    'Scalaj kierunki': ('Richtingen samenvoegen', 'Slå sammen retninger'),
 }
 
 WEEKDAYS_NLNO = {
