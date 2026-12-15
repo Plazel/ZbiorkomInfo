@@ -1255,6 +1255,7 @@ NLNO = {
     'Tabela': ('Tabel', 'Tabell'),
     'Spróbuj ponownie': ('Opnieuw proberen', 'Prøv igjen'),
     'Scalaj kierunki': ('Richtingen samenvoegen', 'Slå sammen retninger'),
+    'Nie znaleziono przystanku': ('Halte niet gevonden', 'Fant ikke holdeplassen'),
 }
 
 WEEKDAYS_NLNO = {

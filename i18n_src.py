@@ -1181,6 +1181,7 @@ ROWS = [
     ('Gotowe', 'Done', 'Fertig', 'Hotovo', 'Hotovo'),
     ('Dodaj konto', 'Add account', 'Konto hinzufügen', 'Pridať účet', 'Přidat účet'),
     ('Scalaj kierunki', 'Merge directions', 'Richtungen zusammenfassen', 'Zlúčiť smery', 'Sloučit směry'),
+    ('Nie znaleziono przystanku', 'Stop not found', 'Haltestelle nicht gefunden', 'Zastávka sa nenašla', 'Zastávka nebyla nalezena'),
     ('Spróbuj ponownie', 'Try again', 'Erneut versuchen', 'Skúsiť znova', 'Zkusit znovu'),
     ('Wpisywanie', 'Input', 'Eingabe', 'Zadávanie', 'Zadávání'),
     ('Lista', 'List', 'Liste', 'Zoznam', 'Seznam'),

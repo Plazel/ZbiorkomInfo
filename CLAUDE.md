@@ -496,3 +496,18 @@
 - **Mapa – skupisko pojazdów** (`vehHits` → `vehPick`): kliknięcie zbiera pojazdy w promieniu 30 px i łańcuchowo te, których symbol nachodzi na
   już wybrane (do 12); przy kilku – okienko `#vehPick` (znak linii, kierunek, numer pojazdu), wybór → `vehOpen`; zamykane kliknięciem obok i Esc.
   Jeden pojazd – od razu widok kursu. Test: t/vp.js (atrapa VEH.list, komputer i telefon).
+- **Usuwanie martwego kodu (przegląd 12.2026)**: narzędzia t/dc/dead.js (funkcje/stałe najwyższego poziomu bez użyć – iteracyjnie) i t/dc/csspr.py
+  (reguły CSS, których klasy/id nie występują poza CSS; przedrostki budowane dynamicznie – `co-`, `bg-`, `hubW-`, `hubS-`… – wyłączone).
+  PUŁAPKA: użycie przez rozwinięcie `...nazwa(` (korInfo, variantItems; tramExtra w NM) – lookbehind „nie po kropce” brał je za odwołanie
+  do pola i funkcje zostały usunięte (koraliki przestały się rysować). Teraz liczenie z `...` (t/dc/dead.js). Po usunięciu zawsze kexp.js,
+  mapboth.js i testy NM; t/dc/restore.js przywraca funkcję z kopii. Nie przycinać CSS NetworkMakera (klasy Leafleta tworzy biblioteka).
+- **Odczyt `document.cookie` w store.get** (zapas dla kluczy bez localStorage) – przy rysowaniu pojazdów setki razy na klatkę (79 ms/4 s
+  w profilu). `ck` trzyma kopię ciasteczek 1 s (czyszczona przy zapisie). drawVehs czyta `#mlTog.offsetWidth` najwyżej raz na sekundę.
+  Profil mapy: t/mperf2.js / t/mperf3.js (M=lines|veh, z rodzicem wywołań wymuszających układ).
+- **Jeden wygląd wczytywania**: pierścień `var(--line)` z łukiem `var(--fg)`, obrót 2,4 s – duży `.loading`, mały w treści `.ldSm`
+  (mapa przystanku, strona przystanku, listy w Zarządzaniu, Połączenia: `#jpMsg.ldSm` w trakcie szukania), okienka `progDlg`/`updDlg`
+  (pasek postępu `var(--fg)`, nie czerwony akcent), mapa `mtSpin`. Aktualności w trakcie wczytywania – `.loading`, nie ikona gazety.
+  Nowe miejsca wczytywania tylko tymi klasami. Test: t/ldx.js.
+- **Strona przystanku**: nieznana nazwa (`#s…`) → „Nie znaleziono przystanku” (`.loading.err`), wcześniej pusty nagłówek i samotne „Linie”;
+  nagłówki zwijane `.spTog` i wiersze `.spLines li` bez wcięcia 6 px (w linii z resztą strony), `.spH` .98rem/600 jak nagłówki podsekcji.
+  Test: t/spx.js, t/sp2.js. Skan tekstu (krój, ucięcia, wyśrodkowanie w przyciskach): t/txscan.js, t/txscan2.js.

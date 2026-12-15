@@ -690,7 +690,6 @@ function setNumM(x,v){v=String(v||'').trim();if(v&&!/^\d{1,2}$/.test(v))return f
 const numInp=(x,cls)=>`<label class="numIn${cls?' '+cls:''}" title="Numer słupka (peronu) – 2 cyfry, puste: bez numeru">${POLE_SVG}<input class="nIn" value="${esc(x.num||'')}" maxlength="2" inputmode="numeric" placeholder="–" aria-label="Numer słupka"></label>`;
 const isSlup=x=>/^(0[1-9]|1[0-2])$/.test(x.num||'')||/^(.*\S)\s+(0[1-9]|1[0-2])$/.test(x.name);
 const setNum=(x,v)=>{x.num=v;const m=x.name.match(NUMRE);if(m)x.name=v?m[1]+' '+v:m[1]};
-const numSel=v=>{const o=NUMS.includes(v||'')?NUMS:[...NUMS,v];return `<select title="Numer słupka (91–99: przystanki tymczasowe)">${o.map(n=>`<option value="${n}"${n===(v||'')?' selected':''}>${n||'bez numeru'}</option>`).join('')}</select>`};
 const OVS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 async function ov(q,ms){let last;for(const u of OVS){const h=new URL(u).host;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||70000);let r;try{r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),signal:ac.signal})}finally{clearTimeout(to)}
  if(!r.ok){last=new Error('Overpass '+h+' HTTP '+r.status);dbg(last.message);continue}
@@ -1223,7 +1222,6 @@ const kindOf=s=>s.rail?'rail':s.tram?(s.bus?'both':'tram'):'bus';
 const kindSel=s=>`<select class="ksel" title="Rodzaj przystanku">${[['bus','Autobusowy'],['tram','Tramwajowy'],['both','Autobusowo-tramwajowy'],['rail','Kolejowy']].map(([v,t])=>`<option value="${v}"${v===kindOf(s)?' selected':''}>${t}</option>`).join('')}</select>`;
 function setKind(s,k){delete s.tram;delete s.bus;delete s.rail;if(k==='tram'||k==='both')s.tram=true;if(k==='both')s.bus=true;if(k==='rail')s.rail=true}
 const sKinds=s=>s.rail?['rail']:s.tram?(s.bus?['tram','bus']:['tram']):['bus'];
-const CASE=()=>document.body.classList.contains('dark')?'#15171b':'#fff';
 const txt=h=>{const n=parseInt(String(h).slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return(.299*r+.587*g+.114*b)>160?'#111':'#fff'};
 function densify(pts,step){const o=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.max(1,Math.ceil(mdist(a,b)/step));for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return o}
 const _rootIdx=new Map();
@@ -1428,11 +1426,6 @@ function pathsSig(vis,CB){const sg=l=>l.segs.map(x=>pid(x.pts)+':'+x.pts.length+
 // blokada: linia, jej kategoria, „Bez kategorii” danego rodzaju (klucz „∅rodzaj”) albo cały rodzaj (S.tyLk: tramwaje, autobusy…)
 function isLk(l){if(!l)return false;const r=l.par?S.lines.find(x=>x.id===l.par)||l:l,C=S.catLk||{};return !!(r.lock||(r.cat&&C[r.cat])||(!r.cat&&C['∅'+tyOf(r)])||(S.tyLk&&S.tyLk[tyOf(r)]))}
 function lkSay(l){if(!isLk(l))return false;say('Linia '+(l.num||'')+' jest zablokowana – odblokuj ją (kłódka na liście linii), aby ją zmieniać.');return true}
-function bHide(l){if(l.dir!=='B'||S.sel===l.id)return false;const f=S.lines.find(x=>x.id===(l.rev||l.par));if(!f||!f.segs.length)return false;
- const sig=l.segs.reduce((t,s)=>t+s.pts.length,0)+'|'+f.segs.reduce((t,s)=>t+s.pts.length,0);if(l._bh&&l._bh[0]===sig)return l._bh[1];
- const A=f.segs.flatMap(s=>s.pts),B=l.segs.flatMap(s=>s.pts),G=new Map(),K=k=>k;A.forEach(p=>{const k=Math.round(p[0]*1500)+':'+Math.round(p[1]*900);G.set(k,1)});
- const near=p=>{const y=Math.round(p[0]*1500),x=Math.round(p[1]*900);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(G.has((y+i)+':'+(x+j)))return true;return false};
- const D=densify(B,25);let far=0;D.forEach(p=>{if(!near(p))far++});const res=D.length>8&&far/D.length>.25;l._bh=[sig,res];return res}
 function redraw(){
  lineL.clearLayers();
  const CB=cullBox();DRAWN=CB;
@@ -1587,7 +1580,6 @@ let closeT=null,curM=null;
 const keepPop=()=>clearTimeout(closeT);
 function leavePop(m){clearTimeout(closeT);closeT=setTimeout(()=>{const p=m.getPopup&&m.getPopup(),el=p&&p.getElement&&p.getElement();if(el&&el.contains(document.activeElement))return;m.closePopup()},450)}
 const bst=(l,h,fs,sq)=>{const n=(l.num||'').length,k=n<=2?1:n===3?.8:.65;return `width:${h}px;height:${h}px;box-sizing:border-box;padding:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:${l.shape==='round'?'50%':0};font-size:${+(fs*k).toFixed(1)}px`};
-const nbFs=n=>{n=(n||'').length;return n<=2?20:n===3?18:n===4?16:14};
 const badgeOf=l=>`<span class="badge" style="background:${l.color};color:${txt(l.color)};${bst(l,28,14,'5px')}">${esc(l.num)}</span>`;
 function popupGroup(u){
  const d=document.createElement('div'),l=selLine(),base=u.members[0].name.replace(NUMRE,'$1');
@@ -1666,10 +1658,6 @@ const lw=l=>l?({rail:10,tram:8}[tyOf(l)]||5):5;
 function normLook(){S.lines.forEach(l=>{if(l.style&&l.style!=='solid')l.style='solid';const t=tyOf(l),sh=t==='tram'||t==='rail'?'round':'square';if(l.shape!==sh)l.shape=sh;if('w' in l)delete l.w})}
 function catList(){normCats();const present=new Set(S.lines.map(l=>l.cat||'')),o=S.cats.filter(c=>present.has(c));if(present.has(''))o.push('');return o}
 const orderedLines=()=>catList().flatMap(c=>S.lines.filter(l=>(l.cat||'')===c));
-function moveLine(l,dir){
- const c=l.cat||'';let i=S.lines.indexOf(l),j=i+dir;
- while(j>=0&&j<S.lines.length&&(S.lines[j].cat||'')!==c)j+=dir;
- if(j<0||j>=S.lines.length)return;[S.lines[i],S.lines[j]]=[S.lines[j],S.lines[i]];save();renderLines();redraw()}
 async function renameCat(cn){
  if(!cn)return;
  const n=await askPrompt('Nowa nazwa kategorii:',cn,{title:'Zmień nazwę kategorii',ok:'Zapisz'});
@@ -1702,7 +1690,6 @@ function catDlg(){const box=document.createElement('div');box.className='catMg';
    S.cats.push(v);save();lmRefresh();draw();box.querySelector('.cmnew').focus()};
   box.querySelector('.add').onclick=add;ni.onkeydown=e=>{if(e.key==='Enter')add()}};
  draw();modal({title:'Kategorie linii',body:box,btns:[{t:'Gotowe',v:true,c:'pri'}],onClose:()=>{renderLines()}})}
-function moveCat(cn,d){const v=catList().filter(Boolean),i=v.indexOf(cn),j=i+d;if(i<0||j<0||j>=v.length)return;const a=S.cats.indexOf(cn),b=S.cats.indexOf(v[j]);[S.cats[a],S.cats[b]]=[S.cats[b],S.cats[a]];save();renderLines();redraw()}
 function syncVariants(){normLook();S.lines.forEach(v=>{if(!v.par)return;const p=S.lines.find(x=>x.id===v.par&&!x.par);if(!p){delete v.par;return}
  ['num','color','w','style','shape','cat','kind','hidden'].forEach(k=>{if(p[k]===undefined)delete v[k];else v[k]=p[k]})})}
 const varLabel=v=>{if(!v.par)return'Główna';if(v.vname)return v.vname;if(v.dir==='B'){const b=S.lines.find(x=>x.id===(v.rev||v.par));return (b&&b.par?varLabel(b)+' – POWRÓT':'POWRÓT')}const sib=S.lines.filter(x=>x.par===v.par&&x.dir!=='B');return'Wariant '+String.fromCharCode(65+Math.max(0,sib.indexOf(v)))};
@@ -2178,7 +2165,6 @@ const HWR='^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|
 const busOk=t=>/^(yes|designated)$/.test(t.bus||'')||/^(yes|designated)$/.test(t.psv||'');
 const isClosedWay=t=>t.highway==='construction'||!!t['construction:highway']||(!t.highway&&!!t['disused:highway'])||(!busOk(t)&&(/^(no|private)$/.test(t.access||'')||/^(no|private)$/.test(t.motor_vehicle||'')||t.vehicle==='no'||t.motorcar==='no'));
 const hwCost=t=>{const h=t.highway||'';return /^(motorway|trunk|primary|secondary|tertiary)/.test(h)?1:h==='busway'?.9:/^(unclassified|residential|road)/.test(h)?1.15:h==='living_street'?1.4:h==='service'?1.7:/^(pedestrian|track|cycleway|path|footway)$/.test(h)?3:1.3};
-const withTimeout=(p,ms,msg)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error(msg)),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
 const cwErr=(m,o)=>Object.assign(new Error(m),{cwFetch:true},o||{});
 function cwFetch(b){ // b = [s,w,n,e]; zwraca wpis {b,ways,g,p,t0} – p to obietnica wpisu z danymi, t0 – chwila faktycznego startu pobierania (po kolejce)
  const hit=CW.find(x=>x.b[0]<=b[0]&&x.b[1]<=b[1]&&x.b[2]>=b[2]&&x.b[3]>=b[3]);if(hit)return hit;
@@ -3122,7 +3108,6 @@ function txGraph(ways){const pos=new Map(),dir=new Map(),und=new Map(),add=(m,a,
 function txDij(adj,s,t){const g={adj};if(t!=null)return dijkstra(s,t,g);
  const dist=new Map([[s,0]]),h=[[0,s]];while(h.length){h.sort((a,b)=>b[0]-a[0]);const [d,u]=h.pop();if(d>dist.get(u))continue;for(const [v,w] of adj.get(u)||[]){const nd=d+w;if(nd<(dist.has(v)?dist.get(v):1e18)){dist.set(v,nd);h.push([nd,v])}}}return dist}
 const txRev=adj=>{const r=new Map();adj.forEach((es,a)=>es.forEach(([b,d])=>{let x=r.get(b);if(!x)r.set(b,x=[]);x.push([a,d])}));return r};
-const txNear=(pos,ll)=>{let b=null,bd=1e18;pos.forEach((p,id)=>{const d=mdist(p,ll);if(d<bd){bd=d;b=id}});return[b,bd]};
 // węzeł ulicy przy punkcie, z którego (do którego) da się dojechać zgodnie z kierunkiem jezdni – przy dwóch jezdniach wybiera właściwą
 const txSnap=(g,ll,other,start)=>{const c=[];g.pos.forEach((p,id)=>c.push([mdist(p,ll),id]));c.sort((a,b)=>a[0]-b[0]);const best=c[0]?c[0][1]:null;if(other==null)return best;
  for(const [d,id] of c.slice(0,16)){if(d>c[0][0]+40)break;if(start?txDij(g.dir,id,other):txDij(g.dir,other,id))return id}return best};
@@ -3408,7 +3393,6 @@ function winSrc(l){
 function opHours(l){
  const {ws,src}=winSrc(l),iv=ivOf(ws),W=ivLen(iv)/60,pk=ivAnd(iv,ivOf(S.peak||DEFPEAK))/60;
  return{W,pk,ot:W-pk,we:W,src,ws}}
-const fmtH=h=>(Math.round(h*10)/10).toLocaleString('pl-PL')+' h';
 const numOr=(v,d)=>(v===undefined||v===null||v===''||!isFinite(+v))?d:+v;
 function calcLine(l,P){
  const o=l.op||{},mode=lineMode(l),Lkm=lineLen(l)/1000,n=l.stops.length,ok=Lkm>0&&n>=2;
@@ -3429,12 +3413,10 @@ function calcLine(l,P){
  const dutW=vhW/Dprod,dutF=vhF/Dprod,dutY=dutW*P.wd+dutF*P.fd;
  const drivers=dutY*P.duty/(P.norm*(1-P.abs/100));
  return{l,mode,Lkm,n,ok,v,dw,t1,lay,cyc,per,vW,vF,vMax,fleet,vhW,vhF,absorbed,Dprod,dutW,dutF,dutY,drivers,kmW:pk.km+ot.km,kmF:we.km,kmY:(pk.km+ot.km)*P.wd+we.km*P.fd,has:per.some(p=>p.h>0)}}
-const f1=n=>Number.isFinite(n)?n.toLocaleString('pl-PL',{maximumFractionDigits:1}):'–';
 const f0=n=>Number.isFinite(n)?Math.round(n).toLocaleString('pl-PL'):'–';
 const dash=(n,f=f0)=>(n>0?f(n):'–');
 let fleetRefresh=null;
 function routeText(l){const st=l.stops.map(id=>stopOf(id)).filter(Boolean),bn=s=>s.name.replace(NUMRE,'$1');if(!st.length)return'–';return st.length>1&&bn(st[0])!==bn(st[st.length-1])?bn(st[0])+' ↔ '+bn(st[st.length-1]):bn(st[0])}
-const kindName=m=>m==='tram'?'Tramwaj':m==='rail'?'Kolej':'Autobus';
 // ================= NOWE: schemat interaktywny =================
 function schemaRuntime(){
  var $=function(i){return document.getElementById(i)};
