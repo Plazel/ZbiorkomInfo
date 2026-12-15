@@ -382,11 +382,37 @@ async function konta(req, env, cors) {
     const m = p.match(/^\/admin\/konta(?:\/([a-z0-9]{8,32})(\/token|\/eksport|\/przenies|\/haslo)?)?$/); if (!m) return J({ error: 'not found' }, 404);
     // (the account's list entry carries its name, role and date as the key's metadata: the list needs no read per account)
     const putU = a => env.KONTA.put('u:' + a.id, JSON.stringify(a), { metadata: { name: a.name, role: a.role, created: a.created, emp: a.emp || null, fn: (a.fn || '').slice(0, 60), ln: (a.ln || '').slice(0, 60), own: ownerOf(a) } });
-    const nextEmp = async () => { const n = (+(await env.KONTA.get('cnt:emp')) || 1000) + 1; await env.KONTA.put('cnt:emp', String(n)); return n; };
+    // (licznik numerów służbowych: KV przyjmuje najwyżej jeden zapis klucza na sekundę – przy szybkim tworzeniu kont kolejny zapis
+    // kończył się błędem 429; ponowienie po 1,1 s; zbiorcze tworzenie rezerwuje od razu cały zakres numerów jednym zapisem)
+    const empReserve = async n => { const b = +(await env.KONTA.get('cnt:emp')) || 1000;
+      for (let t = 0; ; t++) { try { await env.KONTA.put('cnt:emp', String(b + n)); return b + 1; } catch (e) { if (t >= 3) throw e; await new Promise(r => setTimeout(r, 1100)); } } };
+    const nextEmp = () => empReserve(1);
     const PROF = ['fn', 'ln', 'phone', 'email', 'note'];
     const pub = a => ({ id: a.id, name: a.name, role: a.role, created: a.created, emp: a.emp || null, fn: a.fn || '', ln: a.ln || '', phone: a.phone || '', email: a.email || '', note: a.note || '', susp: !!a.susp, auth: a.auth || 'code', pwTmp: !!a.pwTmp });
     const newToken = async a => { const t = newTok(), th = await sha(t), old = a.th; a.th = th; a.tk = await tokSeal(env, t);
       await Promise.all([env.KONTA.put('t:' + th, a.id), putU(a), old ? env.KONTA.delete('t:' + old) : null, sessEndAll(env, a.id)]); return t; };
+    // zbiorcze tworzenie kont z hasłem tymczasowym (kodem jednorazowym): {accounts:[{name, fn, ln, role}]} (do 25 naraz) → dla każdego
+    // {…konto, login, password} albo {error}; zajęty login – kolejny numer (01, 02 …), jak przy pojedynczym nadawaniu hasła
+    if (p === '/admin/konta/zbiorczo' && req.method === 'POST') {
+      let b; try { b = await req.json(); } catch (e) { return J({ error: 'bad json' }, 400); }
+      const L = Array.isArray(b && b.accounts) ? b.accounts.slice(0, 25) : []; if (!L.length) return J({ error: 'format' }, 400);
+      const used = new Set(), plan = [];
+      for (const x0 of L) { const x = x0 || {}; let name = String(x.name || '').trim().slice(0, 60); if (!name) { plan.push({ error: 'name' }); continue; }
+        let lk = loginKey(name), t = 0;
+        while ((used.has(lk) || await env.KONTA.get(lk)) && t++ < 30) { const mm = name.match(/^(.*?)(\d*)$/), nn = (+mm[2] || 0) + 1; name = mm[1] + (nn < 100 ? String(nn).padStart(2, '0') : String(nn)); lk = loginKey(name); }
+        if (used.has(lk) || await env.KONTA.get(lk)) { plan.push({ error: 'login taken' }); continue; }
+        used.add(lk); plan.push({ name, lk, x }); }
+      const okN = plan.filter(o => !o.error).length, base = okN ? await empReserve(okN) : 0, now = Date.now(); let k = 0;
+      plan.forEach(o => { if (!o.error) o.emp = base + k++; });
+      const res = await Promise.all(plan.map(async (o, i) => { if (o.error) return o; try {
+          const role = ROLES.includes(o.x.role) ? o.x.role : 'user', a = { id: newTok(10), name: o.name, role, created: new Date(now + i).toISOString(), emp: o.emp, own: u.id };
+          for (const f of PROF) if (o.x[f]) a[f] = String(o.x[f]).trim().slice(0, f === 'note' ? 500 : 80);
+          const pw = newTok(10); await pwSet(a, pw, true); a.auth = 'pw'; a.lk = o.lk;
+          await Promise.all([putU(a), env.KONTA.put(o.lk, a.id)]);
+          return Object.assign(pub(a), { login: a.name, password: pw });
+        } catch (e) { return { error: 'server', detail: String(e && e.message || e).slice(0, 160) }; } }));
+      return J(res);
+    }
     if (!m[1] && req.method === 'GET') {
       const keys = []; let cur;
       do { const l = await env.KONTA.list({ prefix: 'u:', cursor: cur }); keys.push(...l.keys); cur = l.list_complete ? null : l.cursor; } while (cur);
@@ -487,7 +513,10 @@ export default {
     if (new URL(req.url).pathname === '/tts') return tts(req, env, ctx, cors);
     if (new URL(req.url).pathname === '/byd') return byd(req, cors);
     if (new URL(req.url).pathname === '/alerts') return alerts(cors);
-    if (/^\/(konto|admin)(\/|$)/.test(new URL(req.url).pathname)) return konta(req, env, cors);
+    // (błąd w obsłudze kont – np. limit zapisów KV – jako JSON z nagłówkami CORS; bez tego przeglądarka widziała tylko „błąd połączenia”)
+    if (/^\/(konto|admin)(\/|$)/.test(new URL(req.url).pathname)) { try { return await konta(req, env, cors); } catch (e) {
+      const h = new Headers(cors); h.set('Content-Type', 'application/json; charset=utf-8');
+      return new Response(JSON.stringify({ error: 'server', detail: String(e && e.message || e).slice(0, 200) }), { status: 500, headers: h }); } }
     const target = new URL(req.url).searchParams.get('url');
     let u; try { u = new URL(target); } catch (e) { return new Response('url?', { status: 400, headers: cors }); }
     if (u.protocol !== 'https:' || !ALLOWED.includes(u.hostname)) return new Response('host not allowed', { status: 403, headers: cors });

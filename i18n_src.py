@@ -1180,6 +1180,7 @@ ROWS = [
     ('Dodaj przystanek', 'Add a stop', 'Haltestelle hinzufügen', 'Pridať zastávku', 'Přidat zastávku'),
     ('Gotowe', 'Done', 'Fertig', 'Hotovo', 'Hotovo'),
     ('Dodaj konto', 'Add account', 'Konto hinzufügen', 'Pridať účet', 'Přidat účet'),
+    ('Spróbuj ponownie', 'Try again', 'Erneut versuchen', 'Skúsiť znova', 'Zkusit znovu'),
     ('Wpisywanie', 'Input', 'Eingabe', 'Zadávanie', 'Zadávání'),
     ('Lista', 'List', 'Liste', 'Zoznam', 'Seznam'),
     ('Tabela', 'Table', 'Tabelle', 'Tabuľka', 'Tabulka'),

@@ -1253,6 +1253,7 @@ NLNO = {
     'Usuwanie kont': ('Accounts verwijderen', 'Sletter kontoer'),
     'Wpisywanie': ('Invoer', 'Inntasting'),
     'Tabela': ('Tabel', 'Tabell'),
+    'Spróbuj ponownie': ('Opnieuw proberen', 'Prøv igjen'),
 }
 
 WEEKDAYS_NLNO = {

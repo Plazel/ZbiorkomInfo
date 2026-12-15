@@ -457,3 +457,13 @@
   Błędy: `accApi` dokłada `e.ec` (pole `error` odpowiedzi workera), `admErrWhy` → ikona informacji `.admWhy` z `title` (okienko podpowiedzi);
   błąd po utworzeniu konta (nadawanie kodu) – „Nie udało się nadać kodu.”, nie „utworzyć konta”. Test: t/bulktab.js, t/bulk.js.
   W trybie tabeli bez nagłówka „Imiona i nazwiska”; w trybie listy tabela przewija się na dół, gdy przybywa osób (t/bulkscr.js).
+- **Tworzenie kont – „błąd połączenia” po kilku kontach (przyczyna)**: KV przyjmuje najwyżej jeden zapis tego samego klucza na sekundę.
+  Każde konto zapisywało licznik numerów `cnt:emp` (POST) i zaraz potem drugi raz `u:<id>` (/haslo) – przy szybkim tworzeniu `put` rzucał
+  wyjątek 429, worker kończył się bez odpowiedzi z nagłówkami CORS i przeglądarka widziała tylko błąd sieci. Teraz: wyjątki w `konta()`
+  → JSON `{error:'server', detail}` z CORS (strona pokazuje szczegół w ikonie ⓘ), licznik z ponowieniem (`empReserve`), a strona tworzy
+  konta paczkami po 10 (`POST admin/konta/zbiorczo` – jeden zapis licznika na paczkę, loginy i hasła nadaje serwer, każdy klucz zapisany raz).
+  Starszy worker (404 / odpowiedź nie-tablica) – dawne tworzenie po jednym. `admCreateRows` wspólne dla tworzenia, kodów jednorazowych
+  i „Spróbuj ponownie” (tylko nieudane; po błędzie połączenia najpierw lista kont – konto, które jednak powstało, dostaje tylko kod, bez
+  duplikatu). Test workera: /tmp/wt/run.mjs (atrapa KV z limitem 1 zapisu/s na klucz – stary worker: wyjątek, nowy: 20 kont w 1,3 s),
+  strony: t/bulkfast.js, t/bulkfast2.js (utracona odpowiedź), t/codes2.js. Okienko postępu `progDlg` jak w NetworkMakerze (kółko obok tytułu,
+  pasek, „k / n” i procent pod paskiem).
