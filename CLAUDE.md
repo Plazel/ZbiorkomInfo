@@ -493,3 +493,6 @@
   nie najbliższa próbka – inaczej zygzaki; własna nitka nie jest parowana sama ze sobą – pętle). 100 m łączyło już sąsiednie ulice (Plac Kaszubski).
   Przystanki rzutowane na wynik (`MAP.mg` w renderLabels). Tylko jedna zaznaczona linia (przy wiązce parLayout – bez scalania).
   `#mapHL` jest przepisywany przy każdej zmianie widoku – zmiany wprowadzać w layoutHL, nie w DOM. Test: t/mg.js (194 Gdynia, 127 Gdańsk).
+- **Mapa – skupisko pojazdów** (`vehHits` → `vehPick`): kliknięcie zbiera pojazdy w promieniu 30 px i łańcuchowo te, których symbol nachodzi na
+  już wybrane (do 12); przy kilku – okienko `#vehPick` (znak linii, kierunek, numer pojazdu), wybór → `vehOpen`; zamykane kliknięciem obok i Esc.
+  Jeden pojazd – od razu widok kursu. Test: t/vp.js (atrapa VEH.list, komputer i telefon).

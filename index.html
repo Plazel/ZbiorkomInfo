@@ -532,6 +532,8 @@ html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none
 #mapMe,#mapFind{pointer-events:none}
 .findRing{fill:none;stroke:var(--brand,#d71920);animation:findP 1.6s ease-out infinite}@keyframes findP{0%{stroke-opacity:1}100%{stroke-opacity:.25}}
 .mapPop{position:absolute;z-index:6;width:min(320px,calc(100% - 16px));background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.vehPick{position:absolute;z-index:7;background:var(--bg);color:var(--fg);border:1px solid var(--line);min-width:220px;max-width:min(320px,calc(100% - 16px));max-height:min(60%,360px);overflow:auto}.vehPick ul{list-style:none;margin:0;padding:4px 0}.vehPick li{margin:0}
+html .vehPick button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}html .vehPick button:hover{background:var(--hover,rgba(127,127,127,.12))!important}.vehPick .chip{flex:none}.vehPick .vpH{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vehPick small{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}   /* (wybór pojazdu ze skupiska – vehPick) */
 .mapPop .mpH{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;font-weight:700}
 .mapPop .mpH span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mapPop .mpH .spPole{font-weight:500;color:var(--muted);margin-left:4px}.spTown{font-weight:400;color:var(--muted);margin-left:6px;font-size:.7em}
 .mapPop .mpX{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 6px}
@@ -2565,7 +2567,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797366559;
+const APP_BUILD=1797367707;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -6444,6 +6446,28 @@ function drawVehs(){const svg=document.getElementById('mapSvg');if(!svg)return;l
   const info=document.getElementById('vehInfo');{const t=document.getElementById('mlTog');if(info&&t&&t.offsetWidth){const w=t.offsetWidth+'px';if(info.style.getPropertyValue('--mlw')!==w)info.style.setProperty('--mlw',w)}}if(info&&VEH.t){const n=flt?VEH.list.filter(it=>flt.has(it.r.id)).length:VEH.list.length;const tx=n+' '+trS(n===1?'pojazd':'pojazdów')+' · '+trS('odświeżane co 10 s')+(VEH.list.some(it=>String(it.v.id).startsWith('zb'))?' · zbiorkom.live':'');if(info.textContent!==tx)info.textContent=tx/* (tekst tylko przy zmianie – bez przeliczania układu w każdej klatce) */}}
 function vehHit(e){const svg=document.getElementById('mapSvg');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const ctm=svg.getScreenCTM();if(!ctm)return null;const q=pt.matrixTransform(ctm.inverse());
   const k=unitsPerPx();let best=null,bd=(28*k)**2;VEH.xy.forEach(([x,y,it])=>{const d=(x-q.x)**2+(y-q.y)**2;if(d<bd){bd=d;best=it}});return best}
+/* (skupisko pojazdów: wszystkie, których symbol jest pod palcem/kursorem – przy kilku okienko z wyborem pojazdu) */
+function vehHits(e){const svg=document.getElementById('mapSvg');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const ctm=svg.getScreenCTM();if(!ctm)return [];const q=pt.matrixTransform(ctm.inverse());
+  const k=unitsPerPx(),R2=(30*k)**2,o=[];VEH.xy.forEach(([x,y,it])=>{const d=(x-q.x)**2+(y-q.y)**2;if(d<R2)o.push([d,it])});o.sort((a,b)=>a[0]-b[0]);
+  if(!o.length)return [];
+  /* (skupisko: także pojazdy, których symbol nachodzi na symbol już wybranego – łańcuchowo, najwyżej 12) */
+  const P=VEH.xy.filter((a,i,A)=>A.findIndex(b=>String(b[2].v.id)===String(a[2].v.id))===i),inC=new Set([o[0][1]]),Q=[P.find(a=>a[2]===o[0][1])];o.forEach(([,it])=>{if(!inC.has(it)){inC.add(it);Q.push(P.find(a=>a[2]===it))}});
+  const C2=(30*k)**2;for(let i=0;i<Q.length&&inC.size<12;i++){const [qx,qy]=Q[i];P.forEach(a=>{if(inC.size<12&&!inC.has(a[2])&&(a[0]-qx)**2+(a[1]-qy)**2<C2){inC.add(a[2]);Q.push(a)}})}
+  return [...inC]}
+function vehPickClose(){const p=document.getElementById('vehPick');if(p){p.remove();document.removeEventListener('pointerdown',vehPickOut,true);document.removeEventListener('keydown',vehPickKey,true)}}
+function vehPickOut(e){if(!e.target.closest('#vehPick'))vehPickClose()}
+function vehPickKey(e){if(e.key==='Escape'){e.stopPropagation();vehPickClose()}}
+function vehPick(L,e){vehPickClose();const svg=document.getElementById('mapSvg'),host=svg.parentElement;const P=document.createElement('div');P.id='vehPick';P.className='vehPick';P.setAttribute('role','menu');
+  const ul=document.createElement('ul');
+  L.slice().sort((a,b)=>String(a.r.n).localeCompare(String(b.r.n),'pl',{numeric:true})||String(a.v.head||'').localeCompare(String(b.v.head||''),'pl')).forEach(it=>{
+    const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');
+    b.append(chip(it.r,'small',true));const h=document.createElement('span');h.className='vpH';h.textContent=it.v.head||'';b.append(h);
+    if(it.v.label){const n=document.createElement('small');n.textContent=it.v.label;b.append(n)}
+    b.onclick=ev=>{ev.stopPropagation();vehPickClose();vehOpen(it,e)};li.append(b);ul.append(li)});
+  P.append(ul);host.append(P);
+  const hr=host.getBoundingClientRect(),W=P.offsetWidth,H=P.offsetHeight;let x=e.clientX-hr.left+14,y=e.clientY-hr.top+14;
+  if(x+W>hr.width-8)x=Math.max(8,e.clientX-hr.left-14-W);if(y+H>hr.height-8)y=Math.max(8,hr.height-8-H);P.style.left=x+'px';P.style.top=y+'px';
+  setTimeout(()=>{document.addEventListener('pointerdown',vehPickOut,true);document.addEventListener('keydown',vehPickKey,true)},0)}
 // a vehicle tapped: its run in the timetable (line, start time, way), shown as the reduced view of a run (its course, stops,
 // times, the vehicle's number and model); where the run cannot be found, a small window with what is known
 async function vehRun(it){const r=it.r,v=it.v;if(!r.id||r.id[0]==='v')return null;let L;try{L=await loadRoute(r.id)}catch(e){return null}
@@ -6695,7 +6719,7 @@ function setupMap(){
   document.getElementById('mapNorth').onclick=()=>setMapRot(0);
   document.getElementById('mapMeBtn').onclick=meGo;
   svg.addEventListener('click',e=>{if(MAP.moved)return;
-    if(VEH.on){const v=vehHit(e);closeStopPop(true);if(v){vehOpen(v,e);return}}
+    if(VEH.on){const H=vehHits(e);closeStopPop(true);vehPickClose();if(H.length>1){vehPick(H,e);return}const v=H[0]||vehHit(e);if(v){vehOpen(v,e);return}}
     const ms=e.target.closest('.mss');if(ms){openStopPop(ms.dataset.sn,ms.dataset.sp,e,+ms.dataset.gi,ms.dataset.m==='1');return}
     if(MAP.find){MAP.find=null;drawFind()}
     if(document.getElementById('mapPop')||MAP.stopHL){closeStopPop();return}
