@@ -515,3 +515,18 @@
   domyślnie 0,25 s – trzeba ją skracać razem z old/new (teraz wszystkie .1s). Zamrożony obraz najwyżej 320 ms (wcześniej 550), sprawdzanie co 8 ms
   bez dopisanych 30 ms. Ciężka praca „w tle” przy otwieraniu sekcji (jpNet w openJP) odkładana o 450 ms – w trakcie przejścia blokowała obraz.
   Przed/po: Odjazdy/Rozkłady ~300 → ~140 ms, Mapa ~380 → ~200 ms, Połączenia ~420 → ~220 ms, pierwsze otwarcie mapy ~1000 → ~590 ms.
+- **Przyciski z napisem (12.2026)**: główny ciemny (`.accBtn.pri`), pozostałe jasne z ramką `var(--fg)` (nieaktywne – `var(--line)`); `html.flat`
+  zerował ramki `.accBtn` (`html.flat .accBtn{border-color:transparent!important}` i `html.flat button:not(…)×6`) – reguła ramki musi mieć wyższą
+  specyficzność (`html.flat button.accBtn:not(…)×6`). Same ikony (icoBtn, dbdIco, dbdPl) bez ramki. Usuwanie NIE na czerwono (`.warn` = zwykły
+  kolor), czerwone tylko potwierdzenie `.arm`. Skan przycisków bez ramki/tła i z czerwonym tekstem: t/btnscan.js (także panel kont i okno dodawania).
+  Mój wcześniejszy skan tekstu pominął panel administratora i ramki przycisków – przy przeglądzie wyglądu zawsze także widoki za logowaniem.
+- **Okienka postępu – tytuł jako zdanie** („Trwa usuwanie wybranych kont, proszę czekać…”, „Trwa tworzenie kont…”, „Trwa nadawanie kodów
+  jednorazowych…”, „Trwa przygotowywanie plików…”), szerokość `progBox` 420 px. Okienko aktualizacji strony (`updDlg`) = to samo okienko
+  (`progBox` + `progTx`: „Trwa wczytywanie najnowszej wersji strony”), test: t/upd.js (version.json z wyższym numerem, wstrzymane przeładowanie).
+- **Dostępne komponenty**: tytuł 1,35rem (`#admMk h3` miało 1,1rem – nadpisane `#admMk .admHRow>h3`), grupy (`.compG`) wielkimi literami, szare,
+  jak nagłówki grup listy linii; „Dostęp dla wybranych kont” z ramką, w linii z tabelą. Test: t/comp.js.
+- **Menu i listy rozwijane – cień przywrócony** (na życzenie, po próbie bez cieni): jeden delikatny `0 4px 16px rgba(0,0,0,.12)` dla wszystkich.
+- **Przejście do mapy bez View Transition** (`want==='map'||NAV_CUR==='map'` w railVT) – zrzut i ponowne rysowanie dużej mapy w przejściu dawało
+  przycięcie; przenikanie pozostałych sekcji 0,07 s. Powrót do mapy: renderLabels tylko przy zmianie widoku (`MAP.lblVB`). Koszt ponownego
+  pokazania mapy (~70 ms) to w większości „Commit” warstw (t/navtr.js – śledzenie), nie JS; `content-visibility` przy ukrytej mapie nic nie dało (cofnięte).
+  Pomiar: t/navl.js (otwarcie, pierwsze klatki, długie zadania).

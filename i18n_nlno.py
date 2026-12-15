@@ -1256,6 +1256,11 @@ NLNO = {
     'Spróbuj ponownie': ('Opnieuw proberen', 'Prøv igjen'),
     'Scalaj kierunki': ('Richtingen samenvoegen', 'Slå sammen retninger'),
     'Nie znaleziono przystanku': ('Halte niet gevonden', 'Fant ikke holdeplassen'),
+    'Trwa usuwanie wybranych kont, proszę czekać…': ('De geselecteerde accounts worden verwijderd, even geduld…', 'Sletter de valgte kontoene, vent litt…'),
+    'Trwa tworzenie kont, proszę czekać…': ('Accounts worden aangemaakt, even geduld…', 'Oppretter kontoer, vent litt…'),
+    'Trwa nadawanie kodów jednorazowych, proszę czekać…': ('Eenmalige codes worden toegekend, even geduld…', 'Tildeler engangskoder, vent litt…'),
+    'Trwa przygotowywanie plików, proszę czekać…': ('Bestanden worden voorbereid, even geduld…', 'Forbereder filer, vent litt…'),
+    'Trwa wczytywanie najnowszej wersji strony': ('De nieuwste versie van de pagina wordt geladen', 'Laster inn den nyeste versjonen av siden'),
 }
 
 WEEKDAYS_NLNO = {
