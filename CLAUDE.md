@@ -451,3 +451,8 @@
 - **Okna nakładane w kolejności otwierania**: stałe z-index (okno kont `.admDlg` 9000, podgląd PDF `.depDlg` 70) chowały nowe okno pod
   oknem, z którego je otwarto. MutationObserver na `<body>`: dodane `.depDlg/.alertDlg/.progDlg/.updDlg` dostaje z-index ponad najwyższe
   otwarte okno. Postęp tworzenia kont, kodów i usuwania – `progDlg` (kółko i pasek). Test: t/bulk.js (z-index pdfPv > admDlg), t/bulk_s.js.
+- **Dodawanie kont – dwa sposoby wpisywania** (`st.mode` 'txt'/'tab', `ztm.admBulkMode`): lista w polu tekstowym albo tabela (Imię, Nazwisko;
+  Tab: imię → nazwisko → imię następnego wiersza, nazwa konta `tabIndex=-1`, Enter – następny wiersz; zawsze jeden pusty wiersz na końcu;
+  przełączenie przenosi wpisane osoby). Tabela przebudowywana przy każdym wpisaniu – fokus i zaznaczenie przywracane po `data-r`/`data-f`.
+  Błędy: `accApi` dokłada `e.ec` (pole `error` odpowiedzi workera), `admErrWhy` → ikona informacji `.admWhy` z `title` (okienko podpowiedzi);
+  błąd po utworzeniu konta (nadawanie kodu) – „Nie udało się nadać kodu.”, nie „utworzyć konta”. Test: t/bulktab.js, t/bulk.js.

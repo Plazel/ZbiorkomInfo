@@ -1251,6 +1251,8 @@ NLNO = {
     'Pokazuj nazwy ulic': ('Straatnamen tonen', 'Vis gatenavn'),
     'Tworzenie kont': ('Accounts aanmaken', 'Oppretter kontoer'),
     'Usuwanie kont': ('Accounts verwijderen', 'Sletter kontoer'),
+    'Wpisywanie': ('Invoer', 'Inntasting'),
+    'Tabela': ('Tabel', 'Tabell'),
 }
 
 WEEKDAYS_NLNO = {
