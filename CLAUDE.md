@@ -511,3 +511,7 @@
 - **Strona przystanku**: nieznana nazwa (`#s…`) → „Nie znaleziono przystanku” (`.loading.err`), wcześniej pusty nagłówek i samotne „Linie”;
   nagłówki zwijane `.spTog` i wiersze `.spLines li` bez wcięcia 6 px (w linii z resztą strony), `.spH` .98rem/600 jak nagłówki podsekcji.
   Test: t/spx.js, t/sp2.js. Skan tekstu (krój, ucięcia, wyśrodkowanie w przyciskach): t/txscan.js, t/txscan2.js.
+- **Przejścia między sekcjami – czas** (t/navt.js mierzy `startViewTransition`: callback i całość): grupa `::view-transition-group(root)` ma
+  domyślnie 0,25 s – trzeba ją skracać razem z old/new (teraz wszystkie .1s). Zamrożony obraz najwyżej 320 ms (wcześniej 550), sprawdzanie co 8 ms
+  bez dopisanych 30 ms. Ciężka praca „w tle” przy otwieraniu sekcji (jpNet w openJP) odkładana o 450 ms – w trakcie przejścia blokowała obraz.
+  Przed/po: Odjazdy/Rozkłady ~300 → ~140 ms, Mapa ~380 → ~200 ms, Połączenia ~420 → ~220 ms, pierwsze otwarcie mapy ~1000 → ~590 ms.

@@ -35,7 +35,7 @@
 if(location.hash==='#kreator')history.replaceState(null,'',location.pathname+location.search);   /* (usunięta sekcja – adres nie udaje, że coś otwiera) */
 const h=location.hash.slice(1);if(/^(mapa|odjazdy|polaczenia|msip|msip-test|takty|brygady|hub|konta|mkomputer|mkomputer-test|mkomputer-ustawienia|wiadomosci|dboard|networkmaker|aktualnosci)$/.test(h)){const d=document.documentElement;d.classList.add('navBoot');d.dataset.navBoot=h}}catch(e){}})();</script>
 <style>html.booting body{visibility:hidden!important}html.booting{background:var(--bg,#fff)}html.navBoot #app{visibility:hidden!important}html.navBoot #alertBar{display:none!important}html.abHide #alertBar{display:none!important}
-html.vtNav::view-transition-old(root),html.vtNav::view-transition-new(root){animation-duration:.16s;animation-timing-function:ease-out}html.navGo #app{visibility:hidden}#appTip{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
+html.vtNav::view-transition-group(root),html.vtNav::view-transition-old(root),html.vtNav::view-transition-new(root){animation-duration:.1s;animation-timing-function:ease-out}/* (grupa też – domyślne 0,25 s grupy wydłużało całe przejście do ~0,3 s mimo krótkiego przenikania) */html.navGo #app{visibility:hidden}#appTip{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
 html.gsOff .gsWrap{opacity:.55;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}html.gsOff #gsIn{background:var(--stripe,#f1f3f5)}
 html.navBoot #app{visibility:hidden}   /* (odświeżenie w sekcji: bez migania listy linii pod spodem) */
 </style>
@@ -2570,7 +2570,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797370130;
+const APP_BUILD=1797374246;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -6769,7 +6769,7 @@ function setupMap(){
   //  przenikanie; żadnych stanów pośrednich (Rozkłady między sekcjami). Bez wsparcia przeglądarki albo przy ograniczeniu ruchu – jak dawniej)
   const railVT=b=>{const v=b.dataset.nav,want={tt:'tt',map:'map',dep:'dep',jp:'jp'}[v]||v;
     const H=document.documentElement;if(v==='more'||!NAV_READY||H.classList.contains('booting')||H.classList.contains('navBoot')||b.getAttribute('aria-current')==='page'||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){railGo(b);return}
-    try{document.documentElement.classList.add('vtNav');const t=document.startViewTransition(()=>{railGo(b,true);return new Promise(res=>{const t0=performance.now();const ck=()=>{if(NAV_CUR===want&&!document.documentElement.classList.contains('navGo')||performance.now()-t0>550)setTimeout(res,30);else setTimeout(ck,16)};setTimeout(ck,0)})});   /* (setTimeout, nie requestAnimationFrame – w czasie przejścia przeglądarka nie rysuje klatek, rAF by nie przyszedł) */
+    try{document.documentElement.classList.add('vtNav');const t=document.startViewTransition(()=>{railGo(b,true);return new Promise(res=>{const t0=performance.now();const ck=()=>{if(NAV_CUR===want&&!document.documentElement.classList.contains('navGo')||performance.now()-t0>320)setTimeout(res,8);else setTimeout(ck,8)};setTimeout(ck,0)})});   /* (zamrożony obraz najwyżej 0,32 s – dłużej wczytująca się sekcja kończy się już po przejściu, z własnym wskaźnikiem) */   /* (setTimeout, nie requestAnimationFrame – w czasie przejścia przeglądarka nie rysuje klatek, rAF by nie przyszedł) */
       t.finished.finally(()=>document.documentElement.classList.remove('vtNav'))}catch(e){document.documentElement.classList.remove('vtNav');railGo(b)}};
   document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>railVT(b));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MAP.open&&document.getElementById('cityMenu').hidden)closeMap()});
@@ -13424,7 +13424,7 @@ async function openJP(){if(!IDX)return;if(MAP.open)closeMap();if(DEP.open)closeD
     try{if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state!=='denied')go()}).catch(go);else go()}catch(e){go()}}
   try{await loadBase()}catch(e){}try{await loadMapData()}catch(e){}jpDraw();
   // the timetables of the city load in the background, so the first search is quicker
-  jpNet(document.getElementById('jpDate').value).catch(()=>{})}
+  setTimeout(()=>{if(JP.open)jpNet(document.getElementById('jpDate').value).catch(()=>{})},450)}   /* (budowa sieci po przejściu między sekcjami – w trakcie blokowała obraz) */
 function closeJP(){const m=document.getElementById('jpModal');if(m.hidden)return;m.hidden=true;JP.open=false;jpAcShow([]);navMark()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&JP.open&&!e.target.closest('input,select')&&document.getElementById('setPanel').hidden)closeJP()});
 
