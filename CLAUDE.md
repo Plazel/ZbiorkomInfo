@@ -467,3 +467,8 @@
   duplikatu). Test workera: /tmp/wt/run.mjs (atrapa KV z limitem 1 zapisu/s na klucz – stary worker: wyjątek, nowy: 20 kont w 1,3 s),
   strony: t/bulkfast.js, t/bulkfast2.js (utracona odpowiedź), t/codes2.js. Okienko postępu `progDlg` jak w NetworkMakerze (kółko obok tytułu,
   pasek, „k / n” i procent pod paskiem).
+- **Okienka postępu (ZI `progDlg`, NetworkMaker `nmBusy`/`mapBusy`)**: kółko w OSOBNEJ kolumnie z lewej, na środku wysokości całej treści
+  (tytuł, pasek, „k / n” i procent obok) – wymaganie użytkownika dla każdego obecnego i przyszłego okienka postępu. Test: t/nmbusy.js, t/bulk_s.js.
+- **Pasek komunikatów w rozkładzie linii** (`.lhead .lineWarn`) wygląda jak pasek nad listą linii (`.alertBar`): szare tło
+  `color-mix(fg 5%)`, kreska 4 px `--alert`/`--info`, ikona 20 px, tekst .97rem/500, `line-height` 1,4 (reguła `.lineWarn b{line-height:1.7}`
+  podnosiła wysokość). Test: t/lwbar.js (atrapa `ztmAlerts`, obie wysokości przy tekście w jednym wierszu ≈ 40 px).

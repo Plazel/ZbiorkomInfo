@@ -169,8 +169,8 @@ input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .numIn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--bd);background:var(--panel);padding:0 6px;height:30px;box-sizing:border-box;cursor:text}.numIn:focus-within{border-color:var(--fg)}
 .numIn input{width:2.4ch;border:0!important;padding:0!important;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;outline:none;text-align:center}.numIn.sm{height:24px;padding:0 4px}.numIn.sm input{font-size:13px}
 .mapBusy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1200;color:var(--fg);font-size:14px}
-.mbFull{width:min(340px,calc(100vw - 48px));padding:14px 16px 12px;background:var(--panel);border:1px solid var(--bd);box-shadow:0 8px 28px rgba(0,0,0,.18)}
-.mbHead{display:flex;align-items:center;gap:10px}.mbT{flex:1;font-weight:600}.mbMin{margin:-6px -8px -6px 0}
+.mbFull{display:flex;align-items:center;gap:14px;box-sizing:border-box;width:min(360px,calc(100vw - 48px));padding:14px 16px 12px;background:var(--panel);border:1px solid var(--bd);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.mbC{flex:1;min-width:0}.mbFull>.mbSpin{width:26px;height:26px}.mbHead{display:flex;align-items:center;gap:10px}.mbT{flex:1;font-weight:600}.mbMin{margin:-6px -8px -6px 0}
 .mbBar,.mbMiniBar{position:relative;height:6px;background:var(--bd);overflow:hidden;margin-top:12px}.mbBar i,.mbMiniBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);transition:width .25s}
 .mbRow{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:12px;color:var(--mut)}.mbRow .mbPct{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
 .mbMini{display:none}.mapBusy.min{left:auto;top:auto;right:12px;bottom:28px;transform:none}.mapBusy.min .mbFull{display:none}
@@ -2106,7 +2106,7 @@ function renderStops(){
 // okienko „Trwa pobieranie przystanków” z kręcącym się kółkiem na środku mapy – na czas pobierania z przycisku
 // z paskiem postępu i procentem; przycisk „Minimalizuj” zmienia je w małe okienko w prawym dolnym rogu mapy (kliknięcie – pełny rozmiar)
 function mapBusy(msg){const w=document.createElement('div');w.className='mapBusy';w.setAttribute('role','status');
- w.innerHTML=`<div class="mbFull"><div class="mbHead"><span class="mbSpin" aria-hidden="true"></span><b class="mbT"></b><button type="button" class="b ico flat mbMin" title="Minimalizuj" aria-label="Minimalizuj">${ic('minus',16)}</button></div><div class="mbBar"><i></i></div><div class="mbRow"><span class="mbSub"></span><span class="mbPct">0%</span></div></div><button type="button" class="mbMini" title="Pokaż postęp pobierania"><span class="mbSpin" aria-hidden="true"></span><span class="mbPct">0%</span><span class="mbMiniBar"><i></i></span></button>`;
+ w.innerHTML=`<div class="mbFull"><span class="mbSpin" aria-hidden="true"></span><div class="mbC"><div class="mbHead"><b class="mbT"></b><button type="button" class="b ico flat mbMin" title="Minimalizuj" aria-label="Minimalizuj">${ic('minus',16)}</button></div><div class="mbBar"><i></i></div><div class="mbRow"><span class="mbSub"></span><span class="mbPct">0%</span></div></div></div><button type="button" class="mbMini" title="Pokaż postęp pobierania"><span class="mbSpin" aria-hidden="true"></span><span class="mbPct">0%</span><span class="mbMiniBar"><i></i></span></button>`;
  w.querySelector('.mbT').textContent=msg;
  // (położenie względem widocznej części mapy – bez paneli, które na nią zachodzą)
  const pos=()=>{const m=$('#map').getBoundingClientRect(),sd=$('#side'),r=sd&&sd.offsetParent?sd.getBoundingClientRect():null;let R=m.right;
@@ -2119,7 +2119,7 @@ function mapBusy(msg){const w=document.createElement('div');w.className='mapBusy
 // okienko postępu na środku okna (generowanie schematu, zapis na koncie): kręcące się kółko, pasek i procent jak przy pobieraniu
 // przystanków; bez znanego postępu pasek przesuwa się sam
 function nmBusy(msg,opt={}){const w=document.createElement('div');w.className='mapBusy nmBusy';w.setAttribute('role','status');
- w.innerHTML=`<div class="mbFull"><div class="mbHead"><span class="mbSpin" aria-hidden="true"></span><b class="mbT"></b></div><div class="mbBar"><i></i></div><div class="mbRow"><span class="mbSub"></span><span class="mbPct">0%</span></div></div>`;
+ w.innerHTML=`<div class="mbFull"><span class="mbSpin" aria-hidden="true"></span><div class="mbC"><div class="mbHead"><b class="mbT"></b></div><div class="mbBar"><i></i></div><div class="mbRow"><span class="mbSub"></span><span class="mbPct">0%</span></div></div></div>`;   // (kółko w osobnej kolumnie z lewej, na środku wysokości treści)
  w.querySelector('.mbT').textContent=msg;document.body.appendChild(w);let cur=0,auto=opt.auto===false?0:setInterval(()=>{if(cur<90)set(cur+(90-cur)*.06)},250);   // (bez sztucznego narastania, gdy postęp podaje sama praca)
  const set=(pct,sub)=>{pct=Math.max(cur,Math.min(100,pct));cur=pct;w.querySelector('.mbPct').textContent=Math.round(pct)+'%';w.querySelector('.mbBar i').style.width=pct+'%';if(sub!=null)w.querySelector('.mbSub').textContent=sub};
  const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
