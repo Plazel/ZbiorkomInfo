@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Rozkłady Trójmiasta – generator danych dla strony.
+"""
+import faulthandler as _fh, sys as _sys
+_fh.dump_traceback_later(6000, repeat=True, file=_sys.stderr)   # (zawieszenie budowania 16.12 – bez śladu, gdzie stoi)
+Rozkłady Trójmiasta – generator danych dla strony.
 
 Pobiera aktualne otwarte dane (GTFS) ZTM w Gdańsku, ZKM w Gdyni, rozkład kolei
 (S1 SKM, S2 i S22 PKM/POLREGIO), ZDMiKP Bydgoszcz oraz rozkład MPK Nowy Sącz (z jego strony),

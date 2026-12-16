@@ -79,7 +79,8 @@ jobs:
         if: steps.gate.outputs.go == '1'
         env:
           LOOM_BIN: ${{ github.workspace }}/loom-bin
-        run: python3 build.py data
+        # (-u: wypisy od razu w logu; -X faulthandler + zegar w build.py: przy zawieszeniu ślad stosu po 100 min)
+        run: python3 -u build.py data
       - name: Zapisz zmiany
         if: steps.gate.outputs.go == '1'
         run: |
