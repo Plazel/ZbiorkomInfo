@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """
-import faulthandler as _fh, sys as _sys
-_fh.dump_traceback_later(6000, repeat=True, file=_sys.stderr)   # (zawieszenie budowania 16.12 – bez śladu, gdzie stoi)
 Rozkłady Trójmiasta – generator danych dla strony.
 
 Pobiera aktualne otwarte dane (GTFS) ZTM w Gdańsku, ZKM w Gdyni, rozkład kolei
@@ -17,6 +15,8 @@ Użycie:  python3 build.py              (zapisuje do ./data)
                                         normalnie odświeżany raz w miesiącu)
 Wymaga tylko Pythona 3.9+ (bez dodatkowych pakietów).
 """
+import faulthandler as _fh, sys as _sys
+_fh.dump_traceback_later(6000, repeat=True, file=_sys.stderr)   # (zawieszenie budowania 16.12 – bez śladu, gdzie stoi)
 import csv, io, json, os, re, sys, time, collections, datetime, shutil, tempfile, urllib.request, zipfile, concurrent.futures, math
 
 SOURCES = {
