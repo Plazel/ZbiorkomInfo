@@ -584,3 +584,7 @@
   wielkości nazwy (`.mpH .spPole{font-size:inherit}`), przycisk „Przejdź do przystanku” bez strzałki. Test: t/spv2.js (C=gda S='Brama Wyżynna'), t/mpop.js.
   Podejrzana przyczyna: kursy z frequencies.txt rozwijane pętlą `while t < b0: … t += hw` – odstęp 0 s (nowy plik któregoś przewoźnika) =
   pętla bez końca (kolejne kopie kursu, rosnąca pamięć). Odstęp ≤ 0 pomijany.
+- **PRAWDZIWA przyczyna zawieszania budowania (16.12)**: ślad stosu (faulthandler) – `kolej_tory.snap` → `TileRouter` pobierał kafelki OpenFreeMap
+  dla nowych par stacji po zmianie rozkładu 13.12 (odległe pary = ogromna ramka kafelków z14, każdy do 4×60 s), a anulowane budowanie
+  nie zapisywało reczne/kolej_tory.json – każde następne zaczynało od zera. Teraz pary > 30 km prosto (bez zapamiętania), łącznie
+  najwyżej 12 min na nowe pary (reszta w kolejnych budowaniach), pamięć zapisywana co 10 par. (Odstęp 0 s w frequencies.txt też pominięty.)
