@@ -1262,6 +1262,7 @@ NLNO = {
     'Trwa przygotowywanie plików, proszę czekać…': ('Bestanden worden voorbereid, even geduld…', 'Forbereder filer, vent litt…'),
     'Trwa wczytywanie najnowszej wersji strony': ('De nieuwste versie van de pagina wordt geladen', 'Laster inn den nyeste versjonen av siden'),
     'Wyszukaj przystanek': ('Halte zoeken', 'Søk etter holdeplass'),
+    'Skaluj wydruki': ('Afdrukken schalen', 'Skaler utskrifter'),
 }
 
 WEEKDAYS_NLNO = {

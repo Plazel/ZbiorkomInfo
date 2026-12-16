@@ -549,3 +549,9 @@
 - **NetworkMaker – zdublowane napisy krańców** (Plac Solidarności, Dworzec Główny po wczytaniu zapisu): termMarkers grupował krańce po zespole
   z UOF, którego czasem jeszcze nie ma – teraz krańce o tej samej nazwie (bez numeru słupka) do 250 m to jeden napis. Test: t/nmterm.js.
   Menu Plik bez „…”, „Zapisz lokalnie”, „Usuń miasto” bez czerwieni.
+- **Skaluj wydruki** (`ztm.prScale`, przełącznik `#prScaleSw` w ustawieniach rozkładów i `#btScale` w eksporcie zbiorczym, zsynchronizowane):
+  buildSheet z klasą `fx` – stały rozmiar czcionki 10 px, symbol linii `--bsk:1`, tabela przystanków 80 mm; zmniejszanie tylko, gdy treść się nie mieści
+  (112 w kier. 2: 9,8 px). Test: t/prsc.js, t/prsc2.js (wszystkie linie Gdańska).
+- **Widok przystanku (12.2026, `.spV2`)**: kolumna główna – odjazdy dnia; boczna – „Najbliższe odjazdy” (jasna tablica w stylu strony, nie czarna
+  minitablica) i „Linie na przystanku”; bez zwijanych nagłówków (`.spTog` usunięte). Reguła `.spFilt label{flex-direction:column}` obejmowała też
+  etykiety listy kierunków (pole wyboru NAD tekstem) – `.spFilt .mselList label{flex-direction:row}`. Test: t/spv2.js (1500 i 390 px, lista kierunków).

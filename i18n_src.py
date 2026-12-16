@@ -1185,6 +1185,7 @@ ROWS = [
     ('Trwa usuwanie wybranych kont, proszę czekać…', 'Deleting the selected accounts, please wait…', 'Die ausgewählten Konten werden gelöscht, bitte warten…', 'Vybrané účty sa odstraňujú, čakajte…', 'Vybrané účty se odstraňují, čekejte…'),
     ('Trwa tworzenie kont, proszę czekać…', 'Creating accounts, please wait…', 'Konten werden erstellt, bitte warten…', 'Účty sa vytvárajú, čakajte…', 'Účty se vytvářejí, čekejte…'),
     ('Trwa nadawanie kodów jednorazowych, proszę czekać…', 'Issuing one-time codes, please wait…', 'Einmalcodes werden vergeben, bitte warten…', 'Jednorazové kódy sa prideľujú, čakajte…', 'Jednorázové kódy se přidělují, čekejte…'),
+    ('Skaluj wydruki', 'Scale printouts', 'Ausdrucke skalieren', 'Škálovať výtlačky', 'Škálovat výtisky'),
     ('Wyszukaj przystanek', 'Search for a stop', 'Haltestelle suchen', 'Hľadať zastávku', 'Hledat zastávku'),
     ('Trwa wczytywanie najnowszej wersji strony', 'Loading the latest version of the page', 'Die neueste Version der Seite wird geladen', 'Načítava sa najnovšia verzia stránky', 'Načítá se nejnovější verze stránky'),
     ('Trwa przygotowywanie plików, proszę czekać…', 'Preparing files, please wait…', 'Dateien werden vorbereitet, bitte warten…', 'Súbory sa pripravujú, čakajte…', 'Soubory se připravují, čekejte…'),
