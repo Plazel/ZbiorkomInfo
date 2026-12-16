@@ -574,3 +574,7 @@
 - **Komunikat w Odjazdach (`.dAlert`)**: tekst był 0,42 wysokości wiersza (kierunki `.dDest` 0,46, a w zwykłym widoku 0,37), a znaki linii
   1,7 em – wyższe niż pasek z `overflow:hidden`, ucinane z góry i z dołu. Teraz ta sama wielkość co `.dDest`, `line-height:1.5`, znaki `--hn:1.4`.
   Test: t/dal.js (atrapa `ALERT_BY[alertGrp(city)]`, tablica Brama Wyżynna, wiersze 61 i 41 px).
+- **Okna u góry ekranu (12.2026)**: `.depDlg:not(.pdfPv)` – `align-items:start`, od paska górnego w dół (zwijanie treści nie przesuwa okna),
+  bez cienia, tło strony `--dlgBg` (szare przyciemnienie). Wybór miasta: miejsce liczone w JS (`place` – `menu.style.top`, nadpisuje CSS) –
+  teraz najwyżej `--top-h`+20 px; tło przez `box-shadow:0 0 0 100vmax var(--dlgBg)`. Strzałka zwijania komunikatu (`summary::after`) – maska SVG
+  z zaokrąglonymi końcami (obrócony kwadrat z ramką wyglądał na ucięty). Test: t/dlgtop.js (położenie okna przed i po zwinięciu, wybór miasta).

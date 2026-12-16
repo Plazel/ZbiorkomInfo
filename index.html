@@ -78,7 +78,7 @@ select.sselN{display:none!important}
 
 /* the notices' bar: one row at a time (rot), all of them when opened */
 .alertBar .abVp{flex:1 1 auto;width:100%;min-width:0}.alertBar.rot:not(.open) .abVp{height:41px;overflow:hidden}.alertBar.rot:not(.open) .abVp ul{display:block}.alertBar.rot:not(.open) li{height:41px}.alertBar.rot:not(.open) li button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:0!important;height:41px;padding:0;line-height:41px}.alertBar.open .abVp{max-height:50vh;overflow:auto}.alertBar .abExp{flex:none;width:auto;border:0;background:none;color:inherit;cursor:pointer;padding:6px;display:grid;place-items:center}.alertBar.open .abExp svg{transform:rotate(180deg)}
-.alertBox details.aItem>summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:8px}.alertBox details.aItem>summary::-webkit-details-marker{display:none}.alertBox details.aItem>summary h3{flex:1}.alertBox details.aItem>summary::after{content:'';flex:none;width:9px;height:9px;margin-top:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);color:var(--muted);transition:transform .2s}.alertBox details.aItem[open]>summary::after{transform:rotate(-135deg);margin-top:10px}.alertBox details.aItem:not([open]) h3{margin-bottom:0}
+.alertBox details.aItem>summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:8px}.alertBox details.aItem>summary::-webkit-details-marker{display:none}.alertBox details.aItem>summary h3{flex:1}.alertBox details.aItem>summary::after{content:'';flex:none;width:20px;height:20px;margin-top:2px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat;transition:transform .2s}.alertBox details.aItem[open]>summary::after{transform:rotate(180deg)}.alertBox details.aItem:not([open]) h3{margin-bottom:0}
 .lineWarn.lwCut{flex-wrap:wrap;cursor:pointer}.lineWarn.lwCut>div{flex:1 1 0;min-width:0}.lineWarn.lwCut:not(.lwOpen)>div{max-height:var(--lwh,9.8em);overflow:hidden;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}.lineWarn.lwHd.lwCut:not(.lwOpen)>div{-webkit-mask-image:none;mask-image:none}.lineWarn.lwCut.lwOpen{cursor:auto}
 .lineWarn.lwCut{cursor:pointer}.lineWarn .lwMore{flex:1 0 100%;border:0;background:none;color:inherit;font:700 .84rem/1.2 inherit;font-family:inherit;padding:4px 0 0;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px}.lineWarn .lwMore::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.lineWarn.lwOpen .lwMore::after{transform:translateY(2px) rotate(-135deg)}
 .lineWarn.lwInfo{background:#e6f0fb;color:#0d3a6b;border-left-color:#1565c0}.lineWarn.lwInfo svg{color:#1565c0}:root[data-theme=dark] .lineWarn.lwInfo{background:#12304f;color:#d9e9fb;border-left-color:#8fbef2}:root[data-theme=dark] .lineWarn.lwInfo svg{color:#8fbef2}
@@ -1657,6 +1657,16 @@ header.top>#gsMob{margin:0 auto!important;flex:none}header.top:has(>#gsMob) .the
 .h2SE{display:inline-flex;gap:0}.h2H>h3{margin-right:auto!important}.h2H .hubWX:not(:has(button)){padding-right:8px;color:var(--muted);font-size:.88rem}.h2SE [data-h2drag]{cursor:grab;touch-action:none}
 .h2E>[data-col]:not(:has(>.h2S)){min-height:120px;outline:1px dashed var(--line);outline-offset:-1px}
 .h2Grid.h2E>[data-col]{display:flex!important}
+/* (okna (12.2026): u góry ekranu i rozwijane w dół – zwinięcie/rozwinięcie treści nie przesuwa reszty okna; zamiast cienia pod oknem
+   przyciemnione, lekko szare tło strony. Podgląd PDF bez zmian – na środku, na cały ekran) */
+:root{--dlgBg:rgba(40,44,52,.38)}
+[data-theme=dark]{--dlgBg:rgba(0,0,0,.55)}
+.depDlg:not(.pdfPv),.progDlg,.updDlg{background:var(--dlgBg)!important}
+.depDlg:not(.pdfPv){align-items:start;padding-top:calc(var(--top-h,56px) + 20px)}
+.depDlg:not(.pdfPv)>.depBox{max-height:calc(100dvh - var(--top-h,56px) - 40px)}
+.depDlg:not(.pdfPv) .depBox,.progDlg .progBox,.updDlg .progBox{box-shadow:none!important}
+#cityMenu.cityMenu{box-shadow:0 0 0 100vmax var(--dlgBg)!important;max-height:calc(100dvh - var(--top-h,56px) - 40px)}
+@media (max-width:760px){.depDlg:not(.pdfPv){padding-top:8px}.depDlg:not(.pdfPv)>.depBox{max-height:calc(100dvh - var(--top-h) - 76px - env(safe-area-inset-bottom,0px))}}
 #tdHub .h2E .h2S[hidden],#tdHub .h2E .h2S:has(.hphAl:empty){display:block!important}.h2E .h2S[hidden]>:not(.h2H),.h2E .hphAl:empty{display:none}.h2E .h2S[hidden] .h2H h3,.h2E .h2S:has(.hphAl:empty) .h2H h3{color:var(--muted)}
 .h2Ph{border:1px dashed var(--muted);box-sizing:border-box}
 .h2S.h2Drg{box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:.96}
@@ -2607,7 +2617,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797459880;
+const APP_BUILD=1797460369;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8202,7 +8212,7 @@ function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(c
   // krótsze zakładki – po prostu krótsze okno
   const place=()=>{if(menu.hidden)return;const cur=(tabs.find(b=>b.getAttribute('aria-selected')==='true')||{}).dataset?.cty||'pl';
     menu.style.top='';menu.style.transform='';if(getComputedStyle(menu).position!=='fixed')return;
-    tab('pl');const h=menu.offsetHeight;tab(cur);menu.style.top=Math.max(12,Math.round((innerHeight-h)/2))+'px';menu.style.transform='translateX(-50%)'};
+    tab('pl');const h=menu.offsetHeight;tab(cur);/* (u góry ekranu pod paskiem, jak pozostałe okna – rozwijane w dół) */menu.style.top=Math.max(12,Math.min(Math.round((innerHeight-h)/2),(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h'))||56)+20))+'px';menu.style.transform='translateX(-50%)'};
   window.addEventListener('resize',place);
   btn.onclick=()=>{if(typeof cityLocked==='function'&&cityLocked())return;show(menu.hidden)};
   // Trójmiasto opens its cities (Gdańsk, Sopot, Gdynia) under it; Trójmiasto and Wejherowo belong to the Gdański Obszar Metropolitarny
