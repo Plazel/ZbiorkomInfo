@@ -137,7 +137,12 @@ body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size
 .dAlertWide{grid-column:1/-1;height:var(--rowh)}.dFill{grid-column:1/-1;background:var(--d-bg)}.dRow.dAlert{display:flex;align-items:center;gap:calc(var(--rowh)*.25);overflow:hidden;color:var(--d-alert,#ff5a5a);cursor:pointer}
 .dAlert svg{flex:none;width:calc(var(--rowh)*.5);height:calc(var(--rowh)*.5)}.dAlert .aMq{flex:1;overflow:hidden;white-space:nowrap;min-width:0}
 .dAlert .aMq>span{display:inline-block;padding-left:100%;font-size:calc(var(--rowh)*.42);font-weight:600;animation:aMq var(--d,20s) linear infinite;animation-delay:var(--dl,0s)}
-@keyframes aMq{to{transform:translateX(-100%)}}.dAlert.aStill .aMq>span,.dAlert.aMeas .aMq>span{animation:none;padding-left:0}@media (prefers-reduced-motion:reduce){.dAlert .aMq>span{animation:none;padding-left:0}}
+@keyframes aMq{to{transform:translateX(-100%)}}.dAlert.aStill .aMq>span,.dAlert.aMeas .aMq>span{animation:none;padding-left:0}
+/* (komunikat w Odjazdach: krój tej samej wielkości co kierunki (.dDest), znaki linii niższe niż wiersz tekstu – wcześniej 1,7 em i ucinane
+   z góry i z dołu przez overflow:hidden paska) */
+.dAlert .aMq>span{font-size:calc(var(--rowh)*.46);line-height:1.5}
+.depModal:not(.kiosk) .dAlert .aMq>span{font-size:calc(var(--rowh)*.37)}
+.dAlert .aMq .chip.small.inl.inl{--hn:1.4;margin:0 .1em}@media (prefers-reduced-motion:reduce){.dAlert .aMq>span{animation:none;padding-left:0}}
 .wrap{max-width:1560px;margin:0 auto;padding-block:24px 56px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 h1{font-family:var(--font-display);font-weight:600;font-size:1.5rem;margin:0 0 4px;text-wrap:balance}
@@ -2602,7 +2607,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797457305;
+const APP_BUILD=1797459880;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}

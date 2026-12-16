@@ -571,3 +571,6 @@
   Test: t/lwph2.js (telefon, atrapa komunikatu bez `lines`, linie 9/12/2).
 - **Budowanie zawieszone 16.12 na 3 h (anulowane po limicie)**: wypisy build.py są buforowane, więc w logu nie widać, gdzie stało. Teraz
   `python3 -u` w update.yml i `faulthandler.dump_traceback_later(6000)` na początku build.py (ślad stosu w logu po 100 min).
+- **Komunikat w Odjazdach (`.dAlert`)**: tekst był 0,42 wysokości wiersza (kierunki `.dDest` 0,46, a w zwykłym widoku 0,37), a znaki linii
+  1,7 em – wyższe niż pasek z `overflow:hidden`, ucinane z góry i z dołu. Teraz ta sama wielkość co `.dDest`, `line-height:1.5`, znaki `--hn:1.4`.
+  Test: t/dal.js (atrapa `ALERT_BY[alertGrp(city)]`, tablica Brama Wyżynna, wiersze 61 i 41 px).
