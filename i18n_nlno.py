@@ -1261,6 +1261,7 @@ NLNO = {
     'Trwa nadawanie kodów jednorazowych, proszę czekać…': ('Eenmalige codes worden toegekend, even geduld…', 'Tildeler engangskoder, vent litt…'),
     'Trwa przygotowywanie plików, proszę czekać…': ('Bestanden worden voorbereid, even geduld…', 'Forbereder filer, vent litt…'),
     'Trwa wczytywanie najnowszej wersji strony': ('De nieuwste versie van de pagina wordt geladen', 'Laster inn den nyeste versjonen av siden'),
+    'Wyszukaj przystanek': ('Halte zoeken', 'Søk etter holdeplass'),
 }
 
 WEEKDAYS_NLNO = {

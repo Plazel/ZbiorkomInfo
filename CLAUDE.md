@@ -530,3 +530,22 @@
   przycięcie; przenikanie pozostałych sekcji 0,07 s. Powrót do mapy: renderLabels tylko przy zmianie widoku (`MAP.lblVB`). Koszt ponownego
   pokazania mapy (~70 ms) to w większości „Commit” warstw (t/navtr.js – śledzenie), nie JS; `content-visibility` przy ukrytej mapie nic nie dało (cofnięte).
   Pomiar: t/navl.js (otwarcie, pierwsze klatki, długie zadania).
+- **Daty przy kursach po północy (tablica Odjazdów)**: warunek `d.t>=1440&&d.t-nowM>=60` pomijał kursy po północy w ciągu godziny (00:19, 00:37
+  bez daty, 01:19 z datą). Teraz każdy kurs po północy, a pokazywanie dat wyłączone na życzenie (`BRD_DAY=false`, kod zostaje).
+- **Cofanie nie zmienia miasta**: renderStopPage przełączał miasto dla przystanku innego miasta – przy cofaniu (`NAV_BACK`, popstate ≤ 2 s)
+  pokazuje przystanek z liniami jego obszaru bez zmiany miasta; przy wczytaniu strony z historii (`navigation.type==='back_forward'`) `?miasto=`
+  z adresu pomijane. Test: t/backc.js.
+- **Wyszukiwarka w Odjazdach**: tylko przystanki (`gsItems` filtruje `gsItemsAll`), wybór → `depStopBoard` (wydzielone z depNearest – perony
+  na dwie tablice wg kierunku), lokalizacja wyłączana; podpowiedź „Wyszukaj przystanek”. Test: t/depgs.js.
+- **Widoki mapy w pasku jak przyciski Odjazdów**: `gsCenter` ustawia `.mapViews` rozmiar #topMore i `margin-right = 2px − odstęp paska`
+  (były w innym pojemniku niż przyciski Odjazdów – 18 px od kropek, 34 zamiast 44 px na telefonie). Test: t/topb.js.
+- **Dwa przystanki w tym samym miejscu** (Nowy Sącz: słupek pod dwiema nazwami w plikach dwóch przewoźników): dwa symbole nałożone z przesunięciem
+  1–2 px wyglądały jak autobus wychodzący z kwadratu – symSync rysuje jeden symbol (≤ 5 px, ten sam wygląd). Test: t/nssym.js.
+- **Panel ustawień w oknie podglądu PDF** bez cienia i ramki (`.pdfPvSide>*`) – wspólna reguła cienia menu obejmowała `.expPanel`.
+- **NetworkMaker – klatkowanie przybliżania**: po przejściu na ułamkowe powiększenia (zoomSnap 0, wheelDebounceTime 10) każdy obrót kółka dawał
+  osobne powiększenie, przeliczenie wszystkich warstw Leafleta i redraw (układ linii równoległych). Teraz wheelDebounceTime 60, redraw 220 ms po
+  zoomend, odległości wariantów od trasy głównej pamiętane (`NM_DD`, niezależne od powiększenia), układ dla powiększenia co 0,5 (`nmLZ`).
+  Test: t/nmprof2.js, t/nmz2.js (jedno przycięcie na koniec gestu zamiast ciągłego klatkowania).
+- **NetworkMaker – zdublowane napisy krańców** (Plac Solidarności, Dworzec Główny po wczytaniu zapisu): termMarkers grupował krańce po zespole
+  z UOF, którego czasem jeszcze nie ma – teraz krańce o tej samej nazwie (bez numeru słupka) do 250 m to jeden napis. Test: t/nmterm.js.
+  Menu Plik bez „…”, „Zapisz lokalnie”, „Usuń miasto” bez czerwieni.

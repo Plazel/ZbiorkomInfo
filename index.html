@@ -638,7 +638,8 @@ html .vehPick button{display:flex;align-items:center;gap:10px;width:100%;min-hei
 .newsNone .bgWarn{color:var(--muted);margin-bottom:6px}
 .depDlg .depBox.pdfPvBox{width:calc(100vw - 48px);max-width:1800px;height:calc(100dvh - 48px);max-height:none;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border-color:var(--line)}
 .pdfPv .depHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pdfPv .depHead h2{margin:0}.pdfPvN{display:none!important;color:var(--muted);font-size:.85rem;flex:1 1 100%;order:9;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pdfPv .depHead{flex:none}.pdfPv .depHead h2{flex:1;min-width:0}@media (max-width:560px){.pdfPv .depHead h2{flex-basis:100%}.depDlg.pdfPv{padding:8px}.depDlg .depBox.pdfPvBox{width:100%;height:calc(100dvh - 16px)}}
-.pdfPvBody{flex:1;min-height:0;min-width:0;overflow:auto;background:var(--stripe);display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:12px;touch-action:pan-x pan-y;transition:opacity .15s}.pdfPvBody.busy{opacity:.55}.pdfPvBody{cursor:grab}.pdfPvBody:active{cursor:grabbing}.pdfPv{grid-template-columns:minmax(0,1fr)}.depDlg.pdfPv{z-index:9100;padding:24px}   /* (podgląd PDF nad paskiem górnym, prawie cały ekran) */.pdfPv .pdfPvBox{justify-self:center;min-width:0}.pdfPvWrap{flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}.pdfPvMain{flex:1;min-width:0;position:relative;display:flex;overflow:hidden}.pdfPvSide{flex:none;width:300px;overflow:auto;border-right:1px solid var(--line);padding:12px 14px}.pdfPvSide .expFmt{flex-direction:column;align-items:flex-start;gap:8px;padding:0}.pdfPvSide .expFmt>span{text-transform:uppercase;font-size:.75rem;letter-spacing:.06em;min-width:0!important;color:var(--muted)}.pdfPvSide .expFmt>div{padding-left:0}.pdfPvSide .korSel,.pdfPvSide .ssel.korSel{max-width:100%;width:100%}.pdfPvSide .expPanel,.pdfPvSide .expPanel[hidden]{display:flex;position:static;box-shadow:none;border:0;padding:0;width:auto;max-width:none;max-height:none;overflow:visible}.pdfPvFit{position:absolute;top:10px;right:22px;width:34px;height:34px;display:grid;place-items:center;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;padding:0;border-radius:0}.pdfPvFit[hidden]{display:none}.pdfPvFit:hover{background:var(--stripe)}@media (max-width:760px){.pdfPvWrap{flex-direction:column}.pdfPvSide{width:auto;max-height:38%;border-right:0;border-bottom:1px solid var(--line)}}
+.pdfPvBody{flex:1;min-height:0;min-width:0;overflow:auto;background:var(--stripe);display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:12px;touch-action:pan-x pan-y;transition:opacity .15s}.pdfPvBody.busy{opacity:.55}.pdfPvBody{cursor:grab}.pdfPvBody:active{cursor:grabbing}.pdfPv{grid-template-columns:minmax(0,1fr)}.depDlg.pdfPv{z-index:9100;padding:24px}   /* (podgląd PDF nad paskiem górnym, prawie cały ekran) */.pdfPv .pdfPvBox{justify-self:center;min-width:0}.pdfPvWrap{flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}.pdfPvMain{flex:1;min-width:0;position:relative;display:flex;overflow:hidden}.pdfPvSide{flex:none;width:300px;overflow:auto;border-right:1px solid var(--line);padding:12px 14px}.pdfPvSide .expFmt{flex-direction:column;align-items:flex-start;gap:8px;padding:0}.pdfPvSide .expFmt>span{text-transform:uppercase;font-size:.75rem;letter-spacing:.06em;min-width:0!important;color:var(--muted)}.pdfPvSide .expFmt>div{padding-left:0}
+html .pdfPvSide .expPanel,html .pdfPvSide>*{box-shadow:none!important;border:0!important}   /* (panel ustawień w oknie podglądu PDF – część okna, nie menu: bez cienia i ramki) */.pdfPvSide .korSel,.pdfPvSide .ssel.korSel{max-width:100%;width:100%}.pdfPvSide .expPanel,.pdfPvSide .expPanel[hidden]{display:flex;position:static;box-shadow:none;border:0;padding:0;width:auto;max-width:none;max-height:none;overflow:visible}.pdfPvFit{position:absolute;top:10px;right:22px;width:34px;height:34px;display:grid;place-items:center;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;padding:0;border-radius:0}.pdfPvFit[hidden]{display:none}.pdfPvFit:hover{background:var(--stripe)}@media (max-width:760px){.pdfPvWrap{flex-direction:column}.pdfPvSide{width:auto;max-height:38%;border-right:0;border-bottom:1px solid var(--line)}}
 .pdfPvBody iframe{width:100%;flex:1;min-height:60vh;border:0;background:#fff}
 .pdfPvPg{flex:none;margin:0 auto;position:relative;box-shadow:0 1px 6px rgba(0,0,0,.25);background:#fff}.pdfPvPg>.ps{position:absolute;left:0;top:0;transform-origin:0 0}
 #printSheet.measure{display:block;position:fixed;left:-20000px;top:0;visibility:visible}
@@ -2574,7 +2575,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797374905;
+const APP_BUILD=1797403977;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -2590,7 +2591,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const CITIES={nm:['NetworkMaker','w sieci NetworkMaker'],ams:['Amsterdam','w Amsterdamie'],haa:['Haga','w Hadze'],osl:['Oslo','w Oslo'],brg:['Bergen','w Bergen'],brn:['Brno','w Brnie'],ost:['Ostrawa','w Ostrawie'],gzm:['Górnośląsko-Zagłębiowska Metropolia','w Górnośląsko-Zagłębiowskiej Metropolii'],gda:['Gdańsk','w Gdańsku'],sop:['Sopot','w Sopocie'],gdy:['Gdynia','w Gdyni'],all:['Trójmiasto','w Trójmieście'],km:['Krynica-Zdrój i Muszyna','w Krynicy-Zdroju i Muszynie'],byd:['Bydgoszcz','w Bydgoszczy'],ns:['Nowy Sącz','w Nowym Sączu'],poz:['Poznań','w Poznaniu'],krk:['Kraków','w Krakowie'],waw:['Warszawa','w Warszawie'],wej:['Wejherowo','w Wejherowie'],ldz:['Łódź','w Łodzi'],fl:['Flensburg','we Flensburgu'],prg:['Praga','w Pradze'],ber:['Berlin','w Berlinie'],ham:['Hamburg','w Hamburgu'],wro:['Wrocław','we Wrocławiu'],lub:['Lublin','w Lublinie'],bts:['Bratysława','w Bratysławie'],ffo:['Frankfurt nad Odrą','we Frankfurcie nad Odrą'],muc:['Monachium','w Monachium'],kol:['Kolonia','w Kolonii'],kie:['Kilonia','w Kilonii'],ffm:['Frankfurt nad Menem','we Frankfurcie nad Menem']};
 let city=store.get('ztm.city','gda');if(!CITIES[city])city='gda';
 // each city has its own address (?miasto=gda), so a city in the list opens in a new tab with the middle button
-{let q=null;try{q=new URLSearchParams(location.search).get('miasto')}catch(e){}if(q&&CITIES[q]){city=q;store.set('ztm.city',q)}}
+{let q=null;try{q=new URLSearchParams(location.search).get('miasto');const nv=performance.getEntriesByType('navigation')[0];if(nv&&nv.type==='back_forward'&&store.get('ztm.city',null))q=null}catch(e){}if(q&&CITIES[q]){city=q;store.set('ztm.city',q)}}   /* (powrót przyciskiem Wstecz do strony z innym ?miasto= – zostaje miasto wybrane ostatnio) */
 function cityUrl(){try{const u=new URL(location.href);if(u.searchParams.get('miasto')===city)return;u.searchParams.set('miasto',city);history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}}
 // Krynica-Zdrój with Muszyna and Bydgoszcz are separate areas: not part of "Trójmiasto"
 const SEP_AREAS=['nm','km','byd','ns','poz','krk','waw','wej','ldz','fl','prg','ber','ham','wro','lub','bts','gzm','ams','haa','osl','brg','brn','ost','ffo','muc','kol','kie','ffm'];
@@ -2601,6 +2602,7 @@ const NO_SCHEMA=['nm','ldz','fl','prg','ber','ham','wro','lub','bts','gzm','ams'
 const BIG_AREAS=['poz','krk','waw','wej','ldz','fl','prg','ber','ham','wro','lub','bts','gzm','ams','haa','osl','brg','brn','ost','ffo','muc','kol','kie','ffm'];   // their route files come packed (data/rp/) and their network map in a file of its own
 const areaOf=r=>{const c=r.c||[];return SEP_AREAS.find(a=>c.length>0&&c.every(x=>x===a))||'tri'};
 const areaNow=()=>SEP_AREAS.includes(city)?city:'tri';
+var NAV_BACK=0;addEventListener('popstate',()=>{NAV_BACK=performance.now()},true);   /* (chwila ostatniego cofnięcia/przejścia w historii – patrz renderStopPage) */
 const inCity=r=>city==='all'?areaOf(r)==='tri':(r.c||[]).includes(city);
 // line names repeat between areas (e.g. tram 6 in Gdańsk and bus 6 in Muszyna): names point to the lines of the area shown
 function setByName(){for(const k in BYNAME)delete BYNAME[k];const here=r=>areaOf(r)===areaNow();
@@ -4709,7 +4711,10 @@ function symLayers(g){let S=g.querySelector(':scope>g.symL'),N=g.querySelector('
   return {S,N}}
 const symTr=(x,y,k)=>`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k.toFixed(5)})${MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:''}`;
 const symCss=(x,y,k)=>`translate(${x}px,${y}px) scale(${k})${MAP.rot?` rotate(${-MAP.rot}deg)`:''}`;
-function symSync(S,marks,k){if(MAP.symDG!==S){MAP.symDG=S;MAP.symD=new Map();S.replaceChildren()}const D=MAP.symD,seen=new Set(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function symSync(S,marks,k){if(MAP.symDG!==S){MAP.symDG=S;MAP.symD=new Map();S.replaceChildren()}
+  /* (dwa przystanki w (prawie) tym samym miejscu – np. ten sam słupek pod dwiema nazwami w plikach dwóch przewoźników (Nowy Sącz): jeden symbol;
+      dwa nałożone z przesunięciem o 1–2 px wyglądały jak ikona wychodząca z kwadratu) */
+  {const keep=[],R2=(5*k)**2;for(const m of marks){if(keep.some(q=>q.inner===m.inner&&(q.x-m.x)**2+(q.y-m.y)**2<R2))continue;keep.push(m)}marks=keep}const D=MAP.symD,seen=new Set(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fresh=[];
   for(const m of marks){seen.add(m.key);let e=D.get(m.key);
     if(!e){const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','mss');S.appendChild(el);e={el,inner:null,tr:null};D.set(m.key,e);fresh.push([e,m])}
@@ -7860,6 +7865,9 @@ function depAlertRow(g){const L=depAlerts(g);const row=document.createElement('d
 // the same way: a live run as the minutes to go (under an hour), a timetable run as its clock time; where a city has no
 // live data at all, its timetable runs as the minutes to go under an hour, then the clock time
 const LIVE_CITIES=['gda','sop','gdy','all','byd','poz','krk','waw','ldz','prg','gzm','osl'];
+/* (data przy kursach następnego dnia: wcześniej tylko gdy odjazd ≥ 60 min od teraz – kursy po północy w ciągu godziny bez daty, niespójnie;
+   poprawione na każdy kurs po północy, a pokazywanie dat wyłączone na życzenie – BRD_DAY=true przywraca) */
+const BRD_DAY=false;
 function brdTime(d,nowM,c){const left=d.t-nowM,mins=d.live||!LIVE_CITIES.includes(c||city);
   if(mins&&left<1)return '<span class="dArr" aria-label="odjeżdża"><i>&gt;</i><i>&gt;</i><i>&gt;</i></span>';if(mins&&left<60)return Math.floor(left)+' min';
   const t=Math.floor(d.t+1e-6)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
@@ -7890,7 +7898,7 @@ function depRender(){const m=depEl();if(m.hidden)return;
       if(!list.length){const e=document.createElement('div');e.className='dEmpty';e.textContent=trS('Brak odjazdów');rows.append(e)}
       list.forEach(d=>{const row=document.createElement('div');row.className='dRow';row.append(depBadge(d.r,'dBadge'));
         const de=document.createElement('div');de.className='dDest';de.textContent=d.head;
-        const tm=document.createElement('div');tm.className='dTime';tm.innerHTML=brdTime(d,nowM,(sts[0]&&sts[0].c)||city)+(d.t>=1440&&d.t-nowM>=60?'<small class="dDay">'+esc(dayShort(Math.floor(d.t/1440)))+'</small>':'');   // (another day: its date by the time)
+        const tm=document.createElement('div');tm.className='dTime';tm.innerHTML=brdTime(d,nowM,(sts[0]&&sts[0].c)||city)+(BRD_DAY&&d.t>=1440?'<small class="dDay">'+esc(dayShort(Math.floor(d.t/1440)))+'</small>':'');   // (another day: its date by the time)
         const c=document.createElement('div');c.className='dCode';c.innerHTML=(d.pole?POLE+esc(d.pole):'')+(pc.multi&&d.stn?'<span class="dStn">'+esc(d.stn)+'</span>':'');
         row.append(de,c,tm);row.classList.add('tap');row.onclick=()=>openRunOnMap(d,(DEP.schRaw||[])[p]);rows.append(row)});
       if(al){if(wide)DEP.wideAl=DEP.wideAl||ag;else rows.append(depAlertRow(ag))}}
@@ -8034,7 +8042,7 @@ function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();railSave();if(type
     /* (także gdy adres nie zgadza się z sekcją – np. sekcja otwarta z treści (NAV_SILENT) albo wstecz nie zmieniła NAV_LAST: Hub zostawał
        z adresem poprzedniej sekcji) */
     if(!NAV_POP&&(NAV_CUR!==NAV_LAST||NAV_HASH[NAV_CUR]&&location.hash!=='#'+NAV_HASH[NAV_CUR])){try{navStep({ov:NAV_CUR,md:navMd()},navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){NAV_LAST=v}else NAV_LAST=v;
-  {const gi=document.getElementById('gsIn');if(gi){const off=v==='tm'||v==='takt';gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur()}const ph=off?(v==='takt'?'Funkcja niedostępna w Taktach':'Funkcja niedostępna w NetworkMaker'):v==='map'?'Wyszukaj przystanek na mapie':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'?'mkadm':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  {const gi=document.getElementById('gsIn');if(gi){const off=v==='tm'||v==='takt';gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur()}const ph=off?(v==='takt'?'Funkcja niedostępna w Taktach':'Funkcja niedostępna w NetworkMaker'):v==='map'?'Wyszukaj przystanek na mapie':v==='dep'?'Wyszukaj przystanek':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'?'mkadm':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // (przejście między sekcjami nakładanymi – np. Mapa → mSIP – na moment przechodzi przez Rozkłady: ich strona, z paskiem komunikatów, odsłaniana dopiero, gdy to naprawdę one)
   if(v!=='tt'){clearTimeout(navMark.ovT);document.body.classList.add('ovl');document.documentElement.classList.add('ovl')}else{clearTimeout(navMark.ovT);navMark.ovT=setTimeout(()=>{if(NAV_CUR==='tt'){document.body.classList.remove('ovl');document.documentElement.classList.remove('ovl')}},180)}
   // "+" (own combination) only with the timetables, full screen only with the departure board
@@ -8088,18 +8096,8 @@ function railStDist(la,lo,X,segs){const [ux,uy]=proj(la,lo),[sx,sy]=proj(X[2],X[
     // tylko część toru w promieniu od stacji: punkt toru najbliższy użytkownikowi musi leżeć w tym promieniu
     const [d,t]=pd(ux,uy,g[0],g[1],g[2],g[3]),cx=g[0]+t*(g[2]-g[0]),cy=g[1]+t*(g[3]-g[1]);if(Math.hypot(cx-sx,cy-sy)>R)continue;if(d<m)m=d}
   return m*110.5}
-async function depNearest(la,lo,acc){const st=document.getElementById('depStat');store.set('ztm.here',[la,lo,Date.now()]);
-  // (only the stops of the chosen city: a stop of the same name elsewhere – Drwęcka in Gdańsk for Warszawa's Drwęcka – is not it;
-  // the stops around the Tricity and Krynica, kept apart, count with those cities)
-  const names=new Set(),areas=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>{(r.sn||[]).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
-  const dist=(a,b,c,d)=>Math.hypot((d-b)*Math.cos(a*Math.PI/180)*111320,(c-a)*110540);
-  let best=null,bestC=null,bd=1e9;const rail=[];for(const [id,X] of Object.entries(IDX.stops)){if(!names.has(X[0])||(X[4]&&!areas.has(X[4])))continue;const d=dist(la,lo,X[2],X[3]);
-    if(X[5]==='rail'&&d<500){rail.push([id,X,d]);continue}if(d<bd){bd=d;best=X[0];bestC=X[4]}}
-  // (stacje kolejowe: odległość do torów przy stacji; peron szerszy niż tor, stąd 4 m mniej)
-  if(rail.length){const segs=await railLines();for(const [id,X] of rail){const d=Math.max(0,railStDist(la,lo,X,segs)-4);if(d<bd){bd=d;best=X[0];bestC=X[4]}}}
-  // (przystanek zawsze w swoim mieście – Gdańsk, Sopot, Gdynia – a nie w „Trójmieście”: tak jak przy wyszukiwaniu, z wyborem słupków)
-  const sc=bestC&&CITIES[bestC]&&bestC!=='all'?bestC:city;
-  if(!best||bd>5000){st.textContent='Nie znaleziono przystanku w pobliżu '+CITIES[city][1]+'.';return}
+/* (tablica dla wybranego przystanku: perony rozdzielone na dwie tablice wg kierunku odjazdu – wspólne dla „najbliższego” i wyszukiwarki) */
+async function depStopBoard(best,sc){
   // the way the vehicles leave each pole: towards the next stop of every route stopping there
   const vec={},head={};
   await Promise.all(IDX.routes.filter(r=>inCityOf(r,city)&&(r.sn||[]).includes(best)).map(async r=>{let L;try{L=await loadRoute(r.id)}catch(e){return}
@@ -8116,6 +8114,20 @@ async function depNearest(la,lo,acc){const st=document.getElementById('depStat')
   if(store.get('ztm.depOne',false)){A=[];B=[]}   // (two boards switched off: all the poles on one)
   depCfg=Object.assign(depDefaults(),depCfg,{stops:[{n:best,c:sc,poles:B.length?A:[]}],stops2:B.length?[{n:best,c:sc,poles:B}]:[],split:B.length>0,title:B.length?ttl(A):'',title2:B.length?ttl(B):''});
   store.set(depKey(),depCfg);   // the nearest stop's board is remembered too (the next visit opens with it)
+}
+async function depNearest(la,lo,acc){const st=document.getElementById('depStat');store.set('ztm.here',[la,lo,Date.now()]);
+  // (only the stops of the chosen city: a stop of the same name elsewhere – Drwęcka in Gdańsk for Warszawa's Drwęcka – is not it;
+  // the stops around the Tricity and Krynica, kept apart, count with those cities)
+  const names=new Set(),areas=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>{(r.sn||[]).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
+  const dist=(a,b,c,d)=>Math.hypot((d-b)*Math.cos(a*Math.PI/180)*111320,(c-a)*110540);
+  let best=null,bestC=null,bd=1e9;const rail=[];for(const [id,X] of Object.entries(IDX.stops)){if(!names.has(X[0])||(X[4]&&!areas.has(X[4])))continue;const d=dist(la,lo,X[2],X[3]);
+    if(X[5]==='rail'&&d<500){rail.push([id,X,d]);continue}if(d<bd){bd=d;best=X[0];bestC=X[4]}}
+  // (stacje kolejowe: odległość do torów przy stacji; peron szerszy niż tor, stąd 4 m mniej)
+  if(rail.length){const segs=await railLines();for(const [id,X] of rail){const d=Math.max(0,railStDist(la,lo,X,segs)-4);if(d<bd){bd=d;best=X[0];bestC=X[4]}}}
+  // (przystanek zawsze w swoim mieście – Gdańsk, Sopot, Gdynia – a nie w „Trójmieście”: tak jak przy wyszukiwaniu, z wyborem słupków)
+  const sc=bestC&&CITIES[bestC]&&bestC!=='all'?bestC:city;
+  if(!best||bd>5000){st.textContent='Nie znaleziono przystanku w pobliżu '+CITIES[city][1]+'.';return}
+  await depStopBoard(best,sc);
   DEP.loc=true;document.getElementById('topLoc').setAttribute('aria-pressed','true');depCloseDlg();
   // włączona lokalizacja: tablica podąża za użytkownikiem – co minutę nowy odczyt, po przejściu ponad 80 m znów najbliższy przystanek
   DEP.locAt=[la,lo];if(!DEP.locT)DEP.locT=setInterval(()=>{if(!DEP.loc||!DEP.open||document.hidden){if(!DEP.loc){clearInterval(DEP.locT);DEP.locT=null}return}
@@ -8222,7 +8234,8 @@ const gdTownName=a=>(CITIES[a]||[''])[0]||'';
 // miasta Trójmiasta, w których jest przystanek o tej nazwie (Sikorskiego: Gdańsk, Sopot, Gdynia – trzy różne przystanki)
 const stopTowns=n=>[...new Set(Object.values(IDX.stops).filter(S=>S[0]===n&&['gda','sop','gdy'].includes(S[4])).map(S=>S[4]))].sort();
 const stopHash=(n,p,a)=>'#s'+encodeURIComponent(n)+(p||a?'|'+encodeURIComponent(p||''):'')+(a?'|'+a:'');
-function gsItems(q){const out=[];const raw=q.trim();if(!raw)return out;const f=fold(raw);
+function gsItems(q){const o=gsItemsAll(q);return typeof DEP!=='undefined'&&DEP.open&&!MAP.open&&!(typeof GUIDE!=='undefined'&&GUIDE.open)?o.filter(x=>x.k==='s'):o}   /* (w Odjazdach same przystanki – wybór pokazuje jego odjazdy) */
+function gsItemsAll(q){const out=[];const raw=q.trim();if(!raw)return out;const f=fold(raw);
   if(typeof GUIDE!=='undefined'&&GUIDE.open){
     const I=depStopIndex(city),TA=gdNameTowns();I.forEach(x=>{let sc=x.key.startsWith(f)?3:x.key.split(/[\s\-–\/.,]+/).some(w=>w.startsWith(f))?4:x.key.includes(f)?5:null;if(sc==null)return;
       const as=[...(TA.get(x.n)||[])];const many=as.length>1;
@@ -8263,6 +8276,9 @@ function gsGo(it){const i=document.getElementById('gsIn');i.value='';gsShow([]);
       if(M){let a=1e9,b=1e9,c=-1e9,d=-1e9;M.g.forEach(q=>q.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}));
         if(c>a){const svg=document.getElementById('mapSvg'),ar=(svg.clientHeight||1)/(svg.clientWidth||1);let w=(c-a)*1.15,h=(d-b)*1.15;if(h>w*ar)w=h/ar;else h=w*ar;MAP.vb={x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h};applyVB();renderLabels()}}return}}
   if(MAP.open){if(it.k==='s')focusStop(it.n,it.p||'');return}   // the map: the stop is brought into view and marked
+  // (Tablica/Odjazdy: wybrany przystanek – jego odjazdy na tablicy; lokalizacja wyłączona, żeby tablica nie wróciła do najbliższego)
+  if(typeof DEP!=='undefined'&&DEP.open&&it.k==='s'){const sc=it.a&&CITIES[it.a]&&it.a!=='all'?it.a:city;DEP.loc=false;store.set('ztm.depNearAlways',false);{const tl=document.getElementById('topLoc');if(tl)tl.setAttribute('aria-pressed','false')}
+    (it.p?(depCfg=Object.assign(depDefaults(),depCfg,{stops:[{n:it.n,c:sc,poles:[it.p]}],stops2:[],split:false,title:'',title2:''}),store.set(depKey(),depCfg),Promise.resolve()):depStopBoard(it.n,sc)).then(()=>{depCloseDlg();depFill&&depFill();depLoadData()});return}
   if(it.k==='g'&&!BG_INLINE){bgPop(it.r,it.num);return}   /* (rozkład tej brygady w okienku – niezależnie od tego, czy narzędzie Brygady jest włączone) */
   if(MAP.open)closeMap();if(typeof DEP!=='undefined'&&DEP.open)closeDep();if(typeof JP!=='undefined'&&JP.open)closeJP();if(typeof TD!=='undefined')closeTool();
   location.hash=it.k==='g'?'#l'+it.r.id+'-b'+it.num:it.k==='l'?'#l'+it.r.id:it.k==='c'?'#c'+it.lines.map(n=>BYNAME[n].id).join('_'):stopHash(it.n,it.p,city==='all'?it.a:'')}
@@ -8309,9 +8325,11 @@ function msel(box,opts,sel,allTxt,onChange){box.innerHTML=`<button type="button"
 async function renderStopPage(name,pole,town){
   clearInterval(SP_TIMER);document.title=name+' – ZbiorkomInfo';
   // a stop of another city (a link from elsewhere): switch to that city first
+  // (cofanie nigdy nie zmienia miasta: przystanek innego miasta pokazany z liniami swojego obszaru, wybrane miasto zostaje)
+  let inC=inCity;
   if(!IDX.routes.some(r=>inCity(r)&&(r.sn||[]).includes(name))){const r0=IDX.routes.find(r=>(r.sn||[]).includes(name));
-    if(r0){const a=areaOf(r0);city=a==='tri'?'all':a;store.set('ztm.city',city);setByName();markCity()}}
-  let R=IDX.routes.filter(r=>inCity(r)&&(r.sn||[]).includes(name)).sort((a,b)=>numSort(a.n,b.n));
+    if(r0){const a=areaOf(r0);if(performance.now()-NAV_BACK<2000)inC=r=>areaOf(r)===a;else{city=a==='tri'?'all':a;store.set('ztm.city',city);setByName();markCity()}}}
+  let R=IDX.routes.filter(r=>inC(r)&&(r.sn||[]).includes(name)).sort((a,b)=>numSort(a.n,b.n));
   // the poles of this stop (in this city): switch between them, or all together
   // all the lines' data at once (in parallel, not one after another)
   if(!R.length){app.innerHTML=`<p class="loading err">${esc(trS('Nie znaleziono przystanku'))}</p>`;bootEnd&&bootEnd();return}   /* (nazwa spoza danych – zamiast pustej strony z numerem i samym napisem „Linie”) */
@@ -8504,7 +8522,8 @@ window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.
       if(!moved.length)W.hidden=true;gsCenter()}finally{busy=false}};
   // (telefon: lupa zawsze dokładnie na środku paska – niezależnie od sekcji; nazwa miasta przycinana przed nią, a gdy przyciski z prawej
   //  sięgałyby środka – zwykłe położenie między logo a przyciskami)
-  const gsCenter=()=>{const g=document.getElementById('gsMob'),cb=document.getElementById('cityBtn');if(!g)return;H.classList.remove('gsFree');if(cb)cb.style.maxWidth='';
+  const gsCenter=()=>{{const mv=H.querySelector(':scope>.mapViews'),tm=document.getElementById('topMore');if(mv&&tm&&tm.offsetWidth){const g=parseFloat(getComputedStyle(H).columnGap)||0;mv.style.marginRight=(2-g)+'px';mv.style.height=tm.offsetHeight+'px';mv.querySelectorAll(':scope>button').forEach(b=>b.style.width=tm.offsetWidth+'px')}}   /* (widoki mapy w pasku jak przyciski Odjazdów: ten sam rozmiar co ⋮ i odstęp 2 px od niego) */
+    const g=document.getElementById('gsMob'),cb=document.getElementById('cityBtn');if(!g)return;H.classList.remove('gsFree');if(cb)cb.style.maxWidth='';
     if(!matchMedia('(max-width:900px)').matches||getComputedStyle(g).display==='none')return;H.classList.add('gsMid');const gr=g.getBoundingClientRect();
     const tb=H.querySelector('.themebar'),rs=[...H.children].filter(e=>e!==g&&e.offsetWidth&&e.getBoundingClientRect().left>gr.left).map(e=>e.getBoundingClientRect().left);
     if(rs.length&&Math.min(...rs)<gr.right+4){H.classList.remove('gsMid');H.classList.add('gsFree');return}
