@@ -566,3 +566,8 @@
   Teraz kurs będący kawałkiem pętli (ciąg nazw) należy do kierunku 0. (2) `trim` przy pętli (początek = koniec) szukał końca jako ostatniego punktu
   ≤ 30 m od przystanku, a kształt kończy się ~60 m przed nim – zostawały 4 punkty, przystanki rzutowane w jedno miejsce. Przy pętli koniec = najbliższy
   punkt w drugiej połowie. Test: funkcje wycięte z build.py (ast) na danych 177 z data/rp/sop_0.json.
+- **Komunikat bez listy linii („Opóźnienia na liniach: 5, 6, 9, 12”) nie trafiał do rozkładu linii**: wzorzec szukania numeru w tekście (`nre`
+  w lineWarnLive i alertsFor – DWA miejsca) wymagał spacji zaraz po „liniach”, a dwukropek ją przerywał. Teraz `\s*:?\s+(?:nr\.?\s*)?`.
+  Test: t/lwph2.js (telefon, atrapa komunikatu bez `lines`, linie 9/12/2).
+- **Budowanie zawieszone 16.12 na 3 h (anulowane po limicie)**: wypisy build.py są buforowane, więc w logu nie widać, gdzie stało. Teraz
+  `python3 -u` w update.yml i `faulthandler.dump_traceback_later(6000)` na początku build.py (ślad stosu w logu po 100 min).

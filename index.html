@@ -3204,7 +3204,7 @@ function lwPlace(html){const ft=document.querySelector('.lhead .fromto2'),hc=doc
 function lineWarnLive(r){const g=alertGrp(city);if(!g)return;ztmAlerts(g).then(A=>{if(location.hash!=='#l'+r.id&&!(document.getElementById('hc')&&document.querySelector('.lhead')))return;
   const re=new RegExp('(^|[\\s(,])'+r.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[\\s,.:)])');
   // (a notice without its lines given – ZTM Gdańsk's –: the line named after "linia", "tramwaje", "autobusy"… in its heading or text)
-  const nre=new RegExp('(?:lini\\p{L}*|tramwaj\\p{L}*|autobus\\p{L}*|Linie|Tram|Bus|linky?|l\\.)\\s+(?:[A-Z]{0,2}\\d{1,3}[A-Z]?(?:\\s*,\\s*|\\s+(?:i|oraz|und|a|and)\\s+))*'+r.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','iu');
+  const nre=new RegExp('(?:lini\\p{L}*|tramwaj\\p{L}*|autobus\\p{L}*|Linie|Tram|Bus|linky?|l\\.)\\s*:?\\s+(?:nr\\.?\\s*)?(?:[A-Z]{0,2}\\d{1,3}[A-Z]?(?:\\s*,\\s*|\\s+(?:i|oraz|und|a|and)\\s+))*'+r.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','iu');
   const mine=A.map((a,i)=>[a,i]).filter(([a])=>a.lines&&a.lines.length?a.lines.includes(r.n):nre.test((a.title||'')+'\n'+(a.text||'')));if(!mine.length)return;
   const sc=l=>/fährt (nicht )?zwischen|hält .*nicht/.test(l)?0:/Ersatzverkehr/.test(l)?1:/Nutzen Sie/.test(l)?2:3;   // (judged on the German: its route first, the replacement, the alternatives)
   const md=t=>t.replace(/\*\*\s*(.+?)\s*\*\*/g,'$1').replace(/\*\*/g,'');   // (the source's ** marks of bold: left out here)
@@ -7571,7 +7571,7 @@ async function dtGraph(g,k){const key=g+'|'+k;if(DT.G[key])return DT.G[key];cons
 function dtStreets(){return DT.st||(DT.st=fetch(dv('data/ulice_tri.json')).then(x=>x.ok?x.json():null).catch(()=>null))}
 // the notices about a line: those that name it (their lines, or – ZTM Gdańsk's, given without – its number after "linia",
 // "tramwaje", "autobusy"… in the text)
-function alertsFor(r,A){const nre=new RegExp('(?:lini\\p{L}*|tramwaj\\p{L}*|autobus\\p{L}*|Linie|Tram|Bus|linky?|l\\.)\\s+(?:[A-Z]{0,2}\\d{1,3}[A-Z]?(?:\\s*,\\s*|\\s+(?:i|oraz|und|a|and)\\s+))*'+r.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','iu');
+function alertsFor(r,A){const nre=new RegExp('(?:lini\\p{L}*|tramwaj\\p{L}*|autobus\\p{L}*|Linie|Tram|Bus|linky?|l\\.)\\s*:?\\s+(?:nr\\.?\\s*)?(?:[A-Z]{0,2}\\d{1,3}[A-Z]?(?:\\s*,\\s*|\\s+(?:i|oraz|und|a|and)\\s+))*'+r.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','iu');
   return A.map((a,i)=>[a,i]).filter(([a])=>a.lines&&a.lines.length?a.lines.includes(r.n):nre.test(((a.o0||a).title||'')+'\n'+((a.o0||a).text||'')))}
 // the detours of a line now: {di: the changes of that direction, with the notice's title}, or null
 // (Trójmiasto: objazdy tylko z komunikatów o utrudnieniach – zmiany ogłoszone w aktualnościach są już w rozkładach)
