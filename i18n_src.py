@@ -196,6 +196,8 @@ ROWS = [
 ("Położenie według rozkładu jazdy", "Position according to the timetable", "Position laut Fahrplan", "Poloha podľa cestovného poriadku", "Poloha podle jízdního řádu"),
 ("Moja lokalizacja", "My location", "Mein Standort", "Moja poloha", "Moje poloha"),
 ("Szczegóły przystanku →", "Stop details →", "Haltestellendetails →", "Podrobnosti zastávky →", "Podrobnosti zastávky →"),
+("Przejdź do przystanku", "Go to stop", "Zur Haltestelle", "Prejsť na zastávku", "Přejít na zastávku"),
+("Rozkład na cały dzień", "Timetable for the whole day", "Fahrplan für den ganzen Tag", "Cestovný poriadok na celý deň", "Jízdní řád na celý den"),
 ("Brak odjazdów w najbliższym czasie.", "No departures soon.", "In nächster Zeit keine Abfahrten.", "V najbližšom čase žiadne odchody.", "V nejbližší době žádné odjezdy."),
 ("Nie udało się ustalić lokalizacji", "Could not determine the location", "Standort konnte nicht ermittelt werden", "Polohu sa nepodarilo zistiť", "Polohu se nepodařilo zjistit"),
 ("Lokalizacja niedostępna", "Location unavailable", "Standort nicht verfügbar", "Poloha nie je dostupná", "Poloha není dostupná"),

@@ -1263,6 +1263,8 @@ NLNO = {
     'Trwa wczytywanie najnowszej wersji strony': ('De nieuwste versie van de pagina wordt geladen', 'Laster inn den nyeste versjonen av siden'),
     'Wyszukaj przystanek': ('Halte zoeken', 'Søk etter holdeplass'),
     'Skaluj wydruki': ('Afdrukken schalen', 'Skaler utskrifter'),
+    "Przejdź do przystanku": ("Ga naar halte", "Gå til holdeplass"),
+    "Rozkład na cały dzień": ("Dienstregeling voor de hele dag", "Rutetabell for hele dagen"),
 }
 
 WEEKDAYS_NLNO = {
