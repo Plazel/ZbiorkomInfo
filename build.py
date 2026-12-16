@@ -1831,6 +1831,7 @@ for area, A in NEW_AREAS.items():
             if tid in freq:
                 runs = []; t0 = rows[0][1]
                 for a0, b0, hw in sorted(freq[tid]):
+                    if hw <= 0: continue   # (odstęp 0 s w frequencies.txt – pętla bez końca; podejrzana przyczyna zawieszenia budowania 16.12)
                     t = float(a0)
                     while t < b0 - 1e-6:
                         sh = round(t) - t0; runs.append([(x[0], x[1] + sh, x[2], x[3]) for x in rows]); t += hw

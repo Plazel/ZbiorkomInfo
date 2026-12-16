@@ -582,3 +582,5 @@
   Teraz „Rozkład na cały dzień”: godzina + minuty, przy minucie znak linii (`.spMl`, tylko gdy w tabeli jest kilka linii), kierunek/peron w `title`;
   minione dziś przygaszone. Znaki linii w filtrze 32 px, na liście linii 40 px (tramwaje okrągłe). Okienko przystanku na mapie: numer peronu i słupek
   wielkości nazwy (`.mpH .spPole{font-size:inherit}`), przycisk „Przejdź do przystanku” bez strzałki. Test: t/spv2.js (C=gda S='Brama Wyżynna'), t/mpop.js.
+  Podejrzana przyczyna: kursy z frequencies.txt rozwijane pętlą `while t < b0: … t += hw` – odstęp 0 s (nowy plik któregoś przewoźnika) =
+  pętla bez końca (kolejne kopie kursu, rosnąca pamięć). Odstęp ≤ 0 pomijany.
