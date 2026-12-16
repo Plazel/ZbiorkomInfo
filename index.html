@@ -1771,7 +1771,7 @@ html:not(.secGuide) #gdFull{display:none!important}
 .spFilt .mselList label{flex-direction:row;font-size:.92rem;color:var(--fg);gap:10px}
 .spV2 .spH{margin:0 0 6px;padding:0 0 8px;border-bottom:1px solid var(--line);font-size:.98rem;font-weight:600}
 .spV2 .spMain{min-width:0}
-.spV2 .spSide{display:flex;flex-direction:column;gap:26px;min-width:0}
+.spV2 .spLinesW[hidden]{display:none!important}.spV2 .spSide{display:flex;flex-direction:column;gap:26px;min-width:0}
 .spV2 .spTable{margin-top:0}.spV2 .spTable td{padding:7px 8px;vertical-align:middle}.spV2 .spTable td:first-child{padding-left:0}
 .spV2 .spTable td.t{width:56px;font-variant-numeric:tabular-nums}.spV2 .spTable td:nth-child(2){width:1%;white-space:nowrap}.spV2 .spTable td.pl{width:1%;text-align:right;padding-right:0}
 .spV2 .spTable tr:hover td{background:var(--hover,rgba(127,127,127,.08))}
@@ -2631,7 +2631,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797460514;
+const APP_BUILD=1797461175;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -8407,9 +8407,9 @@ async function renderStopPage(name,pole,town){
     <label><span>Kierunek</span><span class="msel" id="spDirSel"></span></label>
     <label><span>Data</span><select class="btn" id="spDaySel"></select></label>
     <div class="spLf"><span>Linie</span><div class="spLc" id="spLineSel"></div></div></div>
-   <div class="stopPage spV2"><div class="spMain"><h2 class="spH">Rozkład na cały dzień</h2><div id="spAllBox"><p class="ldSm">Wczytywanie…</p></div></div>
+   <div class="stopPage spV2"><div class="spMain"><h2 class="spH">Odjazdy z przystanku</h2><div id="spAllBox"><p class="ldSm">Wczytywanie…</p></div></div>
     <aside class="spSide"><div class="miniBoard spNext"><h3>Najbliższe odjazdy</h3><div id="spBoard"><p class="ldSm">Wczytywanie…</p></div><p id="spSrc"></p></div>
-     <div class="spLinesW"><h2 class="spH">Linie na przystanku</h2><ul class="spLines" id="spLines"><li class="ldSm">Wczytywanie…</li></ul></div></aside></div>`;
+     <div class="spLinesW" hidden><h2 class="spH">Linie na przystanku</h2><ul class="spLines" id="spLines"><li class="ldSm">Wczytywanie…</li></ul></div></aside></div>`;
   const items=[];
   for(const r of R){const L=LS.get(r.id);if(!L)continue;
     const dirs=[];L.dirs.forEach((d,di)=>{const si=d.stops.findIndex((s,k)=>sName(s[0])===name&&inP((IDX.stops[s[0]]||[])[1]||'')&&d.pats.some(p=>p.indexOf(k)>=0&&p.indexOf(k)<p.length-1));
@@ -8454,13 +8454,7 @@ async function renderStopPage(name,pole,town){
     const late=d=>(SPL.live||[]).find(l=>l.r.n===d.r.n&&Math.abs((l.st!=null?l.st:l.sch!=null?l.sch:l.t)-d.t)<=1.5&&l.t>=tt.min-.5&&(!d.pole||!l.pole||l.pole===d.pole));
     const a=ALL.filter(d=>pass(d)&&(showPast||!today||d.t>=tt.min-.5||late(d)));
     const hm=t=>String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(Math.round(t)%60).padStart(2,'0');
-    /* (widok przystanku 12.2026: rozkład dnia jako tabela godzin – godzina i minuty odjazdów wszystkich linii, przy minucie znak linii,
-       gdy w tabeli jest więcej niż jedna linia; kierunek i peron w podpowiedzi. Wcześniej lista wiersz po wierszu powtarzała
-       „Najbliższe odjazdy” obok) */
-    const many=new Set(a.map(d=>d.r.n)).size>1,byH=new Map();a.forEach(d=>{const h=Math.floor(d.t/60);if(!byH.has(h))byH.set(h,[]);byH.get(h).push(d)});
-    const mn=d=>{const ps=today&&d.t<tt.min-.5,lt=ps&&late(d),st=depStyle(d.r);
-      return `<span class="spM${ps&&!lt?' past':''}" title="${esc(d.r.n+' → '+d.head+(d.pole?' · '+d.pole:''))}"><b>${String(Math.round(d.t)%60).padStart(2,'0')}</b>${many?`<i class="spMl" style="background:${st.bg};color:${st.fg}">${esc(d.r.n)}</i>`:''}${lt?`<small class="spLate">+${Math.round(lt.t-d.t)}</small>`:''}</span>`};
-    box.innerHTML=a.length?`<div class="spHrs">${[...byH].map(([h,L])=>`<div class="spHr${today&&h<Math.floor(tt.min/60)?' past':''}"><span class="h">${String(h%24).padStart(2,'0')}</span><div class="m">${L.map(mn).join('')}</div></div>`).join('')}</div>`:'<p class="hint">Brak odjazdów dla wybranych ustawień.</p>';
+    box.innerHTML=a.length?`<table class="spTable"><tbody>${a.map(d=>`<tr class="${today&&d.t<tt.min-.5&&!late(d)?'past':''}"><td class="t">${hm(d.t)}${today&&d.t<tt.min-.5&&late(d)?` <small class="spLate">+${Math.round(late(d).t-d.t)}</small>`:''}</td><td>${chip(d.r,'',true).outerHTML}</td><td>${esc(d.head)}</td>${poles.length>1&&PS.size!==1?`<td class="pl">${d.pole?POLE+esc(d.pole):''}</td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="hint">Brak odjazdów dla wybranych ustawień.</p>';
     document.querySelectorAll('#spLines li[data-n]').forEach(li=>{const ok=!F.lines.size||F.lines.has(li.dataset.n);let anyDir=false;
       li.querySelectorAll('a[data-h]').forEach(x=>{const v=!F.dirs.size||F.dirs.has(x.dataset.h);x.hidden=!v;if(v)anyDir=true});li.hidden=!(ok&&anyDir)});
     if(typeof lastShow==='function')lastShow()};

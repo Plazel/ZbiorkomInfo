@@ -578,7 +578,7 @@
   bez cienia, tło strony `--dlgBg` (szare przyciemnienie). Wybór miasta: miejsce liczone w JS (`place` – `menu.style.top`, nadpisuje CSS) –
   teraz najwyżej `--top-h`+20 px; tło przez `box-shadow:0 0 0 100vmax var(--dlgBg)`. Strzałka zwijania komunikatu (`summary::after`) – maska SVG
   z zaokrąglonymi końcami (obrócony kwadrat z ramką wyglądał na ucięty). Test: t/dlgtop.js (położenie okna przed i po zwinięciu, wybór miasta).
-- **Widok przystanku – rozkład dnia jako tabela godzin** (`.spHrs/.spHr/.spM`): lista „Odjazdy z przystanku” powtarzała „Najbliższe odjazdy” obok.
+- **Widok przystanku – tabela godzin ODRZUCONA przez użytkownika („nieprzejrzysta”) – odjazdy zawsze listą (`.spTable`), „Linie na przystanku” ukryte (`.spLinesW[hidden]`, kod filtrów zostaje).** Dawny opis: (`.spHrs/.spHr/.spM`): lista „Odjazdy z przystanku” powtarzała „Najbliższe odjazdy” obok.
   Teraz „Rozkład na cały dzień”: godzina + minuty, przy minucie znak linii (`.spMl`, tylko gdy w tabeli jest kilka linii), kierunek/peron w `title`;
   minione dziś przygaszone. Znaki linii w filtrze 32 px, na liście linii 40 px (tramwaje okrągłe). Okienko przystanku na mapie: numer peronu i słupek
   wielkości nazwy (`.mpH .spPole{font-size:inherit}`), przycisk „Przejdź do przystanku” bez strzałki. Test: t/spv2.js (C=gda S='Brama Wyżynna'), t/mpop.js.
