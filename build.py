@@ -823,7 +823,16 @@ def fix_dirs(lst):
     pos = {}
     for i, n in enumerate(ref): pos.setdefault(n, i)
     out = []
+    # (linia okrężna – 177 w Sopocie: nazwy przystanków powtarzają się w drugiej połowie pętli, więc kurs skrócony z jej końca
+    #  (Malczewskiego → Sanatorium „Leśnik”) dostawał pozycje z pierwszej połowy i wychodził „w drugą stronę” – osobny, nieistniejący
+    #  kierunek. Kurs, którego ciąg przystanków jest kawałkiem pętli, należy do jej jedynego kierunku)
+    loop = len(ref) > 2 and ref[0] == ref[-1]
+    rs = '\x1f'.join(ref)
     for k, lf, d, rows in lst:
+        if loop:
+            nm = [STOPS[x[0]][0] for x in rows]
+            if len(nm) > 1 and ('\x1f' + '\x1f'.join(nm) + '\x1f') in ('\x1f' + rs + '\x1f'):
+                out.append((k, lf, '0', rows)); continue
         ps = [pos[STOPS[x[0]][0]] for x in rows if STOPS[x[0]][0] in pos]
         up = sum(1 for a, b in zip(ps, ps[1:]) if b > a); down = sum(1 for a, b in zip(ps, ps[1:]) if b < a)
         if up == down and ps: nd = '0' if ps[0] <= len(ref) / 2 else '1'
@@ -2281,6 +2290,14 @@ def leaving_runs(base, line, TH=0.6):
 def trim(path, a, b, tol=0.3):
     """cut a shape to the part between its first and last stop (shapes may include runs to/from the depot)"""
     if len(path) < 3: return path
+    if math.hypot(a[0] - b[0], a[1] - b[1]) < tol:
+        # (pętla – początek i koniec w tym samym przystanku: koniec szukany w drugiej połowie przebiegu, najbliżej przystanku;
+        #  kształt 177 kończy się ~60 m przed przystankiem, więc „ostatni punkt w promieniu 30 m” był na początku i z pętli
+        #  zostawały 4 punkty – na mapie tylko skrawek linii, a wszystkie przystanki zrzucone w jedno miejsce)
+        h = len(path) // 2
+        ia = min(range(h), key=lambda i: math.hypot(path[i][0] - a[0], path[i][1] - a[1]))
+        ib = min(range(h, len(path)), key=lambda i: math.hypot(path[i][0] - b[0], path[i][1] - b[1]))
+        return path[ia:ib + 1]
     da = [math.hypot(p[0] - a[0], p[1] - a[1]) for p in path]; db = [math.hypot(p[0] - b[0], p[1] - b[1]) for p in path]
     ia = next((i for i, d in enumerate(da) if d < tol), min(range(len(path)), key=da.__getitem__))
     ib = next((i for i in range(len(path) - 1, -1, -1) if db[i] < tol), min(range(len(path)), key=db.__getitem__))

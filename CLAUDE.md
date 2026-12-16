@@ -561,3 +561,8 @@
   wracają przez „Dodaj widżet”. W edycji puste sekcje i kolumny widoczne (`.h2E`). PUŁAPKA: reguły dopisane po `.h2Ed{grid-template-columns:…}`
   trafiły do bloku @media (szerokość) i nie działały – CSS Huba 2 dopisywać po `.h2Main:not(:has(...)){display:none}`. Test: t/h2drag.js, t/h2wx.js
   (hph3.js podaje pogodę z pustą prognozą dni – to atrapa), t/h2t.js.
+- **Linia okrężna 177 (Sopot) – drugi kierunek i skrawek na mapie**: (1) fix_dirs brał pozycję przystanku z pierwszego wystąpienia nazwy, a w pętli
+  nazwy się powtarzają (Okrężna, 23 Marca, Przylesie) – kurs skrócony Malczewskiego → Sanatorium „Leśnik” wychodził „wstecz” jako osobny kierunek.
+  Teraz kurs będący kawałkiem pętli (ciąg nazw) należy do kierunku 0. (2) `trim` przy pętli (początek = koniec) szukał końca jako ostatniego punktu
+  ≤ 30 m od przystanku, a kształt kończy się ~60 m przed nim – zostawały 4 punkty, przystanki rzutowane w jedno miejsce. Przy pętli koniec = najbliższy
+  punkt w drugiej połowie. Test: funkcje wycięte z build.py (ast) na danych 177 z data/rp/sop_0.json.
