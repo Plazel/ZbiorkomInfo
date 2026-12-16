@@ -1649,6 +1649,14 @@ header.top>#gsMob{margin:0 auto!important;flex:none}header.top:has(>#gsMob) .the
 .h2Clk{font:300 2.75rem/.9 Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;flex:none}
 #tdHub.hubHasBg .h2Hd{color:var(--hubInk);text-shadow:var(--hubInkSh)}#tdHub.hubHasBg .h2Hd .hphHi p{color:inherit;opacity:.85}
 .h2Grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.h2Main,.h2Side{display:flex;flex-direction:column;gap:16px;min-width:0}.h2Main:not(:has(>.h2S:not([hidden]))){display:none}
+.h2SE{display:inline-flex;gap:0}.h2H>h3{margin-right:auto!important}.h2H .hubWX:not(:has(button)){padding-right:8px;color:var(--muted);font-size:.88rem}.h2SE [data-h2drag]{cursor:grab;touch-action:none}
+.h2E>[data-col]:not(:has(>.h2S)){min-height:120px;outline:1px dashed var(--line);outline-offset:-1px}
+.h2Grid.h2E>[data-col]{display:flex!important}
+#tdHub .h2E .h2S[hidden],#tdHub .h2E .h2S:has(.hphAl:empty){display:block!important}.h2E .h2S[hidden]>:not(.h2H),.h2E .hphAl:empty{display:none}.h2E .h2S[hidden] .h2H h3,.h2E .h2S:has(.hphAl:empty) .h2H h3{color:var(--muted)}
+.h2Ph{border:1px dashed var(--muted);box-sizing:border-box}
+.h2S.h2Drg{box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:.96}
+.h2 .hubW-weather .h2B,.h2 .hubW-aclock .h2B{padding:14px}
+.h2 .hubW-aclock .hubAna{width:min(200px,100%);height:auto;max-height:none}
 @media (min-width:1000px){.h2Grid{grid-template-columns:minmax(0,1fr) minmax(300px,360px)}.h2Grid.h2One{grid-template-columns:minmax(0,1fr)}}
 #tdHub .h2 .h2S{margin:0;padding:0;background:var(--bg);border:1px solid var(--line);box-shadow:none;min-width:0;height:auto!important}#tdHub .h2 .h2S[hidden]{display:none}
 #tdHub.hubHasBg .h2 .h2S,#tdHub.hubHasBg .h2 .h2S.hubW{background:color-mix(in srgb,var(--bg) 91%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);border-color:color-mix(in srgb,var(--fg) 10%,transparent)}
@@ -2594,7 +2602,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797404286;
+const APP_BUILD=1797405024;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -12597,24 +12605,31 @@ async function hubPhoneFill(){const B=document.getElementById('tdHub');if(!B||TD
 // ===== HUB 2: karty o wysokości treści w kolumnach (1 na telefonie, do 3 na komputerze), nagłówek z powitaniem, pogodą i godziną;
 // personalizacja ołówkiem: lista sekcji (pokaż/ukryj, kolejność strzałkami) i przystanków (dodaj, usuń, kolejność). HUB2=false – dawne style.
 var HUB2=true;
-const H2_SEC={near:'Najbliżej ciebie',stops:'Twoje przystanki',alerts:'Zmiany w ruchu',fav:'Ulubione rozkłady',rem:'Przypomnienia',notes:'Notatki',cal:'Kalendarz'};
-function h2Cfg(){const u=hubUI();if(!u.h2||!Array.isArray(u.h2.order)){const w=new Set((u.widgets||[]).map(x=>x.t));u.h2={order:['near','stops','alerts','fav','rem','notes','cal'],off:['notes','cal'].filter(k=>!w.has(k))}}
-  const o=u.h2;if(!Array.isArray(o.off))o.off=[];Object.keys(H2_SEC).forEach(k=>{if(!o.order.includes(k))o.order.push(k)});o.order=o.order.filter(k=>H2_SEC[k]);return o}
+const H2_SEC={near:'Najbliżej ciebie',stops:'Twoje przystanki',alerts:'Zmiany w ruchu',fav:'Ulubione rozkłady',weather:'Pogoda',rem:'Przypomnienia',notes:'Notatki',cal:'Kalendarz',aclock:'Zegar analogowy'};
+const H2_SIDE=['weather','rem','notes','cal','aclock'],H2_NEWOFF=['aclock'];
+/* (u.h2: order – kolejność, off – ukryte, col – kolumna wybrana przeciągnięciem: 'm' główna / 's' boczna; nowe sekcje: pogoda na początku
+   (widoczna), zegar analogowy ukryty) */
+function h2Cfg(){const u=hubUI();if(!u.h2||!Array.isArray(u.h2.order)){const w=new Set((u.widgets||[]).map(x=>x.t));u.h2={order:['weather','near','stops','alerts','fav','rem','notes','cal','aclock'],off:['notes','cal','aclock'].filter(k=>!w.has(k))}}
+  const o=u.h2;if(!Array.isArray(o.off))o.off=[];if(!o.col||typeof o.col!=='object')o.col={};
+  Object.keys(H2_SEC).forEach(k=>{if(!o.order.includes(k)){if(k==='weather')o.order.unshift(k);else o.order.push(k);if(H2_NEWOFF.includes(k))o.off.push(k)}});o.order=o.order.filter(k=>H2_SEC[k]);return o}
+function h2IsSide(o,k){return o.col[k]?o.col[k]==='s':H2_SIDE.includes(k)}
 function hub2(B){const o=h2Cfg(),u=hubUI();if(!Array.isArray(u.notes)||!u.notes.length)u.notes=[{k:'p',t:''}];hubBgApply();B.classList.remove('hubEdit');
   const h=new Date().getHours(),hi=h<5||h>=18?'Dobry wieczór':'Dzień dobry';let df='';try{df=new Intl.DateTimeFormat(LANG,{weekday:'long',day:'numeric',month:'long'}).format(new Date())}catch(e){}
-  const hd=k=>`<div class="h2H"><h3>${esc(trS(H2_SEC[k]))}</h3><span class="hubWX"></span></div>`,SIDE=['rem','notes','cal'];
+  const IBt=(a,t,d)=>`<button type="button" class="hubIB" ${a} title="${esc(trS(t))}" aria-label="${esc(trS(t))}">${hubIco(d,16)}</button>`;
+  /* (tryb edycji: przy każdej sekcji uchwyt „Przenieś” (przeciąganie w obrębie kolumny i między kolumnami) i „Ukryj” – bez listy ze strzałkami) */
+  const hd=k=>`<div class="h2H"><h3>${esc(trS(H2_SEC[k]))}</h3><span class="hubWX"></span>${HUB.edit?`<span class="h2SE">${IBt(`data-h2drag="${k}"`,'Przenieś',HUB_I.drag)}${IBt(`data-h2hide="${k}"`,'Ukryj',HUB_I.x)}</span>`:''}</div>`;
   const sec=k=>k==='alerts'?`<section class="hphS h2S h2Al" data-s="alerts">${hd(k)}<div class="hphAl"></div></section>`
     :k==='near'?`<section class="hphS h2S" data-s="near">${hd(k)}<div class="hphNear"></div></section>`
     :k==='stops'?`<section class="hphS h2S" data-s="stops">${hd(k)}<div class="hphStops hphFavL"></div></section>`
     :k==='fav'?`<section class="hphS h2S h2Fav" data-s="fav">${hd(k)}<div class="hphFav"></div></section>`
-    :`<section class="hphS h2S hubW hubW-${k}" data-s="${k}" data-w="${k}"${k==='cal'?' data-sz="l"':''}>${hd(k)}<div class="hubWB h2B"></div></section>`;
-  const on=o.order.filter(k=>!o.off.includes(k)),mainK=on.filter(k=>!SIDE.includes(k)),sideK=on.filter(k=>SIDE.includes(k));
+    :`<section class="hphS h2S hubW hubW-${k}" data-s="${k}" data-w="${k}"${k==='cal'||k==='weather'?' data-sz="l"':''}>${hd(k)}<div class="hubWB h2B"></div></section>`;
+  const on=o.order.filter(k=>!o.off.includes(k)),mainK=on.filter(k=>!h2IsSide(o,k)),sideK=on.filter(k=>h2IsSide(o,k));
   B.innerHTML=`<div class="hubPhn h2"><header class="h2Hd"><div class="hphHi"><h2></h2><p><span class="hphDt"></span><span class="hphWx"></span></p></div><div class="h2Clk" aria-hidden="true"></div></header>
-    ${HUB.edit?`<div class="h2Ed"></div>`:''}<div class="h2Grid${!sideK.length||!mainK.length?' h2One':''}">${mainK.length?`<div class="h2Main">${mainK.map(sec).join('')}</div>`:''}${sideK.length?`<div class="h2Side">${sideK.map(sec).join('')}</div>`:''}</div></div>`;
+    ${HUB.edit?`<div class="h2Ed"></div>`:''}<div class="h2Grid${(!sideK.length||!mainK.length)&&!HUB.edit?' h2One':''}${HUB.edit?' h2E':''}">${mainK.length||HUB.edit?`<div class="h2Main" data-col="m">${mainK.map(sec).join('')}</div>`:''}${sideK.length||HUB.edit?`<div class="h2Side" data-col="s">${sideK.map(sec).join('')}</div>`:''}</div></div>`;
   B.querySelector('.hphHi h2').textContent=trS(hi)+', '+ACC.user.name;B.querySelector('.hphDt').textContent=df;
   const ck=B.querySelector('.h2Clk'),tk=()=>{const d=new Date();ck.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};tk();clearInterval(HUB.clkT);HUB.clkT=setInterval(()=>{if(!ck.isConnected){clearInterval(HUB.clkT);return}tk()},10000);
-  B.querySelectorAll('.h2S.hubW').forEach(el=>{const b=el.querySelector('.hubWB');try{if(el.dataset.s==='rem')hubRem(b);else if(el.dataset.s==='notes')hubNotes(b);else if(el.dataset.s==='cal')hubCal(b)}catch(e){}});
-  if(HUB.edit){h2Edit(B.querySelector('.h2Ed'));B.querySelector('#h2AddW').onclick=e=>h2AddPop(e.currentTarget)}
+  B.querySelectorAll('.h2S.hubW').forEach(el=>{try{hubWidget(el)}catch(e){}});if(on.includes('aclock'))hubTick();
+  if(HUB.edit){h2Edit(B.querySelector('.h2Ed'));B.querySelector('#h2AddW').onclick=e=>h2AddPop(e.currentTarget);h2Drag(B,o)}
   hubPhoneWx(B);hubPhoneFill();clearInterval(HUB.phT);HUB.phT=setInterval(()=>{if(TD.view!=='hub'||document.hidden){if(TD.view!=='hub')clearInterval(HUB.phT);return}hubPhoneFill()},30000)}
 // „Dodaj widżet”: ukryte sekcje i tablica odjazdów przystanku (pole dodawania przystanku)
 function h2AddPop(anchor){document.querySelectorAll('.hubPop').forEach(x=>x.remove());const o=h2Cfg();
@@ -12625,16 +12640,30 @@ function h2AddPop(anchor){document.querySelectorAll('.hubPop').forEach(x=>x.remo
   p.onclick=e=>{const b=e.target.closest('[data-wadd]');if(!b)return;p.remove();removeEventListener('pointerdown',off,true);const k=b.dataset.wadd;
     if(k==='stop'){o.off=o.off.filter(x=>x!=='stops');accSave();hubRender();const q=document.querySelector('#tdHub .h2Add input');if(q)q.focus();return}
     o.off=o.off.filter(x=>x!==k);accSave();hubRender()}}
+// przeciąganie sekcji w trybie edycji (pointer events, jak kafelki Huba): sekcja za kursorem, w jej miejscu ramka `.hubPh`,
+// po puszczeniu kolejność i kolumna z DOM; „Ukryj” – sekcja do „Dodaj widżet”
+function h2Drag(B,o){const re=()=>{accSave();hubRender()};
+  B.querySelectorAll('[data-h2hide]').forEach(b=>b.onclick=()=>{const k=b.dataset.h2hide;if(!o.off.includes(k))o.off.push(k);re()});
+  B.querySelectorAll('[data-h2drag]').forEach(h=>h.onpointerdown=e=>{if(e.button)return;e.preventDefault();const el=h.closest('.h2S'),r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.className='hubPh h2Ph';ph.style.height=r.height+'px';el.after(ph);
+    Object.assign(el.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',zIndex:9500,pointerEvents:'none'});el.classList.add('h2Drg');
+    try{h.setPointerCapture(e.pointerId)}catch(x){}
+    const cols=[...B.querySelectorAll('.h2Grid>[data-col]')];
+    h.onpointermove=ev=>{el.style.left=(ev.clientX-dx)+'px';el.style.top=(ev.clientY-dy)+'px';
+      const col=cols.find(c=>{const q=c.getBoundingClientRect();return ev.clientX>=q.left&&ev.clientX<=q.right})||cols.reduce((a,c)=>{const q=c.getBoundingClientRect(),d=Math.abs(ev.clientX-(q.left+q.right)/2);return !a||d<a.d?{c,d}:a},null).c;
+      const sib=[...col.querySelectorAll(':scope>.h2S')].filter(x=>x!==el),nx=sib.find(x=>{const q=x.getBoundingClientRect();return ev.clientY<q.top+q.height/2});
+      if(nx){if(ph.nextElementSibling!==nx)col.insertBefore(ph,nx)}else if(col.lastElementChild!==ph)col.append(ph)};
+    const end=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;ph.replaceWith(el);el.removeAttribute('style');el.classList.remove('h2Drg');
+      const seq=[];cols.forEach(c=>c.querySelectorAll(':scope>.h2S').forEach(x=>{const k=x.dataset.s;seq.push(k);const sd=c.dataset.col==='s';if(sd!==H2_SIDE.includes(k))o.col[k]=c.dataset.col;else delete o.col[k]}));
+      o.order=[...seq,...o.order.filter(k=>!seq.includes(k))];re()};
+    h.onpointerup=end;h.onpointercancel=end})}
 function h2Edit(E){const o=h2Cfg(),C=hubCfg(),IB=(a,t,d)=>`<button type="button" class="hubIB" ${a} title="${esc(trS(t))}" aria-label="${esc(trS(t))}">${hubIco(d,16)}</button>`,UP='<path d="M12 19V5M6 11l6-6 6 6"/>',DN='<path d="M12 5v14M6 13l6 6 6-6"/>';
   const mv=(A,i,d)=>{const j=i+d;if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]]};
-  E.innerHTML=`<div class="h2EdC"><h3>${esc(trS('Sekcje'))}</h3>${o.order.map((k,i)=>`<div class="h2ER"><label class="jmCk"><input type="checkbox" data-on="${k}"${o.off.includes(k)?'':' checked'}><span>${esc(trS(H2_SEC[k]))}</span></label>${IB(`data-up="${i}"`,'W górę',UP)}${IB(`data-dn="${i}"`,'W dół',DN)}</div>`).join('')}</div>
-    <div class="h2EdC"><h3>${esc(trS('Twoje przystanki'))}</h3>${C.stops.map((s,i)=>`<div class="h2ER"><span class="h2En"></span>${IB(`data-sup="${i}"`,'W górę',UP)}${IB(`data-sdn="${i}"`,'W dół',DN)}${IB(`data-sx="${i}"`,'Usuń',HUB_I.x)}</div>`).join('')}
+  E.innerHTML=`<div class="h2EdC"><h3>${esc(trS('Twoje przystanki'))}</h3>${C.stops.map((s,i)=>`<div class="h2ER"><span class="h2En"></span>${IB(`data-sup="${i}"`,'W górę',UP)}${IB(`data-sdn="${i}"`,'W dół',DN)}${IB(`data-sx="${i}"`,'Usuń',HUB_I.x)}</div>`).join('')}
       <div class="h2Add"><input type="search" class="tdIn" autocomplete="off" placeholder="${esc(trS('Dodaj przystanek'))}" aria-label="${esc(trS('Dodaj przystanek'))}"><ul class="hubRes"></ul></div></div>
     <div class="h2EdB"><button type="button" class="hubAddW" id="h2AddW">${hubIco(HUB_I.plus)}<span>${esc(trS('Dodaj widżet'))}</span></button><button type="button" class="accBtn pri" data-done>${esc(trS('Gotowe'))}</button></div>`;
   E.querySelectorAll('.h2En').forEach((x,i)=>{const s=C.stops[i];x.textContent=s.n+(s.poles&&s.poles.length?' '+s.poles.join(', '):'')});
   const re=()=>{accSave();hubRender()};
-  E.querySelectorAll('[data-on]').forEach(c=>c.onchange=()=>{const k=c.dataset.on;o.off=o.off.filter(x=>x!==k);if(!c.checked)o.off.push(k);re()});
-  E.querySelectorAll('[data-up],[data-dn]').forEach(b=>b.onclick=()=>{mv(o.order,+(b.dataset.up??b.dataset.dn),b.dataset.up!=null?-1:1);re()});
   E.querySelectorAll('[data-sup],[data-sdn]').forEach(b=>b.onclick=()=>{mv(C.stops,+(b.dataset.sup??b.dataset.sdn),b.dataset.sup!=null?-1:1);re()});
   E.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{C.stops.splice(+b.dataset.sx,1);re()});
   const q=E.querySelector('.h2Add input'),res=E.querySelector('.hubRes');

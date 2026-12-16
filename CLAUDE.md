@@ -555,3 +555,9 @@
 - **Widok przystanku (12.2026, `.spV2`)**: kolumna główna – odjazdy dnia; boczna – „Najbliższe odjazdy” (jasna tablica w stylu strony, nie czarna
   minitablica) i „Linie na przystanku”; bez zwijanych nagłówków (`.spTog` usunięte). Reguła `.spFilt label{flex-direction:column}` obejmowała też
   etykiety listy kierunków (pole wyboru NAD tekstem) – `.spFilt .mselList label{flex-direction:row}`. Test: t/spv2.js (1500 i 390 px, lista kierunków).
+- **Hub 2 – widżety i edycja (12.2026)**: nowe sekcje Pogoda (`weather`, domyślnie widoczna, na początku) i Zegar analogowy (`aclock`, ukryty) –
+  treść przez `hubWidget(el)` (wszystkie sekcje `.h2S.hubW`), dla zegara `hubTick()`. Edycja bez listy ze strzałkami: przy każdej sekcji uchwyt
+  „Przenieś” (`h2Drag`, pointer events, ramka `.h2Ph`, także między kolumnami – `u.h2.col[k]` 'm'/'s', domyślnie `H2_SIDE`) i „Ukryj”; ukryte
+  wracają przez „Dodaj widżet”. W edycji puste sekcje i kolumny widoczne (`.h2E`). PUŁAPKA: reguły dopisane po `.h2Ed{grid-template-columns:…}`
+  trafiły do bloku @media (szerokość) i nie działały – CSS Huba 2 dopisywać po `.h2Main:not(:has(...)){display:none}`. Test: t/h2drag.js, t/h2wx.js
+  (hph3.js podaje pogodę z pustą prognozą dni – to atrapa), t/h2t.js.
