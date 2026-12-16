@@ -16,7 +16,7 @@ Użycie:  python3 build.py              (zapisuje do ./data)
 Wymaga tylko Pythona 3.9+ (bez dodatkowych pakietów).
 """
 import faulthandler as _fh, sys as _sys
-_fh.dump_traceback_later(6000, repeat=True, file=_sys.stderr)   # (zawieszenie budowania 16.12 – bez śladu, gdzie stoi)
+_fh.dump_traceback_later(1800, repeat=True, file=_sys.stderr)   # (zawieszenie budowania 16.12 – bez śladu, gdzie stoi)
 import csv, io, json, os, re, sys, time, collections, datetime, shutil, tempfile, urllib.request, zipfile, concurrent.futures, math
 
 SOURCES = {
