@@ -68,8 +68,12 @@ def build(dest, cache_dir=None, log=print, rt_dir=None):
         z = zipfile.ZipFile(io.BytesIO(data)); zips.append((u, z, _days(z)))
     # pliki z dniem powszednim, sobotą i niedzielą (najwcześniejsze); gdy któregoś rodzaju brak – wszystkie, jakie są
     pick = []
+    # (pliki z minionych dni pomijane: po północy zbiór ma jeszcze plik z wczoraj – wybrany jako „dzień powszedni” dawał kursy już
+    #  przeterminowane i budowanie 17.12 o 1:22 zgubiło 101 linii kursujących tylko w dni robocze)
+    t0 = datetime.date.today()
+    fut = [x for x in zips if any(d >= t0 for d in x[2])] or zips
     for want in ({0, 1, 2, 3, 4}, {5}, {6}):
-        for u, z, ds in zips:
+        for u, z, ds in fut:
             if any(d.weekday() in want for d in ds):
                 if not any(p[0] == u for p in pick): pick.append((u, z, ds))
                 break

@@ -591,3 +591,6 @@
 - **Druga część zawieszenia (17.12)**: `SegGrid` wpisywał odcinek do WSZYSTKICH komórek prostokąta, który go obejmuje – prosty odcinek pociągu
   między odległymi stacjami (100 km ≈ 10⁶ komórek) zawieszał leaving_runs. Teraz komórki wzdłuż odcinka (próbki co ¼ komórki); wynik
   `nearest` sprawdzony z pełnym przeszukaniem (0 różnic w zasięgu komórki).
+- **GZM – 101 linii zniknęło po budowaniu o 1:22 (17.12)**: gzm_gtfs wybierał „najwcześniejszy” plik z dniem powszednim, a po północy zbiór ma
+  jeszcze plik z wczoraj – kursy tylko z minionego dnia, odrzucone potem przy wyborze dat. Teraz pliki bez żadnej daty ≥ dziś pomijane.
+  Po budowaniu porównać liczby linii w logu (`ZTM GZM: N linii`) z poprzednim (≈ 489).
