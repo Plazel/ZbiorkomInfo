@@ -603,3 +603,7 @@
 - **Muszyna Kościuszki / Kościuszki Szkoła – położenia zamienione** (reczne/krynica_muszyna.json, km91/km91b ↔ km92/km92b): wszystkie linie
   (3, 8, 9) jadą Pułaskiego → Kościuszki → Kościuszki Szkoła → Pętla, a „Kościuszki” leżał dalej od centrum niż „Szkoła” – trasa robiła zygzak.
   Szkoła Podstawowa nr 2 ma adres Kościuszki 54 (koniec ulicy, przy pętli). Po zmianie położeń przebudować dane (przebiegi po ulicach).
+- **„Skaluj wydruki” w oknie podglądu eksportu** (`#expPanel`, obsługa w hookPrint), nie w ustawieniach rozkładów. Łącznik krańców w nagłówku linii
+  (`.fromto2 s`): długość liczona w `ftLink` (od dolnej krawędzi kółka startu do górnej kółka celu – przy nazwach w dwóch wierszach się urywał),
+  oś kółek i kropek 5 px (kółka 10/12 px). Arkusz: pominięte przystanki (`tr.brk`) – przerywana linia gradientem w miejscu ciągłej, bez trzech
+  kresek. Ikona drukarki: taca `fill:var(--bg)` zakrywa obrys obudowy. Test: t/expsc.js, t/ttl.js.
