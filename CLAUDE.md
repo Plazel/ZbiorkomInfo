@@ -607,3 +607,6 @@
   (`.fromto2 s`): długość liczona w `ftLink` (od dolnej krawędzi kółka startu do górnej kółka celu – przy nazwach w dwóch wierszach się urywał),
   oś kółek i kropek 5 px (kółka 10/12 px). Arkusz: pominięte przystanki (`tr.brk`) – przerywana linia gradientem w miejscu ciągłej, bez trzech
   kresek. Ikona drukarki: taca `fill:var(--bg)` zakrywa obrys obudowy. Test: t/expsc.js, t/ttl.js.
+- **Odnogi wariantów przy kilku zaznaczonych liniach** (127: Wrzeszcz PKP, Grudziądzka): klasa `pale` była nadawana, ale reguła
+  `#mapSvg polyline.on{opacity:1}` ją przesłaniała – `#mapSvg polyline.var.pale.on{opacity:.38}`; linia bez wybranego wariantu = trasa podstawowa
+  (curVariants). parUnder pomija linie o opacity < .5. Test: t/palev.js (127+227).

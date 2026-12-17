@@ -502,7 +502,7 @@ html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none
 #mapLines polyline.var.on{display:inline}
 #mapLines polyline.ghost{stroke-opacity:0}
 #mapLines polyline.faint{opacity:.22!important}
-#mapLines polyline.nov{display:none!important}polyline.var.pale{display:inline;opacity:.38}
+#mapLines polyline.nov{display:none!important}polyline.var.pale{display:inline;opacity:.38}#mapSvg polyline.var.pale.on{opacity:.38}/* (odnogi wariantów bledsze także przy zaznaczonej linii – reguła #mapSvg polyline.on{opacity:1} je przesłaniała) */
 .mapVar{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:calc(100% - 80px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .mapVar .vlab{font-size:.85rem;color:var(--muted)}
 .mapVar.multi{flex-direction:column;align-items:stretch;max-height:calc(100% - 24px);overflow:auto}
@@ -2631,7 +2631,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797542827;
+const APP_BUILD=1797542989;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -5076,7 +5076,8 @@ function varOfLine(id,v){const M=MAP.data&&MAP.data.routes[id];if(v==null||!M)re
 // (one line highlighted: its variant also decides the stops shown)
 function curVariant(){if(MAP.hl.size!==1)return null;const id=[...MAP.hl][0];return varOfLine(id,MAP.varOf[id])}
 function curVariants(){if(MAP.stopHL)return [...MAP.hl].map(id=>({id,main:true,r:MAP.byId[id]}));   // a stop's lines: their main routes only
-  return [...MAP.hl].map(id=>varOfLine(id,MAP.varOf[id])).filter(Boolean)}
+  /* (linia bez wybranego wariantu – np. kilka zaznaczonych linii: trasa podstawowa, odnogi wariantów bledszym kolorem jak przy jednej linii) */
+  return [...MAP.hl].map(id=>MAP.varOf[id]==null?{id,main:true,r:MAP.byId[id]}:varOfLine(id,MAP.varOf[id])).filter(Boolean)}
 // the letters a line's variants have on the map (technical runs with only two stops: with the tools only)
 function lineLets(id){const M=MAP.data&&MAP.data.routes[id];const tools=!!store.get('ztm.tools',false);
   return M&&M.vr?[...new Set(M.vr.filter(e=>e.l>=0&&!(hideDepot&&e.dp)&&(tools||!e.tech)).map(e=>e.l))].sort((a,b)=>a-b):[]}
