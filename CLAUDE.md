@@ -588,3 +588,6 @@
   dla nowych par stacji po zmianie rozkładu 13.12 (odległe pary = ogromna ramka kafelków z14, każdy do 4×60 s), a anulowane budowanie
   nie zapisywało reczne/kolej_tory.json – każde następne zaczynało od zera. Teraz pary > 30 km prosto (bez zapamiętania), łącznie
   najwyżej 12 min na nowe pary (reszta w kolejnych budowaniach), pamięć zapisywana co 10 par. (Odstęp 0 s w frequencies.txt też pominięty.)
+- **Druga część zawieszenia (17.12)**: `SegGrid` wpisywał odcinek do WSZYSTKICH komórek prostokąta, który go obejmuje – prosty odcinek pociągu
+  między odległymi stacjami (100 km ≈ 10⁶ komórek) zawieszał leaving_runs. Teraz komórki wzdłuż odcinka (próbki co ¼ komórki); wynik
+  `nearest` sprawdzony z pełnym przeszukaniem (0 różnic w zasięgu komórki).

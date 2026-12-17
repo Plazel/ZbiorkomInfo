@@ -2202,12 +2202,17 @@ def via_fix(rid, lines):
 class SegGrid:
     def __init__(self, polys, cell=1.0):
         self.c = cell; self.g = collections.defaultdict(list); self.all = []
+        # (komórki wzdłuż odcinka, nie cały prostokąt, który go obejmuje: długi ukośny odcinek – pociąg między odległymi stacjami narysowany
+        #  prosto, 100 km ≈ 1000×1000 komórek – zawieszał budowanie 17.12 w leaving_runs)
         for poly in polys:
             for i in range(1, len(poly)):
                 a, b = poly[i - 1], poly[i]; self.all.append((a, b))
-                for cx in range(int(math.floor(min(a[0], b[0]) / cell)), int(math.floor(max(a[0], b[0]) / cell)) + 1):
-                    for cy in range(int(math.floor(min(a[1], b[1]) / cell)), int(math.floor(max(a[1], b[1]) / cell)) + 1):
-                        self.g[(cx, cy)].append((a, b))
+                n = max(1, int(math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / (cell * .25))))
+                seen = set()
+                for k in range(n + 1):
+                    x, y = a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+                    c0 = (int(math.floor(x / cell)), int(math.floor(y / cell)))
+                    if c0 not in seen: seen.add(c0); self.g[c0].append((a, b))
     @staticmethod
     def _proj(p, a, b):
         dx, dy = b[0] - a[0], b[1] - a[1]; l = dx * dx + dy * dy
