@@ -594,3 +594,12 @@
 - **GZM – 101 linii zniknęło po budowaniu o 1:22 (17.12)**: gzm_gtfs wybierał „najwcześniejszy” plik z dniem powszednim, a po północy zbiór ma
   jeszcze plik z wczoraj – kursy tylko z minionego dnia, odrzucone potem przy wyborze dat. Teraz pliki bez żadnej daty ≥ dziś pomijane.
   Po budowaniu porównać liczby linii w logu (`ZTM GZM: N linii`) z poprzednim (≈ 489).
+- **Mapa – przystanki tylko w części mapy (POWRACAŁO, przyczyna 17.12)**: SVG ma `preserveAspectRatio="xMidYMid meet"`, więc gdy kształt
+  `MAP.vb` różni się od kształtu mapy, widać obszar szerszy/wyższy niż `MAP.vb` – a renderLabels rysuje przystanki tylko w `MAP.vb`. Kształt
+  rozjeżdżał się przy zmianie rozmiaru samej mapy bez zmiany okna (przeciąganie krawędzi listy linii, panele). Teraz applyVB zawsze
+  dopasowuje `MAP.vb` do kształtu mapy (rozszerza do widocznego obszaru), a ResizeObserver mapy (`elWH` → `o.on` z mapSvgWH) przy zmianie
+  rozmiaru woła applyVB + renderLabels. Test: t/mst6.js (wąski MAP.vb: stara wersja 31 symboli, nowa 42 = cała linia 6), t/mlres.js.
+- **Krawędź listy linii (`#mlRes`)**: bez paska przy najechaniu/przeciąganiu i bez podpowiedzi (`title`), dwukrotne kliknięcie – domyślna szerokość.
+- **Muszyna Kościuszki / Kościuszki Szkoła – położenia zamienione** (reczne/krynica_muszyna.json, km91/km91b ↔ km92/km92b): wszystkie linie
+  (3, 8, 9) jadą Pułaskiego → Kościuszki → Kościuszki Szkoła → Pętla, a „Kościuszki” leżał dalej od centrum niż „Szkoła” – trasa robiła zygzak.
+  Szkoła Podstawowa nr 2 ma adres Kościuszki 54 (koniec ulicy, przy pętli). Po zmianie położeń przebudować dane (przebiegi po ulicach).
