@@ -340,6 +340,22 @@ def tmin(t):
 def dtype(d):
     wd = datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).weekday()
     return 'w' if wd < 5 else ('s' if wd == 5 else 'h')
+def _wk_days(dates, key):
+    """how many real weekdays of the window a weekday key (w<week>, x<week>) stands for (at least 1)"""
+    if key[0] == 'x': return 1
+    try: wi = int(key[1:])
+    except ValueError: return 1
+    def n(w, lo='', hi='99999999'):
+        if w >= len(WEEKS): return 0
+        d0 = datetime.datetime.strptime(WEEKS[w]['from'], '%Y%m%d').date(); c = 0
+        for i in range(7):
+            dd = (d0 + datetime.timedelta(days=i)).strftime('%Y%m%d')
+            if dtype(dd) == 'w' and dd not in _wh and lo <= dd < hi and dd != dates.get('x%d' % w): c += 1
+        return c
+    xn = dates.get('xn%d' % wi); xp = dates.get('xn%d' % (wi - 1)) if wi else None
+    c = n(wi, hi=xn) if xn else n(wi)
+    if xp: c += n(wi - 1, lo=xp)
+    return max(c, 1)
 def plans_of(trips_out):
     """identical departure lists (e.g. the same weekday in two weeks) are stored once"""
     plans = []; tp = {}
@@ -510,7 +526,12 @@ def build_routes(groups, meta_of):
         for d in sorted(dirs):
             tl = dirs[d]
             pat_count = collections.Counter(tuple(x[0] for x in rows) for _, _, rows, _t in tl)
-            wk = collections.Counter(tuple(x[0] for x in rows) for day, _, rows, _t in tl if day[0] == 'w')
+            # weekday trips weighted by the number of weekdays each key stands for: a route changed in the middle of the
+            # period (Gdańsk 2 through Traugutta from 23.12) – the main route is the one run on more days, not the one
+            # of the first week's two days (its weekday plan ends at xn<week>; the days from it on count for the next week)
+            wk = collections.Counter()
+            for day, _, rows, _t in tl:
+                if day[0] in ('w', 'x'): wk[tuple(x[0] for x in rows)] += _wk_days(m.get('dates') or {}, day)
             base_c = wk or pat_count
             ends = collections.Counter(); starts = collections.Counter()
             for q, c in base_c.items(): ends[lname(q[-1])] += c; starts[lname(q[0])] += c

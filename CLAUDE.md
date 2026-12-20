@@ -610,3 +610,31 @@
 - **Odnogi wariantów przy kilku zaznaczonych liniach** (127: Wrzeszcz PKP, Grudziądzka): klasa `pale` była nadawana, ale reguła
   `#mapSvg polyline.on{opacity:1}` ją przesłaniała – `#mapSvg polyline.var.pale.on{opacity:.38}`; linia bez wybranego wariantu = trasa podstawowa
   (curVariants). parUnder pomija linie o opacity < .5. Test: t/palev.js (127+227).
+- **Rozkład „z następnego tygodnia” w bieżącym okresie (Gdańsk 4 – kursuje tylko 23.12 i 28–31.12, pokazywał się jako kursujący od 21.12)**:
+  `tpKey` przy braku jakiegokolwiek klucza tygodnia brał plan z najbliższego tygodnia (zapas dla Bratysławy, gdy cały plik zaczyna się
+  później). Linia z `xn<tydzień>` ma ten tydzień w danych – bez zastępowania (`d._xw` w loadRoute). Test: #t4-0-0 – „Obecnie” = „nie kursuje”.
+- **Główna trasa z pierwszego tygodnia (Gdańsk 2 – od 23.12 przez Traugutta, w sobotę wszystkie kursy oznaczone „a”)**: `wk` w build_routes
+  liczył kursy dni roboczych po równo dla każdego klucza – dwa dni starej trasy (21–22.12, w0) przeważały nad nową. Teraz waga = liczba dni
+  roboczych, które klucz reprezentuje (`_wk_days`: dni do `xn`, od `xn` – następny tydzień, bez świąt i dnia `x`). Dane poprawią się przy
+  najbliższym budowaniu. Strona: okres skrócony przez `xn` („20.12 – 22.12”) bez kolumn sobót/niedziel spoza okresu (`perTrim`).
+- **Tryb testowy mSIP/mKomputera**: przycisk `#gdTTop` (kolba, tylko administrator, w mSIP i mKomputerze) zamiast sekcji „(TEST)”; stare adresy
+  #msip-test/#mkomputer-test działają (wartości 'gdt'/'mkt' zostają w kodzie nawigacji, zaznaczają przycisk mSIP/mKomputer).
+- **Wyszukiwarka wyłączona** (`GS_OFF` w navMark: NetworkMaker, Takty, Hub, Aktualności, Połączenia, Tablica Kierunkowa, mKomputer); na telefonie
+  lupa wyszarzona. Okienko wyszukiwania na telefonie było przezroczyste przez `html.gsOff .gsWrap{opacity:.55}` – `body.gsOpen .gsWrap` z opacity 1.
+  W Zarządzaniu wyszukiwarka szuka tylko ustawień (`mkaIdx/mkaItems/mkaGo`, element `k:'set'`).
+- **Lupa przy prawych przyciskach paska** (nie na środku) – `gsCenter` wraca przed dawnym wyśrodkowaniem.
+- **Arkusz rozkładu (komputer, ≥901 px)**: „Trasa” jako ciemny pasek jak nagłówki dni, bez nagłówków „min/Przystanek” i „godz./min” (usunięte
+  z tabel godzin na życzenie), wiersz przystanku 32,5 px = wiersz godzin (padding 5 px, line-height 22,5 px). Test: pomiar `.side tr.r` i `.col tr.h`.
+- **Obrót mapy – nazwy prosto w każdej klatce** (`mapRotUpright`): wewnętrzna grupa nazwy ma zawsze klasę `urot` (także przy obrocie 0), symbole
+  i znaki linii – podmiana końcowego `rotate()` w transform. Test: kąt `getScreenCTM` nazw 60 ms po `setMapRot` bez renderLabels = 0.
+- **Pojazdy na mapie przy przybliżeniu**: drawVehs rysował pojazdy w obszarze 3×3 kadru (zapas = cały kadr) – przy przybliżeniu setki symboli
+  przeliczanych w każdej klatce. Zapas 12 % kadru (45 % przy obrocie) + 70 px. Widok „Mapa” usunięty, „Pojazdy” to przełącznik; z pojazdami
+  przystanki od `SYM_KL`. Ślad: /tmp/t/trace.py (Commit, Layout, Paint – przed: +6 ms/klatkę z pojazdami, po: ~0).
+- **Telefon – panele mapy**: panel pojazdu ściągnięty na dół → `runExit` (jak strzałka) z zachowaniem kadru; tablica przystanku w panelu – do 40
+  odjazdów przycinanych do wysokości (`mpFit`, ResizeObserver); przy tablicy panel „Linie” ukryty (`#mapModal:has(#mapPop)`).
+- **Planer – oś kroków** (`jpSteps`): kroki jako lista z rodzajem (A, w, on, ride, off, B), połączenia `u?/d?` (c – kolor linii, g – szara, n –
+  brak), pieszy – kreski przez cały krok z ikoną na środku. Przystanki pośrednie w kolumnach kroków (48/22/1fr) – godziny w jednej linii.
+- **Karty komunikatów**: wiersz linii (+ przycisk strony przewoźnika z ikoną nowej karty, `title` = „Szczegóły na stronie …”), nagłówek bez
+  przedrostka „Linia 11:” (`alTitleNoLines`), treść; bez strzałki.
+- **Kolor nocnych w `depStyle`** był stały `#22262b` (jasny motyw) – w ciemnym mSIP i tablice pokazywały ciemnoszary zamiast czarnego. Teraz `var(--night)`.
+- **Poprawki CSS zbiorczo w `<style id="fx2612">`** przed `</head>` (dopisywane skryptem /tmp/t/css.py – zawsze na koniec tego bloku).
