@@ -1278,6 +1278,7 @@ NLNO = {
     'Skaluj wydruki': ('Afdrukken schalen', 'Skaler utskrifter'),
     "Przejdź do przystanku": ("Ga naar halte", "Gå til holdeplass"),
     "Rozkład na cały dzień": ("Dienstregeling voor de hele dag", "Rutetabell for hele dagen"),
+    'Wybrany punkt': ('Gekozen punt', 'Valgt punkt'),
 }
 
 WEEKDAYS_NLNO = {

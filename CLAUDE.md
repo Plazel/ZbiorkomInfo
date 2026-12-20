@@ -650,3 +650,15 @@
   linii RX1 ma w danych obszar `km` (zostają widoczne) – błąd oznaczenia obszaru w danych. Linie R3/R5/R31/RE31 Trójmiasta mają w danych przystanki
   z całej Polski (Modlin, Opole, Rawa Ruska) – błąd scalania plików kolejowych.
 - **NetworkMaker – zaznaczona linia**: przyciski w karcie `.card.sel` (ikony, kierunki, warianty) z tłem karty, nie białe.
+- **Pociągi Trójmiasta z przystankami z całej Polski (R3, R5, R22, R31, RE3, RE31 – Lotnisko Modlin, Bielany Wrocławskie, Opole, Рава-Руська)**: plik
+  SKM Trójmiasto z zbiorkom.live ma w kursach poza województwem pomorskim błędne przystanki (co drugi „Lotnisko Modlin”, przejazdy setek km w minutę).
+  kolej_zb.py `bad_trips`: kurs z przejazdem > 300 km/h między przystankami > 5 km albo – dla SKMT (`REGION_BOX`) – z przystankiem poza Pomorzem
+  pomijany (log: „pominięte kursy z błędnymi przystankami”). Reguły „ta sama stacja dwa razy” NIE stosować – PR Łódź Kaliska – Fabryczna – Warszawa
+  zawraca i odwiedza stacje dwa razy. Test: bad_trips na plikach /tmp/kz (SKMT 154 z 731, PR 0, KD 0) i pomiar prędkości kursów pozostałych.
+- **RX1 (RAFATEX) – Nowy Sącz, Łabowa, Nawojowa jako przystanki Krynicy (dwa razy: km i kmx)**: drugie perony `<id>b` z krynica_muszyna.json nie mają
+  obszaru i dostawały domyślne 'km'. Teraz `_km_area` – obszar peronu głównego (prostokąt KM_BOX się nie nadaje: Berest, Polany, Muszynka, Leluchów
+  należą do gmin, a leżą poza nim). Test: blok wycięty z build.py na prawdziwych plikach – perony b od Krzyżówki do Nowego Sącza 'kmx'.
+- **Planer – oś kroków**: pieszy pełną sylwetką (`IC_WALK`, viewBox przesunięty o .5 – sylwetka nie była na środku), przystanki pośrednie kropką 8 px
+  z obwódką w kolorze linii (nie białą przerwą), bez „→” przed kierunkiem, linie osi `left:67px` + `translateX(-50%)` (środek kolumny symboli).
+  Punkt z mapy: nazwa przystanku (≤ 80 m) albo adres z Nominatim reverse (`jpRevAddr`, podmienia pole i kroki `[data-pt]`), nie „Punkt na mapie (okolice…)”.
+  Test: /tmp/t/jp3.py (DPR 3), /tmp/t/jp4.py (atrapa odpowiedzi Nominatim).

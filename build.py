@@ -1321,7 +1321,14 @@ if os.path.exists(MANUAL):
         _x = json.load(open(EXTRA, encoding='utf-8'))
         for sid, v in _x['stops'].items(): KMD['stops'].setdefault(sid, v)
         KMD['lines'].update(_x['lines']); KMD['trips'] += _x['trips']; KMD.setdefault('legs', {}).update(_x.get('legs', {}))
-    for sid, (n, num, la, lo, *_x) in KMD['stops'].items(): STOPS[sid] = [n, num, la, lo, _x[1] if len(_x) > 1 else 'km']
+    # (drugi peron „<id>b”/„<id>c” bez własnego obszaru dziedziczy obszar peronu głównego – 12.2026: perony powrotne RX1 od Krzyżówki do
+    #  Nowego Sącza miały domyślne 'km' i Nowy Sącz, Łabowa, Nawojowa pokazywały się jako przystanki Krynicy, każdy dwa razy – km i kmx)
+    def _km_area(sid):
+        v = KMD['stops'].get(sid)
+        if v and len(v) > 5: return v[5]
+        m = re.fullmatch(r'(.+?)[bc]', sid)
+        return _km_area(m.group(1)) if m and m.group(1) in KMD['stops'] else 'km'
+    for sid, (n, num, la, lo, *_x) in KMD['stops'].items(): STOPS[sid] = [n, num, la, lo, _km_area(sid)]
     # MPGK Krynica-Zdrój: its own timetables number lines by days (K6 all Saturday runs, K7 all Sunday runs, K5 every
     # village); here each run is given the line of its route, so that a line keeps one route on every day
     # one route per line; a run that leaves its line's route (via Pułaskiego, Zieleniewskiego, Szkolna, …) gets the

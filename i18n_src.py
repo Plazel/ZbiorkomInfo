@@ -1,6 +1,7 @@
 # Translations of the page's interface (used by build_i18n -> inlined into index.html as I18N).
 # Each row: Polish (exactly as on the page), English, German, Slovak, Czech.
 ROWS = [
+    ('Wybrany punkt', 'Selected point', 'Gewählter Punkt', 'Vybraný bod', 'Vybraný bod'),
     ('Opcje łączeń', 'Combination options', 'Kombinationsoptionen', 'Možnosti kombinácií', 'Možnosti kombinací'),
     ('Dodaj łączenie linii', 'Add a line combination', 'Linienkombination hinzufügen', 'Pridať kombináciu liniek', 'Přidat kombinaci linek'),
     ('Dodaj', 'Add', 'Hinzufügen', 'Pridať', 'Přidat'),

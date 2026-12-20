@@ -24,6 +24,37 @@ def _get(url, op=None):
         return r.read()
 
 
+# (kursy z błędnymi przystankami w pliku przewoźnika – 12.2026: w pliku SKM Trójmiasto pociągi R3, R5, R22, R31, RE3, RE31 poza
+#  województwem pomorskim mają przystanki z całej Polski (Bielany Wrocławskie, Lotnisko Modlin co drugi przystanek, Рава-Руська),
+#  a w ZTM-ie i na mapie trasy Trójmiasta szły przez Opole i Warszawę. Pomijane: kurs z przejazdem szybszym niż 300 km/h między
+#  przystankami odległymi o > 5 km; kurs przewoźnika regionalnego Pomorza (SKMT) z przystankiem
+#  poza województwem pomorskim (z zapasem)
+REGION_BOX = {'SKMT': (POM[0] - .15, POM[1] - .3, POM[2] + .15, POM[3] + .3)}
+def _tsec(t):
+    try: h, m, s_ = (t or '').split(':'); return int(h) * 3600 + int(m) * 60 + int(s_)
+    except ValueError: return None
+def bad_trips(op, stops, st):
+    S = {s['stop_id']: s for s in stops}; by = collections.defaultdict(list)
+    for x in st: by[x['trip_id']].append(x)
+    box = REGION_BOX.get(op); bad = set()
+    for tid, L in by.items():
+        L.sort(key=lambda x: int(x.get('stop_sequence') or 0)); prev = None; seen = []
+        for x in L:
+            p = S.get(x['stop_id'])
+            if not p: continue
+            try: la, lo = float(p['stop_lat']), float(p['stop_lon'])
+            except ValueError: continue
+            if box and not (box[0] <= la <= box[2] and box[1] <= lo <= box[3]): bad.add(tid); break
+            par = p.get('parent_station') or x['stop_id']
+            seen.append(par)
+            a = _tsec(x.get('arrival_time') or x.get('departure_time')); d = _tsec(x.get('departure_time') or x.get('arrival_time'))
+            if prev and a is not None and prev[2] is not None:
+                km = ((la - prev[0]) * 111) ** 2 + ((lo - prev[1]) * 111 * .62) ** 2; km = km ** .5
+                if km > 5 and km / (max(60, a - prev[2]) / 3600) > 300: bad.add(tid); break
+            prev = (la, lo, d)
+    return bad
+
+
 def _rows(z, name):
     if name not in z.namelist(): return [], []
     t = io.TextIOWrapper(z.open(name), encoding='utf-8-sig')
@@ -45,6 +76,8 @@ def build(dest, log=print):
         z = zipfile.ZipFile(io.BytesIO(data))
         _, stops = _rows(z, 'stops.txt'); ll = {s['stop_id']: (float(s['stop_lat'] or 0), float(s['stop_lon'] or 0)) for s in stops}
         _, routes = _rows(z, 'routes.txt'); _, trips = _rows(z, 'trips.txt'); _, st = _rows(z, 'stop_times.txt')
+        _bad = bad_trips(op, stops, st)
+        if _bad: trips = [t for t in trips if t['trip_id'] not in _bad]; st = [x for x in st if x['trip_id'] not in _bad]; log('kolej zbiorkom.live: %s – pominięte kursy z błędnymi przystankami: %d' % (op, len(_bad)))
         # trasy Polregio w województwie pomorskim: większość przystanków ich kursów w województwie
         inpom = collections.Counter(); allc = collections.Counter(); r_of = {t['trip_id']: t['route_id'] for t in trips}
         tin = collections.Counter(); tall = collections.Counter()

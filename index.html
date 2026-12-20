@@ -2273,6 +2273,10 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 #topMoreMenu button:focus,#topMoreMenu button:focus-visible,#topMoreMenu .plus:focus-visible{outline:none!important;box-shadow:none!important}
 .noRun{border:1px solid var(--line);padding:16px 20px;color:var(--fg)}.noRun p{margin:0}
 .noRun .noRunGo{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:2px}.noRun .noRunGo:focus-visible{outline:2px solid var(--fg)}
+/* planer: przystanki pośrednie – mała kropka z obwódką w kolorze linii (nie przerwa); linie osi wyśrodkowane na kolumnie symboli */
+.jpDet .jpMid li .ic i{width:8px;height:8px;box-sizing:border-box;border-radius:50%;border:2px solid var(--c,#8a929b);background:var(--bg)}
+.jpDet .jpStep:not(.jpWalk):not(.ride)::before,.jpDet .jpStep:not(.jpWalk):not(.ride)::after,.jpDet .jpStep.jpWalk::before{left:67px;transform:translateX(-50%)}
+.jpDet .jpStep.uc::before,.jpDet .jpStep.dc::after,.jpDet .jpStep.ride::before,.jpDet .jpMid::before{left:67px!important;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -13342,7 +13346,7 @@ async function jpSearch(){if(JP.busy)return;const msg=document.getElementById('j
     jpShowRes()}
   catch(e){msg.textContent=e.message&&/Brak/.test(e.message)?e.message:'Nie udało się wyszukać połączenia: '+(e.message||e)}
   finally{JP.busy=false;msg.classList.remove('ldSm');go.disabled=false;jpDraw();jpWalks()}}
-const IC_WALK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10.5 21l2-6-2.5-2.5 1-5 3 2.5 3 1M10 8.5L7 10l-1 4M13 15l2 6"/></svg>';
+const IC_WALK='<svg viewBox=".5 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>';
 const plN=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c);
 function jpShowRes(){const N=JP.N,ul=document.getElementById('jpRes');ul.replaceChildren();
   if(JP.walkOnly&&JP.walkOnly.min<=25){const li=document.createElement('li');li.className='hint';li.style.margin='0 0 10px';li.innerHTML=`${IC_WALK} Pieszo: około ${JP.walkOnly.min} min (${(JP.walkOnly.m/1000).toLocaleString('pl',{maximumFractionDigits:1})} km).`;ul.appendChild(li)}
@@ -13375,7 +13379,7 @@ function jpSteps(N,J){const S=[];   /* (kroki: A, dojście, przystanek wsiadania
   const R=J.legs.filter(l=>l.t==='ride');
   const fromTxt=JP.from.kind==='stop'?'przystanek '+esc(JP.from.name):esc(JP.from.label);
   const t=N.dt[R[0].bc]-J.acc[0];const walkTx=m=>`${m} min ${trS('pieszo')}`;
-  S.push({k:'A',t:fmtT(t),ic:'<span class="jpDot a">A</span>',tx:fromTxt});
+  S.push({k:'A',t:fmtT(t),ic:'<span class="jpDot a">A</span>',tx:fromTxt,pt:'from'});
   if(J.acc[0]>0)S.push({k:'w',ic:IC_WALK,tx:walkTx(J.acc[0])});
   J.legs.forEach((l,i)=>{if(l.t==='walk'){const p=J.legs[i-1],n=J.legs[i+1];let w=0;if(p&&n&&p.t==='ride'&&n.t==='ride')w=Math.round(N.dt[n.bc]-N.at[p.ec]-l.m);
       S.push({k:'w',ic:IC_WALK,tx:walkTx(l.m)+(w>0?` ${trS('i')} ${w} min ${trS('oczekiwania')}`:'')});return}
@@ -13384,17 +13388,17 @@ function jpSteps(N,J){const S=[];   /* (kroki: A, dojście, przystanek wsiadania
     const X0=IDX.stops[N.sid[N.dep[l.bc]]]||['',''];
     S.push({k:'on',c:col,t:`<span class="${cx?'cxl':''}">${fmtT(N.dt[l.bc])}</span>`,cls:cx?'cxS':'',ic:ICONS[lineIco(r)].replace('<svg','<svg width="18" height="18"'),tx:jpStopTxt(N,N.dep[l.bc])});
     const mids=[];for(let c2=l.bc+1;c2<l.ec;c2++)mids.push(`<li><span class="t">${fmtT(N.dt[c2])}</span><span class="ic"><i></i></span><span>${jpStopTxt(N,N.dep[c2])}</span></li>`);
-    S.push({k:'ride',c:col,mids,tx:`<span class="tx" role="button" tabindex="0" data-mid="1">${c} → ${esc(head)}${cx?`<span class="jpBadge cx">${esc(trS('Kurs odwołany'))}</span>`:''}<span class="${cx?'':'jpLive'}" data-stop="${esc(X0[0])}" data-pole="${esc(X0[1]||'')}" data-rn="${esc(r.n)}" data-t="${N.dt[l.bc]}"></span><small>${plN(n,'przystanek','przystanki','przystanków')}, ${jpDur(N.at[l.ec]-N.dt[l.bc])}</small></span>`});
+    S.push({k:'ride',c:col,mids,tx:`<span class="tx" role="button" tabindex="0" data-mid="1">${c} ${esc(head)}${cx?`<span class="jpBadge cx">${esc(trS('Kurs odwołany'))}</span>`:''}<span class="${cx?'':'jpLive'}" data-stop="${esc(X0[0])}" data-pole="${esc(X0[1]||'')}" data-rn="${esc(r.n)}" data-t="${N.dt[l.bc]}"></span><small>${plN(n,'przystanek','przystanki','przystanków')}, ${jpDur(N.at[l.ec]-N.dt[l.bc])}</small></span>`});
     S.push({k:'off',c:col,t:fmtT(N.at[l.ec]),ic:'<i class="jpRing"></i>',tx:jpStopTxt(N,N.arr[l.ec])})});
   const tA=N.at[R[R.length-1].ec];
   if(J.egr[0]>0)S.push({k:'w',ic:IC_WALK,tx:walkTx(J.egr[0])});
-  S.push({k:'B',t:fmtT(tA+J.egr[0]),ic:'<span class="jpDot b">B</span>',tx:JP.to.kind==='stop'?'przystanek '+esc(JP.to.name):esc(JP.to.label)});
+  S.push({k:'B',t:fmtT(tA+J.egr[0]),ic:'<span class="jpDot b">B</span>',tx:JP.to.kind==='stop'?'przystanek '+esc(JP.to.name):esc(JP.to.label),pt:'to'});
   // (połączenie z sąsiadem: c – w kolorze linii (przejazd), g – szara ciągła, n – brak; przy pieszym – kreski rysuje sam krok pieszy)
   const link=(a,b)=>!a||!b?'n':a.k==='w'||b.k==='w'?'n':(a.k==='on'&&b.k==='ride')||(a.k==='ride'&&b.k==='off')||(a.k==='on'&&b.k==='off')?'c':'g';
   return S.map((x,i)=>{const u=link(S[i-1],x),d=link(x,S[i+1]),st=x.c?` style="--c:${x.c}"`:'';
     if(x.k==='w')return `<div class="jpStep jpWalk"><span class="t"></span><span class="ic">${x.ic}</span><span class="tx">${x.tx}</span></div>`;
     if(x.k==='ride')return `<div class="jpStep ride"${st}><span class="t"></span><span class="ic"></span>${x.tx}</div>`+(x.mids.length?`<ol class="jpMid"${st} hidden>${x.mids.join('')}</ol>`:'');
-    return `<div class="jpStep u${u} d${d}${x.cls?' '+x.cls:''}"${st}><span class="t">${x.t}</span><span class="ic">${x.ic}</span><span class="tx">${x.tx}</span></div>`}).join('')}
+    return `<div class="jpStep u${u} d${d}${x.cls?' '+x.cls:''}"${st}><span class="t">${x.t}</span><span class="ic">${x.ic}</span><span class="tx"${x.pt?` data-pt="${x.pt}"`:''}>${x.tx}</span></div>`}).join('')}
 
 // ---- choosing places: stops of the city, addresses (OpenStreetMap Nominatim, when reachable), the map, the device location ----
 function jpStopPoint(name){const A=CITY_AREAS();let ids=Object.keys(IDX.stops).filter(id=>IDX.stops[id][0]===name&&A.includes(IDX.stops[id][4]));if(!ids.length)ids=Object.keys(IDX.stops).filter(id=>IDX.stops[id][0]===name);   // (names repeat in other cities)
@@ -13405,7 +13409,13 @@ function dtAreasOut(A){if(A.has('gda')||A.has('gdy')||A.has('sop'))A.add('oth');
 function jpNearestName(la,lo){let b=null,bd=1e9;const names=new Set(),areas=new Set();jpRoutes().forEach(r=>{(r.sn||[]).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
   for(const [id,X] of Object.entries(IDX.stops)){if(!names.has(X[0])||(X[4]&&!areas.has(X[4])))continue;   // (a stop of the same name in another city is not it)
 const d=distM(la,lo,X[2],X[3]);if(d<bd){bd=d;b=X[0]}}return b?[b,bd]:null}
-function jpPoint(la,lo,label){const nn=jpNearestName(la,lo);return {kind:'pt',lat:la,lon:lo,label:label||('Punkt na mapie'+(nn?' (okolice: '+nn[0]+')':''))}}
+/* (punkt z mapy: nazwa przystanku, gdy leży ≤ 80 m od niego, inaczej adres z OpenStreetMap (Nominatim, ulica i numer); do odpowiedzi – nazwa najbliższego przystanku) */
+function jpPoint(la,lo,label){const nn=jpNearestName(la,lo);const P={kind:'pt',lat:la,lon:lo,label:label||(nn?nn[0]:trS('Wybrany punkt'))};
+  if(!label&&!(nn&&nn[1]<=80))jpRevAddr(P);return P}
+function jpRevAddr(P){const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=pl&lat='+P.lat+'&lon='+P.lon;
+  fetch(u).then(r=>r.json()).then(j=>{const a=j&&j.address;if(!a)return;const st=a.road||a.pedestrian||a.footway||a.square||a.neighbourhood;if(!st)return;
+    P.label=st+(a.house_number?' '+a.house_number:'');['from','to'].forEach(w=>{if(JP[w]===P){const el=document.getElementById(w==='from'?'jpFrom':'jpTo');if(el)el.value=P.label;
+      document.querySelectorAll('.jpDet .jpStep .tx[data-pt="'+w+'"]').forEach(e=>e.textContent=P.label)}})}).catch(()=>{})}
 function jpSet(which,P){JP[which]=P;document.getElementById(which==='from'?'jpFrom':'jpTo').value=P?P.label:'';
   if(which==='from'&&P&&!JP.to)jpPick('to');JP.res=[];JP.sel=-1;document.getElementById('jpRes').replaceChildren();document.getElementById('jpMsg').textContent='';jpDraw();
   if(JP.from&&JP.to)jpSearch()}
