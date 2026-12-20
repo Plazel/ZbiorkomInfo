@@ -670,3 +670,29 @@
 - **Śledzony pojazd – kółko z ciągłą obwódką** (dawniej przerywana przy położeniu z rozkładu – na życzenie usunięta). Przełącznik pojazdów zapamiętany
   na urządzeniu (`localStorage` 'zi.mapVeh', wcześniej sessionStorage – ginął z kartą). Dotknięty pojazd przenoszony do `#mapVehKeep` (bez wygaszania
   warstwy .3 s – był półprzezroczysty, „podświetlony” do czasu wczytania kursu), usuwany przez drawVeh. Test: /tmp/t/vtap.py, /tmp/t/vpers.py.
+- **Cofanie zamyka okna** (podgląd PDF, potwierdzenia uiAsk, okna w `<body>` z klasą `.alertDlg/.depDlg`, bez `.progDlg/.updDlg`): MutationObserver na
+  dzieciach `<body>` daje każdemu oknu krok w historii (`OVL.stack`, id `ovlD<n>`, `dataset.ovlDyn`); popstate → `dlgClose` (X `.depX`, inaczej Esc,
+  inaczej kliknięcie tła; okno, które się nie zamknęło, dostaje krok z powrotem); zamknięte X/Esc – krok cofany (`OVL.skip`). Strzałka przy logo:
+  przy otwartym oknie `history.back()` – ta sama droga co przeglądarka. Kurs otwarty z samej mapy (pojazdy, tablica przystanku) – krok `{runV}`
+  (`runHistPush`), popstate bez runV → `runExit(true)`; runExit z panelu cofa krok (`RUNV.skip`). `ovlN()` jako deklaracja funkcji (OVL to const
+  niżej – TDZ). Test: /tmp/t/pvb.py (podgląd: wstecz/strzałka/X/Esc, uiAsk), /tmp/t/runb.py (kurs z pojazdów: wstecz/strzałka/runExit).
+- **Podgląd PDF na telefonie (≤700 px)**: `.pdfPvBox` jako siatka – tytuł i X w pierwszym wierszu (`.depHead{display:contents}`), „Pobierz PDF” na całą
+  szerokość u dołu; bez fokusu przycisku na ekranach dotykowych (żółta obwódka). Test: /tmp/t/pvm.py.
+- **Przyklejone podświetlenie po dotknięciu (telefon)**: reguły `:hover` biorą tło z `var(--hover,…)`; `@media (hover:none)` ustawia `--hover:transparent`
+  (wyjątki – rozwinięta pozycja menu i przeciągany element personalizacji). Nowe reguły :hover pisać z `var(--hover,…)`. Test: /tmp/t/vbtn.py.
+- **Brama Wyżynna 01/02 (tramwajowe) z symbolem autobusu – przyczyna**: tramwaj nocny N0 (sylwestrowy, route_type 900) miał rodzaj `night`, a symKey
+  dawał dla każdego nie-tramwaju symbol autobusu. Teraz build.py ustawia `nt` dla nocnych linii o route_type 0/900 (blok ZTM Gdańsk i ROUTES_OUT),
+  strona: symKey `r.t==='tram'||r.nt` (dotyczy też tramwajów nocnych Poznania i Krakowa), nightTrams oznacza N0 przed przebudowaniem danych.
+  Test: routes.txt z pliku ZTM Gdańsk (tylko N0), /tmp/t/mpop2.py (01:T, 02:T).
+- **Okienko przystanku na mapie**: „Przejdź do przystanku” jako ikona słupka (`.mpGoI`) w nagłówku (na telefonie w miejscu X); odjazdy ukrywane tylko
+  całe poza panelem – ostatni widoczny może być ucięty (mpFit po `top`, nie `bottom`). Ikona „Pokaż całość” (#mapReset) – strzałki do środka
+  (narożniki wyglądały jak pełny ekran).
+- **PRZYCZYNA wolnego przesuwania po dotknięciu przystanku (ślad: RasterTask ~170 ms/klatkę)**: przy każdej zmianie viewBox przeglądarka rysuje
+  od nowa całe polilinie zaznaczonych linii (32 linie przez miasto, ~50 tys. punktów; linie nocne przerywane – kreski liczone na całej długości
+  w px przy przybliżeniu; kopie pod wiązką `#mapLinesU` też przerywane; `opacity` na każdej polilinii = osobna warstwa). Teraz: `clipLines`
+  (fragment polilinii w oknie 2,2× widoku, pełne punkty w `CLIP.src`, obserwator `points`, `stroke-dashoffset` = pominięta długość), brak kopii
+  pod liniami przerywanymi (parUnder), `.dim`/`.pale` przez `stroke-opacity`. 1440×900: 183 → 50 ms (programowe rysowanie w teście), 390×844 DPR 3:
+  67 → 17 ms. Test: /tmp/t/pan.py [stop] [--trace], /tmp/t/clipt.py (linie po dalekim przesunięciu).
+- **Glitche podkładu przy przesuwaniu (pas bez podkładu)**: po zmianie na przesuwanie płótna bez rysowania w klatkach przesunięcie odsłaniało
+  pusty pas do następnego rysowania (450 ms). Płótno `#mapBase` większe od mapy (`inset:-25%`, `BASE_M`, rozdzielczość ≤ 2×), rysowane w ruchu
+  tylko gdy widok wychodzi poza narysowany obszar (z marginesem) albo przy przybliżeniu > 1,8×. Test: /tmp/t/align.py (zrzut w trakcie gestu).

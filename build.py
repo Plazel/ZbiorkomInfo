@@ -688,6 +688,7 @@ def build_routes(groups, meta_of):
                            'fh': round(cov24 / 60, 1), 'avg': round(660 / deps) if deps else None, 'c': cities,
                            'ends': [out_dirs[0]['from'], out_dirs[0]['head']],
                            'sn': sorted({STOPS[s][0] for s in main_stops})})
+        if m.get('nt'): ROUTES_OUT[-1]['nt'] = True; ROUTES_OUT[-1]['f'] = False
 
 def feed_days(path, route_of_trip):
     """returns {(route_key, date): [trip_ids]} for dates in the feed of the needed day types"""
@@ -792,6 +793,8 @@ for rk in groups:
     if short.startswith('N'): t = 'night'
     elif short[0] == 'T' or (short[0] == 'M' and short != 'M32'): t = 'repl'   # M32 is an ordinary bus line
     meta_of[rk] = {'id': rk, 'n': short, 't': t, 'op': 'ZTM Gdańsk', 'dates': dates[rk]}
+    # (nocna linia tramwajowa N0 – sylwestrowa: 'night' gubił rodzaj, przystanki tramwajowe Brama Wyżynna 01/02 itd. dostawały symbol autobusu)
+    if t == 'night' and rt['route_type'] in ('0', '900'): meta_of[rk]['nt'] = True
 build_routes(groups, meta_of)
 ztm_names = {r['n'] for r in ROUTES_OUT}
 
