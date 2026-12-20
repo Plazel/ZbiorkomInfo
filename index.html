@@ -2277,6 +2277,8 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .jpDet .jpMid li .ic i{width:8px;height:8px;box-sizing:border-box;border-radius:50%;border:2px solid var(--c,#8a929b);background:var(--bg)}
 .jpDet .jpStep:not(.jpWalk):not(.ride)::before,.jpDet .jpStep:not(.jpWalk):not(.ride)::after,.jpDet .jpStep.jpWalk::before{left:67px;transform:translateX(-50%)}
 .jpDet .jpStep.uc::before,.jpDet .jpStep.dc::after,.jpDet .jpStep.ride::before,.jpDet .jpMid::before{left:67px!important;transform:translateX(-50%)}
+/* mapa na telefonie: bez podświetlenia dotkniętych elementów mapy (zachowanie „jak pod kursorem” po dotknięciu) */
+#mapSvg,#mapSvg *{-webkit-tap-highlight-color:transparent;outline:none}
 </style>
 </head>
 <body>
@@ -4023,7 +4025,7 @@ async function openMap(){
   {const vb=document.querySelector('[data-mv="veh"]');if(vb)vb.hidden=city==='nm'}   // (no vehicle positions published: no "Pojazdy na mapie")   // with no diagram there is nothing to switch betweennavMark();
   let vw=store.get('ztm.mapView','osm');if(vw!=='schema'||sb.hidden)vw='osm';   // (the plain "Linie" view is gone: map or diagram)
   // (Pojazdy wybrane przed odświeżeniem strony: wracają one, nie zwykła mapa)
-  let veh=false;try{veh=sessionStorage.getItem('zi.mapVeh')==='1'}catch(e){}const vbt=document.querySelector('[data-mv="veh"]');if(!vbt||vbt.hidden)veh=false;
+  let veh=false;try{veh=localStorage.getItem('zi.mapVeh')==='1'}catch(e){}const vbt=document.querySelector('[data-mv="veh"]');if(!vbt||vbt.hidden)veh=false;
   MAP.openFit=true;requestAnimationFrame(async()=>{drawMap();await setMapView(veh?'osm':vw);if(veh&&MAP.open&&!VEH.on){vehMode(true);mapViewsMark()}});   // let the window paint first
 }
 function closeMap(){mapEl().hidden=true;MAP.open=false;if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}if(typeof VEH!=='undefined')VEH.back=false;if(typeof RUN!=='undefined'&&RUN.d)closeRun();if(typeof VEH!=='undefined'&&VEH.on)vehMode(false,true);document.body.style.overflow='';navMark()}
@@ -4337,13 +4339,17 @@ function previewVB(){const C=MAP.vbC,v=MAP.vb;if(!C){applyVB();return}
   // the movement stops (drawing it is what costs)
   // podkład: rysowany na nowo w każdej klatce razem z liniami (bez opóźnionego skalowania i pustych brzegów), o ile rysowanie
   // jest szybkie; gdy na danym urządzeniu nie nadąża (ponad 20 ms) – tylko przesuwany i skalowany do zatrzymania ruchu
-  const live=!(MAP.baseMs>20);
+  /* (12.2026, przyczyna klatkowania przy przybliżaniu – ślad: „Commit” ~20 ms na klatkę): podkład rysowany na płótnie w KAŻDEJ klatce
+     oznacza przekazanie całego płótna (na telefonie DPR 3 ~12 MB) do kompozytora w każdej klatce, a MAP.baseMs mierzył tylko czas
+     rysowania w JS, nie przekazania. Teraz płótno przesuwane i skalowane (warstwa kompozytora, bez przekazania) i rysowane na nowo
+     najwyżej co 150 ms w trakcie ruchu, żeby nie było pustych brzegów przy oddalaniu */
+  const B0=MAP.vbB||C,nowT=performance.now(),live=!(MAP.baseMs>20)&&nowT-(MAP.baseT||0)>=(B0.w/v.w<.97?150:450);   /* (przy oddalaniu częściej – puste brzegi; przy przybliżaniu skalowane płótno tylko traci ostrość) */
   // (przesunięcie płótna względem widoku, w którym podkład narysowano ostatnio)
   const B=MAP.vbB||C,kb=B.w/v.w,bx=((B.x+B.w/2)-(v.x+v.w/2))*f,by=((B.y+B.h/2)-(v.y+v.h/2))*f;
   if(live)cv.style.transform='';else cv.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) scale(${kb.toFixed(4)})`;
   svg.style.transform='';svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
   symsZoom();if(typeof VEH!=='undefined'&&VEH.on)drawVehs();   // (od razu, nie w następnej klatce – inaczej przez jedną klatkę w złej skali: miganie)
-  if(!MAP.pvRaf)MAP.pvRaf=requestAnimationFrame(()=>{MAP.pvRaf=0;if(!(MAP.baseMs>20)){const t=performance.now();TILES.noReq=true;try{drawBase()}finally{TILES.noReq=false}const ms=performance.now()-t;MAP.baseMs=MAP.baseMs==null?ms:MAP.baseMs*.8+ms*.2;MAP.vbB={...MAP.vb}}
+  if(!MAP.pvRaf)MAP.pvRaf=requestAnimationFrame(()=>{MAP.pvRaf=0;if(live&&!(MAP.baseMs>20)){MAP.baseT=performance.now();const t=performance.now();TILES.noReq=true;try{drawBase()}finally{TILES.noReq=false}const ms=performance.now()-t;MAP.baseMs=MAP.baseMs==null?ms:MAP.baseMs*.8+ms*.2;MAP.vbB={...MAP.vb}}
     updatePar();if(typeof RUN!=='undefined'&&RUN.d)drawVeh()});
   // names and symbols keep their size on screen, so while zooming they are hidden until the map is drawn again
   svg.classList.toggle('zooming',Math.abs(k-1)>.02);
@@ -6709,6 +6715,9 @@ async function vehOpen(it,e){let d=await vehRun(it);
   // (kurs nierozpoznany: ten sam widok śledzenia – pojazd na mapie, nagłówek z linią i numerem – zamiast trasy „Brak informacji o trasie”)
   if(!d){const v=it.v;d={r:it.r,head:v.head||'',vlabel:v.label||'',brig:v.brig||'',vmodel:v.model||'',veh:v.id,noRoute:true,pos0:[v.lat,v.lon],ang:it.ang}}
   if(it.v.start){try{const F=await ztmFleet();const f=F[String(it.v.label)];if(f)d.vmodel=[f.brand,f.model].filter(Boolean).join(' ')}catch(_){}}
+  /* (dotknięty pojazd nie znika razem z warstwą pojazdów – przy wygaszaniu warstwy (.3 s) i wczytywaniu kursu był półprzezroczysty, „podświetlony”
+     jak pod kursorem; zostaje w pełni widoczny, dopóki nie pojawi się pojazd śledzony) */
+  {const e=VEH.dom&&VEH.dom.get(String(it.v.id)),svg=document.getElementById('mapSvg');if(e&&svg){document.getElementById('mapVehKeep')?.remove();const kg=document.createElementNS('http://www.w3.org/2000/svg','g');kg.id='mapVehKeep';kg.style.pointerEvents='none';kg.appendChild(e.g);svg.appendChild(kg);VEH.dom.delete(String(it.v.id));setTimeout(()=>kg.remove(),4000)}}
   VEH.back={hl:[...MAP.hl],vb:Object.assign({},MAP.vb)};vehMode(false,true);document.getElementById('mapModal').classList.remove('vehs');await openRunOnMap(d,[]);{const g=document.getElementById('mapGuide');if(g)g.hidden=!RUN.d||!!RUN.d.noRoute}backTopUpd()}
 // how old the vehicle's position is (from the time the vehicle sent it)
 function runAge(){const el=document.getElementById('rpAge');if(!el)return;if(!RUN.fixT){el.textContent='';return}
@@ -6818,7 +6827,7 @@ function runCut(d,xy,segJ){const e=RUN.e;if(!e||!e.g||e.g.length<2||segJ==null)r
 /* (śledzony pojazd: bez numeru linii obok – numer jest w nagłówku i na liście przystanków) */
 function drawVeh(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapVeh');if(RUN.d&&RUN.d.noVeh){if(g)g.remove();return}   /* (kurs bez pojazdu – z rozkładu brygad: sama trasa i godziny) */
   if(!RUN.d||!RUN.pos||MAP.view==='schema'){if(g)g.remove();return}
-  if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapVeh'}if(svg.lastElementChild!==g)svg.appendChild(g);const k=unitsPerPx();const [x,y]=RUN.pos.xy;const s0=depStyle(RUN.d.r);
+  if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapVeh'}document.getElementById('mapVehKeep')?.remove();if(svg.lastElementChild!==g)svg.appendChild(g);const k=unitsPerPx();const [x,y]=RUN.pos.xy;const s0=depStyle(RUN.d.r);
   // (ta sama wielkość i rysunek co pełny symbol pojazdu w pojazdach na żywo – wybranie nie powiększa ikony; zaznaczenie to tylko
   //  pierścień, który pojawia się łagodnie; przy ruchu zmienia się samo położenie, wnętrze tylko przy zmianie)
   const sc=1.15*Math.min(.8,Math.max(.61,.61+(.03-k)*20));   /* (jak VZ w drawVehs) */
@@ -6829,7 +6838,7 @@ function drawVeh(){const svg=document.getElementById('mapSvg');if(!svg)return;le
   const ic=(ICONS[kind]||ICONS.bus).replace('<svg ','<svg x="-12" y="-12" width="24" height="24" style="color:'+s0.bg+'" ');
   const n=String(r.n);const RT=MAP.rot||0,a=RUN.pos.ang!=null?RUN.pos.ang+RT:null;const ad=a!=null?Math.round(a/2)*2:null,right=a!=null&&Math.cos(a*Math.PI/180)>0.3;
   const inner=`${ad!=null?`<g transform="rotate(${ad})"><path d="M31 0 L21 -8 L21 8 Z" fill="${pageLight()?'#14171a':'#f1f2f2'}" stroke="${pageLight()?'#fff':'#14171a'}" stroke-width="1.5"/></g>`:''}
-    <circle r="20" cy="1.2" fill="rgba(0,0,0,.18)"/><circle r="18" fill="#fff" stroke="${s0.bg}" stroke-width="3.5"${RUN.pos.gps?'':' stroke-dasharray="5 3.5"'}/>${ic}
+    <circle r="20" cy="1.2" fill="rgba(0,0,0,.18)"/><circle r="18" fill="#fff" stroke="${s0.bg}" stroke-width="3.5"/>${ic}
 `;
   let t=g.firstElementChild;if(!t){t=document.createElementNS('http://www.w3.org/2000/svg','g');g.appendChild(t);g._in=null;g._tr=null}
   const tr=`translate(${x} ${y}) scale(${(k*sc).toFixed(5)})${RT?` rotate(${(-RT).toFixed(1)})`:''}`;if(g._tr!==tr){t.setAttribute('transform',tr);g._tr=tr}if(g._in!==inner){t.innerHTML=inner;g._in=inner}}
@@ -6954,10 +6963,10 @@ function setupMap(){
   // night lines: always on the map (lines and vehicles); the diagram comes in two, the day's lines and the night's
   document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{const v=b.dataset.mv;const night=v!=='schema';const nOnly=v==='schemaN';if(nOnly)await nightRail();const ch=MAP.night!==night||!!MAP.nOnly!==nOnly;MAP.nOnly=nOnly;
     if(ch){MAP.night=night;document.getElementById('mapNight').checked=night;renderMapList(sections())}
-    if(v==='veh'&&VEH.on){vehMode(false);try{sessionStorage.setItem('zi.mapVeh','0')}catch(e){}mapViewsMark();return}   /* (jeden przycisk „Pojazdy” – przełącznik: pojazdy na mapie z przystankami, ponowne kliknięcie je chowa) */
+    if(v==='veh'&&VEH.on){vehMode(false);try{localStorage.setItem('zi.mapVeh','0')}catch(e){}mapViewsMark();return}   /* (jeden przycisk „Pojazdy” – przełącznik: pojazdy na mapie z przystankami, ponowne kliknięcie je chowa) */
     if(v==='veh'){if(MAP.view!=='osm')await setMapView('osm');else if(ch)drawMap();vehMode(true)}
     else{if(VEH.on)vehMode(false);const vw=v==='osm'?'osm':'schema';if(MAP.view!==vw)await setMapView(vw);else if(ch){if(vw==='schema')MAP.vb=null;drawMap()}}
-    try{sessionStorage.setItem('zi.mapVeh',v==='veh'?'1':'0')}catch(e){}mapViewsMark()});
+    try{localStorage.setItem('zi.mapVeh',v==='veh'?'1':'0')}catch(e){}mapViewsMark()});
   document.getElementById('schSetBtns').onclick=e=>{const b=e.target.closest('[data-set]');if(!b)return;
     if(b.dataset.set==='night'){if(!MAP.nOnly)document.querySelector('[data-mv="schemaN"]').click();return}
     if(MAP.nOnly){MAP.schSet=b.dataset.set;store.set('ztm.schSet',MAP.schSet);document.querySelector('[data-mv="schema"]').click();return}
@@ -8380,7 +8389,7 @@ function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(c
   // the page under the map follows too, so the other tabs show the new city
   if(MAP.open){if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(IDX)renderBoard();
     // (śledzony kurs innego miasta: śledzenie przerwane, otwiera się mapa z pojazdami wybranego miasta)
-    if(RUN.d){closeRun();try{sessionStorage.setItem('zi.mapVeh','1')}catch(e){}}if(VEH.on)vehMode(false,true);
+    if(RUN.d){closeRun();try{localStorage.setItem('zi.mapVeh','1')}catch(e){}}if(VEH.on)vehMode(false,true);
     MAP.vb=null;MAP.vbs=null;openMap();return}
   if(location.hash)location.hash='';else if(IDX)renderBoard()}
 (()=>{const btn=document.getElementById('cityBtn'),menu=document.getElementById('cityMenu');

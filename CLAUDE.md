@@ -662,3 +662,11 @@
   z obwódką w kolorze linii (nie białą przerwą), bez „→” przed kierunkiem, linie osi `left:67px` + `translateX(-50%)` (środek kolumny symboli).
   Punkt z mapy: nazwa przystanku (≤ 80 m) albo adres z Nominatim reverse (`jpRevAddr`, podmienia pole i kroki `[data-pt]`), nie „Punkt na mapie (okolice…)”.
   Test: /tmp/t/jp3.py (DPR 3), /tmp/t/jp4.py (atrapa odpowiedzi Nominatim).
+- **PRZYCZYNA klatkowania przy przybliżaniu mapy (12.2026, ślad /tmp/t/trace.py)**: „Commit” ~20 ms na klatkę także BEZ pojazdów – podkład (płótno
+  `#mapBase`) rysowany w każdej klatce ruchu, więc całe płótno (telefon DPR 3 ≈ 12 MB) szło do kompozytora co klatkę; `MAP.baseMs` mierzył tylko
+  rysowanie w JS (kilka ms), więc tryb „na żywo” był zawsze włączony. Teraz w ruchu płótno tylko przesuwane/skalowane (`transform`, warstwa
+  kompozytora), rysowane na nowo najwyżej co 150 ms przy oddalaniu (puste brzegi) i co 450 ms przy przybliżaniu. Wynik: Commit 1640 → 280 ms na 80 klatek,
+  mediana klatki 27 → 16,6 ms (z pojazdami i bez, 1440×900 i 390×844 DPR 3). NIE wracać do rysowania płótna w każdej klatce. Test: /tmp/t/zp4.py, trace.py.
+- **Śledzony pojazd – kółko z ciągłą obwódką** (dawniej przerywana przy położeniu z rozkładu – na życzenie usunięta). Przełącznik pojazdów zapamiętany
+  na urządzeniu (`localStorage` 'zi.mapVeh', wcześniej sessionStorage – ginął z kartą). Dotknięty pojazd przenoszony do `#mapVehKeep` (bez wygaszania
+  warstwy .3 s – był półprzezroczysty, „podświetlony” do czasu wczytania kursu), usuwany przez drawVeh. Test: /tmp/t/vtap.py, /tmp/t/vpers.py.
