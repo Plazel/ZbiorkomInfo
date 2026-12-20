@@ -1186,6 +1186,8 @@ NLNO = {
     'Trwa ładowanie': ('Bezig met laden', 'Laster'),
     'Pokazuj przeszłe kursy': ('Vertrokken ritten tonen', 'Vis tidligere avganger'),
     'Funkcja niedostępna w Taktach': ('Niet beschikbaar in Frequenties', 'Ikke tilgjengelig i Intervaller'),
+    'Linia nie kursuje w dniu': ('De lijn rijdt niet op', 'Linjen går ikke'),
+    'Najbliższy kurs w dniu': ('Eerstvolgende rit op', 'Neste avgang'),
     'Funkcja niedostępna w Hubie': ('Niet beschikbaar in de Hub', 'Ikke tilgjengelig i Huben'),
     'Funkcja niedostępna w Aktualnościach': ('Niet beschikbaar in Nieuws', 'Ikke tilgjengelig i Nyheter'),
     'Funkcja niedostępna w Połączeniach': ('Niet beschikbaar in Reizen', 'Ikke tilgjengelig i Reiser'),

@@ -1276,6 +1276,8 @@ ROWS = [
     ('Trwa ładowanie', 'Loading', 'Wird geladen', 'Načítava sa', 'Načítá se'),
     ('Pokazuj przeszłe kursy', 'Show past departures', 'Vergangene Abfahrten anzeigen', 'Zobrazovať minulé spoje', 'Zobrazovat minulé spoje'),
     ('Funkcja niedostępna w Taktach', 'Not available in Headways', 'Im Takt nicht verfügbar', 'V Intervaloch nedostupné', 'V Intervalech nedostupné'),
+    ('Linia nie kursuje w dniu', 'The line does not run on', 'Die Linie verkehrt nicht am', 'Linka nepremáva dňa', 'Linka nejede dne'),
+    ('Najbliższy kurs w dniu', 'Next service on', 'Nächste Fahrt am', 'Najbližší spoj dňa', 'Nejbližší spoj dne'),
     ('Funkcja niedostępna w Hubie', 'Not available in the Hub', 'Im Hub nicht verfügbar', 'V Hube nedostupné', 'V Hubu nedostupné'),
     ('Funkcja niedostępna w Aktualnościach', 'Not available in News', 'In den Neuigkeiten nicht verfügbar', 'V Aktualitách nedostupné', 'V Aktualitách nedostupné'),
     ('Funkcja niedostępna w Połączeniach', 'Not available in Journeys', 'In den Verbindungen nicht verfügbar', 'V Spojeniach nedostupné', 'Ve Spojeních nedostupné'),

@@ -2269,6 +2269,10 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 @media (max-width:760px){#mapModal:has(#mapPop) #mapList{display:none!important}}
 /* (widoki mapy: zostaje sam przełącznik „Pojazdy” – mapa z przystankami jest zawsze, pojazdy dokładane na nią) */
 .mapViews [data-mv=osm]{display:none!important}
+/* (menu „⋮”: bez żółtej obwódki fokusu na pozycjach) */
+#topMoreMenu button:focus,#topMoreMenu button:focus-visible,#topMoreMenu .plus:focus-visible{outline:none!important;box-shadow:none!important}
+.noRun{border:1px solid var(--line);padding:16px 20px;color:var(--fg)}.noRun p{margin:0}
+.noRun .noRunGo{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:2px}.noRun .noRunGo:focus-visible{outline:2px solid var(--fg)}
 </style>
 </head>
 <body>
@@ -3136,6 +3140,11 @@ const SRC_OF=[[o=>o==='ZTM Gdańsk','ZTM Gdańsk','https://ckan.multimediagdansk
 function noteP(ops){const u=[...new Set(ops)],seen=new Set(),out=[];
   for(const [f,n,url] of SRC_OF)if(u.some(f)&&!seen.has(n)){seen.add(n);out.push(url?`<a href="${url}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n))}
   return out.length?trS('Źródło')+': '+out.join(', '):''}
+// (linia bez kursów w całym wybranym okresie: „Linia nie kursuje w dniu … Najbliższy kurs w dniu …” – data najbliższego kursu przenosi rozkład do jej okresu)
+function noRunMsg(L,d){const W=IDX.weeks||[];if(!W.length)return '';const t=todayType().ds,w=W[WEEK||0]||W[0],from=w.from>t?w.from:t,f=ds=>ds.slice(6)+'.'+ds.slice(4,6)+'.'+ds.slice(0,4);
+  let nx=null;for(let x=dOf(from),end=dOf(W[W.length-1].to);x<=end&&!nx;x.setDate(x.getDate()+1)){const ds=x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');if(ds<=from)continue;const k=dayKeyOf(ds,L);if(k&&planOf(d,k).length)nx=ds}
+  return `<div class="noRun"><p>${esc(trS('Linia nie kursuje w dniu'))} ${f(from)}.${nx?` ${esc(trS('Najbliższy kurs w dniu'))} <button type="button" class="noRunGo" data-gods="${nx}">${f(nx)}</button>.`:''}</p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.noRunGo');if(!b)return;const ds=b.dataset.gods;let wi=(IDX.weeks||[]).findIndex(w=>w.from<=ds&&ds<=w.to);if(wi<0)return;const xn=xnOf(PER_LS,wi);if(xn&&ds>=xn&&(IDX.weeks||[])[wi+1])wi++;WEEK=wi;route()});
 function emptyMsg(day,ops,running){const ds=weekDate(day);
   if(ds&&IDX.opEnd&&ops.length&&ops.every(op=>IDX.opEnd[op]&&ds>IDX.opEnd[op]))return `Rozkład ${dayLabel(ds)} nie został jeszcze opublikowany.`;
   return `${running?'Brak odjazdów w tym kierunku':'Linia nie kursuje'} ${dayLabel(ds)}.`}
@@ -3373,7 +3382,7 @@ async function renderStop(id,di,si){
   const dl=(L.lt||[]).filter(t=>t!==quiet&&allD.some(x=>noteOf(d,x)===t));   // the variants of this direction, lettered from a in the line's order
   const letterFor=x=>{const tx=noteOf(d,x);if(!tx||tx===quiet)return'';if(!(tx in noteKey)){const li=dl.indexOf(tx);noteKey[tx]=li>=0?(letters[li]||'*'):(letters[dl.length+Object.keys(noteKey).filter(k=>!dl.includes(k)).length]||'*')}const L2=noteKey[tx];if(!used.includes(L2))used.push(L2);return L2};
   const now=todayType();let nextMarked=false;
-  const DAYS=perTrim(DK(L.dirs)),DEPS=nightShift(DAYS,day=>departures(d,si,day));dropSameX(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameP(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameSH(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropEmptyDays(DAYS,DEPS);const HS=hourUnion(Object.values(DEPS));
+  const DAYS=DK(L.dirs),DEPS=nightShift(DAYS,day=>departures(d,si,day));dropSameX(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameP(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameSH(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropEmptyDays(DAYS,DEPS);const HS=hourUnion(Object.values(DEPS));
   const cols=DAYS.map(day=>{
     const deps=DEPS[day];
     if(!deps.length)return `<div class="col ecol${day==='x'?' xcol':''}" data-day="${day}"><h3>${dayLbl(day,DEPS)}</h3><div class="empty">${emptyMsg(day,[r.op],L.dirs.some(dd=>tripsOf(dd,day).length))}</div></div>`;
@@ -3398,7 +3407,8 @@ async function renderStop(id,di,si){
       Object.values(by).forEach(b=>{if(b[0]>best[0]||(b[0]===best[0]&&b[1]>best[1]))best=b.slice()})});if(best[0])v[day]=best})})}finally{WEEK=W0}
     colMax0.k=K;colMax0.v=v;return v})();
   requestAnimationFrame(()=>{eqRows();colStab(colMax)});
-  document.getElementById('grid').innerHTML=`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>
+  const noRun=DAYS.length&&DAYS.every(day=>!DEPS[day].length)&&!DAYS.some(day=>/opublikowany/.test(emptyMsg(day,[r.op],false)))?noRunMsg(L,d):'';   /* (linia nie kursuje w żadnym dniu okresu: jeden komunikat z najbliższym dniem kursowania) */
+  document.getElementById('grid').innerHTML=`${noRun||`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>`}
    <div class="notes"><h3>Uwagi</h3>${notes}
    ${d.stops[si][2]?'<p><b class="k">'+HAND+'</b>przystanek na żądanie – zgłoś zamiar wysiadania przyciskiem lub daj znak kierowcy</p>':''}
    ${SPLIT_AT[r.id]?`<p>${esc(trS(SPLIT_AT[r.id].note))}</p>`:''}<p>${noteP([r.op])}</p></div>`;
@@ -3603,7 +3613,7 @@ async function renderComboStop(key,ci,i){
   const letters='abcdefghijklmnoprstuwxyz';const noteKey={};const used=[];
   const letterFor=(r,d,x)=>{const n0=noteOf(d,x);if(!n0)return'';const tx=r.n+': '+n0;if(!(tx in noteKey))noteKey[tx]=letters[Object.keys(noteKey).length]||'*';const l=noteKey[tx];if(!used.includes(l))used.push(l);return l};
   const now=todayType();let nextMarked=false;const anyReq=[];
-  const DAYS=perTrim(DK(C.Ls.flatMap(x=>x.dirs)));
+  const DAYS=DK(C.Ls.flatMap(x=>x.dirs));
   const DEPS=nightShift(DAYS,day=>{const deps=[];
     cd.members.forEach(m=>{const r=C.rs[m.li],d=C.Ls[m.li].dirs[m.di];
       d.stops.forEach((s,k)=>{if(sName(s[0])===name&&s[2])anyReq.push(1)});comboDeps(d,m,name,day).forEach(x=>deps.push({...x,r,d}))});
@@ -4022,8 +4032,50 @@ async function nightRail(){const C=city;if(MAP.nRailC===C)return;const S=new Set
     const T=new Set();(L.dirs||[]).forEach(d=>(d.plans||[]).forEach(P=>P.forEach(([tt,pi])=>{const pr=d.prof[pi];if(pr)pr[1].forEach(o=>{const t=(tt+o)%1440;if(t>=60&&t<180)T.add(Math.round(t))})})));
     if(T.size>=6)S.add(r.id)}catch(e){}}));
   if(city===C){MAP.nRail=S;MAP.nRailC=C}}
+// ---- kolej i linie dalekobieżne/regionalne poza wybranym miastem (12.2026): przy jednym mieście (nie Trójmieście) najwyżej dwie stacje
+//  poza jego granicą (obszar przystanku ≠ miasto), trasa odrobinę za drugą, strzałka i nazwa stacji docelowej; przystanki dalej – ukryte.
+//  Linia zaznaczona na liście albo otwarta „Pokaż na mapie” – w całości. Linie miejskie (także poza granicą administracyjną) bez zmian.
+const CROP_CAT=new Set(['reg','xb','priv']);
+const cropOk=r=>r&&(r.t==='rail'||CROP_CAT.has(r.cat));
+function cropRoute(F,A){const ar=sid=>{const S=IDX.stops[sid];return S?S[4]:null},P=sid=>{const S=IDX.stops[sid];return S?proj(S[2],S[3]):null};
+  const keep=new Set(),ends=[];let anyIn=false;
+  const mark=(L,isDir)=>{L=L||[];const n=L.length;if(!n)return;const inC=L.map(s=>A.includes(ar(s)));if(!inC.some(Boolean))return;anyIn=true;
+    const dist=new Array(n).fill(1e9);let last=-1e9;for(let i=0;i<n;i++){if(inC[i])last=i;dist[i]=i-last}last=1e9;for(let i=n-1;i>=0;i--){if(inC[i])last=i;dist[i]=Math.min(dist[i],last-i)}
+    L.forEach((s,i)=>{if(dist[i]<=2)keep.add(s)});
+    if(isDir&&dist[n-1]>2){let k=n-1;while(k>0&&dist[k]>2)k--;if(dist[k]<=2&&k<n-1)ends.push({c:L[k],nx:L[k+1],dest:(IDX.stops[L[n-1]]||[''])[0]})}
+    if(isDir&&dist[0]>2){let k=0;while(k<n-1&&dist[k]>2)k++;if(dist[k]<=2&&k>0&&!ends.some(e=>e.c===L[k]))ends.push({c:L[k],nx:L[k-1],dest:(IDX.stops[L[0]]||[''])[0]})}};   /* (początek poza miastem – także, gdy brak kursów w drugą stronę) */
+  F.d.forEach(L=>mark(L,true));(F.vr||[]).forEach(v=>mark(v.s,false));
+  if(!anyIn)return {data:{g:F.g,v:F.v,d:F.d.map(()=>[]),vr:[],ve:[],vs:[]},ends:[]};   /* (linia bez żadnego przystanku w mieście – przystanki ukryte) */
+  if(!ends.length&&[...F.d,...(F.vr||[]).map(v=>v.s||[])].every(L=>(L||[]).every(s=>keep.has(s))))return null;
+  const kp=[...keep].map(P).filter(Boolean),tips=[];
+  const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2,near=(Q,p)=>{let bi=-1,bd=1e18;Q.forEach((q,i)=>{const d=d2(q,p);if(d<bd){bd=d;bi=i}});return [bi,Math.sqrt(bd)]};
+  const proj1=(Q,p)=>{let best={d:1e18};for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1e-9;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2;t=Math.max(0,Math.min(1,t));const q=[a[0]+dx*t,a[1]+dy*t],d=d2(q,p);if(d<best.d)best={d,i,t,q,s:i+t}}best.d=Math.sqrt(best.d);return best};
+  const cut=Q=>{if(!Q||Q.length<2)return null;Q=Q.slice();
+    for(const e of ends){const pc=P(e.c),pn=P(e.nx);if(!pc||!pn)continue;const C=proj1(Q,pc),N=proj1(Q,pn);if(C.d>15||N.d>15||Math.abs(N.s-C.s)<1e-6)continue;
+      const fw=N.s>C.s,ext=Math.max(1,Math.min(4,Math.sqrt(d2(pc,pn))*.25));let acc=0,tip=C.q,pos=C.q,j=fw?C.i+1:C.i;
+      while(fw?j<Q.length:j>=0){const b=Q[j],L=Math.sqrt(d2(pos,b));if(acc+L>=ext){const f=(ext-acc)/(L||1);tip=[pos[0]+(b[0]-pos[0])*f,pos[1]+(b[1]-pos[1])*f];break}acc+=L;pos=b;tip=b;j+=fw?1:-1}
+      const keepTo=fw?Math.min(j,Q.length):Math.max(j,-1);Q=fw?[...Q.slice(0,keepTo),tip]:[tip,...Q.slice(keepTo+1)];const prev=fw?Q[Q.length-2]:Q[1];if(!prev)continue;
+      if(!tips.some(t=>d2([t.x,t.y],tip)<9))tips.push({x:tip[0],y:tip[1],ang:Math.atan2(tip[1]-prev[1],tip[0]-prev[0])*180/Math.PI,dest:e.dest})}
+    return Q.length>1&&Q.some(q=>kp.some(p=>d2(p,q)<6.25))?Q:null};
+  const data={g:F.g.map(cut).filter(Boolean),v:(F.v||[]).map(cut).filter(Boolean),d:F.d.map(L=>L.filter(s=>keep.has(s))),
+    vr:(F.vr||[]).map(v=>{const g=cut(v.g);return g?Object.assign({},v,{g,s:(v.s||[]).filter(s=>keep.has(s))}):null}).filter(Boolean),
+    ve:(F.ve||[]).filter(s=>keep.has(s)),vs:(F.vs||[]).filter(s=>keep.has(s))};
+  if(!data.g.length)return null;return {data,ends:tips}}
+// (zwraca true, gdy zmieniła się choć jedna linia – wtedy mapa rysowana od nowa)
+function mapCropSync(){if(!MAP.data||!MAP.data.routes||!MAP.routes)return false;const A=city==='all'||city==='nm'||!CITIES[city]?null:[city];let ch=false;
+  for(const r of MAP.routes){const M=MAP.data.routes[r.id];if(!M||!cropOk(r))continue;
+    const want=A&&!(MAP.hl.has(r.id)&&!MAP.stopHL)?city:null;if((M._cropC||null)===want)continue;ch=true;
+    if(!M._full)M._full={g:M.g,v:M.v,d:M.d,vr:M.vr,ve:M.ve,vs:M.vs};Object.assign(M,M._full);M._ends=null;M._cropC=want;
+    if(want){const cc=M._cc||(M._cc={});if(!(want in cc))cc[want]=cropRoute(M._full,A);const c=cc[want];if(c){Object.assign(M,c.data);M._ends=c.ends}}}
+  return ch}
+// strzałka i nazwa stacji docelowej na końcu przyciętej trasy (tylko narysowanych linii)
+function mapCropMarks(k){if(!MAP.data)return '';const rot=MAP.rot||0,out=[];
+  MAP.hl.forEach(id=>{const M=MAP.data.routes[id];if(!M||!M._ends||!M._ends.length)return;const r=MAP.routes.find(x=>x.id===id);const col=lineColor(r);
+    M._ends.forEach(e=>{const a=(e.ang+rot)*Math.PI/180,tx=Math.cos(a)*16,ty=Math.sin(a)*16+5,anc=Math.cos(a)>.35?'start':Math.cos(a)<-.35?'end':'middle';
+      out.push(`<g class="mcrop" transform="translate(${e.x.toFixed(3)} ${e.y.toFixed(3)}) scale(${k.toFixed(5)})"><path class="mcropA" d="M5 0 L-11 -8.5 L-11 8.5 Z" transform="rotate(${e.ang.toFixed(1)})" fill="${col}" style="fill:${col}!important;stroke:var(--bg);stroke-width:1.5;vector-effect:none"/><g class="urot" transform="rotate(${(-rot).toFixed(1)})"><text class="mtn mcropT" x="${tx.toFixed(1)}" y="${(Math.abs(Math.sin(a))>.7?(Math.sin(a)>0?ty+8:ty-6):ty).toFixed(1)}" text-anchor="${anc}">${esc(e.dest)}</text></g></g>`)})});
+  return out.join('')}
 function drawMap(){
-  const svg=document.getElementById('mapSvg');
+  const svg=document.getElementById('mapSvg');mapCropSync();
   if(MAP.view==='schema'){if(schData()){MAP.drawn='schema';drawSchema()}return}
   MAP.drawn='geo';svg.classList.remove('sch');document.getElementById('schSets').hidden=true;document.querySelectorAll('#mapList .off').forEach(b=>b.classList.remove('off'));
   const vis=visRoutes();
@@ -4732,7 +4784,7 @@ async function setMapView(vw){if(SCHEMA_OFF&&vw==='schema')vw='osm';
   if(vw==='schema'){await showSchema();return}
   hideSchema();drawBase();
 }
-function applyHL(){if(typeof VEH!=='undefined'&&VEH.on)setTimeout(drawVehs,0);
+function applyHL(){if(MAP.drawn==='geo'&&!applyHL.in&&mapCropSync()){applyHL.in=true;try{drawMap()}finally{applyHL.in=false}return}if(typeof VEH!=='undefined'&&VEH.on)setTimeout(drawVehs,0);
   const svg=document.getElementById('mapSvg');const any=MAP.hl.size>0;updateVarPanel();if(MAP.view==='schema')schVariant();
   svg.querySelectorAll('#schLines path[data-id],#schOver path[data-id],#schLab .tb').forEach(pl=>{const on=MAP.hl.has(pl.dataset.id);pl.classList.toggle('dim',any&&!on);pl.classList.toggle('on',on)});
   svg.querySelectorAll('#schLines path.bun,#schOver path.bun').forEach(pl=>pl.classList.toggle('dim',any));
@@ -5303,7 +5355,7 @@ function renderLabels(){
       const w=q.txt.length*6.3+10,h=16,b=[sx-w/2-2,sy-h/2-2,sx+w/2+2,sy+h/2+2];if(hit(b))return;add(b);P.push([sx,sy]);placed.set(q.key,P);
       bl.push(`<g class="mbl" transform="translate(${X.toFixed(2)} ${Y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><title>Linie: ${esc(q.key)}</title><rect x="${(-w/2).toFixed(1)}" y="-8" width="${w.toFixed(1)}" height="16" style="fill:${q.c}"/><text x="0" y="4">${esc(q.txt)}</text></g>`)})}
   // termini last so they sit on top
-  g.innerHTML=bl.join('')+out.reverse().join('');
+  g.innerHTML=bl.join('')+out.reverse().join('')+mapCropMarks(k);
 }
 function renderMapList(secs){
   if(MAP.nOnly)secs=secs.map(s=>Object.assign({},s,{lines:s.lines.filter(r=>r.t==='night'||(MAP.nRail&&MAP.nRail.has(r.id)))})).filter(s=>s.lines.length);   // the night diagram: its lines only
@@ -8694,7 +8746,7 @@ window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.
   const lbl=el=>{const b=el.matches('button')?el:el.querySelector('button');if(!b)return;let sp=b.querySelector(':scope>.mlbl');if(!sp){sp=document.createElement('span');sp.className='mlbl';b.append(sp)}const t=txt(b);if(sp.textContent!==t)sp.textContent=t};
   const relabel=()=>moved.forEach(([el])=>lbl(el));new MutationObserver(()=>{if(!busy)relabel()}).observe(M,{childList:true,subtree:true,attributes:true,attributeFilter:['title','aria-label']});
   const over=()=>{const r=H.getBoundingClientRect();return [...H.querySelectorAll('.themebar>*:not([hidden])')].some(e=>e.getBoundingClientRect().right>r.right-2)||H.scrollWidth>H.clientWidth+1||cnCut()};
-  const fit=()=>{if(busy)return;busy=true;try{M.hidden=true;B.setAttribute('aria-expanded','false');
+  const fit=()=>{if(busy)return;busy=true;const wasOpen=!M.hidden;try{M.hidden=true;B.setAttribute('aria-expanded','false');
       while(moved.length){const [el,ph]=moved.pop();el.querySelectorAll('.mlbl').forEach(x=>x.remove());ph.replaceWith(el)}W.hidden=true;
       {const full=typeof CITIES!=='undefined'&&CITIES[city]?CITIES[city][0]:cnEl&&cnEl.textContent;if(cnEl&&full){cnEl.textContent=full;cnEl.removeAttribute('title');if(CN_SHORT[full]&&cnCut()){cnEl.textContent=CN_SHORT[full];cnEl.title=full}}}
       // (mSIP: konto i pełny ekran pod „⋯” tylko, gdy brak miejsca – jak reszta)
@@ -8707,7 +8759,8 @@ window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.
       mv('themeBtn');mv('langBtn');mv('accTop');mv('setBtn');
       const ids=['gdFull','topFull','themeBtn','langBtn','accTop','setBtn','lineMapTop','tmNewTab','hubEdB','hubNtB','hubFsB','gdLocTop','gdTTop','topLoc'];
       for(const id of ids){if(!over())break;if(!moved.some(([el])=>el.contains(document.getElementById(id))))mv(id)}
-      if(!moved.length)W.hidden=true;gsCenter()}finally{busy=false}};
+      if(!moved.length)W.hidden=true;else if(wasOpen){M.hidden=false;B.setAttribute('aria-expanded','true')}   /* (przeliczenie paska przy otwartym menu – np. co kilka sekund w mSIP – menu i panel ustawień zostają otwarte) */
+      gsCenter()}finally{busy=false}};
   // (telefon: lupa zawsze dokładnie na środku paska – niezależnie od sekcji; nazwa miasta przycinana przed nią, a gdy przyciski z prawej
   //  sięgałyby środka – zwykłe położenie między logo a przyciskami)
   const gsCenter=()=>{{const mv=H.querySelector(':scope>.mapViews'),tm=document.getElementById('topMore');if(mv&&tm&&tm.offsetWidth){const g=parseFloat(getComputedStyle(H).columnGap)||0;mv.style.marginRight=(2-g)+'px';mv.style.height=tm.offsetHeight+'px';mv.querySelectorAll(':scope>button').forEach(b=>b.style.width=tm.offsetWidth+'px')}}   /* (widoki mapy w pasku jak przyciski Odjazdów: ten sam rozmiar co ⋮ i odstęp 2 px od niego) */

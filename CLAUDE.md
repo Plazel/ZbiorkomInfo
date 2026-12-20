@@ -638,3 +638,15 @@
   przedrostka „Linia 11:” (`alTitleNoLines`), treść; bez strzałki.
 - **Kolor nocnych w `depStyle`** był stały `#22262b` (jasny motyw) – w ciemnym mSIP i tablice pokazywały ciemnoszary zamiast czarnego. Teraz `var(--night)`.
 - **Poprawki CSS zbiorczo w `<style id="fx2612">`** przed `</head>` (dopisywane skryptem /tmp/t/css.py – zawsze na koniec tego bloku).
+- **Linia bez kursów w całym okresie**: zamiast kolumn „Linia nie kursuje w …” jeden komunikat „Linia nie kursuje w dniu X. Najbliższy kurs w dniu Y”
+  (`noRunMsg`, Y z `dayKeyOf`+`planOf` dla kolejnych dni; kliknięcie → okres tej daty, z uwzględnieniem `xn`). Kolumna soboty w okresie skróconym
+  przez `xn` ZOSTAJE (na życzenie; `perTrim` nieużywane).
+- **Menu ⋮ zamykało się samo po kilku sekundach (mSIP)**: `topFit` (wołany co chwilę) zaczynał od `M.hidden=true` – teraz otwarte menu po przeliczeniu
+  otwierane ponownie (`wasOpen`). Żółta obwódka fokusu na pozycjach menu usunięta.
+- **Kolej i linie regionalne/prywatne poza miastem** (`mapCropSync`/`cropRoute`/`mapCropMarks`, kategorie: `t==='rail'`, cat reg/xb/priv): przy jednym
+  mieście (nie Trójmiasto, nie NM) przystanki i przebieg do 2 stacji poza obszarem miasta (`IDX.stops[id][4]`), przebieg ~25 % odcinka dalej (1–4 j.),
+  strzałka + nazwa stacji końcowej. Dane pełne w `M._full`, przycięte w `M._cc[miasto]`; linia zaznaczona jawnie (w `MAP.hl` bez `MAP.stopHL`) –
+  w całości (applyHL → drawMap przy zmianie). Schemat wyłączony (SCHEMA_OFF) – przycinanie go nie obejmuje. Krynica: część przystanków Nowego Sącza
+  linii RX1 ma w danych obszar `km` (zostają widoczne) – błąd oznaczenia obszaru w danych. Linie R3/R5/R31/RE31 Trójmiasta mają w danych przystanki
+  z całej Polski (Modlin, Opole, Rawa Ruska) – błąd scalania plików kolejowych.
+- **NetworkMaker – zaznaczona linia**: przyciski w karcie `.card.sel` (ikony, kierunki, warianty) z tłem karty, nie białe.
