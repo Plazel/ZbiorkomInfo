@@ -29,7 +29,66 @@ def _get(url, op=None):
 #  a w ZTM-ie i na mapie trasy Trójmiasta szły przez Opole i Warszawę. Pomijane: kurs z przejazdem szybszym niż 300 km/h między
 #  przystankami odległymi o > 5 km; kurs przewoźnika regionalnego Pomorza (SKMT) z przystankiem
 #  poza województwem pomorskim (z zapasem)
-REGION_BOX = {'SKMT': (POM[0] - .15, POM[1] - .3, POM[2] + .15, POM[3] + .3)}
+REGION_BOX = {}   # (dawniej SKMT – kursy z przystankiem poza Pomorzem pomijane; usunięte: R3 do Elbląga, R5 do Iławy to prawdziwe trasy)
+MK_URL = 'https://mkuran.pl/gtfs/polish_trains.zip'
+_MK = {}
+def _mk_index(log):
+    # (plik mkuran.pl – kursy według numeru pociągu, do naprawy kursów z błędnymi przystankami)
+    if 'idx' in _MK: return _MK['idx']
+    _MK['idx'] = None
+    try:
+        z = zipfile.ZipFile(io.BytesIO(_get(MK_URL)))
+        S = {s['stop_id']: s for s in _rows(z, 'stops.txt')[1]}
+        T = {t['trip_id']: t for t in _rows(z, 'trips.txt')[1]}
+        st = collections.defaultdict(list)
+        for x in _rows(z, 'stop_times.txt')[1]:
+            if x['trip_id'] in T: st[x['trip_id']].append(x)
+        idx = collections.defaultdict(list)
+        for tid, L in st.items():
+            L.sort(key=lambda x: int(x['stop_sequence'])); t = T[tid]
+            for sn in {(t.get('trip_short_name') or '').strip(), (t.get('plk_train_number') or '').strip()} - {''}:
+                idx[(t['route_id'].split('_')[0], sn)].append(L)
+        _MK['idx'] = (idx, S)
+    except Exception as e: log('kolej: mkuran.pl niedostępny – kursy z błędnymi przystankami pominięte (%s)' % e)
+    return _MK['idx']
+def repair_trips(op, bad, trips, st, stops, log):
+    # (12.2026: w pliku SKM Trójmiasto z zbiorkom.live kursy R3, R5, R22, R31, RE3, RE31 poza Trójmiastem mają błędne przystanki
+    #  – co drugi „Lotnisko Modlin”, Bielany Wrocławskie – przy prawidłowych godzinach, numerach pociągów i kalendarzach. Przystanki
+    #  i godziny brane z tego samego pociągu (numer, przewoźnik, najbliższa godzina odjazdu) z pliku mkuran.pl; stacje dopasowane po
+    #  nazwie do stacji pliku przewoźnika, brakujące dopisane z przedrostkiem „mk_”. Kurs bez odpowiednika – pominięty)
+    mk = _mk_index(log)
+    if not mk: return {}, [], []
+    idx, MS = mk; T = {t['trip_id']: t for t in trips}
+    by = collections.defaultdict(list)
+    for x in st:
+        if x['trip_id'] in bad: by[x['trip_id']].append(x)
+    byname = {}
+    for s_ in stops:
+        if not s_.get('parent_station'): byname.setdefault(s_['stop_name'].strip().lower(), s_['stop_id'])
+    for s_ in stops: byname.setdefault(s_['stop_name'].strip().lower(), s_['stop_id'])
+    fixed, rows, new_stops, seen_new = {}, [], [], set()
+    for tid, L in by.items():
+        L.sort(key=lambda x: int(x['stop_sequence'])); t = T.get(tid)
+        if not t: continue
+        t0 = _tsec(L[0].get('departure_time') or L[0].get('arrival_time'))
+        cand = idx.get((op, (t.get('trip_short_name') or '').strip()), [])
+        if not cand or t0 is None: continue
+        best = min(cand, key=lambda M: abs((_tsec(M[0]['departure_time'] or M[0]['arrival_time']) or 0) - t0))
+        if abs((_tsec(best[0]['departure_time'] or best[0]['arrival_time']) or 0) - t0) > 1800: continue
+        out = []
+        for x in best:
+            m = MS.get(x['stop_id']) or {}; par = MS.get(m.get('parent_station') or '') or m
+            nm = (par.get('stop_name') or m.get('stop_name') or '').strip()
+            sid = byname.get(nm.lower())
+            if not sid:
+                sid = 'mk_' + (par.get('stop_id') or x['stop_id'])
+                if sid not in seen_new:
+                    seen_new.add(sid); new_stops.append({'stop_id': sid, 'stop_name': nm, 'stop_lat': par.get('stop_lat') or m.get('stop_lat'), 'stop_lon': par.get('stop_lon') or m.get('stop_lon'), 'location_type': '0', 'parent_station': '', 'platform_code': ''})
+                    byname[nm.lower()] = sid
+            out.append({'trip_id': tid, 'arrival_time': x['arrival_time'], 'departure_time': x['departure_time'], 'stop_id': sid, 'stop_sequence': x['stop_sequence'],
+                        'pickup_type': x.get('pickup_type') or '0', 'drop_off_type': x.get('drop_off_type') or '0'})
+        fixed[tid] = len(out); rows += out
+    return fixed, rows, new_stops
 def _tsec(t):
     try: h, m, s_ = (t or '').split(':'); return int(h) * 3600 + int(m) * 60 + int(s_)
     except ValueError: return None
@@ -77,7 +136,11 @@ def build(dest, log=print):
         _, stops = _rows(z, 'stops.txt'); ll = {s['stop_id']: (float(s['stop_lat'] or 0), float(s['stop_lon'] or 0)) for s in stops}
         _, routes = _rows(z, 'routes.txt'); _, trips = _rows(z, 'trips.txt'); _, st = _rows(z, 'stop_times.txt')
         _bad = bad_trips(op, stops, st)
-        if _bad: trips = [t for t in trips if t['trip_id'] not in _bad]; st = [x for x in st if x['trip_id'] not in _bad]; log('kolej zbiorkom.live: %s – pominięte kursy z błędnymi przystankami: %d' % (op, len(_bad)))
+        if _bad:
+            _fx, _rw, _ns = repair_trips(op, _bad, trips, st, stops, log)
+            _drop = _bad - set(_fx)
+            trips = [t for t in trips if t['trip_id'] not in _drop]; st = [x for x in st if x['trip_id'] not in _bad] + _rw; stops = stops + _ns
+            log('kolej zbiorkom.live: %s – kursy z błędnymi przystankami: %d, naprawione z mkuran.pl: %d, pominięte: %d' % (op, len(_bad), len(_fx), len(_drop)))
         # trasy Polregio w województwie pomorskim: większość przystanków ich kursów w województwie
         inpom = collections.Counter(); allc = collections.Counter(); r_of = {t['trip_id']: t['route_id'] for t in trips}
         tin = collections.Counter(); tall = collections.Counter()

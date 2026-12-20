@@ -2302,6 +2302,15 @@ html #topMoreMenu button.plus[aria-expanded="true"],html.flat #topMoreMenu butto
 /* mapa: przygaszone i blade linie przez stroke-opacity, nie opacity – „opacity” na każdej polilinii to osobna warstwa przy rysowaniu (setki warstw) */
 #mapSvg polyline.dim{opacity:1!important;stroke-opacity:.12}
 #mapSvg polyline.var.pale,#mapSvg polyline.var.pale.on{opacity:1!important;stroke-opacity:.38}
+/* minitablice (okienko przystanku na mapie, strona przystanku) w jasnym motywie jasne – jak tablica Odjazdów (paleta .depModal.light) */
+html:not([data-theme=dark]) .miniBoard{background:#fff;color:#14181b}
+html:not([data-theme=dark]) .miniBoard h3{background:#d5dade;color:#14181b}
+html:not([data-theme=dark]) .miniBoard .mr{border-bottom-color:#d0d5d9}
+html:not([data-theme=dark]) .miniBoard .mr:nth-child(even){background:#f4f6f7}
+html:not([data-theme=dark]) .miniBoard .mr.tap:hover{background:var(--hover,#eceff1)}
+html:not([data-theme=dark]) .miniBoard .mpl,html:not([data-theme=dark]) .miniBoard p{color:#5c656c}
+/* dotknięty przystanek na mapie – prostokąt w poprzek wszystkich jego linii */
+#mapSvg rect.mkStop{fill:var(--bg);stroke:var(--fg);stroke-width:2.2px;vector-effect:non-scaling-stroke}
 </style>
 </head>
 <body>
@@ -5361,9 +5370,12 @@ function renderLabels(){
     const polys=id=>{let a=cache.get(id);if(a)return a;a=[];document.querySelectorAll(`#mapLines polyline[data-pi][data-id="${CSS.escape(String(id))}"]`).forEach(pl=>{if(getComputedStyle(pl).display==='none')return;
       a.push(pl.getAttribute('points').trim().split(/\s+/).map(q=>{const c=q.split(',');return [+c[0],+c[1]]}))});cache.set(id,a);return a};
     const near=(x,y,P)=>{let bd=lim*lim,bx=0,by=0,ok=false;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=t<0?0:t>1?1:t;
-      const px=a[0]+t*dx,py=a[1]+t*dy,d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;bx=px;by=py;ok=true}}return ok?[bx,by,bd]:null};
-    items.forEach(it=>{let sx=0,sy=0,n=0;(it.mine||[]).forEach(id=>{let best=null;polys(id).forEach(P=>{const q=near(it.X,it.Y,P);if(q&&(!best||q[2]<best[2]))best=q});if(best){sx+=best[0];sy+=best[1];n++}});
-      if(n){it.X=sx/n;it.Y=sy/n}})}
+      const px=a[0]+t*dx,py=a[1]+t*dy,d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;bx=px;by=py;ok=true;near.t=[dx,dy]}}return ok?[bx,by,bd,near.t]:null};
+    items.forEach(it=>{let sx=0,sy=0,n=0;it.pp=[];(it.mine||[]).forEach(id=>{let best=null;polys(id).forEach(P=>{const q=near(it.X,it.Y,P);if(q&&(!best||q[2]<best[2]))best=q});if(best){sx+=best[0];sy+=best[1];n++;it.pp.push([best[0],best[1]])}});
+      if(n){it.X=sx/n;it.Y=sy/n}
+      /* (dotknięty przystanek: rzuty na WSZYSTKIE zaznaczone linie w pobliżu – prostokąt obejmuje całą wiązkę; kierunek z odcinków linii) */
+      if(MAP.stopHL&&it.L.name===MAP.stopHL){it.pp=[];let tx=0,ty=0;MAP.hl.forEach(id=>{let best=null;polys(id).forEach(P=>{const q=near(it.X,it.Y,P);if(q&&(!best||q[2]<best[2]))best=q});
+        if(best){it.pp.push([best[0],best[1]]);let [a,b]=best[3];const l=Math.hypot(a,b)||1;a/=l;b/=l;if(a*tx+b*ty<0){a=-a;b=-b}tx+=a;ty+=b}});it.tg=(tx||ty)?[tx,ty]:null}})}
   /* (Scalaj kierunki: przystanki linii na scalonej linii – rzut na najbliższą nitkę wyniku, gdy bliżej niż MG_D) */
   if(sel&&MAP.mg){const lim=(MG_D/111)**2;items.forEach(it=>{const id=(it.mine||[]).find(i=>MAP.mg[i]);if(!id)return;let bd=lim,bx=0,by=0,ok=false;
     MAP.mg[id].forEach(P=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((it.X-a[0])*dx+(it.Y-a[1])*dy)/l:0;t=t<0?0:t>1?1:t;
@@ -5376,7 +5388,7 @@ function renderLabels(){
   const cells=(b,f)=>{for(let i=Math.floor(b[0]/C);i<=Math.floor(b[2]/C);i++)for(let j=Math.floor(b[1]/C);j<=Math.floor(b[3]/C);j++)f(i+','+j)};
   const hit=b=>{let h=false;cells(b,c=>{if(h)return;const l=grid.get(c);if(l)for(const o of l)if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]){h=true;break}});return h};
   const add=b=>cells(b,c=>{const l=grid.get(c);l?l.push(b):grid.set(c,[b])});
-  items.forEach(it=>{[it.sx,it.sy]=scr(it.X,it.Y);const r=it.isT?8:6;add([it.sx-r,it.sy-r,it.sx+r,it.sy+r])});
+  items.forEach(it=>{[it.sx,it.sy]=scr(it.X,it.Y);let r=it.isT?8:6;if(MAP.stopHL&&it.L.name===MAP.stopHL&&it.pp&&it.pp.length)it.pp.forEach(p=>{r=Math.max(r,Math.hypot(p[0]-it.X,p[1]-it.Y)/k+PAR_W/2+6)});it.rr=r;add([it.sx-r,it.sy-r,it.sx+r,it.sy+r])});   /* (prostokąt dotkniętego przystanku zajmuje miejsce – nazwa obok niego) */
   const out=[];
   items.forEach(it=>{
     const {L,mine,isT,term,vterm}=it;
@@ -5391,10 +5403,19 @@ function renderLabels(){
       const ang=Math.atan2(vv[1],vv[0])*180/Math.PI;const sz=isT?8:6.5;
       mark=`<path d="M${sz} 0L${-sz*.7} ${sz*.8}L${-sz*.7} ${-sz*.8}Z" transform="rotate(${ang.toFixed(1)})" class="${mkC}" style="stroke:${col}"/>`}
     else mark=`<circle r="${isT?6.5:5}" class="${mkC}" style="stroke:${col}"/>`;
+    /* (dotknięty przystanek: prostokąt w poprzek wiązki, obejmujący wszystkie jego linie – jak stacja na schemacie; kierunek ulicy z SEG,
+       a bez niego z rozrzutu rzutów na linie) */
+    if(MAP.stopHL&&L.name===MAP.stopHL&&it.pp&&it.pp.length){const Q=it.pp.map(p=>[(p[0]-it.X)/k,(p[1]-it.Y)/k]);
+      let tx=it.tg?it.tg[0]:it.SEG?it.SEG[0]:0,ty=it.tg?it.tg[1]:it.SEG?it.SEG[1]:0;
+      if(!(tx||ty)&&Q.length>1){const a=Q[0],b=Q[Q.length-1];tx=-(b[1]-a[1]);ty=b[0]-a[0]}
+      if(!(tx||ty)){tx=1;ty=0}const tl=Math.hypot(tx,ty);tx/=tl;ty/=tl;const nx=-ty,ny=tx;
+      let lo=Infinity,hi=-Infinity;Q.forEach(q=>{const d=q[0]*nx+q[1]*ny;if(d<lo)lo=d;if(d>hi)hi=d});
+      const len=hi-lo+PAR_W+8,th=12,c=(lo+hi)/2,ang=Math.atan2(ny,nx)*180/Math.PI;
+      mark=`<rect class="mkStop" x="${(-len/2).toFixed(1)}" y="${-th/2}" width="${len.toFixed(1)}" height="${th}" rx="${th/2}" transform="translate(${(nx*c).toFixed(1)} ${(ny*c).toFixed(1)}) rotate(${ang.toFixed(1)})"/>`}
     // (mapa pojazdów: przystanki trasy jako zwykłe kropki, bez nazw – nazwy tylko na krańcach)
     if(typeof VEH!=='undefined'&&VEH.on&&!isT){out.push(`<g transform="translate(${it.X.toFixed(2)} ${it.Y.toFixed(2)}) scale(${k.toFixed(5)})"><title>${esc(L.name)}</title><circle r="3.2" style="fill:${col};stroke:#fff;stroke-width:1.2"/></g>`);return}
     // label block: name, plus a row of line symbols at termini; try right, left, above, below
-    const tw=TW(L.name,isT),bw=[...term,...vterm].reduce((a,r)=>a+badgeW(r)+4,0)-4,w=Math.max(tw,isT?bw:0),hgt=isT?46:17,gap=isT?11:9;
+    const tw=TW(L.name,isT),bw=[...term,...vterm].reduce((a,r)=>a+badgeW(r)+4,0)-4,w=Math.max(tw,isT?bw:0),hgt=isT?46:17,gap=Math.max(isT?11:9,it.rr?it.rr+3:0);
     const cand=[[gap,-hgt/2],[-gap-w,-hgt/2],[-w/2,-gap-hgt],[-w/2,gap],[gap,-hgt+4],[gap,-4],[-gap-w,-hgt+4],[-gap-w,-4]];
     let pos=null;
     for(const c of cand){const b=[it.sx+c[0]-2,it.sy+c[1]-1,it.sx+c[0]+w+2,it.sy+c[1]+hgt+1];if(!hit(b)){pos=c;add(b);break}}

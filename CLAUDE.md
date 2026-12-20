@@ -655,6 +655,12 @@
   kolej_zb.py `bad_trips`: kurs z przejazdem > 300 km/h między przystankami > 5 km albo – dla SKMT (`REGION_BOX`) – z przystankiem poza Pomorzem
   pomijany (log: „pominięte kursy z błędnymi przystankami”). Reguły „ta sama stacja dwa razy” NIE stosować – PR Łódź Kaliska – Fabryczna – Warszawa
   zawraca i odwiedza stacje dwa razy. Test: bad_trips na plikach /tmp/kz (SKMT 154 z 731, PR 0, KD 0) i pomiar prędkości kursów pozostałych.
+  **POPRAWKA 20.12 (zgłoszenie: R3, RE3, RE31 mają mieć pełną trasę, także spoza Pomorza)**: te kursy to PRAWDZIWE pociągi (Elbląg, Iława,
+  Słupsk, Ustka, Laskowice) z prawidłowymi godzinami, numerami i kalendarzami – zepsute są tylko przystanki w pliku zbiorkom.live. Pomijanie
+  ich obcinało rozkłady. Teraz `repair_trips`: ten sam pociąg (przewoźnik, numer `trip_short_name`/`plk_train_number`, najbliższa godzina
+  odjazdu ≤ 30 min) z pliku mkuran.pl – jego przystanki i godziny, stacje dopasowane po nazwie, brakujące jako `mk_…`; prostokąt Pomorza
+  (`REGION_BOX`) usunięty. Test: repair_trips na /tmp/kz/skmt + /tmp/mk/pt.zip – 154/154 naprawione, 0 kursów zostaje „szybkich”,
+  pełne kolej_zb.build: „naprawione z mkuran.pl: 154, pominięte: 0”. ZASADA: kurs z błędnymi danymi naprawiać z drugiego źródła, nie wyrzucać.
 - **RX1 (RAFATEX) – Nowy Sącz, Łabowa, Nawojowa jako przystanki Krynicy (dwa razy: km i kmx)**: drugie perony `<id>b` z krynica_muszyna.json nie mają
   obszaru i dostawały domyślne 'km'. Teraz `_km_area` – obszar peronu głównego (prostokąt KM_BOX się nie nadaje: Berest, Polany, Muszynka, Leluchów
   należą do gmin, a leżą poza nim). Test: blok wycięty z build.py na prawdziwych plikach – perony b od Krzyżówki do Nowego Sącza 'kmx'.
@@ -696,3 +702,7 @@
 - **Glitche podkładu przy przesuwaniu (pas bez podkładu)**: po zmianie na przesuwanie płótna bez rysowania w klatkach przesunięcie odsłaniało
   pusty pas do następnego rysowania (450 ms). Płótno `#mapBase` większe od mapy (`inset:-25%`, `BASE_M`, rozdzielczość ≤ 2×), rysowane w ruchu
   tylko gdy widok wychodzi poza narysowany obszar (z marginesem) albo przy przybliżeniu > 1,8×. Test: /tmp/t/align.py (zrzut w trakcie gestu).
+- **Minitablice w jasnym motywie jasne** (okienko przystanku na mapie, strona przystanku) – `html:not([data-theme=dark]) .miniBoard` z paletą
+  `.depModal.light` (tablica Odjazdów). Dotknięty przystanek na mapie: prostokąt `rect.mkStop` w poprzek wiązki, obejmujący rzuty na WSZYSTKIE
+  zaznaczone linie (`it.pp`, kierunek z odcinków linii `it.tg`, nie z `SEG`), nazwa za prostokątem (`it.rr` → `gap`). Test: /tmp/t/srect.py
+  (Odrzańska, Brama Wyżynna – zrzuty).
