@@ -783,3 +783,7 @@
   zmniejszany przez navLblFit. Teraz `innerHTML`, a podpis z `<wbr>`/miękkim dywizem nie jest „jednowyrazowy” – łamany w dwa wiersze. Test: t/navnm.py.
 - **Znak N0 (tramwaj nocny) w tekście komunikatu owalny**: reguła `.chip.small.night.nt{width:34px}` przesłaniała szerokość znaków w tekście
   (`.chip.small.inl.inl` – 2,3958em), więc N0 był szerszy niż wysoki. `.chip.small.inl.inl.nt` – ta sama szerokość co wysokość. Test: t/n0chip.py.
+- **Linie spoza pliku przewoźnika** (tramwaj świąteczny 1 GAiT, 18–23 i 26–30.12.2026): reczne/linie_specjalne.json – trasa ze `stop_id` pliku
+  przewoźnika (perony dobrane tak, by każda para kolejnych przystanków była parą w jakimś kursie tramwajowym pliku – skrypt w opisie: /tmp/ztm/pick.py,
+  0 przerw), kursy i daty; build.py `linie_specjalne(P,'ztm')` dopisuje je do routes/trips/stop_times/calendar_dates przed czytaniem pliku
+  (bez shape_id – przebieg po torach przez street_shapes). route_id `S1` (nie koliduje z numerami ZTM). Po sezonie wpis usunąć z pliku.
