@@ -759,3 +759,7 @@
 - **Wyłączona wyszukiwarka (`html.gsOff`) ukryta całkowicie** (pole i lupa na telefonie; przyciski paska `margin-left:auto`). Przywrócenie wyszarzonej
   wersji: klasa `gsShowOff` na `<html>` albo usunięcie reguły w fx2612.
 - **Własny podkład**: zarysy budynków w osobnym pliku data/base_bd.json (tylko Trójmiasto, pobierany przy s < .02); tory jaśniejsze w ciemnym motywie.
+- **Połączenia – układ formularza**: przycisk zamiany A↔B w wierszu nagłówka (`.jpHd` z `h2` i `#jpSwap`), pola A i B na całą szerokość karty
+  (= szerokość przycisków opcji i „Wyszukaj połączenie”). Test: /tmp/t/jpform.py (środek przycisku = środek nagłówka, krawędzie pól = krawędzie #jpGo).
+- **„NetworkMaker” mniejszym krojem w „Więcej”**: navMoreOpen kopiował podpis przez `textContent` (gubił `<wbr>`), więc jednowyrazowy podpis był
+  zmniejszany przez navLblFit. Teraz `innerHTML`, a podpis z `<wbr>`/miękkim dywizem nie jest „jednowyrazowy” – łamany w dwa wiersze. Test: /tmp/t/navnm.py.
