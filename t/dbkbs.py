@@ -1,0 +1,21 @@
+from playwright.sync_api import sync_playwright
+import json
+with sync_playwright() as p:
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':900})
+    jc=lambda q:pg.evaluate('q=>document.querySelector(q).click()',q)
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('http://localhost:8765/?miasto=gda#dboard');pg.wait_for_timeout(5000)
+    pg.evaluate("()=>{try{openTool('dbd')}catch(e){}}");pg.wait_for_timeout(1500)
+    pg.wait_for_timeout(4000);pg.evaluate("()=>{try{openTool('dbd')}catch(e){}}");pg.wait_for_timeout(1500)
+    print(pg.url);print(pg.evaluate("()=>[typeof TD!=\"undefined\"&&TD.view,!!document.querySelector('#tdDbd [data-kb]')]"))
+    jc('#tdDbd [data-kb="top"]');pg.wait_for_timeout(300)
+    pg.evaluate("()=>{const i=document.querySelector('#tdDbd [data-di=top]');i.value='Ru'}")
+    pg.evaluate("()=>{const i=document.querySelector('#tdDbd [data-di=top]');i.focus();i.setSelectionRange(2,2)}")
+    k=lambda: pg.evaluate("()=>[...document.querySelectorAll('#dbdKb [data-kc]')].map(b=>b.dataset.kc).join('')")
+    print('lower',k()[:30])
+    jc('#dbdKb [data-ksh]');pg.wait_for_timeout(200);print('upper',k()[:30],pg.evaluate("document.querySelector('#dbdKb [data-ksh]').getAttribute('aria-pressed')"))
+    jc('#dbdKb [data-kc="Ž"]');pg.wait_for_timeout(200)
+    print(pg.evaluate("document.querySelector('#tdDbd [data-di=top]').value"))
+    pg.query_selector('#dbdKb').screenshot(path='/tmp/t/dbkbs.png')
+    jc('#dbdKb [data-ksh]');pg.wait_for_timeout(200);print('back',k()[:10])
+    print(errs);b.close()

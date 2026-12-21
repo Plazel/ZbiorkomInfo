@@ -1,0 +1,3 @@
+(async()=>{document.querySelectorAll('nav.rail [data-nav]').forEach(b=>{if(['takt','dbd','mkadm','tm','mk','guide','hub','news','more'].includes(b.dataset.nav))b.hidden=false});navApply&&0;const m=document.querySelector('[data-nav=more]');m.hidden=false;
+ document.querySelectorAll('nav.rail [data-nav]').forEach(b=>{if(['takt','dbd','mkadm','tm','mk','guide','hub'].includes(b.dataset.nav))b.classList.add('navOver')});
+ navMoreOpen();await new Promise(r=>setTimeout(r,400));return [...document.querySelectorAll('#navMore button')].map(b=>{const s=b.querySelector('svg').getBoundingClientRect(),t=b.querySelector('span');return [t.textContent,Math.round(s.top),t.getBoundingClientRect().height,t.style.fontSize]})})()
