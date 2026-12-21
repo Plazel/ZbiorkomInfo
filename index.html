@@ -3227,6 +3227,26 @@ function sevMark(ul,d,SV,LSV){const nm=sid=>(IDX.stops[sid]||[''])[0],rows=[...u
     rows[ia].classList.add('sevA');rows.slice(ia+1,ib+1).forEach(li=>li.classList.add('sevSeg'));   // (linia od krańca A do B kropkowana; przystanki wariantów obok – bez zmian)
     rows[ia].before(mk(a,b));done=true;break}
   if(!done){const de=LSV.dirs[0];if(de)ul.prepend(mk(nm(de.stops[0][0]),nm(de.stops[de.stops.length-1][0])))}}
+/* (trasa podstawowa OKRESU: linia 2 21–22.12 jeździ przez Politechnikę SKM (tymczasowa zmiana trasy), od 23.12 przez Traugutta. Plik ma jedną
+   trasę podstawową na kierunek (z przewagi dni), więc w okresie 21–22.12 każdy kurs był „wariantem a”. Gdy w wybranym okresie (WEEK) ponad połowa
+   kursów kierunku – i więcej niż trasą podstawową – jedzie innym przebiegiem o tych samych krańcach, ten przebieg jest trasą podstawową okresu:
+   jego przystanki zwykłe, bez litery; dawna trasa podstawowa dostaje uwagę „Kurs przez: …”. Tylko widok rozkładu – mapa i odjazdy bez zmian) */
+function perMain(L){if(!L||!L.dirs)return L;const key='_pm'+WEEK;if(key in L)return L[key]||L;let ch=false;
+  const dirs=L.dirs.map(d=>{if(!d.pats||d.pats.length<2||!d.prof||!d.plans||d.seg!=null||d.brk)return d;
+    const cnt=d.pats.map(()=>0);let tot=0;try{DK([d]).forEach(day=>tripsOf(d,day).forEach(t=>{const pr=d.prof[t[1]];if(pr&&cnt[pr[0]]!=null){cnt[pr[0]]++;tot++}}))}catch(e){return d}
+    let q=0;cnt.forEach((c,i)=>{if(c>cnt[q])q=i});if(!q||!tot||cnt[0]>=cnt[q])return d;
+    {const w0=DK([d])[0];if(tripsOf(d,w0).some(t=>{const pr=d.prof[t[1]];return pr&&pr[0]===0}))return d}   /* (dni robocze okresu bez ani jednego kursu trasą podstawową) */
+    const P0=d.pats[0],Q=d.pats[q],nm=i=>sName(d.stops[i][0]);if(nm(P0[0])!==nm(Q[0])||nm(P0[P0.length-1])!==nm(Q[Q.length-1]))return d;
+    const order=[q,...d.pats.map((_,i)=>i).filter(i=>i!==q)],map={};order.forEach((o,n)=>map[o]=n);const ms=new Set(Q);
+    const notes=order.map(o=>{if(o===q)return'';const P=d.pats[o];if(o!==0&&(nm(P[0])!==nm(Q[0])||nm(P[P.length-1])!==nm(Q[Q.length-1])))return (d.notes||[])[o]||'';
+      const ex=P.filter(i=>!ms.has(i)&&!Q.some(j=>nm(j)===nm(i))).map(nm);if(!ex.length)return'';
+      /* (przystanek do nazwy jak w build.py: najrzadszy w innych przebiegach, potem obsługiwany przez najwięcej linii) */
+      const inp=n=>d.pats.filter((pp,k)=>k!==o&&pp.some(i=>nm(i)===n)).length,hub=n=>IDX.routes.filter(r=>r.sn&&r.sn.includes(n)).length;
+      return 'Kurs przez: '+ex.slice().sort((x,y)=>inp(x)-inp(y)||hub(y)-hub(x))[0]});   /* (przebiegi o tych samych krańcach – uwaga liczona od trasy podstawowej okresu) */
+    ch=true;return Object.assign({},d,{pats:order.map(o=>d.pats[o]),prof:d.prof.map(p=>[map[p[0]],p[1]]),notes,nl:d.nl?order.map(o=>o===0?-1:d.nl[o]):d.nl,
+      stops:d.stops.map((st,i)=>{const c=st.slice();c[1]=ms.has(i)?0:1;return c})})});
+  if(!ch){L[key]=null;return L}const lt=[...(L.lt||[])];dirs.forEach(d=>(d.notes||[]).forEach(t=>{if(t&&!lt.includes(t))lt.push(t)}));
+  const V=Object.assign({},L,{dirs,lt});Object.defineProperty(L,key,{value:V,configurable:true,enumerable:false});return V}
 async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
   const r=IDX.routes.find(x=>x.id===id);if(!r)return renderBoard();
   document.title='Linia '+r.n+' – ZTM Gdańsk';
@@ -3237,7 +3257,7 @@ async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
       całej strony) */
   const swap=!!(app.querySelector('#hc[data-rl="'+id+'"]')&&document.getElementById('dirs'));
   if(!swap)app.innerHTML=headerHTML(r,null,'',null,false)+'<p class="loading">Trwa wczytywanie trasy</p>';
-  const L=await loadRoute(id);PER_LS=[L];
+  const L=perMain(await loadRoute(id));PER_LS=[L];
   // (komunikacja zastępcza tej samej linii – osobne kursy autobusowe o tym samym numerze, np. tramwaj M2 w Berlinie: nie osobna
   // linia na liście, tylko zaznaczony odcinek na trasie linii)
   const SV=IDX.routes.find(x=>x.id===r.id+'E'&&x.n===r.n&&x.t==='repl');let LSV=null;if(SV){try{LSV=await loadRoute(SV.id)}catch(e){}}
@@ -3382,7 +3402,7 @@ function todayType(){
 }
 async function renderStop(id,di,si){
   const r=IDX.routes.find(x=>x.id===id);if(!r)return renderBoard();
-  const L=await loadRoute(id);const d=L.dirs[di];if(!d||!d.stops[si])return renderLine(id);PER_LS=[L];XD_CUR=xdOf([L]);XD_FRI=xFri([L]);XP_CUR=(([L]).find(L=>L&&L.dates&&L.dates['p'+WEEK])||{dates:{}}).dates['p'+WEEK]||null;
+  const L=perMain(await loadRoute(id));const d=L.dirs[di];if(!d||!d.stops[si])return renderLine(id);PER_LS=[L];XD_CUR=xdOf([L]);XD_FRI=xFri([L]);XP_CUR=(([L]).find(L=>L&&L.dates&&L.dates['p'+WEEK])||{dates:{}}).dates['p'+WEEK]||null;
   const st=IDX.stops[d.stops[si][0]];
   document.title=st[0]+' – linia '+r.n;
   const mp=d.pats[0];
@@ -6284,14 +6304,14 @@ function gdProgress(h,src,q){{const pk0=document.getElementById('gdPick');if(pk0
 // ekranie, tylko mniejszy (wielkość wyświetlacza nie zależy od jego treści)
 function gdScale(sip){if(!sip)return;const fs=!!document.fullscreenElement||matchMedia('(display-mode:fullscreen)').matches,pt=matchMedia('(orientation:portrait) and (max-width:900px)').matches;
   if(fs||pt||!sip.clientWidth){sip.style.removeProperty('--gs');return}
-  const g=Math.max(14,Math.min(34,Math.min(sip.clientWidth*.024,sip.clientHeight*.044)*.78));sip.style.setProperty('--gs',g.toFixed(1)+'px');
+  const g=Math.max(16,Math.min(64,Math.min(sip.clientWidth*.024,sip.clientHeight*.044)));   /* (ten sam wzór co na pełnym ekranie – clamp(16px,min(2.4vw,4.4vh),64px) – liczony od wymiarów samego wyświetlacza; wcześniej ×0,78 i najwyżej 34 px: na dużym monitorze wszystko mniejsze i mniej przystanków) */sip.style.setProperty('--gs',g.toFixed(1)+'px');
   if(!sip._ro&&typeof ResizeObserver!=='undefined'){let w0=0,h0=0;sip._ro=new ResizeObserver(()=>{if(Math.abs(sip.clientWidth-w0)<2&&Math.abs(sip.clientHeight-h0)<2)return;w0=sip.clientWidth;h0=sip.clientHeight;if(GUIDE.redraw)GUIDE.redraw.f()});sip._ro.observe(sip)}}
 // mapa w mSIP: na razie tylko w trybie testowym i tylko dla administratora (wymaga dopracowania); użytkownicy nie widzą ani mapy,
 // ani jej ustawień
 function gdMapOn(R){return !!(R&&R.tst)&&!!window.ACC_ADMIN&&store.get('ztm.gdMap',true)}
 function gdSipDraw(R,P,cur,next,hd){const sip=document.getElementById('gdSip');
   const draw=()=>{gdScale(sip);sip.classList.toggle('noMap',!gdMapOn(R));
-    const render=()=>{let n=5;for(let m=5;m>=1;m--){n=m;sip.innerHTML=gdSipHtml(R,P,cur,next,m);gnChsWrap(sip);gdChsFit(sip);const b=sip.querySelector('.gsBody');if(!b||[...b.children].reduce((a,e)=>a+e.offsetHeight,0)<=b.clientHeight+1)break}return n};
+    const render=()=>{let n=5;for(let m=5;m>=1;m--){n=m;sip.innerHTML=gdSipHtml(R,P,cur,next,m);gnChsWrap(sip);gdChsFit(sip);const b=sip.querySelector('.gsBody');if(!b||([...b.children].reduce((a,e)=>a+e.offsetHeight,0)<=b.clientHeight+1&&![...b.querySelectorAll('.gnRow')].some(r=>r.scrollHeight>r.clientHeight+2)))break}return n};   /* (mniej przystanków także wtedy, gdy przesiadki pod nazwą nie mieszczą się w wierszu – były ucięte) */
     render();
     try{gnMapDraw(sip,R)}catch(e){}};
   // (wiersze dosunięte do dołu: wysokość liczona z wierszy, nie z przewijania; aktualny przystanek i do 5 kolejnych)

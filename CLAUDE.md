@@ -708,3 +708,17 @@
   Nazwa NIGDY na liniach wiązki: miejsca na przedłużeniu prostokąta za krawędzią wiązki (wiązka pozioma – nad/pod, pionowa – z prawej/lewej),
   dopiero potem pozostałe (wcześniej nazwa obok środka stała na poziomej wiązce). Test: /tmp/t/srect.py
   (Odrzańska, Brama Wyżynna – zrzuty).
+- **Linia 2 (21–22.12 przez Politechnikę SKM – tymczasowa trasa) jako „wariant a” w całym okresie – przyczyna**: plik linii ma JEDNĄ trasę
+  podstawową na kierunek (z przewagi dni roboczych całego rozkładu), więc okres z inną trasą pokazywał wszystkie kursy jako wariant.
+  Teraz `perMain(L)` (widok rozkładu linii i przystanku, `PER_LS`): w wybranym okresie (WEEK), gdy dni robocze okresu nie mają ani jednego kursu
+  trasą podstawową, a inny przebieg o tych samych krańcach ma więcej kursów niż trasa podstawowa – ten przebieg jest trasą podstawową okresu
+  (zwykłe przystanki, bez litery), dawna trasa dostaje uwagę „Kurs przez: …” (przystanek jak w build.py: najrzadszy w innych przebiegach,
+  potem najwięcej linii – `IDX.routes[].sn`); uwagi przebiegów o tych samych krańcach liczone od nowej trasy. Mapa, odjazdy, mSIP – bez zmian
+  (pats[0]). Test: /tmp/t/l2.py (#t2-0-0, #t2-1-0 – uwagi bez „Politechnika SKM”, „Kurs przez: Traugutta” dla sobót od 23.12).
+- **mSIP w oknie (nie pełny ekran) mniejszy i z mniejszą liczbą przystanków**: `gdScale` liczył `--gs` ×0,78 z górnym limitem 34 px (pełny
+  ekran: clamp(16px,min(2.4vw,4.4vh),64px)). Teraz ten sam wzór od wymiarów samego wyświetlacza. Dopasowanie liczby przystanków zmniejsza ją
+  także, gdy przesiadki pod nazwą nie mieszczą się w wierszu (`.gnRow` scrollHeight > clientHeight – były ucięte). Test: /tmp/t/msip.py
+  (2576×1313, 1440×900, 1920×1080 – zrzuty).
+- **NetworkMaker – przystanek na żądanie** (`s.req`): przełącznik z łapką (`reqBtn`, wciśnięty = ciemny) w okienku przystanku obok rodzaju
+  i w wierszu listy „Przystanki”; łapka (`reqMk`) przy nazwie w okienku i na listach przystanków linii/wariantów. Przyciski okienka liczone
+  bez `.reqB` (`button:not(.reqB)` – inaczej bs[0] „Zapisz” wskazywał łapkę). Test: /tmp/t/nmreq.py (bramka logowania zdejmowana w teście).
