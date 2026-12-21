@@ -4482,7 +4482,15 @@ function drawTiles(ctx,s,ox,oy,cw,ch,cs,own='m'){
   // (w trakcie przybliżania podkład rysowany w każdej klatce tylko z kafelków już wczytanych – nowe dopiero po zatrzymaniu ruchu;
   //  wcześniej każda klatka zamawiała kafelki pośrednich powiększeń, ~150 przy jednym przybliżeniu)
   if(TILES.bad>6&&!TILES.ok)return false;   // tiles blocked here (no network or not allowed): the drawn base instead
-  const z=Math.max(2,Math.min(19,Math.round(Math.log2(360*PJC/(256*s)))));const n=2**z,now=performance.now();
+  /* (12.2026 – przyczyna migania podkładu przy szybkim przybliżaniu/oddalaniu: przy więcej niż 200 kafelkach w widoku funkcja zwracała false
+      i drawBase rysowało własny podkład wektorowy (MAP.bm) – po powiększeniu płótna o margines (BASE_M, 2,25× powierzchni) zdarzało się to
+      na dużych ekranach przy każdym zaokrągleniu powiększenia w górę. Teraz poziom kafelków obniżany, aż się mieszczą; własny podkład tylko
+      gdy kafelków nie da się wczytać wcale) */
+  let z=Math.max(2,Math.min(19,Math.round(Math.log2(360*PJC/(256*s)))));
+  {const cnt=zz=>{const nn=2**zz,X=l=>Math.floor((l+180)/360*nn),Y=l=>{const r=l*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*nn)};
+     return (Math.min(nn-1,X((ox+cw*s)/PJC))-Math.max(0,X(ox/PJC))+1)*(Math.min(nn-1,Y(-(oy+ch*s)/1000))-Math.max(0,Y(-oy/1000))+1)};
+   while(z>2&&cnt(z)>200)z--}
+  const n=2**z,now=performance.now();
   /* (w ruchu kafelki zamawiane, gdy poziom powiększenia nie zmienia się od 120 ms – przy dłuższym przybliżaniu i przy przesuwaniu
       dochodzą w trakcie ruchu, a nie dopiero po zatrzymaniu; pośrednie poziomy szybkiego przybliżania dalej pomijane) */
   const zs=(TILES.zs=TILES.zs||{})[own]||(TILES.zs[own]={z:-1,t:0});if(zs.z!==z){zs.z=z;zs.t=now}
