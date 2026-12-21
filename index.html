@@ -4593,13 +4593,21 @@ function drawBase(){
     if(k==='r4'&&s>.03)return;            // side streets only when zoomed in
     if(k==='r3'&&s>.09)return;
     const col=cs.getPropertyValue(tok).trim();
+    if(k==='bd'){if(!MAP.bm.bdC)return;const vx0=ox,vy0=oy,vx1=ox+r.width*s,vy1=oy+r.height*s;ctx.fillStyle=col;
+      for(const c of MAP.bm.bdC)if(c.x1>=vx0&&c.x0<=vx1&&c.y1>=vy0&&c.y0<=vy1)ctx.fill(c.p);return}
     if(how==='fill'){ctx.fillStyle=col;ctx.fill(p)}else{ctx.strokeStyle=col;ctx.lineWidth=w*zoomK*s;ctx.stroke(p)}});
   bmLabels(ctx,s,ox,oy,W,H,dpr,cs);
 }
 /* (12.2026) zarysy budynków własnego podkładu: data/base_bd.json (Trójmiasto; inne obszary bez budynków), dokładane do MAP.bm jako 'bd' */
 function bmBuildings(){const key=baseArea(),B=MAP.bm;if(!B||B.bd||B._bdP||key!=='tri')return;
   B._bdP=fetch(dv('data/base_bd.json')).then(r=>r.ok?r.json():null).then(J=>{if(!J)return;const q=J.q||100,p=new Path2D();
-    J.c.bd.forEach(a=>{let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];i?p.lineTo(x/q,y/q):p.moveTo(x/q,y/q)}p.closePath()});B.bd=p;drawBase()}).catch(()=>{})}
+    /* (budynki w komórkach siatki ~BD_CELL j. – rysowane tylko komórki w kadrze; jedna ścieżka całego Trójmiasta (setki tysięcy wielokątów)
+       przy każdym rysowaniu podkładu tOSM zawieszała stronę) */
+    const C=new Map();J.c.bd.forEach(a=>{let x=0,y=0;const pts=[];for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];pts.push(x/q,y/q)}
+      const k=Math.floor(pts[0]/BD_CELL)+','+Math.floor(pts[1]/BD_CELL);let c=C.get(k);if(!c){c={p:new Path2D(),x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};C.set(k,c)}
+      for(let i=0;i<pts.length;i+=2){const X=pts[i],Y=pts[i+1];i?c.p.lineTo(X,Y):c.p.moveTo(X,Y);if(X<c.x0)c.x0=X;if(X>c.x1)c.x1=X;if(Y<c.y0)c.y0=Y;if(Y>c.y1)c.y1=Y}c.p.closePath()});
+    B.bdC=[...C.values()];B.bd=true;drawBase()}).catch(()=>{})}
+const BD_CELL=1.5;
 /* (12.2026) Napisy własnego podkładu: nazwy miejsc (miasta, dzielnice, osiedla) i ulic wzdłuż ulicy, bez nakładania (prostokąty zajęte
    w pikselach ekranu), ta sama nazwa ulicy najwyżej co ~260 px. Ranga z basemap.py (NAME_CLS, PLACE_CLS) decyduje, od jakiego przybliżenia. */
 function bmLabels(ctx,s,ox,oy,W,H,dpr,cs){
@@ -13857,7 +13865,7 @@ function jpDraw(live){const cv=document.getElementById('jpCv');if(!JP.open||!cv)
   ctx.setTransform(dpr/s,0,0,dpr/s,-ox*dpr/s,-oy*dpr/s);ctx.lineJoin='round';ctx.lineCap='round';
   const B=MAP.bmc&&MAP.bmc[baseArea()];const zoomK=Math.min(1.6,Math.max(.55,.05/s));
   const tiled=drawTiles(ctx,s,ox,oy,W,H,cs,'j');   // CARTO, as on the map (the drawn outline only where tiles cannot be had)
-  if(B&&!tiled)BM_ORDER.forEach(([k,how,tok,w])=>{const p=B[k];if(!p)return;if(k==='bd'&&s>.02)return;if(k==='r4'&&s>.03)return;if(k==='r3'&&s>.09)return;const col=cs.getPropertyValue(tok).trim();
+  if(B&&!tiled)BM_ORDER.forEach(([k,how,tok,w])=>{const p=B[k];if(!p)return;if(k==='bd'&&s>.02)return;if(k==='bd'){if(!B.bdC)return;const vx1=ox+W*s,vy1=oy+H*s;ctx.fillStyle=cs.getPropertyValue(tok).trim();for(const c of B.bdC)if(c.x1>=ox&&c.x0<=vx1&&c.y1>=oy&&c.y0<=vy1)ctx.fill(c.p);return}if(k==='r4'&&s>.03)return;if(k==='r3'&&s>.09)return;const col=cs.getPropertyValue(tok).trim();
     if(how==='fill'){ctx.fillStyle=col;ctx.fill(p)}else{ctx.strokeStyle=col;ctx.lineWidth=w*zoomK*s;ctx.stroke(p)}});
   /* (12.2026: trasa, kropki i A/B rysowane w pikselach ekranu – przy dużym przybliżeniu przekształcenie z jednostek mapy (współrzędne ~10⁴,
      skala ~10³) przekraczało dokładność płótna: linia różnej grubości, poszarpane kreski pieszej trasy, zniekształcone kółka) */

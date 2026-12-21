@@ -801,3 +801,8 @@
   położenie w tle do `ztm.here`; Odjazdy (openDep, przycisk lokalizacji), mapa (meWatch, przycisk „moje położenie”) i mSIP używają od razu ostatniego
   położenia (do 10 min) i przybliżonego odczytu (`enableHighAccuracy:false`, 3 s), dokładny GPS poprawia później (tablica zmieniana dopiero przy
   przesunięciu > 30 m). Test: t/geoq.py (atrapa: przybliżone po 300 ms, GPS po 5 s) – tablica 5019 → 333 ms, mapa 2494 → 408 ms.
+- **tOSM zawieszał stronę (12.2026)**: budynki własnego podkładu (data/base_bd.json, całe Trójmiasto) były JEDNĄ ścieżką Path2D – przy każdym
+  rysowaniu podkładu po przybliżeniu (s < .02) przeglądarka rasteryzowała setki tysięcy wielokątów (pomiar JS drawBase pokazywał kilka ms, bo koszt
+  jest przy malowaniu klatki – w teście 197 s na jeden krok). Dotąd widać to było tylko bez dostępu do CARTO; wybór tOSM wymuszał ten podkład.
+  Teraz budynki w komórkach siatki (`BD_CELL` 1,5 j., `MAP.bm.bdC` z ramkami, `bd=true`), rysowane tylko komórki w kadrze (drawBase i jpDraw).
+  Test: t/tosm.py (czas całego kroku z czekaniem na klatkę, nie samego drawBase – 197 s → 1,6 s).
