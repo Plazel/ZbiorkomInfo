@@ -738,3 +738,6 @@
   odcinek zaczynał się na innym torze i łączenie dawało ukośny odcinek.
 - **Przystanki przy przesuwaniu mapy**: renderStopSyms rysuje przystanki z zapasem 30–40 % kadru (wcześniej 20–40 px) – przy przesuwaniu nie
   pojawiają się dopiero po geście. sw.js zapisuje kafelki CARTO na urządzeniu (`zi-tiles-v1`, 30 dni, ≤ 6000).
+- **dBoard – znaki diakrytyczne tylko małymi literami + Shift** (`DBD.kbSh`, przycisk `[data-ksh]` ze strzałką na początku zestawu, wciśnięty =
+  ciemny, przełącznik): wielkie litery (`DBD_KBG.U`) dopiero po Shift, niezależnie od ustawienia wielkości liter tablicy. Po przełączeniu
+  fokus i kursor wracają do pola. Test: /tmp/t/dbkbs.py.

@@ -1260,6 +1260,7 @@ ROWS = [
     ('Nazwisko Imię', 'Last name First name', 'Nachname Vorname', 'Priezvisko Meno', 'Příjmení Jméno'),
     ('Usuń znak', 'Delete character', 'Zeichen löschen', 'Vymazať znak', 'Smazat znak'),
     ('Znaki diakrytyczne', 'Accented characters', 'Sonderzeichen', 'Diakritické znaky', 'Diakritické znaky'),
+    ('Wielkie litery', 'Capital letters', 'Großbuchstaben', 'Veľké písmená', 'Velká písmena'),
     ('Czy na pewno chcesz zawiesić konto użytkownika', 'Are you sure you want to suspend the account of', 'Möchtest du das Konto wirklich sperren von', 'Naozaj chcete pozastaviť účet používateľa', 'Opravdu chcete pozastavit účet uživatele'),
     ('Zmiany w ruchu', 'Service changes', 'Betriebsänderungen', 'Zmeny v doprave', 'Změny v dopravě'),
     ('Pokaż przystanki w pobliżu', 'Show nearby stops', 'Haltestellen in der Nähe zeigen', 'Zobraziť zastávky v okolí', 'Zobrazit zastávky v okolí'),

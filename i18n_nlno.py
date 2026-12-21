@@ -1217,6 +1217,7 @@ NLNO = {
     'Czy na pewno chcesz zawiesić konto użytkownika': ('Weet je zeker dat je het account wilt blokkeren van', 'Er du sikker på at du vil suspendere kontoen til'),
     'Usuń znak': ('Teken wissen', 'Slett tegn'),
     'Znaki diakrytyczne': ('Tekens met accenten', 'Spesialtegn'),
+    'Wielkie litery': ('Hoofdletters', 'Store bokstaver'),
     'Utwórz wiele kont': ('Meerdere accounts aanmaken', 'Opprett flere kontoer'),
     'Imiona i nazwiska': ('Voor- en achternamen', 'For- og etternavn'),
     'Utwórz konta': ('Accounts aanmaken', 'Opprett kontoer'),
