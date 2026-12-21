@@ -781,3 +781,5 @@
   (= szerokość przycisków opcji i „Wyszukaj połączenie”). Test: t/jpform.py (środek przycisku = środek nagłówka, krawędzie pól = krawędzie #jpGo).
 - **„NetworkMaker” mniejszym krojem w „Więcej”**: navMoreOpen kopiował podpis przez `textContent` (gubił `<wbr>`), więc jednowyrazowy podpis był
   zmniejszany przez navLblFit. Teraz `innerHTML`, a podpis z `<wbr>`/miękkim dywizem nie jest „jednowyrazowy” – łamany w dwa wiersze. Test: t/navnm.py.
+- **Znak N0 (tramwaj nocny) w tekście komunikatu owalny**: reguła `.chip.small.night.nt{width:34px}` przesłaniała szerokość znaków w tekście
+  (`.chip.small.inl.inl` – 2,3958em), więc N0 był szerszy niż wysoki. `.chip.small.inl.inl.nt` – ta sama szerokość co wysokość. Test: t/n0chip.py.
