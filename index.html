@@ -4373,6 +4373,15 @@ function clipLines(force){const v=MAP.vb;if(!v||MAP.view==='schema')return;const
 function clipSoon(){if(!CLIP.raf)CLIP.raf=requestAnimationFrame(()=>{CLIP.raf=0;clipLines()})}
 CLIP.obs=new MutationObserver(()=>{CLIP.dirty=true;clipSoon()});
 setTimeout(()=>{const svg=document.getElementById('mapSvg');if(svg)CLIP.obs.observe(svg,{subtree:true,childList:true,attributes:true,attributeFilter:['points']})},0);
+/* prostokąt dotkniętego przystanku (px wokół punktu przystanku): w poprzek wiązki, przez rzuty na wszystkie zaznaczone linie; bb – ramka na ekranie */
+function stopRect(it,k){const Q=it.pp.map(p=>[(p[0]-it.X)/k,(p[1]-it.Y)/k]);
+  let tx=it.tg?it.tg[0]:it.SEG?it.SEG[0]:0,ty=it.tg?it.tg[1]:it.SEG?it.SEG[1]:0;
+  if(!(tx||ty)&&Q.length>1){const a=Q[0],b=Q[Q.length-1];tx=-(b[1]-a[1]);ty=b[0]-a[0]}
+  if(!(tx||ty)){tx=1;ty=0}const tl=Math.hypot(tx,ty);tx/=tl;ty/=tl;const nx=-ty,ny=tx;
+  let lo=Infinity,hi=-Infinity;Q.forEach(q=>{const d=q[0]*nx+q[1]*ny;if(d<lo)lo=d;if(d>hi)hi=d});
+  const len=hi-lo+PAR_W+8,th=12,c=(lo+hi)/2,cx=nx*c,cy=ny*c,ang=Math.atan2(ny,nx)*180/Math.PI;
+  const hx=Math.abs(nx)*len/2+Math.abs(tx)*th/2,hy=Math.abs(ny)*len/2+Math.abs(ty)*th/2;
+  return {len,th,cx,cy,ang,nx,ny,bb:[cx-hx,cy-hy,cx+hx,cy+hy]}}
 function applyVB(){clearTimeout(MAP.cmt);MAP.cmt=0;clampVB();
   /* (widok zawsze o kształcie mapy: przy „meet” mapa pokazywała obszar szerszy (albo wyższy) niż MAP.vb, a przystanki i etykiety liczone są
      tylko dla MAP.vb – na brzegu mapy linia bez przystanków, aż do przesunięcia) */
@@ -5388,7 +5397,8 @@ function renderLabels(){
   const cells=(b,f)=>{for(let i=Math.floor(b[0]/C);i<=Math.floor(b[2]/C);i++)for(let j=Math.floor(b[1]/C);j<=Math.floor(b[3]/C);j++)f(i+','+j)};
   const hit=b=>{let h=false;cells(b,c=>{if(h)return;const l=grid.get(c);if(l)for(const o of l)if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]){h=true;break}});return h};
   const add=b=>cells(b,c=>{const l=grid.get(c);l?l.push(b):grid.set(c,[b])});
-  items.forEach(it=>{[it.sx,it.sy]=scr(it.X,it.Y);let r=it.isT?8:6;if(MAP.stopHL&&it.L.name===MAP.stopHL&&it.pp&&it.pp.length)it.pp.forEach(p=>{r=Math.max(r,Math.hypot(p[0]-it.X,p[1]-it.Y)/k+PAR_W/2+6)});it.rr=r;add([it.sx-r,it.sy-r,it.sx+r,it.sy+r])});   /* (prostokąt dotkniętego przystanku zajmuje miejsce – nazwa obok niego) */
+  items.forEach(it=>{[it.sx,it.sy]=scr(it.X,it.Y);const r=it.isT?8:6;it.rc=MAP.stopHL&&it.L.name===MAP.stopHL&&it.pp&&it.pp.length?stopRect(it,k):null;
+    if(it.rc){const b=it.rc.bb;add([it.sx+b[0]-2,it.sy+b[1]-2,it.sx+b[2]+2,it.sy+b[3]+2])}else add([it.sx-r,it.sy-r,it.sx+r,it.sy+r])});   /* (prostokąt dotkniętego przystanku zajmuje miejsce – nazwa obok niego) */
   const out=[];
   items.forEach(it=>{
     const {L,mine,isT,term,vterm}=it;
@@ -5405,18 +5415,18 @@ function renderLabels(){
     else mark=`<circle r="${isT?6.5:5}" class="${mkC}" style="stroke:${col}"/>`;
     /* (dotknięty przystanek: prostokąt w poprzek wiązki, obejmujący wszystkie jego linie – jak stacja na schemacie; kierunek ulicy z SEG,
        a bez niego z rozrzutu rzutów na linie) */
-    if(MAP.stopHL&&L.name===MAP.stopHL&&it.pp&&it.pp.length){const Q=it.pp.map(p=>[(p[0]-it.X)/k,(p[1]-it.Y)/k]);
-      let tx=it.tg?it.tg[0]:it.SEG?it.SEG[0]:0,ty=it.tg?it.tg[1]:it.SEG?it.SEG[1]:0;
-      if(!(tx||ty)&&Q.length>1){const a=Q[0],b=Q[Q.length-1];tx=-(b[1]-a[1]);ty=b[0]-a[0]}
-      if(!(tx||ty)){tx=1;ty=0}const tl=Math.hypot(tx,ty);tx/=tl;ty/=tl;const nx=-ty,ny=tx;
-      let lo=Infinity,hi=-Infinity;Q.forEach(q=>{const d=q[0]*nx+q[1]*ny;if(d<lo)lo=d;if(d>hi)hi=d});
-      const len=hi-lo+PAR_W+8,th=12,c=(lo+hi)/2,ang=Math.atan2(ny,nx)*180/Math.PI;
-      mark=`<rect class="mkStop" x="${(-len/2).toFixed(1)}" y="${-th/2}" width="${len.toFixed(1)}" height="${th}" rx="${th/2}" transform="translate(${(nx*c).toFixed(1)} ${(ny*c).toFixed(1)}) rotate(${ang.toFixed(1)})"/>`}
+    if(it.rc){const g=it.rc;mark=`<rect class="mkStop" x="${(-g.len/2).toFixed(1)}" y="${-g.th/2}" width="${g.len.toFixed(1)}" height="${g.th}" rx="${g.th/2}" transform="translate(${g.cx.toFixed(1)} ${g.cy.toFixed(1)}) rotate(${g.ang.toFixed(1)})"/>`}
     // (mapa pojazdów: przystanki trasy jako zwykłe kropki, bez nazw – nazwy tylko na krańcach)
     if(typeof VEH!=='undefined'&&VEH.on&&!isT){out.push(`<g transform="translate(${it.X.toFixed(2)} ${it.Y.toFixed(2)}) scale(${k.toFixed(5)})"><title>${esc(L.name)}</title><circle r="3.2" style="fill:${col};stroke:#fff;stroke-width:1.2"/></g>`);return}
     // label block: name, plus a row of line symbols at termini; try right, left, above, below
-    const tw=TW(L.name,isT),bw=[...term,...vterm].reduce((a,r)=>a+badgeW(r)+4,0)-4,w=Math.max(tw,isT?bw:0),hgt=isT?46:17,gap=Math.max(isT?11:9,it.rr?it.rr+3:0);
-    const cand=[[gap,-hgt/2],[-gap-w,-hgt/2],[-w/2,-gap-hgt],[-w/2,gap],[gap,-hgt+4],[gap,-4],[-gap-w,-hgt+4],[-gap-w,-4]];
+    const tw=TW(L.name,isT),bw=[...term,...vterm].reduce((a,r)=>a+badgeW(r)+4,0)-4,w=Math.max(tw,isT?bw:0),hgt=isT?46:17,gap=isT?11:9;
+    /* (dotknięty przystanek: nazwa obok prostokąta – na prawo/lewo od jego końca, nad nim albo pod nim, nigdy na nim) */
+    /* (…na przedłużeniu prostokąta, za krawędzią wiązki – przy wiązce poziomej nad/pod prostokątem, przy pionowej z prawej/lewej; nie na liniach) */
+    const cand=it.rc?(g=>{const m=6,b=g.bb,e1=[g.cx+g.nx*g.len/2,g.cy+g.ny*g.len/2],e2=[g.cx-g.nx*g.len/2,g.cy-g.ny*g.len/2];
+      const up=e1[1]<e2[1]?e1:e2,dn=up===e1?e2:e1,rt=e1[0]>e2[0]?e1:e2,lf=rt===e1?e2:e1;
+      const V=[[up[0]-w/2,b[1]-m-hgt],[dn[0]-w/2,b[3]+m]],H=[[b[2]+m,rt[1]-hgt/2],[b[0]-m-w,lf[1]-hgt/2]];
+      return Math.abs(g.ny)>=Math.abs(g.nx)?[...V,...H]:[...H,...V]})(it.rc)
+      :[[gap,-hgt/2],[-gap-w,-hgt/2],[-w/2,-gap-hgt],[-w/2,gap],[gap,-hgt+4],[gap,-4],[-gap-w,-hgt+4],[-gap-w,-4]];
     let pos=null;
     for(const c of cand){const b=[it.sx+c[0]-2,it.sy+c[1]-1,it.sx+c[0]+w+2,it.sy+c[1]+hgt+1];if(!hit(b)){pos=c;add(b);break}}
     // no free place: the label waits for a closer zoom (a selected line's terminus always keeps it)

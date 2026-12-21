@@ -704,5 +704,7 @@
   tylko gdy widok wychodzi poza narysowany obszar (z marginesem) albo przy przybliżeniu > 1,8×. Test: /tmp/t/align.py (zrzut w trakcie gestu).
 - **Minitablice w jasnym motywie jasne** (okienko przystanku na mapie, strona przystanku) – `html:not([data-theme=dark]) .miniBoard` z paletą
   `.depModal.light` (tablica Odjazdów). Dotknięty przystanek na mapie: prostokąt `rect.mkStop` w poprzek wiązki, obejmujący rzuty na WSZYSTKIE
-  zaznaczone linie (`it.pp`, kierunek z odcinków linii `it.tg`, nie z `SEG`), nazwa za prostokątem (`it.rr` → `gap`). Test: /tmp/t/srect.py
+  zaznaczone linie (`it.pp`, kierunek z odcinków linii `it.tg`, nie z `SEG`); geometria w `stopRect` (ramka `bb`, zajęta w siatce nazw).
+  Nazwa NIGDY na liniach wiązki: miejsca na przedłużeniu prostokąta za krawędzią wiązki (wiązka pozioma – nad/pod, pionowa – z prawej/lewej),
+  dopiero potem pozostałe (wcześniej nazwa obok środka stała na poziomej wiązce). Test: /tmp/t/srect.py
   (Odrzańska, Brama Wyżynna – zrzuty).
