@@ -1282,6 +1282,7 @@ NLNO = {
     "Przejdź do przystanku": ("Ga naar halte", "Gå til holdeplass"),
     "Rozkład na cały dzień": ("Dienstregeling voor de hele dag", "Rutetabell for hele dagen"),
     'Wybrany punkt': ('Gekozen punt', 'Valgt punkt'),
+    'Podkład': ('Achtergrondkaart', 'Bakgrunnskart'),
 }
 
 WEEKDAYS_NLNO = {

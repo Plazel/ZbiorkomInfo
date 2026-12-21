@@ -791,3 +791,13 @@
   z `scale(` w `#mapSyms`, także ikonie wewnątrz symbolu (`symSVG`) – obracała się drugi raz, wokół własnego rogu. Ikona ma klasę `sic`
   i jest pomijana (obraca ją grupa symbolu). Test: t/rotsym.py (środek ikony = środek kwadratu przy obrocie 0/23/140; stara wersja 3,9 i 19,8 px).
   Testy mapy w Chromium bez GPU: duże przybliżenie trwa minuty – `set_default_timeout` ≥ 400 s, inaczej wygląda jak zawieszenie.
+- **Ustawienia mapy (12.2026)**: „Trasy linii po kliknięciu przystanku” i „Scalaj przystanki przy oddaleniu” usunięte z panelu – zawsze włączone
+  (zapisane `ztm.mapStopRoutes`/`ztm.mapMerge` = false pomijane; ukryte pola `#mapStopSw`/`#mapMergeSw` zostają dla starego kodu). Przełącznik
+  ortofotomapy zastąpiony wyborem podkładu `[data-mbase]` CARTO / Ortofotomapa / tOSM (`MAP.bgK`, `mapSetBase`, localStorage `zi.mapBase`;
+  tOSM = własny podkład z basemap.py – drawTiles zwraca false; dotyczy też Połączeń). UWAGA: `MAP.base` to ZAJĘTA nazwa (prostokąt obszaru miasta) –
+  wybór podkładu to `MAP.bgK`. W piaskownicy testów kafelki CARTO są zablokowane, więc zrzuty CARTO/tOSM wyglądają tak samo – sprawdzać `MAP.bgK`,
+  podpis źródła i liczbę zamówionych kafelków. Test: t/mapset.py.
+- **Szybsze położenie** (`GEO_KEEP` = 10 min, `geoWarm`): przy starcie i po powrocie do karty – gdy zgoda już jest (`permissions.query`) – przybliżone
+  położenie w tle do `ztm.here`; Odjazdy (openDep, przycisk lokalizacji), mapa (meWatch, przycisk „moje położenie”) i mSIP używają od razu ostatniego
+  położenia (do 10 min) i przybliżonego odczytu (`enableHighAccuracy:false`, 3 s), dokładny GPS poprawia później (tablica zmieniana dopiero przy
+  przesunięciu > 30 m). Test: t/geoq.py (atrapa: przybliżone po 300 ms, GPS po 5 s) – tablica 5019 → 333 ms, mapa 2494 → 408 ms.
