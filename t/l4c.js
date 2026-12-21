@@ -1,0 +1,1 @@
+(async()=>{await new Promise(r=>setTimeout(r,1500));const out={};out.sel=[...document.querySelectorAll('.wkGrp option, .wkGrp button, .wkPick *')].map(x=>x.textContent.trim()).filter(Boolean).slice(0,20);out.txt=document.querySelector('#app').innerText.slice(0,1500);return out})()

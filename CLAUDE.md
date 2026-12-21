@@ -10,6 +10,24 @@
    (np. wycięcie miasta, nazwy przystanków, rodzaje linii), a nie tylko `ast.parse`.
 5. Każdą znalezioną przyczynę błędu dopisać niżej.
 
+## Sposób pracy
+- Raporty dla użytkownika po polsku, krótko: co zmieniono, czym sprawdzono, ewentualne ograniczenia.
+- Zmiany od razu na `main`: najpierw `git pull --rebase` (workflow update.yml sam dopisuje commity z danymi), potem commit i push.
+  Po zmianach w build.py / skryptach danych – przebudowa danych: `gh workflow run update.yml --ref main`.
+- Testy w przeglądarce: serwer z katalogu repozytorium `python3 -m http.server 8765`, skrypty Playwright w `t/`
+  (`pip install playwright` + `playwright install chromium`). Skrypty zapisują zrzuty do `/tmp/t/` – przed testami `mkdir -p /tmp/t`.
+  Część testów wymienionych niżej (zwłaszcza `t/*.js` z wcześniejszych sesji) nie zachowała się – gdy pliku nie ma, napisać test od nowa
+  według opisu i dodać go do `t/`. `t/css.py` dopisuje reguły CSS (ze standardowego wejścia) na koniec bloku `<style id="fx2612">`.
+
+## Wymagania użytkownika dotyczące wyglądu (stałe)
+- Styl ZbiorkomInfo w każdym nowym elemencie, bez przypominania: szarości, bez zaokrąglonych rogów, minimalizm.
+- Przyciski jak najmniejsze, same ikony bez widocznych podpisów; podpis tylko po najechaniu kursorem (także w NetworkMakerze).
+- Żadnych szarych dopisków-instrukcji w interfejsie („kliknij X, aby…”).
+- Podpisy przycisków: nie pytać w trakcie pracy – dobrać zgodnie z dotychczasowymi zasadami i wypisać wybrane podpisy na końcu raportu.
+- Okienka postępu (ładowanie, tworzenie) w ZbiorkomInfo i NetworkMakerze: kręcące się kółko w osobnej kolumnie z lewej, na środku
+  wysokości całej treści okienka (tytuł, pasek, liczby), nie obok tytułu – dotyczy też przyszłych okienek.
+- Po każdym wdrożeniu przetestować zmienione działanie (nie tylko składnię) i zapisać przyczyny znalezionych błędów (sekcja niżej).
+
 ## Znane przyczyny błędów (nie powtarzać)
 - **i18n:** w `i18n_src.py` są dwie listy: `ROWS` (całe frazy, klucz = tekst polski) i na końcu pliku `PHRASES`
   (fragmenty podmieniane WEWNĄTRZ dowolnego tekstu). Nowe etykiety dopisywać do `ROWS`, nigdy na koniec pliku –
@@ -629,7 +647,7 @@
   i znaki linii – podmiana końcowego `rotate()` w transform. Test: kąt `getScreenCTM` nazw 60 ms po `setMapRot` bez renderLabels = 0.
 - **Pojazdy na mapie przy przybliżeniu**: drawVehs rysował pojazdy w obszarze 3×3 kadru (zapas = cały kadr) – przy przybliżeniu setki symboli
   przeliczanych w każdej klatce. Zapas 12 % kadru (45 % przy obrocie) + 70 px. Widok „Mapa” usunięty, „Pojazdy” to przełącznik; z pojazdami
-  przystanki od `SYM_KL`. Ślad: /tmp/t/trace.py (Commit, Layout, Paint – przed: +6 ms/klatkę z pojazdami, po: ~0).
+  przystanki od `SYM_KL`. Ślad: t/trace.py (Commit, Layout, Paint – przed: +6 ms/klatkę z pojazdami, po: ~0).
 - **Telefon – panele mapy**: panel pojazdu ściągnięty na dół → `runExit` (jak strzałka) z zachowaniem kadru; tablica przystanku w panelu – do 40
   odjazdów przycinanych do wysokości (`mpFit`, ResizeObserver); przy tablicy panel „Linie” ukryty (`#mapModal:has(#mapPop)`).
 - **Planer – oś kroków** (`jpSteps`): kroki jako lista z rodzajem (A, w, on, ride, off, B), połączenia `u?/d?` (c – kolor linii, g – szara, n –
@@ -637,7 +655,7 @@
 - **Karty komunikatów**: wiersz linii (+ przycisk strony przewoźnika z ikoną nowej karty, `title` = „Szczegóły na stronie …”), nagłówek bez
   przedrostka „Linia 11:” (`alTitleNoLines`), treść; bez strzałki.
 - **Kolor nocnych w `depStyle`** był stały `#22262b` (jasny motyw) – w ciemnym mSIP i tablice pokazywały ciemnoszary zamiast czarnego. Teraz `var(--night)`.
-- **Poprawki CSS zbiorczo w `<style id="fx2612">`** przed `</head>` (dopisywane skryptem /tmp/t/css.py – zawsze na koniec tego bloku).
+- **Poprawki CSS zbiorczo w `<style id="fx2612">`** przed `</head>` (dopisywane skryptem t/css.py – zawsze na koniec tego bloku).
 - **Linia bez kursów w całym okresie**: zamiast kolumn „Linia nie kursuje w …” jeden komunikat „Linia nie kursuje w dniu X. Najbliższy kurs w dniu Y”
   (`noRunMsg`, Y z `dayKeyOf`+`planOf` dla kolejnych dni; kliknięcie → okres tej daty, z uwzględnieniem `xn`). Kolumna soboty w okresie skróconym
   przez `xn` ZOSTAJE (na życzenie; `perTrim` nieużywane).
@@ -667,29 +685,29 @@
 - **Planer – oś kroków**: pieszy pełną sylwetką (`IC_WALK`, viewBox przesunięty o .5 – sylwetka nie była na środku), przystanki pośrednie kropką 8 px
   z obwódką w kolorze linii (nie białą przerwą), bez „→” przed kierunkiem, linie osi `left:67px` + `translateX(-50%)` (środek kolumny symboli).
   Punkt z mapy: nazwa przystanku (≤ 80 m) albo adres z Nominatim reverse (`jpRevAddr`, podmienia pole i kroki `[data-pt]`), nie „Punkt na mapie (okolice…)”.
-  Test: /tmp/t/jp3.py (DPR 3), /tmp/t/jp4.py (atrapa odpowiedzi Nominatim).
-- **PRZYCZYNA klatkowania przy przybliżaniu mapy (12.2026, ślad /tmp/t/trace.py)**: „Commit” ~20 ms na klatkę także BEZ pojazdów – podkład (płótno
+  Test: t/jp3.py (DPR 3), t/jp4.py (atrapa odpowiedzi Nominatim).
+- **PRZYCZYNA klatkowania przy przybliżaniu mapy (12.2026, ślad t/trace.py)**: „Commit” ~20 ms na klatkę także BEZ pojazdów – podkład (płótno
   `#mapBase`) rysowany w każdej klatce ruchu, więc całe płótno (telefon DPR 3 ≈ 12 MB) szło do kompozytora co klatkę; `MAP.baseMs` mierzył tylko
   rysowanie w JS (kilka ms), więc tryb „na żywo” był zawsze włączony. Teraz w ruchu płótno tylko przesuwane/skalowane (`transform`, warstwa
   kompozytora), rysowane na nowo najwyżej co 150 ms przy oddalaniu (puste brzegi) i co 450 ms przy przybliżaniu. Wynik: Commit 1640 → 280 ms na 80 klatek,
-  mediana klatki 27 → 16,6 ms (z pojazdami i bez, 1440×900 i 390×844 DPR 3). NIE wracać do rysowania płótna w każdej klatce. Test: /tmp/t/zp4.py, trace.py.
+  mediana klatki 27 → 16,6 ms (z pojazdami i bez, 1440×900 i 390×844 DPR 3). NIE wracać do rysowania płótna w każdej klatce. Test: t/zp4.py, trace.py.
 - **Śledzony pojazd – kółko z ciągłą obwódką** (dawniej przerywana przy położeniu z rozkładu – na życzenie usunięta). Przełącznik pojazdów zapamiętany
   na urządzeniu (`localStorage` 'zi.mapVeh', wcześniej sessionStorage – ginął z kartą). Dotknięty pojazd przenoszony do `#mapVehKeep` (bez wygaszania
-  warstwy .3 s – był półprzezroczysty, „podświetlony” do czasu wczytania kursu), usuwany przez drawVeh. Test: /tmp/t/vtap.py, /tmp/t/vpers.py.
+  warstwy .3 s – był półprzezroczysty, „podświetlony” do czasu wczytania kursu), usuwany przez drawVeh. Test: t/vtap.py, t/vpers.py.
 - **Cofanie zamyka okna** (podgląd PDF, potwierdzenia uiAsk, okna w `<body>` z klasą `.alertDlg/.depDlg`, bez `.progDlg/.updDlg`): MutationObserver na
   dzieciach `<body>` daje każdemu oknu krok w historii (`OVL.stack`, id `ovlD<n>`, `dataset.ovlDyn`); popstate → `dlgClose` (X `.depX`, inaczej Esc,
   inaczej kliknięcie tła; okno, które się nie zamknęło, dostaje krok z powrotem); zamknięte X/Esc – krok cofany (`OVL.skip`). Strzałka przy logo:
   przy otwartym oknie `history.back()` – ta sama droga co przeglądarka. Kurs otwarty z samej mapy (pojazdy, tablica przystanku) – krok `{runV}`
   (`runHistPush`), popstate bez runV → `runExit(true)`; runExit z panelu cofa krok (`RUNV.skip`). `ovlN()` jako deklaracja funkcji (OVL to const
-  niżej – TDZ). Test: /tmp/t/pvb.py (podgląd: wstecz/strzałka/X/Esc, uiAsk), /tmp/t/runb.py (kurs z pojazdów: wstecz/strzałka/runExit).
+  niżej – TDZ). Test: t/pvb.py (podgląd: wstecz/strzałka/X/Esc, uiAsk), t/runb.py (kurs z pojazdów: wstecz/strzałka/runExit).
 - **Podgląd PDF na telefonie (≤700 px)**: `.pdfPvBox` jako siatka – tytuł i X w pierwszym wierszu (`.depHead{display:contents}`), „Pobierz PDF” na całą
-  szerokość u dołu; bez fokusu przycisku na ekranach dotykowych (żółta obwódka). Test: /tmp/t/pvm.py.
+  szerokość u dołu; bez fokusu przycisku na ekranach dotykowych (żółta obwódka). Test: t/pvm.py.
 - **Przyklejone podświetlenie po dotknięciu (telefon)**: reguły `:hover` biorą tło z `var(--hover,…)`; `@media (hover:none)` ustawia `--hover:transparent`
-  (wyjątki – rozwinięta pozycja menu i przeciągany element personalizacji). Nowe reguły :hover pisać z `var(--hover,…)`. Test: /tmp/t/vbtn.py.
+  (wyjątki – rozwinięta pozycja menu i przeciągany element personalizacji). Nowe reguły :hover pisać z `var(--hover,…)`. Test: t/vbtn.py.
 - **Brama Wyżynna 01/02 (tramwajowe) z symbolem autobusu – przyczyna**: tramwaj nocny N0 (sylwestrowy, route_type 900) miał rodzaj `night`, a symKey
   dawał dla każdego nie-tramwaju symbol autobusu. Teraz build.py ustawia `nt` dla nocnych linii o route_type 0/900 (blok ZTM Gdańsk i ROUTES_OUT),
   strona: symKey `r.t==='tram'||r.nt` (dotyczy też tramwajów nocnych Poznania i Krakowa), nightTrams oznacza N0 przed przebudowaniem danych.
-  Test: routes.txt z pliku ZTM Gdańsk (tylko N0), /tmp/t/mpop2.py (01:T, 02:T).
+  Test: routes.txt z pliku ZTM Gdańsk (tylko N0), t/mpop2.py (01:T, 02:T).
 - **Okienko przystanku na mapie**: „Przejdź do przystanku” jako ikona słupka (`.mpGoI`) w nagłówku (na telefonie w miejscu X); odjazdy ukrywane tylko
   całe poza panelem – ostatni widoczny może być ucięty (mpFit po `top`, nie `bottom`). Ikona „Pokaż całość” (#mapReset) – strzałki do środka
   (narożniki wyglądały jak pełny ekran).
@@ -698,15 +716,15 @@
   w px przy przybliżeniu; kopie pod wiązką `#mapLinesU` też przerywane; `opacity` na każdej polilinii = osobna warstwa). Teraz: `clipLines`
   (fragment polilinii w oknie 2,2× widoku, pełne punkty w `CLIP.src`, obserwator `points`, `stroke-dashoffset` = pominięta długość), brak kopii
   pod liniami przerywanymi (parUnder), `.dim`/`.pale` przez `stroke-opacity`. 1440×900: 183 → 50 ms (programowe rysowanie w teście), 390×844 DPR 3:
-  67 → 17 ms. Test: /tmp/t/pan.py [stop] [--trace], /tmp/t/clipt.py (linie po dalekim przesunięciu).
+  67 → 17 ms. Test: t/pan.py [stop] [--trace], t/clipt.py (linie po dalekim przesunięciu).
 - **Glitche podkładu przy przesuwaniu (pas bez podkładu)**: po zmianie na przesuwanie płótna bez rysowania w klatkach przesunięcie odsłaniało
   pusty pas do następnego rysowania (450 ms). Płótno `#mapBase` większe od mapy (`inset:-25%`, `BASE_M`, rozdzielczość ≤ 2×), rysowane w ruchu
-  tylko gdy widok wychodzi poza narysowany obszar (z marginesem) albo przy przybliżeniu > 1,8×. Test: /tmp/t/align.py (zrzut w trakcie gestu).
+  tylko gdy widok wychodzi poza narysowany obszar (z marginesem) albo przy przybliżeniu > 1,8×. Test: t/align.py (zrzut w trakcie gestu).
 - **Minitablice w jasnym motywie jasne** (okienko przystanku na mapie, strona przystanku) – `html:not([data-theme=dark]) .miniBoard` z paletą
   `.depModal.light` (tablica Odjazdów). Dotknięty przystanek na mapie: prostokąt `rect.mkStop` w poprzek wiązki, obejmujący rzuty na WSZYSTKIE
   zaznaczone linie (`it.pp`, kierunek z odcinków linii `it.tg`, nie z `SEG`); geometria w `stopRect` (ramka `bb`, zajęta w siatce nazw).
   Nazwa NIGDY na liniach wiązki: miejsca na przedłużeniu prostokąta za krawędzią wiązki (wiązka pozioma – nad/pod, pionowa – z prawej/lewej),
-  dopiero potem pozostałe (wcześniej nazwa obok środka stała na poziomej wiązce). Test: /tmp/t/srect.py
+  dopiero potem pozostałe (wcześniej nazwa obok środka stała na poziomej wiązce). Test: t/srect.py
   (Odrzańska, Brama Wyżynna – zrzuty).
 - **Linia 2 (21–22.12 przez Politechnikę SKM – tymczasowa trasa) jako „wariant a” w całym okresie – przyczyna**: plik linii ma JEDNĄ trasę
   podstawową na kierunek (z przewagi dni roboczych całego rozkładu), więc okres z inną trasą pokazywał wszystkie kursy jako wariant.
@@ -714,24 +732,24 @@
   trasą podstawową, a inny przebieg o tych samych krańcach ma więcej kursów niż trasa podstawowa – ten przebieg jest trasą podstawową okresu
   (zwykłe przystanki, bez litery), dawna trasa dostaje uwagę „Kurs przez: …” (przystanek jak w build.py: najrzadszy w innych przebiegach,
   potem najwięcej linii – `IDX.routes[].sn`); uwagi przebiegów o tych samych krańcach liczone od nowej trasy. Mapa, odjazdy, mSIP – bez zmian
-  (pats[0]). Test: /tmp/t/l2.py (#t2-0-0, #t2-1-0 – uwagi bez „Politechnika SKM”, „Kurs przez: Traugutta” dla sobót od 23.12).
+  (pats[0]). Test: t/l2.py (#t2-0-0, #t2-1-0 – uwagi bez „Politechnika SKM”, „Kurs przez: Traugutta” dla sobót od 23.12).
 - **mSIP w oknie (nie pełny ekran) mniejszy i z mniejszą liczbą przystanków**: `gdScale` liczył `--gs` ×0,78 z górnym limitem 34 px (pełny
   ekran: clamp(16px,min(2.4vw,4.4vh),64px)). Teraz ten sam wzór od wymiarów samego wyświetlacza. Dopasowanie liczby przystanków zmniejsza ją
-  także, gdy przesiadki pod nazwą nie mieszczą się w wierszu (`.gnRow` scrollHeight > clientHeight – były ucięte). Test: /tmp/t/msip.py
+  także, gdy przesiadki pod nazwą nie mieszczą się w wierszu (`.gnRow` scrollHeight > clientHeight – były ucięte). Test: t/msip.py
   (2576×1313, 1440×900, 1920×1080 – zrzuty).
 - **NetworkMaker – przystanek na żądanie** (`s.req`): przełącznik z łapką (`reqBtn`, wciśnięty = ciemny) w okienku przystanku obok rodzaju
   i w wierszu listy „Przystanki”; łapka (`reqMk`) przy nazwie w okienku i na listach przystanków linii/wariantów. Przyciski okienka liczone
-  bez `.reqB` (`button:not(.reqB)` – inaczej bs[0] „Zapisz” wskazywał łapkę). Test: /tmp/t/nmreq.py (bramka logowania zdejmowana w teście).
+  bez `.reqB` (`button:not(.reqB)` – inaczej bs[0] „Zapisz” wskazywał łapkę). Test: t/nmreq.py (bramka logowania zdejmowana w teście).
 - **Kafelki CARTO przy szybkim przybliżaniu – błysk własnego podkładu**: drawTiles zwracał `false`, gdy kafelków w kadrze było > 200 (klatki
   szybkiego oddalania), i drawBase rysował wtedy własny podkład. Teraz poziom kafelków obniżany, aż jest ich ≤ 200 – własny podkład tylko,
   gdy CARTO naprawdę niedostępne.
 - **Własny podkład – treść (12.2026)**: basemap.py dokłada tory tramwajowe (`tm`, z kafelków z14 – w z13 ich nie ma), nazwy ulic (`n`,
   transportation_name z z14) i miejsc (`p`, place: miasta, dzielnice, osiedla); strona – `bmLabels` (napisy w pikselach ekranu, bez nakładania,
-  także na nazwy i symbole przystanków SVG). Podgląd: /tmp/t/bmprev.py (wymusza własny podkład). Pozostałe miasta dostaną napisy przy
+  także na nazwy i symbole przystanków SVG). Podgląd: t/bmprev.py (wymusza własny podkład). Pozostałe miasta dostaną napisy przy
   najbliższym odświeżeniu podkładu (co 30 dni albo `--podklad`).
 - **Planer – rysowanie przy dużym przybliżeniu**: trasa, kropki i A/B rysowane w przekształceniu jednostek mapy (współrzędne ~10⁴ × skala ~10³) –
   poza dokładnością płótna: różna grubość linii, poszarpane kreski pieszej trasy, zniekształcone kółka. Teraz w pikselach ekranu (`SP`).
-  Test: /tmp/t/jpz2.py. Symbole nocne (z księżycem) w krokach planera zastąpione zwykłym autobusem/tramwajem (rozkłady bez zmian).
+  Test: t/jpz2.py. Symbole nocne (z księżycem) w krokach planera zastąpione zwykłym autobusem/tramwajem (rozkłady bez zmian).
 - **Kolej w Gdyni – ukośne „cięciwy” między torami**: (1) stacje techniczne (Gdynia Postojowa, Gdynia Cisowa Postojowa) leżą przy torach
   postojowych – przebieg przez nie zjeżdżał na bocznice; build.py `_rail` pomija stacje „Postojow/Towarow/Rozrządow”; (2) kolej_tory.snap
   zaczyna kolejną parę stacji od końca poprzedniej (ten sam tor), nie od punktu stacji – przy stacjach z torami SKM i dalekobieżnymi kolejny
@@ -740,7 +758,7 @@
   pojawiają się dopiero po geście. sw.js zapisuje kafelki CARTO na urządzeniu (`zi-tiles-v1`, 30 dni, ≤ 6000).
 - **dBoard – znaki diakrytyczne tylko małymi literami + Shift** (`DBD.kbSh`, przycisk `[data-ksh]` ze strzałką na początku zestawu, wciśnięty =
   ciemny, przełącznik): wielkie litery (`DBD_KBG.U`) dopiero po Shift, niezależnie od ustawienia wielkości liter tablicy. Po przełączeniu
-  fokus i kursor wracają do pola. Test: /tmp/t/dbkbs.py.
+  fokus i kursor wracają do pola. Test: t/dbkbs.py.
 - **Postoje techniczne w rozkładach kolejowych** („Gdynia Postojowa”, „Gdynia Cisowa Postojowa” – nie ma ich w PKP/Koleo): plik SKM Trójmiasto
   z zbiorkom.live ma je w stop_times z pickup_type = drop_off_type = 1. kolej_zb.py pomija takie wiersze (log „pominięte postoje techniczne”).
 - **Linia 2 – soboty „przez Traugutta” (powrót błędu)**: po przebudowie danych trasa podstawowa to już Traugutta (od 23.12), a perMain w okresie
@@ -751,17 +769,43 @@
 - **Pojazdy na żywo po zmianie miasta (Praga)**: indeks tras pojazdów (`VEH.rix`) unieważniany tylko przy nowej tablicy IDX.routes, a idxJoin
   dopisuje trasy nowego obszaru do tej samej tablicy – po przejściu np. z Gdańska do Pragi wszystkie pojazdy były zastępcze („v…”): szare
   i „Brak informacji o trasie”. Klucz także po długości tablicy. Do tego vehRun porównuje godzinę początku kursu po północy (Praga „26:56”) także
-  z −24 h. Test: /tmp/t/prgsw.py (przed: 128/128 zastępczych, po: 0).
+  z −24 h. Test: t/prgsw.py (przed: 128/128 zastępczych, po: 0).
 - **Wybór miasta – rozwinięcie Trójmiasta** na komputerze nie przekłada województw między kolumnami: przed kliknięciem kolumny „zamrażane”
-  (`break-before:column` na początku kolumn, liczba kolumn = liczba odcinków), zdejmowane przy zmianie zakładki, rozmiaru okna i zamknięciu. Test: /tmp/t/cm.py.
+  (`break-before:column` na początku kolumn, liczba kolumn = liczba odcinków), zdejmowane przy zmianie zakładki, rozmiaru okna i zamknięciu. Test: t/cm.py.
 - **Łączenie linii**: kolejność jak na liście linii (rodzaj, potem numer) niezależnie od wpisania; brak wspólnego odcinka – `naBox` (symbol + tekst).
   Aktualności bez wpisów przewoźnika – symbol informacji (`INFO_ICO`), nie gazety.
 - **Wyłączona wyszukiwarka (`html.gsOff`) ukryta całkowicie** (pole i lupa na telefonie; przyciski paska `margin-left:auto`). Przywrócenie wyszarzonej
   wersji: klasa `gsShowOff` na `<html>` albo usunięcie reguły w fx2612.
 - **Własny podkład**: zarysy budynków w osobnym pliku data/base_bd.json (tylko Trójmiasto, pobierany przy s < .02); tory jaśniejsze w ciemnym motywie.
 - **Połączenia – układ formularza**: przycisk zamiany A↔B w wierszu nagłówka (`.jpHd` z `h2` i `#jpSwap`), pola A i B na całą szerokość karty
-  (= szerokość przycisków opcji i „Wyszukaj połączenie”). Test: /tmp/t/jpform.py (środek przycisku = środek nagłówka, krawędzie pól = krawędzie #jpGo).
+  (= szerokość przycisków opcji i „Wyszukaj połączenie”). Test: t/jpform.py (środek przycisku = środek nagłówka, krawędzie pól = krawędzie #jpGo).
 - **„NetworkMaker” mniejszym krojem w „Więcej”**: navMoreOpen kopiował podpis przez `textContent` (gubił `<wbr>`), więc jednowyrazowy podpis był
+  zmniejszany przez navLblFit. Teraz `innerHTML`, a podpis z `<wbr>`/miękkim dywizem nie jest „jednowyrazowy” – łamany w dwa wiersze. Test: t/navnm.py.
+- **Znak N0 (tramwaj nocny) w tekście komunikatu owalny**: reguła `.chip.small.night.nt{width:34px}` przesłaniała szerokość znaków w tekście
+  (`.chip.small.inl.inl` – 2,3958em), więc N0 był szerszy niż wysoki. `.chip.small.inl.inl.nt` – ta sama szerokość co wysokość. Test: t/n0chip.py.
+- **Linie spoza pliku przewoźnika** (tramwaj świąteczny 1 GAiT, 18–23 i 26–30.12.2026): reczne/linie_specjalne.json – trasa ze `stop_id` pliku
+  przewoźnika (perony dobrane tak, by każda para kolejnych przystanków była parą w jakimś kursie tramwajowym pliku – skrypt w opisie: t/specpick.py (uruchamiać w katalogu rozpakowanego pliku GTFS),
+  0 przerw), kursy i daty; build.py `linie_specjalne(P,'ztm')` dopisuje je do routes/trips/stop_times/calendar_dates przed czytaniem pliku
+  (bez shape_id – przebieg po torach przez street_shapes). route_id `S1` (nie koliduje z numerami ZTM). Po sezonie wpis usunąć z pliku.
+- **Ikona w symbolu przystanku obracana na obróconej mapie** (ikona „wypadała” z kwadratu w róg): mapRotUpright dopisywał `rotate()` każdej grupie
+  z `scale(` w `#mapSyms`, także ikonie wewnątrz symbolu (`symSVG`) – obracała się drugi raz, wokół własnego rogu. Ikona ma klasę `sic`
+  i jest pomijana (obraca ją grupa symbolu). Test: t/rotsym.py (środek ikony = środek kwadratu przy obrocie 0/23/140; stara wersja 3,9 i 19,8 px).
+  Testy mapy w Chromium bez GPU: duże przybliżenie trwa minuty – `set_default_timeout` ≥ 400 s, inaczej wygląda jak zawieszenie.
+- **Ustawienia mapy (12.2026)**: „Trasy linii po kliknięciu przystanku” i „Scalaj przystanki przy oddaleniu” usunięte z panelu – zawsze włączone
+  (zapisane `ztm.mapStopRoutes`/`ztm.mapMerge` = false pomijane; ukryte pola `#mapStopSw`/`#mapMergeSw` zostają dla starego kodu). Przełącznik
+  ortofotomapy zastąpiony wyborem podkładu `[data-mbase]` CARTO / Ortofotomapa / tOSM (`MAP.bgK`, `mapSetBase`, localStorage `zi.mapBase`;
+  tOSM = własny podkład z basemap.py – drawTiles zwraca false; dotyczy też Połączeń). UWAGA: `MAP.base` to ZAJĘTA nazwa (prostokąt obszaru miasta) –
+  wybór podkładu to `MAP.bgK`. W piaskownicy testów kafelki CARTO są zablokowane, więc zrzuty CARTO/tOSM wyglądają tak samo – sprawdzać `MAP.bgK`,
+  podpis źródła i liczbę zamówionych kafelków. Test: t/mapset.py.
+- **Szybsze położenie** (`GEO_KEEP` = 10 min, `geoWarm`): przy starcie i po powrocie do karty – gdy zgoda już jest (`permissions.query`) – przybliżone
+  położenie w tle do `ztm.here`; Odjazdy (openDep, przycisk lokalizacji), mapa (meWatch, przycisk „moje położenie”) i mSIP używają od razu ostatniego
+  położenia (do 10 min) i przybliżonego odczytu (`enableHighAccuracy:false`, 3 s), dokładny GPS poprawia później (tablica zmieniana dopiero przy
+  przesunięciu > 30 m). Test: t/geoq.py (atrapa: przybliżone po 300 ms, GPS po 5 s) – tablica 5019 → 333 ms, mapa 2494 → 408 ms.
+- **tOSM zawieszał stronę (12.2026)**: budynki własnego podkładu (data/base_bd.json, całe Trójmiasto) były JEDNĄ ścieżką Path2D – przy każdym
+  rysowaniu podkładu po przybliżeniu (s < .02) przeglądarka rasteryzowała setki tysięcy wielokątów (pomiar JS drawBase pokazywał kilka ms, bo koszt
+  jest przy malowaniu klatki – w teście 197 s na jeden krok). Dotąd widać to było tylko bez dostępu do CARTO; wybór tOSM wymuszał ten podkład.
+  Teraz budynki w komórkach siatki (`BD_CELL` 1,5 j., `MAP.bm.bdC` z ramkami, `bd=true`), rysowane tylko komórki w kadrze (drawBase i jpDraw).
+  Test: t/tosm.py (czas całego kroku z czekaniem na klatkę, nie samego drawBase – 197 s → 1,6 s).
   zmniejszany przez navLblFit. Teraz `innerHTML`, a podpis z `<wbr>`/miękkim dywizem nie jest „jednowyrazowy” – łamany w dwa wiersze. Test: /tmp/t/navnm.py.
 - **Przybliżanie mapy – przycięcia i przeskoki podkładu (12.2026, przyczyna)**: kafelki CARTO były rysowane na JEDNYM płótnie `#mapBase`,
   przerysowywanym w całości przy każdym wczytanym kafelku, w każdej klatce przenikania (180 ms) i co 120 ms w trakcie gestu – pomiar: drawTiles

@@ -748,6 +748,34 @@ def choose(by, op=None, fri=False):
 
 # ---------------- ZTM Gdańsk ----------------
 P = SCR + '/gtfs/x'
+def linie_specjalne(path, feed):
+    """lines that the operator's file leaves out (the Christmas tram 1 of GAiT): written in reczne/linie_specjalne.json with the
+    feed's own stop ids, appended to the feed's routes, trips, stop_times and calendar_dates before it is read"""
+    try: J = json.load(open(os.path.join(HERE, 'reczne', 'linie_specjalne.json'), encoding='utf-8'))
+    except Exception: return
+    def add(name, rows):
+        fn = path + '/' + name
+        with open(fn, encoding='utf-8-sig') as f: hdr = next(csv.reader(f))
+        tail = open(fn, 'rb').read()[-1:]
+        with open(fn, 'a', encoding='utf-8', newline='') as f:
+            if tail not in (b'\n', b''): f.write('\r\n')
+            w = csv.DictWriter(f, hdr, extrasaction='ignore', lineterminator='\r\n')
+            for r in rows: w.writerow({k: r.get(k, '') for k in hdr})
+    for L in J.get('linie', []):
+        if L.get('feed') != feed: continue
+        rid = L['route_id']; svc = 'sp_' + rid
+        add('routes.txt', [{'route_id': rid, 'agency_id': '0', 'route_short_name': L['n'], 'route_type': L.get('route_type', '3')}])
+        add('calendar_dates.txt', [{'service_id': svc, 'date': d, 'exception_type': '1'} for d in L['dates']])
+        tr = []; stt = []
+        for D in L['dirs']:
+            for k, times in enumerate(D['trips']):
+                tid = '%s_%s_%d' % (rid, D['dir'], k)
+                tr.append({'route_id': rid, 'service_id': svc, 'trip_id': tid, 'trip_headsign': D['head'], 'direction_id': D['dir']})
+                for q, (sid, t) in enumerate(zip(D['stops'], times)):
+                    stt.append({'trip_id': tid, 'arrival_time': t + ':00', 'departure_time': t + ':00', 'stop_id': sid, 'stop_sequence': str(q), 'pickup_type': '0', 'drop_off_type': '0'})
+        add('trips.txt', tr); add('stop_times.txt', stt)
+        print('linia specjalna %s (%s): %d kursów, %d dni' % (L['n'], feed, len(tr), len(L['dates'])))
+linie_specjalne(P, 'ztm')
 for r in rd(P + '/stops.txt'):
     n, num = split_name(r['stop_name'])
     c = ztm_city(n)
