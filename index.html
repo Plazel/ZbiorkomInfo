@@ -2317,6 +2317,9 @@ html.gsOff:not(.gsShowOff) header.top .themebar{margin-left:auto!important}
 /* (12.2026: przycisk zamiany A↔B w wierszu nagłówka „Wyszukaj połączenie”, pola A i B na całą szerokość karty) */
 .jpHd{display:flex;align-items:center;justify-content:space-between;gap:12px}.jpHd>h2{margin-bottom:0}.jpHd+.jpPts{margin-top:14px}
 .jpPts{grid-template-columns:minmax(0,1fr)!important}.jpHd .jpSwap{flex:none}
+#mapTiles{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:0}#mapTiles>div{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#mapTiles img{position:absolute;display:block;max-width:none;max-height:none;border:0;animation:tlIn .18s ease-out}@keyframes tlIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#mapTiles img{animation:none}}
 </style>
 </head>
 <body>
@@ -4429,7 +4432,7 @@ function applyVB(){clearTimeout(MAP.cmt);MAP.cmt=0;clampVB();
      tylko dla MAP.vb – na brzegu mapy linia bez przystanków, aż do przesunięcia) */
   {const [W,H]=mapSvgWH(),q=MAP.vb;if(q&&W>20&&H>20){const k=Math.max(q.w/W,q.h/H),w=W*k,h=H*k;if(Math.abs(w-q.w)>q.w*1e-6||Math.abs(h-q.h)>q.h*1e-6)MAP.vb={x:q.x-(w-q.w)/2,y:q.y-(h-q.h)/2,w,h}}}
   const v=MAP.vb;MAP.vbC={...v};const svg=document.getElementById('mapSvg'),cv=document.getElementById('mapBase');
-  svg.style.transform=cv.style.transform='';svg.classList.remove('zooming');svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);drawBase();MAP.vbB={...v};updatePar();clipLines();
+  svg.style.transform=cv.style.transform='';svg.classList.remove('zooming');svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};drawBase();MAP.vbB={...v};updatePar();clipLines();
   // the vehicles at their size for the new view at once (not after the labels, a moment later: they would jump)
   if(typeof VEH!=='undefined'&&VEH.on)drawVehs();if(typeof RUN!=='undefined'&&RUN.d)drawVeh();
   /* (przystanki i nazwy liczone dla widoku z chwili rysowania: widok zmieniony bez renderLabels – przesunięcie, dopasowanie, śledzenie
@@ -4437,7 +4440,10 @@ function applyVB(){clearTimeout(MAP.cmt);MAP.cmt=0;clampVB();
   clearTimeout(MAP.lvt);MAP.lvt=setTimeout(()=>{MAP.lvt=0;const L=MAP.lblVB,w=MAP.vb;if(!L||Math.abs(L.x-w.x)>1e-6||Math.abs(L.y-w.y)>1e-6||Math.abs(L.w-w.w)>1e-6)renderLabels()},120)}
 // while dragging or zooming, the drawn map (lines and background) is only moved and scaled on screen – cheap for the browser;
 // it is drawn again for the new view (with its labels) when the movement stops
-function previewVB(){const C=MAP.vbC,v=MAP.vb;if(!C){applyVB();return}
+function previewVB(){if(!MAP.vbC){applyVB();return}
+  /* (granice widoku – oddalenie do 1,5× obszaru miasta, środek w obszarze linii – stosowane w każdej klatce gestu; wcześniej dopiero
+     w applyVB po zatrzymaniu: gest oddalał do 3×, a po puszczeniu widok skakał z powrotem o połowę i w bok) */
+  clampVB();const C=MAP.vbC,v=MAP.vb;
   const svg=document.getElementById('mapSvg'),cv=document.getElementById('mapBase');
   const f=Math.min((svg.clientWidth||1)/v.w,(svg.clientHeight||1)/v.h),k=C.w/v.w;   // (the element's own size: its on-screen box already includes the transform)
   if(k>4||k<.25){applyVB();renderLabels();return}   // too far from the drawn view: draw it again at once
@@ -4454,10 +4460,11 @@ function previewVB(){const C=MAP.vbC,v=MAP.vb;if(!C){applyVB();return}
   const B0=MAP.vbB||C,nowT=performance.now(),mx=B0.w*BASE_M*.9,my=B0.h*BASE_M*.9,out=v.x<B0.x-mx||v.y<B0.y-my||v.x+v.w>B0.x+B0.w+mx||v.y+v.h>B0.y+B0.h+my,live=!(MAP.baseMs>20)&&nowT-(MAP.baseT||0)>=120&&(out||B0.w/v.w>1.8);   /* (rysowane na nowo tylko gdy widok wychodzi poza narysowany obszar z marginesem albo przy dużym przybliżeniu – ostrość) */   /* (przy oddalaniu częściej – puste brzegi; przy przybliżaniu skalowane płótno tylko traci ostrość) */
   // (przesunięcie płótna względem widoku, w którym podkład narysowano ostatnio)
   const B=MAP.vbB||C,kb=B.w/v.w,bx=((B.x+B.w/2)-(v.x+v.w/2))*f,by=((B.y+B.h/2)-(v.y+v.h/2))*f;
-  if(live)cv.style.transform='';else cv.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) scale(${kb.toFixed(4)})`;
-  svg.style.transform='';svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);clipLines();
+  if(TL.on){if(cv.style.transform)cv.style.transform=''}
+  else if(live)cv.style.transform='';else cv.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) scale(${kb.toFixed(4)})`;
+  svg.style.transform='';svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};if(TL.on)tlUpdate(true);clipLines();   // (kafelki: tylko transform warstw)
   symsZoom();if(typeof VEH!=='undefined'&&VEH.on)drawVehs();   // (od razu, nie w następnej klatce – inaczej przez jedną klatkę w złej skali: miganie)
-  if(!MAP.pvRaf)MAP.pvRaf=requestAnimationFrame(()=>{MAP.pvRaf=0;if(live&&!(MAP.baseMs>20)){MAP.baseT=performance.now();const t=performance.now();TILES.noReq=true;try{drawBase()}finally{TILES.noReq=false}const ms=performance.now()-t;MAP.baseMs=MAP.baseMs==null?ms:MAP.baseMs*.8+ms*.2;MAP.vbB={...MAP.vb}}
+  if(!MAP.pvRaf)MAP.pvRaf=requestAnimationFrame(()=>{MAP.pvRaf=0;if(live&&!TL.on&&!(MAP.baseMs>20)){MAP.baseT=performance.now();const t=performance.now();TILES.noReq=true;try{drawBase()}finally{TILES.noReq=false}const ms=performance.now()-t;MAP.baseMs=MAP.baseMs==null?ms:MAP.baseMs*.8+ms*.2;MAP.vbB={...MAP.vb}}
     updatePar();if(typeof RUN!=='undefined'&&RUN.d)drawVeh()});
   // names and symbols keep their size on screen, so while zooming they are hidden until the map is drawn again
   svg.classList.toggle('zooming',Math.abs(k-1)>.02);
@@ -4553,23 +4560,84 @@ function drawTiles(ctx,s,ox,oy,cw,ch,cs,own='m'){
   if(fade){const F=TILES.fr=TILES.fr||{};cancelAnimationFrame(F[own]);F[own]=requestAnimationFrame(()=>{F[own]=0;if(own==='j'){if(typeof JP!=='undefined'&&JP.open&&!JP.praf)jpDraw(true)}else if(!MAP.pvRaf)drawBase()})}
   if(!nr)TILES.c.forEach((t,k)=>{if(t.ok)return;const C=TILES.cur;if(Object.keys(C).some(o=>t['w'+o]===C[o]))return;t.img.onload=t.img.onerror=null;t.img.src='';TILES.c.delete(k)});
   return true}
+/* (12.2026, przyczyna przycięć i przeskoków przy przybliżaniu – pomiar: drawTiles 50–90 ms na jedno rysowanie): kafelki podkładu były
+   rysowane na jednym płótnie, przerysowywanym w całości przy każdym wczytanym kafelku, w klatkach przenikania i co 120 ms w trakcie gestu
+   (do tego przekazanie całego płótna do kompozytora). Teraz każdy kafelek to osobny obrazek <img> (dekodowany poza wątkiem strony),
+   w warstwie swojego poziomu powiększenia (#mapTiles > div); w ruchu zmienia się tylko `transform` warstw (kompozytor, bez rysowania),
+   nowy kafelek wchodzi animacją przezroczystości. Poprzednie poziomy zostają pod spodem, aż bieżący pokryje widok; zapas na oddalanie –
+   poziom z−3 dla obszaru 4× większego. Płótno #mapBase tylko dla własnego podkładu (gdy kafelków nie da się wczytać). Połączenia – bez zmian
+   (drawTiles na płótnie). */
+const TL={lv:new Map(),cur:null,st:'',zs:{z:-1,t:0},on:false};
+function tlHost(){let e=document.getElementById('mapTiles');if(!e){const cv=document.getElementById('mapBase');if(!cv)return null;e=document.createElement('div');e.id='mapTiles';e.setAttribute('aria-hidden','true');cv.after(e)}return e}
+function tlDrop(t){t.dead=true;t.img.onload=t.img.onerror=null;if(!t.ok)t.img.src='';t.img.remove()}
+function tlKill(L){L.t.forEach(tlDrop);L.t.clear();L.el.remove();TL.lv.delete(L.z);if(TL.cur===L)TL.cur=null}
+function tlClear(){TL.lv.forEach(tlKill);TL.cur=null;TL.on=false;const e=document.getElementById('mapTiles');if(e)e.hidden=true}
+function tlPlace(L,s,ox,oy){const t=`translate(${((L.ox0-ox)/s).toFixed(2)}px,${((L.oy0-oy)/s).toFixed(2)}px) scale(${(L.s0/s).toFixed(5)})`;if(L.tr!==t){L.el.style.transform=t;L.tr=t}}
+function tlRange(z,lon0,lon1,lat0,lat1,b){const n=2**z,X=l=>Math.floor((l+180)/360*n),Y=l=>{const r=Math.max(-85,Math.min(85,l))*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
+  return [Math.max(0,X(lon0)-b),Math.min(n-1,X(lon1)+b),Math.max(0,Y(lat0)-b),Math.min(n-1,Y(lat1)+b)]}
+function tlFill(L,r){const [x0,x1,y0,y1]=r,z=L.z,st=TL.st;
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=x+'/'+y;if(L.t.has(k))continue;
+    const img=new Image();img.alt='';img.draggable=false;img.decoding='async';if(st!=='orto')img.crossOrigin='anonymous';
+    const X0=tLon(x,z)*PJC,X1=tLon(x+1,z)*PJC,Y0=-tLat(y,z)*1000,Y1=-tLat(y+1,z)*1000,l=(X0-L.ox0)/L.s0,tp=(Y0-L.oy0)/L.s0;
+    img.style.cssText=`left:${l.toFixed(2)}px;top:${tp.toFixed(2)}px;width:${((X1-L.ox0)/L.s0-l+1).toFixed(2)}px;height:${((Y1-L.oy0)/L.s0-tp+1).toFixed(2)}px`;   // (+1 px zakładki – bez szczelin między kafelkami także przy skali warstwy < 1)
+    const t={img,ok:false};L.t.set(k,t);
+    img.onload=()=>{img.onload=null;const show=()=>{if(t.dead)return;t.ok=true;t.lt=performance.now();TILES.ok++;L.el.appendChild(img);tlSoon(220)};
+      img.decode?img.decode().then(show,show):show()};   // (dekodowanie poza wątkiem strony, przed wstawieniem – bez przycięcia przy pierwszym rysowaniu)
+    img.onerror=()=>{if(t.dead)return;t.dead=true;TILES.bad++;L.t.delete(k);if(TILES.bad>6&&!TILES.ok)drawBase()};
+    img.src=TILE_URL(st,z,x,y)}}
+function tlSoon(ms){clearTimeout(TL.pt);TL.pt=setTimeout(tlPrune,ms||0)}
+/* poprzednie poziomy usuwane, gdy bieżący pokrywa cały widok (wszystkie kafelki wczytane i po animacji wejścia) */
+function tlPrune(){const C=TL.cur;if(!C||!C.vr)return;const [x0,x1,y0,y1]=C.vr,now=performance.now();
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const t=C.t.get(x+'/'+y);if(!t||!t.ok)return;if(now-t.lt<200){tlSoon(220-(now-t.lt));return}}
+  TL.lv.forEach(L=>{if(L!==C&&!L.bd)tlKill(L)})}
+function tlUpdate(moving){const host=tlHost();if(!host||!MAP.vb)return false;
+  if(TILES.bad>6&&!TILES.ok){tlClear();return false}   // (kafelki niedostępne – własny podkład na płótnie)
+  if(!moving||!TL.st){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),m=c.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i),dark=m?(parseInt(m[1],16)+parseInt(m[2],16)+parseInt(m[3],16))<300:false;
+    const st=MAP.orto?'orto':CARTO_KEY?(dark?'dark_all':'rastertiles/voyager'):'osm',key=st+'|'+((window.devicePixelRatio||1)>1);
+    TILES.css=MAP.orto?(dark?'brightness(.6) saturate(.8)':'brightness(.8) saturate(.9)'):CARTO_KEY?'':dark?'invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)':'saturate(.65) brightness(1.04)';
+    if(host.style.filter!==TILES.css)host.style.filter=TILES.css;
+    if(key!==TL.key){tlClear();TL.key=key}TL.st=st}
+  host.hidden=false;TL.on=true;
+  const [bw,bh]=elWH(document.getElementById('mapRot')),v=MAP.vbS||MAP.vb,s=Math.max(v.w/bw,v.h/bh),ox=v.x-(bw*s-v.w)/2,oy=v.y-(bh*s-v.h)/2;
+  TL.lv.forEach(L=>tlPlace(L,s,ox,oy));
+  const lon0=ox/PJC,lon1=(ox+bw*s)/PJC,lat0=-oy/1000,lat1=-(oy+bh*s)/1000;
+  let z=Math.max(2,Math.min(19,Math.round(Math.log2(360*PJC/(256*s)))));
+  const cnt=zz=>{const r=tlRange(zz,lon0,lon1,lat0,lat1,0);return (r[1]-r[0]+1)*(r[3]-r[2]+1)};while(z>2&&cnt(z)>120)z--;
+  /* w ruchu kafelki zamawiane dopiero, gdy poziom stoi ≥ 120 ms (pośrednie poziomy szybkiego przybliżania pomijane – do tego czasu
+     widać skalowane kafelki poprzedniego poziomu i zapasowego z−3) */
+  const now=performance.now();if(TL.zs.z!==z){TL.zs.z=z;TL.zs.t=now}
+  if(moving&&TL.cur&&now-TL.zs.t<120){if(!TL.zw){TL.zw=setTimeout(()=>{TL.zw=0;if(MAP.vb&&TL.on)tlUpdate(true)},130)}   /* (widok – MAP.vbS, ten sam co w viewBox linii: zoomMap zmienia MAP.vb przed rysowaniem klatki) */return true}
+  const mk=zz=>{let L=TL.lv.get(zz);if(!L){const el=document.createElement('div');host.appendChild(el);L={z:zz,el,t:new Map(),s0:s,ox0:ox,oy0:oy,tr:''};TL.lv.set(zz,L);tlPlace(L,s,ox,oy)}return L};
+  const C=mk(z);TL.cur=C;C.vr=tlRange(z,lon0,lon1,lat0,lat1,0);
+  TL.lv.forEach(L=>L.bd=false);
+  let B=null;if(z>5){B=mk(z-3);B.bd=true;const cx=(lon0+lon1)/2,cy=(lat0+lat1)/2,dx=(lon1-lon0)*2,dy=(lat0-lat1)*2;B.vr=tlRange(z-3,cx-dx,cx+dx,cy+dy,cy-dy,0);tlFill(B,B.vr)}
+  tlFill(C,tlRange(z,lon0,lon1,lat0,lat1,moving?0:1));
+  // kolejność: bieżący na wierzchu, pozostałe – drobniejsze nad grubszymi
+  TL.lv.forEach(L=>{const zi=L===C?'60':String(L.z);if(L.el.style.zIndex!==zi)L.el.style.zIndex=zi});
+  if(!moving){   // kafelki daleko poza widokiem usuwane; najwyżej 5 poziomów (najdalsze od bieżącego najpierw)
+    TL.lv.forEach(L=>{const r=L===C?tlRange(z,lon0,lon1,lat0,lat1,2):L===B?[B.vr[0]-1,B.vr[1]+1,B.vr[2]-1,B.vr[3]+1]:null;if(!r)return;
+      L.t.forEach((t,k)=>{const i=k.indexOf('/'),x=+k.slice(0,i),y=+k.slice(i+1);if(x<r[0]||x>r[1]||y<r[2]||y>r[3]){tlDrop(t);L.t.delete(k)}})});
+    const o=[...TL.lv.values()].filter(L=>L!==C&&L!==B).sort((a,b)=>Math.abs(b.z-z)-Math.abs(a.z-z));while(TL.lv.size>5&&o.length)tlKill(o.shift());
+    tlSoon(0)}
+  return true}
 const BASE_M=.25;   /* (margines płótna podkładu – #mapBase inset:-25%, width:150%) */
 function drawBase(){
   const cv=document.getElementById('mapBase');if(!cv)return;
-  if(MAP.view!=='osm'||!MAP.vb){if(cv.width)cv.width=0;return}
+  if(MAP.view!=='osm'||!MAP.vb){if(cv.width)cv.width=0;tlClear();return}
+  {const v=MAP.vb,lo=(v.x+v.w/2)/PJC,la=-(v.y+v.h/2)/1000,k=MAP.orto?(la>48.95&&la<54.95&&lo>14.05&&lo<24.2?'g':'e'):'c';   /* (podpis źródła podkładu – ortofotomapa: GUGiK w Polsce, Esri poza nią; zmieniany tylko przy zmianie) */
+   if(k!==MAP.attrK){MAP.attrK=k;const oa=document.getElementById('ortoAttr'),ca=document.getElementById('cartoAttr');if(ca)ca.hidden=k!=='c'||!CARTO_KEY;if(oa)oa.innerHTML=k==='g'?', ortofotomapa: © <a href="https://www.geoportal.gov.pl" target="_blank" rel="noopener">GUGiK</a>':k==='e'?', zdjęcia: © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics':''}}
+  if(tlUpdate(false)){if(cv.width)cv.width=0;if(cv.style.transform)cv.style.transform='';if(cv.style.filter)cv.style.filter='';MAP.vbB={...MAP.vb};return}   // (kafelki jako obrazki – płótno puste)
   /* (płótno podkładu większe od mapy o BASE_M z każdej strony – przesuwanie i oddalanie w trakcie ruchu nie odsłania pustych brzegów, a płótno
      nie musi być rysowane w klatkach ruchu; rozdzielczość najwyżej 2× – płótno 2,25× większe od mapy) */
   const r={width:cv.offsetWidth||1,height:cv.offsetHeight||1},vw=r.width/(1+2*BASE_M),vh=r.height/(1+2*BASE_M);const dpr=Math.min(2,window.devicePixelRatio||1);const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const ctx=cv.getContext('2d');const v=MAP.vb;const s=Math.max(v.w/vw,v.h/vh);   // map units per CSS pixel
-  {const lo=(v.x+v.w/2)/PJC,la=-(v.y+v.h/2)/1000,k=MAP.orto?(la>48.95&&la<54.95&&lo>14.05&&lo<24.2?'g':'e'):'c';   /* (podpis źródła podkładu – ortofotomapa: GUGiK w Polsce, Esri poza nią; zmieniany tylko przy zmianie) */
-   if(k!==MAP.attrK){MAP.attrK=k;const oa=document.getElementById('ortoAttr'),ca=document.getElementById('cartoAttr');if(ca)ca.hidden=k!=='c'||!CARTO_KEY;if(oa)oa.innerHTML=k==='g'?', ortofotomapa: © <a href="https://www.geoportal.gov.pl" target="_blank" rel="noopener">GUGiK</a>':k==='e'?', zdjęcia: © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics':''}}
   const ox=v.x-(r.width*s-v.w)/2,oy=v.y-(r.height*s-v.h)/2;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);MAP.vbB={...v};if(cv.style.transform)cv.style.transform='';   // (płótno znów dokładnie w widoku)
   ctx.setTransform(dpr/s,0,0,dpr/s,-ox*dpr/s,-oy*dpr/s);ctx.lineJoin='round';ctx.lineCap='round';
   const cs=getComputedStyle(document.documentElement);const zoomK=Math.min(1.6,Math.max(.55,.05/s));   // roads get a little wider when zoomed in
-  const tl=drawTiles(ctx,s,ox,oy,r.width,r.height,cs),fl=tl?TILES.css||'':'';if(cv.style.filter!==fl)cv.style.filter=fl;
-  if(tl||!MAP.bm)return;   // OpenStreetMap tiles; the drawn outline of streets only if they cannot be loaded
+  if(cv.style.filter)cv.style.filter='';
+  if(!MAP.bm)return;   // (kafelki – tlUpdate; tu tylko własny podkład, gdy kafelków nie da się wczytać)   // OpenStreetMap tiles; the drawn outline of streets only if they cannot be loaded
   if(s<.02)bmBuildings();   /* (budynki: osobny plik, pobierany przy pierwszym dużym przybliżeniu) */
   BM_ORDER.forEach(([k,how,tok,w])=>{const p=MAP.bm[k];if(!p)return;
     if(k==='bd'&&s>.02)return;            // (zarysy budynków tylko przy dużym przybliżeniu)
@@ -5568,7 +5636,7 @@ function renderMapList(secs){
     box.appendChild(c)});
 }
 function zoomMap(f,cx,cy){const v=MAP.vb;if(cx===undefined){cx=v.x+v.w/2;cy=v.y+v.h/2}
-  const s=unitsPerPx(),sb=baseUPP();const k=Math.min(Math.max(s*f,sb/MAP_ZMAX),sb*3)/s;
+  const s=unitsPerPx(),sb=baseUPP();const k=Math.min(Math.max(s*f,sb/MAP_ZMAX),sb*1.5)/s;   /* (najdalej jak clampVB – bez odskoku po zatrzymaniu) */
   MAP.vb={x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k,w:v.w*k,h:v.h*k};
   if(!MAP.raf)MAP.raf=requestAnimationFrame(()=>{MAP.raf=0;previewVB()})}
 // map units per screen pixel of the whole view (MAP.base) in the map area
@@ -7099,7 +7167,7 @@ function setupMap(){
     if(pinch&&pts.size>=2){const t=two();let dA=(t.ang-pinch.ang)*180/Math.PI;dA=((dA+540)%360)-180;
       if(!pinch.turn&&Math.abs(dA)>12&&MAP.view!=='schema'){pinch.turn=true;pinch.ang=t.ang;pinch.rot0=MAP.rot||0;dA=0;setMapRot(pinch.rot0,true)}
       if(pinch.turn)setMapRot(pinch.rot0+dA,true);
-      const sb=baseUPP(),s=Math.min(Math.max(pinch.s*pinch.d/t.d,sb/MAP_ZMAX),sb*3);
+      const sb=baseUPP(),s=Math.min(Math.max(pinch.s*pinch.d/t.d,sb/MAP_ZMAX),sb*1.5);
       const [lx,ly,bw,bh]=loc(t.mx,t.my);MAP.vb={x:pinch.P[0]-lx*s,y:pinch.P[1]-ly*s,w:bw*s,h:bh*s};prev();return}
     if(!drag)return;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4){if(!MAP.moved){try{svg.setPointerCapture(e.pointerId)}catch(_){}if(typeof RUN!=='undefined'&&RUN.follow){RUN.follow=false;meBtnMode()}}MAP.moved=true}if(!MAP.moved)return;
     const l=loc(e.clientX,e.clientY);

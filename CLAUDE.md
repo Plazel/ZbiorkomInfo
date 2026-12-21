@@ -763,3 +763,17 @@
   (= szerokość przycisków opcji i „Wyszukaj połączenie”). Test: /tmp/t/jpform.py (środek przycisku = środek nagłówka, krawędzie pól = krawędzie #jpGo).
 - **„NetworkMaker” mniejszym krojem w „Więcej”**: navMoreOpen kopiował podpis przez `textContent` (gubił `<wbr>`), więc jednowyrazowy podpis był
   zmniejszany przez navLblFit. Teraz `innerHTML`, a podpis z `<wbr>`/miękkim dywizem nie jest „jednowyrazowy” – łamany w dwa wiersze. Test: /tmp/t/navnm.py.
+- **Przybliżanie mapy – przycięcia i przeskoki podkładu (12.2026, przyczyna)**: kafelki CARTO były rysowane na JEDNYM płótnie `#mapBase`,
+  przerysowywanym w całości przy każdym wczytanym kafelku, w każdej klatce przenikania (180 ms) i co 120 ms w trakcie gestu – pomiar: drawTiles
+  50–90 ms na rysowanie, długie zadania do 170 ms; w trakcie gestu podkład przeskakiwał między rozmytym zastępczym a ostrym. Teraz kafelki
+  głównej mapy to osobne `<img>` w warstwach poziomów (`#mapTiles > div`, `TL`, `tlUpdate`/`tlFill`/`tlPrune`): w ruchu zmienia się tylko
+  `transform` warstw (kompozytor), obrazki dekodowane `img.decode()` przed wstawieniem, wejście animacją CSS; poprzednie poziomy pod spodem,
+  aż bieżący pokryje widok, zapas z−3 dla 4× większego obszaru. Płótno tylko dla własnego podkładu (kafelki niedostępne); Połączenia dalej
+  drawTiles na płótnie. NIE wracać do rysowania kafelków głównej mapy na płótnie. Kafelki biorą widok z `MAP.vbS` (ten sam, co viewBox linii) –
+  `MAP.vb` zmienia się w zoomMap przed narysowaniem klatki (z `MAP.vb` kafelki były w pojedynczych klatkach przesunięte o 10–70 px).
+  Testy w t/zoom (NODE_PATH=$(npm root -g), serwer na :8765): zalign (rozjazd kafelek–linie w każdej klatce ≤ 0,12 px, także 390×844 DPR 3), zcover (punkty mapy bez wczytanego kafelka w każdej
+  klatce szybkiego przybliżania i gestu dwoma palcami – 0), zperf/zprof (długie zadania w trakcie przybliżania – 0). Uwaga: w kontenerze
+  bez karty graficznej czasy rastra/kompozycji są zawyżone – liczy się JS i długie zadania, nie liczba klatek 33 ms.
+- **Odskok widoku po oddaleniu (przyczyna)**: gest (zoomMap, szczypanie) pozwalał oddalić do 3× obszaru miasta (`sb*3`), a `clampVB` dopiero
+  w applyVB po zatrzymaniu ograniczał do 1,5× i wsuwał środek do obszaru linii – po puszczeniu widok skakał o połowę i w bok. Teraz granica
+  `sb*1.5` w gestach i `clampVB()` w każdej klatce previewVB. Test: t/zoom/zclamp.js (szerokość widoku i środek przed/po zatrzymaniu bez zmian).
