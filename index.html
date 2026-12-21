@@ -5057,7 +5057,7 @@ const symIcPaths=k=>{const m=/^<svg[^>]*>([\s\S]*)<\/svg>$/.exec(ICONS[k]||'');r
 function symSVG(o,x){const D=19,h=D/2,cs=o.t==='ESKO'?['#00377a','#00a0e1']:o.cs,n=cs.length,w=D/n;
   const fill=cs.map((c,i)=>`<rect x="${(x-h+i*w).toFixed(2)}" y="${-h}" width="${(i===n-1?D-i*w:w+.05).toFixed(2)}" height="${D}" fill="${c}"/>`).join('');
   const sc=D*.77/64,off=(D-64*sc)/2;
-  return fill+`<g transform="translate(${(x-h+off).toFixed(2)} ${(-h+off).toFixed(2)}) scale(${sc.toFixed(4)})" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">${symIcPaths(SYM_IC[o.t]||'bus')}</g>`}
+  return fill+`<g class="sic" transform="translate(${(x-h+off).toFixed(2)} ${(-h+off).toFixed(2)}) scale(${sc.toFixed(4)})" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">${symIcPaths(SYM_IC[o.t]||'bus')}</g>`}
 function symSVG_ring(o,x){const R=9.2,W=2.5;
   if(o.t==='TRAIN'){const c=o.cs[0];return `<rect x="${x-R}" y="${-R}" width="${2*R}" height="${2*R}" class="ms0" style="stroke:${c}"/><g transform="translate(${x} -0.4)"><path d="M-4.4 3.2V-3.4Q-4.4-5.8-2-5.8H2Q4.4-5.8 4.4-3.4V3.2Z" fill="${c}"/><rect x="-3" y="-4.4" width="6" height="3" fill="#fff"/><circle cx="-2.3" cy="1.3" r=".95" fill="#fff"/><circle cx="2.3" cy="1.3" r=".95" fill="#fff"/><path d="M-2.6 3.4L-4.2 6.2M2.6 3.4L4.2 6.2" stroke="${c}" stroke-width="1.3" fill="none"/></g>`}
   if(o.t==='ESKO'){   // the Esko sign in the style of the others: the ring in dark and light blue, cut on the diagonal, with the S
@@ -5581,7 +5581,7 @@ function baseUPP(){const B=MAP.base,wh=elWH(document.querySelector('.mapArea'));
 //  i wracały do pionu dopiero po zakończeniu gestu (renderLabels); położenie względem symbolu – w pikselach ekranu, jak przy rysowaniu)
 function mapRotUpright(){if(mapRotUpright.f)return;mapRotUpright.f=requestAnimationFrame(()=>{mapRotUpright.f=0;const svg=document.getElementById('mapSvg');if(!svg)return;const r=` rotate(${(-(MAP.rot||0)).toFixed(1)})`;
   svg.querySelectorAll('g.urot').forEach(g=>g.setAttribute('transform',r.trim()));
-  svg.querySelectorAll('#mapLabels [transform*="scale("], #mapSyms [transform*="scale("], g.mbl').forEach(e=>{const t=e.getAttribute('transform');if(!t)return;const n=t.replace(/\s*rotate\([^)]*\)\s*$/,'')+r;if(n!==t)e.setAttribute('transform',n)});
+  svg.querySelectorAll('#mapLabels [transform*="scale("], #mapSyms [transform*="scale("], g.mbl').forEach(e=>{if(e.classList.contains('sic'))return;/* (ikona wewnątrz symbolu przystanku – obraca ją już grupa symbolu) */const t=e.getAttribute('transform');if(!t)return;const n=t.replace(/\s*rotate\([^)]*\)\s*$/,'')+r;if(n!==t)e.setAttribute('transform',n)});
   svg.querySelectorAll('[style*="scale("]').forEach(e=>{const t=e.style.transform;if(!t||!/scale\(/.test(t))return;e.style.transform=t.replace(/\s*rotate\([^)]*\)\s*$/,'')+r.replace(/\)$/,'deg)')})})}
 function setMapRot(deg,keep){const R=document.getElementById('mapRot'),A=document.querySelector('.mapArea');if(!R||!A)return;
   deg=((deg%360)+360)%360;const on=keep||deg!==0;

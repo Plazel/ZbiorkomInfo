@@ -787,3 +787,7 @@
   przewoźnika (perony dobrane tak, by każda para kolejnych przystanków była parą w jakimś kursie tramwajowym pliku – skrypt w opisie: t/specpick.py (uruchamiać w katalogu rozpakowanego pliku GTFS),
   0 przerw), kursy i daty; build.py `linie_specjalne(P,'ztm')` dopisuje je do routes/trips/stop_times/calendar_dates przed czytaniem pliku
   (bez shape_id – przebieg po torach przez street_shapes). route_id `S1` (nie koliduje z numerami ZTM). Po sezonie wpis usunąć z pliku.
+- **Ikona w symbolu przystanku obracana na obróconej mapie** (ikona „wypadała” z kwadratu w róg): mapRotUpright dopisywał `rotate()` każdej grupie
+  z `scale(` w `#mapSyms`, także ikonie wewnątrz symbolu (`symSVG`) – obracała się drugi raz, wokół własnego rogu. Ikona ma klasę `sic`
+  i jest pomijana (obraca ją grupa symbolu). Test: t/rotsym.py (środek ikony = środek kwadratu przy obrocie 0/23/140; stara wersja 3,9 i 19,8 px).
+  Testy mapy w Chromium bez GPU: duże przybliżenie trwa minuty – `set_default_timeout` ≥ 400 s, inaczej wygląda jak zawieszenie.
