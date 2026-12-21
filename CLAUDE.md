@@ -722,3 +722,19 @@
 - **NetworkMaker – przystanek na żądanie** (`s.req`): przełącznik z łapką (`reqBtn`, wciśnięty = ciemny) w okienku przystanku obok rodzaju
   i w wierszu listy „Przystanki”; łapka (`reqMk`) przy nazwie w okienku i na listach przystanków linii/wariantów. Przyciski okienka liczone
   bez `.reqB` (`button:not(.reqB)` – inaczej bs[0] „Zapisz” wskazywał łapkę). Test: /tmp/t/nmreq.py (bramka logowania zdejmowana w teście).
+- **Kafelki CARTO przy szybkim przybliżaniu – błysk własnego podkładu**: drawTiles zwracał `false`, gdy kafelków w kadrze było > 200 (klatki
+  szybkiego oddalania), i drawBase rysował wtedy własny podkład. Teraz poziom kafelków obniżany, aż jest ich ≤ 200 – własny podkład tylko,
+  gdy CARTO naprawdę niedostępne.
+- **Własny podkład – treść (12.2026)**: basemap.py dokłada tory tramwajowe (`tm`, z kafelków z14 – w z13 ich nie ma), nazwy ulic (`n`,
+  transportation_name z z14) i miejsc (`p`, place: miasta, dzielnice, osiedla); strona – `bmLabels` (napisy w pikselach ekranu, bez nakładania,
+  także na nazwy i symbole przystanków SVG). Podgląd: /tmp/t/bmprev.py (wymusza własny podkład). Pozostałe miasta dostaną napisy przy
+  najbliższym odświeżeniu podkładu (co 30 dni albo `--podklad`).
+- **Planer – rysowanie przy dużym przybliżeniu**: trasa, kropki i A/B rysowane w przekształceniu jednostek mapy (współrzędne ~10⁴ × skala ~10³) –
+  poza dokładnością płótna: różna grubość linii, poszarpane kreski pieszej trasy, zniekształcone kółka. Teraz w pikselach ekranu (`SP`).
+  Test: /tmp/t/jpz2.py. Symbole nocne (z księżycem) w krokach planera zastąpione zwykłym autobusem/tramwajem (rozkłady bez zmian).
+- **Kolej w Gdyni – ukośne „cięciwy” między torami**: (1) stacje techniczne (Gdynia Postojowa, Gdynia Cisowa Postojowa) leżą przy torach
+  postojowych – przebieg przez nie zjeżdżał na bocznice; build.py `_rail` pomija stacje „Postojow/Towarow/Rozrządow”; (2) kolej_tory.snap
+  zaczyna kolejną parę stacji od końca poprzedniej (ten sam tor), nie od punktu stacji – przy stacjach z torami SKM i dalekobieżnymi kolejny
+  odcinek zaczynał się na innym torze i łączenie dawało ukośny odcinek.
+- **Przystanki przy przesuwaniu mapy**: renderStopSyms rysuje przystanki z zapasem 30–40 % kadru (wcześniej 20–40 px) – przy przesuwaniu nie
+  pojawiają się dopiero po geście. sw.js zapisuje kafelki CARTO na urządzeniu (`zi-tiles-v1`, 30 dni, ≤ 6000).

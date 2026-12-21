@@ -2,10 +2,14 @@
 // so it opens without a connection too. Always the network first (fresh timetables), the stored copy when offline.
 const C = 'zbiorkominfo-v5';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png']).catch(() => {}))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== TC).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
-  const u = new URL(r.url); if (u.origin !== location.origin) return;   // map tiles and live data: straight from the network
+  const u = new URL(r.url);
+  // (12.2026) kafelki podkładu CARTO zapisywane na urządzeniu (osobna pamięć, do 30 dni, najwyżej ~6000 sztuk): przy kolejnym
+  // otwarciu mapy i przy przybliżaniu w znanym miejscu obraz od razu, bez pobierania z serwera
+  if (/(^|\.)basemaps\.cartocdn\.com$/.test(u.hostname)) { e.respondWith(tile(r)); return; }
+  if (u.origin !== location.origin) return;   // live data: straight from the network
   // (the page and its data asked of the server every time, not taken from the browser's cache for up to 10 minutes:
   // an unchanged file costs only a short "not modified" answer)
   const fresh = /\.(json|html)$|\/$/.test(u.pathname) ? new Request(r, { cache: 'no-cache' }) : r;
@@ -24,6 +28,18 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(net().catch(() => caches.match(r).then(m => m || caches.match('index.html'))));
 });
+const TC = 'zi-tiles-v1'; let tN = 0;
+function tile(r) {
+  return caches.open(TC).then(c => c.match(r).then(m => {
+    const age = m ? Date.now() - (+m.headers.get('x-zi-t') || 0) : Infinity;
+    if (m && age < 30 * 864e5) return m;
+    return fetch(r).then(res => {
+      if (res.ok) { res.clone().blob().then(b => { const h = new Headers(res.headers); h.set('x-zi-t', Date.now());
+        c.put(r, new Response(b, { status: 200, headers: h })); if (++tN % 200 === 0) trimTiles(c); }).catch(() => {}); }
+      return res; }).catch(() => m || Response.error());
+  }));
+}
+function trimTiles(c) { c.keys().then(k => { if (k.length > 6000) k.slice(0, k.length - 5000).forEach(q => c.delete(q)); }); }
 // the guide's notification (announcements on): its tap opens the app at the guide, its button mutes the announcements
 self.addEventListener('notificationclick', e => {
   e.notification.close();

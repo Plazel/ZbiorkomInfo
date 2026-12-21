@@ -74,8 +74,12 @@ def snap(latlon, log=print):
     """[[lat, lon] stacji po kolei] → przebieg po torach (stacje połączone drogami po torach; gdzie się nie da – prosto)"""
     if not latlon or len(latlon) < 2: return latlon
     out = []
+    # (12.2026: odcinek do następnej stacji zaczyna się tam, gdzie skończył się poprzedni (punkt na torze przy stacji), a nie w punkcie
+    #  stacji – wcześniej każda para szukała najbliższego toru od nowa i przy stacjach z kilkoma równoległymi torami (Gdynia Cisowa,
+    #  Chylonia: tory SKM i dalekobieżne) kolejny odcinek zaczynał się na innym torze; łączenie końców dawało ukośną „cięciwę” między torami)
     for a, b in zip(latlon, latlon[1:]):
-        p = _pair(tuple(a), tuple(b), log)
+        if out and drogi.dist(out[-1], a) < 400: a = out[-1]
+        p = _pair(tuple(round(x, 5) for x in a), tuple(b), log)
         seg = p if p else [list(a), list(b)]
         out += seg if not out else seg[1:] if drogi.dist(out[-1], seg[0]) < 60 else seg
     o2 = [out[0]]

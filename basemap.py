@@ -154,11 +154,17 @@ def classify(layer, p, typ):
         if c == 'tertiary': return 'r3'
         if c == 'minor': return 'r4'
         if c == 'rail' and p.get('subclass', 'rail') == 'rail' and p.get('service') not in ('yard', 'siding', 'spur'): return 'rl'
+        # (12.2026: tory tramwajowe – class transit/subclass tram; tory bocznic i zakładowe dalej pomijane)
+        if c in ('transit', 'rail') and p.get('subclass') == 'tram' and p.get('service') not in ('yard', 'siding', 'spur'): return 'tm'
         return None
     return None
 
 
-LAYERS = {'water', 'waterway', 'landcover', 'park', 'landuse', 'transportation'}
+LAYERS = {'water', 'waterway', 'landcover', 'park', 'landuse', 'transportation', 'transportation_name', 'place'}
+# (12.2026: nazwy ulic – transportation_name, linia ulicy w kafelku z13; nazwy osiedli/dzielnic/miejscowości – place, punkt)
+NAME_CLS = {'motorway': 1, 'trunk': 1, 'primary': 2, 'secondary': 2, 'tertiary': 3, 'minor': 4}
+PLACE_CLS = {'city': 1, 'town': 2, 'village': 3, 'suburb': 3, 'quarter': 4, 'neighbourhood': 5, 'hamlet': 5}
+def _name(p): return (p.get('name:pl') or p.get('name') or '').strip()
 
 
 def build(out_path, bbox=None, core=None, log=print, regions=None):
@@ -173,6 +179,8 @@ def build(out_path, bbox=None, core=None, log=print, regions=None):
             for y in range(y0, y1 + 1):
                 if cx0 <= x <= cx1 and cy0 <= y <= cy1:
                     jobs += [(13, x * 4 + i, y * 4 + j) for i in range(4) for j in range(4)]
+                    # (z14 w centrum: tory tramwajowe i nazwy ulic są w kafelkach dopiero od z14)
+                    jobs += [(14, x * 8 + i, y * 8 + j) for i in range(8) for j in range(8)]
                 else: jobs.append((11, x, y))
     jobs = list(dict.fromkeys(jobs))
     log('Podkład mapy: pobieranie %d kafelków OpenStreetMap…' % len(jobs))
@@ -183,14 +191,30 @@ def build(out_path, bbox=None, core=None, log=print, regions=None):
             try: return job, decode_tile(fetch(url.replace('{z}', str(z)).replace('{x}', str(x)).replace('{y}', str(y))), LAYERS)
             except Exception as e: err = e
         log('  kafelek %s pominięty: %s' % (job, err)); return job, {}
-    out = {}
+    out, names, places = {}, [], {}
     with concurrent.futures.ThreadPoolExecutor(6) as ex:
         for (z, tx, ty), layers in ex.map(one, jobs):
             eps = 0.04 if z == 13 else 0.1
             for lname, feats in layers.items():
                 for props, typ, parts, ext in feats:
+                    if lname == 'place':
+                        nm, rk = _name(props), PLACE_CLS.get(props.get('class'))
+                        if not nm or not rk or typ != 1: continue
+                        for part in parts:
+                            for px, py in part:
+                                x, y = PJ(*to_latlon(z, tx, ty, px, py, ext)); key = (nm, round(x, 0), round(y, 0))
+                                if key not in places: places[key] = [nm, rk, round(x, 3), round(y, 3)]
+                        continue
+                    if lname == 'transportation_name':
+                        nm, rk = _name(props), NAME_CLS.get(props.get('class'))
+                        if not nm or not rk or typ != 2 or z < 14: continue
+                        for part in parts:
+                            pts = rdp([PJ(*to_latlon(z, tx, ty, px, py, ext)) for px, py in part], eps)
+                            if len(pts) >= 2: names.append((nm, rk, pts))
+                        continue
                     k = classify(lname, props, typ)
                     if not k: continue
+                    if (z == 14) != (k == 'tm'): continue   # (z14 tylko po tory tramwajowe; reszta z z13/z11 jak dotąd)
                     if k == 'r4' and z < 13: continue
                     for part in parts:
                         pts = [PJ(*to_latlon(z, tx, ty, px, py, ext)) for px, py in part]
@@ -209,7 +233,10 @@ def build(out_path, bbox=None, core=None, log=print, regions=None):
             if o and ix == px and iy == py: continue
             o += [ix - px, iy - py]; px, py = ix, iy
         return o
-    res = {'attr': '© OpenStreetMap', 'q': Q, 'c': {k: [e for e in (enc(c) for c in v) if len(e) >= 4] for k, v in out.items()}}
+    res = {'attr': '© OpenStreetMap', 'q': Q, 'c': {k: [e for e in (enc(c) for c in v) if len(e) >= 4] for k, v in out.items()},
+           # nazwy: [nazwa, ranga, odcinek ulicy (jak w 'c')] – krótkie odcinki (< 60 m) pomijane; miejsca: [nazwa, ranga, x, y]
+           'n': [[nm, rk, e] for nm, rk, pts in names if sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])) > .06 for e in [enc(pts)] if len(e) >= 4],
+           'p': sorted(places.values(), key=lambda v: v[1])}
     json.dump(res, open(out_path, 'w', encoding='utf-8'), separators=(',', ':'))
     log('Podkład mapy: %s (%d KB)' % (', '.join('%s=%d' % (k, len(v)) for k, v in sorted(out.items())), os.path.getsize(out_path) // 1024))
     return res

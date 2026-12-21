@@ -2186,7 +2186,10 @@ for f, d in data_all.items():
         if sh and len(sh) > 2 and not dopasuj_coarse(sh): return sh
         try:
             import kolej_tory
-            return kolej_tory.snap([STOPS[dd['stops'][i][0]][2:4] for i in pat if dd['stops'][i][0] in STOPS]) or sh
+            # (12.2026: stacje techniczne – „Gdynia Postojowa”, „Gdynia Cisowa Postojowa” – leżą przy torach postojowych obok szlaku;
+            #  przebieg prowadzony przez nie zjeżdżał z toru głównego na bocznice i wracał ukośnie (artefakty w Gdyni) – pomijane)
+            return kolej_tory.snap([STOPS[dd['stops'][i][0]][2:4] for i in pat if dd['stops'][i][0] in STOPS
+                                    and not re.search(r'Postojow|Towarow|Rozrządow', STOPS[dd['stops'][i][0]][0])]) or sh
         except Exception as e: print('Tory pominięte:', d['id'], e); return sh
     for di, dd in enumerate(d['dirs']):
         sh = _rail(shape_for(dd.pop('_shape', None), dd, dd['pats'][0]), dd['pats'][0])
