@@ -1217,6 +1217,8 @@ NLNO = {
     'Czy na pewno chcesz zawiesić konto użytkownika': ('Weet je zeker dat je het account wilt blokkeren van', 'Er du sikker på at du vil suspendere kontoen til'),
     'Usuń znak': ('Teken wissen', 'Slett tegn'),
     'Znaki diakrytyczne': ('Tekens met accenten', 'Spesialtegn'),
+    'Podane linie nie posiadają wspólnych odcinków': ('Deze lijnen hebben geen gemeenschappelijk traject', 'Disse linjene har ingen felles strekning'),
+    'Wspólny odcinek to co najmniej dwa kolejne wspólne przystanki. Otwórz trasę każdej linii osobno, klikając jej numer.': ('Een gemeenschappelijk traject is minstens twee opeenvolgende gedeelde haltes. Open elke lijn apart door op het nummer te klikken.', 'En felles strekning er minst to påfølgende felles holdeplasser. Åpne hver linje for seg ved å klikke på nummeret.'),
     'Wielkie litery': ('Hoofdletters', 'Store bokstaver'),
     'Utwórz wiele kont': ('Meerdere accounts aanmaken', 'Opprett flere kontoer'),
     'Imiona i nazwiska': ('Voor- en achternamen', 'For- og etternavn'),

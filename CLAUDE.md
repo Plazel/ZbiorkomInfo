@@ -741,3 +741,21 @@
 - **dBoard – znaki diakrytyczne tylko małymi literami + Shift** (`DBD.kbSh`, przycisk `[data-ksh]` ze strzałką na początku zestawu, wciśnięty =
   ciemny, przełącznik): wielkie litery (`DBD_KBG.U`) dopiero po Shift, niezależnie od ustawienia wielkości liter tablicy. Po przełączeniu
   fokus i kursor wracają do pola. Test: /tmp/t/dbkbs.py.
+- **Postoje techniczne w rozkładach kolejowych** („Gdynia Postojowa”, „Gdynia Cisowa Postojowa” – nie ma ich w PKP/Koleo): plik SKM Trójmiasto
+  z zbiorkom.live ma je w stop_times z pickup_type = drop_off_type = 1. kolej_zb.py pomija takie wiersze (log „pominięte postoje techniczne”).
+- **Linia 2 – soboty „przez Traugutta” (powrót błędu)**: po przebudowie danych trasa podstawowa to już Traugutta (od 23.12), a perMain w okresie
+  20–22.12 (tymczasowo przez Politechnikę SKM) zamieniał trasę podstawową i dawnej dawał uwagę – kolumna sobót tego okresu pokazuje soboty od 23.12,
+  więc wszystkie kursy dostały „Kurs przez: Traugutta”. Teraz po zamianie dawna trasa podstawowa jest też trasą właściwą: bez uwagi, przystanki zwykłe.
+- **Kolory linii (autoColors)**: wspólne przystanki par liczone raz (macierz), kolor wspólny przy ≥ 2 wspólnych przystankach, inaczej linie najdalej od
+  siebie; sąsiednie numery na liście (142/143 w Pradze) nigdy jednym kolorem, także pośrednio. Warszawa 441 → ~70 ms.
+- **Pojazdy na żywo po zmianie miasta (Praga)**: indeks tras pojazdów (`VEH.rix`) unieważniany tylko przy nowej tablicy IDX.routes, a idxJoin
+  dopisuje trasy nowego obszaru do tej samej tablicy – po przejściu np. z Gdańska do Pragi wszystkie pojazdy były zastępcze („v…”): szare
+  i „Brak informacji o trasie”. Klucz także po długości tablicy. Do tego vehRun porównuje godzinę początku kursu po północy (Praga „26:56”) także
+  z −24 h. Test: /tmp/t/prgsw.py (przed: 128/128 zastępczych, po: 0).
+- **Wybór miasta – rozwinięcie Trójmiasta** na komputerze nie przekłada województw między kolumnami: przed kliknięciem kolumny „zamrażane”
+  (`break-before:column` na początku kolumn, liczba kolumn = liczba odcinków), zdejmowane przy zmianie zakładki, rozmiaru okna i zamknięciu. Test: /tmp/t/cm.py.
+- **Łączenie linii**: kolejność jak na liście linii (rodzaj, potem numer) niezależnie od wpisania; brak wspólnego odcinka – `naBox` (symbol + tekst).
+  Aktualności bez wpisów przewoźnika – symbol informacji (`INFO_ICO`), nie gazety.
+- **Wyłączona wyszukiwarka (`html.gsOff`) ukryta całkowicie** (pole i lupa na telefonie; przyciski paska `margin-left:auto`). Przywrócenie wyszarzonej
+  wersji: klasa `gsShowOff` na `<html>` albo usunięcie reguły w fx2612.
+- **Własny podkład**: zarysy budynków w osobnym pliku data/base_bd.json (tylko Trójmiasto, pobierany przy s < .02); tory jaśniejsze w ciemnym motywie.

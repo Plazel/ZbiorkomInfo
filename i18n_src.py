@@ -1260,6 +1260,8 @@ ROWS = [
     ('Nazwisko Imię', 'Last name First name', 'Nachname Vorname', 'Priezvisko Meno', 'Příjmení Jméno'),
     ('Usuń znak', 'Delete character', 'Zeichen löschen', 'Vymazať znak', 'Smazat znak'),
     ('Znaki diakrytyczne', 'Accented characters', 'Sonderzeichen', 'Diakritické znaky', 'Diakritické znaky'),
+    ('Podane linie nie posiadają wspólnych odcinków', 'These lines share no section of route', 'Diese Linien haben keinen gemeinsamen Abschnitt', 'Tieto linky nemajú spoločný úsek', 'Tyto linky nemají společný úsek'),
+    ('Wspólny odcinek to co najmniej dwa kolejne wspólne przystanki. Otwórz trasę każdej linii osobno, klikając jej numer.', 'A shared section means at least two consecutive shared stops. Open each line separately by clicking its number.', 'Ein gemeinsamer Abschnitt sind mindestens zwei aufeinanderfolgende gemeinsame Haltestellen. Öffnen Sie jede Linie einzeln durch Klick auf ihre Nummer.', 'Spoločný úsek sú aspoň dve po sebe idúce spoločné zastávky. Otvorte každú linku samostatne kliknutím na jej číslo.', 'Společný úsek jsou alespoň dvě po sobě jdoucí společné zastávky. Otevřete každou linku zvlášť kliknutím na její číslo.'),
     ('Wielkie litery', 'Capital letters', 'Großbuchstaben', 'Veľké písmená', 'Velká písmena'),
     ('Czy na pewno chcesz zawiesić konto użytkownika', 'Are you sure you want to suspend the account of', 'Möchtest du das Konto wirklich sperren von', 'Naozaj chcete pozastaviť účet používateľa', 'Opravdu chcete pozastavit účet uživatele'),
     ('Zmiany w ruchu', 'Service changes', 'Betriebsänderungen', 'Zmeny v doprave', 'Změny v dopravě'),

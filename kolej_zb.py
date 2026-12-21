@@ -176,7 +176,13 @@ def build(dest, log=print):
                 if not any(r['route_id'] == nid for r in out['routes.txt']):
                     src = next(r for r in out['routes.txt'] if r['route_id'] == rmap[t['route_id']]); out['routes.txt'].append(dict(src, route_id=nid))
             out['trips.txt'].append(dict(t, trip_id=P + t['trip_id'], route_id=nid, service_id=P + t['service_id'], shape_id=(P + t['shape_id']) if t.get('shape_id') else ''))
-        for x in st: out['stop_times.txt'].append(dict(x, trip_id=P + x['trip_id']))
+        # (12.2026: postoje techniczne – bez wsiadania i wysiadania (pickup_type = drop_off_type = 1), np. „Gdynia Postojowa”, „Gdynia Cisowa
+        #  Postojowa” w pliku SKM Trójmiasto – pomijane; nie ma ich w rozkładach PKP ani Koleo, a w naszych rozkładach były zwykłymi stacjami)
+        ntech = 0
+        for x in st:
+            if (x.get('pickup_type') or '0') == '1' and (x.get('drop_off_type') or '0') == '1': ntech += 1; continue
+            out['stop_times.txt'].append(dict(x, trip_id=P + x['trip_id']))
+        if ntech: log('kolej zbiorkom.live: %s – pominięte postoje techniczne: %d' % (op, ntech))
         # (przebiegi pociągów po torach z pliku przewoźnika – identyfikatory z przedrostkiem jak kursy; wcześniej pomijane, więc linie
         #  kolejowe były na mapie prostymi odcinkami między stacjami)
         for x in _rows(z, 'shapes.txt')[1]: out['shapes.txt'].append(dict(x, shape_id=P + x['shape_id']))

@@ -135,6 +135,7 @@ def classify(layer, p, typ):
     """class key of a feature, or None to leave it out"""
     c = p.get('class')
     if layer == 'water' and typ == 3: return 'w'
+    if layer == 'building' and typ == 3: return 'bd'   # (12.2026: zarysy budynków – z kafelków z14, tylko w centrum)
     if layer == 'waterway' and typ == 2 and c in ('river', 'canal'): return 'ww'
     if layer == 'landcover' and typ == 3:
         if c == 'wood': return 'f'
@@ -160,7 +161,7 @@ def classify(layer, p, typ):
     return None
 
 
-LAYERS = {'water', 'waterway', 'landcover', 'park', 'landuse', 'transportation', 'transportation_name', 'place'}
+LAYERS = {'water', 'waterway', 'landcover', 'park', 'landuse', 'transportation', 'transportation_name', 'place', 'building'}
 # (12.2026: nazwy ulic – transportation_name, linia ulicy w kafelku z13; nazwy osiedli/dzielnic/miejscowości – place, punkt)
 NAME_CLS = {'motorway': 1, 'trunk': 1, 'primary': 2, 'secondary': 2, 'tertiary': 3, 'minor': 4}
 PLACE_CLS = {'city': 1, 'town': 2, 'village': 3, 'suburb': 3, 'quarter': 4, 'neighbourhood': 5, 'hamlet': 5}
@@ -214,7 +215,8 @@ def build(out_path, bbox=None, core=None, log=print, regions=None):
                         continue
                     k = classify(lname, props, typ)
                     if not k: continue
-                    if (z == 14) != (k == 'tm'): continue   # (z14 tylko po tory tramwajowe; reszta z z13/z11 jak dotąd)
+                    if (z == 14) != (k in ('tm', 'bd')): continue   # (z14 tylko po tory tramwajowe i budynki; reszta z z13/z11 jak dotąd)
+                    if k == 'bd': eps = 0.012
                     if k == 'r4' and z < 13: continue
                     for part in parts:
                         pts = [PJ(*to_latlon(z, tx, ty, px, py, ext)) for px, py in part]
@@ -237,6 +239,9 @@ def build(out_path, bbox=None, core=None, log=print, regions=None):
            # nazwy: [nazwa, ranga, odcinek ulicy (jak w 'c')] – krótkie odcinki (< 60 m) pomijane; miejsca: [nazwa, ranga, x, y]
            'n': [[nm, rk, e] for nm, rk, pts in names if sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])) > .06 for e in [enc(pts)] if len(e) >= 4],
            'p': sorted(places.values(), key=lambda v: v[1])}
+    # (budynki w osobnym pliku <podkład>_bd.json – kilka MB; strona pobiera go dopiero przy dużym przybliżeniu własnego podkładu)
+    bd = res['c'].pop('bd', None)
+    if bd and out_path.endswith('/base.json'): json.dump({'q': Q, 'c': {'bd': bd}}, open(out_path[:-5] + '_bd.json', 'w', encoding='utf-8'), separators=(',', ':'))
     json.dump(res, open(out_path, 'w', encoding='utf-8'), separators=(',', ':'))
     log('Podkład mapy: %s (%d KB)' % (', '.join('%s=%d' % (k, len(v)) for k, v in sorted(out.items())), os.path.getsize(out_path) // 1024))
     return res
