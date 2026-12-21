@@ -812,8 +812,10 @@
   50–90 ms na rysowanie, długie zadania do 170 ms; w trakcie gestu podkład przeskakiwał między rozmytym zastępczym a ostrym. Teraz kafelki
   głównej mapy to osobne `<img>` w warstwach poziomów (`#mapTiles > div`, `TL`, `tlUpdate`/`tlFill`/`tlPrune`): w ruchu zmienia się tylko
   `transform` warstw (kompozytor), obrazki dekodowane `img.decode()` przed wstawieniem, wejście animacją CSS; poprzednie poziomy pod spodem,
-  aż bieżący pokryje widok, zapas z−3 dla 4× większego obszaru. Płótno tylko dla własnego podkładu (kafelki niedostępne); Połączenia dalej
-  drawTiles na płótnie. NIE wracać do rysowania kafelków głównej mapy na płótnie. Kafelki biorą widok z `MAP.vbS` (ten sam, co viewBox linii) –
+  aż bieżący pokryje widok, zapas z−3 dla 4× większego obszaru. Płótno tylko dla własnego podkładu (kafelki niedostępne albo tOSM).
+  WSZYSTKIE mapy tak samo: wspólny kod `tlLayer(T,…)`, instancje `tlNew` – Mapa `TL` (#mapTiles), Połączenia `JTL` (#jpTiles, `jpTiles`, płótno
+  #jpCv tylko trasa i punkty, widok z `JP.vbC`); dawne drawTiles/tileImg usunięte; NetworkMaker – Leaflet (też osobne kafelki). Nowa mapa
+  z kafelkami – nowa instancja tlNew, nie własne rysowanie. NIE wracać do rysowania kafelków na płótnie. Test Połączeń: t/zoom/jpz.js. Kafelki biorą widok z `MAP.vbS` (ten sam, co viewBox linii) –
   `MAP.vb` zmienia się w zoomMap przed narysowaniem klatki (z `MAP.vb` kafelki były w pojedynczych klatkach przesunięte o 10–70 px).
   Testy w t/zoom (NODE_PATH=$(npm root -g), serwer na :8765): zalign (rozjazd kafelek–linie w każdej klatce ≤ 0,12 px, także 390×844 DPR 3), zcover (punkty mapy bez wczytanego kafelka w każdej
   klatce szybkiego przybliżania i gestu dwoma palcami – 0), zperf/zprof (długie zadania w trakcie przybliżania – 0). Uwaga: w kontenerze

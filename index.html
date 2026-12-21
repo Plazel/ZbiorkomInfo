@@ -2317,9 +2317,9 @@ html.gsOff:not(.gsShowOff) header.top .themebar{margin-left:auto!important}
 /* (12.2026: przycisk zamiany A↔B w wierszu nagłówka „Wyszukaj połączenie”, pola A i B na całą szerokość karty) */
 .jpHd{display:flex;align-items:center;justify-content:space-between;gap:12px}.jpHd>h2{margin-bottom:0}.jpHd+.jpPts{margin-top:14px}
 .jpPts{grid-template-columns:minmax(0,1fr)!important}.jpHd .jpSwap{flex:none}
-#mapTiles{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:0}#mapTiles>div{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-#mapTiles img{position:absolute;display:block;max-width:none;max-height:none;border:0;animation:tlIn .18s ease-out}@keyframes tlIn{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){#mapTiles img{animation:none}}
+.tlHost{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:0}#jpTiles{overflow:hidden}.tlHost>div{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.tlHost img{position:absolute;display:block;max-width:none;max-height:none;border:0;animation:tlIn .18s ease-out}@keyframes tlIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tlHost img{animation:none}}
 .chip.small.inl.inl.nt{width:2.3958em!important;min-width:0!important;padding:0!important;border-radius:50%!important}
 </style>
 </head>
@@ -2762,7 +2762,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1797542989;
+const APP_BUILD=1797892436;
 async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
   const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
@@ -4473,7 +4473,7 @@ function previewVB(){if(!MAP.vbC){applyVB();return}
   else if(live)cv.style.transform='';else cv.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) scale(${kb.toFixed(4)})`;
   svg.style.transform='';svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};if(TL.on)tlUpdate(true);clipLines();   // (kafelki: tylko transform warstw)
   symsZoom();if(typeof VEH!=='undefined'&&VEH.on)drawVehs();   // (od razu, nie w następnej klatce – inaczej przez jedną klatkę w złej skali: miganie)
-  if(!MAP.pvRaf)MAP.pvRaf=requestAnimationFrame(()=>{MAP.pvRaf=0;if(live&&!TL.on&&!(MAP.baseMs>20)){MAP.baseT=performance.now();const t=performance.now();TILES.noReq=true;try{drawBase()}finally{TILES.noReq=false}const ms=performance.now()-t;MAP.baseMs=MAP.baseMs==null?ms:MAP.baseMs*.8+ms*.2;MAP.vbB={...MAP.vb}}
+  if(!MAP.pvRaf)MAP.pvRaf=requestAnimationFrame(()=>{MAP.pvRaf=0;if(live&&!TL.on&&!(MAP.baseMs>20)){MAP.baseT=performance.now();const t=performance.now();drawBase();const ms=performance.now()-t;MAP.baseMs=MAP.baseMs==null?ms:MAP.baseMs*.8+ms*.2;MAP.vbB={...MAP.vb}}
     updatePar();if(typeof RUN!=='undefined'&&RUN.d)drawVeh()});
   // names and symbols keep their size on screen, so while zooming they are hidden until the map is drawn again
   svg.classList.toggle('zooming',Math.abs(k-1)>.02);
@@ -4510,137 +4510,80 @@ const ORTO_URL=(z,x,y)=>{const lon=x/2**z*360-180,lat=180/Math.PI*Math.atan(Math
     :`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`};
 const TILE_URL=(st,z,x,y)=>st==='orto'?ORTO_URL(z,x,y):CARTO_KEY?`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/${st}/${z}/${x}/${y}${(window.devicePixelRatio||1)>1?'@2x':''}.png${CARTO_Q}`
   :`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
-const TILES={c:new Map(),ok:0,bad:0};
+const TILES={ok:0,bad:0};
 const PJC=Math.cos(54.45*Math.PI/180)*1000;
 const tLon=(x,z)=>x/2**z*360-180,tLat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(Math.sinh(n))};
-function tileImg(st,z,x,y){const k=st+'/'+z+'/'+x+'/'+y;let t=TILES.c.get(k);if(t&&t.ok){TILES.c.delete(k);TILES.c.set(k,t)}   // (ostatnio użyte na końcu: usuwane najdawniej oglądane)
-  
-  if(!t){const img=new Image();if(st!=='orto')img.crossOrigin='anonymous';t={img,ok:false};TILES.c.set(k,t);
-    img.onload=()=>{t.ok=true;t.lt=performance.now();TILES.ok++;cancelAnimationFrame(TILES.raf);TILES.raf=requestAnimationFrame(()=>{drawBase();if(typeof JP!=='undefined'&&JP.open)jpDraw()})};img.onerror=()=>{TILES.bad++;TILES.c.delete(k)};img.src=TILE_URL(st,z,x,y);
-    if(TILES.c.size>1600){const it=TILES.c.keys();for(let i=0;i<300;i++)TILES.c.delete(it.next().value)}}
-  return t}
-/* (podkład mapy do wyboru w ustawieniach: CARTO, ortofotomapa, tOSM – własny podkład z danych OSM, dotąd tylko przy braku dostępu do CARTO; wybór
-   zapamiętany na urządzeniu, ten sam dla Mapy i Połączeń) */
-function mapBaseGet(){let b='carto';try{b=localStorage.getItem('zi.mapBase')||'carto'}catch(e){}return ['carto','orto','tosm'].includes(b)?b:'carto'}
-function mapBaseSeg(){const b=MAP.bgK||mapBaseGet();document.querySelectorAll('[data-mbase]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mbase===b)))}
-function mapSetBase(b){MAP.bgK=b;MAP.orto=b==='orto';try{localStorage.setItem('zi.mapBase',b)}catch(e){}mapBaseSeg();MAP.attrK=null;
-  const ob=document.getElementById('mapOrto');if(ob){const t=trS(MAP.orto?'Mapa':'Ortofotomapa');ob.title=t;ob.setAttribute('aria-label',t);ob.setAttribute('aria-pressed',MAP.orto)}
-  drawBase();try{if(typeof JP!=='undefined'&&JP.open)jpDraw()}catch(e){}}
-function drawTiles(ctx,s,ox,oy,cw,ch,cs,own='m'){
-  if(MAP.bgK==='tosm')return false;   // (tOSM wybrany w ustawieniach: własny podkład)
-  // (kafelki z widoków już opuszczonych – np. pośrednie powiększenia przy szybkim przybliżaniu – są przerywane: inaczej zajmowały
-  //  połączenia z serwerem i kafelki bieżącego widoku czekały za nimi, podkład długo „doganiał” powiększenie – Amsterdam)
-  // (w trakcie przybliżania podkład rysowany w każdej klatce tylko z kafelków już wczytanych – nowe dopiero po zatrzymaniu ruchu;
-  //  wcześniej każda klatka zamawiała kafelki pośrednich powiększeń, ~150 przy jednym przybliżeniu)
-  if(TILES.bad>6&&!TILES.ok)return false;   // tiles blocked here (no network or not allowed): the drawn base instead
-  /* (12.2026 – przyczyna migania podkładu przy szybkim przybliżaniu/oddalaniu: przy więcej niż 200 kafelkach w widoku funkcja zwracała false
-      i drawBase rysowało własny podkład wektorowy (MAP.bm) – po powiększeniu płótna o margines (BASE_M, 2,25× powierzchni) zdarzało się to
-      na dużych ekranach przy każdym zaokrągleniu powiększenia w górę. Teraz poziom kafelków obniżany, aż się mieszczą; własny podkład tylko
-      gdy kafelków nie da się wczytać wcale) */
-  let z=Math.max(2,Math.min(19,Math.round(Math.log2(360*PJC/(256*s)))));
-  {const cnt=zz=>{const nn=2**zz,X=l=>Math.floor((l+180)/360*nn),Y=l=>{const r=l*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*nn)};
-     return (Math.min(nn-1,X((ox+cw*s)/PJC))-Math.max(0,X(ox/PJC))+1)*(Math.min(nn-1,Y(-(oy+ch*s)/1000))-Math.max(0,Y(-oy/1000))+1)};
-   while(z>2&&cnt(z)>200)z--}
-  const n=2**z,now=performance.now();
-  /* (w ruchu kafelki zamawiane, gdy poziom powiększenia nie zmienia się od 120 ms – przy dłuższym przybliżaniu i przy przesuwaniu
-      dochodzą w trakcie ruchu, a nie dopiero po zatrzymaniu; pośrednie poziomy szybkiego przybliżania dalej pomijane) */
-  const zs=(TILES.zs=TILES.zs||{})[own]||(TILES.zs[own]={z:-1,t:0});if(zs.z!==z){zs.z=z;zs.t=now}
-  const nr=TILES.noReq&&now-zs.t<120;const cur=nr?-1:((TILES.cur=TILES.cur||{})[own]=(TILES.seq=(TILES.seq||0)+1));
-  const lon0=ox/PJC,lon1=(ox+cw*s)/PJC,lat0=-oy/1000,lat1=-(oy+ch*s)/1000;
-  const tx=l=>Math.floor((l+180)/360*n),ty=l=>{const r=l*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
-  const x0=Math.max(0,tx(lon0)),x1=Math.min(n-1,tx(lon1)),y0=Math.max(0,ty(lat0)),y1=Math.min(n-1,ty(lat1));
-  if((x1-x0+1)*(y1-y0+1)>200)return false;
-  const dark=(()=>{const c=cs.getPropertyValue('--bg').trim();const m=c.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);return m?(parseInt(m[1],16)+parseInt(m[2],16)+parseInt(m[3],16))<300:false})();
-  const st=MAP.orto?'orto':CARTO_KEY?(dark?'dark_all':'rastertiles/voyager'):'osm';ctx.save();ctx.imageSmoothingQuality='high';let fade=false;
-  // (kolory podkładu OSM filtrem CSS na całym płótnie – na karcie graficznej; filtr rysowania na płótnie (ctx.filter) liczony jest przy
-  // każdym rysowaniu na procesorze i przy przesuwaniu mapy nie nadążał)
-  TILES.css=MAP.orto?(dark?'brightness(.6) saturate(.8)':'brightness(.8) saturate(.9)'):CARTO_KEY?'':dark?'invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)':'saturate(.65) brightness(1.04)';
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
-    const X0=tLon(x,z)*PJC,X1=tLon(x+1,z)*PJC,Y0=-tLat(y,z)*1000,Y1=-tLat(y+1,z)*1000;
-    const t=nr?(TILES.c.get(st+'/'+z+'/'+x+'/'+y)||{ok:false}):tileImg(st,z,x,y);if(!nr)t['w'+own]=cur;
-    const a=t.ok?Math.min(1,(now-(t.lt||0))/180):0;
-    if(a<1){
-      // until it arrives (and while it fades in): the same place from a coarser tile already loaded, and over it the finer tiles
-      // already loaded (przy oddalaniu – kafelki poprzedniego poziomu; bez nich puste pola do czasu wczytania)
-      for(let d=1;d<=4&&z-d>=0;d++){const zz=z-d,f=2**d,px=Math.floor(x/f),py=Math.floor(y/f);const p=TILES.c.get(st+'/'+zz+'/'+px+'/'+py);
-        if(p&&p.ok){const sz=p.img.naturalWidth/f;ctx.drawImage(p.img,(x-px*f)*sz,(y-py*f)*sz,sz,sz,X0,Y0,X1-X0+s*.6,Y1-Y0+s*.6);break}}
-      for(let d=1;d<=2&&z+d<=19;d++){const f=2**d,zz=z+d;for(let i=0;i<f;i++)for(let j=0;j<f;j++){const cx=x*f+i,cy=y*f+j,c=TILES.c.get(st+'/'+zz+'/'+cx+'/'+cy);
-        if(c&&c.ok){const a0=tLon(cx,zz)*PJC,a1=tLon(cx+1,zz)*PJC,b0=-tLat(cy,zz)*1000,b1=-tLat(cy+1,zz)*1000;ctx.drawImage(c.img,a0,b0,a1-a0+s*.6,b1-b0+s*.6)}}}}
-    // (nowy kafelek pojawia się łagodnie, 180 ms, na tle zastępczego – bez „wskakiwania” ostrego obrazu)
-    if(t.ok){if(a<1){ctx.globalAlpha=a;fade=true}ctx.drawImage(t.img,X0,Y0,X1-X0+s*.6,Y1-Y0+s*.6);ctx.globalAlpha=1}}
-  ctx.restore();
-  /* (zapas na oddalanie: kafelki 3 poziomy grubsze dla obszaru 4× większego niż widok – kilka sztuk; przy oddalaniu poza wczytany
-      obszar jest pod spodem ich obraz zamiast pustego tła) */
-  if(!nr&&z>5){const zc=z-3,nc=2**zc,cx=(lon0+lon1)/2,cy=(lat0+lat1)/2,dx=(lon1-lon0)*2,dy=(lat0-lat1)*2,
-      X=l=>Math.floor((l+180)/360*nc),Y=l=>{const r=l*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*nc)};
-    for(let x=Math.max(0,X(cx-dx));x<=Math.min(nc-1,X(cx+dx));x++)for(let y=Math.max(0,Y(cy+dy));y<=Math.min(nc-1,Y(cy-dy));y++)tileImg(st,zc,x,y)['w'+own]=cur}
-  if(fade){const F=TILES.fr=TILES.fr||{};cancelAnimationFrame(F[own]);F[own]=requestAnimationFrame(()=>{F[own]=0;if(own==='j'){if(typeof JP!=='undefined'&&JP.open&&!JP.praf)jpDraw(true)}else if(!MAP.pvRaf)drawBase()})}
-  if(!nr)TILES.c.forEach((t,k)=>{if(t.ok)return;const C=TILES.cur;if(Object.keys(C).some(o=>t['w'+o]===C[o]))return;t.img.onload=t.img.onerror=null;t.img.src='';TILES.c.delete(k)});
-  return true}
 /* (12.2026, przyczyna przycięć i przeskoków przy przybliżaniu – pomiar: drawTiles 50–90 ms na jedno rysowanie): kafelki podkładu były
    rysowane na jednym płótnie, przerysowywanym w całości przy każdym wczytanym kafelku, w klatkach przenikania i co 120 ms w trakcie gestu
    (do tego przekazanie całego płótna do kompozytora). Teraz każdy kafelek to osobny obrazek <img> (dekodowany poza wątkiem strony),
    w warstwie swojego poziomu powiększenia (#mapTiles > div); w ruchu zmienia się tylko `transform` warstw (kompozytor, bez rysowania),
    nowy kafelek wchodzi animacją przezroczystości. Poprzednie poziomy zostają pod spodem, aż bieżący pokryje widok; zapas na oddalanie –
-   poziom z−3 dla obszaru 4× większego. Płótno #mapBase tylko dla własnego podkładu (gdy kafelków nie da się wczytać). Połączenia – bez zmian
-   (drawTiles na płótnie). */
-const TL={lv:new Map(),cur:null,st:'',zs:{z:-1,t:0},on:false};
-function tlHost(){let e=document.getElementById('mapTiles');if(!e){const cv=document.getElementById('mapBase');if(!cv)return null;e=document.createElement('div');e.id='mapTiles';e.setAttribute('aria-hidden','true');cv.after(e)}return e}
+   poziom z−3 dla obszaru 4× większego. Płótno #mapBase tylko dla własnego podkładu (gdy kafelków nie da się wczytać albo wybrany tOSM).
+   Połączenia – ta sama warstwa (JTL, jpTiles); dawne drawTiles na płótnie usunięte. */
+/* jedna warstwa kafelków dla każdej mapy z kafelkami (Mapa – TL, Połączenia – JTL): tlNew(id elementu, element, przed którym go wstawić, co rysować przy braku kafelków) */
+function tlNew(id,before,fail){return {id,before,fail,lv:new Map(),cur:null,st:'',key:'',zs:{z:-1,t:0},on:false}}
+const TL=tlNew('mapTiles','mapBase',()=>drawBase()),JTL=tlNew('jpTiles','jpCv',()=>jpDraw());
+/* Połączenia: ta sama warstwa kafelków; widok z JP.vbC (narysowany na płótnie trasy w tej samej klatce) */
+function jpTiles(moving){const v=JP.vbC||JP.vb;if(!v)return false;const {W,H}=jpView();return tlLayer(JTL,moving,W,H,v.s,v.cx-W*v.s/2,v.cy-H*v.s/2,()=>{if(JP.open)jpTiles(true)})}
+function tlHost(T){let e=document.getElementById(T.id);if(!e){const b=document.getElementById(T.before);if(!b)return null;e=document.createElement('div');e.id=T.id;e.className='tlHost';e.setAttribute('aria-hidden','true');b.before(e)}return e}
 function tlDrop(t){t.dead=true;t.img.onload=t.img.onerror=null;if(!t.ok)t.img.src='';t.img.remove()}
-function tlKill(L){L.t.forEach(tlDrop);L.t.clear();L.el.remove();TL.lv.delete(L.z);if(TL.cur===L)TL.cur=null}
-function tlClear(){TL.lv.forEach(tlKill);TL.cur=null;TL.on=false;const e=document.getElementById('mapTiles');if(e)e.hidden=true}
+function tlKill(T,L){L.t.forEach(tlDrop);L.t.clear();L.el.remove();T.lv.delete(L.z);if(T.cur===L)T.cur=null}
+function tlClear(T){T.lv.forEach(L=>tlKill(T,L));T.cur=null;T.on=false;const e=document.getElementById(T.id);if(e)e.hidden=true}
 function tlPlace(L,s,ox,oy){const t=`translate(${((L.ox0-ox)/s).toFixed(2)}px,${((L.oy0-oy)/s).toFixed(2)}px) scale(${(L.s0/s).toFixed(5)})`;if(L.tr!==t){L.el.style.transform=t;L.tr=t}}
 function tlRange(z,lon0,lon1,lat0,lat1,b){const n=2**z,X=l=>Math.floor((l+180)/360*n),Y=l=>{const r=Math.max(-85,Math.min(85,l))*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
   return [Math.max(0,X(lon0)-b),Math.min(n-1,X(lon1)+b),Math.max(0,Y(lat0)-b),Math.min(n-1,Y(lat1)+b)]}
-function tlFill(L,r){const [x0,x1,y0,y1]=r,z=L.z,st=TL.st;
+function tlFill(T,L,r){const [x0,x1,y0,y1]=r,z=L.z,st=T.st;
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=x+'/'+y;if(L.t.has(k))continue;
     const img=new Image();img.alt='';img.draggable=false;img.decoding='async';if(st!=='orto')img.crossOrigin='anonymous';
     const X0=tLon(x,z)*PJC,X1=tLon(x+1,z)*PJC,Y0=-tLat(y,z)*1000,Y1=-tLat(y+1,z)*1000,l=(X0-L.ox0)/L.s0,tp=(Y0-L.oy0)/L.s0;
     img.style.cssText=`left:${l.toFixed(2)}px;top:${tp.toFixed(2)}px;width:${((X1-L.ox0)/L.s0-l+1).toFixed(2)}px;height:${((Y1-L.oy0)/L.s0-tp+1).toFixed(2)}px`;   // (+1 px zakładki – bez szczelin między kafelkami także przy skali warstwy < 1)
     const t={img,ok:false};L.t.set(k,t);
-    img.onload=()=>{img.onload=null;const show=()=>{if(t.dead)return;t.ok=true;t.lt=performance.now();TILES.ok++;L.el.appendChild(img);tlSoon(220)};
+    img.onload=()=>{img.onload=null;const show=()=>{if(t.dead)return;t.ok=true;t.lt=performance.now();TILES.ok++;L.el.appendChild(img);tlSoon(T,220)};
       img.decode?img.decode().then(show,show):show()};   // (dekodowanie poza wątkiem strony, przed wstawieniem – bez przycięcia przy pierwszym rysowaniu)
-    img.onerror=()=>{if(t.dead)return;t.dead=true;TILES.bad++;L.t.delete(k);if(TILES.bad>6&&!TILES.ok)drawBase()};
+    img.onerror=()=>{if(t.dead)return;t.dead=true;TILES.bad++;L.t.delete(k);if(TILES.bad>6&&!TILES.ok)T.fail()};
     img.src=TILE_URL(st,z,x,y)}}
-function tlSoon(ms){clearTimeout(TL.pt);TL.pt=setTimeout(tlPrune,ms||0)}
+function tlSoon(T,ms){clearTimeout(T.pt);T.pt=setTimeout(()=>tlPrune(T),ms||0)}
 /* poprzednie poziomy usuwane, gdy bieżący pokrywa cały widok (wszystkie kafelki wczytane i po animacji wejścia) */
-function tlPrune(){const C=TL.cur;if(!C||!C.vr)return;const [x0,x1,y0,y1]=C.vr,now=performance.now();
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const t=C.t.get(x+'/'+y);if(!t||!t.ok)return;if(now-t.lt<200){tlSoon(220-(now-t.lt));return}}
-  TL.lv.forEach(L=>{if(L!==C&&!L.bd)tlKill(L)})}
-function tlUpdate(moving){const host=tlHost();if(!host||!MAP.vb)return false;
-  if(TILES.bad>6&&!TILES.ok||(MAP.bgK||mapBaseGet())==='tosm'){tlClear();return false}   // (kafelki niedostępne albo wybrany tOSM – własny podkład na płótnie)
-  if(!moving||!TL.st){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),m=c.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i),dark=m?(parseInt(m[1],16)+parseInt(m[2],16)+parseInt(m[3],16))<300:false;
+function tlPrune(T){const C=T.cur;if(!C||!C.vr)return;const [x0,x1,y0,y1]=C.vr,now=performance.now();
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const t=C.t.get(x+'/'+y);if(!t||!t.ok)return;if(now-t.lt<200){tlSoon(T,220-(now-t.lt));return}}
+  T.lv.forEach(L=>{if(L!==C&&!L.bd)tlKill(T,L)})}
+/* widok: bw×bh px pola mapy, s jednostek mapy na px, (ox,oy) – lewy górny róg pola w jednostkach mapy; again – ponowne wywołanie po czasie */
+function tlLayer(T,moving,bw,bh,s,ox,oy,again){const host=tlHost(T);if(!host)return false;
+  if(TILES.bad>6&&!TILES.ok||(MAP.bgK||mapBaseGet())==='tosm'){tlClear(T);return false}   // (kafelki niedostępne albo wybrany tOSM – własny podkład na płótnie)
+  if(!moving||!T.st){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),m=c.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i),dark=m?(parseInt(m[1],16)+parseInt(m[2],16)+parseInt(m[3],16))<300:false;
     const st=MAP.orto?'orto':CARTO_KEY?(dark?'dark_all':'rastertiles/voyager'):'osm',key=st+'|'+((window.devicePixelRatio||1)>1);
     TILES.css=MAP.orto?(dark?'brightness(.6) saturate(.8)':'brightness(.8) saturate(.9)'):CARTO_KEY?'':dark?'invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)':'saturate(.65) brightness(1.04)';
     if(host.style.filter!==TILES.css)host.style.filter=TILES.css;
-    if(key!==TL.key){tlClear();TL.key=key}TL.st=st}
-  host.hidden=false;TL.on=true;
-  const [bw,bh]=elWH(document.getElementById('mapRot')),v=MAP.vbS||MAP.vb,s=Math.max(v.w/bw,v.h/bh),ox=v.x-(bw*s-v.w)/2,oy=v.y-(bh*s-v.h)/2;
-  TL.lv.forEach(L=>tlPlace(L,s,ox,oy));
+    if(key!==T.key){tlClear(T);T.key=key}T.st=st}
+  host.hidden=false;T.on=true;
+  T.lv.forEach(L=>tlPlace(L,s,ox,oy));
   const lon0=ox/PJC,lon1=(ox+bw*s)/PJC,lat0=-oy/1000,lat1=-(oy+bh*s)/1000;
   let z=Math.max(2,Math.min(19,Math.round(Math.log2(360*PJC/(256*s)))));
   const cnt=zz=>{const r=tlRange(zz,lon0,lon1,lat0,lat1,0);return (r[1]-r[0]+1)*(r[3]-r[2]+1)};while(z>2&&cnt(z)>120)z--;
   /* w ruchu kafelki zamawiane dopiero, gdy poziom stoi ≥ 120 ms (pośrednie poziomy szybkiego przybliżania pomijane – do tego czasu
      widać skalowane kafelki poprzedniego poziomu i zapasowego z−3) */
-  const now=performance.now();if(TL.zs.z!==z){TL.zs.z=z;TL.zs.t=now}
-  if(moving&&TL.cur&&now-TL.zs.t<120){if(!TL.zw){TL.zw=setTimeout(()=>{TL.zw=0;if(MAP.vb&&TL.on)tlUpdate(true)},130)}   /* (widok – MAP.vbS, ten sam co w viewBox linii: zoomMap zmienia MAP.vb przed rysowaniem klatki) */return true}
-  const mk=zz=>{let L=TL.lv.get(zz);if(!L){const el=document.createElement('div');host.appendChild(el);L={z:zz,el,t:new Map(),s0:s,ox0:ox,oy0:oy,tr:''};TL.lv.set(zz,L);tlPlace(L,s,ox,oy)}return L};
-  const C=mk(z);TL.cur=C;C.vr=tlRange(z,lon0,lon1,lat0,lat1,0);
-  TL.lv.forEach(L=>L.bd=false);
-  let B=null;if(z>5){B=mk(z-3);B.bd=true;const cx=(lon0+lon1)/2,cy=(lat0+lat1)/2,dx=(lon1-lon0)*2,dy=(lat0-lat1)*2;B.vr=tlRange(z-3,cx-dx,cx+dx,cy+dy,cy-dy,0);tlFill(B,B.vr)}
-  tlFill(C,tlRange(z,lon0,lon1,lat0,lat1,moving?0:1));
+  const now=performance.now();if(T.zs.z!==z){T.zs.z=z;T.zs.t=now}
+  if(moving&&T.cur&&now-T.zs.t<120){if(!T.zw)T.zw=setTimeout(()=>{T.zw=0;if(T.on)again()},130);return true}
+  const mk=zz=>{let L=T.lv.get(zz);if(!L){const el=document.createElement('div');host.appendChild(el);L={z:zz,el,t:new Map(),s0:s,ox0:ox,oy0:oy,tr:''};T.lv.set(zz,L);tlPlace(L,s,ox,oy)}return L};
+  const C=mk(z);T.cur=C;C.vr=tlRange(z,lon0,lon1,lat0,lat1,0);
+  T.lv.forEach(L=>L.bd=false);
+  let B=null;if(z>5){B=mk(z-3);B.bd=true;const cx=(lon0+lon1)/2,cy=(lat0+lat1)/2,dx=(lon1-lon0)*2,dy=(lat0-lat1)*2;B.vr=tlRange(z-3,cx-dx,cx+dx,cy+dy,cy-dy,0);tlFill(T,B,B.vr)}
+  tlFill(T,C,tlRange(z,lon0,lon1,lat0,lat1,moving?0:1));
   // kolejność: bieżący na wierzchu, pozostałe – drobniejsze nad grubszymi
-  TL.lv.forEach(L=>{const zi=L===C?'60':String(L.z);if(L.el.style.zIndex!==zi)L.el.style.zIndex=zi});
+  T.lv.forEach(L=>{const zi=L===C?'60':String(L.z);if(L.el.style.zIndex!==zi)L.el.style.zIndex=zi});
   if(!moving){   // kafelki daleko poza widokiem usuwane; najwyżej 5 poziomów (najdalsze od bieżącego najpierw)
-    TL.lv.forEach(L=>{const r=L===C?tlRange(z,lon0,lon1,lat0,lat1,2):L===B?[B.vr[0]-1,B.vr[1]+1,B.vr[2]-1,B.vr[3]+1]:null;if(!r)return;
+    T.lv.forEach(L=>{const r=L===C?tlRange(z,lon0,lon1,lat0,lat1,2):L===B?[B.vr[0]-1,B.vr[1]+1,B.vr[2]-1,B.vr[3]+1]:null;if(!r)return;
       L.t.forEach((t,k)=>{const i=k.indexOf('/'),x=+k.slice(0,i),y=+k.slice(i+1);if(x<r[0]||x>r[1]||y<r[2]||y>r[3]){tlDrop(t);L.t.delete(k)}})});
-    const o=[...TL.lv.values()].filter(L=>L!==C&&L!==B).sort((a,b)=>Math.abs(b.z-z)-Math.abs(a.z-z));while(TL.lv.size>5&&o.length)tlKill(o.shift());
-    tlSoon(0)}
+    const o=[...T.lv.values()].filter(L=>L!==C&&L!==B).sort((a,b)=>Math.abs(b.z-z)-Math.abs(a.z-z));while(T.lv.size>5&&o.length)tlKill(T,o.shift());
+    tlSoon(T,0)}
   return true}
+/* Mapa: widok z MAP.vbS – ten sam co w viewBox linii (zoomMap zmienia MAP.vb przed rysowaniem klatki; z MAP.vb kafelki były w pojedynczych klatkach przesunięte) */
+function tlUpdate(moving){if(!MAP.vb)return false;const [bw,bh]=elWH(document.getElementById('mapRot')),v=MAP.vbS||MAP.vb,s=Math.max(v.w/bw,v.h/bh);
+  return tlLayer(TL,moving,bw,bh,s,v.x-(bw*s-v.w)/2,v.y-(bh*s-v.h)/2,()=>{if(MAP.vb)tlUpdate(true)})}
 const BASE_M=.25;   /* (margines płótna podkładu – #mapBase inset:-25%, width:150%) */
 function drawBase(){
   const cv=document.getElementById('mapBase');if(!cv)return;
-  if(MAP.view!=='osm'||!MAP.vb){if(cv.width)cv.width=0;tlClear();return}
+  if(MAP.view!=='osm'||!MAP.vb){if(cv.width)cv.width=0;tlClear(TL);return}
   {const v=MAP.vb,lo=(v.x+v.w/2)/PJC,la=-(v.y+v.h/2)/1000,k=MAP.orto?(la>48.95&&la<54.95&&lo>14.05&&lo<24.2?'g':'e'):MAP.bgK==='tosm'?'t':'c';   /* (podpis źródła podkładu – ortofotomapa: GUGiK w Polsce, Esri poza nią; zmieniany tylko przy zmianie) */
    if(k!==MAP.attrK){MAP.attrK=k;const oa=document.getElementById('ortoAttr'),ca=document.getElementById('cartoAttr');if(ca)ca.hidden=k!=='c'||!CARTO_KEY;if(oa)oa.innerHTML=k==='g'?', ortofotomapa: © <a href="https://www.geoportal.gov.pl" target="_blank" rel="noopener">GUGiK</a>':k==='e'?', zdjęcia: © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics':''}}
   if(tlUpdate(false)){if(cv.width)cv.width=0;if(cv.style.transform)cv.style.transform='';if(cv.style.filter)cv.style.filter='';MAP.vbB={...MAP.vb};return}   // (kafelki jako obrazki – płótno puste)
@@ -13920,7 +13863,7 @@ function jpClamp(){const v=JP.vb;if(!v)return;if(!JP.cb||JP.cbC!==city){const [a
 function jpPreview(){jpClamp();const C=JP.vbC,v=JP.vb,cv=document.getElementById('jpCv');if(!C||!v){jpDraw();return}
   /* (mapa rysowana na nowo w każdej klatce ruchu – z kafelków już wczytanych, bez pustych brzegów i rozmytego powiększenia; tylko gdy
       rysowanie trwa ponad 20 ms – dawne przesuwanie i skalowanie obrazu do zatrzymania) */
-  if(!(JP.ms>20)){if(!JP.praf)JP.praf=requestAnimationFrame(()=>{JP.praf=0;const t=performance.now();TILES.noReq=true;try{jpDraw(true)}finally{TILES.noReq=false}const ms=performance.now()-t;JP.ms=JP.ms==null?ms:JP.ms*.8+ms*.2});
+  if(JTL.on||!(JP.ms>20)){if(!JP.praf)JP.praf=requestAnimationFrame(()=>{JP.praf=0;const t=performance.now();jpDraw(true);const ms=performance.now()-t;JP.ms=JP.ms==null?ms:JP.ms*.8+ms*.2});
     clearTimeout(JP.cmt);JP.cmt=setTimeout(()=>{JP.cmt=0;jpDraw()},140);return}
   const k=C.s/v.s;if(k>4||k<.25){jpDraw();return}
   if(!JP.praf)JP.praf=requestAnimationFrame(()=>{JP.praf=0;const v2=JP.vb,k2=C.s/v2.s;cv.style.transform=`translate(${((C.cx-v2.cx)/v2.s).toFixed(1)}px,${((C.cy-v2.cy)/v2.s).toFixed(1)}px) scale(${k2.toFixed(4)})`});
@@ -13929,10 +13872,10 @@ function jpDraw(live){const cv=document.getElementById('jpCv');if(!JP.open||!cv)
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   if(!JP.vb)jpFit();jpClamp();const v=JP.vb,s=v.s;JP.vbC={...v};const ox=v.cx-W*s/2,oy=v.cy-H*s/2;
   const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
-  const cs=getComputedStyle(document.documentElement);ctx.fillStyle=cs.getPropertyValue('--bm-land').trim();ctx.fillRect(0,0,cv.width,cv.height);
+  /* (12.2026: kafelki jak na Mapie – obrazki w warstwach pod płótnem (jpTiles), w ruchu tylko transform; płótno tylko trasa, punkty i – bez kafelków – własny podkład) */
+  const cs=getComputedStyle(document.documentElement),tiled=jpTiles(!!live);if(!tiled){ctx.fillStyle=cs.getPropertyValue('--bm-land').trim();ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.setTransform(dpr/s,0,0,dpr/s,-ox*dpr/s,-oy*dpr/s);ctx.lineJoin='round';ctx.lineCap='round';
   const B=MAP.bmc&&MAP.bmc[baseArea()];const zoomK=Math.min(1.6,Math.max(.55,.05/s));
-  const tiled=drawTiles(ctx,s,ox,oy,W,H,cs,'j');   // CARTO, as on the map (the drawn outline only where tiles cannot be had)
   if(B&&!tiled)BM_ORDER.forEach(([k,how,tok,w])=>{const p=B[k];if(!p)return;if(k==='bd'&&s>.02)return;if(k==='bd'){if(!B.bdC)return;const vx1=ox+W*s,vy1=oy+H*s;ctx.fillStyle=cs.getPropertyValue(tok).trim();for(const c of B.bdC)if(c.x1>=ox&&c.x0<=vx1&&c.y1>=oy&&c.y0<=vy1)ctx.fill(c.p);return}if(k==='r4'&&s>.03)return;if(k==='r3'&&s>.09)return;const col=cs.getPropertyValue(tok).trim();
     if(how==='fill'){ctx.fillStyle=col;ctx.fill(p)}else{ctx.strokeStyle=col;ctx.lineWidth=w*zoomK*s;ctx.stroke(p)}});
   /* (12.2026: trasa, kropki i A/B rysowane w pikselach ekranu – przy dużym przybliżeniu przekształcenie z jednostek mapy (współrzędne ~10⁴,
