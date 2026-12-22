@@ -2321,6 +2321,9 @@ html.gsOff:not(.gsShowOff) header.top .themebar{margin-left:auto!important}
 .tlHost img{position:absolute;display:block;max-width:none;max-height:none;border:0}
 
 .chip.small.inl.inl.nt{width:2.3958em!important;min-width:0!important;padding:0!important;border-radius:50%!important}
+/* pasek górny i dolny – stała własna warstwa kompozytora (will-change:opacity nie zmienia bloku zawierającego dla menu position:fixed);
+   bez niej pasek był doklejany do warstw mapy, które w trakcie przybliżania powstają i znikają – pasek z logo migał */
+header.top,nav.rail{will-change:opacity}
 </style>
 </head>
 <body>
@@ -5209,13 +5212,16 @@ const symCss=(x,y,k)=>`translate(${x}px,${y}px) scale(${k})${MAP.rot?` rotate(${
 function symSync(S,marks,k){if(MAP.symDG!==S){MAP.symDG=S;MAP.symD=new Map();S.replaceChildren()}
   /* (dwa przystanki w (prawie) tym samym miejscu – np. ten sam słupek pod dwiema nazwami w plikach dwóch przewoźników (Nowy Sącz): jeden symbol;
       dwa nałożone z przesunięciem o 1–2 px wyglądały jak ikona wychodząca z kwadratu) */
-  {const keep=[],R2=(5*k)**2;for(const m of marks){if(keep.some(q=>q.inner===m.inner&&(q.x-m.x)**2+(q.y-m.y)**2<R2))continue;keep.push(m)}marks=keep}const D=MAP.symD,seen=new Set(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  {const keep=[],R2=(5*k)**2;for(const m of marks){if(keep.some(q=>q.inner===m.inner&&(q.x-m.x)**2+(q.y-m.y)**2<R2))continue;keep.push(m)}marks=keep}const D=MAP.symD,seen=new Set();let red=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fresh=[];
   for(const m of marks){seen.add(m.key);let e=D.get(m.key);
     if(!e){const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','mss');S.appendChild(el);e={el,inner:null,tr:null};D.set(m.key,e);fresh.push([e,m])}
     const el=e.el;if(e.inner!==m.inner){e.inner=m.inner;sprSymSet(el,m.inner,()=>e.inner);}   /* (symbol jako obrazek – SPR; dawna treść zostaje do wczytania obrazka) */
     for(const [a,v] of [['data-gi',m.gi],['data-sn',m.sn],['data-sp',m.sp]])if(el.getAttribute(a)!==String(v))el.setAttribute(a,v);if(m.m)el.setAttribute('data-m','1');else el.removeAttribute('data-m');
     const t=symTr(m.x,m.y,k);if(e.tr!==t){el.setAttribute('transform',t);e.tr=t}Object.assign(e,{x:m.x,y:m.y,gi:m.gi,split:m.split})}
+  /* (animacja wejścia/wyjścia tylko przy kilku zmienionych symbolach – każda animacja to osobna warstwa kompozytora; po geście zmieniało się
+      ~250 symboli naraz → ~250 chwilowych warstw, przebudowa warstw mapy i miganie paska górnego na telefonie) */
+  if(!red){let gone=0;for(const key of D.keys())if(!seen.has(key))gone++;if(fresh.length+gone>8)red=true}
   if(!red)for(const [e,m] of fresh){   // (nowy peron w miejscu, gdzie był scalony przystanek: wychodzi z niego)
     const src=m.split?D.get('g'+m.gi):null,from=src&&!seen.has('g'+m.gi)?src:null;
     if(from)e.el.animate([{transform:symCss(from.x,from.y,k)},{transform:symCss(m.x,m.y,k)}],{duration:260,easing:'ease-out'});

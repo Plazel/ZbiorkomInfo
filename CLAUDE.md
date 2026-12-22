@@ -860,4 +860,9 @@
   symbol podmieniany `innerHTML` – to samo. Teraz tekst / dawna treść symbolu znika dopiero po zdarzeniu `load` obrazka (`sprSymSet`).
   W Chromium bez karty graficznej obrazek jest od razu – mignięcia nie widać w teście; t/zoom/zflick.js (klatki nagrania: piksele nazw
   i symboli, przebłyski całego obrazu A→B→A; BIG=1 duży zakres, TZ_DIR kafelki w kolorze poziomu, LAT opóźnienie kafelków).
+- **Miganie paska górnego z logo przy przybliżaniu (22.12, przyczyna – kompozytor)**: pasek (`position:fixed`) nie miał własnej warstwy i był
+  doklejany do warstw mapy, które w trakcie gestu powstają i znikają; do tego po każdym geście ~250 symboli przystanków z animacją
+  `el.animate` (każda animacja = osobna warstwa) – do 277 warstw naraz. Teraz `header.top,nav.rail{will-change:opacity}` (stała warstwa;
+  NIE transform/filter – menu w pasku są `position:fixed`), animacje symboli tylko przy ≤ 8 zmienionych symbolach. Wynik: ≤ 30 warstw,
+  jedna warstwa paska przez cały gest. Test: t/zoom/zlayers.js (NODE_PATH=$(npm root -g)).
 
