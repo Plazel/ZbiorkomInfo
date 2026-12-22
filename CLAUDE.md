@@ -811,7 +811,7 @@
   przerysowywanym w całości przy każdym wczytanym kafelku, w każdej klatce przenikania (180 ms) i co 120 ms w trakcie gestu – pomiar: drawTiles
   50–90 ms na rysowanie, długie zadania do 170 ms; w trakcie gestu podkład przeskakiwał między rozmytym zastępczym a ostrym. Teraz kafelki
   głównej mapy to osobne `<img>` w warstwach poziomów (`#mapTiles > div`, `TL`, `tlUpdate`/`tlFill`/`tlPrune`): w ruchu zmienia się tylko
-  `transform` warstw (kompozytor), obrazki dekodowane `img.decode()` przed wstawieniem, wejście animacją CSS; poprzednie poziomy pod spodem,
+  `transform` warstw (kompozytor), obrazki dekodowane `img.decode()` przed wstawieniem, nowy poziom pokazywany w całości naraz (`tlReveal`), bez przenikania kafelków; poprzednie poziomy pod spodem,
   aż bieżący pokryje widok, zapas z−3 dla 4× większego obszaru. Płótno tylko dla własnego podkładu (kafelki niedostępne albo tOSM).
   WSZYSTKIE mapy tak samo: wspólny kod `tlLayer(T,…)`, instancje `tlNew` – Mapa `TL` (#mapTiles), Połączenia `JTL` (#jpTiles, `jpTiles`, płótno
   #jpCv tylko trasa i punkty, widok z `JP.vbC`); dawne drawTiles/tileImg usunięte; NetworkMaker – Leaflet (też osobne kafelki). Nowa mapa
@@ -826,3 +826,8 @@
 - **Ustawienia mapy nie otwierały się (22.12, przyczyna)**: przy usuwaniu dawnego drawTiles wycięto fragment „od tileImg do drawTiles”, a po scaleniu
   z main leżały tam też `mapBaseGet`/`mapBaseSeg`/`mapSetBase` – otwarcie panelu rzucało `mapBaseSeg is not defined`. Przy wycinaniu bloku
   między dwoma znacznikami porównać listę funkcji przed i po (zniknąć mogą tylko zamierzone). Test: t/setmob.js (⋮ → Ustawienia na telefonie).
+- **„Spod podkładu przebija się inna warstwa” (22.12, przyczyna)**: przy zmianie poziomu kafelki nowego poziomu wchodziły pojedynczo, każdy
+  z przenikaniem 0,18 s, na powiększony poprzedni poziom – przez chwilę mozaika dwóch poziomów i prześwitujące stare napisy/szczegóły. Teraz nowy
+  poziom (gdy pod spodem coś już widać) jest ukryty (`L.hid`, visibility), dopóki nie ma wszystkich kafelków widoku (`tlFull`), najdłużej 1,5 s,
+  i pokazuje się naraz (`tlReveal`); kafelki bez animacji wejścia. Test: t/zoom/zvis.js (kafelki z numerem poziomu i kolorem – zrzuty klatek
+  szczypania, przesuwania i oddalania; w żadnej klatce dwa poziomy obok siebie w widoku poza krótkim zapasowym z−3 przy krawędzi).

@@ -2318,8 +2318,8 @@ html.gsOff:not(.gsShowOff) header.top .themebar{margin-left:auto!important}
 .jpHd{display:flex;align-items:center;justify-content:space-between;gap:12px}.jpHd>h2{margin-bottom:0}.jpHd+.jpPts{margin-top:14px}
 .jpPts{grid-template-columns:minmax(0,1fr)!important}.jpHd .jpSwap{flex:none}
 .tlHost{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:0}#jpTiles{overflow:hidden}.tlHost>div{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.tlHost img{position:absolute;display:block;max-width:none;max-height:none;border:0;animation:tlIn .18s ease-out}@keyframes tlIn{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.tlHost img{animation:none}}
+.tlHost img{position:absolute;display:block;max-width:none;max-height:none;border:0}
+
 .chip.small.inl.inl.nt{width:2.3958em!important;min-width:0!important;padding:0!important;border-radius:50%!important}
 </style>
 </head>
@@ -4532,7 +4532,7 @@ const TL=tlNew('mapTiles','mapBase',()=>drawBase()),JTL=tlNew('jpTiles','jpCv',(
 function jpTiles(moving){const v=JP.vbC||JP.vb;if(!v)return false;const {W,H}=jpView();return tlLayer(JTL,moving,W,H,v.s,v.cx-W*v.s/2,v.cy-H*v.s/2,()=>{if(JP.open)jpTiles(true)})}
 function tlHost(T){let e=document.getElementById(T.id);if(!e){const b=document.getElementById(T.before);if(!b)return null;e=document.createElement('div');e.id=T.id;e.className='tlHost';e.setAttribute('aria-hidden','true');b.before(e)}return e}
 function tlDrop(t){t.dead=true;t.img.onload=t.img.onerror=null;if(!t.ok)t.img.src='';t.img.remove()}
-function tlKill(T,L){L.t.forEach(tlDrop);L.t.clear();L.el.remove();T.lv.delete(L.z);if(T.cur===L)T.cur=null}
+function tlKill(T,L){clearTimeout(L.ht);L.t.forEach(tlDrop);L.t.clear();L.el.remove();T.lv.delete(L.z);if(T.cur===L)T.cur=null}
 function tlClear(T){T.lv.forEach(L=>tlKill(T,L));T.cur=null;T.on=false;const e=document.getElementById(T.id);if(e)e.hidden=true}
 function tlPlace(L,s,ox,oy){const t=`translate(${((L.ox0-ox)/s).toFixed(2)}px,${((L.oy0-oy)/s).toFixed(2)}px) scale(${(L.s0/s).toFixed(5)})`;if(L.tr!==t){L.el.style.transform=t;L.tr=t}}
 function tlRange(z,lon0,lon1,lat0,lat1,b){const n=2**z,X=l=>Math.floor((l+180)/360*n),Y=l=>{const r=Math.max(-85,Math.min(85,l))*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
@@ -4543,14 +4543,17 @@ function tlFill(T,L,r){const [x0,x1,y0,y1]=r,z=L.z,st=T.st;
     const X0=tLon(x,z)*PJC,X1=tLon(x+1,z)*PJC,Y0=-tLat(y,z)*1000,Y1=-tLat(y+1,z)*1000,l=(X0-L.ox0)/L.s0,tp=(Y0-L.oy0)/L.s0;
     img.style.cssText=`left:${l.toFixed(2)}px;top:${tp.toFixed(2)}px;width:${((X1-L.ox0)/L.s0-l+1).toFixed(2)}px;height:${((Y1-L.oy0)/L.s0-tp+1).toFixed(2)}px`;   // (+1 px zakładki – bez szczelin między kafelkami także przy skali warstwy < 1)
     const t={img,ok:false};L.t.set(k,t);
-    img.onload=()=>{img.onload=null;const show=()=>{if(t.dead)return;t.ok=true;t.lt=performance.now();TILES.ok++;L.el.appendChild(img);tlSoon(T,220)};
+    img.onload=()=>{img.onload=null;const show=()=>{if(t.dead)return;t.ok=true;t.lt=performance.now();TILES.ok++;L.el.appendChild(img);if(L.hid)tlReveal(T,L,false);tlSoon(T,30)};
       img.decode?img.decode().then(show,show):show()};   // (dekodowanie poza wątkiem strony, przed wstawieniem – bez przycięcia przy pierwszym rysowaniu)
     img.onerror=()=>{if(t.dead)return;t.dead=true;TILES.bad++;L.t.delete(k);if(TILES.bad>6&&!TILES.ok)T.fail()};
     img.src=TILE_URL(st,z,x,y)}}
+/* nowy poziom pokazywany w całości naraz, gdy ma wszystkie kafelki widoku (najdłużej po 1,5 s) – wcześniej kafelki wchodziły pojedynczo
+   z przenikaniem na powiększony poprzedni poziom: mozaika dwóch poziomów i prześwitujące stare napisy („druga warstwa pod podkładem”) */
+function tlFull(L){if(!L.vr)return false;const [x0,x1,y0,y1]=L.vr;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const t=L.t.get(x+'/'+y);if(!t||!t.ok)return false}return true}
+function tlReveal(T,L,force){if(!L.hid||T.lv.get(L.z)!==L)return;if(!force&&!tlFull(L))return;L.hid=false;clearTimeout(L.ht);L.el.style.visibility='';tlSoon(T,30)}
 function tlSoon(T,ms){clearTimeout(T.pt);T.pt=setTimeout(()=>tlPrune(T),ms||0)}
 /* poprzednie poziomy usuwane, gdy bieżący pokrywa cały widok (wszystkie kafelki wczytane i po animacji wejścia) */
-function tlPrune(T){const C=T.cur;if(!C||!C.vr)return;const [x0,x1,y0,y1]=C.vr,now=performance.now();
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const t=C.t.get(x+'/'+y);if(!t||!t.ok)return;if(now-t.lt<200){tlSoon(T,220-(now-t.lt));return}}
+function tlPrune(T){const C=T.cur;if(!C||!C.vr||C.hid||!tlFull(C))return;
   T.lv.forEach(L=>{if(L!==C&&!L.bd)tlKill(T,L)})}
 /* widok: bw×bh px pola mapy, s jednostek mapy na px, (ox,oy) – lewy górny róg pola w jednostkach mapy; again – ponowne wywołanie po czasie */
 function tlLayer(T,moving,bw,bh,s,ox,oy,again){const host=tlHost(T);if(!host)return false;
@@ -4570,7 +4573,9 @@ function tlLayer(T,moving,bw,bh,s,ox,oy,again){const host=tlHost(T);if(!host)ret
   const now=performance.now();if(T.zs.z!==z){T.zs.z=z;T.zs.t=now}
   if(moving&&T.cur&&now-T.zs.t<120){if(!T.zw)T.zw=setTimeout(()=>{T.zw=0;if(T.on)again()},130);return true}
   const mk=zz=>{let L=T.lv.get(zz);if(!L){const el=document.createElement('div');host.appendChild(el);L={z:zz,el,t:new Map(),s0:s,ox0:ox,oy0:oy,tr:''};T.lv.set(zz,L);tlPlace(L,s,ox,oy)}return L};
+  const fresh=!T.lv.has(z),any=[...T.lv.values()].some(L=>!L.hid&&[...L.t.values()].some(t=>t.ok));
   const C=mk(z);T.cur=C;C.vr=tlRange(z,lon0,lon1,lat0,lat1,0);
+  if(fresh&&any){C.hid=true;C.el.style.visibility='hidden';C.ht=setTimeout(()=>tlReveal(T,C,true),1500)}
   T.lv.forEach(L=>L.bd=false);
   let B=null;if(z>5){B=mk(z-3);B.bd=true;const cx=(lon0+lon1)/2,cy=(lat0+lat1)/2,dx=(lon1-lon0)*2,dy=(lat0-lat1)*2;B.vr=tlRange(z-3,cx-dx,cx+dx,cy+dy,cy-dy,0);tlFill(T,B,B.vr)}
   tlFill(T,C,tlRange(z,lon0,lon1,lat0,lat1,moving?0:1));
