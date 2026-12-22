@@ -828,6 +828,16 @@
   między dwoma znacznikami porównać listę funkcji przed i po (zniknąć mogą tylko zamierzone). Test: t/setmob.js (⋮ → Ustawienia na telefonie).
 - **„Spod podkładu przebija się inna warstwa” (22.12, przyczyna)**: przy zmianie poziomu kafelki nowego poziomu wchodziły pojedynczo, każdy
   z przenikaniem 0,18 s, na powiększony poprzedni poziom – przez chwilę mozaika dwóch poziomów i prześwitujące stare napisy/szczegóły. Teraz nowy
-  poziom (gdy pod spodem coś już widać) jest ukryty (`L.hid`, visibility), dopóki nie ma wszystkich kafelków widoku (`tlFull`), najdłużej 1,5 s,
+  poziom (gdy pod spodem coś już widać) jest ukryty (`L.hid`, visibility), dopóki nie ma wszystkich kafelków widoku (`tlFull`), najdłużej 450 ms i tylko nad w pełni wczytanym poprzednim poziomem,
   i pokazuje się naraz (`tlReveal`); kafelki bez animacji wejścia. Test: t/zoom/zvis.js (kafelki z numerem poziomu i kolorem – zrzuty klatek
   szczypania, przesuwania i oddalania; w żadnej klatce dwa poziomy obok siebie w widoku poza krótkim zapasowym z−3 przy krawędzi).
+- **Podkład ładował się za długo (22.12, przyczyny)**: (1) kafelki zamawiane od rogu widoku, a zapasowy poziom z−3 (obszar 4×) i marginesy
+  szły razem z widocznymi o łącze – teraz kolejność od środka, widoczne `fetchPriority='high'`, reszta 'low', z−3 po bieżącym; (2) nowy poziom
+  ukryty do 1,5 s nad rozmytym podkładem (moja poprzednia zmiana) – teraz 450 ms; (3) w ruchu kafelki dopiero po 120 ms bez zmiany poziomu – 70 ms;
+  (4) sw.js przeszukiwał pamięć podręczną (do 6000 wpisów) przed KAŻDYM nowym kafelkiem – teraz spis zapisanych adresów w pamięci (`tK`),
+  nieznany kafelek od razu do sieci; (5) preconnect tylko do a.basemaps – dodane b/c/d. Wstępne pobieranie (`tlPre`): gdy widok pełny i mapa
+  stoi – następny poziom dla środkowej połowy widoku (niski priorytet, poziom `pf` nie usuwany przez tlPrune; nie przy saveData/2g).
+  Pomiar t/zoom/zload.js (stałe 250 ms na kafelek, 6 naraz, świeża strona): przybliżenie o ~1,6 poziomu 1090 → ~700 ms, o 1 poziom 274 → ~0 ms.
+- **Kropka położenia zniekształcona przy szybkim przybliżaniu**: promień w jednostkach mapy (`8*unitsPerPx`) przeliczany dopiero po geście –
+  w klatkach rosła/malała (7–47 px). Teraz kreska zerowej długości z zaokrąglonymi końcami i `vector-effect:non-scaling-stroke` (stałe px),
+  przepisywana tylko przy zmianie położenia. Test: t/zoom/zme.js + t/zoom/zme.py (rozmiar plamki w klatkach nagrania: 15–16 px).

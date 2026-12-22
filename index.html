@@ -90,7 +90,7 @@ select.sselN{display:none!important}
 </style>
 <title>ZbiorkomInfo</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#ffffff"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M3%206h15v3.6L8.2%2022.4H18V26H2.6v-3.6l9.8-12.8H3z%22%20fill%3D%22%23111%22%2F%3E%3Crect%20x%3D%2221.5%22%20y%3D%226%22%20width%3D%225%22%20height%3D%2220%22%20fill%3D%22%23d71920%22%2F%3E%3C%2Fsvg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://divine-limit-0a3b.latka1500.workers.dev" crossorigin><link rel="preconnect" href="https://a.basemaps.cartocdn.com" crossorigin><link rel="dns-prefetch" href="https://plazel.github.io">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://divine-limit-0a3b.latka1500.workers.dev" crossorigin><link rel="preconnect" href="https://a.basemaps.cartocdn.com" crossorigin><link rel="preconnect" href="https://b.basemaps.cartocdn.com" crossorigin><link rel="preconnect" href="https://c.basemaps.cartocdn.com" crossorigin><link rel="preconnect" href="https://d.basemaps.cartocdn.com" crossorigin><link rel="dns-prefetch" href="https://plazel.github.io">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;800;900&family=Roboto+Condensed:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: timetable board — section label + icon left, wrapping chip grid right; line and stop views follow the IMHD two-column pattern */
@@ -4537,9 +4537,13 @@ function tlClear(T){T.lv.forEach(L=>tlKill(T,L));T.cur=null;T.on=false;const e=d
 function tlPlace(L,s,ox,oy){const t=`translate(${((L.ox0-ox)/s).toFixed(2)}px,${((L.oy0-oy)/s).toFixed(2)}px) scale(${(L.s0/s).toFixed(5)})`;if(L.tr!==t){L.el.style.transform=t;L.tr=t}}
 function tlRange(z,lon0,lon1,lat0,lat1,b){const n=2**z,X=l=>Math.floor((l+180)/360*n),Y=l=>{const r=Math.max(-85,Math.min(85,l))*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
   return [Math.max(0,X(lon0)-b),Math.min(n-1,X(lon1)+b),Math.max(0,Y(lat0)-b),Math.min(n-1,Y(lat1)+b)]}
-function tlFill(T,L,r){const [x0,x1,y0,y1]=r,z=L.z,st=T.st;
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=x+'/'+y;if(L.t.has(k))continue;
+/* kafelki zamawiane od środka widoku; poza widokiem (margines, poziom zapasowy) z niskim priorytetem – nie zabierają łącza widocznym */
+function tlFill(T,L,r,lo){const [x0,x1,y0,y1]=r,z=L.z,st=T.st,v=L.vr||r,cx=(v[0]+v[1]+1)/2,cy=(v[2]+v[3]+1)/2,q=[];
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)if(!L.t.has(x+'/'+y))q.push([x,y,(x+.5-cx)**2+(y+.5-cy)**2]);
+  q.sort((a,b)=>a[2]-b[2]);
+  for(const [x,y] of q){const k=x+'/'+y;
     const img=new Image();img.alt='';img.draggable=false;img.decoding='async';if(st!=='orto')img.crossOrigin='anonymous';
+    img.fetchPriority=lo||x<v[0]||x>v[1]||y<v[2]||y>v[3]?'low':'high';
     const X0=tLon(x,z)*PJC,X1=tLon(x+1,z)*PJC,Y0=-tLat(y,z)*1000,Y1=-tLat(y+1,z)*1000,l=(X0-L.ox0)/L.s0,tp=(Y0-L.oy0)/L.s0;
     img.style.cssText=`left:${l.toFixed(2)}px;top:${tp.toFixed(2)}px;width:${((X1-L.ox0)/L.s0-l+1).toFixed(2)}px;height:${((Y1-L.oy0)/L.s0-tp+1).toFixed(2)}px`;   // (+1 px zakładki – bez szczelin między kafelkami także przy skali warstwy < 1)
     const t={img,ok:false};L.t.set(k,t);
@@ -4554,7 +4558,16 @@ function tlReveal(T,L,force){if(!L.hid||T.lv.get(L.z)!==L)return;if(!force&&!tlF
 function tlSoon(T,ms){clearTimeout(T.pt);T.pt=setTimeout(()=>tlPrune(T),ms||0)}
 /* poprzednie poziomy usuwane, gdy bieżący pokrywa cały widok (wszystkie kafelki wczytane i po animacji wejścia) */
 function tlPrune(T){const C=T.cur;if(!C||!C.vr||C.hid||!tlFull(C))return;
-  T.lv.forEach(L=>{if(L!==C&&!L.bd)tlKill(T,L)})}
+  T.lv.forEach(L=>{if(L!==C&&!L.bd&&!(L.pf&&L.z===C.z+1))tlKill(T,L)});
+  clearTimeout(T.pft);T.pft=setTimeout(()=>tlPre(T),250)}
+/* wstępne pobieranie: gdy widok jest pełny i mapa stoi – następny poziom dla środkowej części widoku (niski priorytet); przybliżenie pokazuje
+   wtedy od razu ostry podkład. Nie przy oszczędzaniu danych i wolnym łączu. */
+function tlPre(T){const C=T.cur,V=T.view;if(!T.on||!C||!V||C.hid||C.z>=19||!tlFull(C))return;
+  const cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||'')))return;
+  const z=C.z+1,[x0,x1,y0,y1]=C.vr,w=x1-x0+1,h=y1-y0+1,r=[2*x0+Math.floor(w/2),2*x1+1-Math.floor(w/2),2*y0+Math.floor(h/2),2*y1+1-Math.floor(h/2)];
+  let L=T.lv.get(z);if(!L){const host=tlHost(T);if(!host)return;const el=document.createElement('div');el.style.zIndex=String(z);host.appendChild(el);
+    L={z,el,t:new Map(),s0:V.s,ox0:V.ox,oy0:V.oy,tr:'',pf:true};T.lv.set(z,L);tlPlace(L,V.s,V.ox,V.oy)}
+  if(!L.pf)return;L.vr=r;tlFill(T,L,r,true)}
 /* widok: bw×bh px pola mapy, s jednostek mapy na px, (ox,oy) – lewy górny róg pola w jednostkach mapy; again – ponowne wywołanie po czasie */
 function tlLayer(T,moving,bw,bh,s,ox,oy,again){const host=tlHost(T);if(!host)return false;
   if(TILES.bad>6&&!TILES.ok||(MAP.bgK||mapBaseGet())==='tosm'){tlClear(T);return false}   // (kafelki niedostępne albo wybrany tOSM – własny podkład na płótnie)
@@ -4563,7 +4576,7 @@ function tlLayer(T,moving,bw,bh,s,ox,oy,again){const host=tlHost(T);if(!host)ret
     TILES.css=MAP.orto?(dark?'brightness(.6) saturate(.8)':'brightness(.8) saturate(.9)'):CARTO_KEY?'':dark?'invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)':'saturate(.65) brightness(1.04)';
     if(host.style.filter!==TILES.css)host.style.filter=TILES.css;
     if(key!==T.key){tlClear(T);T.key=key}T.st=st}
-  host.hidden=false;T.on=true;
+  host.hidden=false;T.on=true;T.view={s,ox,oy};if(moving)clearTimeout(T.pft);
   T.lv.forEach(L=>tlPlace(L,s,ox,oy));
   const lon0=ox/PJC,lon1=(ox+bw*s)/PJC,lat0=-oy/1000,lat1=-(oy+bh*s)/1000;
   let z=Math.max(2,Math.min(19,Math.round(Math.log2(360*PJC/(256*s)))));
@@ -4571,14 +4584,14 @@ function tlLayer(T,moving,bw,bh,s,ox,oy,again){const host=tlHost(T);if(!host)ret
   /* w ruchu kafelki zamawiane dopiero, gdy poziom stoi ≥ 120 ms (pośrednie poziomy szybkiego przybliżania pomijane – do tego czasu
      widać skalowane kafelki poprzedniego poziomu i zapasowego z−3) */
   const now=performance.now();if(T.zs.z!==z){T.zs.z=z;T.zs.t=now}
-  if(moving&&T.cur&&now-T.zs.t<120){if(!T.zw)T.zw=setTimeout(()=>{T.zw=0;if(T.on)again()},130);return true}
+  if(moving&&T.cur&&now-T.zs.t<70){if(!T.zw)T.zw=setTimeout(()=>{T.zw=0;if(T.on)again()},75);return true}
   const mk=zz=>{let L=T.lv.get(zz);if(!L){const el=document.createElement('div');host.appendChild(el);L={z:zz,el,t:new Map(),s0:s,ox0:ox,oy0:oy,tr:''};T.lv.set(zz,L);tlPlace(L,s,ox,oy)}return L};
-  const fresh=!T.lv.has(z),any=[...T.lv.values()].some(L=>!L.hid&&[...L.t.values()].some(t=>t.ok));
-  const C=mk(z);T.cur=C;C.vr=tlRange(z,lon0,lon1,lat0,lat1,0);
-  if(fresh&&any){C.hid=true;C.el.style.visibility='hidden';C.ht=setTimeout(()=>tlReveal(T,C,true),1500)}
+  const P=T.cur,fresh=!T.lv.has(z),any=!!(P&&P.z!==z&&!P.hid&&tlFull(P));   // (nowy poziom czeka tylko nad w pełni wczytanym poprzednim)
+  const C=mk(z);T.cur=C;C.pf=false;C.vr=tlRange(z,lon0,lon1,lat0,lat1,0);
+  if(fresh&&any){C.hid=true;C.el.style.visibility='hidden';C.ht=setTimeout(()=>tlReveal(T,C,true),450)}
   T.lv.forEach(L=>L.bd=false);
-  let B=null;if(z>5){B=mk(z-3);B.bd=true;const cx=(lon0+lon1)/2,cy=(lat0+lat1)/2,dx=(lon1-lon0)*2,dy=(lat0-lat1)*2;B.vr=tlRange(z-3,cx-dx,cx+dx,cy+dy,cy-dy,0);tlFill(T,B,B.vr)}
   tlFill(T,C,tlRange(z,lon0,lon1,lat0,lat1,moving?0:1));
+  let B=null;if(z>5){B=mk(z-3);B.bd=true;const cx=(lon0+lon1)/2,cy=(lat0+lat1)/2,dx=(lon1-lon0)*2,dy=(lat0-lat1)*2;B.vr=tlRange(z-3,cx-dx,cx+dx,cy+dy,cy-dy,0);tlFill(T,B,B.vr,true)}
   // kolejność: bieżący na wierzchu, pozostałe – drobniejsze nad grubszymi
   T.lv.forEach(L=>{const zi=L===C?'60':String(L.z);if(L.el.style.zIndex!==zi)L.el.style.zIndex=zi});
   if(!moving){   // kafelki daleko poza widokiem usuwane; najwyżej 5 poziomów (najdalsze od bieżącego najpierw)
@@ -7120,9 +7133,11 @@ function drawMe(){const svg=document.getElementById('mapSvg');if(!svg)return;let
   // (widok kursu – śledzony pojazd: bez kropki położenia użytkownika)
   if(typeof RUN!=='undefined'&&RUN.d){if(g)g.remove();return}
   if(!MAP.me||MAP.view==='schema'||MAP.drawn==='schema'||!MAP.vb){if(g)g.remove();return}
-  if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapMe'}svg.appendChild(g);
-  const [x,y]=proj(MAP.me.lat,MAP.me.lon);const k=unitsPerPx();   // (only the dot: no circle of the position's accuracy around it)
-  g.innerHTML=`<circle cx="${x}" cy="${y}" r="${(8*k).toFixed(4)}" fill="#1a73e8" stroke="#fff" stroke-width="${(3*k).toFixed(4)}"/>`}
+  if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapMe'}if(svg.lastChild!==g)svg.appendChild(g);
+  /* kropka jako kreska zerowej długości z zaokrąglonymi końcami i `non-scaling-stroke` – stała wielkość w pikselach także w klatkach
+     przybliżania (promień w jednostkach mapy był przeliczany dopiero po geście: kropka rosła, malała i się zniekształcała) */
+  const [x,y]=proj(MAP.me.lat,MAP.me.lon),d=`M${x} ${y}h0`;
+  if(g.dataset.d!==d){g.dataset.d=d;g.innerHTML=`<path d="${d}" stroke="#fff" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#1a73e8" stroke-width="16" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`}}
 function setupMap(){
   const svg=document.getElementById('mapSvg'),rotBox=document.getElementById('mapRot');
   // a screen point in the (turned) box of the map: [x, y, box width, box height]

@@ -29,17 +29,24 @@ self.addEventListener('fetch', e => {
   e.respondWith(net().catch(() => caches.match(r).then(m => m || caches.match('index.html'))));
 });
 const TC = 'zi-tiles-v1'; let tN = 0;
+// spis zapisanych kafelków w pamięci – kafelek, którego nie ma na urządzeniu, idzie od razu do sieci (bez przeszukiwania pamięci podręcznej,
+// które przy kilku tysiącach wpisów opóźniało każdy nowy kafelek)
+let tK = null; const tKP = caches.open(TC).then(c => c.keys()).then(k => { tK = new Set(k.map(q => q.url)); }).catch(() => { tK = null; });
+function tileNet(c, r) {
+  return fetch(r).then(res => {
+    if (res.ok) { res.clone().blob().then(b => { const h = new Headers(res.headers); h.set('x-zi-t', Date.now());
+      c.put(r, new Response(b, { status: 200, headers: h })).then(() => { if (tK) tK.add(r.url); }); if (++tN % 200 === 0) trimTiles(c); }).catch(() => {}); }
+    return res; });
+}
 function tile(r) {
+  if (tK && !tK.has(r.url)) return caches.open(TC).then(c => tileNet(c, r));
   return caches.open(TC).then(c => c.match(r).then(m => {
     const age = m ? Date.now() - (+m.headers.get('x-zi-t') || 0) : Infinity;
     if (m && age < 30 * 864e5) return m;
-    return fetch(r).then(res => {
-      if (res.ok) { res.clone().blob().then(b => { const h = new Headers(res.headers); h.set('x-zi-t', Date.now());
-        c.put(r, new Response(b, { status: 200, headers: h })); if (++tN % 200 === 0) trimTiles(c); }).catch(() => {}); }
-      return res; }).catch(() => m || Response.error());
+    return tileNet(c, r).catch(() => m || Response.error());
   }));
 }
-function trimTiles(c) { c.keys().then(k => { if (k.length > 6000) k.slice(0, k.length - 5000).forEach(q => c.delete(q)); }); }
+function trimTiles(c) { c.keys().then(k => { if (k.length > 6000) k.slice(0, k.length - 5000).forEach(q => { c.delete(q); if (tK) tK.delete(q.url); }); }); }
 // the guide's notification (announcements on): its tap opens the app at the guide, its button mutes the announcements
 self.addEventListener('notificationclick', e => {
   e.notification.close();
