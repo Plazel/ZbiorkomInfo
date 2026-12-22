@@ -2396,7 +2396,7 @@ html.gsOff:not(.gsShowOff) header.top .themebar{margin-left:auto!important}
    <p class="mapAttr" id="mapAttr" hidden>Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">autorzy OpenStreetMap</a><span id="cartoAttr">, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></span><span id="ortoAttr"></span></p>
    <div class="mapVar schSets" id="schSets" hidden><span class="vlab">Pokaż</span><div class="vbtns" id="schSetBtns" role="group" aria-label="Zakres schematu"></div></div>
    <div class="mapVar" id="mapVar" hidden><span id="varLine"></span><span class="vlab">Wariant</span><div class="vbtns" id="varBtns" role="group" aria-label="Wariant trasy"></div><div class="vdesc" id="varDesc"></div></div>
-   <div class="mapZoom"><button type="button" id="mapIn" aria-label="Przybliż"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" id="mapOut" aria-label="Oddal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" id="mapReset" aria-label="Pokaż całość" title="Pokaż całość"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5 9 9M9 4.5V9H4.5M20.5 3.5 15 9M15 4.5V9h4.5M3.5 20.5 9 15M9 19.5V15H4.5M20.5 20.5 15 15M15 19.5V15h4.5"/></svg></button><button type="button" id="mapOrto" aria-label="Ortofotomapa" title="Ortofotomapa" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button><button type="button" id="mapMeBtn" aria-label="Pokaż moją aktualną lokalizację" title="Pokaż moją aktualną lokalizację"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button><button type="button" id="mapNorth" aria-label="Północ u góry" title="Północ u góry" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.5l4.2 8.5H5.8z" fill="var(--brand,#d71920)"/><path d="M10 18.5l4.2-8.5H5.8z" fill="currentColor"/></svg></button></div>
+   <div class="mapZoom"><button type="button" id="mapReset" aria-label="Pokaż całość" title="Pokaż całość"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5 9 9M9 4.5V9H4.5M20.5 3.5 15 9M15 4.5V9h4.5M3.5 20.5 9 15M9 19.5V15H4.5M20.5 20.5 15 15M15 19.5V15h4.5"/></svg></button><button type="button" id="mapOrto" aria-label="Ortofotomapa" title="Ortofotomapa" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button><button type="button" id="mapMeBtn" aria-label="Pokaż moją aktualną lokalizację" title="Pokaż moją aktualną lokalizację"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button><button type="button" id="mapNorth" aria-label="Północ u góry" title="Północ u góry" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.5l4.2 8.5H5.8z" fill="var(--brand,#d71920)"/><path d="M10 18.5l4.2-8.5H5.8z" fill="currentColor"/></svg></button></div>
 </div></div>
 </div>
 <div class="depModal" id="depModal" hidden role="region" aria-label="Tablica odjazdów">
@@ -4454,7 +4454,7 @@ function previewVB(){if(!MAP.vbC){applyVB();return}
      w applyVB po zatrzymaniu: gest oddalał do 3×, a po puszczeniu widok skakał z powrotem o połowę i w bok) */
   clampVB();const C=MAP.vbC,v=MAP.vb;
   const svg=document.getElementById('mapSvg'),cv=document.getElementById('mapBase');
-  const f=Math.min((svg.clientWidth||1)/v.w,(svg.clientHeight||1)/v.h),k=C.w/v.w;   // (the element's own size: its on-screen box already includes the transform)
+  const [sw0,sh0]=mapSvgWH(),f=Math.min((sw0||1)/v.w,(sh0||1)/v.h),k=C.w/v.w;   // (the element's own size: its on-screen box already includes the transform)
   if(k>4||k<.25){applyVB();renderLabels();return}   // too far from the drawn view: draw it again at once
   const tx=((C.x+C.w/2)-(v.x+v.w/2))*f,ty=((C.y+C.h/2)-(v.y+v.h/2))*f;
   // the lines follow at once: their layer takes the new view itself (a change of viewBox – their strokes keep their width, the
@@ -5136,6 +5136,63 @@ const SYM_K1=.13,SYM_K2=.012,SYM_KL=.03;   // map units per pixel: stops appear 
 // ---- symbole przystanków jako trwałe elementy (klucz: zespół albo peron): przy przybliżaniu zostają na miejscu i tylko
 // zmieniają skalę (nie znikają na czas ruchu), a przy przejściu ze scalonego przystanku na perony i z powrotem płynnie się
 // rozchodzą / schodzą do jednego punktu; pojawiające się i znikające – zanikają łagodnie
+/* (12.2026, przyczyna klatkowania przybliżania i obrotu – ślad: nazwy i symbole przystanków ~90 % rastrowania warstwy mapy): każda zmiana
+   viewBox i każde prostowanie nazw na obróconej mapie rasteryzuje całe SVG od nowa, a nazwy (tekst z obwódką 5 px – rysowany jako krzywe,
+   bez pamięci glifów przy zmieniającej się skali i kącie) i ikony symboli (kilkanaście ścieżek z obrysem na przystanek) są w nim najdroższe.
+   Teraz nazwy i symbole to gotowe obrazki (`SPR`, rysowane raz na płótnie w rozdzielczości ekranu, pamięć po treści i kolorach):
+   w klatkach gestu przeglądarka tylko rysuje bitmapy. Tekst zostaje w DOM (ukryty – pomiary, testy, czytniki), symbol zachowuje <title>.
+   Gdy obrazka nie da się zrobić (czcionka jeszcze niewczytana, nieznany element) – zwykłe SVG jak dawniej. */
+const SPR={m:new Map(),R:0,sig:''};
+function sprReset(){SPR.m.forEach(e=>{try{if(e&&e.url)URL.revokeObjectURL(e.url)}catch(_){}});SPR.m.clear()}
+function sprCanvas(w,h){const R=SPR.R,c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*R));c.height=Math.max(1,Math.ceil(h*R));return c}
+function sprStore(key,c,x,y){/* (PNG kodowany poza wątkiem strony – toBlob; do czasu wczytania obrazka zostaje zwykłe SVG) */
+  const e={url:'',x,y,w:c.width/SPR.R,h:c.height/SPR.R,ok:false,cb:[]};
+  try{c.toBlob(bl=>{if(!bl||SPR.m.get(key)!==e)return;e.url=URL.createObjectURL(bl);const im=new Image();im.src=e.url;(im.decode?im.decode():Promise.resolve()).then(()=>{e.ok=true;e.im=im;const cb=e.cb;e.cb=[];cb.forEach(f=>{try{f()}catch(_){}})},()=>{})},'image/png')}catch(_){return null}
+  if(SPR.m.size>900){const k0=SPR.m.keys().next().value;const o=SPR.m.get(k0);SPR.m.delete(k0);try{if(o&&o.url)URL.revokeObjectURL(o.url)}catch(_){}}
+  SPR.m.set(key,e);return e}
+function sprImg(e,cls){return `<image class="${cls}" href="${e.url}" x="${e.x.toFixed(2)}" y="${e.y.toFixed(2)}" width="${e.w.toFixed(3)}" height="${e.h.toFixed(3)}" preserveAspectRatio="none"/>`}
+function sprCheck(){const R=Math.min(4,Math.max(1,window.devicePixelRatio||1));if(R!==SPR.R){sprReset();SPR.R=R}}
+// symbol: prostokąty (rect) i ikony (g z transform translate/scale, ścieżki z obrysem) – jak w symSVG
+const SPR_T=document.createElement('template');
+function sprSymbol(inner){sprCheck();const key=inner.replace(/<title>[\s\S]*?<\/title>/,'');let e=SPR.m.get('s'+key);if(e!==undefined)return e;
+  SPR_T.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg">${key}</svg>`;const root=SPR_T.content.firstElementChild;let bb=null,bad=false;
+  const B=(x0,y0,x1,y1)=>{bb=bb?[Math.min(bb[0],x0),Math.min(bb[1],y0),Math.max(bb[2],x1),Math.max(bb[3],y1)]:[x0,y0,x1,y1]};
+  for(const n of root.children){if(n.tagName==='rect'){if((n.getAttribute('fill')||'')==='transparent')continue;const x=+n.getAttribute('x'),y=+n.getAttribute('y');B(x,y,x+ +n.getAttribute('width'),y+ +n.getAttribute('height'))}
+    else if(n.tagName==='g'&&/^translate\([-\d. ]+\) scale\([\d.]+\)$/.test(n.getAttribute('transform')||'')&&[...n.children].every(c=>c.tagName==='path'));else{bad=true;break}}
+  if(bad||!bb){SPR.m.set('s'+key,null);return null}
+  const P=1,x0=bb[0]-P,y0=bb[1]-P,c=sprCanvas(bb[2]-bb[0]+2*P,bb[3]-bb[1]+2*P),ctx=c.getContext('2d');ctx.scale(SPR.R,SPR.R);ctx.translate(-x0,-y0);
+  for(const n of root.children){if(n.tagName==='rect'){const f=n.getAttribute('fill');if(f==='transparent')continue;ctx.fillStyle=f;ctx.fillRect(+n.getAttribute('x'),+n.getAttribute('y'),+n.getAttribute('width'),+n.getAttribute('height'))}
+    else{const m=n.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/);ctx.save();ctx.translate(+m[1],+m[2]);ctx.scale(+m[3],+m[3]);
+      const st=n.getAttribute('stroke'),fi=n.getAttribute('fill');ctx.strokeStyle=st||'none';ctx.lineWidth=+(n.getAttribute('stroke-width')||1);ctx.lineJoin=n.getAttribute('stroke-linejoin')||'miter';ctx.lineCap=n.getAttribute('stroke-linecap')||'butt';
+      for(const pa of n.children){const p2=new Path2D(pa.getAttribute('d'));const pf=pa.getAttribute('fill')||fi,ps=pa.getAttribute('stroke')||st;if(pf&&pf!=='none'){ctx.fillStyle=pf;ctx.fill(p2)}if(ps&&ps!=='none'){ctx.strokeStyle=ps;ctx.stroke(p2)}}ctx.restore()}}
+  return sprStore('s'+key,c,x0,y0)}
+function sprSymMarkup(inner){const e=sprSymbol(inner);if(!e||!e.ok)return null;const t=inner.match(/<title>[\s\S]*?<\/title>/);return (t?t[0]:'')+sprImg(e,'sprS')}
+// nazwy: grupa z <text> (nazwa, numer peronu) i znakiem słupka (g.msp) – kolory i krój z obliczonego stylu, tekst na płótnie tym samym krojem
+function sprLabels(N){sprCheck();const groups=[...N.children];if(!groups.length)return;const cs={};const sty=t=>{const k=t.getAttribute('class')||'';if(cs[k])return cs[k];const c=getComputedStyle(t);
+    return cs[k]={font:`${c.fontStyle==='normal'?'':c.fontStyle+' '}${c.fontWeight} ${c.fontSize} ${c.fontFamily}`,fill:c.fill,stroke:c.stroke,sw:parseFloat(c.strokeWidth)||0,po:c.paintOrder,lj:c.strokeLinejoin,anchor:c.textAnchor}};
+  const fsig=groups.length&&groups[0].querySelector('text');if(!fsig)return;const s0=sty(fsig);if(document.fonts&&!document.fonts.check(s0.font)){sprFontWait();return}
+  const ctx0=sprLabels.c||(sprLabels.c=document.createElement('canvas').getContext('2d'));
+  for(const g of groups){const T=[...g.children];if(!T.length||T.some(n=>!(n.tagName==='text'||(n.tagName==='g'&&n.classList.contains('msp')))))continue;
+    const items=T.map(n=>n.tagName==='text'?{t:n,s:sty(n),x:+n.getAttribute('x'),y:+n.getAttribute('y'),tx:n.textContent}:{g:n});
+    const key='l'+items.map(i=>i.t?[i.tx,i.x,i.y,i.s.font,i.s.fill,i.s.stroke,i.s.sw,i.s.anchor].join('\u0001'):i.g.outerHTML+getComputedStyle(i.g).stroke).join('\u0002');
+    let e=SPR.m.get(key);
+    if(e===undefined){let bb=null;const B=(a,b,c2,d)=>{bb=bb?[Math.min(bb[0],a),Math.min(bb[1],b),Math.max(bb[2],c2),Math.max(bb[3],d)]:[a,b,c2,d]};
+      for(const i of items){if(i.t){ctx0.font=i.s.font;const m=ctx0.measureText(i.tx),h=i.s.sw/2+1,ax=i.s.anchor==='middle'?-m.width/2:i.s.anchor==='end'?-m.width:0;
+          B(i.x+ax-m.actualBoundingBoxLeft-h,i.y-m.actualBoundingBoxAscent-h,i.x+ax+m.actualBoundingBoxRight+h,i.y+m.actualBoundingBoxDescent+h);i.ax=ax}
+        else{const m=(i.g.getAttribute('transform')||'').match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/);if(!m){bb=null;break}i.m=m.slice(1).map(Number);B(i.m[0]-1,i.m[1]-1,i.m[0]+10*i.m[2]+1,i.m[1]+15*i.m[2]+1)}}
+      if(!bb){SPR.m.set(key,null);continue}
+      const c=sprCanvas(bb[2]-bb[0],bb[3]-bb[1]),ctx=c.getContext('2d');ctx.scale(SPR.R,SPR.R);ctx.translate(-bb[0],-bb[1]);
+      for(const i of items){if(i.t){ctx.font=i.s.font;ctx.textBaseline='alphabetic';const X=i.x+i.ax,st=()=>{if(i.s.sw&&i.s.stroke!=='none'){ctx.lineWidth=i.s.sw;ctx.lineJoin=i.s.lj||'round';ctx.strokeStyle=i.s.stroke;ctx.strokeText(i.tx,X,i.y)}};
+          if(/^stroke/.test(i.s.po))st();ctx.fillStyle=i.s.fill;ctx.fillText(i.tx,X,i.y);if(!/^stroke/.test(i.s.po))st()}
+        else{const c2=getComputedStyle(i.g);ctx.save();ctx.translate(i.m[0],i.m[1]);ctx.scale(i.m[2],i.m[2]);ctx.strokeStyle=c2.stroke;ctx.lineWidth=parseFloat(c2.strokeWidth)||1.5;ctx.lineJoin='round';
+          for(const n of i.g.children){if(n.tagName==='rect'){const p2=new Path2D();p2.roundRect?p2.roundRect(+n.getAttribute('x'),+n.getAttribute('y'),+n.getAttribute('width'),+n.getAttribute('height'),+(n.getAttribute('rx')||0)):p2.rect(+n.getAttribute('x'),+n.getAttribute('y'),+n.getAttribute('width'),+n.getAttribute('height'));ctx.stroke(p2)}
+            else if(n.tagName==='path')ctx.stroke(new Path2D(n.getAttribute('d')))}ctx.restore()}}
+      e=sprStore(key,c,bb[0],bb[1])}
+    if(!e)continue;
+    const put=()=>{if(!g.isConnected||g.querySelector(':scope>image.sprL'))return;g.insertAdjacentHTML('afterbegin',sprImg(e,'sprL'));for(const n of T)n.setAttribute('visibility','hidden')};
+    if(e.ok)put();else e.cb.push(put)}}
+try{new MutationObserver(()=>{try{if(MAP.vb&&MAP.open)requestAnimationFrame(()=>renderLabels())}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(_){}   /* (motyw: nazwy jako obrazki rysowane na nowo w nowych kolorach) */
+function sprFontWait(){if(SPR.fw||!document.fonts)return;SPR.fw=1;document.fonts.ready.then(()=>{SPR.fw=0;sprReset();try{if(MAP.vb&&MAP.open)renderLabels()}catch(_){}})}
 function symLayers(g){let S=g.querySelector(':scope>g.symL'),N=g.querySelector(':scope>g.symN');
   if(!S||!N){g.replaceChildren();N=document.createElementNS('http://www.w3.org/2000/svg','g');N.setAttribute('class','symN');S=document.createElementNS('http://www.w3.org/2000/svg','g');S.setAttribute('class','symL');g.append(N,S)}
   return {S,N}}
@@ -5148,7 +5205,8 @@ function symSync(S,marks,k){if(MAP.symDG!==S){MAP.symDG=S;MAP.symD=new Map();S.r
   const fresh=[];
   for(const m of marks){seen.add(m.key);let e=D.get(m.key);
     if(!e){const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','mss');S.appendChild(el);e={el,inner:null,tr:null};D.set(m.key,e);fresh.push([e,m])}
-    const el=e.el;if(e.inner!==m.inner){el.innerHTML=m.inner;e.inner=m.inner}
+    const el=e.el;if(e.inner!==m.inner){const sm=sprSymMarkup(m.inner);el.innerHTML=sm||m.inner;e.inner=m.inner;   /* (symbol jako obrazek – SPR) */
+      if(!sm){const se=sprSymbol(m.inner),inn=m.inner;if(se)se.cb.push(()=>{if(e.inner===inn&&el.isConnected)el.innerHTML=sprSymMarkup(inn)||inn})}}
     for(const [a,v] of [['data-gi',m.gi],['data-sn',m.sn],['data-sp',m.sp]])if(el.getAttribute(a)!==String(v))el.setAttribute(a,v);if(m.m)el.setAttribute('data-m','1');else el.removeAttribute('data-m');
     const t=symTr(m.x,m.y,k);if(e.tr!==t){el.setAttribute('transform',t);e.tr=t}Object.assign(e,{x:m.x,y:m.y,gi:m.gi,split:m.split})}
   if(!red)for(const [e,m] of fresh){   // (nowy peron w miejscu, gdzie był scalony przystanek: wychodzi z niego)
@@ -5220,7 +5278,7 @@ function renderStopSyms(g,k,v){const LY=symLayers(g);
       pos=cand.slice(0,4).reduce((p,c)=>ov(bx(c))<ov(bx(p))?c:p,cand[0])}
     add(bx(pos));const X=pos[0],Y=pos[1]+13;
     out.push(`<g transform="translate(${u.x.toFixed(2)} ${u.y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" class="msn">${esc(u.name)}</text>${pl?`<text x="${(X+nw+12).toFixed(1)}" y="${Y.toFixed(1)}" class="msn msp">${esc(u.pole)}</text><g class="msp" transform="translate(${(X+nw+4).toFixed(1)} ${(Y-10.6).toFixed(1)}) scale(.8)"><rect x="0.75" y="0.75" width="7.5" height="6" rx="1.5"/><path d="M4.5 6.75V13.5M2.5 13.25h4"/></g>`:''}</g>`)});
-  LY.N.innerHTML=out.join('');symSync(LY.S,marks,k)}
+  LY.N.innerHTML=out.join('');sprLabels(LY.N);symSync(LY.S,marks,k)}
 // a long name (Rafatex, Krynica-Bardejov) gets a wider rectangle, as on the page
 function badgeW(r){const round=r.t==='tram'||r.t==='rail'||r.nt;return (round||r.n.length<=3)?25:Math.max(25,TWL(r.n)/16*12.5+8)}
 function badge(r,x,y,outline){
@@ -5641,12 +5699,18 @@ function mapRotUpright(){if(mapRotUpright.f)return;mapRotUpright.f=requestAnimat
   svg.querySelectorAll('g.urot').forEach(g=>g.setAttribute('transform',r.trim()));
   svg.querySelectorAll('#mapLabels [transform*="scale("], #mapSyms [transform*="scale("], g.mbl').forEach(e=>{if(e.classList.contains('sic'))return;/* (ikona wewnątrz symbolu przystanku – obraca ją już grupa symbolu) */const t=e.getAttribute('transform');if(!t)return;const n=t.replace(/\s*rotate\([^)]*\)\s*$/,'')+r;if(n!==t)e.setAttribute('transform',n)});
   svg.querySelectorAll('[style*="scale("]').forEach(e=>{const t=e.style.transform;if(!t||!/scale\(/.test(t))return;e.style.transform=t.replace(/\s*rotate\([^)]*\)\s*$/,'')+r.replace(/\)$/,'deg)')})})}
+/* (12.2026, przyczyna klatkowania obrotu): setMapRot czytał clientWidth/offsetWidth, a obsługa gestu getBoundingClientRect – w każdym
+   ruchu palców po zmianie stylu, więc przeglądarka przeliczała styl i układ całej mapy (~10 ms na ruch); kąt był zmienną CSS `--rot`
+   dziedziczoną przez wszystkie elementy SVG (przeliczenie stylu każdego). Teraz wymiary z ResizeObservera (elWH) i ostatnio ustawionego
+   rozmiaru (`R._wh`), położenie obszaru mapy z pamięci (`mapAreaRect`), kąt wprost w `transform` */
+function mapAreaRect(fresh){const o=mapAreaRect,t=performance.now();if(fresh||!o.r||t-o.t>1500){o.r=document.querySelector('.mapArea').getBoundingClientRect();o.t=t}return o.r}
+addEventListener('resize',()=>{mapAreaRect.r=null},{passive:true});addEventListener('scroll',()=>{mapAreaRect.r=null},{passive:true,capture:true});
 function setMapRot(deg,keep){const R=document.getElementById('mapRot'),A=document.querySelector('.mapArea');if(!R||!A)return;
   deg=((deg%360)+360)%360;const on=keep||deg!==0;
-  const W=A.clientWidth,H=A.clientHeight,D=Math.ceil(Math.hypot(W,H));const bw=on?D:W,bh=on?D:H,bw0=R.offsetWidth,bh0=R.offsetHeight;
-  if(bw!==bw0||bh!==bh0){R.style.width=on?D+'px':'';R.style.height=on?D+'px':'';
+  const [W,H]=elWH(A).map(Math.round),D=Math.ceil(Math.hypot(W,H));const bw=on?D:W,bh=on?D:H,[bw0,bh0]=R._wh||elWH(R).map(Math.round);
+  if(bw!==bw0||bh!==bh0){R.style.width=on?D+'px':'';R.style.height=on?D+'px':'';R._wh=on?[bw,bh]:null;
     if(MAP.vb){const v=MAP.vb,sc=Math.max(v.w/(bw0||1),v.h/(bh0||1)),cx=v.x+v.w/2,cy=v.y+v.h/2;MAP.vb={x:cx-bw*sc/2,y:cy-bh*sc/2,w:bw*sc,h:bh*sc};applyVB();renderLabels()}}
-  MAP.rot=deg;R.style.setProperty('--rot',deg+'deg');mapRotUpright();
+  MAP.rot=deg;R.style.transform=`translate(-50%,-50%) rotate(${deg}deg)`;mapRotUpright();
   const n=document.getElementById('mapNorth');if(n){n.hidden=!on;n.style.setProperty('--rot',deg+'deg')}
   try{if(VEH.on)drawVehs();drawVeh()}catch(e){}}   /* (pojazdy prosto także na obróconej mapie) */
 // ---- a stop chosen on the map: a small window with the next departures and the way to the stop's page ----
@@ -7141,7 +7205,7 @@ function drawMe(){const svg=document.getElementById('mapSvg');if(!svg)return;let
 function setupMap(){
   const svg=document.getElementById('mapSvg'),rotBox=document.getElementById('mapRot');
   // a screen point in the (turned) box of the map: [x, y, box width, box height]
-  const loc=(cx,cy)=>{const A=rotBox.parentNode.getBoundingClientRect();const bw=rotBox.offsetWidth||1,bh=rotBox.offsetHeight||1;
+  const loc=(cx,cy)=>{const A=mapAreaRect();const [bw,bh]=rotBox._wh||elWH(rotBox);
     const a=-(MAP.rot||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);const dx=cx-(A.left+A.width/2),dy=cy-(A.top+A.height/2);
     return [bw/2+dx*c-dy*sn,bh/2+dx*sn+dy*c,bw,bh]};
   const pt=e=>{const [lx,ly,bw,bh]=loc(e.clientX,e.clientY);const v=MAP.vb;const s=Math.max(v.w/bw,v.h/bh);
@@ -7157,7 +7221,7 @@ function setupMap(){
   const startDrag=(x,y)=>{drag={x,y,l:loc(x,y),vb:{...MAP.vb},s:pt({clientX:x,clientY:y})[2]}};
   const two=()=>{const [a,b]=[...pts.values()];return {d:Math.hypot(b.x-a.x,b.y-a.y)||1,ang:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2}};
   const startPinch=()=>{if(typeof RUN!=='undefined'&&RUN.follow){RUN.follow=false;meBtnMode()}const t=two();const P=pt({clientX:t.mx,clientY:t.my});pinch={d:t.d,ang:t.ang,s:P[2],P,rot0:MAP.rot||0,turn:!!MAP.rot};drag=null;MAP.moved=true};
-  svg.addEventListener('pointerdown',e=>{if(!MAP.vb)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  svg.addEventListener('pointerdown',e=>{if(!MAP.vb)return;if(!pts.size)mapAreaRect(true);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===1){MAP.moved=false;startDrag(e.clientX,e.clientY)}
     else if(pts.size===2){try{pts.forEach((_,id)=>svg.setPointerCapture(id))}catch(_){}startPinch()}});
   svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -7188,7 +7252,7 @@ function setupMap(){
     if(RUN.d)return;   // the reduced view (one run): its line stays as it is
     if(pl.dataset.ids&&!pl.dataset.id){const ids=pl.dataset.ids.split(' ');const all=ids.every(i=>MAP.hl.has(i));ids.forEach(i=>all?MAP.hl.delete(i):MAP.hl.add(i));applyHL();return}
     const id=pl.dataset.id;if(MAP.hl.has(id))MAP.hl.delete(id);else{MAP.hl.add(id);mapFitIfOut(id)}applyHL()});
-  document.getElementById('mapIn').onclick=()=>zoomMap(1/1.4);document.getElementById('mapOut').onclick=()=>zoomMap(1.4);
+  /* (przyciski +/− usunięte na życzenie 12.2026 – przybliżanie kółkiem i gestem) */
   // (podkład: domyślnie zawsze mapa CARTO; ortofotomapa tylko do odświeżenia strony)
   {const ob=document.getElementById('mapOrto');if(ob)ob.onclick=()=>mapSetBase(MAP.orto?'carto':'orto')}
   document.getElementById('mapReset').onclick=()=>{setMapRot(0);MAP.vb={...MAP.base};applyVB();renderLabels()};

@@ -846,3 +846,12 @@
   przeliczać `xl` i `SR`). Nazwy przystanków: z paskiem miast (`TB` – ten sam warunek co `bands.push('town')`) bez miejscowości, bez paska –
   `labF` (miejscowość ze źródła: „Kowale Szkoła Metropolitalna”, „Krynica Zdrojowa - Bank” → „Krynica Bank”). Wybór wariantu schowany
   (`KOR_PAT_UI=false`, kod zostaje; nagłówek grupy „Opcje”). Test: t/korsym.py, t/korpan.py. PDF w piaskownicy nie do sprawdzenia (cdnjs zablokowany).
+- **Klatkowanie przybliżania i obrotu mapy – symbole i nazwy przystanków (22.12, przyczyny, ślad t/zoom/zframe.js)**: (1) obrót dwoma palcami: obsługa
+  gestu czytała `getBoundingClientRect`/`offsetWidth`/`clientWidth` po zmianie stylu w każdym ruchu (przeliczenie stylu i układu całej mapy), a kąt
+  był zmienną CSS `--rot` na `#mapRot`, dziedziczoną przez wszystkie elementy SVG – teraz `mapAreaRect()` (pamięć, odświeżana przy dotknięciu,
+  resize, scroll), wymiary z `elWH`/`R._wh`, kąt wprost w `transform`; (2) ~90 % rastrowania warstwy mapy to nazwy (tekst z obwódką 5 px) i ikony
+  symboli – każda zmiana viewBox i prostowanie nazw rasteryzowały je od nowa. Teraz to obrazki (`SPR`: `sprSymbol`, `sprLabels`, płótno w DPR,
+  PNG przez toBlob, pamięć po treści i kolorach, motyw → renderLabels); tekst zostaje w DOM ukryty (`visibility`), symbol z `<title>`; bez
+  obrazka (czcionka niewczytana, nieznany element) – zwykłe SVG. Telefon DPR 3, gest obrotu: JS 1852 → ~600 ms, raster 1547 → ~400 ms; średnie
+  przybliżenie: JS 5228 → 730 ms, długie zadania 47 → 1. Nowy element w `#mapLabels` z tekstem/ikonami – też przez SPR. t/rotsym.py nieaktualny
+  (ikony nie są już w SVG) – obrót sprawdzać zrzutem. Przyciski +/− mapy usunięte (na życzenie); w Połączeniach były już ukryte.
