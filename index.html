@@ -4513,6 +4513,11 @@ const TILE_URL=(st,z,x,y)=>st==='orto'?ORTO_URL(z,x,y):CARTO_KEY?`https://${'abc
 const TILES={ok:0,bad:0};
 const PJC=Math.cos(54.45*Math.PI/180)*1000;
 const tLon=(x,z)=>x/2**z*360-180,tLat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(Math.sinh(n))};
+function mapBaseGet(){let b='carto';try{b=localStorage.getItem('zi.mapBase')||'carto'}catch(e){}return ['carto','orto','tosm'].includes(b)?b:'carto'}
+function mapBaseSeg(){const b=MAP.bgK||mapBaseGet();document.querySelectorAll('[data-mbase]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mbase===b)))}
+function mapSetBase(b){MAP.bgK=b;MAP.orto=b==='orto';try{localStorage.setItem('zi.mapBase',b)}catch(e){}mapBaseSeg();MAP.attrK=null;
+  const ob=document.getElementById('mapOrto');if(ob){const t=trS(MAP.orto?'Mapa':'Ortofotomapa');ob.title=t;ob.setAttribute('aria-label',t);ob.setAttribute('aria-pressed',MAP.orto)}
+  drawBase();try{if(typeof JP!=='undefined'&&JP.open)jpDraw()}catch(e){}}
 /* (12.2026, przyczyna przycięć i przeskoków przy przybliżaniu – pomiar: drawTiles 50–90 ms na jedno rysowanie): kafelki podkładu były
    rysowane na jednym płótnie, przerysowywanym w całości przy każdym wczytanym kafelku, w klatkach przenikania i co 120 ms w trakcie gestu
    (do tego przekazanie całego płótna do kompozytora). Teraz każdy kafelek to osobny obrazek <img> (dekodowany poza wątkiem strony),

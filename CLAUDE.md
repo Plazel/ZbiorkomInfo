@@ -823,3 +823,6 @@
 - **Odskok widoku po oddaleniu (przyczyna)**: gest (zoomMap, szczypanie) pozwalał oddalić do 3× obszaru miasta (`sb*3`), a `clampVB` dopiero
   w applyVB po zatrzymaniu ograniczał do 1,5× i wsuwał środek do obszaru linii – po puszczeniu widok skakał o połowę i w bok. Teraz granica
   `sb*1.5` w gestach i `clampVB()` w każdej klatce previewVB. Test: t/zoom/zclamp.js (szerokość widoku i środek przed/po zatrzymaniu bez zmian).
+- **Ustawienia mapy nie otwierały się (22.12, przyczyna)**: przy usuwaniu dawnego drawTiles wycięto fragment „od tileImg do drawTiles”, a po scaleniu
+  z main leżały tam też `mapBaseGet`/`mapBaseSeg`/`mapSetBase` – otwarcie panelu rzucało `mapBaseSeg is not defined`. Przy wycinaniu bloku
+  między dwoma znacznikami porównać listę funkcji przed i po (zniknąć mogą tylko zamierzone). Test: t/setmob.js (⋮ → Ustawienia na telefonie).
