@@ -7,7 +7,7 @@ const {chromium}=require('playwright');const fs=require('fs');const TILE=fs.read
   await p.goto('about:blank');await p.goto('http://localhost:8765/?miasto=gda#mapa');await p.waitForFunction(()=>{try{return !!(MAP.vb&&MAP.drawn)}catch(e){return false}},null,{timeout:60000});await p.waitForTimeout(2000);
   // map: rotate, zoom, theme, orto
   await p.evaluate(()=>{setMapRot(35);zoomMap(.3);});await p.waitForTimeout(800);
-  await p.screenshot({path:`rot_${vp.width}.png`});
+  await p.screenshot({path:`/tmp/t/rot_${vp.width}.png`});
   await p.evaluate(()=>{document.documentElement.setAttribute('data-theme','dark')});await p.waitForTimeout(800);
   const st1=await p.evaluate(()=>TL.st+' '+document.querySelectorAll('#mapTiles img').length);
   await p.evaluate(()=>{MAP.orto=true;drawBase()});await p.waitForTimeout(800);const st2=await p.evaluate(()=>TL.st+' '+document.querySelectorAll('#mapTiles img').length+' filter='+document.getElementById('mapTiles').style.filter);

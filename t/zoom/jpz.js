@@ -19,4 +19,4 @@ const {chromium}=require('playwright');const fs=require('fs');const TILE=fs.read
   for(let r=0;r<3;r++)await pinch(50,240);for(let r=0;r<3;r++)await pinch(240,50)}
  await p.waitForTimeout(800);
  const R=await p.evaluate(()=>{const E=__E.slice().sort((a,b)=>a-b),F=__F.slice(2);return {frames:E.length,misMed:E[E.length>>1].toFixed(2),misMax:E[E.length-1].toFixed(2),uncovFrames:__C.filter(x=>x>0).length,maxFrame:Math.max(...F).toFixed(0),lt:__LT,s:JP.vb.s.toFixed(4),smin:Math.min(...__S).toFixed(4),smax:Math.max(...__S).toFixed(4)}});
- console.log(JSON.stringify(R));await p.screenshot({path:`jp_${W}.png`});console.log('errors',errs);await b.close()})();
+ console.log(JSON.stringify(R));await p.screenshot({path:`/tmp/t/jp_${W}.png`});console.log('errors',errs);await b.close()})();
