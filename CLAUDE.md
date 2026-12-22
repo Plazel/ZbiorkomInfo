@@ -841,3 +841,8 @@
 - **Kropka położenia zniekształcona przy szybkim przybliżaniu**: promień w jednostkach mapy (`8*unitsPerPx`) przeliczany dopiero po geście –
   w klatkach rosła/malała (7–47 px). Teraz kreska zerowej długości z zaokrąglonymi końcami i `vector-effect:non-scaling-stroke` (stałe px),
   przepisywana tylko przy zmianie położenia. Test: t/zoom/zme.js + t/zoom/zme.py (rozmiar plamki w klatkach nagrania: 15–16 px).
+- **Koraliki – długi symbol linii** („Krynica-Bardejov”): kwadrat `BS` ucinał napis – teraz prostokąt `BW` z szerokości napisu (`korTW`·0,88 – RC
+  węższy od Roboto), linia przesunięta (`x0`) tylko tyle, by pochylona nazwa pierwszego przystanku nie zachodziła na symbol (po przesunięciu
+  przeliczać `xl` i `SR`). Nazwy przystanków: z paskiem miast (`TB` – ten sam warunek co `bands.push('town')`) bez miejscowości, bez paska –
+  `labF` (miejscowość ze źródła: „Kowale Szkoła Metropolitalna”, „Krynica Zdrojowa - Bank” → „Krynica Bank”). Wybór wariantu schowany
+  (`KOR_PAT_UI=false`, kod zostaje; nagłówek grupy „Opcje”). Test: t/korsym.py, t/korpan.py. PDF w piaskownicy nie do sprawdzenia (cdnjs zablokowany).
