@@ -688,6 +688,10 @@ def build_routes(groups, meta_of):
                            'fh': round(cov24 / 60, 1), 'avg': round(660 / deps) if deps else None, 'c': cities,
                            'ends': [out_dirs[0]['from'], out_dirs[0]['head']],
                            'sn': sorted({STOPS[s][0] for s in main_stops})})
+        # (przystanki tylko na wariantach – np. Godętowo, Bożepole Wielkie w kursach SKM do Lęborka: bez nich strona nie znajdowała
+        #  odjazdów, przystanku w wyszukiwarce ani linii na stronie przystanku; `sn` zostaje samą trasą podstawową – kolory, „Kurs przez”)
+        _sv = sorted({STOPS[s][0] for s in city_stops} - set(ROUTES_OUT[-1]['sn']))
+        if _sv: ROUTES_OUT[-1]['sv'] = _sv
         if m.get('nt'): ROUTES_OUT[-1]['nt'] = True; ROUTES_OUT[-1]['f'] = False
 
 def feed_days(path, route_of_trip):

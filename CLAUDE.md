@@ -865,4 +865,9 @@
   `el.animate` (każda animacja = osobna warstwa) – do 277 warstw naraz. Teraz `header.top,nav.rail{will-change:opacity}` (stała warstwa;
   NIE transform/filter – menu w pasku są `position:fixed`), animacje symboli tylko przy ≤ 8 zmienionych symbolach. Wynik: ≤ 30 warstw,
   jedna warstwa paska przez cały gest. Test: t/zoom/zlayers.js (NODE_PATH=$(npm root -g)).
+- **Przystanki tylko na wariantach linii bez odjazdów (22.12, Godętowo, Bożepole Wielkie, Lębork; R3 nie miał nawet Redy/Rumi/Wejherowa)**:
+  `sn` w indeksie (build_routes) to przystanki samej trasy podstawowej (`pats[0]`), a odjazdy (depFor, depLive), strona przystanku,
+  wyszukiwarka i Połączenia szukały linii przystanku po `sn` – mapa (warianty `vs`) je pokazywała, ale „Brak odjazdów”. Teraz build.py
+  dopisuje `sv` (przystanki tylko na wariantach), strona – `rSA(r)` (sn + sv) we wszystkich pytaniach „które linie obsługują przystanek”;
+  `sn` bez zmian dla kolorów, podobnych linii i „Kurs przez”. Test: t/varstop.js (sv policzone z data/rp – odjazdy, okienko, strona przystanku).
 

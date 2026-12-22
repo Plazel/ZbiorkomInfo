@@ -6374,7 +6374,7 @@ async function gdTick(){if(!(GUIDE.open||GUIDE.bg)||GUIDE.busy)return;if(GUIDE.r
   const V=null,dm=(a,b,c,d)=>distM(a,b,c,d);
   // no vehicle known here: the nearest stop and its next departures, to choose the ride from
   if(GUIDE.stopSel)return;
-  let best=null,bd=1e9;const names=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>(r.sn||[]).forEach(n=>names.add(n)));
+  let best=null,bd=1e9;const names=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>rSA(r).forEach(n=>names.add(n)));
   const okA=gdCityAreas(city);   // only the chosen city's stops: a stop of the same name elsewhere (Chałubińskiego in Gdańsk and in Kraków) is not this one
   for(const X of Object.values(IDX.stops)){if(!names.has(X[0])||!okA.has(X[4]))continue;const d=dm(h[0],h[1],X[2],X[3]);if(d<bd){bd=d;best=X[0];GUIDE.nearA=X[4]}}
   if(!best||bd>400){gdWarn('Nie znaleziono przystanku w pobliżu','');return}
@@ -6546,7 +6546,7 @@ function gdTrLoad(sid){if(GD_TR[sid])return GD_TR[sid];const S=IDX.stops[sid];
   // (also the trains of a station next to the stop, whatever its name: "Stocznia SKM" – "Gdańsk Stocznia", "Dworzec Główny" –
   // "Gdańsk Główny"; its platforms within 250 m, or 400 m for a stop named after the station: "… SKM", "… PKP", "Dworzec …")
   const RAIL_M=/\b(SKM|PKM|PKP|Dworzec|Dw\.|Bahnhof|Hbf|nádraží)\b/i.test(S[0])||city==='prg'?400:250,nearN=new Set();   // (Praha: the metro's stations deep under the streets, their entrances further)for(const X of Object.values(IDX.stops))if(Math.abs(X[2]-S[2])<.004&&distM(X[2],X[3],S[2],S[3])<=RAIL_M)nearN.add(X[0]);
-  const cand=IDX.routes.filter(x=>inCityOf(x,city)&&((x.sn||[]).includes(S[0])||x.t==='rail'&&(x.sn||[]).some(n=>nearN.has(n))));GD_TR[sid]={ok:false,list:[]};
+  const cand=IDX.routes.filter(x=>inCityOf(x,city)&&(rSA(x).includes(S[0])||x.t==='rail'&&rSA(x).some(n=>nearN.has(n))));GD_TR[sid]={ok:false,list:[]};
   (async()=>{const out=[];for(const r of cand){let L;try{L=await loadRoute(r.id)}catch(e){continue}const T=[];let near=false;
       (L.dirs||[]).forEach(d=>{const ks=new Set();d.stops.forEach((x,k)=>{const X=IDX.stops[x[0]];if(!X)return;const m=distM(X[2],X[3],S[2],S[3]);if(X[0]===S[0]&&m<400||r.t==='rail'&&nearN.has(X[0])&&m<=RAIL_M)ks.add(k)});if(!ks.size)return;near=true;
         for(const [key,sh] of depDayKeys())planOf(d,key).forEach(([tt,pi])=>{const pr=d.prof[pi];if(!pr)return;const ps=d.pats[pr[0]];{const e=d.stops[ps[ps.length-1]],X=e&&IDX.stops[e[0]];if(X&&GD_DEPOT.test(X[0]))return}ps.forEach((k,q)=>{if(ks.has(k))T.push(tt+sh+pr[1][q])})})});
@@ -7362,7 +7362,7 @@ const depEl=()=>document.getElementById('depModal');
 const depStops=i=>i===0?depCfg.stops:depCfg.stops2;
 // stops to choose from: the stops of the lines shown for this city, by name, with their poles
 function depStopIndex(c){const k=c||DEP.city||city;if(DEP.cache[k])return DEP.cache[k];
-  const names=new Set();IDX.routes.filter(r=>inCityOf(r,k)).forEach(r=>(r.sn||[]).forEach(n=>names.add(n)));
+  const names=new Set();IDX.routes.filter(r=>inCityOf(r,k)).forEach(r=>rSA(r).forEach(n=>names.add(n)));
   const poles={};Object.entries(IDX.stops).forEach(([sid,S])=>{if(names.has(S[0])&&(S[1]||'')!==''){(poles[S[0]]=poles[S[0]]||new Set()).add(S[1])}});
   const list=[...names].sort((a,b)=>a.localeCompare(b,'pl')).map(n=>({n,key:fold(n),poles:[...(poles[n]||[])].sort()}));
   return DEP.cache[k]=list}
@@ -7375,9 +7375,12 @@ function depStopIndexSc(c){const k=c||DEP.city||city,ck='sc|'+k;if(DEP.cache[ck]
   return DEP.cache[ck]=out}
 const fold=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
 // departures of one stop (all its poles, or the chosen ones) on a day: [{t (minutes from today's midnight), r, head, pole}]
+/* wszystkie przystanki linii: trasa podstawowa (sn) i przystanki tylko na wariantach (sv – np. Godętowo, Bożepole Wielkie w kursach SKM
+   do Lęborka); do pytań „które linie obsługują przystanek” (odjazdy, strona przystanku, wyszukiwarka) – sn zostaje dla kolorów, „Kurs przez” */
+function rSA(r){return r._sa||(r._sa=r.sv&&r.sv.length?[...(r.sn||[]),...r.sv]:(r.sn||[]))}
 async function depFor(st,dayKey,shift){
   await idxArea(cityArea(st.c||city));
-  const rs=IDX.routes.filter(r=>inCityOf(r,st.c||city)&&(r.sn||[]).includes(st.n));const out=[];
+  const rs=IDX.routes.filter(r=>inCityOf(r,st.c||city)&&rSA(r).includes(st.n));const out=[];
   await Promise.all(rs.map(async r=>{let L;try{L=await loadRoute(r.id)}catch(e){return}
     // a special day (x) of this line falling on that date replaces its weekday timetable
     const dt=new Date();dt.setDate(dt.getDate()+Math.round(shift/1440));const ds=dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0');
@@ -7485,7 +7488,7 @@ async function runTuDelays(d){const area=RT_GTFS[city],feeds=RT_FEEDS[area];if(!
   return null}
 async function depLiveGT(st){const area=RT_GTFS[st.c],feeds=RT_FEEDS[area];if(!feeds)return null;
   let IXa;try{IXa=await rtIndex(area)}catch(e){return null}
-  const byN=new Map(IDX.routes.filter(r=>inCityOf(r,st.c)&&(r.sn||[]).includes(st.n)).map(r=>[r.n,r]));if(!byN.size)return null;
+  const byN=new Map(IDX.routes.filter(r=>inCityOf(r,st.c)&&rSA(r).includes(st.n)).map(r=>[r.n,r]));if(!byN.size)return null;
   const base=new Date();base.setHours(0,0,0,0);const b0=base.getTime();const nowM=(Date.now()-b0)/60000;const keys=depDayKeys();
   const out=[];let ok=0;
   for(const [fk,url] of feeds){let ents;try{ents=await rtFeedGet(url)}catch(e){continue}ok++;const ix=(IXa.f||{})[fk]||{};
@@ -7567,7 +7570,7 @@ function railDelay(M,k,nowM){const {ps,off,t0,j0,T}=M;let cur=null,pos=-1;
   if(k<=pos){const x=T[k+j0];return x==null?null:(x-(t0+off[k]))*60}
   return Math.max(0,cur)*60}
 async function depLiveRail(st){if(!['gda','sop','gdy','all'].includes(st.c))return null;
-  const R=IDX.routes.filter(r=>r.t==='rail'&&inCityOf(r,st.c)&&(r.sn||[]).includes(st.n));if(!R.length)return null;
+  const R=IDX.routes.filter(r=>r.t==='rail'&&inCityOf(r,st.c)&&rSA(r).includes(st.n));if(!R.length)return null;
   const base=new Date();base.setHours(0,0,0,0);const b0=base.getTime(),nowM=(Date.now()-b0)/60000,keys=depDayKeys(),out=[];let ok=0;
   // (tylko perony wybrane na tablicy – jak przy autobusach i tramwajach)
   const at=(d,ps)=>ps.findIndex((si,j)=>j<ps.length-1&&sName(d.stops[si][0])===st.n&&(!st.poles||!st.poles.length||st.poles.includes((IDX.stops[d.stops[si][0]]||[])[1]||'')));
@@ -7878,7 +7881,7 @@ const RAIL_AL={tri:{re:/gda[nń]sk|gdyni|sopot/i,ag:{SKMT:'all',PR:'txt',IC:'txt
   poz:{re:/pozna[nń]/i,ag:{KW:'txt',PR:'txt',IC:'txt'}}};
 const railGrp=c=>{const g=alertGrp(c)||c;return RAIL_AL[g]?'rail:'+g:null};
 // stacja kolejowa: wszystkie linie przy niej (w jej mieście) to pociągi
-const railSt=st=>{const c=st.c||city,R=IDX.routes.filter(r=>inCityOf(r,c)&&(r.sn||[]).includes(st.n));return R.length>0&&R.every(r=>r.t==='rail')};
+const railSt=st=>{const c=st.c||city,R=IDX.routes.filter(r=>inCityOf(r,c)&&rSA(r).includes(st.n));return R.length>0&&R.every(r=>r.t==='rail')};
 const depAlertGrp=st=>{const c=st.c||city;return (railSt(st)&&railGrp(c))||alertGrp(c)};
 async function alertsRail(g){const C=RAIL_AL[g];if(!C)return [];const out=[],hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
   // pociągi linii miasta z GTFS-RT (tylko gdzie tablica je dopasowuje): identyfikator kursu → linia, godzina, kierunek
@@ -8668,7 +8671,7 @@ function railStDist(la,lo,X,segs){const [ux,uy]=proj(la,lo),[sx,sy]=proj(X[2],X[
 async function depStopBoard(best,sc){
   // the way the vehicles leave each pole: towards the next stop of every route stopping there
   const vec={},head={};
-  await Promise.all(IDX.routes.filter(r=>inCityOf(r,city)&&(r.sn||[]).includes(best)).map(async r=>{let L;try{L=await loadRoute(r.id)}catch(e){return}
+  await Promise.all(IDX.routes.filter(r=>inCityOf(r,city)&&rSA(r).includes(best)).map(async r=>{let L;try{L=await loadRoute(r.id)}catch(e){return}
     L.dirs.forEach(d=>d.stops.forEach((s,k)=>{const X=IDX.stops[s[0]];if(X[0]!==best||k===d.stops.length-1)return;const N=IDX.stops[d.stops[k+1][0]];const pole=X[1]||'';
       let vx=(N[3]-X[3])*Math.cos(X[2]*Math.PI/180),vy=N[2]-X[2];const l=Math.hypot(vx,vy)||1;const v=vec[pole]||(vec[pole]=[0,0]);v[0]+=vx/l;v[1]+=vy/l;
       (head[pole]=head[pole]||{})[d.head]=(head[pole][d.head]||0)+1}))}));
@@ -8686,7 +8689,7 @@ async function depStopBoard(best,sc){
 async function depNearest(la,lo,acc){const st=document.getElementById('depStat');store.set('ztm.here',[la,lo,Date.now()]);
   // (only the stops of the chosen city: a stop of the same name elsewhere – Drwęcka in Gdańsk for Warszawa's Drwęcka – is not it;
   // the stops around the Tricity and Krynica, kept apart, count with those cities)
-  const names=new Set(),areas=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>{(r.sn||[]).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
+  const names=new Set(),areas=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>{rSA(r).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
   const dist=(a,b,c,d)=>Math.hypot((d-b)*Math.cos(a*Math.PI/180)*111320,(c-a)*110540);
   let best=null,bestC=null,bd=1e9;const rail=[];for(const [id,X] of Object.entries(IDX.stops)){if(!names.has(X[0])||(X[4]&&!areas.has(X[4])))continue;const d=dist(la,lo,X[2],X[3]);
     if(X[5]==='rail'&&d<500){rail.push([id,X,d]);continue}if(d<bd){bd=d;best=X[0];bestC=X[4]}}
@@ -8842,7 +8845,7 @@ function gsItemsAll(q){const out=[];const raw=q.trim();if(!raw)return out;const 
   depStopIndexSc(city).forEach(x=>{if(!x.poles.length)return;const t=x.sc?{a:x.sc,town:gdTownName(x.sc)}:{},kk=fold(x.n);
     if(pm&&kk.startsWith(fold(pm[1].trim())))x.poles.filter(p=>p.startsWith(pm[2])||p.replace(/^0/,'')===pm[2]).forEach(p=>out.push(Object.assign({k:'s',n:x.n,p,score:2.5+x.n.length/1000},t)));
     else if(!pm&&kk===f)x.poles.forEach(p=>out.push(Object.assign({k:'s',n:x.n,p,score:3.5},t)))});
-  if(f.length>=2||!/^\d/.test(f)){const names=new Set();R.forEach(r=>(r.sn||[]).forEach(n=>names.add(n)));
+  if(f.length>=2||!/^\d/.test(f)){const names=new Set();R.forEach(r=>rSA(r).forEach(n=>names.add(n)));
     names.forEach(n=>{const k=fold(n);let sc=null;if(k.startsWith(f))sc=3;else if(k.split(/[\s\-–\/.,]+/).some(w=>w.startsWith(f)))sc=4;else if(k.includes(f))sc=5;
       if(sc===null)return;const tw=city==='all'?stopTowns(n):[];if(tw.length>1)tw.forEach(a=>out.push({k:'s',n,a,town:gdTownName(a),score:sc+n.length/1000}));else out.push({k:'s',n,score:sc+n.length/1000})})}
   // the vehicles on the map: a vehicle by its number, a vehicle by the duty it runs ("03", "106/03"), a line (chosen in the list)
@@ -8917,9 +8920,9 @@ async function renderStopPage(name,pole,town){
   // a stop of another city (a link from elsewhere): switch to that city first
   // (cofanie nigdy nie zmienia miasta: przystanek innego miasta pokazany z liniami swojego obszaru, wybrane miasto zostaje)
   let inC=inCity;
-  if(!IDX.routes.some(r=>inCity(r)&&(r.sn||[]).includes(name))){const r0=IDX.routes.find(r=>(r.sn||[]).includes(name));
+  if(!IDX.routes.some(r=>inCity(r)&&rSA(r).includes(name))){const r0=IDX.routes.find(r=>rSA(r).includes(name));
     if(r0){const a=areaOf(r0);if(performance.now()-NAV_BACK<2000)inC=r=>areaOf(r)===a;else{city=a==='tri'?'all':a;store.set('ztm.city',city);setByName();markCity()}}}
-  let R=IDX.routes.filter(r=>inC(r)&&(r.sn||[]).includes(name)).sort((a,b)=>numSort(a.n,b.n));
+  let R=IDX.routes.filter(r=>inC(r)&&rSA(r).includes(name)).sort((a,b)=>numSort(a.n,b.n));
   // the poles of this stop (in this city): switch between them, or all together
   // all the lines' data at once (in parallel, not one after another)
   if(!R.length){app.innerHTML=`<p class="loading err">${esc(trS('Nie znaleziono przystanku'))}</p>`;bootEnd&&bootEnd();return}   /* (nazwa spoza danych – zamiast pustej strony z numerem i samym napisem „Linie”) */
@@ -13165,7 +13168,7 @@ async function hubPhoneWx(B){const S=B.querySelector('.hphWx');if(!S)return;cons
 async function hubPhoneHere(ask){const h=store.get('ztm.here',null);if(!ask&&h&&Date.now()-h[2]<5*60000)return [h[0],h[1]];
   let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}if(st==='denied')return null;if(st!=='granted'&&!ask)return h&&Date.now()-h[2]<60*60000?[h[0],h[1]]:false;
   return await new Promise(res=>{try{navigator.geolocation.getCurrentPosition(p=>{const q=[p.coords.latitude,p.coords.longitude];store.set('ztm.here',[q[0],q[1],Date.now()]);res(q)},()=>res(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}catch(e){res(null)}})}
-function hubNearStops(ll,n){const names=new Set(),areas=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>{(r.sn||[]).forEach(x=>names.add(x));(r.c||[]).forEach(c=>areas.add(c))});
+function hubNearStops(ll,n){const names=new Set(),areas=new Set();IDX.routes.filter(r=>inCityOf(r,city)).forEach(r=>{rSA(r).forEach(x=>names.add(x));(r.c||[]).forEach(c=>areas.add(c))});
   const k=Math.cos(ll[0]*Math.PI/180),D=(a,b)=>Math.hypot((b-ll[1])*k*111320,(a-ll[0])*110540),by=new Map();
   for(const X of Object.values(IDX.stops)){if(!X||!names.has(X[0])||(X[4]&&!areas.has(X[4]))||!X[2])continue;const d=D(X[2],X[3]),key=X[0]+'|'+(X[4]||'');let o=by.get(key);if(!o){o={n:X[0],c:X[4]&&CITIES[X[4]]?X[4]:city,d:1e9,P:[]};by.set(key,o)}o.P.push([X[1]||'',d]);if(d<o.d)o.d=d}
   return [...by.values()].filter(o=>o.d<1500).sort((a,b)=>a.d-b.d).slice(0,n).map(o=>({n:o.n,c:o.c,d:o.d,poles:[...new Set(o.P.filter(p=>p[0]&&p[1]<=o.d+150).map(p=>p[0]))].sort()}))}
@@ -13368,7 +13371,7 @@ async function tkStopMain(){const M=document.getElementById('tkSMain');if(!M)ret
   if(!st){M.innerHTML='';return}
   if(!TK.date||!winDays().some(x=>x.ds===TK.date))TK.date=(winDays()[0]||{}).ds||'';
   if(!TK.SL||TK.skey!==city+'|'+TK.sname){M.innerHTML='<p class="loading">Trwa wczytywanie rozkładów</p>';
-    const R=IDX.routes.filter(r=>inCity(r)&&(r.sn||[]).includes(TK.sname));
+    const R=IDX.routes.filter(r=>inCity(r)&&rSA(r).includes(TK.sname));
     TK.SL=(await Promise.all(R.map(async r=>{try{return [r,await loadRoute(r.id)]}catch(e){return null}}))).filter(Boolean);TK.skey=city+'|'+TK.sname}
   const poles=st.poles||[];TK.spoles=(TK.spoles||[]).filter(p=>poles.includes(p));
   M.innerHTML=`${poles.length>1?`<div class="tdF wide tkPoles"><span>Perony</span><div class="tkPl" role="group" aria-label="Perony">${poles.map(p=>`<button type="button" class="tkPole" data-p="${esc(p)}" aria-pressed="${TK.spoles.includes(p)}">${POLE}${esc(p)}</button>`).join('')}</div></div>`:''}
@@ -13781,7 +13784,7 @@ function jpStopPoint(name){const A=CITY_AREAS();let ids=Object.keys(IDX.stops).f
   return {kind:'stop',name,label:name,lat:ids.reduce((s,id)=>s+IDX.stops[id][2],0)/n,lon:ids.reduce((s,id)=>s+IDX.stops[id][3],0)/n}}
 // the stops outside the cities' own areas that belong with them: around the Tricity ('oth': Rumia, Pruszcz…, its stations), around Krynica ('kmx')
 function dtAreasOut(A){if(A.has('gda')||A.has('gdy')||A.has('sop'))A.add('oth');if(A.has('km'))A.add('kmx');return A}
-function jpNearestName(la,lo){let b=null,bd=1e9;const names=new Set(),areas=new Set();jpRoutes().forEach(r=>{(r.sn||[]).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
+function jpNearestName(la,lo){let b=null,bd=1e9;const names=new Set(),areas=new Set();jpRoutes().forEach(r=>{rSA(r).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
   for(const [id,X] of Object.entries(IDX.stops)){if(!names.has(X[0])||(X[4]&&!areas.has(X[4])))continue;   // (a stop of the same name in another city is not it)
 const d=distM(la,lo,X[2],X[3]);if(d<bd){bd=d;b=X[0]}}return b?[b,bd]:null}
 /* (punkt z mapy: nazwa przystanku, gdy leży ≤ 80 m od niego, inaczej adres z OpenStreetMap (Nominatim, ulica i numer); do odpowiedzi – nazwa najbliższego przystanku) */
@@ -13800,7 +13803,7 @@ function jpBBox(){let a=90,b=180,c=-90,d=-180;for(const X of Object.values(IDX.s
 const CITY_AREAS=()=>['gda','sop','gdy','all'].includes(city)?['gda','sop','gdy']:[city];
 async function jpAcInput(which){const inp=document.getElementById(which==='from'?'jpFrom':'jpTo');const q=inp.value.trim();JPAC.which=which;
   if(q.length<2){jpAcShow([]);return}
-  const f=fold(q);const names=new Set();jpRoutes().forEach(r=>(r.sn||[]).forEach(n=>names.add(n)));
+  const f=fold(q);const names=new Set();jpRoutes().forEach(r=>rSA(r).forEach(n=>names.add(n)));
   // stops: with their town; those of the chosen town (or near the user) first
   const here=jpHere();const areaOfName=jpNameArea();
   const st=[...names].map(n=>{const k=fold(n);let sc=k.startsWith(f)?1:k.split(/[\s\-–\/.,]+/).some(w=>w.startsWith(f))?2:k.includes(f)?3:0;if(!sc)return null;
