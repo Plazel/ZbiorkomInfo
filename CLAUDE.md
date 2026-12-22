@@ -855,3 +855,9 @@
   obrazka (czcionka niewczytana, nieznany element) – zwykłe SVG. Telefon DPR 3, gest obrotu: JS 1852 → ~600 ms, raster 1547 → ~400 ms; średnie
   przybliżenie: JS 5228 → 730 ms, długie zadania 47 → 1. Nowy element w `#mapLabels` z tekstem/ikonami – też przez SPR. t/rotsym.py nieaktualny
   (ikony nie są już w SVG) – obrót sprawdzać zrzutem. Przyciski +/− mapy usunięte (na życzenie); w Połączeniach były już ukryte.
+- **Miganie nazw i symboli po każdym geście (22.12, przyczyna)**: po zatrzymaniu przybliżania renderLabels rysuje nazwy od nowa; sprLabels chował
+  tekst od razu po wstawieniu obrazka, a obrazek (adres blob) na telefonie pojawia się dopiero w następnej klatce – przez klatkę mapa bez nazw;
+  symbol podmieniany `innerHTML` – to samo. Teraz tekst / dawna treść symbolu znika dopiero po zdarzeniu `load` obrazka (`sprSymSet`).
+  W Chromium bez karty graficznej obrazek jest od razu – mignięcia nie widać w teście; t/zoom/zflick.js (klatki nagrania: piksele nazw
+  i symboli, przebłyski całego obrazu A→B→A; BIG=1 duży zakres, TZ_DIR kafelki w kolorze poziomu, LAT opóźnienie kafelków).
+

@@ -5166,6 +5166,11 @@ function sprSymbol(inner){sprCheck();const key=inner.replace(/<title>[\s\S]*?<\/
       const st=n.getAttribute('stroke'),fi=n.getAttribute('fill');ctx.strokeStyle=st||'none';ctx.lineWidth=+(n.getAttribute('stroke-width')||1);ctx.lineJoin=n.getAttribute('stroke-linejoin')||'miter';ctx.lineCap=n.getAttribute('stroke-linecap')||'butt';
       for(const pa of n.children){const p2=new Path2D(pa.getAttribute('d'));const pf=pa.getAttribute('fill')||fi,ps=pa.getAttribute('stroke')||st;if(pf&&pf!=='none'){ctx.fillStyle=pf;ctx.fill(p2)}if(ps&&ps!=='none'){ctx.strokeStyle=ps;ctx.stroke(p2)}}ctx.restore()}}
   return sprStore('s'+key,c,x0,y0)}
+function sprSymSet(el,inner,cur){const se=sprSymbol(inner);
+  const swap=()=>{if(cur()!==inner||!el.isConnected)return;const sm=sprSymMarkup(inner);if(!sm)return;const old=[...el.childNodes];el.insertAdjacentHTML('beforeend',sm);
+    const im=el.querySelector(':scope>image.sprS:last-of-type');if(!old.length||!im){return}im.addEventListener('load',()=>{if(cur()===inner)old.forEach(n=>n.remove())},{once:true})};
+  if(!el.firstChild||!(se&&se.ok))el.innerHTML=inner;   /* (nowy element albo obrazek jeszcze niegotowy – zwykłe SVG) */
+  if(se){if(se.ok)swap();else se.cb.push(swap)}}
 function sprSymMarkup(inner){const e=sprSymbol(inner);if(!e||!e.ok)return null;const t=inner.match(/<title>[\s\S]*?<\/title>/);return (t?t[0]:'')+sprImg(e,'sprS')}
 // nazwy: grupa z <text> (nazwa, numer peronu) i znakiem słupka (g.msp) – kolory i krój z obliczonego stylu, tekst na płótnie tym samym krojem
 function sprLabels(N){sprCheck();const groups=[...N.children];if(!groups.length)return;const cs={};const sty=t=>{const k=t.getAttribute('class')||'';if(cs[k])return cs[k];const c=getComputedStyle(t);
@@ -5189,7 +5194,10 @@ function sprLabels(N){sprCheck();const groups=[...N.children];if(!groups.length)
             else if(n.tagName==='path')ctx.stroke(new Path2D(n.getAttribute('d')))}ctx.restore()}}
       e=sprStore(key,c,bb[0],bb[1])}
     if(!e)continue;
-    const put=()=>{if(!g.isConnected||g.querySelector(':scope>image.sprL'))return;g.insertAdjacentHTML('afterbegin',sprImg(e,'sprL'));for(const n of T)n.setAttribute('visibility','hidden')};
+    /* (22.12, przyczyna migania nazw po każdym geście: tekst chowany od razu po wstawieniu obrazka, a obrazek z adresu blob na telefonie
+       pojawia się dopiero w następnej klatce – przez klatkę nie było nazw. Teraz tekst znika dopiero po zdarzeniu load obrazka) */
+    const put=()=>{if(!g.isConnected||g.querySelector(':scope>image.sprL'))return;g.insertAdjacentHTML('afterbegin',sprImg(e,'sprL'));const im=g.firstElementChild;
+      im.addEventListener('load',()=>{if(im.isConnected)for(const n of T)n.setAttribute('visibility','hidden')},{once:true})};
     if(e.ok)put();else e.cb.push(put)}}
 try{new MutationObserver(()=>{try{if(MAP.vb&&MAP.open)requestAnimationFrame(()=>renderLabels())}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(_){}   /* (motyw: nazwy jako obrazki rysowane na nowo w nowych kolorach) */
 function sprFontWait(){if(SPR.fw||!document.fonts)return;SPR.fw=1;document.fonts.ready.then(()=>{SPR.fw=0;sprReset();try{if(MAP.vb&&MAP.open)renderLabels()}catch(_){}})}
@@ -5205,8 +5213,7 @@ function symSync(S,marks,k){if(MAP.symDG!==S){MAP.symDG=S;MAP.symD=new Map();S.r
   const fresh=[];
   for(const m of marks){seen.add(m.key);let e=D.get(m.key);
     if(!e){const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','mss');S.appendChild(el);e={el,inner:null,tr:null};D.set(m.key,e);fresh.push([e,m])}
-    const el=e.el;if(e.inner!==m.inner){const sm=sprSymMarkup(m.inner);el.innerHTML=sm||m.inner;e.inner=m.inner;   /* (symbol jako obrazek – SPR) */
-      if(!sm){const se=sprSymbol(m.inner),inn=m.inner;if(se)se.cb.push(()=>{if(e.inner===inn&&el.isConnected)el.innerHTML=sprSymMarkup(inn)||inn})}}
+    const el=e.el;if(e.inner!==m.inner){e.inner=m.inner;sprSymSet(el,m.inner,()=>e.inner);}   /* (symbol jako obrazek – SPR; dawna treść zostaje do wczytania obrazka) */
     for(const [a,v] of [['data-gi',m.gi],['data-sn',m.sn],['data-sp',m.sp]])if(el.getAttribute(a)!==String(v))el.setAttribute(a,v);if(m.m)el.setAttribute('data-m','1');else el.removeAttribute('data-m');
     const t=symTr(m.x,m.y,k);if(e.tr!==t){el.setAttribute('transform',t);e.tr=t}Object.assign(e,{x:m.x,y:m.y,gi:m.gi,split:m.split})}
   if(!red)for(const [e,m] of fresh){   // (nowy peron w miejscu, gdzie był scalony przystanek: wychodzi z niego)
