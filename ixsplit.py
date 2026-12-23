@@ -21,6 +21,20 @@ def areas_of(r):
     return out
 
 
+GRID = 200
+
+
+def city_grid(stops, out):
+    """data/miasta.json – gdzie są przystanki każdego miasta (siatka 1/200 stopnia, bez stacji kolejowych), do rozpoznania miasta z położenia
+    bez wczytywania rozkładów wszystkich miast: {q, c: {miasto: {szerokość*q: "długość*q kolejne różnice"}}}"""
+    C = collections.defaultdict(lambda: collections.defaultdict(set))
+    for v in stops.values():
+        if len(v) > 4 and v[4] and not (len(v) > 5 and v[5] == 'rail'): C[v[4]][round(v[2] * GRID)].add(round(v[3] * GRID))
+    enc = lambda xs: ' '.join(str(b - a) for a, b in zip([0] + xs, xs))
+    json.dump({'q': GRID, 'c': {c: {str(la): enc(sorted(x)) for la, x in sorted(r.items())} for c, r in sorted(C.items())}},
+              open(os.path.join(out, 'miasta.json'), 'w', encoding='utf-8'), separators=(',', ':'))
+
+
 def build(out):
     idx = json.load(open(os.path.join(out, 'index.json'), encoding='utf-8'))
     stops = idx['stops']; routes = idx['routes']
@@ -51,6 +65,7 @@ def build(out):
         st = {k: v for k, v in stops.items() if k in used[a] or ((v[4] if len(v) > 4 else '') == a if a != 'tri' else (v[4] if len(v) > 4 else '') not in SEP)}
         json.dump({**head, 'area': a, 'cities': cities, 'stops': st, 'routes': rs},
                   open(os.path.join(dest, a + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    city_grid(stops, out)
     return len(by)
 
 

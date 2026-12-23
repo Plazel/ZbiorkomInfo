@@ -885,3 +885,12 @@
   - **Odświeżanie w tle przez `innerHTML`** (Wiadomości co 30 s) zabierało fokus w trakcie pisania – przywracać fokus i kursor.
   - **`scrollIntoView` podstrony** chował górny odstęp (tytuły na różnej wysokości) – nowa podstrona Zarządzania od `scrollTop=0`.
   - **Podwójna strzałka „Dni robocze ▾▾”**: `.wksel::after` i strzałka listy ssel naraz. Panel wariantów na telefonie przykrywał przyciski mapy (`--mvH`).
+- **Odjazdy – ekran wyszukiwania przystanku (`DEP.st`: wait/none/ask, `depMsgDraw`, `depFind`)**: przy pierwszym otwarciu po uruchomieniu (dla miasta spoza
+  `DEP.okC`) zawsze wyszukiwanie, bez ostatniej tablicy; odświeżenie strony (F5) tablicę zachowuje (sessionStorage `ztm.depOk`). Wynik „brak”/„inne miasto”
+  dopiero po ostatnim odczycie położenia (przybliżony bywa daleko). Ustawienie przystanku skądkolwiek → `depOk()` (przerywa wyszukiwanie), inaczej spóźniony
+  odczyt GPS nadpisałby wybór. „Nie” – bez ponownego pytania o to miasto do dotknięcia przycisku lokalizacji (`DEP.no`).
+- **Miasto według położenia** (`cityNear`): data/miasta.json (ixsplit.py `city_grid`, siatka 1/200° z przystankami miast, bez kolei) – nie wczytywać do tego
+  indeksów innych miast. `oth` = okolice Trójmiasta (pasuje do każdego z trzech miast), `kmx` = `km`. „Automatyczne dopasowanie miasta” – `ztm.autoCity`,
+  `autoCityStart` raz po uruchomieniu; nie przy adresie konkretnej linii/przystanku ani przy mieście przypisanym kierowcy.
+- **Gest odświeżania** (`PTR` w gestTest): Odjazdy, Rozkłady (linia, przystanek), Aktualności – treść zjeżdża, w odsłoniętym miejscu sama ikona (bez tła i ramki);
+  przesunięcie (`transform`) po geście czyścić, inaczej elementy `position:fixed` w treści liczą się od niej. Test wszystkiego: t/dfind.js.

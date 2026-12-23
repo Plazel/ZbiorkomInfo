@@ -1336,6 +1336,11 @@ ROWS = [
     ('Podstawowa', 'Main', 'Hauptvariante', 'Základný', 'Základní'),
     ('Trasa podstawowa', 'Main route', 'Hauptstrecke', 'Základná trasa', 'Základní trasa'),
     ('Brak zmian tras.', 'No route changes.', 'Keine Streckenänderungen.', 'Žiadne zmeny trás.', 'Žádné změny tras.'),
+    ('Wyszukiwanie najbliższego przystanku', 'Looking for the nearest stop', 'Nächste Haltestelle wird gesucht', 'Vyhľadáva sa najbližšia zastávka', 'Vyhledává se nejbližší zastávka'),
+    ('Spróbuj wyszukać przystanek ręcznie', 'Try searching for a stop manually', 'Versuche, die Haltestelle manuell zu suchen', 'Skúste zastávku vyhľadať ručne', 'Zkuste zastávku vyhledat ručně'),
+    ('Najbliższy przystanek znajduje się w innym mieście niż wybrane', 'The nearest stop is in a different city than the one selected', 'Die nächste Haltestelle liegt in einer anderen Stadt als der gewählten', 'Najbližšia zastávka je v inom meste, ako je vybrané', 'Nejbližší zastávka je v jiném městě, než je vybrané'),
+    ('Czy chcesz zmienić miasto?', 'Do you want to change the city?', 'Möchtest du die Stadt wechseln?', 'Chcete zmeniť mesto?', 'Chcete změnit město?'),
+    ('Automatyczne dopasowanie miasta', 'Match the city automatically', 'Stadt automatisch anpassen', 'Automatické prispôsobenie mesta', 'Automatické přizpůsobení města'),
     ('● teraz', '● now', '● jetzt', '● teraz', '● teď'),
 ]
 

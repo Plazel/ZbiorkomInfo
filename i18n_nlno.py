@@ -1328,6 +1328,11 @@ NLNO = {
     'Podstawowa': ('Hoofdroute', 'Hovedtrasé'),
     'Trasa podstawowa': ('Hoofdroute', 'Hovedtrasé'),
     'Brak zmian tras.': ('Geen routewijzigingen.', 'Ingen ruteendringer.'),
+    'Wyszukiwanie najbliższego przystanku': ('Dichtstbijzijnde halte zoeken', 'Søker etter nærmeste holdeplass'),
+    'Spróbuj wyszukać przystanek ręcznie': ('Probeer handmatig een halte te zoeken', 'Prøv å søke etter holdeplassen manuelt'),
+    'Najbliższy przystanek znajduje się w innym mieście niż wybrane': ('De dichtstbijzijnde halte ligt in een andere stad dan de gekozen stad', 'Nærmeste holdeplass ligger i en annen by enn den valgte'),
+    'Czy chcesz zmienić miasto?': ('Wil je van stad wisselen?', 'Vil du bytte by?'),
+    'Automatyczne dopasowanie miasta': ('Stad automatisch aanpassen', 'Tilpass byen automatisk'),
 }
 
 WEEKDAYS_NLNO = {
