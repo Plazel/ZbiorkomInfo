@@ -897,3 +897,12 @@
   nad treścią (`PH` 52 px, ikona wewnątrz, `overflow:hidden`) – przewija się razem z treścią; przy zwijaniu część przewinięta poza ekran znika razem ze
   `scrollTop`. W Odjazdach tablica przewija się w środku – pas `abs` nad nią. `atTop` nie liczy przewinięcia Rozkładów pod otwartą sekcją (blokowało gest
   w Aktualnościach i Odjazdach). Test: t/dfind.js (G=1 – tylko gest: ciągnięcie, cofnięcie palca, przewijanie w trakcie wczytywania; pas nie nachodzi na treść).
+- **Numery dłuższe niż 3 znaki w kółku małej tablicy** („SKA1” wychodziło poza symbol): `sqCls` dawał klasę tylko do 3 znaków. Teraz `len4` (mniejszy krój
+  w `.mb.circle`) i `long` (szerszy symbol) – mała tablica, widok kursu, tytuł mapy, mSIP. Test: t/heading.js (szerokość napisu < szerokość symbolu).
+- **Strzałka kierunku przy położeniu na mapie** (`meArrow`, `meHead`, `meOri`, `#mapMeA`): osobny element HTML w `#mapRot`, nie część SVG (zmiana kierunku nie rysuje
+  mapy od nowa); położenie liczone razem z viewBox (`MAP.vbS`). Kompas: `deviceorientationabsolute` / `webkitCompassHeading` (iOS – zgoda dopiero po dotknięciu
+  przycisku położenia), bez kompasu – kierunek z GPS w ruchu, bez obu – sama kropka. NIE rozpoznawać iOS po `requestPermission` – nowe Chromium też
+  je ma. Test: t/heading.js.
+- **Linie regionalne Krakowa** (K2, K3, K5, K7, K7P…, S3/S7/S34 – build.py, id `kk<numer>`): wcześniej tylko SKA. Tylko kursy przez Kraków. Stacje poza siecią SKA mają
+  obszar `krkx` (jak `kmx`), inaczej mapa Krakowa obejmowałaby pół Polski; przepisane listy obszarów (podkład Trójmiasta, ixsplit `tri`) muszą go
+  pomijać. Test: t/krkreg.py (sam blok na prawdziwym pliku kolej_zb).

@@ -1193,6 +1193,29 @@ try:
     EXTRA_RAIL['krk'] += add_rail(P, _ska, 'krk', 'q', 'Koleje Małopolskie')
 except Exception as e: print('SKA Kraków: pominięto (%s)' % e)
 try:
+    # Kraków: pozostałe linie regionalne przez Kraków (K2, K3, K5, K7, K7P, K63… – POLREGIO i Koleje Małopolskie; S3, S7, S34 – Koleje
+    # Śląskie), całe przebiegi. Tylko kursy zatrzymujące się w Krakowie (np. K7 Stróże – Piwniczna to linia Nowego Sącza). Osobne
+    # identyfikatory (kk…), bo K7 i K7P obszaru Krynicy (kPR, kK7P) mają stacje przycięte do korytarza Krynica – Kraków i obszar km/kmx
+    _agn = {'PR': 'POLREGIO', 'KML': 'Koleje Małopolskie', 'KS': 'Koleje Śląskie'}
+    _krs = {r['stop_id'] for r in rd(P + '/stops.txt') if r['stop_name'].startswith('Kraków')}
+    _krt = {r['trip_id'] for r in rd(P + '/stop_times.txt') if r['stop_id'] in _krs}
+    _kra = {r['route_id'] for r in rd(P + '/trips.txt') if r['trip_id'] in _krt}
+    _krr = {r['route_id']: r for r in rd(P + '/routes.txt') if r['agency_id'] in _agn and r['route_type'] == '2' and r['route_id'] in _kra
+            and re.fullmatch(r'[KS]\d+P?', r['route_short_name'].strip())}   # (bez SKA – wyżej – i bez tras bez numeru: „REG”)
+    _kro = collections.defaultdict(set)
+    for r in _krr.values(): _kro[r['route_short_name'].strip()].add(_agn[r['agency_id']])
+    _krx = {i: ('kk' + r['route_short_name'].strip(), r['route_short_name'].strip(), '#' + (r.get('route_color') or 'd7141a').lower(),
+                ', '.join(sorted(_kro[r['route_short_name'].strip()], reverse=True))) for i, r in sorted(_krr.items())}
+    # stacje sieci SKA – Kraków, dalsze (Zakopane, Krynica, Kielce, Racibórz…) – obszar krkx: mapa miasta nie obejmuje pół Polski, a trasa
+    # jest na niej przycinana do 2 stacji poza miastem (cropRoute), w całości po zaznaczeniu linii
+    _krn = {v[0] for k, v in STOPS.items() if k.startswith('q') and v[4] == 'krk'}
+    _kri = add_rail(P, _krx, lambda n: 'krk' if n in _krn or n.startswith('Kraków') else 'krkx', 'q', 'POLREGIO', set_c=False,
+                    tsel=lambda r: r['route_id'] if r['trip_id'] in _krt else None)
+    for r in ROUTES_OUT:
+        if r['id'] in _kri: r['c'] = ['krk']
+    EXTRA_RAIL['krk'] += _kri
+except Exception as e: print('Kolej regionalna Kraków: pominięto (%s)' % e)
+try:
     # Warszawa: Koleje Mazowieckie (regional lines, whole runs)
     _km = {r['route_id']: ('kKM' + r['route_short_name'], r['route_short_name'], '#' + (r.get('route_color') or '008800'), 'Koleje Mazowieckie')
            for r in rd(P + '/routes.txt') if r['agency_id'] == 'KM' and r['route_type'] == '2' and not r['route_id'].endswith('_BUS')}
@@ -2501,7 +2524,7 @@ print('Schemat sieci:', len(MAPD), 'linii,', os.path.getsize(OUT + '/map.json') 
 # (base_ns.json), each loaded only when shown
 BASE = OUT + '/base.json'
 _st = list(json.load(open(OUT + '/index.json', encoding='utf-8'))['stops'].values())
-for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'byd', 'ns', 'poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') + XAREAS, (54.30, 54.62, 18.35, 18.85)),
+for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'krkx', 'byd', 'ns', 'poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') + XAREAS, (54.30, 54.62, 18.35, 18.85)),
                         # the big cities: their centres in detail, the suburbs coarser (a whole city in detail would be too big a file)
                         (OUT + '/base_poz.json', lambda v: v[4] == 'poz', (52.37, 52.45, 16.85, 16.99)),
                         (OUT + '/base_krk.json', lambda v: v[4] == 'krk', (50.025, 50.095, 19.88, 20.03)),

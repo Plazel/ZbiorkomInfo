@@ -62,7 +62,7 @@ def build(out):
     dest = os.path.join(out, 'ix'); os.makedirs(dest, exist_ok=True)
     for f in os.listdir(dest): os.remove(os.path.join(dest, f))
     for a, rs in by.items():
-        st = {k: v for k, v in stops.items() if k in used[a] or ((v[4] if len(v) > 4 else '') == a if a != 'tri' else (v[4] if len(v) > 4 else '') not in SEP)}
+        st = {k: v for k, v in stops.items() if k in used[a] or ((v[4] if len(v) > 4 else '') == a if a != 'tri' else (v[4] if len(v) > 4 else '') not in SEP and v[4:5] != ['krkx'])}   # (krkx – dalekie stacje linii regionalnych Krakowa)
         json.dump({**head, 'area': a, 'cities': cities, 'stops': st, 'routes': rs},
                   open(os.path.join(dest, a + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     city_grid(stops, out)

@@ -2369,6 +2369,11 @@ html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
 .depMsg.naBox .naIco{color:var(--muted)!important}.depMsg h2{max-width:26ch;text-wrap:balance}.depRing{width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:4px solid var(--line);border-top-color:var(--fg);animation:ldSpin 2.4s linear infinite;margin:0 0 14px;flex:none}@media (prefers-reduced-motion:reduce){.depRing{animation:none}}
 .depYN{display:flex;gap:8px;justify-content:center;margin-top:16px}.depYN .accBtn{margin:0;min-width:88px}
 #depModal.depSt,#depModal.depSt .depPanels{background:var(--bg)!important}   /* (komunikat na tle strony, jak Aktualności) */
+/* (numery linii dłuższe niż 3 znaki w symbolach – mała tablica, widok kursu, tytuł mapy, mSIP: 4 znaki w kółku mniejszym krojem, dłuższe w szerszym symbolu) */
+.miniBoard .mb.circle.len4{font-size:.76rem;letter-spacing:-.02em}.mapPop .miniBoard .mb.circle.len4,.runPanel .mb.circle.len4,#mapTitle .mb.circle.len4{font-size:.64rem;letter-spacing:-.02em}.spV2 .miniBoard .mb.circle.len4{font-size:.68rem}
+.gdSip.gn .gnTop .mb.circle.len4{font-size:calc(var(--gs)*.8);letter-spacing:-.02em}
+.miniBoard .mb.circle.long,.runPanel .mb.circle.long,#mapTitle .mb.circle.long,.gdSip.gn .gnTop .mb.circle.long{width:auto;padding:0 .5em;border-radius:99px;white-space:nowrap}
+#mapMeA{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}#mapMeA[hidden]{display:none}#mapMeA i{position:absolute;left:-30px;top:-30px;width:60px;height:60px;display:block;transition:transform .15s linear}#mapMeA svg{display:block}
 </style>
 </head>
 <body>
@@ -2440,7 +2445,7 @@ html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
   <button class="btn mapErase mapGuideB" type="button" id="mapGuide" hidden title="Otwórz w mSIP" aria-label="Otwórz w mSIP"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--bg)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></button><button class="btn mapErase" type="button" id="mapClear" disabled title="Wyczyść podświetlenie" aria-label="Wyczyść podświetlenie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10M3 12h7M3 17h10"/><path d="M15.5 10.5l5 5M20.5 10.5l-5 5"/></svg></button><button class="btn mapErase mapRunX" type="button" id="mapRunX" title="Zamknij" aria-label="Zamknij"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button class="btn" type="button" id="mapClose" aria-label="Zamknij schemat" style="display:none">✕ Zamknij</button></div>
  <div class="mapBody"><button type="button" id="mlTog" aria-expanded="false" aria-controls="mapList"><span>Linie</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><aside id="mapList" aria-label="Linie do podświetlenia"></aside><div id="mlRes" role="separator" aria-orientation="vertical" aria-label="Szerokość listy linii" ></div>
-  <div class="mapArea"><div id="mapRot"><canvas id="mapBase" aria-hidden="true"></canvas><svg id="mapSvg" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="mapArea"><div id="mapRot"><canvas id="mapBase" aria-hidden="true"></canvas><svg id="mapSvg" preserveAspectRatio="xMidYMid meet"></svg><div id="mapMeA" aria-hidden="true" hidden><i><svg viewBox="-30 -30 60 60" width="60" height="60"><path d="M0-27.5 10-9A13.5 13.5 0 0 0-10-9Z" fill="#1a73e8" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></i></div></div>
    <p class="mapAttr" id="mapAttr" hidden>Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">autorzy OpenStreetMap</a><span id="cartoAttr">, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></span><span id="ortoAttr"></span></p>
    <div class="mapVar schSets" id="schSets" hidden><span class="vlab">Pokaż</span><div class="vbtns" id="schSetBtns" role="group" aria-label="Zakres schematu"></div></div>
    <div class="mapVar" id="mapVar" hidden><span id="varLine"></span><span class="vlab">Wariant</span><div class="vbtns" id="varBtns" role="group" aria-label="Wariant trasy"></div><div class="vdesc" id="varDesc"></div></div>
@@ -4496,7 +4501,7 @@ function applyVB(){clearTimeout(MAP.cmt);MAP.cmt=0;clampVB();
      tylko dla MAP.vb – na brzegu mapy linia bez przystanków, aż do przesunięcia) */
   {const [W,H]=mapSvgWH(),q=MAP.vb;if(q&&W>20&&H>20){const k=Math.max(q.w/W,q.h/H),w=W*k,h=H*k;if(Math.abs(w-q.w)>q.w*1e-6||Math.abs(h-q.h)>q.h*1e-6)MAP.vb={x:q.x-(w-q.w)/2,y:q.y-(h-q.h)/2,w,h}}}
   const v=MAP.vb;MAP.vbC={...v};const svg=document.getElementById('mapSvg'),cv=document.getElementById('mapBase');
-  svg.style.transform=cv.style.transform='';svg.classList.remove('zooming');svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};drawBase();MAP.vbB={...v};updatePar();clipLines();
+  svg.style.transform=cv.style.transform='';svg.classList.remove('zooming');svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};meArrow();drawBase();MAP.vbB={...v};updatePar();clipLines();
   // the vehicles at their size for the new view at once (not after the labels, a moment later: they would jump)
   if(typeof VEH!=='undefined'&&VEH.on)drawVehs();if(typeof RUN!=='undefined'&&RUN.d)drawVeh();
   /* (przystanki i nazwy liczone dla widoku z chwili rysowania: widok zmieniony bez renderLabels – przesunięcie, dopasowanie, śledzenie
@@ -4526,7 +4531,7 @@ function previewVB(){if(!MAP.vbC){applyVB();return}
   const B=MAP.vbB||C,kb=B.w/v.w,bx=((B.x+B.w/2)-(v.x+v.w/2))*f,by=((B.y+B.h/2)-(v.y+v.h/2))*f;
   if(TL.on){if(cv.style.transform)cv.style.transform=''}
   else if(live)cv.style.transform='';else cv.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) scale(${kb.toFixed(4)})`;
-  svg.style.transform='';svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};if(TL.on)tlUpdate(true);clipLines();   // (kafelki: tylko transform warstw)
+  svg.style.transform='';svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};meArrow();if(TL.on)tlUpdate(true);clipLines();   // (kafelki: tylko transform warstw)
   symsZoom();if(typeof VEH!=='undefined'&&VEH.on)drawVehs();   // (od razu, nie w następnej klatce – inaczej przez jedną klatkę w złej skali: miganie)
   if(!MAP.pvRaf)MAP.pvRaf=requestAnimationFrame(()=>{MAP.pvRaf=0;if(live&&!TL.on&&!(MAP.baseMs>20)){MAP.baseT=performance.now();const t=performance.now();drawBase();const ms=performance.now()-t;MAP.baseMs=MAP.baseMs==null?ms:MAP.baseMs*.8+ms*.2;MAP.vbB={...MAP.vb}}
     updatePar();if(typeof RUN!=='undefined'&&RUN.d)drawVeh()});
@@ -7227,12 +7232,12 @@ function mapZoomTo(lat,lon,n,only){if(MAP.view==='schema')return;if(!MAP.vb||!do
   MAP.vb={x:x-w/2,y:y-hh/2,w,h:hh};closeStopPop();applyVB();renderLabels();drawMe()}
 // ---- the user's own position on the map (a blue dot with the accuracy circle), followed while it is on ----
 // the position: always shown while the map is open (followed); the button takes the map to it
-function meWatch(zoom){if(MAP.meW!=null||!navigator.geolocation)return;let first=!!zoom;
+function meWatch(zoom){meCompass(false);if(MAP.meW!=null||!navigator.geolocation)return;let first=!!zoom;
   /* (szybko: najpierw przybliżone położenie – z pamięci przeglądarki do GEO_KEEP albo z sieci, do 3 s; dokładne z GPS dochodzi z watchPosition) */
   const fix=p=>{MAP.me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};store.set('ztm.here',[MAP.me.lat,MAP.me.lon,Date.now()])};
   navigator.geolocation.getCurrentPosition(p=>{if(MAP.meExact)return;fix(p);const busy=(typeof RUN!=='undefined'&&RUN.d)||(typeof VEH!=='undefined'&&VEH.sel);
     if((first||MAP.meZoom)&&MAP.view!=='schema'&&!busy){const auto=MAP.meZoom;first=false;MAP.meZoom=false;mapZoomTo(MAP.me.lat,MAP.me.lon,0,auto)}else drawMe()},()=>{},{enableHighAccuracy:false,maximumAge:GEO_KEEP,timeout:3000});
-  MAP.meW=navigator.geolocation.watchPosition(p=>{MAP.meExact=true;MAP.me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};store.set('ztm.here',[MAP.me.lat,MAP.me.lon,Date.now()]);
+  MAP.meW=navigator.geolocation.watchPosition(p=>{MAP.meExact=true;if(p.coords.speed>1)meHead(p.coords.heading,'g');MAP.me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};store.set('ztm.here',[MAP.me.lat,MAP.me.lon,Date.now()]);
       // (widok kursu – np. z tablicy odjazdów – albo wybrany pojazd: mapa zostaje przy pojeździe, położenie użytkownika tylko jako kropka)
       const busy=(typeof RUN!=='undefined'&&RUN.d)||(typeof VEH!=='undefined'&&VEH.sel);
       if((first||MAP.meZoom)&&MAP.view!=='schema'&&!busy){const auto=MAP.meZoom;first=false;MAP.meZoom=false;mapZoomTo(MAP.me.lat,MAP.me.lon,0,auto)}else{if(busy){first=false;MAP.meZoom=false}drawMe()}},
@@ -7260,7 +7265,30 @@ function mapFly(T,ms,done){cancelAnimationFrame(MAP.flyRaf);const S={...MAP.vb},
   MAP.flyRaf=requestAnimationFrame(step)}
 function runCenter(){if(!RUN.pos||!RUN.pos.xy||!MAP.vb)return;const [x,y]=RUN.pos.xy,v=MAP.vb;MAP.vb={x:x-v.w/2,y:y-v.h/2,w:v.w,h:v.h};applyVB()}
 function meGo(){if(typeof RUN!=='undefined'&&RUN.d){RUN.follow=true;cancelAnimationFrame(RUN.raf);runCenter();meBtnMode();return}if(MAP.view==='schema')return;if(MAP.me)mapZoomTo(MAP.me.lat,MAP.me.lon);else{if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}MAP.meZoom=false;meWatch(true)}}
-function drawMe(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapMe');
+/* strzałka kierunku, w którym zwrócony jest użytkownik (jak w mapach Google): osobny element nad mapą w #mapRot – obraca się z mapą, a zmiana
+   kierunku to tylko `transform` (bez rysowania mapy od nowa). Kierunek z kompasu (iOS – webkitCompassHeading, za zgodą; Android – orientacja
+   względem północy), a bez kompasu z GPS w ruchu. Bez kierunku – sama kropka */
+const HD={h:null,a:0,t:0};
+function meArrow(){const e=document.getElementById('mapMeA');if(!e)return;const v=MAP.vbS,on=HD.h!=null&&MAP.me&&v&&MAP.view!=='schema'&&MAP.drawn!=='schema'&&!(typeof RUN!=='undefined'&&RUN.d);
+  if(e.hidden!==!on)e.hidden=!on;if(!on)return;
+  const [W,H]=mapSvgWH(),f=Math.min(W/v.w,H/v.h),[x,y]=proj(MAP.me.lat,MAP.me.lon);
+  e.style.transform=`translate(${(W/2+(x-v.x-v.w/2)*f).toFixed(2)}px,${(H/2+(y-v.y-v.h/2)*f).toFixed(2)}px)`;e.firstChild.style.transform=`rotate(${HD.a.toFixed(1)}deg)`}
+function meHead(h,src){if(h==null||!isFinite(h))return;const now=Date.now();if(src==='c')HD.t=now;else if(now-HD.t<5000)return;   /* (kompas przed GPS) */
+  const d=((h-HD.a)%360+540)%360-180;if(HD.h!=null&&Math.abs(d)<2)return;HD.a+=d;HD.h=((h%360)+360)%360;   /* (kąt narastająco – przejście przez północ najkrótszą drogą) */
+  if(MAP.open&&!meHead.f)meHead.f=requestAnimationFrame(()=>{meHead.f=0;meArrow()})}
+function meOri(e){if(!MAP.open)return;let h=null;
+  if(e.webkitCompassHeading!=null&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
+  else if((e.type==='deviceorientationabsolute'||e.absolute)&&e.alpha!=null){
+    /* (kierunek góry telefonu rzutowany na ziemię, a gdy telefon trzymany pionowo – kierunek, w którym patrzy jego tył) */
+    const q=Math.PI/180,A=e.alpha*q,B=(e.beta||0)*q,G=(e.gamma||0)*q;
+    if(Math.abs(e.beta||0)<60)h=Math.atan2(-Math.sin(A)*Math.cos(B),Math.cos(A)*Math.cos(B))/q;
+    else h=Math.atan2(-Math.cos(A)*Math.sin(G)-Math.sin(A)*Math.sin(B)*Math.cos(G),-Math.sin(A)*Math.sin(G)+Math.cos(A)*Math.sin(B)*Math.cos(G))/q}
+  if(h==null)return;meHead(h+((screen.orientation&&screen.orientation.angle)||0),'c')}
+function meCompass(ask){const D=window.DeviceOrientationEvent;if(!D)return;
+  const go=()=>{const t='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';removeEventListener(t,meOri);addEventListener(t,meOri,{passive:true})};
+  if(!HD.on){HD.on=true;go()}   /* (bez warunku na requestPermission – nowe Chromium też je ma; bez zgody zdarzenia po prostu nie przychodzą) */
+  if(ask&&HD.h==null&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{})}   /* (iOS: pytanie o zgodę tylko po dotknięciu przycisku położenia) */
+function drawMe(){meArrow();const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapMe');
   // (widok kursu – śledzony pojazd: bez kropki położenia użytkownika)
   if(typeof RUN!=='undefined'&&RUN.d){if(g)g.remove();return}
   if(!MAP.me||MAP.view==='schema'||MAP.drawn==='schema'||!MAP.vb){if(g)g.remove();return}
@@ -7306,7 +7334,7 @@ function setupMap(){
     if(!pts.size)drag=null};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   document.getElementById('mapNorth').onclick=()=>setMapRot(0);
-  document.getElementById('mapMeBtn').onclick=meGo;
+  document.getElementById('mapMeBtn').onclick=()=>{meCompass(true);meGo()};
   svg.addEventListener('click',e=>{if(MAP.moved)return;
     if(VEH.on){const H=vehHits(e);closeStopPop(true);vehPickClose();if(H.length>1){vehPick(H,e);return}const v=H[0]||vehHit(e);if(v){vehOpen(v,e);return}}
     const ms=e.target.closest('.mss');if(ms){openStopPop(ms.dataset.sn,ms.dataset.sp,e,+ms.dataset.gi,ms.dataset.m==='1');return}
@@ -7747,7 +7775,7 @@ function depStyle(r){const o={};   // colours as in the timetables
   const bg=o.bg||((r.f||r.t==='rail')?colOf(r):r.t==='night'?'var(--night)':'#7d858e');   /* (nocne: kolor motywu – w ciemnym czarny, jak w rozkładach; mSIP pokazywał ciemnoszary) */
   return {shape,bg,fg:o.fg||((r.f||r.t==='rail')?txtOf(r):'#ffffff')}}
 // short numbers (up to 3 characters) always in a square, as everywhere on the page; only longer names get a wider rectangle
-function sqCls(r){const n=String(r.n);return n.length<=3?' sq len'+n.length:''}
+function sqCls(r){const n=String(r.n);return n.length<=3?' sq len'+n.length:n.length===4?' len4':' long'}   /* (len4, long: numery w kółku – SKA1 – mniejszym krojem, dłuższe w szerszym symbolu; patrz .mb.circle.len4) */
 function depBadge(r,cls){const st=depStyle(r);const el=document.createElement('div');const n=String(r.n);
   el.className=cls+' '+st.shape+' len'+Math.min(4,n.length)+(n.length>4?' long':'');el.style.background=st.bg;el.style.color=st.fg;el.textContent=n;return el}
 function depClockHTML(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
