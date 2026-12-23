@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push origin HEAD:main)",
+      "Bash(gh workflow run update.yml --ref main)",
+      "Bash(gh api -X POST repos/Plazel/ZbiorkomInfo/actions/workflows/update.yml/dispatches -f ref=main)"
+    ]
+  }
+}
