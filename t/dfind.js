@@ -11,7 +11,10 @@ const GDA=[54.3552,18.6440],SOP=[54.4416,18.5601],KRK=[50.0614,19.9372],OLS=[53.
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8765'+url);await p.waitForFunction(()=>IDX&&!document.documentElement.classList.contains('booting'),null,{timeout:30000});return p};
  const dep=p=>p.evaluate(()=>{openDep()}),st=p=>p.evaluate(()=>({st:DEP.st&&DEP.st.k,c:DEP.st&&DEP.st.c,city,stops:depCfg.stops.map(s=>s.n),h:(document.querySelector('.depMsg')||{}).innerText||''}));
  const shot=(p,n)=>p.screenshot({path:'/tmp/t/df_'+n+'.png'});
+
+ const ONLY=process.env.G;   // G=1 – tylko gest
  const saved={'ztm.dep.c.gda':{tv:1,stops:[{n:'Brama Wyżynna',c:'gda',poles:[]}],stops2:[]}};
+ if(!ONLY){
  {const p=await open(GDA,{ls:saved,ms:1500});await dep(p);await p.waitForTimeout(700);let s=await st(p);T('pierwsze otwarcie: wyszukiwanie, bez ostatniej tablicy',s.st==='wait'&&!s.stops.length,s);await shot(p,'wait');
   await p.waitForFunction(()=>!DEP.st,null,{timeout:9000});await p.waitForTimeout(2500);s=await st(p);T('znaleziony przystanek',s.stops.length>0,s);await shot(p,'ok');
   await p.evaluate(()=>{closeDep();openDep()});await p.waitForTimeout(200);s=await st(p);T('powrót w trakcie korzystania: tablica od razu',!s.st&&s.stops.length,s);
@@ -30,10 +33,17 @@ const GDA=[54.3552,18.6440],SOP=[54.4416,18.5601],KRK=[50.0614,19.9372],OLS=[53.
  for(const [n,pos,c] of [['Kraków',KRK,'krk'],['Gdynia',GDY,'gdy'],['Olsztyn (nieobsługiwany)',OLS,null],['Gdańsk',GDA,'gda']]){const p=await open(pos,{ls:{'ztm.autoCity':true}});await p.waitForTimeout(3500);const x=await p.evaluate(()=>[city,document.getElementById('cityName').textContent,location.search]);T('automatyczne dopasowanie: '+n,c?x[0]===c:x[0]!==undefined,x);if(c==='krk')await shot(p,'auto');await p.context().close()}
  {const p=await open(KRK,{ls:{'ztm.autoCity':true},url:'/?miasto=gda#odjazdy',ms:900});await p.waitForTimeout(6000);const s=await st(p);T('start w Odjazdach z dopasowaniem: bez pytania',s.city==='krk'&&!s.st&&s.stops.length>0,s);await p.context().close()}
  {const p=await open(KRK,{});await p.click('#topMore').catch(()=>{});await p.waitForTimeout(300);await p.evaluate(()=>document.getElementById('setBtn').click());await p.waitForTimeout(400);await shot(p,'set');await p.click('label[for=autoCitySw]');await p.waitForTimeout(3500);T('włączenie przełącznika zmienia miasto od razu',await p.evaluate(()=>city==='krk'&&store.get('ztm.autoCity')===true));await p.context().close()}
+ }
  // gest odświeżania
+ /* pole odświeżania: ikona zawsze w całości w swoim pasie, pas nie nachodzi na treść – przy ciągnięciu, cofnięciu palca w górę i przewijaniu w trakcie wczytywania */
+ const M=()=>{const s=document.querySelector('.gePtr');if(!s)return null;const r=s.getBoundingClientRect(),id=NAV_CUR==='dep'?'depPanels':NAV_CUR==='news'?'tdNews':'app',c=document.getElementById(id).getBoundingClientRect(),i=s.firstChild.getBoundingClientRect();return {h:Math.round(r.height),over:Math.round(r.bottom-c.top),icon:Math.abs((i.top+i.bottom)/2-(r.top+r.bottom)/2)<1,bg:getComputedStyle(s).backgroundColor,go:s.classList.contains('go')}};
  const pull=async(p,sel,n)=>{const c=await p.context().newCDPSession(p),q=await p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/2,Math.max(r.top+20,140)]},sel);const t=(type,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:q[0],y}]});
-  await t('touchStart',q[1]);for(let i=1;i<=10;i++){await t('touchMove',q[1]+i*12);await p.waitForTimeout(16)}const a=await p.evaluate(()=>{const e=document.querySelector('.gePtr'),c=getComputedStyle(e);return [c.opacity,c.backgroundColor,c.boxShadow,c.borderTopWidth]});await shot(p,'ptr_'+n);await t('touchEnd');await p.waitForTimeout(150);const go=await p.evaluate(()=>document.querySelector('.gePtr').classList.contains('go'));await p.waitForTimeout(3500);
-  const z=await p.evaluate(()=>[getComputedStyle(document.querySelector('.gePtr')).opacity,document.getElementById('app').style.transform]);T('gest: '+n,a[0]==='1'&&a[1]==='rgba(0, 0, 0, 0)'&&a[2]==='none'&&go&&z[0]==='0'&&!z[1],[a,go,z])};
+  const L=[],mv=async(a,b)=>{for(let i=1;i<=10;i++){await t('touchMove',q[1]+a+(b-a)*i/10);await p.waitForTimeout(16);L.push(await p.evaluate(M))}};
+  await t('touchStart',q[1]);await mv(0,120);await shot(p,'ptr_'+n);await mv(120,40);await shot(p,'ptrup_'+n);await mv(40,120);await t('touchEnd');L.push(await p.evaluate(M));const go=L[L.length-1];
+  /* przewinięcie w trakcie wczytywania */
+  await t('touchStart',400);await t('touchMove',380);for(let y=370;y>=340;y-=10){await t('touchMove',y);await p.waitForTimeout(16);L.push(await p.evaluate(M))}await shot(p,'ptrscr_'+n);await t('touchEnd');
+  for(let i=0;i<14;i++){L.push(await p.evaluate(M));await p.waitForTimeout(50)}await p.waitForTimeout(3000);
+  const bad=L.filter(x=>x&&(x.over>0||!x.icon)),z=await p.evaluate(()=>[!document.querySelector('.gePtr'),document.getElementById('depPanels').style.transform,scrollY]);T('gest: '+n,!bad.length&&go&&go.go&&go.h===52&&z[0]&&!z[1],[go,bad.slice(0,3),z])};
  {const p=await open(GDA,{ls:saved});await pull(p,'#app','rozklady');await p.evaluate(()=>{location.hash='#l'+IDX.routes.find(r=>r.n==='6').id});await p.waitForTimeout(2500);await pull(p,'#app','linia');
   await p.evaluate(()=>openTool('news'));await p.waitForTimeout(1500);await pull(p,'#tdNews','aktualnosci');await dep(p);await p.waitForTimeout(3500);await pull(p,'#depPanels','odjazdy');await p.context().close()}
  console.log('błędy strony:',errs,'niezaliczone:',bad);await b.close()})();

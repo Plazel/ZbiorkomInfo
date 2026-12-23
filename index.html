@@ -14326,40 +14326,54 @@ html.tch .mapZoom button{width:44px;height:44px}
 (()=>{if(!('ontouchstart' in window)&&!(navigator.maxTouchPoints>0))return;
   const st=document.createElement('style');st.textContent=`
 .geInd{position:fixed;z-index:950;width:38px;height:38px;display:grid;place-items:center;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none;opacity:0}
-.geInd svg{width:20px;height:20px}.geInd.off{color:var(--muted)}.gePtr{left:50%;margin-left:-19px;top:calc(var(--hdr-b,56px) + 4px);background:none;border:0;box-shadow:none}.gePtr svg{width:24px;height:24px}.geEdge{left:6px;top:50%;margin-top:-19px}
+.geInd svg{width:20px;height:20px}.geInd.off{color:var(--muted)}
+/* (odświeżanie: własne pole nad treścią – pas w układzie strony, więc ikona przewija się razem z nim i nigdy nie nachodzi na treść; w Odjazdach pas nad tablicą) */
+.gePtr{height:0;overflow:hidden;background:var(--bg);color:var(--fg);pointer-events:none;position:relative;overflow-anchor:none;contain:strict}
+.gePtr.abs{position:absolute;left:0;right:0;top:0;z-index:2}.gePtr svg{width:24px;height:24px;position:absolute;left:50%;top:50%;margin:-12px 0 0 -12px}
+.geEdge{left:6px;top:50%;margin-top:-19px}
 .gePtr.go svg{animation:geSpin .9s linear infinite}@keyframes geSpin{to{transform:rotate(360deg)}}
 #grid .cols.tabbed.geSl>.col:not([hidden]){animation:geIn .22s ease-out}@keyframes geIn{from{opacity:.3;transform:translateX(var(--geDx,0))}}`;document.head.append(st);
   const mk=(c,svg)=>{const e=document.createElement('div');e.className='geInd '+c;e.setAttribute('aria-hidden','true');e.innerHTML=svg;document.body.append(e);return e};
   const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
-  const ptr=mk('gePtr',IC+'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>'),edge=mk('geEdge',IC+'<path d="M15 5l-7 7 7 7"/></svg>');
+  const ptr=document.createElement('div');ptr.className='gePtr';ptr.setAttribute('aria-hidden','true');ptr.innerHTML=(IC+'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>');const icon=ptr.firstChild,edge=mk('geEdge',IC+'<path d="M15 5l-7 7 7 7"/></svg>');
   const back=()=>document.getElementById('gdBackTop');
-  const atTop=t=>{for(let n=t;n&&n!==document.documentElement;n=n.parentElement)if(n.scrollTop>0)return false;return (document.scrollingElement||{}).scrollTop<=0};
+  const atTop=t=>{for(let n=t;n&&n!==document.documentElement;n=n.parentElement){if(n.scrollTop>0)return false;if(n.id==='depModal'||n.id==='toolsDr')return true}   /* (przewinięte Rozkłady pod otwartą sekcją się nie liczą) */
+    return (document.scrollingElement||{}).scrollTop<=0};
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),fresh=()=>{const g=alertGrp(city);if(g&&ALERT_BY[g])ALERT_BY[g].t=0;return Promise.all([typeof cfgLoad==='function'?cfgLoad():0,g?ztmAlerts(g):0])};
   /* (Rozkłady: komunikaty i odjazdy na żywo; gdy od wczytania strony opublikowano nowsze dane – strona wczytywana od nowa) */
   const newData=async()=>{if(city==='nm')return false;const r=await fetch('data/ix/'+cityArea(city)+'.json',{cache:'no-cache'});if(!r.ok)return false;const j=await r.json();return !!(j.generated&&IDX.generated&&j.generated!==IDX.generated)};
   const PTR=t=>{if(!t||!t.closest||t.closest('input,textarea,select,.depDlg,.alertDlg,.setPanel,.leaflet-container,canvas'))return null;
-    if(typeof DEP!=='undefined'&&DEP.open)return t.closest('#depModal')?{mv:['depPanels'],go:()=>DEP.st?(depFind(),0):depLoadData()}:null;
+    if(typeof DEP!=='undefined'&&DEP.open)return t.closest('#depModal')?{mv:['depPanels'],abs:1,go:()=>DEP.st?(depFind(),0):depLoadData()}:null;
     if(typeof TD!=='undefined'&&TD.view==='news')return t.closest('#tdNews')?{mv:['tdNews'],go:async()=>{await fresh();newsRender()}}:null;
     if(typeof NAV_CUR!=='undefined'&&NAV_CUR==='tt'&&IDX&&t.closest('#app,#alertBar'))return {mv:['alertBar','app'],go:async()=>{const h=location.hash,[n]=await Promise.all([newData().catch(()=>false),fresh().catch(()=>{})]);if(n){location.reload();return}if(NAV_CUR==='tt'&&location.hash===h)await route()}};
     return null};
-  let P=null;const shift=(y,an)=>{if(!P)return;P.mv.forEach(id=>{const e=document.getElementById(id);if(!e)return;e.style.transition=an?'transform .2s ease-out':'';e.style.transform=y?`translateY(${y}px)`:''})};
-  const ptrEnd=()=>{shift(0,true);const p=P;P=null;setTimeout(()=>{if(p&&!P)p.mv.forEach(id=>{const e=document.getElementById(id);if(e)e.style.transition=''})},220);ptr.style.transition='opacity .2s';ptr.style.opacity=0;setTimeout(()=>{ptr.style.transition='';ptr.classList.remove('go')},220)};
+  const PH=52;let P=null,ph=0;   /* PH – wysokość pola po pociągnięciu do końca, ph – bieżąca */
+  const box=()=>P&&P.mv.map(id=>document.getElementById(id)).find(Boolean),scr=()=>{for(let n=ptr.parentElement;n;n=n.parentElement)if(n.scrollTop>0)return n;return null};
+  const size=(h,an)=>{ph=h;ptr.style.transition=an?'height .2s ease-out':'';ptr.style.height=h+'px';if(P&&P.abs){const e=box();e.style.transition=an?'transform .2s ease-out':'';e.style.transform=h?`translateY(${h}px)`:''}};
+  const ptrOn=()=>{const e=box();ptr.classList.toggle('abs',!!P.abs);e.parentNode.insertBefore(ptr,e);size(0)};
+  const ptrEnd=()=>{const p=P,sc=p&&!p.abs&&scr();
+    /* (część pola już przewinięta poza ekran znika od razu, razem z przewinięciem – treść stoi w miejscu) */
+    if(sc){const cut=Math.min(sc.scrollTop,ph),y=sc.scrollTop;size(ph-cut);sc.scrollTop=y-cut}
+    void ptr.offsetHeight;size(0,true);
+    setTimeout(()=>{const e=box();if(p&&p.abs&&e){e.style.transition='';e.style.transform=''}P=null;ptr.classList.remove('go');icon.style.transform='';ptr.remove()},220)};
   let T=null,busy=false;
   document.addEventListener('touchstart',e=>{if(e.touches.length!==1){T=null;return}const t=e.touches[0];T={x:t.clientX,y:t.clientY,tg:e.target,m:null,dx:0,dy:0}},{passive:true,capture:true});
   document.addEventListener('touchmove',e=>{if(!T||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-T.x,dy=t.clientY-T.y;T.dx=dx;T.dy=dy;
     if(!T.m){if(T.x<20&&dx>10&&Math.abs(dx)>Math.abs(dy))T.m='edge';
-      else if(dy>10&&dy>Math.abs(dx)*1.5&&!busy&&!P&&atTop(T.tg)&&(P=PTR(T.tg)))T.m='ptr';
+      else if(dy>10&&dy>Math.abs(dx)*1.5&&!busy&&!P&&atTop(T.tg)&&(P=PTR(T.tg))){T.m='ptr';ptrOn()}
       else if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.8&&T.tg.closest&&T.tg.closest('#grid .cols.tabbed'))T.m='day';
       else if(Math.abs(dx)>16||Math.abs(dy)>16)T.m='-'}
     if(T.m==='edge'){const f=Math.min(1,dx/90),b=back();edge.classList.toggle('off',!b||b.disabled);edge.style.opacity=f;edge.style.transform=`translateX(${Math.min(dx,90)*.4}px)`}
-    if(T.m==='ptr'){const f=Math.min(1,dy/80);ptr.style.opacity=f;ptr.style.transform=`rotate(${dy*3}deg)`;shift(Math.max(0,Math.min(dy,80)*.6))}},{passive:true,capture:true});
+    if(T.m==='ptr'){icon.style.transform=`rotate(${dy*3}deg)`;
+      /* (palec wraca w górę, a strona już się przewija: pole zostaje, przewija się razem z treścią) */
+      const h=Math.max(0,Math.min(dy,80)*PH/80);if(h>=ph||!(scr()||(P.abs&&box().scrollTop>0)))size(h)}},{passive:true,capture:true});
   const end=()=>{if(!T)return;const m=T.m,dx=T.dx,dy=T.dy;T=null;
     if(m==='edge'){edge.style.transition='opacity .2s';edge.style.opacity=0;setTimeout(()=>edge.style.transition='',220);const b=back();if(dx>90&&b&&!b.disabled)b.click()}
-    if(m==='ptr'){if(dy>80&&P){busy=true;ptr.classList.add('go');ptr.style.transform='';const go=P.go;
+    if(m==='ptr'){if(dy>80&&P){busy=true;ptr.classList.add('go');icon.style.transform='';size(Math.max(ph,PH));const go=P.go;
         Promise.all([Promise.resolve().then(go).catch(()=>{}),wait(500)]).finally(()=>{busy=false;ptrEnd()})}
       else ptrEnd()}
     if(m==='day'&&Math.abs(dx)>60){const bar=document.querySelector('#grid .colTabs');if(!bar)return;const B=[...bar.querySelectorAll('button')],i=B.findIndex(b=>b.getAttribute('aria-selected')==='true'),j=i+(dx<0?1:-1);
       if(j>=0&&j<B.length){const c=document.querySelector('#grid .cols.tabbed');c.style.setProperty('--geDx',(dx<0?40:-40)+'px');c.classList.remove('geSl');void c.offsetWidth;c.classList.add('geSl');B[j].click()}}};
-  document.addEventListener('touchend',end,{passive:true,capture:true});document.addEventListener('touchcancel',()=>{T=null;if(P&&!busy)ptrEnd();edge.style.opacity=0},{passive:true,capture:true})})();</script>
+  document.addEventListener('touchend',end,{passive:true,capture:true});document.addEventListener('touchcancel',()=>{const m=T&&T.m;T=null;if(m==='ptr'&&P&&!busy)ptrEnd();edge.style.opacity=0},{passive:true,capture:true})})();</script>
 </body>
 </html>

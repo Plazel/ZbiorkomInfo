@@ -892,5 +892,8 @@
 - **Miasto według położenia** (`cityNear`): data/miasta.json (ixsplit.py `city_grid`, siatka 1/200° z przystankami miast, bez kolei) – nie wczytywać do tego
   indeksów innych miast. `oth` = okolice Trójmiasta (pasuje do każdego z trzech miast), `kmx` = `km`. „Automatyczne dopasowanie miasta” – `ztm.autoCity`,
   `autoCityStart` raz po uruchomieniu; nie przy adresie konkretnej linii/przystanku ani przy mieście przypisanym kierowcy.
-- **Gest odświeżania** (`PTR` w gestTest): Odjazdy, Rozkłady (linia, przystanek), Aktualności – treść zjeżdża, w odsłoniętym miejscu sama ikona (bez tła i ramki);
-  przesunięcie (`transform`) po geście czyścić, inaczej elementy `position:fixed` w treści liczą się od niej. Test wszystkiego: t/dfind.js.
+- **Gest odświeżania** (`PTR` w gestTest: Odjazdy, Rozkłady, Aktualności) – **ikona nachodziła na nagłówek (przyczyna)**: była `position:fixed`, a treść przesuwana
+  `transform`-em; gdy palec wracał w górę, strona zaczynała się przewijać i treść wjeżdżała pod nieruchomą ikonę. Teraz `.gePtr` to biały pas w układzie strony
+  nad treścią (`PH` 52 px, ikona wewnątrz, `overflow:hidden`) – przewija się razem z treścią; przy zwijaniu część przewinięta poza ekran znika razem ze
+  `scrollTop`. W Odjazdach tablica przewija się w środku – pas `abs` nad nią. `atTop` nie liczy przewinięcia Rozkładów pod otwartą sekcją (blokowało gest
+  w Aktualnościach i Odjazdach). Test: t/dfind.js (G=1 – tylko gest: ciągnięcie, cofnięcie palca, przewijanie w trakcie wczytywania; pas nie nachodzi na treść).
