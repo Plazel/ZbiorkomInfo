@@ -871,3 +871,17 @@
   dopisuje `sv` (przystanki tylko na wariantach), strona – `rSA(r)` (sn + sv) we wszystkich pytaniach „które linie obsługują przystanek”;
   `sn` bez zmian dla kolorów, podobnych linii i „Kurs przez”. Test: t/varstop.js (sv policzone z data/rp – odjazdy, okienko, strona przystanku).
 
+- **Przegląd całej strony (23.12.2026)** – narzędzia w t/audyt (NODE_PATH=$(npm root -g), serwer :8765): audyt.js (wszystkie widoki × rozmiar × motyw
+  × język, ADM=1 – za logowaniem), okna.js (okna i panele), malpa.js (losowe klikanie, SEED=…), miasto.js (zmiana miasta z zaznaczoną linią),
+  jezyki.js (polskie teksty w innym języku, LG=de), plynnosc.js (długie zadania przy 4× wolniejszym procesorze). Znalezione przyczyny:
+  - **Mapa bez przystanków po zmianie miasta z zaznaczoną linią**: `MAP.hl/varOf/dirOf` zostawały z poprzedniego miasta → wyjątek w varRow/lineColor
+    i przerwane rysowanie. openMap zostawia tylko linie istniejące w nowym mieście. Między `MAP.vb=null` a wczytaniem mapy opóźnione relayout/updatePar/
+    renderLabels rzucały wyjątek – sprawdzają `MAP.vb`.
+  - **Strona dużego przystanku (~1750 odjazdów) blokowała obraz ~1,3 s**: cała tabela budowana dwa razy i co 30 s, `chip()` i `late()` w każdym wierszu.
+    Teraz porcje `.spPart` po 60 wierszy (`content-visibility:auto`, stała kolumna znaku `--spCw`), znak linii z pamięci `chH`, bez zmian – bez rysowania.
+  - **`localeCompare` z opcjami w sortowaniu** tworzy Collator przy każdym porównaniu – wspólny `NUM_COL`.
+  - **Teksty składane z danymi** („Trasa podstawowa: X – Y”, „przystanek X”, „24 przystanki, 36 min”, „N brygad”) nie trafiają w klucz ROWS – wzorzec w `trS`;
+    tekst w CSS `content:"…"` tłumaczyć regułami `html[lang=…]`.
+  - **Odświeżanie w tle przez `innerHTML`** (Wiadomości co 30 s) zabierało fokus w trakcie pisania – przywracać fokus i kursor.
+  - **`scrollIntoView` podstrony** chował górny odstęp (tytuły na różnej wysokości) – nowa podstrona Zarządzania od `scrollTop=0`.
+  - **Podwójna strzałka „Dni robocze ▾▾”**: `.wksel::after` i strzałka listy ssel naraz. Panel wariantów na telefonie przykrywał przyciski mapy (`--mvH`).

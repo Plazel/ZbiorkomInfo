@@ -2324,6 +2324,47 @@ html.gsOff:not(.gsShowOff) header.top .themebar{margin-left:auto!important}
 /* pasek górny i dolny – stała własna warstwa kompozytora (will-change:opacity nie zmienia bloku zawierającego dla menu position:fixed);
    bez niej pasek był doklejany do warstw mapy, które w trakcie przybliżania powstają i znikają – pasek z logo migał */
 header.top,nav.rail{will-change:opacity}
+/* ==== przegląd całej strony 23.12.2026 ==== */
+/* N0 (tramwaj nocny) okrągły także w filtrach i listach strony przystanku */
+.spLc .spLb .chip.night.nt{width:32px;min-width:32px;padding:0;border-radius:50%}.spV2 .spLines .chip.night.nt{width:40px;min-width:40px;height:40px;padding:0;border-radius:50%}
+/* uwaga dla miasta (Krynica) – ten sam pasek co utrudnienia: szare tło, kreska z lewej, ikona 20 px, strzałka po prawej */
+.infoBox.warn.infoFold,:root[data-theme=dark] .infoBox.warn.infoFold{background:color-mix(in srgb,var(--fg) 5%,var(--bg));color:var(--fg);border-left-color:#e0a100;padding:9px 12px;gap:12px;margin:0 0 18px}
+.infoBox.warn.infoFold svg{color:#e0a100;width:20px;height:20px;margin:0}.infoBox.warn.infoFold p{color:var(--fg)}
+.infoBox.infoFold>div>b{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.97rem;font-weight:500;line-height:1.4}
+.infoBox.infoFold>div>b::after{flex:none;margin:0 6px 4px 10px}.infoBox.infoFold[aria-expanded="true"]>div>b::after{margin-bottom:-4px}.infoBox.infoFold[aria-expanded="true"]{align-items:flex-start}.infoBox.infoFold[aria-expanded="true"]>div>b{margin-bottom:6px}
+/* kierunek w widoku trasy i łączeniu linii – jak nagłówki podsekcji, nie czerwone wersaliki */
+.dir>.dirname{color:var(--fg);font-size:1.15rem;font-weight:700;letter-spacing:0;text-transform:none}.dir>.lbl{color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none}
+/* Hub bez konta: pusty stan jak w Odjazdach */
+.hubNone .bgInfo{animation:none}.hubNone .accBtn{margin-top:14px}
+/* tytuł sekcji na tej samej wysokości i z tym samym marginesem we wszystkich sekcjach */
+.tdBody .krHead h2{margin:0}#tdDbd .krHead{margin-bottom:14px}#admMk>h2.admT0{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;margin:0 0 14px}
+@media (max-width:760px){#tdMkAdm,#tdDbd{padding-left:16px;padding-right:16px}
+ #admMk .admTiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}#admMk .admTile{width:auto;min-height:0;padding:12px 8px}
+ /* konta: nazwa w całej wolnej szerokości, przyciski w jednym wierszu, status samą kropką */
+ #tdAdm{padding:14px 16px 40px}#tdAdm .admHB{display:flex;flex-wrap:wrap;gap:6px}#tdAdm .admHB .accBtn{white-space:nowrap;padding-left:10px;padding-right:10px;font-size:.84rem}
+ .admT col.cLa{display:none}.admT .cNr{width:3em}.admT .cSt{width:3.6em}.admT .cAct{width:86px}#tdAdm .admAct .accBtn{margin:2px 0 2px 2px}#tdAdm .admT td.admAct{white-space:normal;padding:4px 6px}#tdAdm .admT td .admSt>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#tdAdm .admT th:nth-child(6) button{padding-left:0;padding-right:0;font-size:.78rem}}
+@media (max-width:360px){#admMk .admTiles{grid-template-columns:minmax(0,1fr)}}
+/* telefon: przyciski mapy pod panelem wariantu */
+@media (max-width:760px){.mapArea .mapZoom{top:calc(12px + var(--mvH,0px))}}
+/* strzałka listy typu dnia jak przy okresie */
+.ssel.wksel::after{content:none}
+/* odstęp numeru słupka od nazwy */
+.jpSide .spPole{margin-left:4px}
+/* okno konta: bez pustego pasa pod przyciskami, awatar w linii z tytułem */
+#accDlg .depBody{padding-left:20px;padding-right:20px}
+.accDlg .accMsg:empty{display:none}
+/* lista odjazdów dnia w porcjach (content-visibility: poza ekranem nie jest układana) */
+.spPart{content-visibility:auto;contain-intrinsic-size:auto calc(var(--n)*61px)}.spV2 .spPart .spTable td:nth-child(2){width:var(--spCw,46px);min-width:var(--spCw,46px)}
+/* przegląd 23.12.2026, cz. 2: pusty wybór przystanków w języku strony; pogoda bez danych jak inne puste karty; tytuły podstron Zarządzania jednej wielkości i w jednym miejscu */
+html[lang=en] .depChips:empty::before{content:"No stop selected yet."}
+html[lang=de] .depChips:empty::before{content:"Noch keine Haltestelle gewählt."}
+html[lang=sk] .depChips:empty::before{content:"Zatiaľ nie je vybraná zastávka."}
+html[lang=cs] .depChips:empty::before{content:"Zatím není vybrána zastávka."}
+html[lang=nl] .depChips:empty::before{content:"Nog geen halte gekozen."}
+html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
+.h2 .h2S.hubW-weather .h2B:has(>.hint){padding:0!important}
+#tdMsgAdm.tdBody{max-width:932px;box-sizing:border-box}#tdMsgAdm>h2{min-height:36px;display:flex;align-items:center}
+#admMk>h3:first-child,#admMk>h2.admT0,#tdAdm .admHead h2{font-size:1.35rem;font-weight:700}#admMk>h3:first-child,#admMk>h2.admT0,#admMk>.admHRow:first-child{margin:0!important;min-height:36px;display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -2386,7 +2427,7 @@ header.top,nav.rail{will-change:opacity}
    ukryta do chwili otwarcia sekcji – wcześniej mignęła przed nią */
 (function(){var R=document.querySelector('nav.rail');if(!R)return;
  try{var tk=JSON.parse(localStorage.getItem('ztm.token')||'""'),lm=JSON.parse(localStorage.getItem('ztm.lastMode')||'null'),RK='zi.rail.'+(tk?(lm||'user'):'anon');var V=JSON.parse(localStorage.getItem(RK)||localStorage.getItem('zi.rail')||'null');if(V&&V.length)R.querySelectorAll('button[data-nav]').forEach(function(b){b.hidden=V.indexOf(b.dataset.nav)<0})}catch(e){}
- var H={mapa:'map',odjazdy:'dep',polaczenia:'jp',msip:'guide','msip-test':'guide',takty:'takt',brygady:'bryg',hub:'hub',konta:'mkadm',mkomputer:'mk','mkomputer-test':'mk','mkomputer-ustawienia':'mkadm',wiadomosci:'msgadm',dboard:'dbd',networkmaker:'tm',aktualnosci:'news'};
+ var H={mapa:'map',odjazdy:'dep',polaczenia:'jp',msip:'guide','msip-test':'guide',takty:'takt',brygady:'bryg',hub:'hub',konta:'mkadm',mkomputer:'mk','mkomputer-test':'mk','mkomputer-ustawienia':'mkadm',wiadomosci:'mkadm',dboard:'dbd',networkmaker:'tm',aktualnosci:'news'};
  var v=H[location.hash.slice(1)];if(!v)return;var b=R.querySelector('[data-nav="'+v+'"]');if(b){R.querySelectorAll('[aria-current]').forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','page')}
  document.documentElement.classList.add('navBoot')})();</script>
 <div class="mapModal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
@@ -2428,7 +2469,7 @@ header.top,nav.rail{will-change:opacity}
     <p class="depNote">Na liście są linie odjeżdżające z wybranych przystanków. Domyślnie tramwaje i pociągi mają koło, autobusy prostokąt, a kolory są takie jak na stronie.</p>
    </div>
   </div>
-  <div class="depFoot"><button type="button" class="depBtn depOk" id="depOk">Gotowe</button></div>
+  <div class="depFoot"><button type="button" class="accBtn pri depOk" id="depOk">Gotowe</button></div>
  </div></div>
 </div>
 
@@ -2608,7 +2649,10 @@ function trS(t){
     else if(x=/^(<?\d+) min$/.exec(c))r=x[1]+' '+d['min'];
     else if(x=/^co ok\. ([\d.,]+) min$/.exec(c))r=({en:'approx. every $ min',de:'etwa alle $ Min.',sk:'približne každých $ min',cs:'přibližně každých $ min',nl:'ongeveer elke $ min',no:'ca. hvert $. min'})[LANG].replace('$',x[1]);
     else if(x=/^(\d+) kurs(y|ów)?$/.exec(c))r=x[1]+' '+(x[1]==='1'?{en:'trip',de:'Fahrt',sk:'spoj',cs:'spoj',nl:'rit',no:'avgang'}:{en:'trips',de:'Fahrten',nl:'ritten',no:'avganger',sk:'spojov',cs:'spojů'})[LANG];
-    else if(x=/^(\d+) godz\.$/.exec(c))r=x[1]+' '+d['godz.'];
+    else if(x=/^(\d+) brygad(a|y)?$/.exec(c))r=x[1]+' '+(x[1]==='1'?{en:'duty',de:'Umlauf',sk:'turnus',cs:'turnus',nl:'omloop',no:'vognløp'}:{en:'duties',de:'Umläufe',sk:'turnusov',cs:'turnusů',nl:'omlopen',no:'vognløp'})[LANG];
+    else if(x=/^(\d+) godz\.(?: (\d+) min)?$/.exec(c))r=x[1]+' '+d['godz.']+(x[2]?' '+x[2]+' '+d['min']:'');
+    else if(x=/^(\d+) przystan(?:ek|ki|ków), (.+)$/.exec(c))r=x[1]+' '+(x[1]==='1'?{en:'stop',de:'Haltestelle',sk:'zastávka',cs:'zastávka',nl:'halte',no:'holdeplass'}:+x[1]<5?{en:'stops',de:'Haltestellen',sk:'zastávky',cs:'zastávky',nl:'haltes',no:'holdeplasser'}:{en:'stops',de:'Haltestellen',sk:'zastávok',cs:'zastávek',nl:'haltes',no:'holdeplasser'})[LANG]+', '+trS(x[2]);
+    else if(x=/^(przystanek|Trasa podstawowa:) (\S.*)$/.exec(c)){const q=x[1].replace(':','');if(d[q]||(I18N_EN_FB&&I18N.d.en&&I18N.d.en[q]))r=trS(q)+(x[1]===q?'':':')+' '+x[2]}
     else if(x=/^Schemat sieci – (.+)$/.exec(c))r=W.net+' – '+trS(x[1]);
     else if(x=/^niektóre kursy: (.+)$/.exec(c))r=W.some+': '+x[1].split(', ').map(trS).join(', ');
     else if(x=/^Wpisz linie oddzielone plusem, np\. (\S+), aby/.exec(c))r=W.hint.replace('$1',x[1]);
@@ -4108,6 +4152,9 @@ async function openMap(){
   try{await loadMapData()}catch(e){mapMsg('Nie udało się wczytać mapy',{err:true});return}
   mapMsg('');
   const secs=sections();MAP.routes=secs.flatMap(s=>s.lines);MAP.byId={};MAP.routes.forEach(r=>MAP.byId[r.id]=r);
+  // (po zmianie miasta zaznaczone zostają tylko linie, które w nim są – linia z poprzedniego miasta przerywała rysowanie i mapa była bez przystanków)
+  {const ok=[...(MAP.hl||[])].filter(id=>MAP.byId[id]);if(MAP.hl&&ok.length!==MAP.hl.size){MAP.hl=new Set(ok);MAP.stopHL=null;MAP.combo=null;[MAP.varOf,MAP.dirOf].forEach(o=>o&&Object.keys(o).forEach(id=>{if(!MAP.byId[id])delete o[id]}))}}
+  if(document.getElementById('mapPop'))closeStopPop(true);
   renderMapList(secs);
   // there is a diagram for the Tricity and for Krynica-Zdrój with Muszyna, not for Bydgoszcz
   const sb=document.querySelector('[data-mv="schema"]');sb.hidden=SCHEMA_OFF||NO_SCHEMA.includes(city);document.querySelector('[data-mv="schemaN"]').hidden=true;   // (the night diagram: a version in the diagram's own choice)
@@ -4367,12 +4414,13 @@ function parLayout(vis){const order={rail:0,tram:1,trol:2,bus:3,repl:3,night:4};
   lab.forEach(q=>{const N=q.ids.map(id=>MAP.byId[id]).filter(Boolean).map(r=>r.n).sort(numSort);q.key=N.join(' ');q.txt=N.join(' ')});
   return {lines,at,lab,fit:(c,id)=>rix.has(id)?fit(c,rix.get(id)):null}}
 // the map shows only the lines chosen in the list (none at first); they are laid out side by side among themselves
-function relayout(){if(MAP.drawn!=='geo')return;const svg=document.getElementById('mapSvg');
+function relayout(){if(MAP.drawn!=='geo'||!MAP.vb)return;   /* (vb puste między zmianą miasta a wczytaniem jego mapy – opóźnione przeliczenia rzucały wyjątek) */
+  const svg=document.getElementById('mapSvg');
   const vis=visRoutes().filter(r=>MAP.hl.has(r.id));MAP.par=vis.length?parLayout(vis):null;MAP.parK=null;
   svg.querySelectorAll('#mapLines polyline').forEach(pl=>{delete pl.dataset.pi;if(!MAP.par)return;
     const pi=MAP.par.at.get(pl.dataset.id+'|'+(pl.dataset.ci!=null?pl.dataset.ci:'v'+pl.dataset.vi));if(pi!==undefined)pl.dataset.pi=pi});
   updatePar();renderLabels()}
-function updatePar(){if(!MAP.par||MAP.view==='schema'||MAP.drawn!=='geo')return;const k=unitsPerPx();if(MAP.parK&&Math.abs(k/MAP.parK-1)<.04)return;MAP.parK=k;
+function updatePar(){if(!MAP.vb||!MAP.par||MAP.view==='schema'||MAP.drawn!=='geo')return;const k=unitsPerPx();if(MAP.parK&&Math.abs(k/MAP.parK-1)<.04)return;MAP.parK=k;
   const W=PAR_W*k;
   /* (dokładność zapisu punktów do skali: przy dużym przybliżeniu 0,01 jednostki mapy to ponad 1 px – zaokrąglenie rozsuwało i nakładało
       sąsiednie linie wiązki o ±0,8 px; teraz błąd < 0,05 px) */
@@ -4449,7 +4497,7 @@ function applyVB(){clearTimeout(MAP.cmt);MAP.cmt=0;clampVB();
   if(typeof VEH!=='undefined'&&VEH.on)drawVehs();if(typeof RUN!=='undefined'&&RUN.d)drawVeh();
   /* (przystanki i nazwy liczone dla widoku z chwili rysowania: widok zmieniony bez renderLabels – przesunięcie, dopasowanie, śledzenie
      pojazdu – zostawiał przystanki tylko w dawnym kadrze; po każdej zmianie widoku sprawdzenie, czy narysowano je dla obecnego) */
-  clearTimeout(MAP.lvt);MAP.lvt=setTimeout(()=>{MAP.lvt=0;const L=MAP.lblVB,w=MAP.vb;if(!L||Math.abs(L.x-w.x)>1e-6||Math.abs(L.y-w.y)>1e-6||Math.abs(L.w-w.w)>1e-6)renderLabels()},120)}
+  clearTimeout(MAP.lvt);MAP.lvt=setTimeout(()=>{MAP.lvt=0;const L=MAP.lblVB,w=MAP.vb;if(!w)return;if(!L||Math.abs(L.x-w.x)>1e-6||Math.abs(L.y-w.y)>1e-6||Math.abs(L.w-w.w)>1e-6)renderLabels()},120)}
 // while dragging or zooming, the drawn map (lines and background) is only moved and scaled on screen – cheap for the browser;
 // it is drawn again for the new view (with its labels) when the movement stops
 function previewVB(){if(!MAP.vbC){applyVB();return}
@@ -4785,7 +4833,7 @@ function schCurve(A,B){   // smooth link from end A to end B: each line keeps it
 }
 const SCH_LOOPS=[['Nowy Port Zajezdnia','Władysława IV']];
 const BUN={G:{c:'var(--chip-grey)',f:'var(--chip-grey-fg)'},N:{c:'var(--night)',f:'var(--night-fg)'}};
-const numSort=(a,b)=>a.localeCompare(b,'pl',{numeric:true});
+const NUM_COL=new Intl.Collator('pl',{numeric:true}),numSort=(a,b)=>NUM_COL.compare(a,b);   /* (jeden Collator – localeCompare z opcjami tworzył go przy każdym porównaniu) */
 function drawSchema(){
   const svg=document.getElementById('mapSvg');const set=schSet();const G=schGraph(set);const gk=city+'|'+set.id+'|'+!!(MAP.night&&set.gn)+(MAP.night&&MAP.nOnly?'|n':'');
   SCH.k=SCH.k||1;SG.gap=SG0.gap*SCH.k;SG.w=SG0.w*SCH.k;
@@ -5509,13 +5557,15 @@ function curVariants(){if(MAP.stopHL)return [...MAP.hl].map(id=>({id,main:true,r
 // the letters a line's variants have on the map (technical runs with only two stops: with the tools only)
 function lineLets(id){const M=MAP.data&&MAP.data.routes[id];const tools=!!store.get('ztm.tools',false);
   return M&&M.vr?[...new Set(M.vr.filter(e=>e.l>=0&&!(hideDepot&&e.dp)&&(tools||!e.tech)).map(e=>e.l))].sort((a,b)=>a-b):[]}
+/* (wysokość panelu wariantu – na telefonie przyciski mapy stoją pod nim, nie pod spodem) */
+{const b=document.getElementById('mapVar');if(b&&self.ResizeObserver)new ResizeObserver(()=>{const A=b.parentElement;if(A)A.style.setProperty('--mvH',b.hidden||!b.offsetHeight?'0px':b.offsetHeight+8+'px')}).observe(b)}
 function updateVarPanel(){
   const box=document.getElementById('mapVar');if(!box)return;const tools=!!store.get('ztm.tools',false);
   // lines no longer shown are forgotten; a newly shown line starts with its main route, with the tools too (all its variants: chosen)
   Object.keys(MAP.varOf).forEach(id=>{if(!MAP.hl.has(id))delete MAP.varOf[id]});MAP.dirOf=MAP.dirOf||{};Object.keys(MAP.dirOf).forEach(id=>{if(!MAP.hl.has(id))delete MAP.dirOf[id]});
   [...MAP.hl].forEach(id=>{if(!(id in MAP.varOf))MAP.varOf[id]='main';else if(!tools&&MAP.varOf[id]==null)MAP.varOf[id]='main'});
   MAP.lastId=[...MAP.hl].pop()||null;
-  const ids=MAP.stopHL?[]:[...MAP.hl].filter(id=>lineLets(id).length||dirAvail(id)&&lineDirs(id).length>1);
+  const ids=MAP.stopHL?[]:[...MAP.hl].filter(id=>MAP.byId[id]).filter(id=>lineLets(id).length||dirAvail(id)&&lineDirs(id).length>1);
   if(!ids.length||!tools&&MAP.combo&&MAP.combo===[...MAP.hl].sort().join()){box.hidden=true;box.innerHTML='';return}
   // with the tools and several lines: all of them in a list that folds away; otherwise the line chosen last
   const list=tools&&ids.length>1?ids.slice().reverse():[ids.includes(MAP.lastId)?MAP.lastId:ids[ids.length-1]];
@@ -5572,7 +5622,7 @@ function variantItems(vs,k,v,m){
   return items;
 }
 function scheduleLabels(){if(MAP.lt)clearTimeout(MAP.lt);MAP.lt=setTimeout(()=>{MAP.lt=0;renderLabels()},90)}
-function renderLabels(){
+function renderLabels(){if(!MAP.vb)return;
   if(MAP.drawn==='schema'){schLabels();return}
   const svg=document.getElementById('mapSvg');const g=svg.querySelector('#mapLabels');if(!g||!MAP.labels)return;MAP.lblVB={...MAP.vb};
   layoutHL();
@@ -5594,7 +5644,7 @@ function renderLabels(){
     const isT=term.length+vterm.length>0;
     if(MAP.stopHL&&!isT&&L.name!==MAP.stopHL)return;   // a stop's lines: only their termini (and the stop itself)
     if(!isT&&!zoomed&&!sel)return;
-    items.push({L,mine,X,Y,SEG,term,vterm,isT,pri:(isT?1000:0)+(term.length+vterm.length)*20+term.filter(r=>r.f||r.t==='rail'||r.t==='tram').length*40+L.lines.size});
+    items.push({L,mine,X,Y,SEG,term,vterm,isT,pri:(isT?1000:0)+(term.length?500:0)+(term.length+vterm.length)*20+term.filter(r=>r.f||r.t==='rail'||r.t==='tram').length*40+L.lines.size});
   });
   /* przystanek na narysowanej linii: linie w wiązce są przesunięte w bok od osi ulicy (każda na swoim miejscu), a punkt przystanku
      z danych leży na osi – kółko stało obok swojej linii. Teraz rzut na narysowaną (przesuniętą) linię każdej zaznaczonej linii
@@ -5654,7 +5704,7 @@ function renderLabels(){
     let pos=null;
     for(const c of cand){const b=[it.sx+c[0]-2,it.sy+c[1]-1,it.sx+c[0]+w+2,it.sy+c[1]+hgt+1];if(!hit(b)){pos=c;add(b);break}}
     // no free place: the label waits for a closer zoom (a selected line's terminus always keeps it)
-    if(!pos&&isT&&sel){pos=cand[0]}
+    if(!pos&&term.length&&sel){pos=cand[0];add([it.sx+pos[0]-2,it.sy+pos[1]-1,it.sx+pos[0]+w+2,it.sy+pos[1]+hgt+1])}   /* (kraniec trasy podstawowej zawsze; samego wariantu – gdy jest miejsce) */
     let inner=mark;
     if(pos){MAP.shownLab.add(L);const [bx,by]=pos;
       inner+=`<g class="urot" transform="${(urot||' rotate(0)').trim()}">`;
@@ -8612,7 +8662,7 @@ function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();railSave();if(type
     /* (także gdy adres nie zgadza się z sekcją – np. sekcja otwarta z treści (NAV_SILENT) albo wstecz nie zmieniła NAV_LAST: Hub zostawał
        z adresem poprzedniej sekcji) */
     if(!NAV_POP&&(NAV_CUR!==NAV_LAST||NAV_HASH[NAV_CUR]&&location.hash!=='#'+NAV_HASH[NAV_CUR])){try{navStep({ov:NAV_CUR,md:navMd()},navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){NAV_LAST=v}else NAV_LAST=v;
-  {const gi=document.getElementById('gsIn');if(gi){const GS_OFF={tm:'Funkcja niedostępna w NetworkMaker',takt:'Funkcja niedostępna w Taktach',hub:'Funkcja niedostępna w Hubie',news:'Funkcja niedostępna w Aktualnościach',jp:'Funkcja niedostępna w Połączeniach',dbd:'Funkcja niedostępna w Tablicy Kierunkowej',mk:'Funkcja niedostępna w mKomputerze',mkt:'Funkcja niedostępna w mKomputerze'};const off=!!GS_OFF[v];gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur();if(window.gsMobClose)gsMobClose()}const ph=off?GS_OFF[v]:v==='mkadm'?'Wyszukaj ustawienie':v==='map'?'Wyszukaj przystanek na mapie':v==='dep'?'Wyszukaj przystanek':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'?'mkadm':v==='gdt'?'guide':v==='mkt'?'mk':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  {const gi=document.getElementById('gsIn');if(gi){const GS_OFF={tm:'Funkcja niedostępna w NetworkMaker',takt:'Funkcja niedostępna w Taktach',hub:'Funkcja niedostępna w Hubie',news:'Funkcja niedostępna w Aktualnościach',jp:'Funkcja niedostępna w Połączeniach',dbd:'Funkcja niedostępna w Tablicy Kierunkowej',mk:'Funkcja niedostępna w mKomputerze',mkt:'Funkcja niedostępna w mKomputerze'};const off=!!GS_OFF[v];gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur();if(window.gsMobClose)gsMobClose()}const ph=off?GS_OFF[v]:v==='mkadm'?'Wyszukaj ustawienie':v==='map'?'Wyszukaj przystanek na mapie':v==='dep'?'Wyszukaj przystanek':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'||v==='msgadm'?'mkadm':v==='gdt'?'guide':v==='mkt'?'mk':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // (przejście między sekcjami nakładanymi – np. Mapa → mSIP – na moment przechodzi przez Rozkłady: ich strona, z paskiem komunikatów, odsłaniana dopiero, gdy to naprawdę one)
   if(v!=='tt'){clearTimeout(navMark.ovT);document.body.classList.add('ovl');document.documentElement.classList.add('ovl')}else{clearTimeout(navMark.ovT);navMark.ovT=setTimeout(()=>{if(NAV_CUR==='tt'){document.body.classList.remove('ovl');document.documentElement.classList.remove('ovl')}},180)}
   clearTimeout(navMark.wd);if(v==='tt')navMark.wd=setTimeout(navTtFix,650);
@@ -8983,12 +9033,17 @@ async function renderStopPage(name,pole,town){
     ALL=out.sort((a,b)=>a.t-b.t||numSort(a.r.n,b.r.n));redraw()};
   // (przeszłe kursy – ustawienie „Pokazuj przeszłe kursy”, domyślnie wyłączone: dziś tylko kursy jeszcze przed odjazdem, także te
   //  z rozkładu już minione, ale opóźnione – według odjazdów na żywo)
-  const SPL={live:null};
+  const SPL={live:null},CHH={},chH=r=>CHH[r.id]||(CHH[r.id]=chip(r,'',true).outerHTML);   // (znak linii rysowany raz)
   const redraw=()=>{const box=document.getElementById('spAllBox');if(!box)return;const tt=todayType();const today=F.ds===tt.ds,showPast=store.get('ztm.spPast',false)===true;
     const late=d=>(SPL.live||[]).find(l=>l.r.n===d.r.n&&Math.abs((l.st!=null?l.st:l.sch!=null?l.sch:l.t)-d.t)<=1.5&&l.t>=tt.min-.5&&(!d.pole||!l.pole||l.pole===d.pole));
     const a=ALL.filter(d=>pass(d)&&(showPast||!today||d.t>=tt.min-.5||late(d)));
     const hm=t=>String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(Math.round(t)%60).padStart(2,'0');
-    box.innerHTML=a.length?`<table class="spTable"><tbody>${a.map(d=>`<tr class="${today&&d.t<tt.min-.5&&!late(d)?'past':''}"><td class="t">${hm(d.t)}${today&&d.t<tt.min-.5&&late(d)?` <small class="spLate">+${Math.round(late(d).t-d.t)}</small>`:''}</td><td>${chip(d.r,'',true).outerHTML}</td><td>${esc(d.head)}</td>${poles.length>1&&PS.size!==1?`<td class="pl">${d.pole?POLE+esc(d.pole):''}</td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="hint">Brak odjazdów dla wybranych ustawień.</p>';
+    /* (lista całego dnia ma na dużym przystanku ponad 1500 wierszy: w porcjach po 60, układanych przez przeglądarkę dopiero w pobliżu ekranu
+       (content-visibility); jednakowa szerokość kolumny znaków – z pomiaru; bez zmian – nic nie jest rysowane) */
+    const cw=SPL.cw||(SPL.cw=(()=>{const q=document.createElement('div');q.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';q.innerHTML=items.map(x=>chH(x.r)).join('');box.appendChild(q);const w=Math.max(46,...[...q.children].map(e=>e.offsetWidth));q.remove();return w})());
+    const row=d=>{const past=today&&d.t<tt.min-.5,lt=past?late(d):null;return `<tr class="${past&&!lt?'past':''}"><td class="t">${hm(d.t)}${lt?` <small class="spLate">+${Math.round(lt.t-d.t)}</small>`:''}</td><td>${chH(d.r)}</td><td>${esc(d.head)}</td>${poles.length>1&&PS.size!==1?`<td class="pl">${d.pole?POLE+esc(d.pole):''}</td>`:''}</tr>`};
+    let html='';for(let i=0;i<a.length;i+=60)html+=`<div class="spPart" style="--n:${Math.min(60,a.length-i)}"><table class="spTable"><tbody>${a.slice(i,i+60).map(row).join('')}</tbody></table></div>`;
+    if(!a.length)html='<p class="hint">Brak odjazdów dla wybranych ustawień.</p>';if(SPL.html!==html||!box.firstElementChild){SPL.html=html;box.style.setProperty('--spCw',cw+'px');box.innerHTML=html}
     document.querySelectorAll('#spLines li[data-n]').forEach(li=>{const ok=!F.lines.size||F.lines.has(li.dataset.n);let anyDir=false;
       li.querySelectorAll('a[data-h]').forEach(x=>{const v=!F.dirs.size||F.dirs.has(x.dataset.h);x.hidden=!v;if(v)anyDir=true});li.hidden=!(ok&&anyDir)});
     if(typeof lastShow==='function')lastShow()};
@@ -9216,7 +9271,7 @@ function lineAC(inp,box0,onPick,keep){const box=document.createElement('ul');box
       const sp=document.createElement('span');sp.textContent=r.ends.join(' – ');li.appendChild(sp);
       li.onmousedown=e=>{e.preventDefault();close();onPick(r.n)};box.appendChild(li)});
     box.hidden=false};
-  inp.addEventListener('focus',render);inp.addEventListener('input',render);inp.addEventListener('blur',()=>setTimeout(close,120));
+  inp.addEventListener('focus',()=>{if(inp._q){inp._q=false;return}render()});inp.addEventListener('click',()=>{if(box.hidden)render()});inp.addEventListener('input',render);inp.addEventListener('blur',()=>setTimeout(close,120));
   inp.addEventListener('keydown',e=>{if(box.hidden)return;
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=(cur+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;mark()}
     else if(e.key==='Enter'&&cur>=0){e.preventDefault();e.stopImmediatePropagation();const n=items[cur].n;close();onPick(n)}
@@ -9466,7 +9521,8 @@ function cannAdmRender(A,put){const c=(ACC.user&&ACC.user.mk)||{};
   A.querySelectorAll('[data-adel]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.adel;L.splice(i,1);cannAdmRender(A,put);autoSave(true)});
   document.getElementById('annAdd').onclick=()=>{if(L.length>=100)return;const a={id:Math.random().toString(36).slice(2,12),c:CITIES[city]?city:'gda',title:'',text:'',from:null,to:null,lang:'pl',tr:{},box:false};L.push(a);MKA.co.add(a.id);cannAdmRender(A,put);
     const t=A.querySelector(`.admMsgI[data-ai="${L.length-1}"] [data-al="pl"][data-ak="title"]`);if(t)t.focus()}}
-function admMkRender(){const A=document.getElementById('admMk');if(!A)return;const c=(ACC.user&&ACC.user.mk)||{},P=mkPerm(),v=MKA.view;
+function admMkRender(){const A=document.getElementById('admMk');if(!A)return;if(admMkRender.v!==MKA.view){admMkRender.v=MKA.view;const T=document.getElementById('toolsDr');if(T)T.scrollTop=0}   /* (nowa podstrona od góry, nie w miejscu przewinięcia kafelków) */
+  const c=(ACC.user&&ACC.user.mk)||{},P=mkPerm(),v=MKA.view;
   const put=async(n,st)=>{try{const r=await accApi('admin/ustawienia',{method:'PUT',body:n});ACC.user.mk=r;if(Object.keys(n).some(k=>!(k in (r||{})))){const s=document.getElementById(st||'admSt');if(s)s.textContent=trS('Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js.');return false}return true}catch(e){const s=document.getElementById(st||'admSt');if(s)s.textContent=trS('Nie udało się zapisać.');return false}};
   // (bez przycisku powrotu – powrót do kafelków przyciskiem wstecz przeglądarki, systemu albo myszy)
   const back='';
@@ -9479,7 +9535,7 @@ function admMkRender(){const A=document.getElementById('admMk');if(!A)return;con
       ['prop','Do zatwierdzenia','Propozycje zmian wykryte automatycznie',`<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>`]];
     const tile=([k,t,d,ic])=>`<button type="button" class="admTile" data-mka="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><b>${esc(trS(t))}${k==='prop'&&propPending().length?` <span class="admCnt">${propPending().length}</span>`:''}</b>${d?`<small>${esc(trS(d))}</small>`:''}</button>`;
     const T3=[['batch','Eksport rozkładów','Rozkłady linii i przystanków w PDF lub ZIP','<path d="M14 3H6v18h12V8z"/><path d="M14 3v5h5"/><path d="M12 11v7M9 15l3 3 3-3"/>'],['cann',CANN_L(),'Komunikaty dla pasażerów w wybranym mieście','<path d="M4 10v4l12 5V5z"/><path d="M16 9a3 3 0 0 1 0 6M7 15l1.5 5h3L10 16"/>']];
-    A.innerHTML=`<h3 class="admH">mKomputer</h3><div class="admTiles">${T.map(tile).join('')}</div><h3 class="admH">${esc(trS('Dostępy i personalizacja'))}</h3><div class="admTiles">${T2.map(tile).join('')}</div><h3 class="admH">${esc(trS('Rozkłady'))}</h3><div class="admTiles">${T3.map(tile).join('')}</div>`}
+    A.innerHTML=`<h2 class="admT0">${esc(trS('Zarządzanie'))}</h2><h3 class="admH">mKomputer</h3><div class="admTiles">${T.map(tile).join('')}</div><h3 class="admH">${esc(trS('Dostępy i personalizacja'))}</h3><div class="admTiles">${T2.map(tile).join('')}</div><h3 class="admH">${esc(trS('Rozkłady'))}</h3><div class="admTiles">${T3.map(tile).join('')}</div>`}
   else if(v==='comp'){compAdmRender(A,back,put);return}
   else if(v==='awr'){awrAdmRender(A,put);return}
   else if(v==='batch'){batchAdmRender(A,back);A.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{MKA.view=null;try{sessionStorage.setItem('ztm.mka','')}catch(e){}admMkRender()});return}
@@ -9517,7 +9573,7 @@ function admMkRender(){const A=document.getElementById('admMk');if(!A)return;con
     A.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.mdel;D.splice(i,1);MKA.mo=new Set([...MKA.mo].filter(x=>x!==i).map(x=>x>i?x-1:x));admMkRender();autoSave(true)});
     document.getElementById('admMAdd').onclick=()=>{if(D.length>=30)return;D.push(['','','','','']);MKA.mo.add(D.length-1);admMkRender();const t=A.querySelectorAll(`.admMsgI textarea[data-ml="0"]`);t[t.length-1]&&t[t.length-1].focus()};
     document.getElementById('admMDef').onclick=async()=>{clearTimeout(MKA.msgT);if(await put({msgs:null})){MKA.msgs=null;admMkRender();document.getElementById('admSt').textContent=trS('Zapisano.')}}}
-  A.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{if(b.dataset.mka==='acc'){navLink();openTool('adm');return}if(b.dataset.mka==='msg'){navLink();openTool('msgadm');return}   /* (Wiadomości – dawna sekcja paska – jako funkcja Zarządzania) */MKA.view=b.dataset.mka||null;try{sessionStorage.setItem('ztm.mka',MKA.view||'')}catch(e){}MKA.msgs=null;MKA.awE=null;if(MKA.view)mkaPush(MKA.view);admMkRender();A.scrollIntoView({block:'start'})})}
+  A.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{if(b.dataset.mka==='acc'){navLink();openTool('adm');return}if(b.dataset.mka==='msg'){navLink();openTool('msgadm');return}   /* (Wiadomości – dawna sekcja paska – jako funkcja Zarządzania) */MKA.view=b.dataset.mka||null;try{sessionStorage.setItem('ztm.mka',MKA.view||'')}catch(e){}MKA.msgs=null;MKA.awE=null;if(MKA.view)mkaPush(MKA.view);admMkRender();})}
 // (status zapisu: „Zapisano.” w pastelowozielonej ramce przy nagłówku, inne komunikaty zwykłym tekstem)
 new MutationObserver(()=>document.querySelectorAll('.admOk').forEach(x=>{const ok=x.textContent.trim()===trS('Zapisano.');if(x.classList.contains('ok')!==ok)x.classList.toggle('ok',ok)})).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 // (podstrona Zarządzania jako wpis w historii przeglądarki: przycisk wstecz – przeglądarki, systemu albo myszy – wraca do kafelków)
@@ -9532,7 +9588,7 @@ function awrAdmRender(A,put){const all=awrList(),L=all.filter(x=>x.c===city),R=I
   const E=MKA.awE;
   if(!E){A.innerHTML=`<div class="admHRow"><h3>${esc(trS('Zmiany tras'))}</h3>${admIcB('id="awNew"','plus','Nowa zmiana')}<span class="accMsg admOk" id="admSt" role="status"></span></div>
       <div class="awList">${L.map(x=>{const r=IDX.routes.find(q=>q.id===x.r);return `<div class="awI" data-aw="${esc(x.id)}"><span class="awLn">${r?chip(r,'small inl',true).outerHTML:esc(x.r)}</span><span class="awHd">${esc(x.h||'')}</span>
-        <label class="compSw"><input type="checkbox" role="switch" data-awon="${esc(x.id)}"${x.on!==false?' checked':''} aria-label="${esc(trS('Zmiana trasy'))}"><span class="track" aria-hidden="true"></span></label>${admIcB(`data-awed="${esc(x.id)}"`,'edit','Edytuj')}${admIcB(`data-awdel="${esc(x.id)}"`,'trash','Usuń')}</div>`}).join('')}</div>`;
+        <label class="compSw"><input type="checkbox" role="switch" data-awon="${esc(x.id)}"${x.on!==false?' checked':''} aria-label="${esc(trS('Zmiana trasy'))}"><span class="track" aria-hidden="true"></span></label>${admIcB(`data-awed="${esc(x.id)}"`,'edit','Edytuj')}${admIcB(`data-awdel="${esc(x.id)}"`,'trash','Usuń')}</div>`}).join('')}</div>${L.length?'':`<p class="hint">${esc(trS('Brak zmian tras.'))}</p>`}`;
     const open=x=>{MKA.awE=x?JSON.parse(JSON.stringify(x)):{r:(R[0]||{}).id,d:0,on:true};try{history.pushState(Object.assign({},history.state||{},{awe:1}),'')}catch(e){}admMkRender()};
     A.querySelector('#awNew').onclick=()=>open(null);
     A.querySelectorAll('[data-awed]').forEach(b=>b.onclick=()=>open(all.find(x=>x.id===b.dataset.awed)));
@@ -10064,7 +10120,7 @@ async function msgAdmLoad(){try{MSA.list=await accApi('admin/komunikaty')}catch(
 function msgAdmRender(){const A=document.getElementById('tdMsgAdm');if(!A||TD.view!=='msgadm')return;if(!window.ACC_ADMIN){closeTool();return}
   const acc=Array.isArray(ACC.admin)?ACC.admin:[],nm=id=>(acc.find(a=>a.id===id)||{}).name||(id==='admin'?trS('Administrator'):id),drv=acc.filter(a=>a.role==='driver');
   const fmt=t=>t?new Date(t).toLocaleString(LANG==='cs'?'cs':LANG,{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-  const ta=document.getElementById('msgTxt');if(ta)MSA.draft=ta.value;
+  const ta=document.getElementById('msgTxt'),tf=ta&&document.activeElement===ta?[ta.selectionStart,ta.selectionEnd]:null;if(ta)MSA.draft=ta.value;
   const L=Array.isArray(MSA.list)?MSA.list:null;
   A.innerHTML=`<h2>${esc(trS('Wiadomości do kierowców'))}</h2>
     <div class="msgNew"><textarea class="tdIn admMsg" id="msgTxt" rows="3" maxlength="500" placeholder="${esc(trS('Treść wiadomości'))}"></textarea>
@@ -10079,7 +10135,7 @@ function msgAdmRender(){const A=document.getElementById('tdMsgAdm');if(!A||TD.vi
       return `<li class="msgI"><div class="msgTop"><small>${esc(fmt(m.t))} · ${esc(m.from||'')} → ${esc(m.to==='*'?trS('Wszyscy kierowcy'):m.to.map(nm).join(', '))}</small><button type="button" class="accBtn" data-mdl="${esc(m.id)}">${esc(trS('Usuń'))}</button></div><p>${esc(m.text)}</p>
         <button type="button" class="msgSum" data-mop="${esc(m.id)}" aria-expanded="${!!MSA.open[m.id]}"><span>${esc(trS('Dostarczone'))} ${dd}/${n}</span><span>${esc(trS('Odczytane'))} ${rr}/${n}</span>${m.ack?`<span>${esc(trS('Potwierdzone'))} ${cnt.c}/${n}</span>`:''}</button>
         ${MSA.open[m.id]?`<ul class="msgRcp">${ids.map(id=>{const s=(m.st||{})[id]||{},k=msgSt(s);return `<li><span>${esc(nm(id))}</span><b class="msgS ${k}">${esc(trS(MSG_ST[k]))}</b><small>${esc(fmt(k==='c'?s.c:k==='r'?s.r:k==='d'?s.d:m.t))}</small></li>`}).join('')||`<li class="hint">${esc(trS('Brak odbiorców.'))}</li>`}</ul>`:''}</li>`}).join('')}</ul>`;
-  const t=document.getElementById('msgTxt');t.value=MSA.draft;t.oninput=()=>MSA.draft=t.value;
+  const t=document.getElementById('msgTxt');t.value=MSA.draft;t.oninput=()=>MSA.draft=t.value;if(tf){t.focus({preventScroll:true});t.setSelectionRange(tf[0],tf[1])}   /* (odświeżanie listy co 30 s w trakcie pisania: fokus i kursor zostają) */
   A.querySelectorAll('[data-mto]').forEach(b=>b.onclick=()=>{MSA.to=b.dataset.mto;msgAdmRender();if(MSA.to==='sel'&&!MSA.sel.length)msgPickDlg()});
   {const pb=document.getElementById('msgPickB');if(pb)pb.onclick=msgPickDlg}
   A.querySelectorAll('[data-mack]').forEach(b=>b.onclick=()=>{MSA.ack=b.dataset.mack==='true';msgAdmRender()});
@@ -12788,7 +12844,7 @@ function hubBgApply(){const B=document.getElementById('tdHub');if(!B)return;cons
   /* napis powitania prosto na niebie tła: ciemny na jasnym, biały na ciemnym */
   if(bg){const v=parseInt(bg[2].slice(1),16),L=(.2126*((v>>16)&255)+.7152*((v>>8)&255)+.0722*(v&255))/255;B.style.setProperty('--hubInk',L>.6?'#17323a':'#fff');B.style.setProperty('--hubInkSh',L>.6?'0 0 18px '+bg[2]+',0 0 6px '+bg[2]:'0 1px 2px rgba(0,0,0,.55),0 0 14px rgba(20,24,40,.55)');B.style.setProperty('--hubSky',bg[2])}else{B.style.removeProperty('--hubInk');B.style.removeProperty('--hubSky');B.style.removeProperty('--hubInkSh')}}
 function hubRender(){const B=document.getElementById('tdHub');if(!B||TD.view!=='hub')return;
-  if(!ACC.user){hubBgApply();B.innerHTML=`<h2>Hub</h2><p class="hint">${esc(trS('Zaloguj się, aby korzystać z Hubu.'))}</p><button type="button" class="accBtn pri" id="hubLog">${esc(trS('Zaloguj'))}</button>`;document.getElementById('hubLog').onclick=accOpen;return}
+  if(!ACC.user){hubBgApply();B.innerHTML=`<div class="bgNone hubNone"><svg class="bgInfo" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 16 0v1"/></svg><h2>Hub</h2><p>${esc(trS('Zaloguj się, aby korzystać z Hubu.'))}</p><button type="button" class="accBtn pri" id="hubLog">${esc(trS('Zaloguj'))}</button></div>`;document.getElementById('hubLog').onclick=accOpen;return}
   if(HUB2&&(hubUI().style||'a')==='a'){hub2(B);return}   /* (styl „Kafelki”: nowy Hub – karty o wysokości treści; Kolumna i Tablica dworcowa jak dawniej; HUB2=false – dawne kafelki) */
   if(hubPhoneOn()&&!HUB.edit){hubPhone(B);return}
   const u=hubUI(),C=hubCfg(),st=u.style,ws=u.widgets;hubBgApply();
@@ -13317,10 +13373,10 @@ async function tkRender(){if(!IDX)return;tkLoad();const box=document.getElementB
     t.onclick=e=>{e.preventDefault();TK.lines.splice(i,1);TK.C=null;tkSave();tkRender()};tags.insertBefore(t,inp)});
   const add=()=>{const parts=inp.value.split(/[+,;\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);let ch=false,bad=[];
     parts.forEach(n=>{const r=lineIn(n);if(!r){bad.push(n);return}if(!TK.lines.includes(r.n)){TK.lines.push(r.n);ch=true}});
-    if(ch){TK.C=null;TK.dir=0;TK.stop='';tkSave();tkRender().then(()=>document.getElementById('tkIn').focus())}
+    if(ch){TK.C=null;TK.dir=0;TK.stop='';tkSave();tkRender().then(()=>{const i=document.getElementById('tkIn');i._q=true;i.focus()})}
     else if(bad.length){inp.setCustomValidity('Nie ma linii '+bad.join(', ')+' '+CITIES[city][1]);inp.reportValidity()}};
   inp.addEventListener('keydown',e=>{inp.setCustomValidity('');if(e.key==='Enter'||e.key==='+'||e.key===','){e.preventDefault();add()}
-    else if(e.key==='Backspace'&&!inp.value&&TK.lines.length){TK.lines.pop();TK.C=null;tkSave();tkRender().then(()=>document.getElementById('tkIn').focus())}});
+    else if(e.key==='Backspace'&&!inp.value&&TK.lines.length){TK.lines.pop();TK.C=null;tkSave();tkRender().then(()=>{const i=document.getElementById('tkIn');i._q=true;i.focus()})}});
   const main=document.getElementById('tkMain');
   if(!TK.lines.length){main.innerHTML='';return}
   const rs=TK.lines.map(lineIn);const key=rs.map(r=>r.id).join('_');
@@ -13342,8 +13398,8 @@ async function tkRender(){if(!IDX)return;tkLoad();const box=document.getElementB
 function tkLowH(){return `
     <div class="tdCond"><label class="sw-depot" for="tkHl"><input type="checkbox" id="tkHl" role="switch"${TK.hl?' checked':''}><span class="track" aria-hidden="true"></span>Podświetl kursy, gdy odstęp jest</label>
      <select id="tkOp" class="tdIn"><option value="gt"${TK.op==='gt'?' selected':''}>większy niż</option><option value="lt"${TK.op==='lt'?' selected':''}>mniejszy niż</option><option value="eq"${TK.op==='eq'?' selected':''}>równy</option></select>
-     <input type="number" id="tkX" class="tdIn" min="0" max="240" value="${TK.x}"> min</div>
-    <div class="tdCond">Statystyka w godzinach <span class="tkRng"><input type="time" id="tkFrom" class="tdIn" value="${TK.from}"> – <input type="time" id="tkTo" class="tdIn" value="${TK.to}">${admIcB(`id="tkAll"${TK.from||TK.to?'':' hidden'}`,'reset','cały dzień')}</span></div>
+     <input type="number" id="tkX" class="tdIn" aria-label="${esc(trS('Odstęp w minutach'))}" min="0" max="240" value="${TK.x}"> min</div>
+    <div class="tdCond">Statystyka w godzinach <span class="tkRng"><input type="time" id="tkFrom" class="tdIn" aria-label="${esc(trS('Od godziny'))}" value="${TK.from}"> – <input type="time" id="tkTo" class="tdIn" aria-label="${esc(trS('Do godziny'))}" value="${TK.to}">${admIcB(`id="tkAll"${TK.from||TK.to?'':' hidden'}`,'reset','cały dzień')}</span></div>
     <div class="tdStats" id="tkStats"></div><div class="tkHead"><button type="button" class="accBtn icoBtn${TK.cols?' on':''}" id="tkCols" aria-pressed="${!!TK.cols}" title="Widok kompaktowy" aria-label="Widok kompaktowy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16M15 4v16"/></svg></button></div><ol class="tkList${TK.cols?' tkCmp':''}" id="tkList"></ol>`}
 function tkLowBind(){
   // (widok kompaktowy: odjazdy w kolumnach obok siebie – więcej na ekranie bez przewijania; zapamiętywany)
@@ -13731,7 +13787,7 @@ function jpShowRes(){const N=JP.N,ul=document.getElementById('jpRes');ul.replace
   JP.res.forEach((J,i)=>{const tm=J.tm;const li=document.createElement('li');li.className='jpOpt'+(i===JP.sel?' sel':'');
     const b=document.createElement('button');b.type='button';b.className='jpSum';b.setAttribute('aria-expanded',String(i===JP.sel));
     const cx=J.legs.some(l=>l.t==='ride'&&N.trips[l.T].cx);
-    b.innerHTML=`<span class="jpTm"><span class="${cx?'cxl':''}">${fmtT(tm.dep)} – ${fmtT(tm.arr)}</span>${cx?`<span class="jpBadge cx">${esc(trS('Kurs odwołany'))}</span>`:J.rec?'<span class="jpBadge">Polecane</span>':''}</span><span class="jpDur">${jpDur(tm.arr-tm.dep)}</span><span class="jpLegs"></span><span class="jpMeta">${tm.rides===1?'bez przesiadek':plN(tm.rides-1,'przesiadka','przesiadki','przesiadek')} · ${tm.walk} min pieszo</span>`;
+    b.innerHTML=`<span class="jpTm"><span class="${cx?'cxl':''}">${fmtT(tm.dep)} – ${fmtT(tm.arr)}</span>${cx?`<span class="jpBadge cx">${esc(trS('Kurs odwołany'))}</span>`:J.rec?'<span class="jpBadge">Polecane</span>':''}</span><span class="jpDur">${jpDur(tm.arr-tm.dep)}</span><span class="jpLegs"></span><span class="jpMeta">${tm.rides===1?'bez przesiadek':plN(tm.rides-1,'przesiadka','przesiadki','przesiadek')} ${tm.walk?` · ${tm.walk} min pieszo`:''}</span>`;
     const lg=b.querySelector('.jpLegs');
     if(J.acc[0]>0){const w=document.createElement('span');w.className='wk';w.innerHTML=IC_WALK+J.acc[0];lg.appendChild(w)}
     J.legs.forEach(l=>{if(l.t==='ride'){if(lg.children.length)lg.append('›');const r0=N.trips[l.T].r;lg.appendChild(chip(r0,'small',true));
@@ -13751,7 +13807,7 @@ async function jpLiveFill(){const box=document.getElementById('jpRes');if(!box)r
       const m=Math.round((d.delay||0)/60);x.textContent=m===0?'● na czas':m>0?'● +'+m+' min':'● −'+(-m)+' min';x.className='jpLive '+(m===0?'ok':m>0?'late':'early');x.title='Opóźnienie według danych na żywo'})}}
 function jpStopTxt(N,s){const X=IDX.stops[N.sid[s]];return esc(X[0])+(X[1]?' <span class="spPole">'+(X[5]==='rail'?'peron '+esc(X[1]):POLE+esc(X[1]))+'</span>':'')}
 // (czas przejazdu: od godziny – „1 g. 20 min.”)
-function jpDur(m){m=Math.round(m);if(m<60)return m+' min';const g=Math.floor(m/60),r=m%60;return g+' g.'+(r?' '+r+' min.':'')}
+function jpDur(m){m=Math.round(m);if(m<60)return m+' min';const g=Math.floor(m/60),r=m%60;return g+' godz.'+(r?' '+r+' min':'')}
 function jpSteps(N,J){const S=[];   /* (kroki: A, dojście, przystanek wsiadania, przejazd, przystanek wysiadania, przejście, …, B – symbole połączone pionową linią:
    przejazd ciągłą w kolorze linii, dojście i przejścia przerywaną przerwaną symbolem pieszego, pozostałe ciągłą szarą) */
   const R=J.legs.filter(l=>l.t==='ride');
