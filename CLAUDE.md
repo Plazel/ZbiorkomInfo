@@ -906,3 +906,7 @@
 - **Linie regionalne Krakowa** (K2, K3, K5, K7, K7P…, S3/S7/S34 – build.py, id `kk<numer>`): wcześniej tylko SKA. Tylko kursy przez Kraków. Stacje poza siecią SKA mają
   obszar `krkx` (jak `kmx`), inaczej mapa Krakowa obejmowałaby pół Polski; przepisane listy obszarów (podkład Trójmiasta, ixsplit `tri`) muszą go
   pomijać. Test: t/krkreg.py (sam blok na prawdziwym pliku kolej_zb).
+- **Nazwy przystanków zaznaczonej linii obracały się w trakcie obrotu mapy (przyczyna)**: `mapRotUpright` dopisywał obrót każdej grupie z `scale(` w `#mapLabels` – także
+  zewnętrznej grupie przystanku, której wewnętrzna `.urot` jest już trzymana prosto (obrót podwójny; po geście renderLabels to poprawiał). Grupy z dzieckiem
+  `.urot` są pomijane. Miejsca nazw liczone od nowa w trakcie obrotu tą samą funkcją (`rotRelabel`, odstęp wg czasu rysowania), najpierw dotychczasowe miejsce
+  (`L.pc`, `MAP.npc`), więc po geście układ się nie zmienia; prostokąt dotkniętego przystanku do szukania miejsca – w układzie ekranu (`it.rk`). Test: t/rotlab.js.
