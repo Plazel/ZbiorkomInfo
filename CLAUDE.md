@@ -924,6 +924,11 @@
   Legendy części plików są tylko na obrazie (pdftoppm). Tabele trasowe MPGK (2020–2024) były starsze niż przystankowe (16.02.2026): brakowało 10 kursów
   powszednich, a 4 miały zły przebieg/godziny – poprawione (reczne/narzedzia/km_powszednie.py). PRZYCZYNA: dane z tabel tras, nie z tabel przystanków –
   po każdej zmianie rozkładu porównać każdy odjazd z tabel przystankowych z kursami w krynica_muszyna.json i odwrotnie. Tabele przystanków podają też
-  PRZYJAZD na przystanek końcowy (cel = ten sam przystanek) – to nie jest brakujący kurs. Bez położeń (nie ma ich w danych): Berest Koczwarówka,
-  Czyrna Banica, Czyrna Świetlica.
+  PRZYJAZD na przystanek końcowy (cel = ten sam przystanek) – to nie jest brakujący kurs.
+- **Berest, Piorunka, Czyrna – przystanki obok drogi i linie przez pola** (położenia zgadywane z punktów wsi; także odcinki bez przebiegu w `legs`): położenia ze
+  słupków OSM (reczne/narzedzia/km_berest.py), a kolejność i czasy z tabel. Gdy OSM jest zablokowany: Overture Maps na S3 (overturemaps-us-west-2, parquet,
+  czytany fragmentami – słupki w base/infrastructure, drogi w transportation/segment). Każda nowa para przystanków musi mieć wpis w `legs`, inaczej linia prosto.
+  Numer `km149` jest zajęty w mpgk_slupki.json (parking) – nowe przystanki km160 (Berest Koczwarówka), km161 (Czyrna Banica), km162 (Czyrna Świetlica).
+- **Ten sam przystanek dwa razy na trasie MPGK (słupki a/b)**: słupek wybierany po celu kursu, a przy przejeździe wsi w obie strony cel jest na obu tabelach.
+  Teraz najpierw godzina z tabeli słupka (`h` w mpgk_slupki.json, dni powszednie), cel tylko w zapasie. Po zmianie rozkładu odświeżyć `h`.
 - **Rozkład linii – odstęp trasa–tabela** (`.tt{gap}`) = margines strony (16 px, jak od tabeli do prawej krawędzi).

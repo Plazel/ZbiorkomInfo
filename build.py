@@ -1578,12 +1578,14 @@ if os.path.exists(MANUAL):
     _user = lambda sid: len(KMD['stops'].get(sid, ())) > 4 and KMD['stops'][sid][4] == 'user'   # placed by hand: its own platforms
     for sid, P_ in SLUP.items():
         if sid in STOPS and '-' in P_ and not (_user(sid) and STOPS[sid][1]): STOPS[sid][1] = P_['-']['code']
-    def _pole(sid, dest):
+    # „h” – odjazdy powszednie z tabeli słupka (PDF MPGK z 16.02.2026): kurs, który przejeżdża wieś w obie strony, ma na obu słupkach ten sam cel
+    def _pole(sid, dest, tm=None):
         if _user(sid): return sid
         P_ = SLUP.get(sid)
         if not P_ or '-' in P_ or sid not in STOPS: return sid
         fd = _fold(dest); fd += 'GONDOLA' if 'CZARNYPOTOK' in fd else ''   # Czarny Potok Pętla/Osiedle: the Gondola side
-        side = next((k for k in ('b', 'a') if k in P_ and any(_fold(w) in fd for w in P_[k]['tok'])), 'a' if 'a' in P_ else 'b')
+        at = [k for k in ('a', 'b') if tm and tm in P_.get(k, {}).get('h', ())]
+        side = at[0] if len(at) == 1 else next((k for k in ('b', 'a') if k in P_ and any(_fold(w) in fd for w in P_[k]['tok'])), 'a' if 'a' in P_ else 'b')
         v = sid + '_' + side
         if v not in STOPS: STOPS[v] = [STOPS[sid][0], P_[side]['code']] + STOPS[sid][2:]
         return v
@@ -1634,7 +1636,7 @@ if os.path.exists(MANUAL):
         return 'h' if dd in hol else 'f' if f and dtype(dd) == 'w' and sch_off(dd) else dtype(dd)
     for t in KMD['trips']:
         _dest = STOPS[t['st'][-1][0]][0] if t['st'][-1][0] in STOPS else ''
-        t = dict(t, st=[[_pole(sid, _dest), tm] for sid, tm in t['st']]) if SLUP else t
+        t = dict(t, st=[[_pole(sid, _dest, tm if set(t['days']) & {'w', 'f'} else None), tm] for sid, tm in t['st']]) if SLUP else t
         rows = [(sid, tmin(tm + ':00'), '0', '0') for sid, tm in t['st']]
         ids = tuple(sid for sid, _ in t['st']); rk = KMD['lines'].get(t['line'], {}).get('area', 'km') + t['line']   # a line can belong to Nowy Sącz ('area': 'ns')
         if legs and (rk, ids) not in SHAPE_OF:   # the trip's street geometry: its legs joined (a straight line where none)
