@@ -1,0 +1,75 @@
+{
+ "_opis": "Dni, w które przewoźnik (op) albo linia nie jeździ lub jeździ jak w inny dzień: [dni, rodzaj dnia albo null]. Dni: MMDD, W<n> – dni od Wielkanocy (W0 niedziela, W1 poniedziałek, W60 Boże Ciało), H – każde święto. Bez wpisu: święto = rozkład niedzielny. Źródła: legendy rozkładów przewoźników, odczytane 23.12.2026.",
+ "Z6": [
+  [
+   [
+    "H"
+   ],
+   null
+  ]
+ ],
+ "Z9": [
+  [
+   [
+    "H"
+   ],
+   null
+  ]
+ ],
+ "MPGK Krynica-Zdrój": [
+  [
+   [
+    "0101",
+    "1225",
+    "W0"
+   ],
+   null
+  ]
+ ],
+ "RAFATEX": [
+  [
+   [
+    "0101",
+    "1225",
+    "W0"
+   ],
+   null
+  ]
+ ],
+ "SAD Prešov": [
+  [
+   [
+    "1224",
+    "1225",
+    "1226",
+    "1227",
+    "1228",
+    "1229",
+    "1230",
+    "1231",
+    "0101",
+    "W-3",
+    "W-2",
+    "W-1",
+    "W0",
+    "W1",
+    "W2"
+   ],
+   null
+  ]
+ ],
+ "Gmina Podegrodzie": [
+  [
+   [
+    "0101",
+    "W0",
+    "W1",
+    "W60",
+    "1224",
+    "1225",
+    "1226"
+   ],
+   null
+  ]
+ ]
+}

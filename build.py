@@ -322,11 +322,33 @@ def pl_holidays(y):
 # weeks counted from today; in each: the first weekday that is not a public holiday (built on 11 November, a Wednesday off in
 # Poland, the week's weekday timetable was that holiday's and the real one showed as Thursday's special timetable), the
 # Saturday and the Sunday -> keys w0 s0 h0, w1 s1 h1, ...
+# (dni szczególne SPEC – święta, Wigilia, Sylwester, Wielki Piątek i Wielka Sobota: nigdy wzorem zwykłego dnia roboczego, soboty ani
+#  niedzieli (26.12.2026 wypadł w sobotę i był „sobotą” całego tygodnia); każdy ma osobny wpis „x<data>”, gdy linia jeździ wtedy inaczej,
+#  niż wynika z typu dnia – build_routes, klucze D<data> z choose)
+_wh = pl_holidays(TODAY.year) | pl_holidays(TODAY.year + 1)
+def _spec(y):
+    E = max(d for d in pl_holidays(y) if d[4:6] in ('03', '04') )   # (Poniedziałek Wielkanocny)
+    e = datetime.datetime.strptime(E, '%Y%m%d').date()
+    return {(e - datetime.timedelta(days=k)).strftime('%Y%m%d') for k in (2, 3)} | {'%d1231' % y}
+SPEC = _wh | _spec(TODAY.year) | _spec(TODAY.year + 1)
+SPEC_WIN = [x for x in ((TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS)) if x in SPEC]
+# dni powszednie wolne od szkoły w Małopolsce (te same co SCH_OFF w index.html) – linie z rozkładem „f” (MPGK, RAFATEX, Podegrodzie)
+SCH_OFF = [('20261223', '20261231'), ('20270215', '20270228'), ('20270325', '20270330'), ('20270626', '20270831')]
+sch_off = lambda dd: any(a <= dd <= b for a, b in SCH_OFF)
 WEEKS = []; DAYS = {}
 for wi in range(WEEKS_N):
     days = [TODAY + datetime.timedelta(days=7 * wi + i) for i in range(7)]
-    _wh = pl_holidays(TODAY.year) | pl_holidays(TODAY.year + 1)
-    rep = {'w': next((d for d in days if d.weekday() < 5 and d.strftime('%Y%m%d') not in _wh), next(d for d in days if d.weekday() < 5)), 's': next(d for d in days if d.weekday() == 5), 'h': next(d for d in days if d.weekday() == 6)}
+    def _rep(wds):
+        c = [d for d in days if d.weekday() in wds]; ok = lambda d: d.strftime('%Y%m%d') not in SPEC
+        r = next((d for d in c if ok(d)), None)
+        if r: return r
+        # (sobota albo niedziela świąteczna: zwykła z następnego tygodnia, a w ostatnim tygodniu okna – z poprzedniego)
+        for k in (7, 14, -7, -14):
+            for d in c:
+                q = d + datetime.timedelta(days=k)
+                if TODAY <= q < TODAY + datetime.timedelta(days=WINDOW_DAYS) and ok(q): return q
+        return c[0]
+    rep = {'w': _rep(range(5)), 's': _rep((5,)), 'h': _rep((6,))}
     WEEKS.append({'from': days[0].strftime('%Y%m%d'), 'to': days[-1].strftime('%Y%m%d'), **{k: v.strftime('%Y%m%d') for k, v in rep.items()}})
     for k, v in rep.items(): DAYS[k + str(wi)] = v.strftime('%Y%m%d')
 OPEND = {}
@@ -356,13 +378,18 @@ def _wk_days(dates, key):
     c = n(wi, hi=xn) if xn else n(wi)
     if xp: c += n(wi - 1, lo=xp)
     return max(c, 1)
-def plans_of(trips_out):
+def plans_of(trips_out, sch=None):
     """identical departure lists (e.g. the same weekday in two weeks) are stored once"""
     plans = []; tp = {}
     for k, lst in trips_out.items():
         if not lst: continue
         if lst not in plans: plans.append(lst)
         tp[k] = plans.index(lst)
+    # (sch – wszystkie kursy powszednie tylko w dni nauki szkolnej: w ferie i przerwy świąteczne pusty rozkład „f”, inaczej strona brała powszedni)
+    if sch:
+        for k in [k for k in tp if k[0] == 'w' and 'f' + k[1:] not in tp]:
+            if [] not in plans: plans.append([])
+            tp['f' + k[1:]] = plans.index([])
     return {'plans': plans, 'tp': tp}
 
 STOPS = {}           # sid -> [name, num, lat, lon, city]
@@ -488,6 +515,13 @@ def build_routes(groups, meta_of):
                 for dd in sorted(by_d):
                     if sig(by_d[dd]) != base:
                         tl_all += [('p' + wi,) + tuple(it[1:]) for it in by_d[dd]]; m['dates']['p' + wi] = dd; break
+        spec_ = collections.defaultdict(list)   # (dni szczególne: D<data> – kursy tego dnia; wpis w dates bez kursów = linia tego dnia nie jeździ)
+        m['dates'] = dict(m.get('dates') or {}); foreign_ = m['dates'].pop('!f', None)
+        for k_ in [k_ for k_ in m['dates'] if k_[0] == 'D']: spec_[k_[1:]]; del m['dates'][k_]
+        if any(str(it[0])[0] == 'D' for it in tl_all):
+            for it in tl_all:
+                if str(it[0])[0] == 'D': spec_[it[0][1:]].append(it)
+            tl_all = [it for it in tl_all if str(it[0])[0] != 'D']
         if any(str(it[0]).startswith('X') for it in tl_all):
             sig = lambda items: sorted(_psig(it) for it in items)
             keep = [it for it in tl_all if not str(it[0]).startswith('X')]
@@ -504,8 +538,29 @@ def build_routes(groups, meta_of):
                         # ("12.11 – 15.11", "od 16.11") and takes the next week's plans for the days from it on
                         nx = [it for it in keep if it[0] == 'w%d' % (int(wi) + 1)]
                         if nx and sig(nx) == sig(by_d[dd]): m['dates']['xn' + wi] = dd; break
-                        keep += [('x' + wi,) + tuple(it[1:]) for it in by_d[dd]]; m['dates']['x' + wi] = dd; break
+                        keep += [('x' + wi,) + tuple(it[1:]) for it in by_d[dd]]; m['dates']['x' + wi] = dd
+                        # (kolejne odmienne dni powszednie tego tygodnia – własne wpisy z datą, najwyżej dwa; gdy odmienny jest prawie
+                        #  każdy dzień (objazdy kolejowe), zostaje sam pierwszy, jak dotąd)
+                        more = [q for q in sorted(by_d) if q > dd and sig(by_d[q]) != base and not (nx and sig(nx) == sig(by_d[q]))]
+                        if len(more) <= 2:
+                            for q in more: keep += [('x' + q,) + tuple(it[1:]) for it in by_d[q]]; m['dates']['x' + q] = q
+                        break
             tl_all = keep
+        for dd in sorted(spec_):
+            wi = next((i for i, w_ in enumerate(WEEKS) if w_['from'] <= dd <= w_['to']), None)
+            if wi is None: continue
+            xn_ = m['dates'].get('xn%d' % wi); w2 = wi + 1 if xn_ and dd >= xn_ and wi + 1 < len(WEEKS) else wi
+            sig = lambda items: sorted(_psig(it) for it in items)
+            plan_ = lambda t, w=None: sig([it for it in tl_all if it[0] == t + str(w2 if w is None else w)])
+            mine = sig(spec_[dd]); t_ = 'h' if dd in _wh else dtype(dd)
+            if t_ == 'w' and sch_off(dd) and (m.get('sch') or any(it[0][0] == 'f' for it in tl_all)): t_ = 'f'
+            # (miasta zagraniczne: inne święta niż w Polsce – wpis także wtedy, gdy zgadza się tylko z jednym z możliwych typów dnia)
+            if mine == plan_(t_) and not (foreign_ and mine != plan_('h' if t_ != 'h' else dtype(dd))): continue
+            # (koniec pliku przewoźnika – 6.01.2027, a wzorcowa niedziela tygodnia już poza plikiem: rozkład taki sam jak w niedziele innego
+            #  tygodnia to nie rozkład specjalny, tylko odesłanie do niego – dates['x<data>'] = 'h1')
+            same_ = next((t_ + str(w) for w in sorted(range(len(WEEKS)), key=lambda w: abs(w - w2)) if mine and mine == plan_(t_, w)), None) if not plan_(t_) else None
+            if same_: m['dates']['x' + dd] = same_; continue
+            tl_all += [('x' + dd,) + tuple(it[1:]) for it in spec_[dd]]; m['dates']['x' + dd] = dd
         dirs = collections.defaultdict(list)
         for item in tl_all:
             day, lf, d, rows = item[:4]
@@ -599,7 +654,7 @@ def build_routes(groups, meta_of):
                     sdays[x[0]].add(day[0])
                     if not dep: regular.add(x[0])
             stops_out = [[s, 0 if s in main_set else 1, 1 if req[s] > 0 else 0,
-                          '' if (s in main_set or len(sdays[s]) == 3) else ''.join(k for k in 'wsh' if k in sdays[s]),
+                          '' if (s in main_set or len(sdays[s] & set('wsh')) == 3) else ''.join(k for k in 'wsh' if k in sdays[s]),
                           0 if (s in main_set or s in regular) else 1] for s in merged]
             pat_out = []; notes = []
             # a stop visited twice (a turn at a loop, an out-and-back spur): each visit gets its own row
@@ -671,7 +726,7 @@ def build_routes(groups, meta_of):
                 best = lambda lo, hi: min(hw(x, x + 180) for x in range(lo, hi - 179, 5))
                 peak_all.append(max(best(300, 600), best(780, 1140)))
             out_dirs.append({'_shape': SHAPE_OF.get((rid_key, main)), '_vshapes': [SHAPE_OF.get((rid_key, q)) for q in pats[1:]], 'd': d, 'head': lname((second if seg else main)[-1]), 'from': lname((first if seg else main)[0]), 'stops': stops_out,
-                             'pats': pat_out, 'notes': notes, 'prof': profiles, **plans_of(trips_out), **({'tends': tends} if tends else {}),
+                             'pats': pat_out, 'notes': notes, 'prof': profiles, **plans_of(trips_out, m.get('sch')), **({'tends': tends} if tends else {}),
                              **({'brk': brk, 'seg': pats.index(seg)} if seg else {})})
         if not out_dirs: continue
         cov24 = min(cov24_all) if cov24_all else 0
@@ -716,14 +771,16 @@ def feed_days(path, route_of_trip):
             if d in window: by[(rk, d)].append(tid)
     return by
 
-def choose(by, op=None, fri=False):
+FOREIGN = set(XAREAS) | {'ber', 'ham', 'prg', 'bts', 'fl'}   # (miasta z innym kalendarzem świąt niż Polska)
+def choose(by, op=None, fri=False, foreign=False):
     """pick one date per route & day type -> {tid: (rk, daytype)}, dates
     fri: each week's Friday kept too when its trips differ from the weekday's (Warszawa: the metro through the night to
     Saturday, shown by the page at the top of Saturday's column)"""
     chosen = {}; dates = collections.defaultdict(dict)
     if op and by: OPEND[op] = max(OPEND.get(op, ''), max(d for (_, d) in by))
-    rks = {k[0] for k in by}
+    rks = {k[0] for k in by}; last = max((d for (_, d) in by), default='')
     for rk in rks:
+        if foreign: dates[rk]['!f'] = 1
         # strict: a line that does not run on the chosen day shows no departures for that day type
         strict = any((rk, rep) in by for rep in DAYS.values())
         for k, rep in DAYS.items():
@@ -743,11 +800,17 @@ def choose(by, op=None, fri=False):
             d0 = datetime.datetime.strptime(wk['from'], '%Y%m%d').date()
             for i in range(7):
                 dd = (d0 + datetime.timedelta(days=i)).strftime('%Y%m%d')
-                if dd == rep or dtype(dd) != 'w' or dd in _wh or (rk, dd) not in by: continue   # (a holiday: its own day type, never a special weekday)
+                if dd == rep or dtype(dd) != 'w' or dd in SPEC or (rk, dd) not in by: continue   # (dni szczególne – niżej, osobno)
                 if set(by[(rk, dd)]) != reps:
                     for tid in by[(rk, dd)]: chosen.setdefault(tid, []).append((rk, 'X%d:%s' % (wi, dd)))
                     if fri and datetime.datetime.strptime(dd, '%Y%m%d').weekday() == 4:
                         for tid in by[(rk, dd)]: chosen.setdefault(tid, []).append((rk, 'P%d:%s' % (wi, dd)))
+        # (dni szczególne: kursy każdego z nich – porównanie z typem dnia w build_routes; bez kursów – linia tego dnia nie jeździ)
+        for dd in SPEC_WIN:
+            if dd > last or (op and dd > OPEND.get(op, last)): continue
+            if (rk, dd) not in by: dates[rk]['D' + dd] = dd
+            else:
+                for tid in by[(rk, dd)]: chosen.setdefault(tid, []).append((rk, 'D' + dd))
     return chosen, dates
 
 # ---------------- ZTM Gdańsk ----------------
@@ -1553,6 +1616,22 @@ if os.path.exists(MANUAL):
                 if best is None or d_ <= best[0]: best = (d_, i, [la1 + (la2 - la1) * u, lo1 + (lo2 - lo1) * u])
             if best and best[0] < 200 / 111000: out = out[:best[1] + 1] + [best[2]]
         return out if len(out) >= 2 else seg
+    # kiedy przewoźnik nie jeździ albo jeździ według innego dnia (reczne/km_dni.json: przewoźnik lub linia → [od, do, typ dnia albo null])
+    _kd = os.path.join(HERE, 'reczne', 'km_dni.json'); KM_DNI = json.load(open(_kd, encoding='utf-8')) if os.path.exists(_kd) else {}
+    _spec_km = collections.defaultdict(set)
+    def km_md(dd):
+        y = int(dd[:4]); mon = datetime.datetime.strptime(max(d for d in pl_holidays(y) if d[4:6] in ('03', '04')), '%Y%m%d').date()
+        o = (datetime.datetime.strptime(dd, '%Y%m%d').date() - mon).days + 1   # (Wielkanoc = W0, poniedziałek = W1, Wielki Piątek = W-2)
+        return {dd[4:], 'W%d' % o} | ({'H'} if dd in hol else set())
+    KM_WIN = [(TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS)]
+    km_sch = lambda ln: KMD['lines'].get(ln, {}).get('op', '') in ('MPGK Krynica-Zdrój', 'Gmina Podegrodzie')   # (kursy powszednie bez „f” – tylko w dni nauki szkolnej)
+    _has_f = {t['line'] for t in KMD['trips'] if 'f' in t['days']}
+    def km_day(line, dd, f=False):
+        md = km_md(dd); L_ = KMD['lines'].get(line, {})
+        for key in (line, L_.get('op', '')):
+            for ds_, ty_ in KM_DNI.get(key, []):
+                if md & set(ds_): return ty_
+        return 'h' if dd in hol else 'f' if f and dtype(dd) == 'w' and sch_off(dd) else dtype(dd)
     for t in KMD['trips']:
         _dest = STOPS[t['st'][-1][0]][0] if t['st'][-1][0] in STOPS else ''
         t = dict(t, st=[[_pole(sid, _dest), tm] for sid, tm in t['st']]) if SLUP else t
@@ -1574,11 +1653,19 @@ if os.path.exists(MANUAL):
             # f: weekdays without school (RAFATEX): a timetable of its own, shown as a fourth column ("Dni robocze wolne od szkoły")
             if k[0] == 'w' and 'f' in t['days'] and day not in hol:
                 groups[rk].append(('f' + k[1:], 0, '0', rows))
+        # dni szczególne (święta, Wigilia, Sylwester): rozkład typu dnia z reczne/km_dni.json, a bez wpisu – niedzielny w święto
+        _f = t['line'] in _has_f or km_sch(t['line'])
+        for dd in KM_WIN:
+            ty_ = km_day(t['line'], dd, _f)
+            if dd not in SPEC and ty_ is not None: continue
+            _spec_km[rk].add(dd)
+            if ty_ and ty_ in t['days'] and not (t.get('nie') and km_md(dd) & set(t['nie'])): groups[rk].append(('D' + dd, 0, '0', rows))
     meta = {}
     for rk in groups:
         groups[rk] = fix_dirs(groups[rk])
         ln = rk[2:]
-        meta[rk] = {'id': rk, 'n': KMD['lines'].get(ln, {}).get('name', ln), 't': 'bus', 'op': KMD['lines'].get(ln, {}).get('op', ''), 'dates': {k: v for k, v in DAYS.items()},
+        _sd = {'D' + d: d for d in _spec_km[rk]}
+        meta[rk] = {'id': rk, 'n': KMD['lines'].get(ln, {}).get('name', ln), 't': 'bus', 'op': KMD['lines'].get(ln, {}).get('op', ''), 'dates': {**DAYS, **_sd}, **({'sch': True} if km_sch(ln) else {}),
                     **({'cat': KMD['lines'][ln]['cat']} if KMD['lines'].get(ln, {}).get('cat') else {}),
                     **({'main_not': KMD['lines'][ln]['main_not']} if KMD['lines'].get(ln, {}).get('main_not') else {}),
                     **({'main_ends': KMD['lines'][ln]['main_ends']} if KMD['lines'].get(ln, {}).get('main_ends') else {})}
@@ -1632,7 +1719,10 @@ if NSA:
                 for k, day in DAYS.items():
                     wd = 6 if day in hol else datetime.date(int(day[:4]), int(day[4:6]), int(day[6:])).weekday()   # holidays: the Sunday timetable
                     if run.get(WDK[wd]): groups[rk].append((k, 0, d, rows))
-        meta[rk] = {'id': rk, 'n': L['name'], 't': 'night' if L.get('type') == 2 else 'bus', 'op': 'MPK Nowy Sącz', 'dates': {k: v for k, v in DAYS.items()}}
+                for dd in SPEC_WIN:   # (Sylwester – dzień powszedni; święta i Wigilia – niedziela)
+                    wd = 6 if dd in hol else datetime.date(int(dd[:4]), int(dd[4:6]), int(dd[6:])).weekday()
+                    if run.get(WDK[wd]): groups[rk].append(('D' + dd, 0, d, rows))
+        meta[rk] = {'id': rk, 'n': L['name'], 't': 'night' if L.get('type') == 2 else 'bus', 'op': 'MPK Nowy Sącz', 'dates': {**DAYS, **{'D' + d: d for d in SPEC_WIN}}}
     # streets between stops
     pairs = {(a[0], b[0]) for tl in groups.values() for *_x, rows in tl for a, b in zip(rows, rows[1:]) if a[0] != b[0]}
     try:
@@ -1891,7 +1981,7 @@ for area, A in NEW_AREAS.items():
         for tid, (rk, sv) in rot.items():
             for d in svc.get(sv, ()):
                 if d in window: by[(rk, d)].append(tid)
-        chosen, dates = choose(by, A['op'], fri=area == 'waw')
+        chosen, dates = choose(by, A['op'], fri=area == 'waw', foreign=area in FOREIGN)
         st = collections.defaultdict(list)
         for fd, pre in A['feeds']:
             P = SCR + '/' + fd

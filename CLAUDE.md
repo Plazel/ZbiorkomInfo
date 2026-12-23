@@ -910,3 +910,16 @@
   zewnętrznej grupie przystanku, której wewnętrzna `.urot` jest już trzymana prosto (obrót podwójny; po geście renderLabels to poprawiał). Grupy z dzieckiem
   `.urot` są pomijane. Miejsca nazw liczone od nowa w trakcie obrotu tą samą funkcją (`rotRelabel`, odstęp wg czasu rysowania), najpierw dotychczasowe miejsce
   (`L.pc`, `MAP.npc`), więc po geście układ się nie zmienia; prostokąt dotkniętego przystanku do szukania miejsca – w układzie ekranu (`it.rk`). Test: t/rotlab.js.
+- **Dni szczególne (24.12, 25.12, 31.12…) znikały, a wyglądały jak zwykły rozkład całego tygodnia (23.12.2026, przyczyny)**: (1) `choose()` pomijał wszystkie święta
+  z góry („w święto rozkład niedzielny”), więc plan przewoźnika na 24/25.12 (Gdańsk 3 do Nowego Portu) nigdy nie trafiał do danych; (2) wzorcową sobotą tygodnia
+  była 26.12 (święto) – cały tydzień dostawał rozkład świąteczny; (3) strona nie miała Wigilii na liście świąt; (4) najwyżej jeden dzień szczególny na tydzień, a przy
+  okresie z kilku tygodni czytany był tylko pierwszy; (5) w łączeniu linii porównanie bez uwag (kurs wydłużony wyglądał jak zwykły). Teraz: `SPEC` (święta, Wielki
+  Piątek, Wielka Sobota, 31.12) nigdy nie jest dniem wzorcowym, każdy porównywany z planem swojego typu dnia, różny (także brak kursów) = `dates['x<RRRRMMDD>']`
+  i żółta kolumna z datą (`xDays`, `xLbl`; te same rozkłady w kilku dniach – jedna kolumna). `dates['x<data>']='h1'` = odesłanie do zwykłego planu (bez kolumny).
+  Test: t/swbuild.py [RRRRMMDD] (build na prawdziwym pliku), t/dnispec.js, t/dnispec2.js (kopia strony z podmienionymi data/rp, udawany zegar).
+- **Krynica/Muszyna – święta i ferie** (reczne/km_dni.json – dni bez kursów wg legend przewoźników; `nie` przy kursie w km_dodatkowe.json): Zapopradzie 6 i 9
+  „w soboty i niedziele oprócz świąt”; MPGK i RAFATEX nie jeżdżą 1.01, 25.12 i w Wielkanoc (RAFATEX 26.12, Poniedziałek Wielkanocny, Boże Ciało – tylko kursy z „+”);
+  Bardejów nie 24.12–1.01 i od Wielkiego Czwartku do wtorku; Podegrodzie nie 24–26.12, 1.01, Wielkanoc, Boże Ciało. Kursy MPGK z „f” tylko w dni szkolne, z „H”
+  (ferie.pdf) tylko w ferie i przerwy (`days` 'w' / 'wf' / 'f'; `sch` – linia bez kursów „f” ma w ferie pusty rozkład). `SCH_OFF` w build.py i index.html – te same daty.
+  Legendy części plików są tylko na obrazie (pdftoppm). Tabele trasowe MPGK (2020–2024) są starsze niż przystankowe (16.02.2026): ok. 10 kursów powszednich
+  różni się godzinami albo ich brakuje – niepoprawione. Porównanie: każdy odjazd z tabel przystankowych z kursami w krynica_muszyna.json.

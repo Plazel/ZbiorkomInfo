@@ -1,0 +1,9 @@
+// Dni szczególne (Wigilia, święta, Sylwester): kolumny rozkładu, „dziś”, odjazdy, strona przystanku. P=port (domyślnie 8765), T=JJJJ-MM-DDTHH:MM
+// (udawana chwila), H='t3-0-0 km10…' (adresy), M=miasto, W=390 – telefon, DARK=1. Dane: t/swbuild.py → podmiana data/rp i data/ix w kopii strony.
+const {chromium}=require('playwright');const E=process.env,P=E.P||8765,T=E.T||'2026-12-23T12:00',W=+(E.W||1440);
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:W,height:W<700?844:900},timezoneId:'Europe/Warsaw',colorScheme:E.DARK?'dark':'light',hasTouch:W<700,isMobile:W<700,serviceWorkers:'block'});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));await p.clock.setFixedTime(new Date(T+':00+01:00'));if(E.DARK)await p.addInitScript(()=>localStorage.setItem('ztm.theme','"dark"'));
+let i=0;for(const h of (E.H||'t3-0-0').split(' ')){await p.goto(`http://localhost:${P}/?miasto=${E.M||'gda'}&x=${i++}#${h}`);await p.waitForSelector('.cols .col, .spTable, .empty, .loading.err',{timeout:40000}).catch(()=>{});await p.waitForTimeout(1200);
+ const r=await p.evaluate(()=>({per:(document.querySelector('#weekSel')||{}).innerText,cols:[...document.querySelectorAll('.col')].map(c=>(c.dataset.day||'')+(c.dataset.td?'*':'')+(c.classList.contains('xcol')?'!':'')+' „'+(c.querySelector('h3')||{innerText:''}).innerText.replace(/\s+/g,' ')+'” '+(c.querySelectorAll('.m,.mn,[data-m]').length||c.innerText.replace(/\s+/g,' ').slice(-60))),notes:[...document.querySelectorAll('.notes li,.notes p')].map(x=>x.innerText.replace(/\s+/g,' ')).slice(0,8)}));
+ console.log(T,h,JSON.stringify(r,null,1));await p.screenshot({path:`/tmp/t/ds_${E.TAG||''}${h.replace(/\W/g,'_')}_${W}.png`});}
+console.log('błędy',errs);await b.close()})();

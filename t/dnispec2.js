@@ -1,0 +1,11 @@
+// Dni szczególne w pozostałych widokach (P, T jak w dnispec.js): depFor, strona przystanku, łączenie linii, brygady, eksport arkusza
+const {chromium}=require('playwright');const E=process.env,P=E.P||8767,T=E.T||'2026-12-24T14:20';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900},timezoneId:'Europe/Warsaw',serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));await p.clock.setFixedTime(new Date(T+':00+01:00'));
+const M=E.M||'gda';await p.goto(`http://localhost:${P}/?miasto=${M}#${E.L||'t3-1-0'}`);await p.waitForSelector('.cols .col',{state:'attached'});await p.waitForTimeout(800);
+console.log('depFor',await p.evaluate(async([S,L])=>{const o={};for(const n of S){let a=[];for(const [k,sh] of depDayKeys())a.push(...await depFor({n,c:city,poles:[]},k,sh));const now=todayType().min;const f=a.filter(d=>L.includes(d.r.n)).sort((x,y)=>x.t-y.t);o[n]=f.length+' | '+f.filter(d=>d.t>=now).slice(0,6).map(d=>d.r.n+' '+Math.floor(d.t/60)+':'+String(Math.round(d.t%60)).padStart(2,'0')+'→'+d.head).join(', ')}return o},[(E.S||'Latarnia Morska,Brama Wyżynna,Pohulanka').split(','),(E.N||'3,11,2').split(',')]));
+console.log('typy brygad',await p.evaluate(()=>bgTypes()));
+await p.goto(`http://localhost:${P}/?miasto=${M}&q=1#s`+encodeURIComponent((E.S||'Latarnia Morska').split(',')[0]));await p.waitForTimeout(3500);console.log('strona przystanku',(await p.evaluate(()=>document.querySelector('#app').innerText)).replace(/\s+/g,' ').slice(0,420));await p.screenshot({path:'/tmp/t/ds2_stop.png'});
+if(!E.M){const h=await p.evaluate(()=>{const a=IDX.routes.find(r=>r.id==='3'),b=IDX.routes.find(r=>r.id==='2');return [a&&a.id,b&&b.id]});console.log(h);
+ await p.goto(`http://localhost:${P}/?miasto=gda&q=2#k3_2-0-2`);await p.waitForTimeout(3500);console.log('łączenie',await p.evaluate(()=>[...document.querySelectorAll('.col h3')].map(x=>x.innerText.replace(/\s+/g,' '))));await p.screenshot({path:'/tmp/t/ds2_lacz.png'})}
+await p.goto(`http://localhost:${P}/?miasto=${M}&q=3#${E.L||'t3-1-0'}`);await p.waitForSelector('.cols .col',{state:'attached'});console.log('arkusz',await p.evaluate(()=>{const S=typeof buildSheet;return S}));
+console.log('błędy',errs);await b.close()})();

@@ -5,6 +5,7 @@ H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 src = open(H + '/build.py', encoding='utf-8').read()
 def cut(a, b): i = src.index(a); return src[i:src.index(b, i)]
 g = globals(); HERE = H; OUT = '/tmp/kz/out'; SCR = '/tmp/kz'; os.makedirs(OUT, exist_ok=True)
+exec(re.search(r'^XAREAS = .*$', src, re.M)[0], g)
 exec(cut('# representative days', "# ---------------- ZTM Gdańsk ----------------"), g)
 P = '/tmp/kz/tr'
 exec(cut('EXTRA_RAIL = collections', 'try:\n    # Warszawa: Koleje Mazowieckie'), g)

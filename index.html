@@ -2374,6 +2374,8 @@ html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
 .gdSip.gn .gnTop .mb.circle.len4{font-size:calc(var(--gs)*.8);letter-spacing:-.02em}
 .miniBoard .mb.circle.long,.runPanel .mb.circle.long,#mapTitle .mb.circle.long,.gdSip.gn .gnTop .mb.circle.long{width:auto;padding:0 .5em;border-radius:99px;white-space:nowrap}
 #mapMeA{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}#mapMeA[hidden]{display:none}#mapMeA i{position:absolute;left:-30px;top:-30px;width:60px;height:60px;display:block;transition:transform .15s linear}#mapMeA svg{display:block}
+.colTabs button.xt{background:#f4c20d;color:#111;opacity:.62}
+.colTabs button.xt[aria-selected="true"]{opacity:1}
 </style>
 </head>
 <body>
@@ -2571,17 +2573,46 @@ const xFri=Ls=>{const W=(IDX.weeks||[]).length;if(W<2)return false;const isFri=d
 const fmtX=d=>d?['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'][new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6)).getDay()]+' '+d.slice(6)+'.'+d.slice(4,6)+'.'+d.slice(0,4):'';
 Object.defineProperty(DAYNAMES,'x',{get:()=>XD_FRI?'Piątki':XD_CUR?fmtX(XD_CUR):'Rozkład specjalny',enumerable:true});
 const xdOf=Ls=>{for(const L of Ls){const d=L&&L.dates&&L.dates['x'+WEEK];if(d)return d}return null};
+/* dni szczególne (24.12, 25.12, 31.12…): każdy z własnym kluczem kolumny „x<data>” – ze WSZYSTKICH tygodni wybranego okresu (okres łączy tygodnie
+   o tych samych rozkładach zwykłych, więc 31.12 z drugiego tygodnia wcześniej nie miał gdzie się pokazać). Dawne „x<tydzień>” zamieniane na datę
+   przy wczytaniu linii (loadRoute → xdNorm); same „x” zostaje tylko dla stałych piątków (XD_FRI) */
+const isX=k=>k[0]==='x',isXD=k=>/^x\d{8}$/.test(k||'');
+function xdNorm(L){const D=L.dates;if(!D)return;for(const k of Object.keys(D)){const m=/^x(\d)$/.exec(k);if(!m||!/^\d{8}$/.test(D[k]||'')||D['x'+D[k]])continue;const nk='x'+D[k];D[nk]=D[k];(L.dirs||[]).forEach(d=>{if(d.tp&&d.tp[k]!==undefined)d.tp[nk]=d.tp[k]})}
+  (L.dirs||[]).forEach(d=>d._dt=D)}
+function xDays(ds){const W=IDX.weeks||[];if(!W.length)return [];const t0=ymd(new Date());let a=(W[WEEK||0]||W[0]).from,b=(W[WEEK||0]||W[0]).to;
+  try{const P=periodsOf(PER_LS);if(P.length){const p=P[perOf(P,WEEK||0)];a=p.from;b=p.last?W[W.length-1].to:p.to}}catch(e){}
+  const S=new Set();ds.forEach(d=>{const D=d&&d._dt;if(D)for(const k in D)if(isXD(k)&&D[k]===k.slice(1)&&D[k]>=a&&D[k]<=b&&D[k]>=t0)S.add(k)});
+  return [...S].filter(k=>!(XD_FRI&&dOf(k.slice(1)).getDay()===5)).sort()}
+const xName=k=>fmtX(k.slice(1));
+/* ten sam rozkład w kilku dniach szczególnych (25.12 i 01.01) – jedna kolumna z obiema datami; deps._xm: {klucz: [klucze]} */
+const xDates=(k,deps)=>deps&&deps._xm&&deps._xm[k]||[k];
+const xLbl=(k,deps)=>{const l=xDates(k,deps);if(l.length<2)return xName(k);
+  /* (kolejne dni jako zakres: „24.12 – 01.01.2027”; rok raz, na końcu) */
+  const D=l.map(q=>q.slice(1)).sort(),nx=a=>{const d=dOf(a);d.setDate(d.getDate()+1);return ymd(d)},f=a=>a.slice(6)+'.'+a.slice(4,6),G=[];D.forEach(a=>{const g=G[G.length-1];if(g&&nx(g[1])===a)g[1]=a;else G.push([a,a])});
+  return G.map(([a,b])=>a===b?f(a):nx(a)===b?f(a)+', '+f(b):f(a)+' – '+f(b)).join(', ')+'.'+D[D.length-1].slice(0,4)};
+/* typ dnia, który wynikałby z samego kalendarza (kolumna zwykła dla tej daty) */
+const plainDay=ds=>{const d=dOf(ds);return d.getDay()===0||isHoliday(ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6))?'h':d.getDay()===6?'s':'w'};
 // day columns of a line: a line with its own timetable for school-free weekdays (key f, e.g. RAFATEX) gets a fourth column
 let hideX=false;   // read from the browser's storage with the other settings (store is defined further on)
 // a special day whose departures at this stop are those of an ordinary day (the special timetable differs elsewhere on the
 // line, or not at all here): no column of its own
 function dropSameP(days,deps,sig){if(!deps.p)return;const w=deps.w;if(!w||sig(w)===sig(deps.p)){const i=days.indexOf('p');if(i>=0)days.splice(i,1);delete deps.p}}   // (Fridays the same as the weekdays once their night is under Saturday: no column)
 // soboty takie same jak niedziele i święta: jedna kolumna "Soboty, niedziele i święta" (znacznik _sh na obiekcie kolumn)
-function dropSameSH(days,deps,sig){if(!deps.s||!deps.h||!deps.s.length||sig(deps.s)!==sig(deps.h))return;const i=days.indexOf('h');if(i>=0)days.splice(i,1);delete deps.h;Object.defineProperty(deps,'_sh',{value:true,configurable:true})}
-const dayLbl=(k,deps)=>k==='s'&&deps&&deps._sh?'Soboty, niedziele i święta':DAYNAMES[k];
-const dayIsToday=(k,deps,ds)=>weekDate(k)===ds||(k==='s'&&deps&&deps._sh&&weekDate('h')===ds);
-function dropSameX(days,deps,sig){if(!deps.x)return;const s=sig(deps.x);if(days.some(k=>k!=='x'&&deps[k]&&sig(deps[k])===s)){const i=days.indexOf('x');if(i>=0)days.splice(i,1);delete deps.x}}
-const DK=ds=>{if(hideX){const b0=ds.some(dd=>dd.tp&&Object.keys(dd.tp).some(k=>k[0]==='f'))?['w','f','s','h']:['w','s','h'];return b0}const b=ds.some(dd=>dd.tp&&Object.keys(dd.tp).some(k=>k[0]==='f'))?['w','f','s','h']:['w','s','h'];const hasP=ds.some(dd=>dd.tp&&dd.tp['p'+WEEK]!==undefined);const b1=hasP?[...b.filter(k=>k==='w'||k==='f'),'p','s','h']:b;return ds.some(dd=>dd.tp&&dd.tp['x'+WEEK]!==undefined)?[...b1.filter(k=>k==='w'||k==='f'||k==='p'),'x','s','h']:b1};   // (Warszawa's Fridays, p: between the weekdays and the special day)   // a special weekday sits between the weekdays and Saturdays
+function dropSameSH(days,deps,sig){if(!deps.s||!deps.h||!deps.s.length||sig(deps.s)!==sig(deps.h))return;const i=days.indexOf('h');if(i>=0)days.splice(i,1);delete deps.h;Object.defineProperty(deps,'_sh',{value:true,configurable:true});
+  /* (linia „w soboty i niedziele oprócz świąt”: wszystkie najbliższe święta mają własny wpis – nagłówek bez „i święta”) */
+  try{const W=IDX.weeks||[],H=[];for(let d=new Date(),i=0;i<45;i++,d.setDate(d.getDate()+1)){const ds=ymd(d);if(!W.length||ds>W[W.length-1].to)break;if(isHoliday(ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6)))H.push('x'+ds)}
+    const X=Object.keys(deps).filter(isXD).filter(k=>!deps[k].length).flatMap(k=>xDates(k,deps));if(H.length&&H.every(k=>X.includes(k)))Object.defineProperty(deps,'_nh',{value:true,configurable:true})}catch(e){}}
+const dayLbl=(k,deps)=>isXD(k)?xLbl(k,deps):k==='s'&&deps&&deps._sh?(deps._nh?'Soboty i niedziele':'Soboty, niedziele i święta'):DAYNAMES[k];
+const dayIsToday=(k,deps,ds)=>{const W=IDX.weeks||[],w=W[WEEK||0];if(isXD(k))return xDates(k,deps).includes('x'+ds);if(!w||ds<w.from||ds>w.to)return false;if(Object.keys(deps||{}).some(q=>isXD(q)&&xDates(q,deps).includes('x'+ds)))return false;
+  if(k==='x'||k==='p')return weekDate(k)===ds;if(k==='f')return false;const t=plainDay(ds);if(weekDate('x')===ds&&deps&&deps.x||weekDate('p')===ds&&deps&&deps.p)return false;return t===k||(k==='s'&&t==='h'&&!!(deps&&deps._sh))};
+function dropSameX(days,deps,sig){const cut=k=>{const i=days.indexOf(k);if(i>=0)days.splice(i,1);delete deps[k]};
+  if(deps.x){const q=sig(deps.x);if(days.some(k=>!isX(k)&&deps[k]&&sig(deps[k])===q))cut('x')}
+  /* (dzień szczególny pomijany tylko, gdy na tym przystanku jest taki sam jak zwykła kolumna, pod którą czytelnik go szuka: Wigilia
+     z rozkładem sobotnim to nadal dzień szczególny) */
+  const M={},by=new Map();Object.keys(deps).filter(isXD).sort().forEach(k=>{const q=sig(deps[k]),t=plainDay(k.slice(1));if(deps[t]&&sig(deps[t])===q){cut(k);return}
+    if(by.has(q)){M[by.get(q)].push(k);cut(k)}else{by.set(q,k);M[k]=[k]}});
+  Object.defineProperty(deps,'_xm',{value:M,configurable:true,writable:true})}
+const DK=ds=>{if(hideX){const b0=ds.some(dd=>dd.tp&&Object.keys(dd.tp).some(k=>k[0]==='f'))?['w','f','s','h']:['w','s','h'];return b0}const b=ds.some(dd=>dd.tp&&Object.keys(dd.tp).some(k=>k[0]==='f'))?['w','f','s','h']:['w','s','h'];const hasP=ds.some(dd=>dd.tp&&dd.tp['p'+WEEK]!==undefined);const b1=hasP?[...b.filter(k=>k==='w'||k==='f'),'p','s','h']:b;const X=[...(XD_FRI&&ds.some(dd=>dd.tp&&dd.tp['x'+WEEK]!==undefined)?['x']:[]),...xDays(ds)];return X.length?[...b1.filter(k=>k==='w'||k==='f'||k==='p'),...X,'s','h']:b1};   // (Warszawa's Fridays, p: between the weekdays and the special day)   // a special weekday sits between the weekdays and Saturdays
 // public holidays by the city's country (and German state): a day off in Poland (11 November) is a working day in Hamburg or
 // Prague, so each city's timetables take their own; fixed dates and those counted from Easter
 const HOL_C={ffm:'de-he',fl:'de-sh',kie:'de-sh',ber:'de-be',ham:'de-hh',ffo:'de-bb',muc:'de-by',kol:'de-nw',prg:'cz',bts:'sk',brn:'cz',ost:'cz',ams:'nl',haa:'nl',osl:'no',brg:'no'};
@@ -2595,7 +2626,7 @@ function holidaysOf(cc,y){const k=cc+y;if(HOL_CACHE[k])return HOL_CACHE[k];
   else if(cc==='nl')H=[...fx(['01-01','12-25','12-26']),ez(1),ez(39),ez(50),(()=>{const d=new Date(y,3,27);if(d.getDay()===0)d.setDate(26);return y+'-04-'+String(d.getDate()).padStart(2,'0')})(),...(y%5===0?fx(['05-05']):[])];   // (Holandia: Koningsdag 27.04, w niedzielę 26.04; wyzwolenie co 5 lat)
   else if(cc==='no')H=[...fx(['01-01','05-01','05-17','12-25','12-26']),ez(-3),ez(-2),ez(1),ez(39),ez(50)];   // (Norwegia: Wielki Czwartek, Wielki Piątek, 1.05, 17.05, Wniebowstąpienie, Zielone Świątki)
   else if(/^de/.test(cc))H=[...fx(['01-01','05-01','10-03','12-25','12-26']),ez(-2),ez(1),ez(39),ez(50),...(cc==='de-be'?fx(['03-08']):[]),...(cc==='de-hh'||cc==='de-sh'||cc==='de-bb'?fx(['10-31']):[]),...(cc==='de-bb'?[ez(0),ez(49)]:[]),...(cc==='de-by'?fx(['01-06','08-15','11-01']):[]),...(cc==='de-nw'?fx(['11-01']):[]),...(cc==='de-by'||cc==='de-nw'||cc==='de-he'?[ez(60)]:[])];   /* (Hesja: Boże Ciało) */   // (Brandenburgia: też Wielkanoc i Zielone Świątki; Bawaria – Monachium: Trzech Króli, Wniebowzięcie, Wszystkich Świętych, Boże Ciało; NRW: Boże Ciało, Wszystkich Świętych)
-  else H=[...fx(['01-01','01-06','05-01','05-03','08-15','11-01','11-11','12-25','12-26']),ez(0),ez(1),ez(49),ez(60)];
+  else H=[...fx(['01-01','01-06','05-01','05-03','08-15','11-01','11-11','12-24','12-25','12-26']),ez(0),ez(1),ez(49),ez(60)];
   return HOL_CACHE[k]=new Set(H)}
 const isHoliday=iso=>holidaysOf(HOL_C[city]||'pl',+iso.slice(0,4)).has(iso);
 // settings are kept in the browser's storage and, for the small ones (city, the departure board's stops…), also in a cookie,
@@ -2900,7 +2931,7 @@ async function loadRoute(id){
       Object.assign(CACHE,await PACKS[R.rp])}
     else{const r=await fetch(dv('data/r/'+id+'.json'));if(!r.ok)throw new Error('Brak danych linii');CACHE[id]=await r.json()}
     if(!CACHE[id])throw new Error('Brak danych linii')}
-  depMark(CACHE[id]);{const L=CACHE[id];if(!L._nc){L._nc=1;(L.dirs||[]).forEach(d=>{if(d.notes)d.notes=d.notes.map(noteClean)});{const xw=Object.keys(L.dates||{}).filter(k=>/^xn\d+$/.test(k)).map(k=>k.slice(2));if(xw.length)(L.dirs||[]).forEach(d=>d._xw=xw)}/* (tydzień z xn: linia jest w danych tego tygodnia – bez zastępowania następnym, Gdańsk 4) */if(L.lt)L.lt=L.lt.map(noteClean)}}   /* (uwagi bez „Kurs rozpoczyna się…”) */
+  depMark(CACHE[id]);{const L=CACHE[id];if(!L._nc){L._nc=1;xdNorm(L);(L.dirs||[]).forEach(d=>{if(d.notes)d.notes=d.notes.map(noteClean)});{const xw=Object.keys(L.dates||{}).filter(k=>/^xn\d+$/.test(k)).map(k=>k.slice(2));if(xw.length)(L.dirs||[]).forEach(d=>d._xw=xw)}/* (tydzień z xn: linia jest w danych tego tygodnia – bez zastępowania następnym, Gdańsk 4) */if(L.lt)L.lt=L.lt.map(noteClean)}}   /* (uwagi bez „Kurs rozpoczyna się…”) */
   return CACHE[id];
 }
 // dane zbudowane bez oznaczeń zjazdów (s[4]): przystanki obsługiwane tylko przez warianty zaczynające się lub kończące na przystanku-zajezdni
@@ -3201,7 +3232,7 @@ function periodsOf(Ls){const W=IDX.weeks||[];if(!W.length)return [];Ls=(Ls||[]).
   const sig=wi=>JSON.stringify(Ls.map(L=>(L.dirs||[]).map(d=>{const t=d.tp||{};return ['w','f','p','s','h'].map(k=>t[k+wi]===undefined?null:t[k+wi])})));
   const out=[];let prev=null;
   // (weeks past the end of the published timetable have no plans: no period of their own, the last one stays open – "od 16.11")
-  const has=wi=>Ls.some(L=>(L.dirs||[]).some(d=>d.tp&&['w','f','p','s','h','x'].some(k=>d.tp[k+wi]!==undefined)));
+  const has=wi=>Ls.some(L=>(L.dirs||[]).some(d=>d.tp&&(['w','f','p','s','h','x'].some(k=>d.tp[k+wi]!==undefined)||Object.keys(d.tp).some(k=>isXD(k)&&k.slice(1)>=W[wi].from&&k.slice(1)<=W[wi].to))));
   W.forEach((w,wi)=>{if(wi>0&&!has(wi))return;const g=sig(wi);if(g!==prev){const xp=wi>0&&xnOf(Ls,wi-1);out.push({wi,from:xp||w.from,to:w.to});prev=g}
     const xn=xnOf(Ls,wi),P=out[out.length-1];P.to=xn&&xn>w.from?dPrev(xn):w.to;if(xn)prev=null});
   if(out.length)out[out.length-1].last=true;return out}
@@ -3229,8 +3260,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(li){WEEK=+li.dataset.wk;route();return}
   if(L&&!L.hidden){L.hidden=true;const bb=document.getElementById('weekSel');if(bb)bb.setAttribute('aria-expanded','false')}});
 // (a line with no special day of its own in a week where another line of a combination has one: its weekday runs that day)
-function tripsOf(d,day){let k=day+WEEK;if(day==='x'&&d.tp&&d.tp[k]===undefined)k='w'+WEEK;if(typeof tpKey==='function')k=tpKey(d,k);if(d.plans)return d.tp&&d.tp[k]!==undefined?d.plans[d.tp[k]]:[];return (d.trips&&d.trips[day])||[]}
-function weekDate(day){if(day==='x')return XD_CUR;if(day==='p')return XP_CUR;const w=(IDX.weeks||[])[WEEK];return w?w[day]:(IDX.days||{})[day]}   // no date for f (school-free weekdays)
+function tripsOf(d,day){if(isXD(day)){const D=d._dt||{};if(D[day]===day.slice(1))return d.tp&&d.tp[day]!==undefined&&d.plans?d.plans[d.tp[day]]:[];return planOf(d,dayKeyOf(day.slice(1),{dates:D,dirs:[d]}))}   /* (inna linia łączenia bez wpisu na ten dzień – jej zwykły rozkład tej daty) */
+  let k=day+WEEK;if(day==='x'&&d.tp&&d.tp[k]===undefined)k='w'+WEEK;if(typeof tpKey==='function')k=tpKey(d,k);if(d.plans)return d.tp&&d.tp[k]!==undefined?d.plans[d.tp[k]]:[];return (d.trips&&d.trips[day])||[]}
+function weekDate(day){if(isXD(day))return day.slice(1);if(day==='x')return XD_CUR;if(day==='p')return XP_CUR;const w=(IDX.weeks||[])[WEEK];return w?w[day]:(IDX.days||{})[day]}   // no date for f (school-free weekdays)
 // where the timetable comes from, for the note under it
 // the note under a timetable; the MPGK Krynica-Zdrój lines get a note of their own (their timetables are copied from PDFs)
 // the note under a timetable: only where it comes from, "Źródło: ZTM Gdańsk", the name a link to the source's page
@@ -3260,7 +3292,8 @@ function noRunMsg(L,d){const W=IDX.weeks||[];if(!W.length)return '';const t=toda
   let nx=null;for(let x=dOf(from),end=dOf(W[W.length-1].to);x<=end&&!nx;x.setDate(x.getDate()+1)){const ds=x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');if(ds<=from)continue;const k=dayKeyOf(ds,L);if(k&&planOf(d,k).length)nx=ds}
   return `<div class="noRun"><p>${esc(trS('Linia nie kursuje w dniu'))} ${f(from)}.${nx?` ${esc(trS('Najbliższy kurs w dniu'))} <button type="button" class="noRunGo" data-gods="${nx}">${f(nx)}</button>.`:''}</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.noRunGo');if(!b)return;const ds=b.dataset.gods;let wi=(IDX.weeks||[]).findIndex(w=>w.from<=ds&&ds<=w.to);if(wi<0)return;const xn=xnOf(PER_LS,wi);if(xn&&ds>=xn&&(IDX.weeks||[])[wi+1])wi++;WEEK=wi;route()});
-function emptyMsg(day,ops,running){const ds=weekDate(day);
+function emptyMsg(day,ops,running,deps){const ds=weekDate(day),nr=running?'Brak odjazdów w tym kierunku':'Linia nie kursuje';
+  if(isXD(day)&&xDates(day,deps).length>1)return nr+' w te dni.';if(day==='f')return nr+' w dni robocze wolne od szkoły.';
   if(ds&&IDX.opEnd&&ops.length&&ops.every(op=>IDX.opEnd[op]&&ds>IDX.opEnd[op]))return `Rozkład ${dayLabel(ds)} nie został jeszcze opublikowany.`;
   return `${running?'Brak odjazdów w tym kierunku':'Linia nie kursuje'} ${dayLabel(ds)}.`}
 // przystanek aktualny i ostatni przy numerze linii (rozkład przystanku, cała trasa); nazwy za długie na miejsce obok numeru
@@ -3389,7 +3422,7 @@ function noteClean(t){if(!t||!/rozpoczyna się na przystanku/i.test(t))return t;
 function noteOf0(d,x){if(d.tnotes&&x.tn!==undefined)return d.tnotes[x.tn]||'';if(x.pat===0)return d.notes[0]||'';
   if(d.nl&&d.nl[x.pat]>=0&&x.j!==undefined&&x.j>=d.nl[x.pat])return'';return d.notes[x.pat]||''}
 // przystanki obsługiwane w wybranym tygodniu (warianty bez kursów w tym okresie – np. S2 przez Starą Piłę po zmianie rozkładu – nie są pokazywane)
-function liveStops(d){const z=new Set();try{DK([d]).concat(['x']).forEach(day=>tripsOf(d,day).forEach(t=>{const pr=d.prof[t[1]];if(pr)(d.pats[pr[0]]||[]).forEach(i=>z.add(i))}))}catch(e){}return z}
+function liveStops(d){const z=new Set();try{DK([d]).forEach(day=>tripsOf(d,day).forEach(t=>{const pr=d.prof[t[1]];if(pr)(d.pats[pr[0]]||[]).forEach(i=>z.add(i))}))}catch(e){}return z}
 function departures(d,si,day){
   const out=[];
   tripsOf(d,day).forEach(([t0,pi,lf,tn])=>{const [pat,off]=d.prof[pi];const ps=d.pats[pat];
@@ -3406,9 +3439,9 @@ function colTabs0(){const g=document.querySelector('#grid .gscroll'),c=g&&g.quer
   const C=[...c.querySelectorAll(':scope>.col')];const oneLine=()=>[...c.querySelectorAll('.mins')].every(m=>m.children.length<2||new Set([...m.children].map(x=>x.offsetTop)).size===1);
   if(C.length<2||c.scrollWidth<=g.clientWidth+2&&oneLine())return;
   c.classList.add('tabbed');const bar=document.createElement('div');bar.className='colTabs';bar.setAttribute('role','tablist');
-  const td=todayType().day;let cur=C.findIndex(x=>x.dataset.day===(COLTAB.k||td));if(cur<0)cur=Math.max(0,C.findIndex(x=>x.dataset.day===td));
+  const td=todayType().day;let cur=COLTAB.k?C.findIndex(x=>x.dataset.day===COLTAB.k):C.findIndex(x=>x.dataset.td);if(cur<0)cur=Math.max(0,C.findIndex(x=>x.dataset.day===td));
   const show=i=>{C.forEach((x,k)=>x.hidden=k!==i);bar.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-selected',String(k===i)))};
-  bar.innerHTML=C.map((x,i)=>`<button type="button" role="tab">${esc((x.querySelector('h3')||{}).firstChild?.textContent||'')}</button>`).join('');
+  bar.innerHTML=C.map((x,i)=>`<button type="button" role="tab"${x.classList.contains('xcol')?' class="xt"':''}>${esc((x.querySelector('h3')||{}).firstChild?.textContent||'')}</button>`).join('');
   bar.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{COLTAB.k=C[i].dataset.day;show(i)});g.before(bar);show(cur)}
 const COLTAB={k:null};new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.classList.contains('gscroll')||n.querySelector&&n.querySelector('.gscroll')))))requestAnimationFrame(colTabs)}).observe(document.getElementById('app'),{childList:true,subtree:true});addEventListener('resize',()=>{clearTimeout(COLTAB.t);COLTAB.t=setTimeout(colTabs,200)});
 // a line run in two parts (build.py: brk = [the row after which the break goes, 'p' a change of trains there / 'z' a gap
@@ -3506,7 +3539,7 @@ async function renderStop(id,di,si){
       if(i===d.pats[0][d.pats[0].length-1]&&i!==si){tr.querySelector('button').disabled=true;tr.classList.add('noDep')}else tr.querySelector('button').onclick=()=>{location.hash='#t'+id+'-'+di+'-'+i};sl.appendChild(tr)});if(!T&&DTX)dtSL(sl,DTX)};   // (the last stop: no departures, not a link)
   drawSL(null);
   dtCxl(r,L).then(o=>{const X=o&&o[di];if(!X||!sl.isConnected)return;const td=todayType().ds;
-    document.querySelectorAll('#grid .col').forEach(c=>{if(weekDate(c.dataset.day)!==td)return;let mv=false;
+    document.querySelectorAll('#grid .col').forEach(c=>{if(!c.dataset.td)return;let mv=false;
       c.querySelectorAll('span[data-tr]').forEach(sp=>{if(X.has(sp.dataset.tr)){sp.classList.add('cxl');sp.title=trS('Kurs odwołany');if(sp.classList.contains('nx')){sp.classList.remove('nx');mv=true}}else if(mv&&!sp.classList.contains('cxl')){sp.classList.add('nx');mv=false}})})});
   dtFor(r,L).then(o=>{const x=o&&o[di];if(!x||!sl.isConnected)return;DTX=x;if(!sl.querySelector('tr.dtSkip,tr.dtAdd'))dtSL(sl,x);const h2=sl.closest('.side')&&sl.closest('.side').querySelector('h2');if(h2&&!h2.querySelector('.dtBadge'))h2.insertAdjacentHTML('beforeend',dtBadge());
     if(x.skip.has(si))dtCover()});
@@ -3522,14 +3555,14 @@ async function renderStop(id,di,si){
   const DAYS=DK(L.dirs),DEPS=nightShift(DAYS,day=>departures(d,si,day));dropSameX(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameP(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameSH(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropEmptyDays(DAYS,DEPS);const HS=hourUnion(Object.values(DEPS));
   const cols=DAYS.map(day=>{
     const deps=DEPS[day];
-    if(!deps.length)return `<div class="col ecol${day==='x'?' xcol':''}" data-day="${day}"><h3>${dayLbl(day,DEPS)}</h3><div class="empty">${emptyMsg(day,[r.op],L.dirs.some(dd=>tripsOf(dd,day).length))}</div></div>`;
+    if(!deps.length)return `<div class="col ecol${isX(day)?' xcol':''}" data-day="${day}"${dayIsToday(day,DEPS,now.ds)?' data-td="1"':''}><h3>${dayLbl(day,DEPS)}</h3><div class="empty">${emptyMsg(day,[r.op],L.dirs.some(dd=>tripsOf(dd,day).length),DEPS)}</div></div>`;
     const {hs,byH,all,gp}=hourRows(HS,deps);   // the same hours in every day's column, so an hour sits on one line across the days
     const fq0=freqHours(r,deps),fq=fq0&&all?Object.fromEntries(Object.entries(fq0).map(([h,v])=>[h%24,v])):fq0;   // Warsaw metro: "co ok. N min" between the first and the last hour
     const nxT=dayIsToday(day,DEPS,now.ds)?deps.find(x=>x.t>=now.min):null;   // (the next run by its time, not by its row: 0:21 after midnight is not before 21:37)
     const rows=hs.map(h=>`<tr class="h${byH[h]?'':' eh'}${gp.has(h)?' gp':''}"><td class="hr">${h%24}</td><td><div class="mins">${fq&&fq[h]?`<span class="fq">co ok. ${fq[h]} min</span>`:(byH[h]||[]).map(x=>{
       let nx='';if(x===nxT&&!nextMarked){nx=' nx';nextMarked=true}
       const lt=letterFor(x);return `<span data-k="${lt}" data-tr="${x.pi},${x.t0}" class="${nx}">${String(x.t%60).padStart(2,'0')}${lt?'<sup>'+lt+'</sup>':''}</span>`}).join('')}</div></td></tr>`).join('');
-    return `<div class="col${day==='x'&&!XD_FRI?' xcol':''}" data-day="${day}"><h3>${dayLbl(day,DEPS)}${day==='x'&&!XD_FRI?'<small class="xnote">W ten dzień dla linii obowiązuje specjalny rozkład jazdy</small>':''}</h3><table><tbody>${rows}</tbody></table></div>`;
+    return `<div class="col${isX(day)&&!(day==='x'&&XD_FRI)?' xcol':''}" data-day="${day}"${dayIsToday(day,DEPS,now.ds)?' data-td="1"':''}><h3>${dayLbl(day,DEPS)}${isX(day)&&!(day==='x'&&XD_FRI)?`<small class="xnote">${xDates(day,DEPS).length>1?'W te dni':'W ten dzień'} dla linii obowiązuje specjalny rozkład jazdy</small>`:''}</h3><table><tbody>${rows}</tbody></table></div>`;
   }).join('');
   const notes=[...used].sort().map(l=>{const tx=Object.keys(noteKey).find(k=>noteKey[k]===l);return `<p class="click" data-note="${l}" title="Pokaż kursy"><b class="k">${l}</b>${esc(tx)}</p>`}).join('');
   const cols2=/class="col( xcol)?">/.test(cols)?cols.replace(/<div class="col ecol( xcol)?">.*?<\/div><\/div>/g,''):cols;
@@ -3758,18 +3791,18 @@ async function renderComboStop(key,ci,i){
     cd.members.forEach(m=>{const r=C.rs[m.li],d=C.Ls[m.li].dirs[m.di];
       d.stops.forEach((s,k)=>{if(sName(s[0])===name&&s[2])anyReq.push(1)});comboDeps(d,m,name,day).forEach(x=>deps.push({...x,r,d}))});
     return deps.sort((a,b)=>a.t-b.t)});
-  dropSameX(DAYS,DEPS,a=>a.map(x=>x.t+':'+x.r.n).join(','));dropSameP(DAYS,DEPS,a=>a.map(x=>x.t+':'+x.r.n).join(','));dropSameSH(DAYS,DEPS,a=>a.map(x=>x.t+':'+x.r.n).join(','));dropEmptyDays(DAYS,DEPS);
+  dropSameX(DAYS,DEPS,a=>a.map(x=>x.t+':'+x.r.n+':'+noteOf(x.d,x)).join(','));dropSameP(DAYS,DEPS,a=>a.map(x=>x.t+':'+x.r.n+':'+noteOf(x.d,x)).join(','));dropSameSH(DAYS,DEPS,a=>a.map(x=>x.t+':'+x.r.n+':'+noteOf(x.d,x)).join(','));dropEmptyDays(DAYS,DEPS);
   const HS=hourUnion(Object.values(DEPS));
   const cols=DAYS.map(day=>{
     const deps=DEPS[day];
-    if(!deps.length)return `<div class="col ecol${day==='x'?' xcol':''}" data-day="${day}"><h3>${dayLbl(day,DEPS)}</h3><div class="empty">${emptyMsg(day,C.rs.map(x=>x.op),false).replace('Linia nie kursuje','Linie nie kursują')}</div></div>`;
+    if(!deps.length)return `<div class="col ecol${isX(day)?' xcol':''}" data-day="${day}"${dayIsToday(day,DEPS,now.ds)?' data-td="1"':''}><h3>${dayLbl(day,DEPS)}</h3><div class="empty">${emptyMsg(day,C.rs.map(x=>x.op),false,DEPS).replace('Linia nie kursuje','Linie nie kursują')}</div></div>`;
     const {hs,byH,gp}=hourRows(HS,deps);   // the same hours in every day's column, so an hour sits on one line across the days
     const nxT=dayIsToday(day,DEPS,now.ds)?deps.find(x=>x.t>=now.min):null;
     const rows=hs.map(h=>`<tr class="h${byH[h]?'':' eh'}${gp.has(h)?' gp':''}"><td class="hr">${h%24}</td><td><div class="mins">${(byH[h]||[]).map(x=>{
       let nx='';if(x===nxT&&!nextMarked){nx=' nx';nextMarked=true}
       const lt=letterFor(x.r,x.d,x);
       return `<span data-k="${lt} L${esc(x.r.n)}" data-tr="${C.rs.indexOf(x.r)},${x.pi},${x.t0}" class="${nx}">${String(x.t%60).padStart(2,'0')}${lt?'<sup>'+lt+'</sup>':''}</span>`}).join('')}</div></td></tr>`).join('');
-    return `<div class="col${day==='x'&&!XD_FRI?' xcol':''}" data-day="${day}"><h3>${dayLbl(day,DEPS)}${day==='x'&&!XD_FRI?'<small class="xnote">W ten dzień dla linii obowiązuje specjalny rozkład jazdy</small>':''}</h3><table><tbody>${rows}</tbody></table></div>`;
+    return `<div class="col${isX(day)&&!(day==='x'&&XD_FRI)?' xcol':''}" data-day="${day}"${dayIsToday(day,DEPS,now.ds)?' data-td="1"':''}><h3>${dayLbl(day,DEPS)}${isX(day)&&!(day==='x'&&XD_FRI)?`<small class="xnote">${xDates(day,DEPS).length>1?'W te dni':'W ten dzień'} dla linii obowiązuje specjalny rozkład jazdy</small>`:''}</h3><table><tbody>${rows}</tbody></table></div>`;
   }).join('');
   const memb=C.rs.filter((r,k)=>cd.members.some(m=>m.li===k));
   const picks=memb.map(r=>{const el=chip(r,'small click lp',true);el.dataset.note='L'+r.n;el.setAttribute('role','button');el.tabIndex=0;
@@ -3847,13 +3880,13 @@ function comboSheet(C,ci,i){
   return {rs,head:cd.common[cd.common.length-1],name,num:'',list,cols,notes:used.map(l=>[l,Object.keys(noteKey).find(k=>noteKey[k]===l)]),req,ops:rs.map(r=>r.op),combo:true};
 }
 function sheetHTML(S){
-  const dayOn=k=>!(S.noX&&k==='x')&&(!S.days||k==='x'||S.days.has(k));
+  const dayOn=k=>!(S.noX&&isX(k))&&(!S.days||isX(k)||S.days.has(k));
   const hours=new Set();Object.keys(S.cols).filter(dayOn).forEach(k=>S.cols[k].forEach(x=>hours.add(Math.floor(x.t/60))));
   const hs=[...hours].sort((a,b)=>a-b);const allDay=new Set(hs.map(h=>h%24)).size===24;   // (a line running round the clock: its hours 0, 1, 2 … 23, the ones after midnight with them)
   const H=allDay?Array.from({length:24},(_,k)=>k):hs.length?Array.from({length:hs[hs.length-1]-hs[0]+1},(_,k)=>hs[0]+k):[];
   const wk=(IDX.weeks||[])[WEEK]||{};
   // only the days the line runs on (a line that does not run on Sundays gets no Sunday column)
-  let days=Object.keys(S.cols).filter(k=>S.cols[k].length&&dayOn(k));if(!days.length)days=['w'];
+  let days=Object.keys(S.cols).filter(k=>(S.cols[k].length||isXD(k))&&dayOn(k));if(!days.length)days=['w'];
   // badges: smaller when there are many lines (or long names), so that they all fit in the header
   const bw=S.rs.reduce((a,r)=>a+Math.max(1,String(r.n).length*.46+.3),0);
   const many=S.rs.length>4;   // many lines: smaller badges (wrapping onto a second row if need be), the route still beside them
@@ -3864,7 +3897,7 @@ function sheetHTML(S){
     const fq=S.rs.length===1?freqHours(S.rs[0],S.cols[k]):null;
     const rows=H.map(h=>`<tr><th>${h%24}</th><td>${fq&&(fq[h]||allDay&&fq[h+24])?`<span>co ok. ${fq[h]||fq[h+24]} min</span>`:(by[h]||[]).map(x=>`<span>${String(x.t%60).padStart(2,'0')}${x.lt&&!S.noNotes?'<sup>'+x.lt+'</sup>':''}${x.ln&&!S.noLines?`<sub style="color:${x.lc}">${esc(x.ln)}</sub>`:''}</span>`).join('')}</td></tr>`).join('');
     const empty=!S.cols[k].length?`<tr><td colspan="2" class="psnone">${esc(emptyMsg(k,S.ops,false))}</td></tr>`:'';
-    return `<div class="psc${dark?' dark':''}${k==='x'?' xcol':''}"><div class="psch">${CLOCK}<span>${dayLbl(k,S.cols)}</span></div><table>${empty||rows}</table>${k==='x'&&!XD_FRI?'<div class="psxn">W ten dzień dla linii obowiązuje specjalny rozkład jazdy</div>':''}</div>`};
+    return `<div class="psc${dark?' dark':''}${isX(k)?' xcol':''}"><div class="psch">${CLOCK}<span>${dayLbl(k,S.cols)}</span></div><table>${empty||rows}</table>${isX(k)&&!(k==='x'&&XD_FRI)?`<div class="psxn">${xDates(k,S.cols).length>1?'W te dni':'W ten dzień'} dla linii obowiązuje specjalny rozkład jazdy</div>`:''}</div>`};
   // szerokość kolumn dni według potrzeb: najdłuższa godzina (minuty z oznaczeniami) i nagłówek – dzień z dużą liczbą kursów dostaje
   // więcej miejsca kosztem dni z małą (mniej minut zawiniętych do drugiego wiersza); jednostka ≈ wysokość czcionki
   const colW=ds=>ds.map(k=>{const by={};S.cols[k].forEach(x=>{const h=allDay?Math.floor(x.t/60)%24:Math.floor(x.t/60);by[h]=(by[h]||0)+2.05+(x.lt&&!S.noNotes?.45:0)+(x.ln&&!S.noLines?.75:0)});
@@ -4083,7 +4116,7 @@ function hookPrint(make){const p=document.getElementById('prBtn'),b=document.get
   rt.checked=store.get('ztm.expNoRoute',false);rt.onchange=()=>store.set('ztm.expNoRoute',rt.checked);
   /* (Skaluj wydruki – w oknie podglądu, nie w ustawieniach rozkładów; buildSheet czyta ztm.prScale) */
   {const sc=document.getElementById('prScaleSw');if(sc){sc.checked=store.get('ztm.prScale',false)===true;sc.onchange=()=>store.set('ztm.prScale',sc.checked)}}
-  const hasX=!!(S0.cols.x&&S0.cols.x.length);xx.closest('label').hidden=!hasX;xx.checked=hasX&&store.get('ztm.expNoX',false);xx.onchange=()=>store.set('ztm.expNoX',xx.checked);
+  const hasX=Object.keys(S0.cols).some(k=>isX(k)&&(S0.cols[k].length||isXD(k)));xx.closest('label').hidden=!hasX;xx.checked=hasX&&store.get('ztm.expNoX',false);xx.onchange=()=>store.set('ztm.expNoX',xx.checked);
   // the days on the sheet (only the kinds of day the line has)
   const dbox=document.getElementById('expDays');const dk=['w','f','s','h'].filter(k=>S0.cols[k]&&S0.cols[k].length);
   dbox.hidden=dk.length<2;dbox.innerHTML=`<span>${esc(trS('Dni w rozkładzie'))}</span>`+dk.map(k=>`<label><input type="checkbox" value="${k}" checked> ${esc(dayLbl(k,S0.cols))}</label>`).join('');
@@ -5383,7 +5416,7 @@ function freqHours(r,deps){if(!(r&&r.cat==='metro'&&(r.c||[]).includes('waw'))||
   return Object.keys(out).length?out:null}
 // the hours of the timetable columns: every hour any of the days has a departure in
 // days with no departures left out (a line that runs only on weekdays shows no Saturday/Sunday columns), at least one kept
-function dropEmptyDays(DAYS,DEPS){if(!DAYS.some(d=>DEPS[d].length))return;for(let i=DAYS.length-1;i>=0;i--)if(!DEPS[DAYS[i]].length){delete DEPS[DAYS[i]];DAYS.splice(i,1)}}
+function dropEmptyDays(DAYS,DEPS){if(!DAYS.some(d=>DEPS[d].length))return;for(let i=DAYS.length-1;i>=0;i--)if(!DEPS[DAYS[i]].length&&!isXD(DAYS[i])){delete DEPS[DAYS[i]];DAYS.splice(i,1)}}
 // a day's column by the clock: its own runs before midnight, and at its top (0:xx, 1:xx) the runs after midnight of the day
 // before (a Friday's 24:05 – the night to Saturday – under Saturday's 0; Thursday's under Friday's)
 function nightShift(DAYS,get){const memo={},g=k=>memo[k]||(memo[k]=get(k)),out={};
@@ -7471,7 +7504,7 @@ async function depFor(st,dayKey,shift){
   await Promise.all(rs.map(async r=>{let L;try{L=await loadRoute(r.id)}catch(e){return}
     // a special day (x) of this line falling on that date replaces its weekday timetable
     const dt=new Date();dt.setDate(dt.getDate()+Math.round(shift/1440));const ds=dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0');
-    const dk0=dayKey[0]==='w'&&L.dates&&L.dates['x'+dayKey.slice(1)]===ds?'x'+dayKey.slice(1):dayKey;const dk=xnKey(L,dk0,ds);
+    const dk=dayKeyOf(ds,L)||dayKey;
     L.dirs.forEach(d=>{const seen=new Set();
       d.stops.forEach((s,k)=>{if(sName(s[0])!==st.n)return;const S=IDX.stops[s[0]];{const tw=stTown(st);if(tw&&S[4]!==tw&&!(S[4]==='oth'&&!st.sc))return};const pole=S[1]||'';
         if(st.poles&&st.poles.length&&!st.poles.includes(pole))return;
@@ -7481,10 +7514,9 @@ async function depFor(st,dayKey,shift){
             out.push({t:t0+off[j]+shift,r,head:sName(d.stops[ps[ps.length-1]][0]),pole,st:st.n,sid:s[0],sch:true,di:L.dirs.indexOf(d),ps:(d._ids||(d._ids={}))[pat]||(d._ids[pat]=ps.map(i=>d.stops[i][0])),t0:t0+shift,off,k:j});break}})})})}));
   return out}
 function depDayKeys(){const tt=todayType();const now=new Date();const wd=now.getDay();
-  const tomorrow=wd===5?'s':wd===6?'h':'w';   // weekday after today (holidays aside)
-  // yesterday too: its night runs after midnight are today's early departures
-  const yday=wd===1?'h':wd===0?'s':'w';
-  return [[yday+'0',-1440],[tt.day+'0',0],[tomorrow+(wd===0?'1':'0'),1440]]}
+  /* (klucz „@<data>|<zapas>”: planOf dobiera plan tej daty osobno dla każdej linii – dzień szczególny, święto, nowy rozkład od środka tygodnia) */
+  const D=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n)),y=D(-1);
+  return [['@'+y+'|'+plainDay(y)+'0',-1440],['@'+D(0)+'|'+tt.day+'0',0],['@'+D(1)+'|'+plainDay(D(1))+(wd===0?'1':'0'),1440]]}
 // ---- live departures: ZTM Gdańsk publishes them (estimated times from the vehicles' GPS) for its stops; the API sends no
 // CORS header, so a browser reaches it only through a CORS proxy (tried in turn, the one that works is remembered).
 // Elsewhere, or when no route gets through (e.g. inside claude.ai), the timetable times are used.
@@ -9319,14 +9351,18 @@ function winDays(){const W=IDX.weeks||[];const out=[];if(!W.length)return out;co
 // the plan key of a route for a date: w/s/h + week, or x + week when the line has a special timetable that day
 function dayKeyOf(ds,L){const W=IDX.weeks||[];const wi=W.findIndex(w=>w.from<=ds&&ds<=w.to);if(wi<0)return null;
   const d=dOf(ds),iso=ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6);
-  const ty=(d.getDay()===0||isHoliday(iso))?'h':d.getDay()===6?'s':'w';
-  if(ty==='w'&&L&&L.dates&&L.dates['x'+wi]===ds)return 'x'+wi;return xnKey(L,ty+wi,ds)}
+  if(L&&L.dates){const xd=L.dates['x'+ds];if(xd)return /^\d{8}$/.test(xd)?'x'+ds:xd;if(L.dates['x'+wi]===ds)return 'x'+wi}
+  let ty=(d.getDay()===0||isHoliday(iso))?'h':d.getDay()===6?'s':'w';if(ty==='w'&&schoolOff(ds)&&L&&(L.dirs||[]).some(x=>x.tp&&x.tp['f'+wi]!==undefined))ty='f';   /* (linie z osobnym rozkładem na dni wolne od szkoły) */
+  return xnKey(L,ty+wi,ds)}
+/* dni powszednie wolne od szkoły w Małopolsce (RAFATEX, Podegrodzie – jedyne linie z rozkładem „f”): przerwy świąteczne, ferie, wakacje */
+const SCH_OFF=[['20261223','20261231'],['20270215','20270228'],['20270325','20270330'],['20270626','20270831']];
+const schoolOff=ds=>SCH_OFF.some(([a,b])=>ds>=a&&ds<=b);
 // a day from the first day of a new timetable on (xn<week>, mid-week): the next week's plans of its day type
 function xnKey(L,k,ds){const m=/^([a-z])(\d+)$/.exec(k||'');if(!m||!L||!L.dates)return k;const xn=L.dates['xn'+m[2]];return /^\d{8}$/.test(xn||'')&&ds>=xn&&(IDX.weeks||[])[+m[2]+1]?m[1]+(+m[2]+1):k}
 // (plan dnia po kluczu; rozkład bez bieżącego tygodnia – np. Bratysława, gdy nowy rozkład obowiązuje od jutra – bierze ten sam
 // typ dnia z najbliższego tygodnia, który w danych jest)
-const tpKey=(d,k)=>{if(!d.tp||!k||d.tp[k]!==undefined)return k;if(d._xw&&d._xw.includes(k.slice(1)))return k;if(Object.keys(d.tp).some(x=>x.slice(1)===k.slice(1)))return k;for(let w=+k.slice(1)+1;w<=k.slice(1)*1+6;w++)if(d.tp[k[0]+w]!==undefined)return k[0]+w;return k};
-const planOf=(d,k)=>{k=tpKey(d,k);return d.plans&&d.tp&&k&&d.tp[k]!==undefined?d.plans[d.tp[k]]:[]};
+const tpKey=(d,k)=>{if(!d.tp||!k||d.tp[k]!==undefined||isXD(k))return k;if(d._xw&&d._xw.includes(k.slice(1)))return k;if(Object.keys(d.tp).some(x=>x.slice(1)===k.slice(1)))return k;for(let w=+k.slice(1)+1;w<=k.slice(1)*1+6;w++)if(d.tp[k[0]+w]!==undefined)return k[0]+w;return k};
+const planOf=(d,k)=>{if(k&&k[0]==='@'){const [ds,fb]=k.slice(1).split('|');k=dayKeyOf(ds,{dates:d._dt||{},dirs:[d]})||fb}k=tpKey(d,k);return d.plans&&d.tp&&k&&d.tp[k]!==undefined?d.plans[d.tp[k]]:[]};
 const daySelect=(sel,cur)=>{const D=winDays();sel.innerHTML=D.map(x=>`<option value="${x.ds}"${x.ds===cur?' selected':''}>${esc(x.label)}</option>`).join('');return sel.value};
 const cityLines=()=>IDX.routes.filter(inCity).map(r=>r.n).filter((n,i,a)=>a.indexOf(n)===i).sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));
 const lineIn=n=>{const r=BYNAME[n];return r&&inCity(r)?r:IDX.routes.find(x=>x.n===n&&inCity(x))};
@@ -13580,9 +13616,9 @@ function bgLineView(r,want){const W=document.createElement('div');W.className='b
 function bgTypes(){const P=periodsOf(PER_LS),W=IDX.weeks||[];let from=W.length?W[0].from:'',to=W.length?W[W.length-1].to:'';
   if(P.length){const k=perOf(P,WEEK||0);from=P[k].from;to=P[k].last?to:P[k].to}
   const t0=ymd(new Date());if(from<t0)from=t0;const out={};
-  for(let d=dOf(from),i=0;i<60;i++,d.setDate(d.getDate()+1)){const ds=ymd(d);if(ds>to)break;const iso=ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6);
+  const X=[];for(let d=dOf(from),i=0;i<60;i++,d.setDate(d.getDate()+1)){const ds=ymd(d);if(ds>to)break;if(PER_LS.some(L=>L&&L.dates&&L.dates['x'+ds]===ds)){X.push({k:'x'+ds,ds,lab:xName('x'+ds)});continue}const iso=ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6);
     const k=(d.getDay()===0||isHoliday(iso))?'h':d.getDay()===6?'s':'w';if(!out[k])out[k]={k,ds,lab:{w:'Dni robocze',s:'Soboty',h:'Niedziele i święta'}[k]}}
-  const T=['w','s','h'].map(k=>out[k]).filter(Boolean);
+  const T=[...['w','s','h'].map(k=>out[k]).filter(Boolean),...X];
   // (dzisiejszy typ dnia na początku wyboru w bieżącym okresie)
   if(!BG.btype&&T.length){const td=T.find(t=>t.ds===t0);if(td)BG.btype=td.k}
   return T}
