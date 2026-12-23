@@ -1,0 +1,7 @@
+// Lista wyszukiwania – symbole linii: napis w jednym wierszu i w granicach symbolu, symbol w granicach listy (Krynica-Bardejov, K33P, Biała).
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),er=[];
+await Promise.all([['km','kr'],['krk','k3'],['krk','ska'],['lub','bia'],['gda','n']].flatMap(([m,q])=>[[1440,900],[930,600],[390,844]].map(async([w,h])=>{const c=await b.newContext({viewport:{width:w,height:h},serviceWorkers:'block',colorScheme:'dark'});const p=await c.newPage();p.setDefaultTimeout(50000);p.on('pageerror',e=>er.push(e.message));
+await p.goto(`http://localhost:8765/?miasto=${m}`);await p.waitForFunction(()=>typeof IDX!='undefined'&&IDX&&!document.documentElement.classList.contains('booting'));if(w<700)await p.evaluate(()=>{const g=document.querySelector('#gsMob');g&&g.click()});
+await p.waitForTimeout(400);await p.fill('#gsIn',q);await p.waitForTimeout(500);
+console.log(m,q,w,JSON.stringify(await p.evaluate(()=>{const L=document.querySelector('#gsList').getBoundingClientRect();return [...document.querySelectorAll('#gsList .chip')].slice(0,5).map(c=>{const R=document.createRange();R.selectNodeContents(c);const t=R.getBoundingClientRect(),k=c.getBoundingClientRect();return c.textContent+' '+Math.round(k.width)+'×'+Math.round(k.height)+(R.getClientRects().length>1||t.width>k.width-1||k.right>L.right?' ŹLE':' ok')})})));
+await p.screenshot({path:`/tmp/t/gs_${m}_${q}_${w}.png`,clip:{x:0,y:0,width:w,height:Math.min(h,420)}});await c.close()})));console.log('błędy',er);await b.close()})()

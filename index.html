@@ -2376,6 +2376,11 @@ html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
 #mapMeA{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}#mapMeA[hidden]{display:none}#mapMeA i{position:absolute;left:-30px;top:-30px;width:60px;height:60px;display:block;transition:transform .15s linear}#mapMeA svg{display:block}
 .colTabs button.xt{background:#f4c20d;color:#111;opacity:.62}
 .colTabs button.xt[aria-selected="true"]{opacity:1}
+/* (lista wyszukiwania: symbol linii w jednym wierszu, nieściskany; nazwa słowna – „Krynica-Bardejov” – nad trasą; K33P, SKA1 – szerszy symbol) */
+.gsList li .chip{flex:none;white-space:nowrap}.gsList li .gsT{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.gsList li .chip.rail:not(.r2){width:auto;min-width:30px;padding:0 3px;border-radius:999px}.gsList li .chip.rail.l4{padding:0 7px}
+@media(min-width:701px){#gsList{right:auto;min-width:max(100%,300px);max-width:max(100%,300px)}}
+.gsList li.gsW{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-top:8px;padding-bottom:8px}.gsList li.gsW .chip{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis}.gsList li.gsW .gsT{grid-row:2;grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -2931,7 +2936,7 @@ async function loadRoute(id){
       Object.assign(CACHE,await PACKS[R.rp])}
     else{const r=await fetch(dv('data/r/'+id+'.json'));if(!r.ok)throw new Error('Brak danych linii');CACHE[id]=await r.json()}
     if(!CACHE[id])throw new Error('Brak danych linii')}
-  depMark(CACHE[id]);{const L=CACHE[id];if(!L._nc){L._nc=1;xdNorm(L);(L.dirs||[]).forEach(d=>{if(d.notes)d.notes=d.notes.map(noteClean)});{const xw=Object.keys(L.dates||{}).filter(k=>/^xn\d+$/.test(k)).map(k=>k.slice(2));if(xw.length)(L.dirs||[]).forEach(d=>d._xw=xw)}/* (tydzień z xn: linia jest w danych tego tygodnia – bez zastępowania następnym, Gdańsk 4) */if(L.lt)L.lt=L.lt.map(noteClean)}}   /* (uwagi bez „Kurs rozpoczyna się…”) */
+  depMark(CACHE[id]);{const L=CACHE[id];if(!L._nc){L._nc=1;xdNorm(L);(L.dirs||[]).forEach(d=>{if(d.notes)d.notes=d.notes.map(noteClean)});{const xw=Object.keys(L.dates||{}).filter(k=>/^xn\d+$/.test(k)).map(k=>k.slice(2)).concat(L.nw||[]);if(xw.length)(L.dirs||[]).forEach(d=>d._xw=xw)}/* (tydzień z xn: linia jest w danych tego tygodnia – bez zastępowania następnym, Gdańsk 4) */if(L.lt)L.lt=L.lt.map(noteClean)}}   /* (uwagi bez „Kurs rozpoczyna się…”) */
   return CACHE[id];
 }
 // dane zbudowane bez oznaczeń zjazdów (s[4]): przystanki obsługiwane tylko przez warianty zaczynające się lub kończące na przystanku-zajezdni
@@ -9035,7 +9040,7 @@ function gsShow(items,q){GS=items;GSi=items.length?0:-1;const ul=document.getEle
   // (wpisane coś, czego nie ma: „Brak wyników” zamiast znikającej listy)
   if(!items.length&&q&&q.trim().length>=2){const li=document.createElement('li');li.className='gsNone';li.setAttribute('role','option');li.setAttribute('aria-disabled','true');li.textContent=trS('Brak wyników');ul.appendChild(li);ul.hidden=false;return}
   items.forEach((it,i)=>{const li=document.createElement('li');li.setAttribute('role','option');li.setAttribute('aria-selected',String(i===GSi));
-    if(it.k==='l'){li.appendChild(chip(it.r,'',true));li.append(it.r.ends.join(' – '));const sm=document.createElement('small');sm.textContent='linia';li.appendChild(sm)}
+    if(it.k==='l'){const C=chip(it.r,'',true),t=document.createElement('span');t.className='gsT';t.textContent=it.r.ends.join(' – ');if(C.classList.contains('wide'))li.classList.add('gsW');if(it.r.t==='rail'&&it.r.n.length>3)C.classList.add('l4');li.append(C,t);const sm=document.createElement('small');sm.textContent='linia';li.appendChild(sm)}
     else if(it.k==='g'){li.appendChild(chip(it.r,'',true));li.append(trS('Brygada')+' '+it.r.n+'/'+it.num);const sm=document.createElement('small');sm.textContent=trS('rozkład brygady');li.appendChild(sm)}
     else if(it.k==='c'){it.lines.forEach(n=>li.appendChild(chip(n,'',true)));const sm=document.createElement('small');sm.textContent='linie łączone';li.appendChild(sm)}
     else if(it.k==='set'){const t=document.createElement('span');t.textContent=it.t;li.append(t);const sm=document.createElement('small');sm.textContent=it.sub||trS('ustawienia');li.appendChild(sm)}

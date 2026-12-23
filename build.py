@@ -516,7 +516,7 @@ def build_routes(groups, meta_of):
                     if sig(by_d[dd]) != base:
                         tl_all += [('p' + wi,) + tuple(it[1:]) for it in by_d[dd]]; m['dates']['p' + wi] = dd; break
         spec_ = collections.defaultdict(list)   # (dni szczególne: D<data> – kursy tego dnia; wpis w dates bez kursów = linia tego dnia nie jeździ)
-        m['dates'] = dict(m.get('dates') or {}); foreign_ = m['dates'].pop('!f', None)
+        m['dates'] = dict(m.get('dates') or {}); foreign_ = m['dates'].pop('!f', None); nw_ = m['dates'].pop('!n', None)
         for k_ in [k_ for k_ in m['dates'] if k_[0] == 'D']: spec_[k_[1:]]; del m['dates'][k_]
         if any(str(it[0])[0] == 'D' for it in tl_all):
             for it in tl_all:
@@ -732,7 +732,7 @@ def build_routes(groups, meta_of):
         cov24 = min(cov24_all) if cov24_all else 0
         deps = sum(dep_all) / max(1, len(dep_all))
         rid = m['id']
-        json.dump({'id': rid, 'n': m['n'], 't': m['t'], 'op': m['op'], 'dates': m['dates'], 'dirs': out_dirs},
+        json.dump({'id': rid, 'n': m['n'], 't': m['t'], 'op': m['op'], 'dates': m['dates'], **({'nw': nw_} if nw_ else {}), 'dirs': out_dirs},
                   open(f'{OUT}/r/{rid}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         main_stops = [dd['stops'][i][0] for dd in out_dirs for i in dd['pats'][0]]
         city_stops = [s[0] for dd in out_dirs for s in dd['stops']]
@@ -779,8 +779,13 @@ def choose(by, op=None, fri=False, foreign=False):
     chosen = {}; dates = collections.defaultdict(dict)
     if op and by: OPEND[op] = max(OPEND.get(op, ''), max(d for (_, d) in by))
     rks = {k[0] for k in by}; last = max((d for (_, d) in by), default='')
+    fd_ = {d for (_, d) in by}; known = [wi for wi in range(len(WEEKS)) if all(DAYS[t + str(wi)] in fd_ for t in 'wsh')]
     for rk in rks:
         if foreign: dates[rk]['!f'] = 1
+        # (tygodnie, które plik obejmuje, a linia w nich nie jeździ – szkolne w przerwie świątecznej: strona nie bierze wtedy rozkładu
+        #  z późniejszego tygodnia, jak przy pliku zaczynającym się dopiero za kilka dni – pole „nw”, tpKey)
+        nw = [str(wi) for wi in known if not any((rk, DAYS[t + str(wi)]) in by for t in 'wsh')]
+        if nw: dates[rk]['!n'] = nw
         # strict: a line that does not run on the chosen day shows no departures for that day type
         strict = any((rk, rep) in by for rep in DAYS.values())
         for k, rep in DAYS.items():

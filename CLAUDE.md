@@ -932,3 +932,10 @@
 - **Ten sam przystanek dwa razy na trasie MPGK (słupki a/b)**: słupek wybierany po celu kursu, a przy przejeździe wsi w obie strony cel jest na obu tabelach.
   Teraz najpierw godzina z tabeli słupka (`h` w mpgk_slupki.json, dni powszednie), cel tylko w zapasie. Po zmianie rozkładu odświeżyć `h`.
 - **Rozkład linii – odstęp trasa–tabela** (`.tt{gap}`) = margines strony (16 px, jak od tabeli do prawej krawędzi).
+- **GZM – znikające linie i dni (23.12.2026)**: portal dzieli rozkład na kilkanaście plików po 1–4 dni, a gzm_gtfs brał tylko najbliższy z dniem powszednim, sobotą
+  i niedzielą – brakowało 20 linii szkolnych, wszystkich dni po 27.12, a 24.12 jako jedyny „dzień powszedni” zostawiłby GZM bez kursów w dni robocze. Teraz wszystkie dni od
+  dziś (data z najnowszego pliku, który ją ma – bywa w dwóch), jednakowe kursy raz. Test: t/gzmt.py [RRRRMMDD] – kursy i linie każdego dnia = plik źródłowy.
+- **Linia zawieszona na przerwę świąteczną pokazywana jako kursująca „Obecnie”**: tpKey przy braku kursów w tygodniu brał następny tydzień. choose() zapisuje `nw`
+  (tygodnie, które plik obejmuje, a linia nie jeździ) → `_xw` w loadRoute → „Linia nie kursuje w dniu X. Najbliższy kurs w dniu Y”.
+- **Lista wyszukiwania – długi symbol linii** (Krynica-Bardejov) ściskany we flex i łamany poza kolorowym tłem: `flex:none`, jeden wiersz, nazwa słowna nad trasą (`.gsW`);
+  lista ma co najmniej 300 px przy wąskim polu. Test: t/gslist.js.
