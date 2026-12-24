@@ -2065,6 +2065,8 @@ if NSA:
                     if sid not in STOPS:
                         STOPS[sid] = [nsname(x['name']), '0' + x['number'][-1], round(float(x['latitude']), 5), round(float(x['longitude']), 5), 'ns']
                     rows.append((sid, run['start_time'] + round(cum / 60), '0', '0'))
+                # („granica Nowy Sącz – Stary Sącz” – granica stref biletowych, w rozkładzie MPK zawsze dwa wpisy (04 i 05) w tym samym punkcie i o tej samej minucie: jeden wiersz)
+                rows = [y for x, y in zip([None] + rows, rows) if not (x and y[1] == x[1] and STOPS[y[0]][0].startswith('granica ') and STOPS[x[0]][0] == STOPS[y[0]][0])]
                 if len(rows) < 2 or len({x[0] for x in rows}) < 2: continue   # (kurs z jednym przystankiem – w pliku Bratysławy postój na pętli linii okrężnej zapisany jako kurs „Jesenského – Jesenského”: drugi, nieistniejący kierunek)
                 d = '0' if run.get('direction') == 1 else '1'
                 for k, day in DAYS.items():

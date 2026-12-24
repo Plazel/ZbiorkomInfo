@@ -22,7 +22,8 @@
 ## Wierność danych GTFS (wymaganie użytkownika 24.12.2026, stałe)
 - Dane przewoźnika obrabiać w jak najmniejszym stopniu: przystanki, słupki, godziny i dni kursu dokładnie jak w pliku. Uproszczenia tylko w wyglądzie strony, nigdy przez usuwanie danych w build.py.
 - Dozwolone (i tylko te): wiersze bez wsiadania i wysiadania (zajezdnia, postój techniczny), ten sam słupek zapisany dwa razy pod rząd, kierunek z kolejności przystanków, gdy `direction_id` jest błędne,
-  podział kursu „tam i z powrotem” (Gdynia, SPLIT_AT), dni przewidywane po końcu pliku (oznaczone).
+  podział kursu „tam i z powrotem” (Gdynia, SPLIT_AT), dni przewidywane po końcu pliku (oznaczone),
+  podwójny wpis „granica …” MPK Nowy Sącz (granica stref biletowych – dwa numery w jednym punkcie i o tej samej minucie).
 - Po każdej zmianie w build.py: `W=1 python3 t/miasto_build.py <miasto> <plik>` – „identyczne” = „kursy” (każdy przystanek, słupek i minuta każdego kursu); wyjątki: Gdynia (podział), warszawskie M1/M2 (częstotliwości).
 
 ## Wymagania użytkownika dotyczące wyglądu (stałe)
