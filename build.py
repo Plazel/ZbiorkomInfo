@@ -161,6 +161,115 @@ def merge_prev(folder, prev_zip, start):
     if fq: append('frequencies.txt', fq)
     print('Dołączone kursy z poprzedniego pliku do %s (%d kursów, do %s)' % (os.path.basename(folder), len(tr), last))
 
+def merge_dates(folder, zp, pre, dates):
+    """dopisuje do rozpakowanego pliku kursy drugiego pliku tylko z podanych dni; identyfikatory kursów, kalendarzy i przebiegów z przedrostkiem"""
+    z = zipfile.ZipFile(zp); names = set(z.namelist())
+    rows = lambda n: csv.DictReader(io.TextIOWrapper(z.open(n), encoding='utf-8-sig')) if n in names else ()
+    W = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']; on = set()
+    for c in rows('calendar.txt'):
+        for d in dates:
+            if c['start_date'] <= d <= c['end_date'] and c[W[datetime.datetime.strptime(d, '%Y%m%d').weekday()]] == '1': on.add((c['service_id'], d))
+    for c in rows('calendar_dates.txt'):
+        if c['date'] in dates: (on.add if c['exception_type'] == '1' else on.discard)((c['service_id'], c['date']))
+    def add(n, rs, key=None, hd=None):
+        fp = os.path.join(folder, n); have = set(); hdr = hd
+        if os.path.exists(fp):
+            with open(fp, encoding='utf-8-sig', newline='') as f: q = csv.DictReader(f); hdr = q.fieldnames; have = {r[key] for r in q} if key else have
+            if open(fp, 'rb').read()[-1:] not in (b'\n', b''): open(fp, 'a').write('\n')
+        elif hdr: open(fp, 'w', encoding='utf-8').write(','.join(hdr) + '\n')
+        else: return
+        with open(fp, 'a', encoding='utf-8', newline='') as f:
+            w = csv.DictWriter(f, hdr, extrasaction='ignore', restval='')
+            w.writerows(r for r in rs if not key or r[key] not in have)
+    sv = {a for a, _ in on}; tr = [dict(t, trip_id=pre + t['trip_id'], service_id=pre + t['service_id'], shape_id=pre + t['shape_id'] if t.get('shape_id') else '') for t in rows('trips.txt') if t['service_id'] in sv]
+    ti = {t['trip_id'] for t in tr}; sh = {t['shape_id'] for t in tr}
+    add('stops.txt', rows('stops.txt'), 'stop_id'); add('routes.txt', rows('routes.txt'), 'route_id'); add('trips.txt', tr)
+    add('calendar_dates.txt', [{'service_id': pre + a, 'date': d, 'exception_type': '1'} for a, d in sorted(on)], hd=['service_id', 'date', 'exception_type'])
+    add('stop_times.txt', (dict(r, trip_id=pre + r['trip_id']) for r in rows('stop_times.txt') if pre + r['trip_id'] in ti))
+    add('shapes.txt', (dict(r, shape_id=pre + r['shape_id']) for r in rows('shapes.txt') if pre + r['shape_id'] in sh))
+    return len(tr)
+def poz_all(folder, get=None):
+    """Poznań: ZTM wystawia rozkład w wielu plikach po kilka dni (24.12.2026: 23–24.12, 25.12, 26.12), a adres ogólny oddaje tylko ostatni – od 26.12,
+    bez dnia dzisiejszego. Tu wszystkie dni od 14 dni wstecz (wzór dni roboczych) do końca, każdy dzień z najnowszego pliku, który go ma;
+    plik z dniem dzisiejszym bez przedrostka kursów (numery kursów zgodne z danymi na żywo)"""
+    U = 'https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/'; F_ = 'https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=%s_%s.zip'
+    P_ = lambda x: datetime.datetime.strptime(x, '%Y%m%d').date(); td = datetime.date.today(); t0 = td.strftime('%Y%m%d'); tmp = folder.rstrip('/') + '_f'
+    shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    if not get: get = lambda u, f: fetch(u, f)
+    get(U, tmp + '/l.html'); L = sorted(set(re.findall(r'file=(\d{8})_(\d{8})\.zip', open(tmp + '/l.html', encoding='utf-8', errors='ignore').read())), reverse=True)
+    lo = (td - datetime.timedelta(days=14)).strftime('%Y%m%d'); done = set(); T = []
+    for a, b in L:
+        ds = {(P_(a) + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range((P_(b) - P_(a)).days + 1)} - done; ds = {d for d in ds if d >= lo}
+        if not ds: continue
+        f = '%s/%s_%s.zip' % (tmp, a, b)
+        try: get(F_ % (a, b), f); zipfile.ZipFile(f).testzip()
+        except Exception as e: print('Poznań: plik %s_%s pominięty (%s)' % (a, b, e)); continue
+        done |= ds; T.append((f, ds))
+    if not T or max(done) < t0: raise ValueError('brak plików z dniem dzisiejszym')
+    base = next((x for x in T if t0 in x[1]), T[0]); T.remove(base)
+    out = folder.rstrip('/') + '_n'; shutil.rmtree(out, ignore_errors=True); os.makedirs(out); z = zipfile.ZipFile(base[0])
+    for n in ('agency.txt', 'stops.txt', 'routes.txt'): z.extract(n, out)
+    for n in ('trips.txt', 'stop_times.txt', 'shapes.txt'): open(out + '/' + n, 'wb').write(z.open(n).readline())
+    c = [merge_dates(out, f, pre, ds) for f, ds, pre in [(*base, '')] + [(f, ds, 'q%d_' % i) for i, (f, ds) in enumerate(T)]]
+    shutil.rmtree(folder, ignore_errors=True); os.rename(out, folder); shutil.rmtree(tmp)
+    print('Poznań: %d plików, dni %s – %d, kursów %d' % (len(c), min(done), int(max(done)), sum(c)))
+
+def full_until(folder):
+    """ostatni dzień z pełnym rozkładem w rozpakowanym pliku (co najmniej 12 % kursów najpełniejszego dnia)"""
+    R = lambda n: csv.DictReader(open(os.path.join(folder, n), encoding='utf-8-sig')) if os.path.exists(os.path.join(folder, n)) else ()
+    sv = collections.Counter(t['service_id'] for t in R('trips.txt')); D = collections.defaultdict(set)
+    W = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']; P_ = lambda x: datetime.datetime.strptime(x, '%Y%m%d').date()
+    for c in R('calendar.txt'):
+        a, b = P_(c['start_date']), P_(c['end_date'])
+        while a <= b:
+            if c[W[a.weekday()]] == '1': D[c['service_id']].add(a.strftime('%Y%m%d'))
+            a += datetime.timedelta(days=1)
+    for c in R('calendar_dates.txt'): (D[c['service_id']].add if c['exception_type'] == '1' else D[c['service_id']].discard)(c['date'])
+    n = collections.Counter()
+    for k, v in sv.items():
+        for d in D[k]: n[d] += v
+    return max((d for d in n if n[d] >= .12 * max(n.values())), default=None)
+def merge_waw(folder, zp, after):
+    """Warszawa: plik z zbiorkom.live ma pełny rozkład tylko na kilka najbliższych dni (24.12.2026: do 1.01, dalej po 4 kursy dziennie) – dni po
+    dacie `after` z pliku mkuran.pl, na tych samych przystankach (nazwa i numer słupka: „Kijowska” + „01” = „Kijowska 01”); kolej SKM pominięta –
+    jest dokładana z osobnego pliku"""
+    z = zipfile.ZipFile(zp); rows = lambda n: csv.DictReader(io.TextIOWrapper(z.open(n), encoding='utf-8-sig'))
+    def add(n, rs):
+        fp = os.path.join(folder, n)
+        with open(fp, encoding='utf-8-sig') as f: hdr = next(csv.reader(f))
+        tail = open(fp, 'rb').read()[-1:]; c = 0
+        with open(fp, 'a', encoding='utf-8', newline='') as f:
+            if tail not in (b'\n', b''): f.write('\n')
+            w = csv.DictWriter(f, hdr, extrasaction='ignore', restval='')
+            for r in rs: w.writerow(r); c += 1
+        return c
+    old = {}   # (śladowe kursy pliku zbiorkom.live po tej dacie – usunięte, dni są w całości z drugiego pliku)
+    cf = os.path.join(folder, 'calendar_dates.txt'); cd = list(csv.DictReader(open(cf, encoding='utf-8-sig'))); hdr = list(cd[0])
+    with open(cf, 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, hdr); w.writeheader(); w.writerows(r for r in cd if r['date'] <= after)
+    nz = lambda t: re.sub(r'[^0-9a-ząćęłńóśźż]', '', t.lower())
+    for r in csv.DictReader(open(os.path.join(folder, 'stops.txt'), encoding='utf-8-sig')):
+        if (r.get('location_type') or '0') == '0': old.setdefault(nz(r['stop_name']), r['stop_id'])
+    keep_r = {r['route_id']: r for r in rows('routes.txt') if r['route_type'] in ('0', '1', '3', '11')}
+    have = {r['route_short_name']: r['route_id'] for r in csv.DictReader(open(os.path.join(folder, 'routes.txt'), encoding='utf-8-sig'))}
+    rid = {k: have.get(r['route_short_name'], 'm_' + k) for k, r in keep_r.items()}
+    dates = [dict(r, service_id='m_' + r['service_id']) for r in rows('calendar_dates.txt') if r['exception_type'] == '1' and r['date'] > after]
+    svc = {r['service_id'] for r in dates}
+    trips = [dict(t, trip_id='m_' + t['trip_id'], service_id='m_' + t['service_id'], route_id=rid[t['route_id']], shape_id='m_' + t['shape_id'] if t.get('shape_id') else '')
+             for t in rows('trips.txt') if t['route_id'] in rid and 'm_' + t['service_id'] in svc]
+    tids = {t['trip_id'] for t in trips}; shp = {t['shape_id'] for t in trips}
+    st = {r['stop_id']: r for r in rows('stops.txt')}; sid = {}; new = []
+    def stop(i):
+        if i not in sid:
+            r = st[i]; full = (r['stop_name'] + ' ' + (r.get('stop_code') or '')).strip(); sid[i] = old.get(nz(full)) or 'm_' + i
+            if sid[i] == 'm_' + i: new.append(dict(r, stop_id=sid[i], stop_name=full, parent_station='', location_type='0'))
+        return sid[i]
+    n = add('stop_times.txt', (dict(r, trip_id='m_' + r['trip_id'], stop_id=stop(r['stop_id'])) for r in rows('stop_times.txt') if 'm_' + r['trip_id'] in tids))
+    add('stops.txt', new); add('routes.txt', [dict(r, route_id=rid[k]) for k, r in keep_r.items() if rid[k].startswith('m_')]); add('trips.txt', trips); add('calendar_dates.txt', dates)
+    if 'shapes.txt' in z.namelist(): add('shapes.txt', (dict(r, shape_id='m_' + r['shape_id']) for r in rows('shapes.txt') if 'm_' + r['shape_id'] in shp))
+    if 'frequencies.txt' in z.namelist() and os.path.exists(os.path.join(folder, 'frequencies.txt')): add('frequencies.txt', [dict(r, trip_id='m_' + r['trip_id']) for r in rows('frequencies.txt') if 'm_' + r['trip_id'] in tids])
+    print('Warszawa: dni od %s z mkuran.pl – %d kursów, przystanki dopasowane %d, dodane %d' % (min((r['date'] for r in dates), default='–'), len(trips), len(sid) - len(new), len(new)))
+
 # komunikacja miejska kursuje też w soboty i niedziele: plik bez żadnego kursu w weekend (np. ZKM Gdynia 30.11.2026 – same dni
 # robocze) jest uszkodzony – odrzucony jak nieudane pobranie (następne źródło albo zachowana kopia)
 NEED_WEEKEND = {'zkm', 'ztm'}
@@ -176,6 +285,22 @@ def weekend_ok(zp):
                 if r.get('exception_type') == '1' and len(d) == 8 and datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).weekday() >= 5: return True
         return False
     except Exception: return True
+def feed_last(zp):
+    """ostatni dzień, który obejmuje plik GTFS (RRRRMMDD), None – nie wiadomo"""
+    try:
+        z = zipfile.ZipFile(zp); names = set(z.namelist()); m = ''
+        for n, f in (('calendar.txt', 'end_date'), ('calendar_dates.txt', 'date')):
+            if n in names:
+                for r in csv.DictReader(io.TextIOWrapper(z.open(n), encoding='utf-8-sig')):
+                    if f == 'date' and r.get('exception_type') == '2': continue
+                    if f == 'end_date' and not any(r.get(w) == '1' for w in ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')): continue
+                    m = max(m, r.get(f) or '')
+        return m or None
+    except Exception: return None
+# (plik, który się skończył – Hamburg: kopia Mobility Database do 12.12.2026 – to nie jest rozkład: najpierw następne źródło, potem zachowana kopia,
+#  jeśli jest nowsza; dawniej taki plik nadpisywał dobrą kopię i miasto zostawało bez linii)
+def feed_old(zp):
+    l = feed_last(zp); return bool(l) and l < datetime.date.today().strftime('%Y%m%d')
 def fetch_src(key, dest):
     kept = os.path.join(SRC_CACHE, key)
     for url in [u for u in [SOURCES[key]] + ([SOURCES_ALT[key]] if key in SOURCES_ALT else []) if u]:
@@ -184,6 +309,8 @@ def fetch_src(key, dest):
             # a page of an error or a half-downloaded file instead of the feed: not kept, the next source (or the copy kept) is used
             if dest.endswith('.zip') and not zipfile.is_zipfile(dest): raise ValueError('pobrany plik nie jest archiwum ZIP (%d B)' % os.path.getsize(dest))
             if key in NEED_WEEKEND and not weekend_ok(dest): raise ValueError('plik bez kursów w soboty i niedziele')
+            if dest.endswith('.zip') and feed_old(dest):
+                shutil.copyfile(dest, dest + '.old'); raise ValueError('plik nieaktualny – rozkład tylko do %s' % feed_last(dest))
             os.makedirs(SRC_CACHE, exist_ok=True)
             # (nowy plik od przyszłej daty: poprzedni, obowiązujący dziś, zachowany obok)
             try:
@@ -199,6 +326,10 @@ def fetch_src(key, dest):
     if True:
         e = err
         MISSING[key] = '%s: %s' % (type(e).__name__, str(e)[:300])
+        if os.path.exists(dest + '.old'):   # (wszystkie źródła przeterminowane: zachowana kopia tylko wtedy, gdy jest nowsza)
+            if not os.path.exists(kept) or not zipfile.is_zipfile(kept) or (feed_last(kept) or '') <= (feed_last(dest + '.old') or ''):
+                print('UWAGA: %s – %s' % (key, MISSING.pop(key))); os.replace(dest + '.old', dest); return True
+            os.remove(dest + '.old')
         if not os.path.exists(kept) or (dest.endswith('.zip') and not zipfile.is_zipfile(kept)): return False
         print('UWAGA: %s niedostępne (%s) – użyta ostatnia pobrana kopia z %s' % (key, MISSING[key],
               time.strftime('%d.%m.%Y %H:%M', time.localtime(os.path.getmtime(kept)))))
@@ -216,11 +347,29 @@ for key, sub in (('ztm', 'gtfs/x'), ('zkm', 'gdy'), ('rail', 'tr'), ('byd', 'byd
     z = os.path.join(SCR, key + '.zip')
     if not fetch_src(key, z): _lost.append(key); continue
     zipfile.ZipFile(z).extractall(os.path.join(SCR, sub)); os.remove(z)
+try: poz_all(os.path.join(SCR, 'poz'))
+except Exception as e: print('Poznań: tylko ostatni plik (%s)' % e)
 if not fetch_src('ztrips', os.path.join(SCR, 'ztrips.json')): _lost.append('ztrips')
 # Warszawa z zbiorkom.live: numer słupka na końcu nazwy („Woronicza 04”), bez kolei SKM w pliku (dokładane z jego pliku SKM Warszawa)
 WAW_ZB = os.path.exists(SCR + '/waw/stops.txt') and 'stop_code' not in open(SCR + '/waw/stops.txt', encoding='utf-8-sig').readline()
+if WAW_ZB:
+    try:
+        _fu = full_until(SCR + '/waw')
+        if _fu and _fu < (datetime.date.today() + datetime.timedelta(days=28)).strftime('%Y%m%d'):
+            fetch(SOURCES_ALT['waw'], SCR + '/waw2.zip'); merge_waw(SCR + '/waw', SCR + '/waw2.zip', _fu); os.remove(SCR + '/waw2.zip')
+    except Exception as e: print('Warszawa: dni po %s bez uzupełnienia (%s)' % (_fu, e))
 # Berlin and Hamburg: without their file (and no copy kept) those two cities are only left out, the rest is built
 import de_miasta
+DE_ALT = set()   # (miasta wzięte z gtfs.de zamiast z pliku przewoźnika)
+def dir_last(folder):
+    """ostatni dzień z kursami w rozpakowanym pliku GTFS"""
+    m = ''
+    for n, f in (('calendar.txt', 'end_date'), ('calendar_dates.txt', 'date')):
+        if os.path.exists(os.path.join(folder, n)):
+            for r in csv.DictReader(open(os.path.join(folder, n), encoding='utf-8-sig')):
+                if f == 'date' and r.get('exception_type') == '2': continue
+                m = max(m, r.get(f) or '')
+    return m or None
 try: SOURCES['ham'] = de_miasta.hvv_url()
 except Exception as e: print('hvv: adres pliku nieznany (%s), kopia Mobility Database' % e)
 for key in ('ber', 'ham'):
@@ -243,6 +392,19 @@ for key, areas in (('nl', ('ams', 'haa')), ('osl', ('osl',)), ('brg', ('brg',)),
             for a in areas:
                 try: de_miasta.cut(z, os.path.join(SCR, a), a)
                 except Exception as e: print('%s: pominięty (%s)' % (a, e))
+            # Hamburg i Kolonia: gdy plik przewoźnika się skończył albo go nie ma (portal hvv nie odpowiada; VRS: rozkład do 12.12.2026) – z tego
+            # samego ogólnoniemieckiego pliku gtfs.de (linie KVB są w nim pod nazwą związku „Verkehrsverbund Rhein-Sieg”)
+            if key == 'gtfsde':
+                for a in ('ham', 'kol'):
+                    f_ = os.path.join(SCR, a); l_ = dir_last(f_)
+                    if l_ and l_ >= datetime.date.today().strftime('%Y%m%d'): continue
+                    try:
+                        de_miasta.cut(z, f_ + '_de', a + '_de'); shutil.rmtree(f_, ignore_errors=True); os.rename(f_ + '_de', f_); DE_ALT.add(a)
+                        print('UWAGA: %s z pliku gtfs.de (plik przewoźnika %s)' % (a, 'tylko do ' + l_ if l_ else 'niedostępny'))
+                        if a == 'ham':
+                            zs = os.path.join(SCR, 'rv.zip'); fetch('https://download.gtfs.de/germany/rv_free/latest.zip', zs)
+                            de_miasta.cut(zs, os.path.join(SCR, 'hamS'), 'ham_s'); os.remove(zs)
+                    except Exception as e: print('%s: gtfs.de – błąd (%s)' % (a, e))
             os.remove(z)
         else: print('%s: pominięty (brak pliku)' % key)
     except Exception as e: print('%s: pominięty (%s)' % (key, e))
@@ -313,6 +475,8 @@ def nearest(wds):
 # the timetable shows the nearest weekday, Saturday and Sunday counting from today (like the ZTM website)
 WEEKS_N = 6   # (six weeks ahead: the page groups them into the periods a timetable is valid for)
 WINDOW_DAYS = 7 * WEEKS_N
+# (pokazywane są tylko całe tygodnie: ostatnia niedziela okna – okno od czwartku kończyło się w środę i ostatni tydzień był bez soboty i niedzieli)
+WIN_SUN = TODAY + datetime.timedelta(days=WINDOW_DAYS - 1); WIN_SUN = (WIN_SUN - datetime.timedelta(days=(WIN_SUN.weekday() + 1) % 7)).strftime('%Y%m%d')
 def pl_holidays(y):
     a = y % 19; b = y // 100; c = y % 100; d = (19 * a + b - b // 4 - (b - (8 * b + 13) // 25) + 15) % 30
     e = (32 + 2 * (b % 4) + 2 * (c // 4) - d - c % 4) % 7; f = d + e - 7 * ((a + 11 * d + 22 * e) // 451) + 114
@@ -584,7 +748,7 @@ def build_routes(groups, meta_of):
                     if sig(by_d[dd]) != base:
                         tl_all += [('p' + wi,) + tuple(it[1:]) for it in by_d[dd]]; m['dates']['p' + wi] = dd; break
         spec_ = collections.defaultdict(list)   # (dni szczególne: D<data> – kursy tego dnia; wpis w dates bez kursów = linia tego dnia nie jeździ)
-        m['dates'] = dict(m.get('dates') or {}); foreign_ = m['dates'].pop('!f', None); nw_ = m['dates'].pop('!n', None)
+        m['dates'] = dict(m.get('dates') or {}); foreign_ = m['dates'].pop('!f', None); nw_ = m['dates'].pop('!n', None); cls_ = m['dates'].pop('!c', None) or {}
         for k_ in [k_ for k_ in m['dates'] if k_[0] == 'D']: spec_[k_[1:]]; del m['dates'][k_]
         if any(str(it[0])[0] == 'D' for it in tl_all):
             for it in tl_all:
@@ -645,6 +809,11 @@ def build_routes(groups, meta_of):
                     if (key, old) in SHAPE_OF: SHAPE_OF.setdefault((key, tuple(x[0] for x in rows)), SHAPE_OF[(key, old)])
             dirs[d].append((day, lf, rows, item[4] if len(item) > 4 else None))
         out_dirs = []; cov24_all = []; dep_all = []; peak_all = []
+        _le = LINE_END.get(key); _to = _le[1] if _le else (OPEND.get(m['op']) or WEEKS[-1]['to'])
+        if not _le:   # (kolej – pliki do soboty 23.01: tylko całe tygodnie)
+            _td = datetime.datetime.strptime(_to, '%Y%m%d').date(); _ts = _td - datetime.timedelta(days=(_td.weekday() + 1) % 7)
+            if _ts >= TODAY + datetime.timedelta(days=6): _to = _ts.strftime('%Y%m%d')
+        dt_days = [q for q in ((TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS)) if q <= min(_to, WIN_SUN)]
         lname = lambda sid: STOPS[sid][0]
         for d in sorted(dirs):
             tl = dirs[d]
@@ -654,7 +823,11 @@ def build_routes(groups, meta_of):
             # of the first week's two days (its weekday plan ends at xn<week>; the days from it on count for the next week)
             wk = collections.Counter()
             for day, _, rows, _t in tl:
-                if day[0] in ('w', 'x'): wk[tuple(x[0] for x in rows)] += _wk_days(m.get('dates') or {}, day)
+                if cls_:   # (tyle razy, ile dni roboczych ma ten rozkład)
+                    if day[0] == 'C':
+                        c_ = sum(dtype(q) == 'w' and q not in SPEC for q in cls_[day])
+                        if c_: wk[tuple(x[0] for x in rows)] += c_
+                elif day[0] in ('w', 'x'): wk[tuple(x[0] for x in rows)] += _wk_days(m.get('dates') or {}, day)
             base_c = wk or pat_count
             ends = collections.Counter(); starts = collections.Counter()
             for q, c in base_c.items(): ends[lname(q[-1])] += c; starts[lname(q[0])] += c
@@ -756,7 +929,7 @@ def build_routes(groups, meta_of):
             cnt = collections.Counter()
             # frequency on the first weekday; a line running only on other days (e.g. Warsaw's C lines around
             # 1 November) is judged on its busiest day instead
-            dcnt = collections.Counter(day for day, lf, rows, _t in tl)
+            dcnt = collections.Counter(day for day, lf, rows, _t in tl if day[0] != 'C') or collections.Counter(day for day, lf, rows, _t in tl)
             # (the first weekday that is not a public holiday – on 11 November the "weekday" w0 runs the Sunday timetable,
             # and nearly every line came out as infrequent, uncoloured)
             _hol = pl_holidays(TODAY.year) | pl_holidays(TODAY.year + 1)
@@ -781,14 +954,20 @@ def build_routes(groups, meta_of):
                 #  linią częstą i nie dostaje koloru)
                 best = lambda lo, hi: min(hw(x, x + 180) for x in range(lo, hi - 179, 5))
                 peak_all.append(max(best(300, 600), best(780, 1140)))
+            pl_ = plans_of(trips_out, m.get('sch'))
+            if cls_:   # dt: numer planu dla każdej daty od d0 (pierwszy dzień okna) do ostatniego znanego dnia; -1 – linia tego dnia nie jeździ
+                of_ = {q: k for k, l_ in cls_.items() for q in l_}
+                pl_['dt'] = [pl_['tp'].get(of_.get(q), -1) for q in dt_days]
+                for k in cls_: pl_['tp'].pop(k, None)
             out_dirs.append({'_shape': SHAPE_OF.get((rid_key, main)), '_vshapes': [SHAPE_OF.get((rid_key, q)) for q in pats[1:]], 'd': d, 'head': lname((second if seg else main)[-1]), 'from': lname((first if seg else main)[0]), 'stops': stops_out,
-                             'pats': pat_out, 'notes': notes, 'prof': profiles, **plans_of(trips_out, m.get('sch')), **({'tends': tends} if tends else {}),
+                             'pats': pat_out, 'notes': notes, 'prof': profiles, **pl_, **({'tends': tends} if tends else {}),
                              **({'brk': brk, 'seg': pats.index(seg)} if seg else {})})
         if not out_dirs: continue
         cov24 = min(cov24_all) if cov24_all else 0
         deps = sum(dep_all) / max(1, len(dep_all))
         rid = m['id']
-        json.dump({'id': rid, 'n': m['n'], 't': m['t'], 'op': m['op'], 'dates': m['dates'], **({'nw': nw_} if nw_ else {}), 'dirs': out_dirs},
+        json.dump({'id': rid, 'n': m['n'], 't': m['t'], 'op': m['op'], 'dates': m['dates'], **({'nw': nw_} if nw_ else {}),
+                   **({'d0': dt_days[0]} if cls_ and dt_days else {}), **({'end': _le[0], 'est': sorted(_le[2])} if _le and _le[2] else {}), 'dirs': out_dirs},
                   open(f'{OUT}/r/{rid}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         main_stops = [dd['stops'][i][0] for dd in out_dirs for i in dd['pats'][0]]
         city_stops = [s[0] for dd in out_dirs for s in dd['stops']]
@@ -805,8 +984,70 @@ def build_routes(groups, meta_of):
         if _sv: ROUTES_OUT[-1]['sv'] = _sv
         if m.get('nt'): ROUTES_OUT[-1]['nt'] = True; ROUTES_OUT[-1]['f'] = False
 
-def feed_days(path, route_of_trip):
-    """returns {(route_key, date): [trip_ids]} for dates in the feed of the needed day types"""
+# ---- dni pliku → dni okna ----
+# Rozkład każdej DATY okna bierze się z tej samej daty pliku (dt w plikach linii) – bez zgadywania z „wzorcowej” środy, soboty i niedzieli
+# tygodnia. Plik przewoźnika bywa krótszy niż okno (ZTM Gdańsk: do czwartku 7.01 – w tygodniu 4–10.01 brakowało sobót i niedzieli): do końca
+# ostatniego tygodnia dni bez danych dostają rozkład ostatniego opublikowanego dnia tego samego rodzaju i są oznaczone jako przewidywane (est).
+LINE_END = {}   # linia -> (ostatni dzień pliku, ostatni dzień pokazywany, {dni przewidywane})
+def day_map(svc, used, rks, foreign=False, label=''):
+    """svc: kalendarz -> daty; used: kalendarz -> liczba kursów; rks: linie tego pliku. Zwraca {dzień okna: dzień pliku}"""
+    n = collections.Counter()
+    for sv, c in used.items():
+        for d in svc.get(sv, ()): n[d] += c
+    if not n: return {}
+    D = lambda d: datetime.datetime.strptime(d, '%Y%m%d').date(); S = lambda d: d.strftime('%Y%m%d')
+    ty = lambda d: 'h' if d in _wh and not foreign else dtype(d)
+    lo = S(TODAY - datetime.timedelta(days=21)); near = [d for d in n if d >= lo and d not in SPEC] or [d for d in n if d not in SPEC]
+    # (pełny dzień: co najmniej 40 % najpełniejszego dnia tego rodzaju i 12 % najpełniejszego dnia w ogóle – plik Warszawy z zbiorkom.live miał od
+    #  2.01 do 23.01 po 4 kursy dziennie i przy samej medianie te trzy tygodnie uchodziły za rozkład)
+    top = max(n[d] for d in near); med = {t: max([n[d] for d in near if dtype(d) == t] or [0]) for t in 'wsh'}
+    ok = lambda d: n.get(d, 0) > 0 and n[d] >= max((.05 if d in SPEC else .4) * med[ty(d)], .12 * top)
+    F = max((d for d in n if d not in SPEC and ok(d)), default=max(n))
+    # (święta zaraz po ostatnim zwykłym dniu – z pliku; pojedyncze daty daleko dalej – Wejherowo: 31.12.2027 – nie wydłużają pliku)
+    while S(D(F) + datetime.timedelta(days=1)) in SPEC and ok(S(D(F) + datetime.timedelta(days=1))): F = S(D(F) + datetime.timedelta(days=1))
+    win = [S(TODAY + datetime.timedelta(days=i)) for i in range(WINDOW_DAYS)]
+    b = max(D(F), TODAY + datetime.timedelta(days=6)); to = min(S(b + datetime.timedelta(days=6 - b.weekday())), WIN_SUN)
+    good = sorted(d for d in n if d not in SPEC and ok(d)); xmas = lambda d: dtype(d) == 'w' and d[4:] >= '1223'
+    def ref(d):
+        t = ty(d); c = [r for r in good if r < d and r <= F and dtype(r) == t]
+        if not c: c = [r for r in good if dtype(r) == t][:1]
+        # (Trzech Króli to w Polsce zwykły rozkład niedzielny – nowszy wzór niedzieli niż sprzed święta; Gdańsk 168: nowy rozkład od 6.01)
+        if t == 'h' and not foreign and c:
+            tk = d[:4] + '0106'
+            if c[-1] < tk < d and tk <= F and ok(tk) and abs(n[tk] - n[c[-1]]) <= .1 * n[c[-1]]: return tk
+        # (dzień nauki szkolnej nie bierze rozkładu z przerwy świątecznej, gdy jest inny wzór)
+        if not foreign and not xmas(d): c = [r for r in c if not xmas(r)] or [r for r in good if r > d and dtype(r) == t and not xmas(r)][:1] or c
+        if not c: return None
+        if t == 'w' and D(d).weekday() == 4:   # (piątek: własny rozkład w wielu miastach – ostatni piątek, o ile nie jest starszy niż tydzień)
+            f = [r for r in c if D(r).weekday() == 4 and (D(c[-1]) - D(r)).days < 7]
+            if f: return f[-1]
+        return c[-1]
+    out = {}; est = set(); hole = []
+    for d in win:
+        if d > to: break
+        # (święto w środku przerwy w danych – Wejherowo, 6.01.2027 – to też brak danych, nie „linia nie kursuje”)
+        if d in SPEC and d <= F and not ok(d):
+            nb = [S(D(d) + datetime.timedelta(days=k)) for k in (-1, 1, -2, 2, -3, 3)]; nb = [x for x in nb if x not in SPEC]
+            if any(ok(x) for x in nb) and not all(n.get(x, 0) <= .02 * top for x in nb[:2]): out[d] = d; continue
+        elif d <= F and (d in SPEC or n.get(d, 0) > .1 * med[ty(d)] and n[d] > .02 * top or not med[ty(d)]): out[d] = d; continue
+        q = ref(d)
+        if not q and d <= F and n.get(d): out[d] = d; continue   # (nie ma wzoru tego rodzaju dnia – zostaje to, co jest w pliku)
+        if q: out[d] = q; est.add(d); hole += [d] if d < F else []
+    for rk in rks: LINE_END[rk] = (F, to, est)
+    print('dni w pliku %s: do %s%s%s' % (label, F, '; przewidywane: %s – %s' % (min(est), max(est)) if est else '', '; dni bez danych w środku pliku: ' + ', '.join(hole) if hole else ''))
+    if F < win[0]: print('UWAGA: %s – plik przewoźnika skończył się %s, rozkład z ostatnich opublikowanych dni' % (label, F))
+    return out
+def map_days(svc, rot, rks_all=True, foreign=False, label=''):
+    """{(linia, dzień okna): [kursy]} z kalendarzy pliku i mapy dni"""
+    used = collections.Counter(sv for _, sv in rot.values())
+    dm_ = day_map(svc, used, {rk for rk, _ in rot.values()}, foreign, label); inv = collections.defaultdict(list)
+    for d, q in dm_.items(): inv[q].append(d)
+    of = {sv: [d for q in svc.get(sv, ()) if q in inv for d in inv[q]] for sv in used}; by = collections.defaultdict(list)
+    for tid, (rk, sv) in rot.items():
+        for d in of[sv]: by[(rk, d)].append(tid)
+    return by
+def feed_days(path, route_of_trip, fill=True):
+    """returns {(route_key, date): [trip_ids]} for the dates of the window (fill: missing days at the end of the file – map_days)"""
     svc_dates = collections.defaultdict(set)
     if os.path.exists(path + '/calendar.txt'):
         for r in rd(path + '/calendar.txt'):
@@ -816,11 +1057,12 @@ def feed_days(path, route_of_trip):
             while x <= d1:
                 if r[days[x.weekday()]] == '1': svc_dates[r['service_id']].add(x.strftime('%Y%m%d'))
                 x += datetime.timedelta(days=1)
-    for r in rd(path + '/calendar_dates.txt'):
-        if r['exception_type'] == '1': svc_dates[r['service_id']].add(r['date'])
-        else: svc_dates[r['service_id']].discard(r['date'])
-    window = {d for d in (TODAY + datetime.timedelta(days=i) for i in range(WINDOW_DAYS))}
-    window = {d.strftime('%Y%m%d') for d in window}
+    if os.path.exists(path + '/calendar_dates.txt'):
+        for r in rd(path + '/calendar_dates.txt'):
+            if r['exception_type'] == '1': svc_dates[r['service_id']].add(r['date'])
+            else: svc_dates[r['service_id']].discard(r['date'])
+    if fill: return map_days(svc_dates, route_of_trip, label=os.path.basename(path))
+    window = {(TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS)}
     by = collections.defaultdict(list)
     for tid, (rk, svc) in route_of_trip.items():
         for d in svc_dates.get(svc, ()):
@@ -833,10 +1075,19 @@ def choose(by, op=None, fri=False, foreign=False):
     fri: each week's Friday kept too when its trips differ from the weekday's (Warszawa: the metro through the night to
     Saturday, shown by the page at the top of Saturday's column)"""
     chosen = {}; dates = collections.defaultdict(dict)
-    if op and by: OPEND[op] = max(OPEND.get(op, ''), max(d for (_, d) in by))
+    if op and by: OPEND[op] = max(OPEND.get(op, ''), max(min(d, LINE_END[rk][0]) if rk in LINE_END else d for (rk, d) in by))
+    days_of = collections.defaultdict(dict)
+    for (rk, d), l in by.items():
+        if l: days_of[rk][d] = l
     rks = {k[0] for k in by}; last = max((d for (_, d) in by), default='')
     fd_ = {d for (_, d) in by}; known = [wi for wi in range(len(WEEKS)) if all(DAYS[t + str(wi)] in fd_ for t in 'wsh')]
     for rk in rks:
+        # (każda data okna: daty o tych samych kursach razem – klucze C0, C1…; z nich build_routes zapisuje „dt”, plan każdej daty)
+        cls = {}
+        for d in sorted(days_of[rk]): cls.setdefault(frozenset(days_of[rk][d]), []).append(d)
+        dates[rk]['!c'] = {'C%d' % i: ds_ for i, ds_ in enumerate(cls.values())}
+        for i, tids in enumerate(cls):
+            for tid in tids: chosen.setdefault(tid, []).append((rk, 'C%d' % i))
         if foreign: dates[rk]['!f'] = 1
         # (tygodnie, które plik obejmuje, a linia w nich nie jeździ – szkolne w przerwie świątecznej: strona nie bierze wtedy rozkładu
         #  z późniejszego tygodnia, jak przy pliku zaczynającym się dopiero za kilka dni – pole „nw”, tpKey)
@@ -1151,7 +1402,7 @@ try:
         if ln: rot[tid] = (ln[0], kr_trips[tid]['service_id'])
     groups = collections.defaultdict(list); pc = collections.defaultdict(collections.Counter); runs_kr = []; kr_dates = {}
     for lid, num, op, col in dict.fromkeys(KR_LINES.values()):
-        chosen, dates = choose(feed_days(P, {t: v for t, v in rot.items() if v[0] == lid}), op)
+        chosen, dates = choose(feed_days(P, {t: v for t, v in rot.items() if v[0] == lid}, fill=False), op)
         kr_dates[lid] = dates.get(lid)
         for tid, lst in chosen.items():
             run = [x for x in krst[tid] if x[1] in kr_allowed]
@@ -1228,7 +1479,7 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
         num, col, op = sel[rids[0]][1], sel[rids[0]][2], sel[rids[0]][3] or op_default
         rot = {t: (lid, r['service_id']) for t, r in trips.items() if r['route_id'] in rids and t in rows}
         if not rot: continue
-        chosen, dates = choose(feed_days(folder, rot), op)
+        chosen, dates = choose(feed_days(folder, rot, fill=False), op)
         if not dates.get(lid): continue
         runs = []
         for tid, lst in chosen.items():
@@ -1720,6 +1971,7 @@ if os.path.exists(MANUAL):
         _f = t['line'] in _has_f or km_sch(t['line'])
         for dd in KM_WIN:
             ty_ = km_day(t['line'], dd, _f)
+            if ty_ and ty_ in t['days'] and not (t.get('nie') and km_md(dd) & set(t['nie'])): groups[rk].append(('C' + dd, 0, '0', rows))
             if dd not in SPEC and ty_ is not None: continue
             _spec_km[rk].add(dd)
             if ty_ and ty_ in t['days'] and not (t.get('nie') and km_md(dd) & set(t['nie'])): groups[rk].append(('D' + dd, 0, '0', rows))
@@ -1727,7 +1979,7 @@ if os.path.exists(MANUAL):
     for rk in groups:
         groups[rk] = fix_dirs(groups[rk])
         ln = rk[2:]
-        _sd = {'D' + d: d for d in _spec_km[rk]}
+        _sd = {'D' + d: d for d in _spec_km[rk]}; _sd['!c'] = {'C' + d: [d] for d in KM_WIN}
         meta[rk] = {'id': rk, 'n': KMD['lines'].get(ln, {}).get('name', ln), 't': 'bus', 'op': KMD['lines'].get(ln, {}).get('op', ''), 'dates': {**DAYS, **_sd}, **({'sch': True} if km_sch(ln) else {}),
                     **({'cat': KMD['lines'][ln]['cat']} if KMD['lines'].get(ln, {}).get('cat') else {}),
                     **({'main_not': KMD['lines'][ln]['main_not']} if KMD['lines'].get(ln, {}).get('main_not') else {}),
@@ -1782,10 +2034,13 @@ if NSA:
                 for k, day in DAYS.items():
                     wd = 6 if day in hol else datetime.date(int(day[:4]), int(day[4:6]), int(day[6:])).weekday()   # holidays: the Sunday timetable
                     if run.get(WDK[wd]): groups[rk].append((k, 0, d, rows))
+                for i in range(WINDOW_DAYS):
+                    x_ = TODAY + datetime.timedelta(days=i); dd = x_.strftime('%Y%m%d')
+                    if run.get(WDK[6 if dd in hol else x_.weekday()]): groups[rk].append(('C' + dd, 0, d, rows))
                 for dd in SPEC_WIN:   # (Sylwester – dzień powszedni; święta i Wigilia – niedziela)
                     wd = 6 if dd in hol else datetime.date(int(dd[:4]), int(dd[4:6]), int(dd[6:])).weekday()
                     if run.get(WDK[wd]): groups[rk].append(('D' + dd, 0, d, rows))
-        meta[rk] = {'id': rk, 'n': L['name'], 't': 'night' if L.get('type') == 2 else 'bus', 'op': 'MPK Nowy Sącz', 'dates': {**DAYS, **{'D' + d: d for d in SPEC_WIN}}}
+        meta[rk] = {'id': rk, 'n': L['name'], 't': 'night' if L.get('type') == 2 else 'bus', 'op': 'MPK Nowy Sącz', 'dates': {**DAYS, **{'D' + d: d for d in SPEC_WIN}, '!c': {'C' + d: [d] for d in ((TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS))}}}
     # streets between stops
     pairs = {(a[0], b[0]) for tl in groups.values() for *_x, rows in tl for a, b in zip(rows, rows[1:]) if a[0] != b[0]}
     try:
@@ -1853,6 +2108,7 @@ NEW_AREAS = {
     'kie': {'op': 'KVG Kiel', 'feeds': [('kie', 'KI')], 'rk': 'ki'},
     'ffm': {'op': 'traffiQ Frankfurt', 'feeds': [('ffm', 'FM')], 'rk': 'fm'},
 }
+if os.path.exists(os.path.join(SCR, 'hamS', 'trips.txt')): NEW_AREAS['ham']['feeds'].append(('hamS', 'HS'))   # (S-Bahn Hamburg z gtfs.de – osobny plik)
 def wej_name(n):
     """MZK Wejherowo writes the pole and the on-request mark into the name ("Bolszewo Słowackiego 01", "… n/ż")"""
     n = re.sub(r'\s+n/ż$', '', n.strip()); m = re.match(r'^(.*?)\s+(\d{2})$', n)
@@ -1881,6 +2137,7 @@ def city_name(area, r):
         n_ = re.sub(r'\s+', ' ', r['stop_name']).strip(); n_ = re.sub(r'\s+(?:Mast|Bussteig|Bstg\.?|Gleis|Steig)\s+\w{1,3}$', '', n_)
         return re.sub(r'^(?:F|Ffm\.?|Frankfurt(?: \(Main\)| a\.M\.)?,?)\s+', '', n_).strip()
     if area == 'ffo': return re.sub(r'^Frankfurt \(Oder\),\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # („Frankfurt (Oder), Meurerstr.” -> „Meurerstr.”)
+    if area == 'ham': return re.sub(r'^Hamburg,\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # (gtfs.de: „Hamburg, Wiesenhof” -> „Wiesenhof”)
     if area in ('kol', 'kie'): return re.sub(r'^(Köln|Kiel)[ ,]\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # („Köln Heumarkt” -> „Heumarkt”; inne miejscowości zostają)
     if area == 'muc':   # (MVV: peron dopisany do nazwy – „Karlsplatz (Stachus) Tram Gleis 4” -> „Karlsplatz (Stachus)”)
         n_ = re.sub(r'\s+', ' ', r['stop_name']).strip(); pc = (r.get('platform_code') or '').strip()
@@ -2040,11 +2297,9 @@ for area, A in NEW_AREAS.items():
                     k = pre + ':' + r['service_id']
                     if r['exception_type'] == '1': svc[k].add(r['date'])
                     else: svc[k].discard(r['date'])
-        window = {(TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS)}
         by = collections.defaultdict(list)
-        for tid, (rk, sv) in rot.items():
-            for d in svc.get(sv, ()):
-                if d in window: by[(rk, d)].append(tid)
+        for fd, pre in A['feeds']:   # (każdy plik ma własny koniec – Kraków: tramwaje i autobusy osobno)
+            by.update(map_days(svc, {t: v for t, v in rot.items() if t.startswith(pre + ':')}, foreign=area in FOREIGN, label=A['op'] + ' ' + fd))
         chosen, dates = choose(by, A['op'], fri=area == 'waw', foreign=area in FOREIGN)
         st = collections.defaultdict(list)
         for fd, pre in A['feeds']:

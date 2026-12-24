@@ -1,0 +1,6 @@
+// zrzuty rozkładów: LN=miasto:linia:tydzień,… P=8790 → /tmp/t/tz_*.png; OPT=tel – telefon
+const {chromium}=require('playwright');const E=process.env;(async()=>{const b=await chromium.launch();await Promise.all(E.LN.split(',').map(async q=>{const [c,n,w]=q.split(':'),tel=E.OPT==='tel';
+const p=await (await b.newContext({timezoneId:'Europe/Warsaw',serviceWorkers:'block',viewport:tel?{width:390,height:844}:{width:1440,height:900}})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.clock.setFixedTime(new Date((E.T||'2026-12-24T14:20')+':00+01:00'));await p.addInitScript(l=>l&&localStorage.setItem('ztm.lang',JSON.stringify(l)),E.LG||'');await p.goto(`http://localhost:${E.P||8765}/?miasto=${c}`,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>IDX&&IDX.routes&&IDX.routes.filter(inCity).length,null,{timeout:40000});
+await p.evaluate(([n,w])=>{WEEK=+w;location.hash='#t'+lineIn(n).id+'-0-0'},[n,w]);await p.waitForTimeout(1800);const f=`/tmp/t/tz_${c}_${n}_${w}${tel?'_t':''}${E.LG||''}.png`;await p.screenshot({path:f});
+console.log(f,await p.evaluate(()=>location.hash+' '+[...document.querySelectorAll('.tt .untl,.tt h3,.tt .dh')].map(x=>x.innerText.replace(/\s+/g,' ')).join(' | ')),er.join('|'))}));await b.close()})()

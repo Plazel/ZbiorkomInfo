@@ -196,7 +196,8 @@
 - **Mapa – „Oba kierunki” pokazywało wszystkie warianty**: `varOfLine(id,'main')` bez wybranego kierunku dawał `{main:true}` (cała linia, warianty
   blado). Teraz przy dostępnym wyborze kierunku – trasa podstawowa obu kierunków (`both:true`, przystanki jako zwykłe kropki). Test: t/mapboth.js.
 - **Kolonia (VRS) – „rozkład nie został jeszcze opublikowany”**: plik VRS kończy się 12.12.2026 (zmiana rozkładu 13.12), `opEnd` KVB = 20261212 –
-  to prawidłowy komunikat. KVB nie ma w nv_free z gtfs.de (sprawdzone) – nowy rozkład przyjdzie sam z kolejną wersją pliku VRS.
+  to prawidłowy komunikat. POPRAWKA 24.12: linie KVB SĄ w nv_free z gtfs.de (pod związkiem
+  „Verkehrsverbund Rhein-Sieg”, nie pod KVB) – stamtąd rozkład, gdy plik VRS jest nieaktualny (niżej).
 - **Koraliki – odgałęzienia wariantów**: jak na schematach przewoźników – własny tor `KVO` niżej, ukośne zjazdy z zaokrągleniem, nazwy przystanków
   odgałęzienia POD torem (tym samym skosem, `text-anchor=end`); ich długość nie liczy się do wysokości nazw nad linią, miejsce pod linią `VB`.
 - **Symbole przystanków na mapie**: kwadraty w kolorze rodzaju transportu z białą ikoną z `ICONS` (te same co w sekcjach rozkładów, `SYM_IC`),
@@ -980,3 +981,16 @@
   Nagłówki kolumn: sam rodzaj dnia; daty (`dayDt`) tylko, gdy w tygodniu są dwa rozkłady dla tego samego rodzaju dnia albo ramka „tylko do…” (wymaganie 24.12.2026); żółte kolumny – zawsze z datą.
 - **GZM – autobus zastępczy T-13 doklejony do tramwaju T13** (31.12: 144 kursy zamiast 36; linii T-13 nie było na liście): identyfikator linii (`rk`) gubi znaki spoza
   liter i cyfr. `T-<numer>` ma teraz `gzTz<numer>`. Gdy liczba linii w logu jest mniejsza niż w pliku, sprawdzić zlane oznaczenia. Test: t/gzmid.py KATALOG_GTFS [linie].
+- **PRZEGLĄD DANYCH WSZYSTKICH MIAST (24.12.2026) – rozkład każdej daty zamiast „dni wzorcowych”**: dane trzymały po jednym dniu roboczym / sobocie / niedzieli na tydzień (`w0`, `s0`…), a strona zgadywała
+  z nich resztę dat – stąd wracające błędy. Teraz plik linii ma `d0` i w każdym kierunku `dt` (numer planu dla KAŻDEJ kolejnej daty, −1 = nie jeździ), `est` (dni przewidywane), `end` (ostatni opublikowany dzień); strona:
+  `dtInit`, `planD`, `dtKinds` (rodzaj daty: zwykła / szczególna / piątki / zmiana), klucz planu `d<data>`. Stare klucze zostają tylko dla starszych kopii strony. NIE wracać do zgadywania.
+  - **Koniec pliku przewoźnika w środku tygodnia (Gdańsk 3 bez soboty 9.01 – plik ZTM do czwartku 7.01)**: `day_map` uzupełnia tydzień do niedzieli ostatnim opublikowanym dniem tego samego rodzaju; kolumna z samych
+    takich dni ma ramkę „Rozkład przewidywany – opublikowano do …” (`estTx`). To samo dla dziury w środku pliku (Wejherowo: styczeń) i dni, w których plik ma tylko ślady kursów (progi względem najpełniejszego dnia, nie mediany).
+  - **Plik nieaktualny nie zastępuje dobrego** (`feed_old` w fetch_src): kopia hvv z Mobility Database skończyła się 12.12 i nadpisała zachowaną → Hamburg bez linii; plik VRS też do 12.12 → Kolonia bez linii.
+    Zapas: gtfs.de (`ham_de`, `ham_s` z rv_free – S-Bahn, `kol_de` w de_miasta.py; linie związku z przystankami w mieście).
+  - **Warszawa**: plik zbiorkom.live ma pełne dni tylko do 1.01, dalej po 4 kursy → dni po nim z mkuran.pl na tych samych przystankach (`merge_waw`, `full_until`).
+  - **Poznań**: adres ogólny ZTM oddaje tylko NAJNOWSZY z wielu plików (24.12: plik od 26.12, jeden dzień) → `poz_all` składa wszystkie pliki z listy, każdy dzień z najnowszego, który go ma; plik z dzisiejszym dniem bez przedrostka kursów.
+  - Okno danych kończy się w niedzielę (`WIN_SUN`) – od czwartku kończyło się w środę i ostatni tydzień był bez soboty i niedzieli.
+  - Test: `t/miasto_build.py <miasto> <plik>` (każda linia i data = plik przewoźnika, `bad: 0`; miasta z de_miasta – plik najpierw wyciąć), `t/kopia.py` (kopia strony z tymi danymi), `t/tygdt.js` (A=miasta P=port: każda data dokładnie w jednej
+    kolumnie i z planem tej daty, `bad: 0`; `szczeg`/`zmiany`/`przewid` przejrzeć), `t/tygzrz.js` (zrzuty). Sprawdzone na plikach: wszystkie miasta oprócz Ostrawy, Kilonii i Flensburga (źródło niedostępne z piaskownicy – przez wynik budowania).
+- **Łączenie 2+6 usunięte w Trójmieście** na życzenie (`COMBO_OFF`; także zapisane wcześniej na urządzeniu/koncie; dodane od nowa ręcznie ma `u:1` i jest widoczne). Test: t/combo26.js.

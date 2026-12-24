@@ -2596,7 +2596,12 @@ const fmtX=d=>d?['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piąt
    przy wczytaniu linii (loadRoute → xdNorm); stałe piątki – friOwn */
 const isX=k=>k[0]==='x',isXD=k=>/^x\d{8}$/.test(k||'');
 function xdNorm(L){const D=L.dates;if(!D)return;for(const k of Object.keys(D)){const m=/^x(\d)$/.exec(k);if(!m||!/^\d{8}$/.test(D[k]||'')||D['x'+D[k]])continue;const nk='x'+D[k];D[nk]=D[k];(L.dirs||[]).forEach(d=>{if(d.tp&&d.tp[k]!==undefined)d.tp[nk]=d.tp[k]})}
-  (L.dirs||[]).forEach(d=>d._dt=D)}
+  (L.dirs||[]).forEach(d=>d._dt=D);dtInit(L)}
+/* dt (24.12.2026): dane podają plan KAŻDEJ daty okna (numer planu od dnia d0, -1 – linia nie jeździ) – strona niczego nie dobiera z „wzorcowych” dni;
+   est – dni, których przewoźnik jeszcze nie opublikował (rozkład ostatniego takiego samego dnia). Klucz planu daty: „d<data>”. */
+function dtInit(L){if(!L.d0||!(L.dirs||[]).length||!L.dirs.every(d=>d.dt))return;const n=L.dirs[0].dt.length,b=dAdd(L.d0,n-1),est=new Set(L.est||[]);
+  L.dirs.forEach(d=>{const M=new Map();for(let i=0;i<n;i++)M.set(dAdd(L.d0,i),d.dt[i]);d._d={m:M,a:L.d0,b,est}})}
+const planD=(d,ds)=>{const i=d._d.m.get(ds);return i===undefined||i<0?[]:d.plans[i]};
 /* ---- rozkład tydzień po tygodniu (24.12.2026): kolumny wynikają z KONKRETNYCH dat wybranego tygodnia (poniedziałek – niedziela, od dziś, do końca
    opublikowanego rozkładu), a nie z wzorca okresu – w tygodniu, w którym zostały same święta, nie ma kolumny „Dni robocze”, a 1.01 jest dopiero
    w swoim tygodniu, nie razem z 25.12. Klucz kolumny = rodzaj dnia + pierwsza data (w20261228, h20261227, x20261224) – sam wystarcza do odczytania
@@ -2604,6 +2609,8 @@ function xdNorm(L){const D=L.dates;if(!D)return;for(const k of Object.keys(D)){c
 const isDK=k=>/^[a-z]\d{8}$/.test(k||'');
 const dAdd=(ds,n)=>{const d=dOf(ds);d.setDate(d.getDate()+n);return ymd(d)},monOf=ds=>dAdd(ds,-((dOf(ds).getDay()+6)%7));
 function wkSpan(ds){const W=IDX.weeks||[];if(!W.length)return null;let a=ymd(new Date()),b=W[W.length-1].to;if(a<W[0].from||a>b)a=W[0].from;
+  const X=ds.filter(d=>d&&d.stops);
+  if(X.length&&X.every(d=>d._d)){const e=X.map(d=>d._d.b).sort()[0];if(e<b)b=e;if(a>b)a=X.map(d=>d._d.a).sort()[0];const L=[];for(let m=monOf(a);m<=b;m=dAdd(m,7))L.push(m);return {a,b,L,i:Math.min(WEEK||0,L.length-1)}}
   const E=ds.map(d=>d&&(IDX.opEnd||{})[d._op]).filter(Boolean).sort();if(E.length&&E[0]>=a&&E[0]<b)b=E[0];
   /* (po ostatnim tygodniu z jakimikolwiek kursami linii nic nie wiadomo – Praga: plik kończy się 6.01, choć data końca przewoźnika jest późniejsza) */
   const lw=Math.max(-1,...ds.flatMap(d=>Object.keys(d&&d.tp||{})).map(k=>/^[a-z]\d$/.test(k)?+k[1]:-1));if(lw>=0&&W[lw]&&W[lw].to>=a&&W[lw].to<b)b=W[lw].to;
@@ -2614,13 +2621,43 @@ const planId=a=>{if(!a||!a.length)return 0;let i=PLN.m.get(a);if(i===undefined){
 const bwOf=ds=>(IDX.weeks||[]).findIndex(w=>w.from<=ds&&ds<=w.to);
 /* stałe piątki (Berlin, Hamburg, Warszawa – noc na sobotę): w każdym zwykłym piątku okna osobny rozkład – kolumna „Piątki”, nie dzień szczególny */
 function friOwn(ds){const W=IDX.weeks||[];if(W.length<2)return false;let n=0;for(let x=W[0].from,e=W[W.length-1].to;x<=e;x=dAdd(x,1)){if(dOf(x).getDay()!==5||plainDay(x)!=='w'||x.slice(4)==='1231')continue;if(!ds.some(d=>d&&(d._dt||{})['x'+x]===x))return false;n++}return n>1}
-function planAt(d,ds,t){if(!d.plans)return (d.trips&&d.trips[t])||[];const D=d._dt||{};if(D['x'+ds]===ds)return d.tp&&d.tp['x'+ds]!==undefined?d.plans[d.tp['x'+ds]]:[];
+function planAt(d,ds,t){if(d._d)return planD(d,ds);if(!d.plans)return (d.trips&&d.trips[t])||[];const D=d._dt||{};if(D['x'+ds]===ds)return d.tp&&d.tp['x'+ds]!==undefined?d.plans[d.tp['x'+ds]]:[];
   if(t==='p'){const k=xnKey({dates:D},'p'+bwOf(ds),ds);if(d.tp&&d.tp[k]!==undefined)return d.plans[d.tp[k]]}
   return planOf(d,dayKeyOf(ds,{dates:D,dirs:[d]}))}
 /* kolumny tygodnia: [{k, t – rodzaj dnia, x – dzień szczególny, dates, until – ostatni dzień rozkładu, który zmienia się w środku tygodnia}] */
-function wkCols(ds){ds=ds.filter(d=>d&&d.stops);const P=wkSpan(ds);if(!P||!ds.length)return [];const m=P.L[P.i],G=[],XS=[],fri=friOwn(ds),D=[];
+/* rodzaj każdej daty z danych „dt”: {t, sp}. Święto, 24.12 i 31.12 (dzień wolny z kalendarza) – porównanie z najbliższymi zwykłymi dniami tego rodzaju; zwykły dzień
+   roboczy inny niż dni przed nim i po nim, które są takie same – pojedynczy dzień szczególny (żółty); inny aż do końca albo do następnej zmiany –
+   zmiana rozkładu (druga kolumna i ramka). Piątki inne w każdym tygodniu – kolumna „Piątki”. */
+const isSpec=x=>plainDay(x)==='h'&&dOf(x).getDay()!==0||/^(1224|1231|0101)$/.test(x.slice(4));
+function dtKinds(ds){const a=ds.map(d=>d._d.a).sort().pop(),b=ds.map(d=>d._d.b).sort()[0],K=ds[0]._d.K||(ds[0]._d.K=new Map()),kk=ds.length+'|'+ds.map(d=>DIDS.get(d)||(DIDS.set(d,++DIDN),DIDN)).join();if(K.has(kk))return K.get(kk);
+  const R=new Map(),id=x=>ds.map(d=>planId(planD(d,x))).join(),A=[];for(let x=a;x<=b;x=dAdd(x,1))A.push(x);const I=new Map(A.map(x=>[x,id(x)]));
+  const fw=x=>ds.some(d=>(d._fw||[]).length)&&schoolOff(x);
+  const reg={w:[],f:[],s:[],h:[]};A.forEach(x=>{if(isSpec(x))return;const t=plainDay(x);reg[t==='w'&&fw(x)?'f':t].push(x)});
+  /* piątki */
+  const nf=['w','f'].flatMap(t=>reg[t]),fr=nf.filter(x=>dOf(x).getDay()===5),pv=x=>nf.filter(y=>y!==x&&dOf(y).getDay()!==5&&Math.abs(dOf(y)-dOf(x))<4*864e5+36e5);
+  const fri=fr.length>1&&fr.every(x=>{const n=pv(x);return n.length&&n.every(y=>I.get(y)!==I.get(x))});
+  const near=(l,x)=>{const p=l.filter(y=>y<x).pop(),n=l.find(y=>y>x);return [p,n].filter(Boolean)};
+  A.forEach(x=>{let t=plainDay(x),wd=dOf(x).getDay(),sp=false;if(t==='w'&&fw(x))t='f';
+    if(isSpec(x)){const eq=k=>near(reg[k],x).some(y=>I.get(y)===I.get(x));
+      if(eq(t)||!near(reg[t],x).length)sp=false;
+      else{sp=true;
+        /* (święto w dniu zmiany rozkładu – 168, 6.01.2027: dni robocze przed nim i po nim różne, a następnej niedzieli w danych nie ma albo jest przewidywana) */
+        if(t==='h'&&/^0106$/.test(x.slice(4))){const w=near(reg.w,x),hn=reg.h.find(y=>y>x);if(w.length===2&&I.get(w[0])!==I.get(w[1])&&(!hn||ds.some(d=>d._d.est.has(hn))))sp=false}}}
+    else if(t==='w'||t==='f'){if(fri&&wd===5){R.set(x,{t:'p',sp:false});return}
+      const l=fri?reg[t].filter(y=>dOf(y).getDay()!==5):reg[t],i=l.indexOf(x);let p=i-1,n=i+1;while(p>=0&&I.get(l[p])===I.get(x))p--;while(n<l.length&&I.get(l[n])===I.get(x))n++;
+      const oc=l.filter(y=>I.get(y)===I.get(x));
+      if(oc.length>1&&dOf(oc[oc.length-1])-dOf(oc[0])>=7*864e5-36e5)sp=false;   /* (ten sam plan wraca w kolejnych tygodniach – linia kursująca np. w poniedziałki, środy i piątki – to zwykły rozkład) */
+      else if(p>=0&&n>=l.length&&n-p-1===1&&oc.length===1)sp=true;   /* (inny tylko ostatni dzień danych – nie wiadomo, czy to zmiana na stałe – sama data; Berlin 29.01) */
+      else if(p>=0&&n<l.length&&n-p-1<=3&&I.get(l[p])===I.get(l[n]))sp=true;
+      else if(p>=0&&n<l.length&&n-p-1===1&&l.filter(y=>I.get(y)===I.get(x)).length===1&&(l.filter(y=>I.get(y)===I.get(l[p])).length>1||l.filter(y=>I.get(y)===I.get(l[n])).length>1))sp=l.length>6}
+    R.set(x,{t,sp})});
+  const o={R,I};K.set(kk,o);return o}
+const DIDS=new WeakMap();let DIDN=0;
+function wkCols(ds){ds=ds.filter(d=>d&&d.stops);const P=wkSpan(ds);if(!P||!ds.length)return [];const dtq=ds.every(d=>d._d)?dtKinds(ds):null;const m=P.L[P.i],G=[],XS=[],fri=dtq?false:friOwn(ds),D=[];
   for(let i=0;i<7;i++){const x=dAdd(m,i);if(x>=P.a&&x<=P.b)D.push(x)}
-  D.forEach(x=>{const wi=bwOf(x),wd=dOf(x).getDay();let t=plainDay(x),sp=ds.some(d=>(d._dt||{})['x'+x]===x);
+  if(dtq)D.forEach(x=>{const {t,sp}=dtq.R.get(x),id=dtq.I.get(x);if(sp){XS.push([x,t,id]);return}
+    const g=G.find(g=>g.id===id&&g.t===t);if(g)g.dates.push(x);else G.push({t,id,dates:[x]})});
+  else D.forEach(x=>{const wi=bwOf(x),wd=dOf(x).getDay();let t=plainDay(x),sp=ds.some(d=>(d._dt||{})['x'+x]===x);
     if(t==='w'&&schoolOff(x)&&ds.some(d=>(d._fw||[]).includes(String(wi))))t='f';
     if(t==='w'&&wd===5&&(sp?fri:ds.some(d=>d.tp&&d.tp['p'+wi]!==undefined))){t='p';sp=false}
     const id=ds.map(d=>planId(planAt(d,x,t))).join();
@@ -2633,9 +2670,12 @@ function wkCols(ds){ds=ds.filter(d=>d&&d.stops);const P=wkSpan(ds);if(!P||!ds.le
   XS.forEach(([x,t,id])=>{const g=G.find(g=>g.id===id&&(g.x||g.t===t));if(g){g.dates.push(x);g.dates.sort()}else G.push({t:'x',x:true,id,dates:[x]})});
   const own=new Map();G.forEach(g=>{g.k=g.t+g.dates[0];g.dates.forEach(x=>own.set(x,g))});
   G.forEach(g=>{if(g.t!=='w'&&g.t!=='f')return;const l=g.dates[g.dates.length-1],n=G.filter(o=>o.t===g.t&&o.dates[0]>l&&!/^[0,]*$/.test(o.id)).sort((a,b)=>a.dates[0]<b.dates[0]?-1:1)[0];if(!n)return;
+    if(dtq&&[...dtq.I].some(([y,v])=>y>n.dates[0]&&v===g.id&&dtq.R.get(y).t===g.t)||dtq&&dtq.I.get(dAdd(n.dates[0],-7))===n.id&&!isSpec(dAdd(n.dates[0],-7)))return;   /* (dotychczasowy plan jeszcze wraca – naprzemienne dni, nie zmiana rozkładu) */
     let u=dAdd(n.dates[0],-1);for(let x=dAdd(l,1);x<n.dates[0];x=dAdd(x,1)){const o=own.get(x);if(o&&o.x){u=l;break}
       /* (święto z innymi kursami niż poprzednia niedziela należy już do nowego rozkładu) */
       if(plainDay(x)==='h'){const v=dAdd(x,-dOf(x).getDay()||-7),I=y=>ds.map(d=>planId(planAt(d,y,'h'))).join();if(v>=P.a&&I(v)!==I(x)){u=dAdd(x,-1);break}}}g.until=u});
+  /* (kolumna z samych dni przewidywanych: ramka z ostatnim dniem opublikowanym przez przewoźnika) */
+  if(dtq){const est=x=>ds.some(d=>d._d.est.has(x));G.forEach(g=>{if(!g.dates.every(est))return;let l=null;for(let x=dAdd(g.dates[0],-1);x>=ds[0]._d.a;x=dAdd(x,-1))if(!est(x)){l=x;break}g.est=l||'-'})}
   const R={w:0,f:1,p:2,x:3,s:4,h:5};return G.sort((a,b)=>R[a.t]-R[b.t]||(a.dates[0]<b.dates[0]?-1:1))}
 const DK=ds=>wkCols(ds).map(g=>g.k);
 const grpOf=(k,deps)=>deps&&deps._xm&&deps._xm[k]||{t:k[0],dates:[k.slice(1)]};
@@ -2648,7 +2688,9 @@ const untilTx=u=>`Rozkład obowiązuje tylko do ${UN_D[dOf(u).getDay()]}, ${+u.s
 /* (daty tylko przy odstępstwie: gdy w tygodniu są dwa rozkłady dla tego samego rodzaju dnia – inaczej wystarczy „Dni robocze”, „Soboty”…; wymaganie 24.12.2026) */
 const dayDt=(k,deps)=>k[0]==='x'||!(grpOf(k,deps).until||Object.keys(deps).some(q=>q!==k&&q[0]===k[0]&&isDK(q)&&deps[q]&&deps[q].length))?'':dmList(grpOf(k,deps).dates);
 const dayHd=(k,deps)=>{const t=dayDt(k,deps);return `<span class="dl">${esc(dayLbl(k,deps))}</span>${t?`<small class="dd">${t}</small>`:''}`};
-const dayUn=(k,deps)=>{const u=grpOf(k,deps).until;return u?`<div class="untl" role="note">${esc(untilTx(u))}</div>`:Object.keys(deps).some(q=>grpOf(q,deps).until)?'<div class="untl no"></div>':''};
+const estTx=u=>u==='-'?'Rozkład przewidywany':`Rozkład przewidywany – opublikowano do ${UN_D[dOf(u).getDay()]}, ${+u.slice(6)}\u00a0${UN_M[+u.slice(4,6)-1]}`;
+const unTx=g=>g.est?estTx(g.est):g.until?untilTx(g.until):'';
+const dayUn=(k,deps)=>{const u=unTx(grpOf(k,deps));return u?`<div class="untl" role="note">${esc(u)}</div>`:Object.keys(deps).some(q=>unTx(grpOf(q,deps)))?'<div class="untl no"></div>':''};
 const xName=k=>fmtX(k.slice(1));
 /* typ dnia, który wynikałby z samego kalendarza (kolumna zwykła dla tej daty) */
 const plainDay=ds=>{const d=dOf(ds);return d.getDay()===0||isHoliday(ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6))?'h':d.getDay()===6?'s':'w'};
@@ -2733,8 +2775,8 @@ function trS(t){
     else if(x=/^Pokaż wszystkie linie: (.+)$/.exec(c))r=trS('Pokaż wszystkie linie')+': '+trS(x[1]);
     else if(x=/^Nie ma linii (.+?) we? \S.*$/.exec(c))r=({en:'There is no line $ here',de:'Hier gibt es keine Linie $',sk:'Linka $ tu nepremáva',cs:'Linka $ tu nejezdí',nl:'Lijn $ rijdt hier niet',no:'Linje $ går ikke her'})[LANG].replace('$',x[1]);
     else if(x=/^(jutro, )?([a-ząćęłńóśźż]+) (\d\d\.\d\d(?:\.\d{4})?)$/i.exec(c)){const i=wd(x[2].toLowerCase());if(i>=0){let n=I18N.wd[LANG][i];if(/^[A-ZŚŻ]/.test(x[2]))n=n[0].toUpperCase()+n.slice(1);r=(x[1]?W.tom+', ':'')+n+' '+x[3]}}
-    else if((x=/^Rozkład obowiązuje tylko do (\S+), (\d+)\s(\S+)$/.exec(c))&&UN_M.includes(x[3])){const mi=UN_M.indexOf(x[3]),wi=UN_D.indexOf(x[1]);let y=new Date().getFullYear(),q;for(let i=0;i<8;i++){q=new Date(y-1+i,mi,+x[2]);if(q.getDay()===wi&&q>Date.now()-6e9)break}
-      r=({en:'Timetable valid only until $',de:'Fahrplan gültig nur bis $',sk:'Koniec platnosti cestovného poriadku: $',cs:'Konec platnosti jízdního řádu: $',nl:'Dienstregeling alleen geldig tot en met $',no:'Rutetabellen gjelder bare til og med $'})[LANG].replace('$',new Intl.DateTimeFormat({en:'en-GB',no:'nb'}[LANG]||LANG,{weekday:'long',day:'numeric',month:'long'}).format(q))}
+    else if((x=/^Rozkład (?:obowiązuje tylko|przewidywany – opublikowano) do (\S+), (\d+)\s(\S+)$/.exec(c))&&UN_M.includes(x[3])){const ES=c.includes('przewidywany');const mi=UN_M.indexOf(x[3]),wi=UN_D.indexOf(x[1]);let y=new Date().getFullYear(),q;for(let i=0;i<8;i++){q=new Date(y-1+i,mi,+x[2]);if(q.getDay()===wi&&q>Date.now()-6e9)break}
+      r=(ES?{en:'Expected timetable – published until $',de:'Voraussichtlicher Fahrplan – veröffentlicht bis $',sk:'Predpokladaný poriadok – zverejnený do: $',cs:'Předpokládaný řád – zveřejněn do: $',nl:'Verwachte dienstregeling – gepubliceerd tot en met $',no:'Forventet rutetabell – publisert til og med $'}:{en:'Timetable valid only until $',de:'Fahrplan gültig nur bis $',sk:'Koniec platnosti cestovného poriadku: $',cs:'Konec platnosti jízdního řádu: $',nl:'Dienstregeling alleen geldig tot en met $',no:'Rutetabellen gjelder bare til og med $'})[LANG].replace('$',new Intl.DateTimeFormat({en:'en-GB',no:'nb'}[LANG]||LANG,{weekday:'long',day:'numeric',month:'long'}).format(q))}
     else if(x=/^Kurs do: (.+?)(?: przez: (.+))?$/.exec(c))r=W.to+': '+x[1]+(x[2]?' '+W.via+': '+x[2]:'');
     else if(x=/^Dalej jako linia (\S+) do: (.+)$/.exec(c))r=({en:'Continues as line $ to',de:'Weiter als Linie $ nach',sk:'Ďalej ako linka $ do',cs:'Dále jako linka $ do',nl:'Rijdt verder als lijn $ naar',no:'Fortsetter som linje $ til'})[LANG].replace('$',x[1])+': '+x[2];
     else if(x=/^Odjazd z przystanku (.+)$/i.exec(c))r=({en:'Departure from stop $',de:'Abfahrt von der Haltestelle $',sk:'Odchod zo zastávky $',cs:'Odjezd ze zastávky $',nl:'Vertrek vanaf halte $',no:'Avgang fra holdeplass $'})[LANG].replace('$',()=>x[1]);
@@ -2902,7 +2944,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798120383;
+const APP_BUILD=1798122307;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -2973,7 +3015,10 @@ let custom=store.get('ztm.custom',[]);
 //  bo numery linii powtarzają się w innych miastach i łączenie 2+6 z Gdańska pojawiało się też w Nowym Sączu)
 const comboScope=(c=city)=>['gda','sop','gdy','all'].includes(c)?'tri':c;
 const cuL=g=>Array.isArray(g)?g:(g&&g.l)||[],cuC=g=>Array.isArray(g)?'tri':g&&g.c;
-const cuHere=g=>cuC(g)===comboScope();
+// (łączenia usunięte z listy na życzenie (24.12.2026): 2+6 w Trójmieście – gotowe i wcześniej zapisane; dodane od nowa ręcznie (u:1) zostaje)
+const COMBO_OFF={tri:['2+6']};
+const comboOff=l=>(COMBO_OFF[comboScope()]||[]).includes([...l].sort().join('+'));
+const cuHere=g=>cuC(g)===comboScope()&&!((!g||!g.u)&&comboOff(cuL(g)));
 const app=document.getElementById('app');
 
 async function loadRoute(id){
@@ -3096,7 +3141,7 @@ function openComboDlg(){let d=document.getElementById('coDlg');if(d)d.remove();
   const mine=()=>{const box=d.querySelector('#coMine');box.innerHTML='';const m=custom.map((g,i)=>[cuL(g),i,g]).filter(([l,i,g])=>cuHere(g)&&l.some(n=>BYNAME[n]&&inCity(BYNAME[n])));
     if(!m.length)box.innerHTML='<p class="hint">Nie masz jeszcze własnych łączeń.</p>';m.forEach(([g,i])=>{const el=groupEl(g,i);el.querySelector('.x').addEventListener('click',()=>setTimeout(mine,0));box.appendChild(el)})};
   const save=(ok,msgEl)=>{const key=[...ok].sort().join('+');if(custom.some(g=>cuHere(g)&&[...cuL(g)].sort().join('+')===key)){msgEl.textContent='To łączenie już jest na liście.';return}
-    custom.push({c:comboScope(),l:ok});store.set('ztm.custom',custom);renderGroups();mine();msgEl.textContent='Zapisano łączenie '+ok.sort(lineAsc).join(' + ')+'.'};
+    custom.push(comboOff(ok)?{c:comboScope(),l:ok,u:1}:{c:comboScope(),l:ok});store.set('ztm.custom',custom);renderGroups();mine();msgEl.textContent='Zapisano łączenie '+ok.sort(lineAsc).join(' + ')+'.'};
   const inp=d.querySelector('#coIn'),msg=d.querySelector('#coMsg');
   const add=()=>{const {ok,bad}=parseLines(inp.value);
     if(bad.length){msg.textContent='';return}
@@ -3218,7 +3263,7 @@ function renderGroups(){
   const num=n=>parseInt(n.replace(/\D/g,''))||0;
   // (łączenia dodane ręcznie razem z gotowymi, w tym samym porządku i bez osobnego nagłówka; powtórzone – raz)
   const mine=custom.filter(cuHere).map(cuL).filter(g=>g.length>1&&g.every(n=>BYNAME[n]&&inCity(BYNAME[n]))).map(g=>[...g].sort(lineAsc)),isMine=new Set(mine.map(g=>g.join('+'))),seen=new Set();
-  [...tr,...v].map(g=>[...g].sort(lineAsc)).concat(mine).filter(g=>{const k=g.join('+');if(seen.has(k))return false;seen.add(k);return true})
+  [...tr,...v].filter(g=>!comboOff(g)).map(g=>[...g].sort(lineAsc)).concat(mine).filter(g=>{const k=g.join('+');if(seen.has(k))return false;seen.add(k);return true})
     .sort((a,b)=>rank(a)-rank(b)||num(a[0])-num(b[0])||a[0].localeCompare(b[0],'pl')||a.length-b.length)
     .forEach(g=>{if(isMine.has(g.join('+'))){box.appendChild(groupEl(g));return}const ok=comboOkKnown(g);if(ok===false)return;const el=groupEl(g);box.appendChild(el);if(ok===undefined)comboOk(g).then(y=>{if(!y)el.remove()})});
   // (fewer than two lines in the city – e.g. a NetworkMaker network just begun: nothing to combine, no section)
@@ -3959,7 +4004,7 @@ function sheetHTML(S){
     const fq=S.rs.length===1?freqHours(S.rs[0],S.cols[k]):null;
     const rows=H.map(h=>`<tr><th>${h%24}</th><td>${fq&&(fq[h]||allDay&&fq[h+24])?`<span>co ok. ${fq[h]||fq[h+24]} min</span>`:(by[h]||[]).map(x=>`<span${x.tw&&!S.noNotes?` class="tw tw${x.tw}"`:''}>${String(x.t%60).padStart(2,'0')}${x.lt&&!S.noNotes?'<sup>'+x.lt+'</sup>':''}${x.ln&&!S.noLines?`<sub style="color:${x.lc}">${esc(x.ln)}</sub>`:''}</span>`).join('')}</td></tr>`).join('');
     const empty=!S.cols[k].length?`<tr><td colspan="2" class="psnone">${esc(emptyMsg(k,S.ops,false))}</td></tr>`:'';
-    return `<div class="psc${dark?' dark':''}${isX(k)?' xcol':''}"><div class="psch">${CLOCK}<span>${dayLbl(k,S.cols)}${dayDt(k,S.cols)?`<small>${dayDt(k,S.cols)}</small>`:''}</span></div><table>${empty||rows}</table>${grpOf(k,S.cols).until?`<div class="psxn psun">${esc(untilTx(grpOf(k,S.cols).until))}</div>`:''}${isX(k)?`<div class="psxn">${grpOf(k,S.cols).dates.length>1?'W te dni':'W ten dzień'} dla linii obowiązuje specjalny rozkład jazdy</div>`:''}</div>`};
+    return `<div class="psc${dark?' dark':''}${isX(k)?' xcol':''}"><div class="psch">${CLOCK}<span>${dayLbl(k,S.cols)}${dayDt(k,S.cols)?`<small>${dayDt(k,S.cols)}</small>`:''}</span></div><table>${empty||rows}</table>${unTx(grpOf(k,S.cols))?`<div class="psxn psun">${esc(unTx(grpOf(k,S.cols)))}</div>`:''}${isX(k)?`<div class="psxn">${grpOf(k,S.cols).dates.length>1?'W te dni':'W ten dzień'} dla linii obowiązuje specjalny rozkład jazdy</div>`:''}</div>`};
   // szerokość kolumn dni według potrzeb: najdłuższa godzina (minuty z oznaczeniami) i nagłówek – dzień z dużą liczbą kursów dostaje
   // więcej miejsca kosztem dni z małą (mniej minut zawiniętych do drugiego wiersza); jednostka ≈ wysokość czcionki
   const colW=ds=>ds.map(k=>{const by={};S.cols[k].forEach(x=>{const h=allDay?Math.floor(x.t/60)%24:Math.floor(x.t/60);by[h]=(by[h]||0)+2.05+(x.lt&&!S.noNotes?.45:0)+(x.ln&&!S.noLines?.75:0)});
@@ -9411,7 +9456,8 @@ function winDays(){const W=IDX.weeks||[];const out=[];if(!W.length)return out;co
     out.push({ds,label:i===0?'Dzisiaj':(i===1?'jutro, ':'')+WD[d.getDay()]+' '+ds.slice(6)+'.'+ds.slice(4,6)})}
   return out}
 // the plan key of a route for a date: w/s/h + week, or x + week when the line has a special timetable that day
-function dayKeyOf(ds,L){const W=IDX.weeks||[];const wi=W.findIndex(w=>w.from<=ds&&ds<=w.to);if(wi<0)return null;
+function dayKeyOf(ds,L){if(L&&L.dirs&&L.dirs[0]&&L.dirs[0]._d){const q=L.dirs[0]._d;return ds>=q.a&&ds<=q.b?'d'+ds:null}
+  const W=IDX.weeks||[];const wi=W.findIndex(w=>w.from<=ds&&ds<=w.to);if(wi<0)return null;
   const d=dOf(ds),iso=ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6);
   if(L&&L.dates&&L.dates.nd&&L.dates.nd.includes(ds))return 'n0';   /* (dzień, w którym linia nie jeździ, choć w inne dni tego rodzaju tak – bez kursów) */
   if(L&&L.dates){const xd=L.dates['x'+ds];if(xd)return /^\d{8}$/.test(xd)?'x'+ds:xd;if(L.dates['x'+wi]===ds)return 'x'+wi}
@@ -9425,7 +9471,7 @@ function xnKey(L,k,ds){const m=/^([a-z])(\d+)$/.exec(k||'');if(!m||!L||!L.dates)
 // (plan dnia po kluczu; rozkład bez bieżącego tygodnia – np. Bratysława, gdy nowy rozkład obowiązuje od jutra – bierze ten sam
 // typ dnia z najbliższego tygodnia, który w danych jest)
 const tpKey=(d,k)=>{if(!d.tp||!k||d.tp[k]!==undefined||isXD(k))return k;if(d._xw&&d._xw.includes(k.slice(1)))return k;if(Object.keys(d.tp).some(x=>x.slice(1)===k.slice(1)))return k;for(let w=+k.slice(1)+1;w<=k.slice(1)*1+6;w++)if(d.tp[k[0]+w]!==undefined)return k[0]+w;return k};
-const planOf=(d,k)=>{if(k&&k[0]==='@'){const [ds,fb]=k.slice(1).split('|');k=dayKeyOf(ds,{dates:d._dt||{},dirs:[d]})||fb}k=tpKey(d,k);return d.plans&&d.tp&&k&&d.tp[k]!==undefined?d.plans[d.tp[k]]:[]};
+const planOf=(d,k)=>{if(k&&k[0]==='@'){const [ds,fb]=k.slice(1).split('|');k=dayKeyOf(ds,{dates:d._dt||{},dirs:[d]})||(d._d?'':fb)}if(d._d&&k&&k[0]==='d')return planD(d,k.slice(1));k=tpKey(d,k);return d.plans&&d.tp&&k&&d.tp[k]!==undefined?d.plans[d.tp[k]]:[]};
 const daySelect=(sel,cur)=>{const D=winDays();sel.innerHTML=D.map(x=>`<option value="${x.ds}"${x.ds===cur?' selected':''}>${esc(x.label)}</option>`).join('');return sel.value};
 const cityLines=()=>IDX.routes.filter(inCity).map(r=>r.n).filter((n,i,a)=>a.indexOf(n)===i).sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));
 const lineIn=n=>{const r=BYNAME[n];return r&&inCity(r)?r:IDX.routes.find(x=>x.n===n&&inCity(x))};

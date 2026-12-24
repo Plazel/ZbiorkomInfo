@@ -35,6 +35,14 @@ CITIES = {
     'kie': {'agencies': {'601', '1150'}, 'stop_prefix': None},
     'ffm': {'agencies': None, 'stop_prefix': None, 'agency_name': ('traffiQ',)},   # (gtfs.de: traffiQ – sieć miejska Frankfurtu nad Menem; numer agencji bywa inny – zapasowo po nazwie)
 }
+# zapasowo z ogólnoniemieckiego gtfs.de, gdy plik hvv / VRS jest niedostępny albo się skończył: linie związku, które mają w mieście
+# co najmniej podaną część przystanków (nazwa stacji nadrzędnej zaczyna się od miasta)
+CITIES['ham_de'] = {'agencies': None, 'stop_prefix': None, 'agency_name': ('Hamburger Verkehrsverbund',), 'town': ('Hamburg', .1), 'types': {'1': '402', '4': '1200'},
+                    'route': lambda r: re.fullmatch(r'\d{1,3}(\(Shuttle\))?|[UXS]\d{1,2}', r['route_short_name'].strip())}
+# (S-Bahn Hamburg jest w osobnym pliku kolejowym gtfs.de – rv_free)
+CITIES['ham_s'] = {'agencies': None, 'stop_prefix': None, 'agency_name': ('S-Bahn Hamburg',), 'types': {'2': '109'}}
+CITIES['kol_de'] = {'agencies': None, 'stop_prefix': None, 'agency_name': ('Verkehrsverbund Rhein-Sieg',), 'town': ('Köln', .25),
+                    'route': lambda r: re.fullmatch(r'\d{1,2}|1\d\d', r['route_short_name'].strip())}
 HVV_SEARCH = ('https://suche.transparenz.hamburg.de/api/3/action/package_search?q=hvv%20Rohdaten%20GTFS'
               '&sort=metadata_modified%20desc&rows=5')
 
@@ -64,13 +72,14 @@ def cut(src_zip, out, area, log=print):
         C = dict(C, agencies={a['agency_id'] for a in rd('agency.txt') if a.get('agency_name', '').strip() in C['agency_name'] or a.get('agency_id') == 'JDFA-61974757-1'})
     routes = [r for r in rd('routes.txt') if (C['agencies'] is None or r.get('agency_id') in C['agencies']) and (not C.get('route') or C['route'](r))]
     rids = {r['route_id'] for r in routes}
+    for r in routes: r['route_type'] = C.get('types', {}).get(r['route_type'], r['route_type'])
     trips = [t for t in rd('trips.txt') if t['route_id'] in rids]
     tids = {t['trip_id'] for t in trips}
     # the stop times of those trips (read once: the file is big)
     st_path = os.path.join(out, 'stop_times.txt'); used = set(); trip_stops = {}
     with z.open('stop_times.txt') as fh:
         r_ = csv.reader(io.TextIOWrapper(fh, encoding='utf-8-sig')); hdr = next(r_); it = hdr.index('trip_id'); isd = hdr.index('stop_id')
-        if not C['stop_prefix']:   # (bez wyboru po przystankach: zapis od razu, bez trzymania wierszy w pamięci – pliki krajowe mają ponad 1 GB)
+        if not C['stop_prefix'] and not C.get('town'):   # (bez wyboru po przystankach: zapis od razu, bez trzymania wierszy w pamięci – pliki krajowe mają ponad 1 GB)
             used = set()
             with open(st_path, 'w', encoding='utf-8', newline='') as f:
                 w = csv.writer(f); w.writerow(hdr)
@@ -85,6 +94,13 @@ def cut(src_zip, out, area, log=print):
         keep_r = {t['route_id'] for t in trips if t['trip_id'] in inside}
         routes = [r for r in routes if r['route_id'] in keep_r]; rids = keep_r
         trips = [t for t in trips if t['route_id'] in rids]; tids = {t['trip_id'] for t in trips}
+        rows = [row for row in rows if row[it] in tids]
+    if C.get('town'):   # (gtfs.de: miasto po nazwie stacji nadrzędnej; linia zostaje, gdy ma w nim dość przystanków)
+        nm = {s['stop_id']: (s['stop_name'], s.get('parent_station')) for s in rd('stops.txt')}; town, frac = C['town']
+        inn = lambda s: (nm.get(nm[s][1]) or nm[s])[0].startswith(town); rs_ = collections.defaultdict(set); of = {t['trip_id']: t['route_id'] for t in trips}
+        for row in rows: rs_[of[row[it]]].add(row[isd])
+        rids = {k for k, v in rs_.items() if sum(map(inn, v)) >= frac * len(v)}
+        routes = [r for r in routes if r['route_id'] in rids]; trips = [t for t in trips if t['route_id'] in rids]; tids = {t['trip_id'] for t in trips}
         rows = [row for row in rows if row[it] in tids]
     if rows is not None:
         with open(st_path, 'w', encoding='utf-8', newline='') as f:

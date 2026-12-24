@@ -1,0 +1,5 @@
+// łączenie 2+6 usunięte w Trójmieście (gotowe, zapisane po staremu i po nowemu), dodane od nowa – widoczne. NODE_PATH=$(npm root -g) P=8765
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),P=process.env.P||8765;
+for(const c of ['gda','all','sop'])for(const cu of [[],[['2','6'],['3','5']],[{c:'tri',l:['6','2']}],[{c:'tri',l:['2','6'],u:1}]]){const p=await (await b.newContext({timezoneId:'Europe/Warsaw',serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.addInitScript(v=>localStorage.setItem('ztm.custom',JSON.stringify(v)),cu);await p.goto(`http://localhost:${P}/?miasto=${c}`,{waitUntil:'domcontentloaded'});await p.waitForSelector('#groups .group',{state:'attached',timeout:30000});await p.waitForTimeout(1500);
+const g=await p.$$eval('#groups .glink',x=>x.map(a=>a.title.split(': ').pop()));console.log(c,JSON.stringify(cu),'łączeń',g.length,'2+6:',g.includes('2 + 6'),er.join('|'));await p.close()}await b.close()})()
