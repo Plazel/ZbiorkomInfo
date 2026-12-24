@@ -63,10 +63,11 @@ def _days(z):
     return set().union(*(sv[k] for k in used if k in sv)) if used else set()
 
 
-def build(dest, cache_dir=None, log=print, rt_dir=None):
+def build(dest, cache_dir=None, log=print, rt_dir=None, prev=None):
     """pobiera, wybiera i łączy pliki; zwraca True, gdy w dest jest gotowy katalog GTFS. rt_dir: katalog na pliki do indeksu kursów
     na żywo (rtindex.py) – każdy plik obejmujący wczoraj, dziś lub jutro osobno i bez zmian identyfikatorów (GTFS-RT podaje oryginalne
-    trip_id), oraz wersja tymczasowa"""
+    trip_id), oraz wersja tymczasowa. prev: wynik poprzedniego budowania (ZIP) – dni, których portal jeszcze nie wystawił: po północy usuwa
+    wszystkie pliki i dodaje nowe po jednym co ok. 45 min, więc przez większość dnia zbiór kończy się po kilku dniach"""
     urls = resources()
     if not urls: raise RuntimeError('brak plików ZIP w zbiorze GZM')
     zips = []
@@ -82,6 +83,12 @@ def build(dest, cache_dir=None, log=print, rt_dir=None):
             if d >= t0: own[d] = i
     if not own: raise RuntimeError('GZM: żaden plik nie obejmuje dni od dziś')
     pick = [(i, zips[i][1], {d for d, k in own.items() if k == i}) for i in sorted(set(own.values()))]
+    # (poprzednia kopia tylko dla dni, których nie ma żaden plik portalu – na końcu, więc nazwy i położenia przystanków z nowych plików wygrywają)
+    try:
+        if prev and os.path.exists(prev):
+            zp = zipfile.ZipFile(io.BytesIO(open(prev, 'rb').read())); od = {d for d in _days(zp) if d >= t0} - set(own)
+            if od: pick.append((-1, zp, od)); log('GZM: %d dni z poprzedniej kopii (%s–%s) – portal jeszcze ich nie wystawił' % (len(od), min(od).strftime('%d.%m'), max(od).strftime('%d.%m')))
+    except Exception as e: log('GZM: poprzednia kopia pominięta (%s)' % e)
     if rt_dir:
         today = datetime.date.today(); want = {today + datetime.timedelta(days=i) for i in (-1, 0, 1)}
         n = 0
@@ -100,7 +107,7 @@ def build(dest, cache_dir=None, log=print, rt_dir=None):
                 n += 1
         except Exception as e: log('GZM: wersja tymczasowa do GTFS-RT pominięta (%s)' % e)
         log('GZM: %d plików do indeksu kursów na żywo' % n)
-    log('GZM: %d z %d plików (%s)' % (len(pick), len(zips), min(own).strftime('%d.%m') + '–' + max(own).strftime('%d.%m') + ', dni: %d' % len(own)))
+    log('GZM: %d z %d plików (%s)' % (len(set(own.values())), len(zips), min(own).strftime('%d.%m') + '–' + max(own).strftime('%d.%m') + ', dni: %d' % len(own)))
     os.makedirs(dest, exist_ok=True)
     W = {}
     def out(name, fields):
@@ -112,18 +119,18 @@ def build(dest, cache_dir=None, log=print, rt_dir=None):
     seen = {'stops': set(), 'routes': set(), 'shapes': set()}
     T = {}   # treść kursu + który z kolei taki sam w dniu → [wiersz trips.txt, wiersze stop_times.txt, daty]
     for fi, (i, z, own_d) in enumerate(pick):
-        P = 'f%d_' % i
+        P = 'f%d_' % i if i >= 0 else 'p'; pn = 0
         ext = {r['route_id']: r.get('route_type_1', '') for r in _rows(z, 'routes_ext.txt')}
         for name, key in (('stops.txt', 'stops'), ('routes.txt', 'routes')):
             rows = _rows(z, name)
             if not rows: continue
-            fields = list(rows[0].keys()) + (['route_type_1'] if name == 'routes.txt' else [])
+            fields = list(rows[0].keys()) + (['route_type_1'] if name == 'routes.txt' and 'route_type_1' not in rows[0] else [])
             w = out(name, fields)
             idk = 'stop_id' if key == 'stops' else 'route_id'
             for r in rows:
                 if r[idk] in seen[key]: continue
                 seen[key].add(r[idk])
-                if name == 'routes.txt': r['route_type_1'] = ext.get(r['route_id'], '')
+                if name == 'routes.txt': r['route_type_1'] = ext.get(r['route_id'], '') or r.get('route_type_1') or ''
                 w.writerow(r)
         if fi == 0:
             for name in ('agency.txt', 'feed_info.txt'):
@@ -141,12 +148,13 @@ def build(dest, cache_dir=None, log=print, rt_dir=None):
                 if r[it] in tr: st.setdefault(r[it], []).append('\t'.join(r[k] if k is not None and k != it else '' for k in pos))
         cnt = collections.Counter()
         for tid, rows in st.items():
+            if i < 0: pn += 1   # (kursy z kopii numerowane od nowa – inaczej przedrostki rosłyby z każdym budowaniem i mogły się powtórzyć)
             t = tr[tid]; body = '\n'.join(rows)
             key = (t['route_id'], t.get('direction_id'), t.get('shape_id'), t.get('trip_headsign'), hashlib.md5(body.encode()).digest())
             for d in sd[t['service_id']]:
                 n = cnt[key, d]; cnt[key, d] += 1
                 e = T.get(key + (n,))
-                if e is None: e = T[key + (n,)] = [dict(t, trip_id='%s%s%s' % (P, tid, '_%d' % n if n else '')), body, set()]
+                if e is None: e = T[key + (n,)] = [dict(t, trip_id='%s%s%s' % (P, tid if i >= 0 else pn, '_%d' % n if n else '')), body, set()]
                 e[2].add(d)
         if 'shapes.txt' in z.namelist():
             rd = csv.DictReader(io.TextIOWrapper(z.open('shapes.txt'), 'utf-8-sig'))

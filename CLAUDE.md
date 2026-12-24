@@ -954,7 +954,8 @@
   [linie] (wszystkie linie: „gorzej: 0”), t/peron3.js.
 - **Kraniec obsługiwany z dwóch słupków = jeden wiersz „01 / 02”** (decyzja użytkownika 24.12.2026; dwa wiersze sugerowały, że tramwaj staje na 02 i potem na 01):
   `endTw(d)` (wiersz drugiego słupka → kraniec; tylko sąsiednie wiersze, nie pętle, nie linie w dwóch częściach), `twNum` (numery), `depsTw` (wspólny rozkład),
-  uwaga przy kursach „Odjazd z przystanku Brzeźno Dom Zdrojowy 02” (`twText`, w `noteOf` przez `x.tw`; gdy odjazdy są tylko z drugiego słupka – bez litery, `twAll`).
+  kursy z drugiego słupka BEZ litery – godzina na pastelowym tle (`span.tw`, `--tw1/--tw2`, także na wydruku), w uwagach próbka tła i „Odjazd z przystanku Brzeźno Dom
+  Zdrojowy 02” (`twMarks`, `twText`; gdy odjazdy są tylko z drugiego słupka – sama uwaga, `twAll`).
   Kraniec, na którym kursy podstawowe kończą: wiersz otwiera odjazdy wariantu, cel w nagłówku i minuty z `twBest`. `departures()` zostaje dla JEDNEGO słupka (łączenie
   linii, eksport zbiorczy – arkusz na każdy słupek). Adres drugiego słupka (#t3-0-7) otwiera wspólny rozkład. Test: t/slupki2.js (CZ=0/3…2/3, wszystkie linie), t/slupki3.js.
 - **Przeciągnięcie w dół w Rozkładach = przeładowanie całej strony z najnowszą wersją** (wymaganie 24.12.2026; `reAll` w gestTest): wcześniej strona przeładowywała się tylko
@@ -962,3 +963,10 @@
   nowsza wersja → okienko aktualizacji i przeładowanie z wyczyszczoną pamięcią, ta sama → zwykłe przeładowanie, brak połączenia („off”) → bez przeładowania, odświeżany widok.
   WYŁĄCZNIE na ekranie wyboru linii (`#app>#board`) – na stronie linii, przystanku i łączenia gestu nie ma (wymaganie 24.12.2026); odświeżanie wbudowane
   w przeglądarkę wyłączone (`html{overscroll-behavior-y:none}` w gestTest). Odjazdy i Aktualności – jak dotąd odświeżana tylko treść. Test: t/ptrupd.js; sam gest: t/dfind.js (G=1).
+- **Kolumna dnia szczególnego (24.12…) tylko na części przystanków**: `dropSameX` porównywał odjazdy z jednego przystanku – tam, gdzie godziny były jak w niedzielę, kolumna znikała.
+  Rozkład szczególny obowiązuje na całej trasie (wymaganie 24.12.2026): o kolumnie i łączeniu takich samych dni decyduje rozkład całej linii w obu kierunkach (`lineSig`).
+  Test: t/slupki4.js (A=miasto, CZ=k/n) – „rozne” puste.
+- **„Zniknął wybór okresu” (24.12.2026) – to nie błąd**: wybór jest tylko, gdy w danych są co najmniej 2 różne zwykłe rozkłady (`periodsOf`). Do 22.12 były (nowy rozkład od 23.12, a święto 26.12 udawało
+  zwykłą sobotę); plik ZTM Gdańsk obejmuje 23.12–6.01 i zwykły rozkład zmieniają w nim tylko 127, 199, 269, 512 (od 4.01) – te linie wybór mają. Sprawdzać na pliku źródłowym, dzień po dniu.
+- **GZM – po północy portal ma tylko kilka dni** (usuwa wszystkie pliki i wystawia nowe po jednym co ~45 min, komplet ok. południa) → 24.12 zniknęło ~20 linii. `gzm_gtfs.build(prev=…)`: dni, których
+  portal jeszcze nie ma, z poprzedniego wyniku (cache/zrodla/gzm.zip). Test: t/gzmprev.py RRRRMMDD N (część + kopia = pełny zbiór).
