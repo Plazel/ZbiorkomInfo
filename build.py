@@ -476,10 +476,44 @@ def _psig(it):
 
 
 REQ_NAMED = set()   # stops on request known only from their names (Łódź's "NŻ": filled where the city's stops are read)
+def orient_dirs(tl):
+    """Kierunek kursu z pliku przewoźnika bywa błędny (Gdańsk 3: kursy Łostowice → Nowy Port Zajezdnia jako „do Łostowic”; Wrocław 15:
+    pół na pół w obu kierunkach): każdy przebieg porównany z najczęstszym po kolejności nazw przystanków. Zmieniane tylko przebiegi
+    jednoznaczne (≥ 3 pary przystanków, ≥ 80 % zgodnie); linie okrężne, krótkie i tylko z jednym kierunkiem – bez zmian."""
+    if {it[2] for it in tl} != {'0', '1'}: return tl, 0
+    cnt = collections.Counter(); names = {}
+    for it in tl: cnt[(tuple(x[0] for x in it[3]), it[2])] += 1
+    by = collections.Counter()
+    for (p, d), c in cnt.items(): by[p] += c; names[p] = [STOPS[x][0] for x in p]
+    ref = names[max(by, key=lambda p: (by[p] * len(p), p))]
+    if ref[0] == ref[-1]: return tl, 0
+    rc = collections.Counter(ref); pos = {n: i for i, n in enumerate(ref) if rc[n] == 1}
+    if len(pos) < .7 * len(ref): return tl, 0
+    way = {}
+    for p, nm in names.items():
+        c = collections.Counter(nm); q = [pos[n] for n in nm if n in pos and c[n] == 1]
+        up = sum(b > a for a, b in zip(q, q[1:])); dn = len(q) - 1 - up
+        if nm[0] != nm[-1] and up + dn >= 3 and max(up, dn) >= .8 * (up + dn): way[p] = up > dn
+    if len(set(way.values())) < 2: return tl, 0
+    same = sum(c for (p, d), c in cnt.items() if p in way and way[p] == (d == '0')); al = sum(c for (p, d), c in cnt.items() if p in way)
+    fwd = '0' if same * 2 >= al else '1'; bwd = '1' if fwd == '0' else '0'   # (numeracja kierunków, która zmienia najmniej kursów)
+    out = []; n = 0
+    for it in tl:
+        p = tuple(x[0] for x in it[3]); d = it[2] if p not in way else fwd if way[p] else bwd
+        n += d != it[2]; out.append(it if d == it[2] else it[:2] + (d,) + it[3:])
+    return out, n
+
+
 def build_routes(groups, meta_of):
     """groups: {route_key: [(day, lf, dir, rows)]} rows=[(sid, minute, pickup, drop)]"""
     for v in STOPS.values():   # (double spaces in a feed's names: "Kaliskiego  - Akademicka")
         if isinstance(v[0], str) and '  ' in v[0]: v[0] = ' '.join(v[0].split())
+    fixed_ = {}
+    for rk in groups:   # (kolej ma własne ustalanie kierunków – S2)
+        if (meta_of.get(rk) or {}).get('t') == 'rail': continue
+        groups[rk], n_ = orient_dirs(groups[rk])
+        if n_: fixed_[str((meta_of.get(rk) or {}).get('n', rk))] = n_
+    if fixed_: print('poprawione kierunki kursów:', len(fixed_), 'linii,', sum(fixed_.values()), 'kursów –', ', '.join('%s: %d' % x for x in list(fixed_.items())[:25]))
     # stops the feed gives no position for (0, 0 – Łódź's Budy-Zjazdowa): put between their neighbours on a trip, so the map
     # does not show them off the coast of Africa and the planner does not walk there
     _zero = lambda v: not v[2] and not v[3]

@@ -939,3 +939,7 @@
   (tygodnie, które plik obejmuje, a linia nie jeździ) → `_xw` w loadRoute → „Linia nie kursuje w dniu X. Najbliższy kurs w dniu Y”.
 - **Lista wyszukiwania – długi symbol linii** (Krynica-Bardejov) ściskany we flex i łamany poza kolorowym tłem: `flex:none`, jeden wiersz, nazwa słowna nad trasą (`.gsW`);
   lista ma co najmniej 300 px przy wąskim polu. Test: t/gslist.js.
+- **Kursy w złym kierunku (Gdańsk 3: Łostowice → Nowy Port Zajezdnia jako „do Łostowic”; 8, 210, Wrocław 15/914/D, 67 linii w Łodzi – 24.12.2026)**: `direction_id`
+  w pliku przewoźnika bywa błędny (Wrocław – pół na pół). `orient_dirs` w build_routes (wszystkie miasta, bez kolei) porównuje każdy przebieg z najczęstszym po
+  kolejności nazw przystanków; log „poprawione kierunki kursów”. PUŁAPKA: kopia pliku Gdańska z zbiorkom.live ma dobre kierunki, budowanie używa pliku ZTM (ckan) –
+  testować na pliku, którego używa build.py (`SOURCES`). Test: t/kier.py plik.zip 3,8,210 (liczba kursów zajezdniowych w obie strony równa).
