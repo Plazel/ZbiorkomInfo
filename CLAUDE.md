@@ -970,3 +970,10 @@
   zwykłą sobotę); plik ZTM Gdańsk obejmuje 23.12–6.01 i zwykły rozkład zmieniają w nim tylko 127, 199, 269, 512 (od 4.01) – te linie wybór mają. Sprawdzać na pliku źródłowym, dzień po dniu.
 - **GZM – po północy portal ma tylko kilka dni** (usuwa wszystkie pliki i wystawia nowe po jednym co ~45 min, komplet ok. południa) → 24.12 zniknęło ~20 linii. `gzm_gtfs.build(prev=…)`: dni, których
   portal jeszcze nie ma, z poprzedniego wyniku (cache/zrodla/gzm.zip). Test: t/gzmprev.py RRRRMMDD N (część + kopia = pełny zbiór).
+- **Rozkład tydzień po tygodniu (24.12.2026, wymaganie; wszystkie miasta)**: okresy („Obecnie ▾”) zastąpione tygodniami poniedziałek – niedziela (‹ 21.12 – 27.12 ›, `wkSpan`, `WEEK` =
+  numer tygodnia od bieżącego, NIE indeks `IDX.weeks`). Kolumny (`wkCols`) z konkretnych dat tygodnia od dziś: klucz = rodzaj dnia + pierwsza data (`w20261228`), `grpOf(k,deps)` = opis
+  (dates, until). „Dni robocze” tylko gdy w tygodniu został zwykły dzień roboczy; daty z różnych tygodni nigdy w jednej kolumnie. Dane bez zmian – kursy daty z `planAt` (dayKeyOf + planOf).
+  Zmiana rozkładu w środku tygodnia = druga kolumna i ramka `.untl` „Rozkład obowiązuje tylko do wtorku, 5 stycznia” (tylko dni robocze; pojedynczy dzień szczególny to nie zmiana).
+  PUŁAPKI: (1) okna `IDX.weeks` zaczynają się od dziś, więc koniec pliku przewoźnika (Praga 6.01, Warszawa 30.12) wyglądał jak zmiana rozkładu – koniec zakresu = ostatnie okno z kursami
+  linii; (2) dzień bez kursów (GZM 31.12) to nie nowy rozkład; (3) święto w tygodniu zmiany (168, 6.01) może należeć już do nowego rozkładu. Wydruk zbiorczy – pierwszy pełny tydzień.
+  Test: t/tyg.js (A=miasta – każda data w jednej kolumnie i jej kursy = kursy daty: „bad: 0”, `unt` przejrzeć), t/tyg2.js (ekran), t/tyg3.js (łączenie, wydruk, brygady, języki, dymny).
