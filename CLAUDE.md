@@ -978,3 +978,5 @@
   linii; (2) dzień bez kursów (GZM 31.12) to nie nowy rozkład; (3) święto w tygodniu zmiany (168, 6.01) może należeć już do nowego rozkładu. Wydruk zbiorczy – pierwszy pełny tydzień.
   Test: t/tyg.js (A=miasta – każda data w jednej kolumnie i jej kursy = kursy daty: „bad: 0”, `unt` przejrzeć), t/tyg2.js (ekran), t/tyg3.js (łączenie, wydruk, brygady, języki, dymny).
   Nagłówki kolumn: sam rodzaj dnia; daty (`dayDt`) tylko, gdy w tygodniu są dwa rozkłady dla tego samego rodzaju dnia albo ramka „tylko do…” (wymaganie 24.12.2026); żółte kolumny – zawsze z datą.
+- **GZM – autobus zastępczy T-13 doklejony do tramwaju T13** (31.12: 144 kursy zamiast 36; linii T-13 nie było na liście): identyfikator linii (`rk`) gubi znaki spoza
+  liter i cyfr. `T-<numer>` ma teraz `gzTz<numer>`. Gdy liczba linii w logu jest mniejsza niż w pliku, sprawdzić zlane oznaczenia. Test: t/gzmid.py KATALOG_GTFS [linie].

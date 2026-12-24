@@ -2015,6 +2015,7 @@ for area, A in NEW_AREAS.items():
                 if area == 'prg' and not (rt['route_type'] == '2' and re.fullmatch(r'S\d+', short)) and (rt.get('is_regional') == '1' or rt['route_type'] == '2' or re.match(r'(MHD|BB\d|IKEA)', short)): continue   # Prague: the city lines and the Esko (S) trains
                 rk = A['rk'] + re.sub(r'\W', '', short)
                 if area == 'fl' and (rt.get('route_desc') or '').startswith('REG|'): rk = 'flr' + re.sub(r'\W', '', short); FL_REG[rk] = rt['route_desc'][4:] or 'Regional'   # (linie regionalne: osobne id i przewoźnik)
+                if area == 'gzm' and re.match(r'T-\d', short): rk = A['rk'] + 'Tz' + re.sub(r'\W', '', short[1:])   # (autobus za tramwaj T-13 osobno od tramwaju T13)
                 if area in ('wro', 'lub', 'bts'): rk = A['rk'] + re.sub(r'[^0-9A-Za-z]', lambda m: '_%x' % ord(m.group()), short)   # (Šk, Biała: plain file names)
                 if area == 'ham': short = re.sub(r'\s*\(Shuttle\)$', '', short)   # (Hamburg: "386(Shuttle)" shown as 386; its id kept)
                 if area in ('ber', 'ham') and rt['route_type'] in ('3', '700', '702') and short in DE_RAIL_NAMES[area]: rk += 'E'   # (bus S1 apart from train S1)
