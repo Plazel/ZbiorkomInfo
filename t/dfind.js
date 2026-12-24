@@ -45,6 +45,6 @@ const GDA=[54.3552,18.6440],SOP=[54.4416,18.5601],KRK=[50.0614,19.9372],OLS=[53.
   for(let i=0;i<14;i++){L.push(await p.evaluate(M));await p.waitForTimeout(50)}await p.waitForTimeout(3000);
   const bad=L.filter(x=>x&&(x.over>0||!x.icon)),z=await p.evaluate(()=>[!document.querySelector('.gePtr'),document.getElementById('depPanels').style.transform,scrollY]);T('gest: '+n,!bad.length&&go&&go.go&&go.h===52&&z[0]&&!z[1],[go,bad.slice(0,3),z])};
  /* (Rozkłady przeładowują całą stronę – t/ptrupd.js; tu bez połączenia z version.json, żeby zmierzyć samo pole) */
- {const p=await open(GDA,{ls:saved});await p.route('**/version.json*',r=>r.abort());await pull(p,'#app','rozklady');await p.evaluate(()=>{location.hash='#l'+IDX.routes.find(r=>r.n==='6').id});await p.waitForTimeout(2500);await pull(p,'#app','linia');
+ {const p=await open(GDA,{ls:saved});await p.route('**/version.json*',r=>r.abort());await pull(p,'#app','rozklady');
   await p.evaluate(()=>openTool('news'));await p.waitForTimeout(1500);await pull(p,'#tdNews','aktualnosci');await dep(p);await p.waitForTimeout(3500);await pull(p,'#depPanels','odjazdy');await p.context().close()}
  console.log('błędy strony:',errs,'niezaliczone:',bad);await b.close()})();

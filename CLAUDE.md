@@ -960,4 +960,5 @@
 - **Przeciągnięcie w dół w Rozkładach = przeładowanie całej strony z najnowszą wersją** (wymaganie 24.12.2026; `reAll` w gestTest): wcześniej strona przeładowywała się tylko
   przy nowszych DANYCH (`generated`), a nowej wersji samej strony nie sprawdzała (`appVerCheck` tylko przy starcie i po godzinie, raz na numer). Teraz `appVerCheck(true)`:
   nowsza wersja → okienko aktualizacji i przeładowanie z wyczyszczoną pamięcią, ta sama → zwykłe przeładowanie, brak połączenia („off”) → bez przeładowania, odświeżany widok.
-  Odjazdy i Aktualności – jak dotąd odświeżana tylko treść. Test: t/ptrupd.js; sam gest: t/dfind.js (G=1).
+  WYŁĄCZNIE na ekranie wyboru linii (`#app>#board`) – na stronie linii, przystanku i łączenia gestu nie ma (wymaganie 24.12.2026); odświeżanie wbudowane
+  w przeglądarkę wyłączone (`html{overscroll-behavior-y:none}` w gestTest). Odjazdy i Aktualności – jak dotąd odświeżana tylko treść. Test: t/ptrupd.js; sam gest: t/dfind.js (G=1).

@@ -14428,10 +14428,11 @@ html.tch .mapZoom button{width:44px;height:44px}
 </style>
 <script id="gestTest">/* ==== GESTY – WERSJA TESTOWA. Usunięcie: cały ten element <script id="gestTest"> (nic poza nim od niego nie zależy) ====
    1) przesunięcie palcem od lewej krawędzi w prawo – wstecz (jak strzałka przy logo, w obrębie sekcji)
-    2) pociągnięcie w dół na samej górze Odjazdów, Rozkładów i Aktualności – odświeżenie (PTR: co się przesuwa i co się wczytuje)
+    2) pociągnięcie w dół na samej górze Odjazdów, ekranu wyboru linii i Aktualności – odświeżenie (PTR: co się przesuwa i co się wczytuje)
    3) przesunięcie w bok po rozkładzie z dniami w zakładkach – poprzedni / następny dzień */
 (()=>{if(!('ontouchstart' in window)&&!(navigator.maxTouchPoints>0))return;
   const st=document.createElement('style');st.textContent=`
+/* (własne odświeżanie przeglądarki wyłączone – odświeża tylko pole PTR, tam gdzie jest przewidziane) */html{overscroll-behavior-y:none}
 .geInd{position:fixed;z-index:950;width:38px;height:38px;display:grid;place-items:center;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none;opacity:0}
 .geInd svg{width:20px;height:20px}.geInd.off{color:var(--muted)}
 /* (odświeżanie: własne pole nad treścią – pas w układzie strony, więc ikona przewija się razem z nim i nigdy nie nachodzi na treść; w Odjazdach pas nad tablicą) */
@@ -14453,7 +14454,7 @@ html.tch .mapZoom button{width:44px;height:44px}
   const PTR=t=>{if(!t||!t.closest||t.closest('input,textarea,select,.depDlg,.alertDlg,.setPanel,.leaflet-container,canvas'))return null;
     if(typeof DEP!=='undefined'&&DEP.open)return t.closest('#depModal')?{mv:['depPanels'],abs:1,go:()=>DEP.st?(depFind(),0):depLoadData()}:null;
     if(typeof TD!=='undefined'&&TD.view==='news')return t.closest('#tdNews')?{mv:['tdNews'],go:async()=>{await fresh();newsRender()}}:null;
-    if(typeof NAV_CUR!=='undefined'&&NAV_CUR==='tt'&&IDX&&t.closest('#app,#alertBar'))return {mv:['alertBar','app'],go:reAll};
+    if(typeof NAV_CUR!=='undefined'&&NAV_CUR==='tt'&&IDX&&document.querySelector('#app>#board')&&t.closest('#app,#alertBar'))return /* (tylko ekran wyboru linii – nie rozkład linii ani przystanku) */  {mv:['alertBar','app'],go:reAll};
     return null};
   const PH=52;let P=null,ph=0;   /* PH – wysokość pola po pociągnięciu do końca, ph – bieżąca */
   const box=()=>P&&P.mv.map(id=>document.getElementById(id)).find(Boolean),scr=()=>{for(let n=ptr.parentElement;n;n=n.parentElement)if(n.scrollTop>0)return n;return null};
