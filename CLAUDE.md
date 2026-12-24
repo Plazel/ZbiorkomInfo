@@ -952,3 +952,8 @@
   sąsiednimi wspólnymi przystankami kursu) to ten sam punkt trasy; gdy pogorszyłoby to kolejność któregoś kursu (pętle) – dawny sposób. Na liście linii
   (`thru` w renderLine) peron wariantu jadącego dalej przez kraniec ma własny wiersz – z peronu krańcowego nie ma odjazdów tych kursów. Test: t/scal.py
   [linie] (wszystkie linie: „gorzej: 0”), t/peron3.js.
+- **Kraniec obsługiwany z dwóch słupków = jeden wiersz „01 / 02”** (decyzja użytkownika 24.12.2026; dwa wiersze sugerowały, że tramwaj staje na 02 i potem na 01):
+  `endTw(d)` (wiersz drugiego słupka → kraniec; tylko sąsiednie wiersze, nie pętle, nie linie w dwóch częściach), `twNum` (numery), `depsTw` (wspólny rozkład),
+  uwaga przy kursach „Odjazd z przystanku Brzeźno Dom Zdrojowy 02” (`twText`, w `noteOf` przez `x.tw`; gdy odjazdy są tylko z drugiego słupka – bez litery, `twAll`).
+  Kraniec, na którym kursy podstawowe kończą: wiersz otwiera odjazdy wariantu, cel w nagłówku i minuty z `twBest`. `departures()` zostaje dla JEDNEGO słupka (łączenie
+  linii, eksport zbiorczy – arkusz na każdy słupek). Adres drugiego słupka (#t3-0-7) otwiera wspólny rozkład. Test: t/slupki2.js (CZ=0/3…2/3, wszystkie linie), t/slupki3.js.

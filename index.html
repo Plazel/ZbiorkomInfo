@@ -2689,6 +2689,8 @@ function trS(t){
     else if(x=/^(jutro, )?([a-ząćęłńóśźż]+) (\d\d\.\d\d(?:\.\d{4})?)$/i.exec(c)){const i=wd(x[2].toLowerCase());if(i>=0){let n=I18N.wd[LANG][i];if(/^[A-ZŚŻ]/.test(x[2]))n=n[0].toUpperCase()+n.slice(1);r=(x[1]?W.tom+', ':'')+n+' '+x[3]}}
     else if(x=/^Kurs do: (.+?)(?: przez: (.+))?$/.exec(c))r=W.to+': '+x[1]+(x[2]?' '+W.via+': '+x[2]:'');
     else if(x=/^Dalej jako linia (\S+) do: (.+)$/.exec(c))r=({en:'Continues as line $ to',de:'Weiter als Linie $ nach',sk:'Ďalej ako linka $ do',cs:'Dále jako linka $ do',nl:'Rijdt verder als lijn $ naar',no:'Fortsetter som linje $ til'})[LANG].replace('$',x[1])+': '+x[2];
+    else if(x=/^([\s\S]+); (odjazd z przystanku .+)$/.exec(c))r=trS(x[1])+'; '+(LANG==='de'?trS(x[2]):trS(x[2]).replace(/^./,q=>q.toLowerCase()));
+    else if(x=/^Odjazd z przystanku (.+)$/i.exec(c))r=({en:'Departure from stop $',de:'Abfahrt von der Haltestelle $',sk:'Odchod zo zastávky $',cs:'Odjezd ze zastávky $',nl:'Vertrek vanaf halte $',no:'Avgang fra holdeplass $'})[LANG].replace('$',()=>x[1]);
     else if(x=/^Kurs przez: (.+)$/.exec(c))r=W.via[0].toUpperCase()+W.via.slice(1)+': '+x[1];
     else if(x=/^Nie kursuje przez: (.+)$/.exec(c))r=W.notvia+': '+x[1];
     else if(x=/^(<?\d+) min$/.exec(c))r=x[1]+' '+d['min'];
@@ -3396,16 +3398,15 @@ async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
     const ul=document.createElement('ul');ul.className='slist';ul.style.setProperty('--lc',badgeColor(r));
     const mainPat=d.pats[0];const ends=new Set([mainPat[0],mainPat[mainPat.length-1]]);if(d.seg!=null){const q=d.pats[d.seg];ends.add(q[0]);ends.add(q[q.length-1])}
     const mainNm=new Set(d.stops.filter(x=>!x[1]).map(x=>(IDX.stops[x[0]]||[])[0]));   // (a variant that only takes another pole of a stop of the main route: not shown twice)
-    // (wariant jadący dalej przez kraniec trasy podstawowej z innego peronu – Gdańsk 3, Brzeźno Dom Zdrojowy 02/03 kursów z/do Nowego Portu: ten peron
-    //  ma własny wiersz, bo na peronie krańcowym nie ma odjazdów tych kursów)
+    // (wariant jadący dalej przez kraniec z innego słupka: jeden wiersz z oboma słupkami – endTw; osobny wiersz tylko, gdy nie leży obok krańca)
     const endNm=new Set([...ends].map(i=>(IDX.stops[d.stops[i][0]]||[])[0])),thru=new Set();
-    d.pats.forEach((p,k)=>{if(k)p.slice(1,-1).forEach(i=>{if(d.stops[i][1]&&endNm.has((IDX.stops[d.stops[i][0]]||[])[0]))thru.add(i)})});
-    const LIVE=liveStops(d);d.stops.forEach((s,si)=>{if(hideDepot&&s[4])return;if(hideVar&&s[1])return;if(s[1]&&LIVE.size&&!LIVE.has(si))return;if(s[1]&&mainNm.has((IDX.stops[s[0]]||[])[0])&&!thru.has(si))return;
+    const TW=endTw(d);d.pats.forEach((p,k)=>{if(k)p.slice(1,-1).forEach(i=>{if(d.stops[i][1]&&endNm.has((IDX.stops[d.stops[i][0]]||[])[0]))thru.add(i)})});
+    const LIVE=liveStops(d);d.stops.forEach((s,si)=>{if(TW.of.has(si))return;if(hideDepot&&s[4])return;if(hideVar&&s[1])return;if(s[1]&&LIVE.size&&!LIVE.has(si))return;if(s[1]&&mainNm.has((IDX.stops[s[0]]||[])[0])&&!thru.has(si))return;
       const st=IDX.stops[s[0]];const li=document.createElement('li');li.dataset.si=si;
       if(ends.has(si))li.className='end';if(s[1])li.className='var';
-      li.innerHTML=`<button type="button"><span class="nm">${esc(st[0])}</span><span class="num">${stopNum(st)}</span>${s[2]?HAND:''}</button>`;   // (no "only some runs" label: the variant's stop is greyed)
+      li.innerHTML=`<button type="button"><span class="nm">${esc(st[0])}</span><span class="num">${twNum(d,si,LIVE)}</span>${s[2]?HAND:''}</button>`;   // (no "only some runs" label: the variant's stop is greyed)
       // (the line's last stop: no departures from there – not a link)
-      if(si===mainPat[mainPat.length-1]){li.querySelector('button').disabled=true;li.classList.add('noDep')}else li.querySelector('button').onclick=()=>{location.hash='#t'+id+'-'+di+'-'+si};
+      if(si===mainPat[mainPat.length-1]&&!(TW.tw.get(si)||[]).some(i=>!LIVE.size||LIVE.has(i))){li.querySelector('button').disabled=true;li.classList.add('noDep')}else li.querySelector('button').onclick=()=>{location.hash='#t'+id+'-'+di+'-'+si};
       ul.appendChild(li);
       // (a line cut in two – S2 changing trains at Gdańsk Osowa, a tram parted by building works –: the break after the
       // last stop of its first part)
@@ -3425,13 +3426,37 @@ function mainOffsets(d){
   return off;
 }
 // d.nl[pat]: position in the pattern from which a "Nie kursuje przez" note no longer matters (the skipped stops are behind)
-function noteOf(d,x){return noteClean(noteOf0(d,x))}
+function noteOf(d,x){const n=noteClean(noteOf0(d,x)),t=x.tw!=null?twText(d,x.tw,endTw(d).of.get(x.tw)):'';return t?n?n+'; '+t.charAt(0).toLowerCase()+t.slice(1):t:n}
 /* (bez uwag o przystanku początkowym kursu – „Kurs rozpoczyna się na przystanku …” nie jest istotną informacją; dane sprzed zmiany build.py) */
 function noteClean(t){if(!t||!/rozpoczyna się na przystanku/i.test(t))return t;const r=t.split('; ').filter(x=>!/^kurs rozpoczyna się na przystanku /i.test(x)).join('; ');return r?r.charAt(0).toUpperCase()+r.slice(1):''}
 function noteOf0(d,x){if(d.tnotes&&x.tn!==undefined)return d.tnotes[x.tn]||'';if(x.pat===0)return d.notes[0]||'';
   if(d.nl&&d.nl[x.pat]>=0&&x.j!==undefined&&x.j>=d.nl[x.pat])return'';return d.notes[x.pat]||''}
 // przystanki obsługiwane w wybranym tygodniu (warianty bez kursów w tym okresie – np. S2 przez Starą Piłę po zmianie rozkładu – nie są pokazywane)
 function liveStops(d){const z=new Set();try{DK([d]).forEach(day=>tripsOf(d,day).forEach(t=>{const pr=d.prof[t[1]];if(pr)(d.pats[pr[0]]||[]).forEach(i=>z.add(i))}))}catch(e){}return z}
+/* (kraniec trasy podstawowej obsługiwany z dwóch słupków: kursy wariantu jadą dalej przez ten sam przystanek z innego słupka – Gdańsk 3,
+   Brzeźno Dom Zdrojowy 01 / 02. To jeden przystanek: jeden wiersz z oboma słupkami i jeden wspólny rozkład (depsTw).
+   endTw(d): of – wiersz drugiego słupka → wiersz krańca, tw – wiersz krańca → wiersze drugich słupków; tylko wiersze sąsiednie na liście) */
+function endTw(d){if(d._tw)return d._tw;const of=new Map(),tw=new Map(),V={of,tw};Object.defineProperty(d,'_tw',{value:V,enumerable:false});
+  if(d.seg!=null||d.brk||!d.pats||!d.pats[0]||d.pats[0].length<2)return V;
+  const S=i=>IDX.stops[d.stops[i][0]]||[''],m=d.pats[0],E=[m[0],m[m.length-1]];if(S(E[0])[0]===S(E[1])[0])return V;   /* (pętla – bez łączenia) */
+  const inr=new Set();d.pats.forEach((p,k)=>{if(k)p.slice(1,-1).forEach(i=>{if(d.stops[i][1])inr.add(i)})});
+  E.forEach(e=>[-1,1].forEach(g=>{for(let i=e+g;d.stops[i]&&d.stops[i][1]&&S(i)[0]===S(e)[0];i+=g)if(inr.has(i)&&!(S(i)[2]&&S(e)[2]&&distM(S(i)[2],S(i)[3],S(e)[2],S(e)[3])>500)){of.set(i,e);if(!tw.has(e))tw.set(e,[]);tw.get(e).push(i)}}));
+  return V}
+const twLast=(d,si)=>si===d.pats[0][d.pats[0].length-1]&&endTw(d).tw.has(si);   /* (kraniec, na którym kursy trasy podstawowej kończą, a wariantu – jadą dalej) */
+/* (numery słupków krańca: „01 / 02” – tylko słupki używane w wybranym okresie) */
+function twNum(d,si,LIVE){const S=IDX.stops[d.stops[si][0]],T=endTw(d).tw.get(si);if(!T)return stopNum(S);
+  const P=[...new Set([S[1],...T.filter(i=>!LIVE||!LIVE.size||LIVE.has(i)).map(i=>(IDX.stops[d.stops[i][0]]||[])[1])].filter(Boolean))].sort((a,b)=>NUM_COL.compare(a,b));
+  return P.length?stopNum(Object.assign([...S],{1:P.join(' / ')})):''}
+/* (odjazdy z krańca ze wszystkich jego słupków; x.tw – wiersz innego słupka, gdy trzeba go podać w uwadze przy kursie) */
+function depsTw(d,si,day){const T=endTw(d).tw.get(si);if(!T)return departures(d,si,day);const one=twLast(d,si)&&T.length===1;
+  return departures(d,si,day).concat(...T.map(i=>departures(d,i,day).map(x=>one?x:Object.assign(x,{tw:i})))).sort((a,b)=>a.t-b.t)}
+function twText(d,i,si){const S=IDX.stops[d.stops[i][0]]||[];return S[1]&&!(si!=null&&S[1]===(IDX.stops[d.stops[si][0]]||[])[1]&&!twLast(d,si))?'Odjazd z przystanku '+S[0]+' '+S[1]:''}
+/* (wszystkie kursy odjeżdżają z tego samego drugiego słupka: uwaga bez litery) */
+function twAll(d,si,D){const T=endTw(d).tw.get(si);if(!T||!D.length)return'';if(twLast(d,si)&&T.length===1)return twText(d,T[0],si);
+  return D[0].tw!=null&&D.every(x=>x.tw===D[0].tw&&noteOf(d,x)===noteOf(d,D[0]))?twText(d,D[0].tw,si):''}
+/* (najczęstszy przebieg kursów jadących dalej z krańca: [przebieg, minuty], do kierunku i minut na liście przystanków) */
+function twBest(d,si){const T=endTw(d).tw.get(si)||[],c={};DK([d]).forEach(day=>tripsOf(d,day).forEach(t=>{const p=d.pats[d.prof[t[1]][0]],j=p.findIndex(i=>T.includes(i));if(j>=0&&j<p.length-1)c[t[1]]=(c[t[1]]||0)+1}));
+  const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(k===undefined)return null;const [q,o]=d.prof[k],p=d.pats[q];return {pat:q,p,o,j:p.findIndex(i=>T.includes(i))}}
 function departures(d,si,day){
   const out=[];
   tripsOf(d,day).forEach(([t0,pi,lf,tn])=>{const [pat,off]=d.prof[pi];const ps=d.pats[pat];
@@ -3524,28 +3549,30 @@ function todayType(){
 async function renderStop(id,di,si){
   const r=IDX.routes.find(x=>x.id===id);if(!r)return renderBoard();
   const L=perMain(await loadRoute(id));const d=L.dirs[di];if(!d||!d.stops[si])return renderLine(id);PER_LS=[L];XD_CUR=xdOf([L]);XD_FRI=xFri([L]);XP_CUR=(([L]).find(L=>L&&L.dates&&L.dates['p'+WEEK])||{dates:{}}).dates['p'+WEEK]||null;
+  if(endTw(d).of.has(si))si=endTw(d).of.get(si);const TW=endTw(d),TB=twLast(d,si)?twBest(d,si):null,hd=TB?sName(d.stops[TB.p[TB.p.length-1]][0]):d.head;
   const st=IDX.stops[d.stops[si][0]];
   document.title=st[0]+' – linia '+r.n;
   const mp=d.pats[0];
-  const extra=`${ft2(st[0],d.head)}
+  const extra=`${ft2(st[0],hd)}
    <div class="tools">${L.dirs.length>1?'<button class="btn ibtn" type="button" id="swap" title="Zmień kierunek" aria-label="Zmień kierunek"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5M3.5 8.5 7 5l3.5 3.5M17 4v15M13.5 15.5 17 19l3.5-3.5"/></svg></button>':''}<a class="btn ibtn" href="${(S=>stopHash(S[0],'',city==='all'&&['gda','sop','gdy'].includes(S[4])&&stopTowns(S[0]).length>1?S[4]:''))(IDX.stops[d.stops[si][0]]||[''])}" title="Wybrany przystanek" aria-label="Wybrany przystanek"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V11"/><rect x="6" y="2" width="12" height="9" rx="1.5"/><path d="M9 6.5h6M8 22h8"/></svg></a>${hubStarBtn(id,di,si)}${PRINT_BTNS}</div>`;
   app.innerHTML=headerHTML(r,L,extra,'l'+id)+`<div class="tt"><div class="side open" style="--dot:${badgeColor(r)}"><h2>Trasa</h2><table><thead><tr><th colspan="2"><span class="slh"><span class="m">min</span><span class="d"></span><span>Przystanek</span></span></th></tr></thead><tbody id="sl"></tbody></table></div><div class="grid" id="grid"></div></div>`;
   document.getElementById('hc').appendChild(chip(r,'big'));
   // stop list with minute offsets from the first stop of the main pattern
-  const off=mainOffsets(d);const sl=document.getElementById('sl');const ends=new Set([mp[0],mp[mp.length-1]]);
+  const off=mainOffsets(d);if(TB){for(const k in off)delete off[k];TB.p.forEach((i,j)=>{if(j>=TB.j)off[j===TB.j?si:i]=TB.o[j]})}   /* (kraniec, z którego jadą dalej tylko kursy wariantu: minuty ich trasy) */
+  const sl=document.getElementById('sl');const ends=new Set([mp[0],mp[mp.length-1]]);
   // T: a trip picked in the timetable (its stops and minutes are shown, with its variant route; the rest is dimmed)
   // (a trip is listed in its own order, only the stops it serves)
   let DTX=null;const LIVE=liveStops(d);const drawSL=T=>{sl.innerHTML='';const tb=sl.closest('table');if(tb){tb.classList.toggle('tmClk',!!(T&&T.clock));const th=tb.querySelector('thead .slh .m')||tb.querySelector('thead th');if(th)th.textContent=T&&T.clock?trS('godz.'):'min'}
     // minutes from the chosen stop on to the end of the route (stops before it: none)
     const o0=off[si];const rows=T?T.seq:d.stops.map((s,i)=>[i,off[i]===undefined?'':o0===undefined?off[i]:off[i]>=o0&&(i>=si||off[i]>o0)?off[i]-o0:'']);
-    rows.forEach(([i,m],k)=>{const s=d.stops[i];if(!T&&hideDepot&&s[4]&&i!==si)return;
-      if(!T&&s[1]&&i!==si&&hideVar)return;
+    rows.forEach(([i,m],k)=>{const s=d.stops[i];if(!T&&TW.of.has(i))return;if(!T&&hideDepot&&s[4]&&i!==si)return;
+      if(!T&&s[1]&&i!==si&&hideVar)return;const me=i===si||TW.of.get(i)===si;
       if(!T&&s[1]&&i!==si&&LIVE.size&&!LIVE.has(i))return;
       const S=IDX.stops[s[0]];const tr=document.createElement('tr');tr.dataset.si=i;
       const end=T?(k===0||k===rows.length-1):ends.has(i);
-      tr.className='r'+(i===si?' cur':'')+(end?' end':'')+(s[1]?' var':'')+(k===0||k===rows.length-1?' fl':'');
-      tr.innerHTML=`<td colspan="2"><button class="sb" type="button"><span class="m">${m}</span><span class="d"></span><span class="n">${esc(S[0])}${s[2]?' '+HAND:''}</span><span class="p">${stopNum(S)}</span></button></td>`;
-      if(i===d.pats[0][d.pats[0].length-1]&&i!==si){tr.querySelector('button').disabled=true;tr.classList.add('noDep')}else tr.querySelector('button').onclick=()=>{location.hash='#t'+id+'-'+di+'-'+i};sl.appendChild(tr)});if(!T&&DTX)dtSL(sl,DTX)};   // (the last stop: no departures, not a link)
+      tr.className='r'+(me?' cur':'')+(end?' end':'')+(s[1]?' var':'')+(k===0||k===rows.length-1?' fl':'');
+      tr.innerHTML=`<td colspan="2"><button class="sb" type="button"><span class="m">${m}</span><span class="d"></span><span class="n">${esc(S[0])}${s[2]?' '+HAND:''}</span><span class="p">${T?stopNum(S):twNum(d,i,LIVE)}</span></button></td>`;
+      if(i===d.pats[0][d.pats[0].length-1]&&i!==si&&!(TW.tw.get(i)||[]).some(k=>!LIVE.size||LIVE.has(k))){tr.querySelector('button').disabled=true;tr.classList.add('noDep')}else tr.querySelector('button').onclick=()=>{location.hash='#t'+id+'-'+di+'-'+i};sl.appendChild(tr)});if(!T&&DTX)dtSL(sl,DTX)};   // (the last stop: no departures, not a link)
   drawSL(null);
   dtCxl(r,L).then(o=>{const X=o&&o[di];if(!X||!sl.isConnected)return;const td=todayType().ds;
     document.querySelectorAll('#grid .col').forEach(c=>{if(!c.dataset.td)return;let mv=false;
@@ -3556,12 +3583,12 @@ async function renderStop(id,di,si){
   const noteKey={};const letters='abcdefghijklmnoprstuwxyz';const used=[];
   // letters by the line's order of variants (L.lt), counted from a among those this direction has
   // a "Kurs przez" note of a run before it joins the main route is left out where every departure has it (nothing to tell apart)
-  const allD=DK(L.dirs).flatMap(day=>departures(d,si,day));const t0=allD.length?noteOf(d,allD[0]):'';
+  const allD=DK(L.dirs).flatMap(day=>depsTw(d,si,day));const t0=allD.length?noteOf(d,allD[0]):'';
   const quiet=t0&&allD.every(x=>noteOf(d,x)===t0)?t0:null;   // (every run here has it: nothing to tell apart, no letter)
   const dl=(L.lt||[]).filter(t=>t!==quiet&&allD.some(x=>noteOf(d,x)===t));   // the variants of this direction, lettered from a in the line's order
   const letterFor=x=>{const tx=noteOf(d,x);if(!tx||tx===quiet)return'';if(!(tx in noteKey)){const li=dl.indexOf(tx);noteKey[tx]=li>=0?(letters[li]||'*'):(letters[dl.length+Object.keys(noteKey).filter(k=>!dl.includes(k)).length]||'*')}const L2=noteKey[tx];if(!used.includes(L2))used.push(L2);return L2};
   const now=todayType();let nextMarked=false;
-  const DAYS=DK(L.dirs),DEPS=nightShift(DAYS,day=>departures(d,si,day));dropSameX(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameP(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameSH(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropEmptyDays(DAYS,DEPS);const HS=hourUnion(Object.values(DEPS));
+  const DAYS=DK(L.dirs),DEPS=nightShift(DAYS,day=>depsTw(d,si,day));dropSameX(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameP(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropSameSH(DAYS,DEPS,a=>a.map(x=>x.t+':'+noteOf(d,x)).join(','));dropEmptyDays(DAYS,DEPS);const HS=hourUnion(Object.values(DEPS));
   const cols=DAYS.map(day=>{
     const deps=DEPS[day];
     if(!deps.length)return `<div class="col ecol${isX(day)?' xcol':''}" data-day="${day}"${dayIsToday(day,DEPS,now.ds)?' data-td="1"':''}><h3>${dayLbl(day,DEPS)}</h3><div class="empty">${emptyMsg(day,[r.op],L.dirs.some(dd=>tripsOf(dd,day).length),DEPS)}</div></div>`;
@@ -3581,14 +3608,14 @@ async function renderStop(id,di,si){
   const colMax=(()=>{const K=r.id+'|'+di;if(colMax0.k===K&&DAYS.every(x=>colMax0.v[x]))return colMax0.v;const v={};const W0=WEEK;
     let wks=[WEEK];try{const P=periodsOf(PER_LS);if(P.length>1)wks=[...new Set([WEEK,...P.map(p=>p.wi)])]}catch(e){}
     const days=[...new Set([...DAYS,'w','f','p','s','h','x'])];
-    try{wks.forEach(wk=>{WEEK=wk;days.forEach(day=>{let best=v[day]||[0,0];d.stops.forEach((_,i)=>{let D;try{D=departures(d,i,day)}catch(e){return}const by={};
+    try{wks.forEach(wk=>{WEEK=wk;days.forEach(day=>{let best=v[day]||[0,0];d.stops.forEach((_,i)=>{let D;try{D=depsTw(d,i,day)}catch(e){return}const by={};
       D.forEach(x=>{const h=Math.floor(x.t/60),tx=noteOf(d,x),b=by[h]||(by[h]=[0,0]);b[0]++;if(tx&&tx!==quiet)b[1]++});
       Object.values(by).forEach(b=>{if(b[0]>best[0]||(b[0]===best[0]&&b[1]>best[1]))best=b.slice()})});if(best[0])v[day]=best})})}finally{WEEK=W0}
     colMax0.k=K;colMax0.v=v;return v})();
   requestAnimationFrame(()=>{eqRows();colStab(colMax)});
   const noRun=DAYS.length&&DAYS.every(day=>!DEPS[day].length)&&!DAYS.some(day=>/opublikowany/.test(emptyMsg(day,[r.op],false)))?noRunMsg(L,d):'';   /* (linia nie kursuje w żadnym dniu okresu: jeden komunikat z najbliższym dniem kursowania) */
   document.getElementById('grid').innerHTML=`${noRun||`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>`}
-   <div class="notes"><h3>Uwagi</h3>${notes}
+   <div class="notes"><h3>Uwagi</h3>${notes}${twAll(d,si,allD)?'<p>'+esc(twAll(d,si,allD))+'</p>':''}
    ${d.stops[si][2]?'<p><b class="k">'+HAND+'</b>przystanek na żądanie – zgłoś zamiar wysiadania przyciskiem lub daj znak kierowcy</p>':''}
    ${SPLIT_AT[r.id]?`<p>${esc(trS(SPLIT_AT[r.id].note))}</p>`:''}<p>${noteP([r.op])}</p></div>`;
   const sw=document.getElementById('swap');
@@ -3596,7 +3623,7 @@ async function renderStop(id,di,si){
     let j=od.stops.findIndex(s=>IDX.stops[s[0]][0]===name&&!s[1]);if(j<0)j=od.stops.findIndex(s=>IDX.stops[s[0]][0]===name);
     location.hash=j>=0?'#t'+id+'-'+odi+'-'+j:'#l'+id};
   const cur=sl.querySelector('.cur');if(cur&&cur.scrollIntoView&&window.innerWidth>760)cur.scrollIntoView({block:'nearest'});
-  hookPrint(()=>lineSheet(r,L,di,si));
+  hookPrint(()=>lineSheet(r,L,di,si,true));
   // a departure clicked: the stop list shows that trip (minutes from its first stop); clicked again: back to the line
   document.getElementById('grid').addEventListener('click',e=>{const sp=e.target.closest('.mins span[data-tr]');if(!sp)return;
     const was=sp.classList.contains('sel');document.querySelectorAll('.mins span.sel').forEach(x=>x.classList.remove('sel'));
@@ -3846,28 +3873,30 @@ const CLOCK='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke=
 const fmtDay=s=>s?s.slice(6)+'.'+s.slice(4,6)+'.'+s.slice(0,4):'';
 const sheetCol=r=>(r.f||r.t==='rail')?colOf(r):r.t==='night'?'#22262b':'#8a929b';
 // data of one line's stop: {rs, head, name, num, list [{n, m, cur, before, req}], cols {w,s,h: [{t, lt}]}, notes [[letter, text]], req}
-function lineSheet(r,L,di,si){
+function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: kraniec z dwoma słupkami – jeden wspólny arkusz, jak na ekranie; w eksporcie zbiorczym arkusz na każdy słupek)
   XD_CUR=xdOf([L]);XD_FRI=xFri([L]);XP_CUR=(([L]).find(L=>L&&L.dates&&L.dates['p'+WEEK])||{dates:{}}).dates['p'+WEEK]||null;
   const d=L.dirs[di];const st=IDX.stops[d.stops[si][0]];const off=mainOffsets(d);
   // letters as in the stop timetable
   const letters='abcdefghijklmnoprstuwxyz';const noteKey={};const used=[];
-  const allD=DK(L.dirs).flatMap(day=>departures(d,si,day));const t0=allD.length?noteOf(d,allD[0]):'';
+  const allD=DK(L.dirs).flatMap(day=>DP(d,si,day));const t0=allD.length?noteOf(d,allD[0]):'';
   const quiet=t0&&allD.every(x=>noteOf(d,x)===t0)?t0:null;   // (every run here has it: nothing to tell apart, no letter)
   const dl=(L.lt||[]).filter(t=>t!==quiet&&allD.some(x=>noteOf(d,x)===t));   // the variants of this direction, lettered from a in the line's order
   const letterFor=x=>{const tx=noteOf(d,x);if(!tx||tx===quiet)return'';if(!(tx in noteKey)){const li=dl.indexOf(tx);noteKey[tx]=li>=0?(letters[li]||'*'):(letters[dl.length+Object.keys(noteKey).filter(k=>!dl.includes(k)).length]||'*')}const l=noteKey[tx];if(!used.includes(l))used.push(l);return l};
-  const cols={},DK0=DK(L.dirs),NS=nightShift(DK0,day=>departures(d,si,day));DK0.forEach(day=>cols[day]=NS[day].map(x=>({t:x.t,lt:letterFor(x)})));dropSameX(Object.keys(cols),cols,a=>a.map(x=>x.t+':'+x.lt).join(','));dropSameP(Object.keys(cols),cols,a=>a.map(x=>x.t+':'+x.lt).join(','));dropSameSH(Object.keys(cols),cols,a=>a.map(x=>x.t+':'+x.lt).join(','));
+  const cols={},DK0=DK(L.dirs),NS=nightShift(DK0,day=>DP(d,si,day));DK0.forEach(day=>cols[day]=NS[day].map(x=>({t:x.t,lt:letterFor(x)})));dropSameX(Object.keys(cols),cols,a=>a.map(x=>x.t+':'+x.lt).join(','));dropSameP(Object.keys(cols),cols,a=>a.map(x=>x.t+':'+x.lt).join(','));dropSameSH(Object.keys(cols),cols,a=>a.map(x=>x.t+':'+x.lt).join(','));
   // the route: the main run, or where the stop is off it, the run most of its departures take; minutes along it
   let pat=0;
-  if(!d.pats[0].includes(si)){const c={};DK(L.dirs).forEach(day=>departures(d,si,day).forEach(x=>c[x.pat]=(c[x.pat]||0)+1));
+  if(!d.pats[0].includes(si)){const c={};DK(L.dirs).forEach(day=>DP(d,si,day).forEach(x=>c[x.pat]=(c[x.pat]||0)+1));
     const best=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(best!==undefined)pat=+best}
+  const TB=both&&twLast(d,si)?twBest(d,si):null;if(TB)pat=TB.pat;
   const pc={};(d.plans?d.plans.flat():[]).forEach(t=>{if(d.prof[t[1]][0]===pat)pc[t[1]]=(pc[t[1]]||0)+1});
   const pk=Object.keys(pc).sort((a,b)=>pc[b]-pc[a])[0];const po=pk!==undefined?d.prof[pk][1]:null;
-  const ps=d.pats[pat];const js=ps.indexOf(si);const list=[];
+  const ps=d.pats[pat];const js=TB?TB.j:ps.indexOf(si);const list=[];
   ps.forEach((i,j)=>{const x=d.stops[i],S=IDX.stops[x[0]];
     if(list.length&&list[list.length-1].n===S[0]&&j!==js)return;
-    list.push({n:S[0],p:stopNum(S).replace(/<[^>]*>/g,'').trim(),cur:j===js,before:j<js,req:!!x[2],m:j>=js&&po?po[j]-po[js]:''})});
+    list.push({n:S[0],p:(both?twNum(d,i):stopNum(S)).replace(/<[^>]*>/g,'').trim(),cur:j===js,before:j<js,req:!!x[2],m:j>=js&&po?po[j]-po[js]:''})});
   const notes=[...used].sort().map(l=>[l,Object.keys(noteKey).find(k=>noteKey[k]===l)]);
-  return {rs:[r],head:d.head,name:st[0],num:stopNum(st).replace(/<[^>]*>/g,'').trim(),list,cols,notes,req:!!d.stops[si][2],ops:[r.op]};
+  const tA=both?twAll(d,si,allD):'';if(tA)notes.push(['',tA]);
+  return {rs:[r],head:TB?sName(d.stops[TB.p[TB.p.length-1]][0]):d.head,name:st[0],num:(both?twNum(d,si):stopNum(st)).replace(/<[^>]*>/g,'').trim(),list,cols,notes,req:!!d.stops[si][2],ops:[r.op]};
 }
 // data of a stop of combined lines: minutes carry the line number
 function comboSheet(C,ci,i){
@@ -3921,7 +3950,7 @@ function sheetHTML(S){
    <div class="pshead${many?' many':''}">${ICONS[lineIco(S.rs[0])].replace('<svg ','<svg width="46" height="46" ').replace('fill:var(--bg)','fill:#fff').replace(/currentColor/g,'#222')}<div class="psbs">${S.rs.map(badge).join('')}</div>
     <div class="psroute"><div class="psfrom"><i></i><b class="pslk"></b><span>${nb(S.name)} ${esc(S.num)}</span></div><div class="psto"><i></i><span>${nb(S.head)}</span></div></div></div>
    <div class="pscols" style="--nc:${days.length};grid-template-columns:${colW(days)}">${days.map(k=>col(k,k==='h')).join('')}</div>
-   <div class="psfoot"><div>${S.req?'<p>'+HAND+' – przystanek na żądanie</p>':''}${S.noNotes?'':S.notes.map(([l,t])=>`<p><b class="k">${l}</b> – ${esc(t)}</p>`).join('')}</div>
+   <div class="psfoot"><div>${S.req?'<p>'+HAND+' – przystanek na żądanie</p>':''}${S.noNotes?'':S.notes.map(([l,t])=>`<p>${l?`<b class="k">${l}</b> – `:''}${esc(t)}</p>`).join('')}</div>
     <div class="psmeta"><p>Rozkład ważny od: <b>${fmtDay(wk.from)}</b></p><p>Organizator: <b>${esc(ops)}</b></p></div></div>
   </div>
   ${S.noRoute?'':`<div class="psr" style="--lc:${new Set(S.rs.map(sheetCol)).size===1?sheetCol(S.rs[0]):'#8a929b'}"><table><thead><tr><th>min</th><th></th><th>Przystanek</th><th>${L0.some(x=>x.p)?POLE:''}</th></tr></thead><tbody>${list}</tbody></table></div>`}
