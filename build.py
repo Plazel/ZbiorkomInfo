@@ -689,6 +689,22 @@ def orient_dirs(tl):
     return out, n
 
 
+def depot_short(tl):
+    """Kurs z zajezdni (lub do niej), który jest zwykłym kursem skróconym: na jego drugim krańcu zwykłe kursy linii tylko się zaczynają (albo
+    tylko kończą), więc bez niego kraniec miałby odnogę w jednym kierunku. Gdańsk 6: rano Strzyża PKM → Chełm Witosa („Zajezdnia Wrzeszcz –
+    Chełm Witosa”) i powrót Chełm Witosa → Jelitkowo – przy „Ukryj trasy kursów z/do zajezdni” zostawała tylko odnoga w stronę Jelitkowa."""
+    nm = lambda x: STOPS[x[0]][0]
+    beg, zbeg = ({nm(it[3][0]) for it in tl if bool(it[1]) == z} for z in (False, True)); end, zend = ({nm(it[3][-1]) for it in tl if bool(it[1]) == z} for z in (False, True))
+    # (kursy z/do zajezdni korzystają z krańca tylko w jedną stronę, zwykłe tylko w drugą; przystanek przy samej zajezdni ma wyjazdy i zjazdy – Gdańsk 12, Strzyża PKM)
+    arr = (zend - zbeg) & (beg - end); dep = (zbeg - zend) & (end - beg)
+    out = []; n = 0
+    for it in tl:
+        a, b = nm(it[3][0]), nm(it[3][-1])
+        if it[1] and (b in arr or a in dep): it = it[:1] + (False,) + it[2:]; n += 1
+        out.append(it)
+    return out, n
+
+
 def merge_variants(merged, pats, main_set):
     """Przystanki wariantów wstawiane do listy przystanków trasy podstawowej (merged – zmieniana w miejscu): przed przystankiem, na którym
     wariant dołącza do trasy, albo za tym, na którym ją opuszcza. Inny peron przystanku trasy podstawowej (Gdańsk 3: Brzeźno Dom Zdrojowy 02
@@ -1223,6 +1239,9 @@ for rk in groups:
     meta_of[rk] = {'id': rk, 'n': short, 't': t, 'op': 'ZTM Gdańsk', 'dates': dates[rk]}
     # (nocna linia tramwajowa N0 – sylwestrowa: 'night' gubił rodzaj, przystanki tramwajowe Brama Wyżynna 01/02 itd. dostawały symbol autobusu)
     if t == 'night' and rt['route_type'] in ('0', '900'): meta_of[rk]['nt'] = True
+for rk in groups:
+    groups[rk], _n = depot_short(groups[rk])
+    if _n: print(f"kursy skrócone z/do zajezdni jako zwykłe – {meta_of[rk]['n']}: {_n}")
 build_routes(groups, meta_of)
 ztm_names = {r['n'] for r in ROUTES_OUT}
 

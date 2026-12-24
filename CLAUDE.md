@@ -999,3 +999,7 @@
   pierwszego pliku. Plik gtfs.de (Hamburg, Kolonia) nie ma direction_id i podaje każdy tor jako osobny przystanek – S1 miała ~100 wierszy z powtórzeniami; `one_platform` w de_miasta.py
   (kierunek z kolejności stacji, jeden peron stacji na linię i kierunek). Test po każdym nowym źródle: `t/wstecz.py` (przebiegi wstecz – pojedyncze tylko na pętlach i dojazdach) i
   `t/powt.py` (zbędnie powtórzone przystanki; objazdy z innymi peronami dają część powtórzeń).
+- **Gdańsk 6 – odnoga Chełm Witosa tylko w kierunku Jelitkowa (24.12.2026)**: trips.json ZTM nazywa poranny kurs Strzyża PKM → Chełm Witosa (3:52) „Zajezdnia Wrzeszcz – Chełm Witosa”, więc cały był wyjazdem
+  z zajezdni i przy „Ukryj trasy kursów z/do zajezdni” znikał, a powrót Chełm Witosa → Jelitkowo (4:33, zwykły kurs) zostawał. `depot_short` w build.py: gdy z krańca zwykłe kursy tylko odjeżdżają, a dojeżdżają
+  do niego tylko kursy z zajezdni (albo odwrotnie), dojazd jest zwykłym kursem skróconym (dziś: 6 i N0 – Węzeł Groddecka). Przystanek przy zajezdni ma wyjazdy i zjazdy – pomijany (12, Strzyża PKM).
+  Test: `ZTRIPS=trips.json python3 t/miasto_build.py gda plik.zip` (bez ZTRIPS nie ma kursów zajezdniowych), t/odnoga6.js (H=1 – ukrywanie włączone, H=0 – wyłączone).

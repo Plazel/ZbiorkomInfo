@@ -17,7 +17,7 @@ def choose(by, *a, **k):
     for x, v in by.items(): BY[x] = list(v)
     return _c(by, *a, **k)
 if area == 'gda':
-    zipfile.ZipFile(zips[0]).extractall(SCR + '/gtfs/x'); open(SCR + '/ztrips.json', 'w').write('{}')
+    zipfile.ZipFile(zips[0]).extractall(SCR + '/gtfs/x'); open(SCR + '/ztrips.json', 'w', encoding='utf-8').write(open(os.environ['ZTRIPS'], encoding='utf-8').read() if os.environ.get('ZTRIPS') else '{}')   # (ZTRIPS=trips.json – kursy z/do zajezdni)
     exec(cut("# ---------------- ZTM Gdańsk ----------------", "# ---------------- ZKM Gdynia ----------------"), g)
 elif area in ('zkm', 'byd'):
     SUB = {'zkm': 'gdy', 'byd': 'byd'}[area]; zipfile.ZipFile(zips[0]).extractall(SCR + '/' + SUB); ztm_names = {'171'}
