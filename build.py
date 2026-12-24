@@ -833,17 +833,13 @@ def build_routes(groups, meta_of):
         dirs = collections.defaultdict(list)
         for item in tl_all:
             day, lf, d, rows = item[:4]
-            # two poles of one stop in a row (e.g. M32 from Dworzec Główny 07 and then 18) count as one stop:
-            # at the start of a trip the last of them (where it really departs), elsewhere the first
-            if len(rows) > 2:
-                nm = [STOPS[x[0]][0] for x in rows]; keep = []
-                for i in range(len(rows)):
-                    if i > 0 and nm[i] == nm[i - 1] and not (keep and keep[-1] == i - 1 and i - 1 == 0): continue
-                    if i == 1 and nm[0] == nm[1]: keep[-1:] = []
-                    keep.append(i)
-                if len(keep) >= 2 and len(keep) < len(rows):
-                    old = tuple(x[0] for x in rows); rows = [rows[i] for i in keep]
-                    if (key, old) in SHAPE_OF: SHAPE_OF.setdefault((key, tuple(x[0] for x in rows)), SHAPE_OF[(key, old)])
+            # Przystanki kursu zostają DOKŁADNIE takie, jak w pliku przewoźnika. Dwa słupki jednego przystanku pod rząd (Gdańsk 168: Siedlce 05
+            # i 06, 117: Oliwa 04 i 05) to dwa miejsca, w których pojazd staje i można wsiąść – dawniej drugi był usuwany i jego odjazdów
+            # nie było na stronie. Usuwany tylko ten sam słupek zapisany dwa razy pod rząd (postój: przyjazd i odjazd osobno) – zostaje odjazd.
+            if any(a[0] == b[0] for a, b in zip(rows, rows[1:])):
+                old = tuple(x[0] for x in rows); rows = [x for x, y in zip(rows, rows[1:] + [None]) if y is None or x[0] != y[0]]
+                if len(rows) < 2: continue
+                if (key, old) in SHAPE_OF: SHAPE_OF.setdefault((key, tuple(x[0] for x in rows)), SHAPE_OF[(key, old)])
             dirs[d].append((day, lf, rows, item[4] if len(item) > 4 else None))
         out_dirs = []; cov24_all = []; dep_all = []; peak_all = []
         _le = LINE_END.get(key); _to = _le[1] if _le else (OPEND.get(m['op']) or WEEKS[-1]['to'])

@@ -3467,7 +3467,9 @@ async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
     const mainNm=new Set(d.stops.filter(x=>!x[1]).map(x=>(IDX.stops[x[0]]||[])[0]));   // (a variant that only takes another pole of a stop of the main route: not shown twice)
     // (wariant jadący dalej przez kraniec z innego słupka: jeden wiersz z oboma słupkami – endTw; osobny wiersz tylko, gdy nie leży obok krańca)
     const endNm=new Set([...ends].map(i=>(IDX.stops[d.stops[i][0]]||[])[0])),thru=new Set();
-    const TW=endTw(d);d.pats.forEach((p,k)=>{if(k)p.slice(1,-1).forEach(i=>{if(d.stops[i][1]&&endNm.has((IDX.stops[d.stops[i][0]]||[])[0]))thru.add(i)})});
+    const TW=endTw(d);d.pats.forEach((p,k)=>{if(k)p.slice(1,-1).forEach(i=>{if(d.stops[i][1]&&endNm.has((IDX.stops[d.stops[i][0]]||[])[0]))thru.add(i)});
+      /* (kurs staje na obu słupkach przystanku – Gdańsk 115: Wrzeszcz PKP 06 i 04 – oba na liście) */
+      p.forEach((i,j)=>{if(j&&sName(d.stops[i][0])===sName(d.stops[p[j-1]][0])){thru.add(i);thru.add(p[j-1])}})});
     const LIVE=liveStops(d);d.stops.forEach((s,si)=>{if(TW.of.has(si))return;if(hideDepot&&s[4])return;if(hideVar&&s[1])return;if(s[1]&&LIVE.size&&!LIVE.has(si))return;if(s[1]&&mainNm.has((IDX.stops[s[0]]||[])[0])&&!thru.has(si))return;
       const st=IDX.stops[s[0]];const li=document.createElement('li');li.dataset.si=si;
       if(ends.has(si))li.className='end';if(s[1])li.className='var';
@@ -3507,7 +3509,7 @@ function endTw(d){if(d._tw)return d._tw;const of=new Map(),tw=new Map(),V={of,tw
   if(d.seg!=null||d.brk||!d.pats||!d.pats[0]||d.pats[0].length<2)return V;
   const S=i=>IDX.stops[d.stops[i][0]]||[''],m=d.pats[0],E=[m[0],m[m.length-1]];if(S(E[0])[0]===S(E[1])[0])return V;   /* (pętla – bez łączenia) */
   const inr=new Set();d.pats.forEach((p,k)=>{if(k)p.slice(1,-1).forEach(i=>{if(d.stops[i][1])inr.add(i)})});
-  E.forEach(e=>[-1,1].forEach(g=>{for(let i=e+g;d.stops[i]&&d.stops[i][1]&&S(i)[0]===S(e)[0];i+=g)if(inr.has(i)&&!(S(i)[2]&&S(e)[2]&&distM(S(i)[2],S(i)[3],S(e)[2],S(e)[3])>500)){of.set(i,e);if(!tw.has(e))tw.set(e,[]);tw.get(e).push(i)}}));
+  E.forEach(e=>[-1,1].forEach(g=>{for(let i=e+g;d.stops[i]&&d.stops[i][1]&&S(i)[0]===S(e)[0];i+=g)if(inr.has(i)&&!d.pats.some(p=>p.includes(i)&&p.includes(e))/* (kurs stający na obu słupkach – dwa wiersze, jak w pliku przewoźnika) */&&!(S(i)[2]&&S(e)[2]&&distM(S(i)[2],S(i)[3],S(e)[2],S(e)[3])>500)){of.set(i,e);if(!tw.has(e))tw.set(e,[]);tw.get(e).push(i)}}));
   return V}
 const twLast=(d,si)=>si===d.pats[0][d.pats[0].length-1]&&endTw(d).tw.has(si);   /* (kraniec, na którym kursy trasy podstawowej kończą, a wariantu – jadą dalej) */
 /* (numery słupków krańca: „01 / 02” – tylko słupki używane w wybranym okresie) */
@@ -3796,8 +3798,8 @@ async function buildCombo(key){
   const pick=[];clusters.forEach(c=>{if(pick.length<2&&pick.every(q=>!sameWay(q.chain,c.chain)&&q.chain.join()!==c.chain.join()))pick.push(c)});
   // a group defined around a corridor shows just that part
   pick.forEach(c=>c.chain=cut(c.chain));
-  const dirs=pick.map(c=>{const common=c.chain;const pos=c.all.map(m=>m.o);
-    const breaks=common.map((n,i)=>i>0&&pos.some(o=>o[n]-o[common[i-1]]!==1));
+  const dirs=pick.map(c=>{const common=c.chain;const pos=c.all.map(m=>({o:m.o,nm:seqs[m.li][m.di][m.pi].names}));   /* (drugi słupek tego samego przystanku pod rząd – nie przerwa) */
+    const breaks=common.map((n,i)=>i>0&&pos.some(({o,nm})=>{const a=o[common[i-1]],b=o[n];return b-a!==1&&!(b>a&&nm.slice(a,b).every(x=>x===common[i-1]))}));
     // where on each line's route every common stop is: on a loop a stop is passed twice (e.g. Czarny Potok Osiedle before and
     // after Czarny Potok Pętla); the visit that leads on to the next common stop is the one that counts
     const members=c.all.map(m=>{const d=Ls[m.li].dirs[m.di],pat=d.pats[m.pi],nm=seqs[m.li][m.di][m.pi].names;
@@ -7617,7 +7619,8 @@ async function depFor(st,dayKey,shift){
         if(st.poles&&st.poles.length&&!st.poles.includes(pole))return;
         const plan=planOf(d,dk);
         plan.forEach(([t0,pi])=>{const [pat,off]=d.prof[pi];const ps=d.pats[pat];
-          for(let j=0;j<ps.length-1;j++)if(ps[j]===k){const key=pi+'|'+t0;if(seen.has(key))break;seen.add(key);
+          for(let j=0;j<ps.length-1;j++)if(ps[j]===k){const key=pi+'|'+t0;if(seen.has(key))break;
+            if(ps.slice(j+1).every(i=>sName(d.stops[i][0])===st.n))break;   /* (przejazd na drugi słupek tego samego krańca) */seen.add(key);
             out.push({t:t0+off[j]+shift,r,head:sName(d.stops[ps[ps.length-1]][0]),pole,st:st.n,sid:s[0],sch:true,di:L.dirs.indexOf(d),ps:(d._ids||(d._ids={}))[pat]||(d._ids[pat]=ps.map(i=>d.stops[i][0])),t0:t0+shift,off,k:j});break}})})})}));
   return out}
 function depDayKeys(){const tt=todayType();const now=new Date();const wd=now.getDay();
