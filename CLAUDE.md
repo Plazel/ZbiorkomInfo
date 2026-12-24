@@ -980,7 +980,7 @@
   Test: t/tyg.js (A=miasta – każda data w jednej kolumnie i jej kursy = kursy daty: „bad: 0”, `unt` przejrzeć), t/tyg2.js (ekran), t/tyg3.js (łączenie, wydruk, brygady, języki, dymny).
   Nagłówki kolumn: sam rodzaj dnia; daty (`dayDt`) tylko, gdy w tygodniu są dwa rozkłady dla tego samego rodzaju dnia albo ramka „tylko do…” (wymaganie 24.12.2026); żółte kolumny – zawsze z datą.
 - **GZM – autobus zastępczy T-13 doklejony do tramwaju T13** (31.12: 144 kursy zamiast 36; linii T-13 nie było na liście): identyfikator linii (`rk`) gubi znaki spoza
-  liter i cyfr. `T-<numer>` ma teraz `gzTz<numer>`. Gdy liczba linii w logu jest mniejsza niż w pliku, sprawdzić zlane oznaczenia. Test: t/gzmid.py KATALOG_GTFS [linie].
+  liter i cyfr. `T-<numer>` ma teraz `gzTz<numer>`. Gdy liczba linii w logu jest mniejsza niż w pliku, sprawdzić zlane oznaczenia. Test: t/gzmid.py KATALOG_GTFS [linie]. To samo w Łodzi: autobus „6.” w tramwaju 6 (teraz `ld6z`).
 - **PRZEGLĄD DANYCH WSZYSTKICH MIAST (24.12.2026) – rozkład każdej daty zamiast „dni wzorcowych”**: dane trzymały po jednym dniu roboczym / sobocie / niedzieli na tydzień (`w0`, `s0`…), a strona zgadywała
   z nich resztę dat – stąd wracające błędy. Teraz plik linii ma `d0` i w każdym kierunku `dt` (numer planu dla KAŻDEJ kolejnej daty, −1 = nie jeździ), `est` (dni przewidywane), `end` (ostatni opublikowany dzień); strona:
   `dtInit`, `planD`, `dtKinds` (rodzaj daty: zwykła / szczególna / piątki / zmiana), klucz planu `d<data>`. Stare klucze zostają tylko dla starszych kopii strony. NIE wracać do zgadywania.
