@@ -3396,7 +3396,11 @@ async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
     const ul=document.createElement('ul');ul.className='slist';ul.style.setProperty('--lc',badgeColor(r));
     const mainPat=d.pats[0];const ends=new Set([mainPat[0],mainPat[mainPat.length-1]]);if(d.seg!=null){const q=d.pats[d.seg];ends.add(q[0]);ends.add(q[q.length-1])}
     const mainNm=new Set(d.stops.filter(x=>!x[1]).map(x=>(IDX.stops[x[0]]||[])[0]));   // (a variant that only takes another pole of a stop of the main route: not shown twice)
-    const LIVE=liveStops(d);d.stops.forEach((s,si)=>{if(hideDepot&&s[4])return;if(hideVar&&s[1])return;if(s[1]&&LIVE.size&&!LIVE.has(si))return;if(s[1]&&mainNm.has((IDX.stops[s[0]]||[])[0]))return;
+    // (wariant jadący dalej przez kraniec trasy podstawowej z innego peronu – Gdańsk 3, Brzeźno Dom Zdrojowy 02/03 kursów z/do Nowego Portu: ten peron
+    //  ma własny wiersz, bo na peronie krańcowym nie ma odjazdów tych kursów)
+    const endNm=new Set([...ends].map(i=>(IDX.stops[d.stops[i][0]]||[])[0])),thru=new Set();
+    d.pats.forEach((p,k)=>{if(k)p.slice(1,-1).forEach(i=>{if(d.stops[i][1]&&endNm.has((IDX.stops[d.stops[i][0]]||[])[0]))thru.add(i)})});
+    const LIVE=liveStops(d);d.stops.forEach((s,si)=>{if(hideDepot&&s[4])return;if(hideVar&&s[1])return;if(s[1]&&LIVE.size&&!LIVE.has(si))return;if(s[1]&&mainNm.has((IDX.stops[s[0]]||[])[0])&&!thru.has(si))return;
       const st=IDX.stops[s[0]];const li=document.createElement('li');li.dataset.si=si;
       if(ends.has(si))li.className='end';if(s[1])li.className='var';
       li.innerHTML=`<button type="button"><span class="nm">${esc(st[0])}</span><span class="num">${stopNum(st)}</span>${s[2]?HAND:''}</button>`;   // (no "only some runs" label: the variant's stop is greyed)

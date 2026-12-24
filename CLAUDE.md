@@ -946,3 +946,9 @@
 - **Przebudowa uruchomiona ręcznie „znikała” (24.12.2026)**: GitHub trzyma w grupie `concurrency` tylko jedno czekające zadanie, a cogodzinne sprawdzenie w update.yml (które
   zwykle nic nie buduje) było w tej samej grupie i anulowało czekającą przebudowę. Teraz `gate` to osobne zadanie poza kolejką, w kolejce tylko `update`. Po uruchomieniu
   przebudowy sprawdzić, że nie ma `cancelled` i że commit poprawki jest przodkiem zbudowanej wersji.
+- **Przystanki wariantu po złej stronie krańca (Gdańsk 3: Nowy Port ZA Brzeźnem Dom Zdrojowy zamiast przed; w drugą stronę przed zamiast za)**: listę
+  przystanków linii build_routes składał po identyfikatorach słupków, a kursy z Nowego Portu stają w Brzeźnie na innym peronie (02/03) niż kursy, które tam
+  kończą (01) – cały wariant trafiał przed następny wspólny przystanek. Teraz `merge_variants`: inny peron przystanku trasy podstawowej (ta sama nazwa, między
+  sąsiednimi wspólnymi przystankami kursu) to ten sam punkt trasy; gdy pogorszyłoby to kolejność któregoś kursu (pętle) – dawny sposób. Na liście linii
+  (`thru` w renderLine) peron wariantu jadącego dalej przez kraniec ma własny wiersz – z peronu krańcowego nie ma odjazdów tych kursów. Test: t/scal.py
+  [linie] (wszystkie linie: „gorzej: 0”), t/peron3.js.

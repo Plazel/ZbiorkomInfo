@@ -504,6 +504,40 @@ def orient_dirs(tl):
     return out, n
 
 
+def merge_variants(merged, pats, main_set):
+    """Przystanki wariantów wstawiane do listy przystanków trasy podstawowej (merged – zmieniana w miejscu): przed przystankiem, na którym
+    wariant dołącza do trasy, albo za tym, na którym ją opuszcza. Inny peron przystanku trasy podstawowej (Gdańsk 3: Brzeźno Dom Zdrojowy 02
+    kursów z Nowego Portu, 01 – kraniec) to ten sam punkt trasy: przystanki przed nim idą przed oba perony, następne – za nie. Gdy przez to
+    któryś kurs szedłby na liście częściej wstecz (pętle, trasy z tą samą nazwą dwa razy) – bez łączenia peronów."""
+    def go(twins):
+        m = list(merged)
+        for p in pats:
+            pending = []; last = -1
+            for q, sid in enumerate(p):
+                if sid in m:
+                    idx = m.index(sid)
+                    if pending:
+                        if last >= 0 and idx < last: idx = last + 1   # keep order on loops
+                        m[idx:idx] = pending; idx += len(pending); pending = []
+                    last = idx; continue
+                tw = None
+                if twins:   # (tylko między ostatnim a następnym wspólnym przystankiem kursu)
+                    end = next((i for i in (m.index(x) for x in p[q + 1:] if x in m) if i > last), len(m))
+                    tw = next((i for i in range(last + 1, end) if m[i] in main_set and STOPS[m[i]][0] == STOPS[sid][0]), None)
+                if tw is None: pending.append(sid)
+                elif pending: m[tw:tw] = pending + [sid]; last = tw + len(pending); pending = []
+                else: m.insert(tw + 1, sid); last = tw + 1
+            m[last + 1:last + 1] = pending
+        back = 0
+        for p in pats:
+            at = -1
+            for x in p:
+                i = m.index(x); back += i < at; at = i
+        return back, m
+    a, b = go(True), go(False)
+    merged[:] = a[1] if a[0] <= b[0] else b[1]
+
+
 def build_routes(groups, meta_of):
     """groups: {route_key: [(day, lf, dir, rows)]} rows=[(sid, minute, pickup, drop)]"""
     for v in STOPS.values():   # (double spaces in a feed's names: "Kaliskiego  - Akademicka")
@@ -662,20 +696,8 @@ def build_routes(groups, meta_of):
             # (or right after the stop where it leaves it), like on the ZTM website
             if not seg: merged = list(main)
             brk_sid = merged[brk[0]] if brk else None
-            for p in pats[1:]:
-                pending = []; last = -1
-                for sid in p:
-                    if sid in merged:
-                        idx = merged.index(sid)
-                        if pending:
-                            if last >= 0 and idx < last: idx = last + 1   # keep order on loops
-                            for j, x in enumerate(pending): merged.insert(idx + j, x)
-                            idx += len(pending); pending = []
-                        last = idx
-                    else:
-                        pending.append(sid)
-                for j, x in enumerate(pending): merged.insert(last + 1 + j, x)
             main_set = set(main) | set(seg or ())
+            merge_variants(merged, pats[1:], main_set)
             if brk: brk[0] = merged.index(brk_sid)   # (the other routes' stops put in since)
             req = collections.Counter(); tot = collections.Counter()
             for _, _, rows, _t in tl:
