@@ -2644,8 +2644,9 @@ const dmList=l=>{const G=[];l.slice().sort().forEach(a=>{const g=G[G.length-1];i
   return G.map(([a,b])=>a===b?dm(a):dAdd(a,1)===b?dm(a)+', '+dm(b):dm(a)+' – '+dm(b)).join(', ')};
 const UN_D=['niedzieli','poniedziałku','wtorku','środy','czwartku','piątku','soboty'],UN_M=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 const untilTx=u=>`Rozkład obowiązuje tylko do ${UN_D[dOf(u).getDay()]}, ${+u.slice(6)}\u00a0${UN_M[+u.slice(4,6)-1]}`;
-/* nagłówek kolumny: rodzaj dnia i daty (dzień szczególny – sama nazwa dnia z datą); ramka – w każdej kolumnie, gdy ma ją którakolwiek (wyrównanie) */
-const dayDt=(k,deps)=>k[0]==='x'?'':dmList(grpOf(k,deps).dates);
+/* nagłówek kolumny: rodzaj dnia, przy odstępstwie z datami (dzień szczególny – sama nazwa dnia z datą); ramka – w każdej kolumnie, gdy ma ją którakolwiek (wyrównanie) */
+/* (daty tylko przy odstępstwie: gdy w tygodniu są dwa rozkłady dla tego samego rodzaju dnia – inaczej wystarczy „Dni robocze”, „Soboty”…; wymaganie 24.12.2026) */
+const dayDt=(k,deps)=>k[0]==='x'||!(grpOf(k,deps).until||Object.keys(deps).some(q=>q!==k&&q[0]===k[0]&&isDK(q)&&deps[q]&&deps[q].length))?'':dmList(grpOf(k,deps).dates);
 const dayHd=(k,deps)=>{const t=dayDt(k,deps);return `<span class="dl">${esc(dayLbl(k,deps))}</span>${t?`<small class="dd">${t}</small>`:''}`};
 const dayUn=(k,deps)=>{const u=grpOf(k,deps).until;return u?`<div class="untl" role="note">${esc(untilTx(u))}</div>`:Object.keys(deps).some(q=>grpOf(q,deps).until)?'<div class="untl no"></div>':''};
 const xName=k=>fmtX(k.slice(1));
@@ -2901,7 +2902,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798119686;
+const APP_BUILD=1798120383;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}

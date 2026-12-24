@@ -977,3 +977,4 @@
   PUŁAPKI: (1) okna `IDX.weeks` zaczynają się od dziś, więc koniec pliku przewoźnika (Praga 6.01, Warszawa 30.12) wyglądał jak zmiana rozkładu – koniec zakresu = ostatnie okno z kursami
   linii; (2) dzień bez kursów (GZM 31.12) to nie nowy rozkład; (3) święto w tygodniu zmiany (168, 6.01) może należeć już do nowego rozkładu. Wydruk zbiorczy – pierwszy pełny tydzień.
   Test: t/tyg.js (A=miasta – każda data w jednej kolumnie i jej kursy = kursy daty: „bad: 0”, `unt` przejrzeć), t/tyg2.js (ekran), t/tyg3.js (łączenie, wydruk, brygady, języki, dymny).
+  Nagłówki kolumn: sam rodzaj dnia; daty (`dayDt`) tylko, gdy w tygodniu są dwa rozkłady dla tego samego rodzaju dnia albo ramka „tylko do…” (wymaganie 24.12.2026); żółte kolumny – zawsze z datą.
