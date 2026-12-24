@@ -943,3 +943,6 @@
   w pliku przewoźnika bywa błędny (Wrocław – pół na pół). `orient_dirs` w build_routes (wszystkie miasta, bez kolei) porównuje każdy przebieg z najczęstszym po
   kolejności nazw przystanków; log „poprawione kierunki kursów”. PUŁAPKA: kopia pliku Gdańska z zbiorkom.live ma dobre kierunki, budowanie używa pliku ZTM (ckan) –
   testować na pliku, którego używa build.py (`SOURCES`). Test: t/kier.py plik.zip 3,8,210 (liczba kursów zajezdniowych w obie strony równa).
+- **Przebudowa uruchomiona ręcznie „znikała” (24.12.2026)**: GitHub trzyma w grupie `concurrency` tylko jedno czekające zadanie, a cogodzinne sprawdzenie w update.yml (które
+  zwykle nic nie buduje) było w tej samej grupie i anulowało czekającą przebudowę. Teraz `gate` to osobne zadanie poza kolejką, w kolejce tylko `update`. Po uruchomieniu
+  przebudowy sprawdzić, że nie ma `cancelled` i że commit poprawki jest przodkiem zbudowanej wersji.

@@ -9,15 +9,14 @@ on:
 permissions:
   contents: write
 
-# (one run at a time: an hourly try waits for a build still running)
-concurrency:
-  group: aktualizacja
-  cancel-in-progress: false
-
+# (kolejka „aktualizacja” tylko dla samego budowania: GitHub trzyma w kolejce jedno czekające zadanie, nowsze anuluje starsze – cogodzinne
+#  sprawdzenie, które nic nie buduje, wyrzucało czekającą przebudowę uruchomioną ręcznie. Sprawdzenie jest więc osobnym zadaniem poza kolejką)
 jobs:
-  update:
+  gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 15
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
     steps:
       - uses: actions/checkout@v4
         # (najnowszy main w chwili startu, nie z chwili zaplanowania – przebiegi czekają w kolejce, a poprzedni mógł już wypchnąć zmiany)
@@ -33,17 +32,28 @@ jobs:
           else
             echo "Wszystkie źródła były dostępne – nic do zrobienia."
           fi
+  update:
+    needs: gate
+    if: needs.gate.outputs.go == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    # (one build at a time)
+    concurrency:
+      group: aktualizacja
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        # (najnowszy main w chwili startu – budowanie mogło czekać w kolejce)
+        with:
+          ref: main
       - uses: actions/setup-python@v5
-        if: steps.gate.outputs.go == '1'
         with:
           python-version: '3.12'
       # remotezip: build.py reads Flensburg's part of the all-Germany gtfs.de file without downloading the whole file
       - name: Biblioteki
-        if: steps.gate.outputs.go == '1'
         run: pip install remotezip numpy scipy   # (numpy, scipy: the schematic diagram's layout – schemat2.py)
       # Flensburg's timetable, cut out of gtfs.de, kept a week (build.py renews it after six days)
       - name: Flensburg (z pamięci podręcznej)
-        if: steps.gate.outputs.go == '1'
         uses: actions/cache@v4
         with:
           path: cache/fl
@@ -51,21 +61,19 @@ jobs:
           restore-keys: fl-
       # the last copy of each source fetched, used when a source cannot be fetched (build.py)
       - name: Ostatnie pobrane kopie źródeł
-        if: steps.gate.outputs.go == '1'
         uses: actions/cache@v4
         with:
           path: cache/zrodla
           key: zrodla-${{ github.run_id }}
           restore-keys: zrodla-
       - name: Narzędzia LOOM do schematu oktylinearnego (z pamięci podręcznej)
-        if: steps.gate.outputs.go == '1'
         id: loom
         uses: actions/cache@v4
         with:
           path: loom-bin
           key: loom-bin-v1
       - name: Zbuduj LOOM (tylko za pierwszym razem)
-        if: steps.gate.outputs.go == '1' && steps.loom.outputs.cache-hit != 'true'
+        if: steps.loom.outputs.cache-hit != 'true'
         run: |
           git clone --recurse-submodules --depth 1 https://github.com/ad-freiburg/loom.git /tmp/loom
           # the tools do not need LOOM's own tests, which take most of the build time
@@ -76,13 +84,11 @@ jobs:
           make -C /tmp/loom/build -j4 topo loom octi
           mkdir -p loom-bin && cp /tmp/loom/build/topo /tmp/loom/build/loom /tmp/loom/build/octi loom-bin/
       - name: Pobierz otwarte dane i wygeneruj rozkłady
-        if: steps.gate.outputs.go == '1'
         env:
           LOOM_BIN: ${{ github.workspace }}/loom-bin
         # (-u: wypisy od razu w logu; -X faulthandler + zegar w build.py: przy zawieszeniu ślad stosu po 100 min)
         run: python3 -u build.py data
       - name: Zapisz zmiany
-        if: steps.gate.outputs.go == '1'
         run: |
           git config user.name "rozklady-bot"
           git config user.email "rozklady-bot@users.noreply.github.com"
