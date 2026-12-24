@@ -1,0 +1,9 @@
+// Okno wyboru miasta na telefonie: całe między paskiem górnym a dolną nawigacją, a ostatnia pozycja listy po przewinięciu widoczna.
+// NODE_PATH=$(npm root -g) [U=http://localhost:8765] node t/cmtel.js [zrzut.png]
+const {chromium}=require('playwright');const U=process.env.U||'http://localhost:8765';
+(async()=>{const b=await chromium.launch();await Promise.all([[320,568],[360,640],[390,844],[412,892],[760,1000],[844,390],[1400,900]].map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:w===412?2:1,hasTouch:w<900,colorScheme:'dark'}),E=[];p.on('pageerror',e=>E.push(e.message));
+await p.goto(U+'/index.html?miasto=tri');await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX&&!document.documentElement.classList.contains('booting'),null,{timeout:60000});await p.evaluate(()=>document.getElementById('cityBtn').click());await p.waitForTimeout(500);
+const o=await p.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),m=R('#cityMenu'),n=R('nav.rail'),t=R('header.top'),B=document.querySelector('#cityMenu .cmBody'),bot=n.width>n.height?n.top:innerHeight,r=[];
+ for(const T of document.querySelectorAll('#cityMenu .cmTabs [data-cty]')){if(T.hidden)continue;T.click();B.scrollTop=1e6;const a=[...B.querySelectorAll('a[data-city],button')].filter(x=>x.offsetParent);const q=Math.max(...a.map(x=>x.getBoundingClientRect().bottom)),g=R('#cityMenu');if(q>g.bottom+1||g.bottom>bot)r.push(T.dataset.cty+' '+Math.round(q)+'>'+Math.round(Math.min(g.bottom,bot)))}
+ document.querySelector('#cityMenu .cmTabs [data-cty]').click();B.scrollTop=1e6;return {naglowek:Math.round(t.bottom),gora:Math.round(m.top),dol:Math.round(m.bottom),granica:Math.round(bot),zakryte:r}});
+if(w===412&&process.argv[2])await p.screenshot({path:process.argv[2]});console.log(w+'x'+h,JSON.stringify(o),E)}));await b.close()})()

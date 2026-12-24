@@ -2401,6 +2401,8 @@ html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
 .untl{grid-row:2;background:var(--unB);border:1px solid var(--unL);color:var(--fg);padding:8px 12px;font-size:.92rem;line-height:1.35;width:0;min-width:100%;box-sizing:border-box}.untl.no{background:none;border-color:transparent;padding:0;border:0}
 .ps .psxn.psun{background:#dfeafa}
 @media (max-width:760px){.lhead .tools .btn.ibtn.wkAr,html.tch .lhead .tools .btn.ibtn.wkAr{width:32px!important;min-width:32px!important}.wkRng{font-size:.86rem}}
+/* (okno wyboru miasta na telefonie: kończy się nad dolną nawigacją – bez tego ostatnie miasta były pod nią) */
+@media (max-width:760px){html #cityMenu.cityMenu{max-height:calc(100dvh - var(--top-h,56px) - 76px - env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -2944,7 +2946,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798122307;
+const APP_BUILD=1798153666;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -9003,7 +9005,7 @@ function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(c
   // krótsze zakładki – po prostu krótsze okno
   const place=()=>{if(menu.hidden)return;const cur=(tabs.find(b=>b.getAttribute('aria-selected')==='true')||{}).dataset?.cty||'pl';
     menu.style.top='';menu.style.transform='';if(getComputedStyle(menu).position!=='fixed')return;
-    tab('pl');const h=menu.offsetHeight;tab(cur);/* (u góry ekranu pod paskiem, jak pozostałe okna – rozwijane w dół) */menu.style.top=Math.max(12,Math.min(Math.round((innerHeight-h)/2),(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h'))||56)+20))+'px';menu.style.transform='translateX(-50%)'};
+    tab('pl');const h=menu.offsetHeight;tab(cur);/* (u góry ekranu pod paskiem, jak pozostałe okna – rozwijane w dół) */{const th=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h'))||56;menu.style.top=innerWidth<=760?'calc(var(--top-h,56px) + 8px)':Math.max(th+8,Math.min(Math.round((innerHeight-h)/2),th+20))+'px'}menu.style.transform='translateX(-50%)'};
   window.addEventListener('resize',place);
   btn.onclick=()=>{if(typeof cityLocked==='function'&&cityLocked())return;show(menu.hidden)};
   // Trójmiasto opens its cities (Gdańsk, Sopot, Gdynia) under it; Trójmiasto and Wejherowo belong to the Gdański Obszar Metropolitarny

@@ -1018,3 +1018,5 @@
   przystanków w zgodnej kolejności, kończący na krańcu trasy podstawowej, a zaczynający poza nią (9 linii we wszystkich miastach). NIE rozszerzać na kursy bez wspólnego odcinka (dojazdy z zajezdni – zmieniało 136 linii).
   To NIE błędy strony: 1.01 linia 3 – plik GTFS ma układ jak 25.12 (część kursów do/z Nowego Portu), a strona ZTM jak w zwykłą niedzielę (rozbieżność u ZTM); 8 o 9:34 (sobota) kończy wg pliku na Jelitkowo 32, wg strony na 31; słupki wyjazdu
   z zajezdni inną ulicą nie mają u ZTM własnych tabliczek; po północy strona ZTM pisze raz „24:01”, raz „0:01”.
+- **Okno wyboru miasta ucięte na dole na telefonie (25.12.2026)**: `max-height` (100dvh − pasek górny − 40 px) nie odejmowało dolnej nawigacji (60 px), a okno zaczynało się na pasku górnym – ostatnie miasta były pod nawigacją. Teraz do 760 px
+  okno od `--top-h`+8 px, wysokość `100dvh − --top-h − 76px − safe-area` (jak `.depDlg`); w poziomie okno nie wchodzi na pasek górny. Każde nowe okno na telefonie: odjąć dolną nawigację. Test: t/cmtel.js (7 rozmiarów, każda zakładka kraju, „zakryte” puste).
