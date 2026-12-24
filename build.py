@@ -264,6 +264,27 @@ def merge_waw(folder, zp, after):
             r = st[i]; full = (r['stop_name'] + ' ' + (r.get('stop_code') or '')).strip(); sid[i] = old.get(nz(full)) or 'm_' + i
             if sid[i] == 'm_' + i: new.append(dict(r, stop_id=sid[i], stop_name=full, parent_station='', location_type='0'))
         return sid[i]
+    # kierunki: drugi plik numeruje je inaczej (M1, M2, 126 – odwrotnie), a metra (kolej) orient_dirs nie poprawia – kierunek z par kolejnych przystanków
+    # w kursach pierwszego pliku; przebieg bez takiej wskazówki (dojazdy do zajezdni) – jak większość kursów linii
+    bn = lambda x: re.sub(r'\s+[A-Z]?\d+$', '', x).strip().lower(); nm = {r['stop_id']: bn(r['stop_name']) for r in csv.DictReader(open(os.path.join(folder, 'stops.txt'), encoding='utf-8-sig'))}
+    def seqs(it, nam):
+        q = collections.defaultdict(list)
+        for r in it: q[r['trip_id']].append((int(r['stop_sequence']), nam(r['stop_id'])))
+        return {t: tuple(x for _, x in sorted(v)) for t, v in q.items()}
+    td = {t['trip_id']: (t['route_id'], t.get('direction_id') or '0') for t in csv.DictReader(open(os.path.join(folder, 'trips.txt'), encoding='utf-8-sig'))}
+    pr = collections.defaultdict(collections.Counter)
+    for (k, q), c in collections.Counter((td[t], q) for t, q in seqs(csv.DictReader(open(os.path.join(folder, 'stop_times.txt'), encoding='utf-8-sig')), lambda i: nm.get(i, i)).items() if t in td).items():
+        for x in zip(q, q[1:]): pr[k][x] += c
+    sq = {'m_' + t: q for t, q in seqs((r for r in rows('stop_times.txt') if 'm_' + r['trip_id'] in tids), lambda i: bn(st[i]['stop_name'])).items()}; way = {}; vote = collections.Counter(); fl = collections.Counter()
+    for t in trips:
+        k = (t['route_id'], sq.get(t['trip_id'], ()), t.get('direction_id') or '0')
+        if k not in way:
+            v = [sum(x in pr[k[0], d] for x in zip(k[1], k[1][1:])) for d in '01']; way[k] = None if v[0] == v[1] else '01'[v[1] > v[0]]
+        if way[k]: vote[k[0]] += 1 if way[k] != k[2] else -1
+    for t in trips:
+        d = t.get('direction_id') or '0'; w = way[t['route_id'], sq.get(t['trip_id'], ()), d] or ('10'[int(d)] if vote[t['route_id']] > 0 else d)
+        fl[t['route_id']] += w != d; t['direction_id'] = w
+    print('Warszawa: kierunki z pierwszego pliku – zmienione %d kursów, linie: %s' % (sum(fl.values()), ', '.join(sorted(k for k, v in fl.items() if v))[:300]))
     n = add('stop_times.txt', (dict(r, trip_id='m_' + r['trip_id'], stop_id=stop(r['stop_id'])) for r in rows('stop_times.txt') if 'm_' + r['trip_id'] in tids))
     add('stops.txt', new); add('routes.txt', [dict(r, route_id=rid[k]) for k, r in keep_r.items() if rid[k].startswith('m_')]); add('trips.txt', trips); add('calendar_dates.txt', dates)
     if 'shapes.txt' in z.namelist(): add('shapes.txt', (dict(r, shape_id='m_' + r['shape_id']) for r in rows('shapes.txt') if 'm_' + r['shape_id'] in shp))
@@ -2137,7 +2158,9 @@ def city_name(area, r):
         n_ = re.sub(r'\s+', ' ', r['stop_name']).strip(); n_ = re.sub(r'\s+(?:Mast|Bussteig|Bstg\.?|Gleis|Steig)\s+\w{1,3}$', '', n_)
         return re.sub(r'^(?:F|Ffm\.?|Frankfurt(?: \(Main\)| a\.M\.)?,?)\s+', '', n_).strip()
     if area == 'ffo': return re.sub(r'^Frankfurt \(Oder\),\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # („Frankfurt (Oder), Meurerstr.” -> „Meurerstr.”)
-    if area == 'ham': return re.sub(r'^Hamburg,\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # (gtfs.de: „Hamburg, Wiesenhof” -> „Wiesenhof”)
+    if area == 'ham':   # (gtfs.de: „Hamburg, Wiesenhof” -> „Wiesenhof”, S-Bahn: „Hamburg-Altona(S)” -> „Altona”, „Hamburg Hbf (S-Bahn)” -> „Hauptbahnhof”)
+        n_ = re.sub(r'\s*\(S(-Bahn)?\)$', '', re.sub(r'^Hamburg(,\s*|-|\s+)(?=[A-ZÄÖÜ])', '', re.sub(r'\s+', ' ', r['stop_name']).strip()))
+        return 'Hauptbahnhof' if n_ == 'Hbf' else re.sub(r'(?<=\S)\(', ' (', n_)
     if area in ('kol', 'kie'): return re.sub(r'^(Köln|Kiel)[ ,]\s*', '', re.sub(r'\s+', ' ', r['stop_name'])).strip()   # („Köln Heumarkt” -> „Heumarkt”; inne miejscowości zostają)
     if area == 'muc':   # (MVV: peron dopisany do nazwy – „Karlsplatz (Stachus) Tram Gleis 4” -> „Karlsplatz (Stachus)”)
         n_ = re.sub(r'\s+', ' ', r['stop_name']).strip(); pc = (r.get('platform_code') or '').strip()

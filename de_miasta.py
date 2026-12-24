@@ -58,6 +58,51 @@ def hvv_url():
     raise RuntimeError('hvv: brak pliku GTFS w Transparenzportal')
 
 
+def one_platform(out):
+    """gtfs.de podaje każdy tor stacji jako osobny przystanek bez numeru peronu – ta sama stacja była na liście linii kilka razy (S1 w Hamburgu: 58
+    zbędnych wierszy). Linia w jednym kierunku staje na stacji na jednym peronie – najczęściej używanym; tam, gdzie kurs jest na stacji dwa razy
+    (pętle), bez zmian. Zwraca liczbę zmienionych odjazdów."""
+    R = lambda n: csv.DictReader(open(os.path.join(out, n), encoding='utf-8-sig', newline=''))
+    par = {s['stop_id']: (s.get('parent_station') or s['stop_id'], s['stop_name']) for s in R('stops.txt')}   # (nazwa też – przystanek autobusowy „U Volksdorf” osobno)
+    rt = {t['trip_id']: t['route_id'] for t in R('trips.txt')}
+    with open(os.path.join(out, 'stop_times.txt'), encoding='utf-8', newline='') as f: r = csv.reader(f); hdr = next(r); rows = list(r)
+    it, isd = hdr.index('trip_id'), hdr.index('stop_id'); n = collections.defaultdict(collections.Counter); seen = set(); twice = set()
+    # kierunek (plik nie ma direction_id): z kolejności stacji względem przebiegów linii już przydzielonych, od najczęstszego; bez dwóch wspólnych stacji – osobno
+    iq = hdr.index('stop_sequence'); T = collections.defaultdict(list); of = {}
+    for x in rows: T[x[it]].append((int(x[iq]), par[x[isd]]))
+    P = collections.defaultdict(collections.Counter); sq = {}
+    for t, v in T.items(): sq[t] = tuple(y for _, y in sorted(v)); P[rt[t]][sq[t]] += 1
+    D = {}
+    for r_, c in P.items():
+        left = [p for p, _ in sorted(c.items(), key=lambda q: (-q[1], str(q[0])))]; done = []; g = 0
+        while left:
+            hit = None
+            for p in left:
+                pos = {y: i for i, y in enumerate(p)}
+                for q, gd in done:
+                    w = [pos[y] for y in q if y in pos]; up = sum(b > a for a, b in zip(w, w[1:])); dn = sum(b < a for a, b in zip(w, w[1:]))
+                    if up != dn: hit = (p, (gd[0], gd[1] ^ (dn > up))); break
+                if hit: break
+            if not hit: hit = (left[0], (g, 0)); g += 1
+            left.remove(hit[0]); done.append(hit); D[r_, hit[0]] = hit[1]
+    for t in sq: of[t] = (rt[t], D[rt[t], sq[t]])
+    # (ten sam kierunek zapisany w trips.txt – bez direction_id kursy metra i S-Bahn w obie strony trafiały do jednego kierunku)
+    tr = list(R('trips.txt'))
+    if tr and not any(t.get('direction_id') for t in tr):
+        for t in tr: t['direction_id'] = of[t['trip_id']][1][1] if t['trip_id'] in of else 0
+        with open(os.path.join(out, 'trips.txt'), 'w', encoding='utf-8', newline='') as f: w = csv.DictWriter(f, fieldnames=list(tr[0])); w.writeheader(); w.writerows(tr)
+    for x in rows:
+        k = (of[x[it]], par[x[isd]]); n[k][x[isd]] += 1
+        if (x[it], k[1]) in seen: twice.add(k)
+        seen.add((x[it], k[1]))
+    to = {k: max(sorted(c), key=c.get) for k, c in n.items() if len(c) > 1 and k not in twice}; ch = 0
+    for x in rows:
+        q = to.get((of[x[it]], par[x[isd]]))
+        if q and q != x[isd]: x[isd] = q; ch += 1
+    with open(os.path.join(out, 'stop_times.txt'), 'w', encoding='utf-8', newline='') as f: w = csv.writer(f); w.writerow(hdr); w.writerows(rows)
+    return ch
+
+
 def cut(src_zip, out, area, log=print):
     C = CITIES[area]; os.makedirs(out, exist_ok=True)
     z = zipfile.ZipFile(src_zip)
@@ -121,6 +166,7 @@ def cut(src_zip, out, area, log=print):
             for row in r_:
                 if row[i] in shp: w.writerow(row)
     log('%s: %d linii, %d kursów, %d przystanków' % (area, len(routes), len(trips), len(stops)))
+    if area in ('ham_de', 'ham_s', 'kol_de'): log('%s: odjazdy przeniesione na wspólny peron stacji: %d' % (area, one_platform(out)))
 
 
 if __name__ == '__main__':

@@ -994,3 +994,8 @@
   - Test: `t/miasto_build.py <miasto> <plik>` (każda linia i data = plik przewoźnika, `bad: 0`; miasta z de_miasta – plik najpierw wyciąć), `t/kopia.py` (kopia strony z tymi danymi), `t/tygdt.js` (A=miasta P=port: każda data dokładnie w jednej
     kolumnie i z planem tej daty, `bad: 0`; `szczeg`/`zmiany`/`przewid` przejrzeć), `t/tygzrz.js` (zrzuty). Sprawdzone na plikach: wszystkie miasta oprócz Ostrawy, Kilonii i Flensburga (źródło niedostępne z piaskownicy – przez wynik budowania).
 - **Łączenie 2+6 usunięte w Trójmieście** na życzenie (`COMBO_OFF`; także zapisane wcześniej na urządzeniu/koncie; dodane od nowa ręcznie ma `u:1` i jest widoczne). Test: t/combo26.js.
+- **Kierunki po łączeniu dwóch plików (24.12.2026)**: „bad: 0” z miasto_build sprawdza kursy linii i daty, NIE kierunek – po dołączeniu do Warszawy dni z mkuran.pl kursy M1, M2, 126
+  od 2.01 były w przeciwnym kierunku (drugi plik numeruje kierunki odwrotnie, a kolei i metra `orient_dirs` nie poprawia). `merge_waw` ustala kierunek z par kolejnych przystanków
+  pierwszego pliku. Plik gtfs.de (Hamburg, Kolonia) nie ma direction_id i podaje każdy tor jako osobny przystanek – S1 miała ~100 wierszy z powtórzeniami; `one_platform` w de_miasta.py
+  (kierunek z kolejności stacji, jeden peron stacji na linię i kierunek). Test po każdym nowym źródle: `t/wstecz.py` (przebiegi wstecz – pojedyncze tylko na pętlach i dojazdach) i
+  `t/powt.py` (zbędnie powtórzone przystanki; objazdy z innymi peronami dają część powtórzeń).
