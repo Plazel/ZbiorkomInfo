@@ -957,3 +957,7 @@
   uwaga przy kursach „Odjazd z przystanku Brzeźno Dom Zdrojowy 02” (`twText`, w `noteOf` przez `x.tw`; gdy odjazdy są tylko z drugiego słupka – bez litery, `twAll`).
   Kraniec, na którym kursy podstawowe kończą: wiersz otwiera odjazdy wariantu, cel w nagłówku i minuty z `twBest`. `departures()` zostaje dla JEDNEGO słupka (łączenie
   linii, eksport zbiorczy – arkusz na każdy słupek). Adres drugiego słupka (#t3-0-7) otwiera wspólny rozkład. Test: t/slupki2.js (CZ=0/3…2/3, wszystkie linie), t/slupki3.js.
+- **Przeciągnięcie w dół w Rozkładach = przeładowanie całej strony z najnowszą wersją** (wymaganie 24.12.2026; `reAll` w gestTest): wcześniej strona przeładowywała się tylko
+  przy nowszych DANYCH (`generated`), a nowej wersji samej strony nie sprawdzała (`appVerCheck` tylko przy starcie i po godzinie, raz na numer). Teraz `appVerCheck(true)`:
+  nowsza wersja → okienko aktualizacji i przeładowanie z wyczyszczoną pamięcią, ta sama → zwykłe przeładowanie, brak połączenia („off”) → bez przeładowania, odświeżany widok.
+  Odjazdy i Aktualności – jak dotąd odświeżana tylko treść. Test: t/ptrupd.js; sam gest: t/dfind.js (G=1).

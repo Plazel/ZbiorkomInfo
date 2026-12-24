@@ -2857,16 +2857,17 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
 const APP_BUILD=1798080185;
-async function appVerCheck(){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return;appVerCheck.t=Date.now();
+/* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
+async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
-  const nb=j&&+j.b;if(!nb||nb<=APP_BUILD)return;try{if(sessionStorage.getItem('ztm.upd')===String(nb))return;sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
+  const nb=j&&+j.b;if(!nb)return'off';if(nb<=APP_BUILD)return'ok';if(document.querySelector('.updDlg'))return'upd';try{if(!force&&sessionStorage.getItem('ztm.upd')===String(nb))return'ok';sessionStorage.setItem('ztm.upd',String(nb))}catch(e){}
   const D=document.createElement('div');D.className='updDlg';D.setAttribute('role','alertdialog');D.setAttribute('aria-live','assertive');
   D.innerHTML=`<div class="progBox"><span class="progSpin" aria-hidden="true"></span><div class="progC"><b class="progT">${esc(trS('Trwa aktualizacja ZbiorkomInfo…'))}</b><p class="progTx">${esc(trS('Trwa wczytywanie najnowszej wersji strony'))}</p></div></div>`;document.body.append(D);
   try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
   try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}
-  setTimeout(()=>location.reload(),400)}
-addEventListener('load',()=>setTimeout(appVerCheck,800));
+  setTimeout(()=>location.reload(),400);return'upd'}
+addEventListener('load',()=>setTimeout(()=>appVerCheck(),800));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&appVerCheck.t&&Date.now()-appVerCheck.t>36e5)appVerCheck()});
 
 const CITIES={nm:['NetworkMaker','w sieci NetworkMaker'],ams:['Amsterdam','w Amsterdamie'],haa:['Haga','w Hadze'],osl:['Oslo','w Oslo'],brg:['Bergen','w Bergen'],brn:['Brno','w Brnie'],ost:['Ostrawa','w Ostrawie'],gzm:['Górnośląsko-Zagłębiowska Metropolia','w Górnośląsko-Zagłębiowskiej Metropolii'],gda:['Gdańsk','w Gdańsku'],sop:['Sopot','w Sopocie'],gdy:['Gdynia','w Gdyni'],all:['Trójmiasto','w Trójmieście'],km:['Krynica-Zdrój i Muszyna','w Krynicy-Zdroju i Muszynie'],byd:['Bydgoszcz','w Bydgoszczy'],ns:['Nowy Sącz','w Nowym Sączu'],poz:['Poznań','w Poznaniu'],krk:['Kraków','w Krakowie'],waw:['Warszawa','w Warszawie'],wej:['Wejherowo','w Wejherowie'],ldz:['Łódź','w Łodzi'],fl:['Flensburg','we Flensburgu'],prg:['Praga','w Pradze'],ber:['Berlin','w Berlinie'],ham:['Hamburg','w Hamburgu'],wro:['Wrocław','we Wrocławiu'],lub:['Lublin','w Lublinie'],bts:['Bratysława','w Bratysławie'],ffo:['Frankfurt nad Odrą','we Frankfurcie nad Odrą'],muc:['Monachium','w Monachium'],kol:['Kolonia','w Kolonii'],kie:['Kilonia','w Kilonii'],ffm:['Frankfurt nad Menem','we Frankfurcie nad Menem']};
@@ -14446,12 +14447,13 @@ html.tch .mapZoom button{width:44px;height:44px}
   const atTop=t=>{for(let n=t;n&&n!==document.documentElement;n=n.parentElement){if(n.scrollTop>0)return false;if(n.id==='depModal'||n.id==='toolsDr')return true}   /* (przewinięte Rozkłady pod otwartą sekcją się nie liczą) */
     return (document.scrollingElement||{}).scrollTop<=0};
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),fresh=()=>{const g=alertGrp(city);if(g&&ALERT_BY[g])ALERT_BY[g].t=0;return Promise.all([typeof cfgLoad==='function'?cfgLoad():0,g?ztmAlerts(g):0])};
-  /* (Rozkłady: komunikaty i odjazdy na żywo; gdy od wczytania strony opublikowano nowsze dane – strona wczytywana od nowa) */
-  const newData=async()=>{if(city==='nm')return false;const r=await fetch('data/ix/'+cityArea(city)+'.json',{cache:'no-cache'});if(!r.ok)return false;const j=await r.json();return !!(j.generated&&IDX.generated&&j.generated!==IDX.generated)};
+  /* (Rozkłady: cała strona wczytywana od nowa – z najnowszą wersją strony i danymi; bez połączenia strona zostaje, odświeżany tylko widok) */
+  const reAll=async()=>{const v=await appVerCheck(true);if(v==='off'){const h=location.hash;await fresh().catch(()=>{});if(NAV_CUR==='tt'&&location.hash===h)await route();return}
+    if(v!=='upd')location.reload();await wait(15000)};   /* (kółko kręci się, aż strona się przeładuje) */
   const PTR=t=>{if(!t||!t.closest||t.closest('input,textarea,select,.depDlg,.alertDlg,.setPanel,.leaflet-container,canvas'))return null;
     if(typeof DEP!=='undefined'&&DEP.open)return t.closest('#depModal')?{mv:['depPanels'],abs:1,go:()=>DEP.st?(depFind(),0):depLoadData()}:null;
     if(typeof TD!=='undefined'&&TD.view==='news')return t.closest('#tdNews')?{mv:['tdNews'],go:async()=>{await fresh();newsRender()}}:null;
-    if(typeof NAV_CUR!=='undefined'&&NAV_CUR==='tt'&&IDX&&t.closest('#app,#alertBar'))return {mv:['alertBar','app'],go:async()=>{const h=location.hash,[n]=await Promise.all([newData().catch(()=>false),fresh().catch(()=>{})]);if(n){location.reload();return}if(NAV_CUR==='tt'&&location.hash===h)await route()}};
+    if(typeof NAV_CUR!=='undefined'&&NAV_CUR==='tt'&&IDX&&t.closest('#app,#alertBar'))return {mv:['alertBar','app'],go:reAll};
     return null};
   const PH=52;let P=null,ph=0;   /* PH – wysokość pola po pociągnięciu do końca, ph – bieżąca */
   const box=()=>P&&P.mv.map(id=>document.getElementById(id)).find(Boolean),scr=()=>{for(let n=ptr.parentElement;n;n=n.parentElement)if(n.scrollTop>0)return n;return null};
