@@ -664,7 +664,7 @@ REQ_NAMED = set()   # stops on request known only from their names (Łódź's "N
 def orient_dirs(tl):
     """Kierunek kursu z pliku przewoźnika bywa błędny (Gdańsk 3: kursy Łostowice → Nowy Port Zajezdnia jako „do Łostowic”; Wrocław 15:
     pół na pół w obu kierunkach): każdy przebieg porównany z najczęstszym po kolejności nazw przystanków. Zmieniane tylko przebiegi
-    jednoznaczne (≥ 3 pary przystanków, ≥ 80 % zgodnie); linie okrężne, krótkie i tylko z jednym kierunkiem – bez zmian."""
+    jednoznaczne (≥ 3 pary przystanków, ≥ 80 % zgodnie, a przy mniejszej wspólnej części – kraniec); linie okrężne, krótkie i tylko z jednym kierunkiem – bez zmian."""
     if {it[2] for it in tl} != {'0', '1'}: return tl, 0
     cnt = collections.Counter(); names = {}
     for it in tl: cnt[(tuple(x[0] for x in it[3]), it[2])] += 1
@@ -679,6 +679,11 @@ def orient_dirs(tl):
         c = collections.Counter(nm); q = [pos[n] for n in nm if n in pos and c[n] == 1]
         up = sum(b > a for a, b in zip(q, q[1:])); dn = len(q) - 1 - up
         if nm[0] != nm[-1] and up + dn >= 3 and max(up, dn) >= .8 * (up + dn): way[p] = up > dn
+        # (kurs z małą częścią trasy podstawowej – Gdańsk 8, 2.01.2027: z zajezdni przez Oliwę do Jelitkowa, wspólne tylko trzy ostatnie przystanki –
+        #  rozstrzyga kraniec: dwie pary wspólnych przystanków w zgodnej kolejności i koniec na krańcu trasy podstawowej)
+        elif nm[0] != nm[-1] and up + dn < 3:
+            if up == 2 and not dn and nm[-1] == ref[-1] and nm[0] not in ref: way[p] = True
+            elif dn == 2 and not up and nm[-1] == ref[0] and nm[0] not in ref: way[p] = False
     if len(set(way.values())) < 2: return tl, 0
     same = sum(c for (p, d), c in cnt.items() if p in way and way[p] == (d == '0')); al = sum(c for (p, d), c in cnt.items() if p in way)
     fwd = '0' if same * 2 >= al else '1'; bwd = '1' if fwd == '0' else '0'   # (numeracja kierunków, która zmienia najmniej kursów)

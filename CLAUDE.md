@@ -1013,3 +1013,8 @@
 - **Znikające słupki – dwa słupki jednego przystanku pod rząd (24.12.2026)**: build_routes usuwał drugi słupek (na początku kursu – pierwszy), choć pojazd staje na obu i na obu można wsiąść (Gdańsk 168: Siedlce 05 i 06, 117: Oliwa 04 i 05;
   Gdańsk 5 % kursów, Wrocław 37 %, Bydgoszcz 43 %, Warszawa prawie każdy) – odjazdów z usuniętego słupka nie było na stronie. „bad: 0” tego nie wykrywał, bo liczył tylko kursy. Teraz zostają oba. Strona: endTw nie łączy słupków, gdy jeden kurs
   staje na obu; lista linii pokazuje oba; tablica liczy kurs raz i pomija przejazd na drugi słupek tego samego krańca; łączenie linii nie robi z tego przerwy. Test: t/slupki5.js (kopia strony), t/slupki6.py KATALOG (ile kursów).
+- **Porównanie ze stroną ZTM Gdańsk kurs po kursie (24.12.2026, linie 3, 8, 210)**: t/ztmstrona.py (`pobierz`/`porownaj` – strony kursów ztm.gda.pl), t/ztmdni.py (każda data, 10 słupków), t/ztmekran.js (godziny z ekranu). Wykryte: trzy kursy
+  linii 8 w soboty (Strzyża PKM → Oliwa → Jelitkowo, 2.01) mają w pliku ZTM zły `direction_id`, a `orient_dirs` ich nie poprawiał, bo z trasą podstawową mają wspólne tylko trzy ostatnie przystanki. Teraz także kurs z dwiema parami wspólnych
+  przystanków w zgodnej kolejności, kończący na krańcu trasy podstawowej, a zaczynający poza nią (9 linii we wszystkich miastach). NIE rozszerzać na kursy bez wspólnego odcinka (dojazdy z zajezdni – zmieniało 136 linii).
+  To NIE błędy strony: 1.01 linia 3 – plik GTFS ma układ jak 25.12 (część kursów do/z Nowego Portu), a strona ZTM jak w zwykłą niedzielę (rozbieżność u ZTM); 8 o 9:34 (sobota) kończy wg pliku na Jelitkowo 32, wg strony na 31; słupki wyjazdu
+  z zajezdni inną ulicą nie mają u ZTM własnych tabliczek; po północy strona ZTM pisze raz „24:01”, raz „0:01”.
