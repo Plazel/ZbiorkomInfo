@@ -29,9 +29,10 @@
 //        (kept encrypted with ADMIN_TOKEN; null for accounts made earlier); DELETE /admin/konta/<id> → the account removed.
 //      GET /konto/konfig (anyone) → {comp, ok, ann}: the components each role may use, the approved proposals, the cities' notices (ann,
 //        set with PUT /admin/ustawienia {ann: [{id, c, title, text, from, to, lang, tr: {lang: {title, text}}}]}).
-//      PUT /admin/ustawienia {voice, lang, gong, en, msgs, l2, perm, comp, ok, no} → mKomputer's settings for every driver (null: the driver's
+//      PUT /admin/ustawienia {voice, lang, gong, en, msgs, l2, perm, comp, ok, no, pw} → mKomputer's settings for every driver (null: the driver's
 //        own choice; en: stations, the ferry terminal and the airport also named in English; msgs: the special announcements,
-//        each [pl, en, de, sk, cs]; l2: their second language; perm: what the drivers may do {ann, spec, mic, free, voice, city, cityId});
+//        each [pl, en, de, sk, cs]; l2: their second language; perm: what the drivers may do {ann, spec, mic, free, voice, city, cityId};
+//        pw: passwords {auth: "pw"|"code" – how new accounts log in, on, min, mix, dig, spec – what a user's own password must have});
 //      POST /konto/status (mKomputer: on a trip / a break / off) · GET /admin/statusy (the administrator's table)
 //      PUT /admin/konta/<id> (the profile: name, role, first and last name, phone, e-mail, note); POST …/token {token} (own code)
 //      Messages: POST /admin/komunikat {text, to: "*" (every driver) | [ids], ack} → sent; GET /admin/komunikaty → the last 100
@@ -153,6 +154,10 @@ async function pwHash(pw, salt) { const k = await crypto.subtle.importKey('raw',
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, k, 256);
   return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 async function pwSet(a, pw, tmp) { const s = newTok(16); a.pw = { s, h: await pwHash(pw, s) }; if (tmp) a.pwTmp = true; else delete a.pwTmp; }
+// zasady haseł (cfg:mk → pw): auth – sposób logowania nowych kont, on – czy hasła użytkowników mają wymagania, min – najmniej znaków,
+// mix – wielkie i małe litery, dig – cyfry, spec – znaki specjalne; bez zapisanych zasad: hasło co najmniej 8-znakowe (jak dotąd)
+function pwPol(x) { x = x && typeof x === 'object' ? x : {}; const n = Math.round(+x.min); return { auth: x.auth === 'code' ? 'code' : 'pw', on: x.on !== false, min: n >= 4 && n <= 64 ? n : 8, mix: x.mix === true, dig: x.dig === true, spec: x.spec === true }; }
+const pwOk = (t, r) => !r.on ? t.length > 0 : t.length >= r.min && (!r.mix || /\p{Lu}/u.test(t) && /\p{Ll}/u.test(t)) && (!r.dig || /\d/.test(t)) && (!r.spec || /[^\p{L}\p{N}\s]/u.test(t));
 const loginKey = n => 'l:' + String(n || '').trim().toLowerCase();
 async function sha(t) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
 function same(a, b) { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
@@ -241,7 +246,8 @@ async function konta(req, env, cors) {
   if (p === '/konto/haslo' && req.method === 'POST') {
     if (u.id === 'admin' || !u.pw && !u.pwTmp) return J({ error: 'no password' }, 400);
     let b = {}; try { b = await req.json(); } catch (e) {}
-    const nw = String(b.new || ''); if (nw.length < 8 || nw.length > 200) return J({ error: 'format' }, 400);
+    const nw = String(b.new || ''), rule = pwPol(((await env.KONTA.get('cfg:mk', 'json')) || {}).pw); if (nw.length > 200) return J({ error: 'format' }, 400);
+    if (!pwOk(nw, rule)) return J({ error: 'weak', pw: rule }, 400);
     if (!u.pwTmp && !(typeof b.old === 'string' && same(await pwHash(b.old, u.pw.s), u.pw.h))) return J({ error: 'old' }, 403);
     await pwSet(u, nw, false); delete u._sid;
     await env.KONTA.put('u:' + u.id, JSON.stringify(u), { metadata: { name: u.name, role: u.role, created: u.created, emp: u.emp || null, fn: (u.fn || '').slice(0, 60), ln: (u.ln || '').slice(0, 60), own: ownerOf(u) } });
@@ -316,6 +322,7 @@ async function konta(req, env, cors) {
       // special announcements: up to 30, each [pl, en, de, sk, cs] of at most 300 characters (null: the built-in set)
       if ('msgs' in b) c.msgs = Array.isArray(b.msgs) ? b.msgs.slice(0, 30).map(m => (Array.isArray(m) ? m : []).slice(0, 5).map(x => String(x || '').trim().slice(0, 300)))
         .map(m => { while (m.length < 5) m.push(''); return m; }).filter(m => m.some(Boolean)) : null;
+      if ('pw' in b) c.pw = pwPol(b.pw);
       if ('l2' in b) c.l2 = ['pl', 'en', 'de', 'sk', 'cs'].includes(b.l2) ? b.l2 : null;
       // what the drivers may do: change the announcements' settings, use the special announcements, the microphone, trips without a duty
       if ('perm' in b && b.perm && typeof b.perm === 'object') { c.perm = c.perm || {}; for (const k of ['ann', 'spec', 'mic', 'free', 'voice', 'city']) if (k in b.perm) c.perm[k] = b.perm[k] !== false;
@@ -391,8 +398,8 @@ async function konta(req, env, cors) {
     const pub = a => ({ id: a.id, name: a.name, role: a.role, created: a.created, emp: a.emp || null, fn: a.fn || '', ln: a.ln || '', phone: a.phone || '', email: a.email || '', note: a.note || '', susp: !!a.susp, auth: a.auth || 'code', pwTmp: !!a.pwTmp });
     const newToken = async a => { const t = newTok(), th = await sha(t), old = a.th; a.th = th; a.tk = await tokSeal(env, t);
       await Promise.all([env.KONTA.put('t:' + th, a.id), putU(a), old ? env.KONTA.delete('t:' + old) : null, sessEndAll(env, a.id)]); return t; };
-    // zbiorcze tworzenie kont z hasłem tymczasowym (kodem jednorazowym): {accounts:[{name, fn, ln, role}]} (do 25 naraz) → dla każdego
-    // {…konto, login, password} albo {error}; zajęty login – kolejny numer (01, 02 …), jak przy pojedynczym nadawaniu hasła
+    // zbiorcze tworzenie kont z hasłem tymczasowym (kodem jednorazowym) albo – przy auth: "code" – ze stałym kodem dostępu:
+    // {accounts:[{name, fn, ln, role}], auth} (do 25 naraz) → dla każdego {…konto, login, password | token} albo {error}; zajęty login – kolejny numer (01, 02 …), jak przy pojedynczym nadawaniu hasła
     if (p === '/admin/konta/zbiorczo' && req.method === 'POST') {
       let b; try { b = await req.json(); } catch (e) { return J({ error: 'bad json' }, 400); }
       const L = Array.isArray(b && b.accounts) ? b.accounts.slice(0, 25) : []; if (!L.length) return J({ error: 'format' }, 400);
@@ -407,6 +414,7 @@ async function konta(req, env, cors) {
       const res = await Promise.all(plan.map(async (o, i) => { if (o.error) return o; try {
           const role = ROLES.includes(o.x.role) ? o.x.role : 'user', a = { id: newTok(10), name: o.name, role, created: new Date(now + i).toISOString(), emp: o.emp, own: u.id };
           for (const f of PROF) if (o.x[f]) a[f] = String(o.x[f]).trim().slice(0, f === 'note' ? 500 : 80);
+          if (b.auth === 'code') { const token = await newToken(a); return Object.assign(pub(a), { login: a.name, token }); }
           const pw = newTok(10); await pwSet(a, pw, true); a.auth = 'pw'; a.lk = o.lk;
           await Promise.all([putU(a), env.KONTA.put(o.lk, a.id)]);
           return Object.assign(pub(a), { login: a.name, password: pw });

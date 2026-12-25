@@ -1348,6 +1348,19 @@ ROWS = [
     ('Czy chcesz zmienić miasto?', 'Do you want to change the city?', 'Möchtest du die Stadt wechseln?', 'Chcete zmeniť mesto?', 'Chcete změnit město?'),
     ('Automatyczne dopasowanie miasta', 'Match the city automatically', 'Stadt automatisch anpassen', 'Automatické prispôsobenie mesta', 'Automatické přizpůsobení města'),
     ('● teraz', '● now', '● jetzt', '● teraz', '● teď'),
+    ('Hasła', 'Passwords', 'Passwörter', 'Heslá', 'Hesla'),
+    ('Domyślny sposób logowania nowych kont', 'Default login method for new accounts', 'Standard-Anmeldeart für neue Konten', 'Predvolený spôsob prihlásenia nových účtov', 'Výchozí způsob přihlášení nových účtů'),
+    ('Wymagania dotyczące haseł użytkowników', 'Requirements for users’ passwords', 'Anforderungen an Benutzerpasswörter', 'Požiadavky na heslá používateľov', 'Požadavky na hesla uživatelů'),
+    ('Minimalna liczba znaków', 'Minimum number of characters', 'Mindestanzahl der Zeichen', 'Minimálny počet znakov', 'Minimální počet znaků'),
+    ('Wielkie i małe litery', 'Upper and lower case letters', 'Groß- und Kleinbuchstaben', 'Veľké a malé písmená', 'Velká a malá písmena'),
+    ('Znaki specjalne', 'Special characters', 'Sonderzeichen', 'Špeciálne znaky', 'Speciální znaky'),
+    ('Liczba znaków: od 4 do 64.', 'Number of characters: 4 to 64.', 'Anzahl der Zeichen: 4 bis 64.', 'Počet znakov: od 4 do 64.', 'Počet znaků: od 4 do 64.'),
+    ('Twoje hasło jest tymczasowe. Ustaw nowe hasło.', 'Your password is temporary. Set a new password.', 'Dein Passwort ist temporär. Lege ein neues Passwort fest.', 'Vaše heslo je dočasné. Nastavte nové heslo.', 'Vaše heslo je dočasné. Nastavte nové heslo.'),
+    ('Hasło nie spełnia wymagań.', 'The password does not meet the requirements.', 'Das Passwort erfüllt die Anforderungen nicht.', 'Heslo nespĺňa požiadavky.', 'Heslo nesplňuje požadavky.'),
+    ('Wpisz nowe hasło.', 'Enter a new password.', 'Gib ein neues Passwort ein.', 'Zadajte nové heslo.', 'Zadejte nové heslo.'),
+    ('Wygeneruj hasło', 'Generate password', 'Passwort generieren', 'Vygenerovať heslo', 'Vygenerovat heslo'),
+    ('Kopiuj hasło', 'Copy password', 'Passwort kopieren', 'Kopírovať heslo', 'Kopírovat heslo'),
+    ('w oknie logowania wybierz „Użyj kodu dostępu” i wpisz kod', 'in the login window choose “Use an access code” and enter the code', 'im Anmeldefenster „Zugangscode verwenden“ wählen und den Code eingeben', 'v okne prihlásenia zvoľte „Použiť prístupový kód“ a zadajte kód', 'v okně přihlášení zvolte „Použít přístupový kód“ a zadejte kód'),
 ]
 
 WEEKDAYS = {
