@@ -1347,10 +1347,12 @@ for rid, r in zroutes.items(): first_route.setdefault('y' + re.sub(r'\W', '', r[
 for rk in groups:
     r = first_route[rk]; short = r['route_short_name']
     t = 'trol' if (r['route_type'] == '800' or short in TROLLEY_LINES) else 'bus'
+    if re.match(r'^7\d\d$', short): t = 'trol' if short == '740' else 'bus'   # (decyzja użytkownika 25.12.2026; plik ZKM: trolejbusowe 710 i 723)
     if short.startswith('N'): t = 'night'
-    elif re.match(r'^7\d\d$', short) and rk not in ZKM_ZJ: t = 'repl'
     meta_of[rk] = {'id': rk, 'n': short, 't': t, 'op': 'ZKM Gdynia', 'dates': dates[rk]}
 n0 = len(ROUTES_OUT); build_routes(groups, meta_of); print('ZKM', len(ROUTES_OUT) - n0)
+for r in ROUTES_OUT[n0:]:
+    if r['id'] in ZKM_ZJ and r.get('ends'): r['ends'] = ['…', r['ends'][-1]]   # (kursy z wielu krańców do jednego celu – jak w pliku ZKM: „... - Kacze Buki”)
 
 # ---------------- Rail: S1 (SKM), S2 and S22 (PKM, POLREGIO) ----------------
 P = SCR + '/tr'

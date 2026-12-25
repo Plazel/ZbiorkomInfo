@@ -2503,6 +2503,19 @@ html.co-combo #combo>.comboOpt{display:none}
  #combo>.comboOpt{grid-row:2;margin-top:6px;max-width:100%}#combo #coBtn{white-space:normal;text-align:left;max-width:100%}
  #combo>.groups{grid-column:2;grid-row:1/3}}
 @media (max-width:760px){#combo>.comboOpt{margin-top:4px}#combo #coBtn{white-space:nowrap}}
+/* linie zbiorcze (Gdynia 700–770): trasa osobno z każdego początku */
+.dirs:has(>.fanDir){display:block}.fanDir{max-width:560px}
+.fanDir .fanLb{text-transform:none;letter-spacing:0;font-size:1rem;margin-bottom:10px}
+.fanD{border-top:1px solid var(--line)}.fanD:last-child{border-bottom:1px solid var(--line)}
+.fanD>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px 8px 0;box-sizing:border-box;cursor:pointer;font-weight:500}
+.fanD>summary::-webkit-details-marker{display:none}
+.fanD>summary .nm{flex:1;min-width:0}.fanD>summary small{color:var(--muted);font-weight:400;font-size:.85rem}
+.fanD>summary::after{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.fanD[open]>summary::after{transform:translateY(2px) rotate(225deg)}.fanD[open]>summary{font-weight:700}
+.fanD>summary:hover{background:var(--hover,var(--stripe))}.fanD>.slist{margin-bottom:10px}
+.fanSelW{margin:8px 0}.fanSelW .ssel{width:100%;height:38px;justify-content:space-between}
+#mapVar .fanSel{max-width:min(320px,60vw);height:32px;font-size:.88rem}
+.fromto2.fanFt .ft{align-items:center}
 </style>
 </head>
 <body>
@@ -3070,7 +3083,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798233311;
+const APP_BUILD=1798234740;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3233,7 +3246,7 @@ function sections(){
     if(['ham','ber','muc','ffm','kie'].includes(city)&&/^X\d+$/.test(n))return 'exp';   /* (linie X – pospieszne) */if(city==='wro'&&/^[A-Z]$/.test(n))return 'exp';if(city==='waw'&&/^(E-?\d+|[45]\d\d)$/.test(n))return 'exp';if(city==='brn'&&/^E\d+$/.test(n))return 'exp';   // Brno: linie E – pospieszne;   // Warszawa: E-1, E-2, the 4xx and 5xx lines
        // Hamburg: the X lines (Schnellbusse) are express lines   // Warszawa: the local lines L-1 … L52   // C lines (e.g. to the cemeteries around 1 November): every city
     if(!tri)return r.t;
-    if(/^[A-Z]$/.test(n))return 'exp';if(/^(C\d+|3\d\d|6\d|6\d\d)$/.test(n))return 'seas';if(/^(9\d\d?|7\d\d)$/.test(n))return 'repl';return r.t};   /* (Gdynia 700–770: kursy z wielu krańców w stronę zajezdni) */
+    if(/^[A-Z]$/.test(n))return 'exp';if(/^(C\d+|3\d\d|6\d|6\d\d)$/.test(n))return 'seas';if(/^9\d\d?$/.test(n)||/^7\d\d$/.test(n)&&r.op!=='ZKM Gdynia')return 'repl';return r.t};   /* (Gdynia 7xx: autobusy, 740 trolejbusowa) */
   return [
    {name:'Tramwaje',icon:'tram',lines:by(r=>tk(r)==='tram')},
    {name:'Trolejbusy',icon:'trol',lines:by(r=>tk(r)==='trol')},
@@ -3585,6 +3598,34 @@ function perMain(L){if(!L||!L.dirs)return L;const key='_pm'+WEEK;if(key in L)ret
       stops:d.stops.map((st,i)=>{const c=st.slice();c[1]=ms.has(i)?0:1;return c})})});
   if(!ch){L[key]=null;return L}const lt=[...(L.lt||[])];dirs.forEach(d=>(d.notes||[]).forEach(t=>{if(t&&!lt.includes(t))lt.push(t)}));
   const V=Object.assign({},L,{dirs,lt});Object.defineProperty(L,key,{value:V,configurable:true,enumerable:false});return V}
+/* linie zbiorcze (Gdynia 700–770, 25.12.2026): kursy z kilku–kilkunastu krańców do jednego wspólnego celu. Złożenie wszystkich przebiegów w jedną listę
+   przystanków dawało kilkadziesiąt wcięć bez sensu – trasa pokazywana jest osobno dla każdego przystanku początkowego.
+   fanSplit(Q): Q=[{N:[nazwy przystanków],n:liczba kursów,k:klucz}] → [{t:podpis,via,ks:[klucze],n}] alfabetycznie; ten sam początek i różne trasy – dopisek „przez …” */
+const isFan=(r,D)=>/^y7\d\d$/.test(r.id)&&D.length===1;
+function fanSplit(Q){const m=new Map();Q.forEach(q=>{q.N=q.N.filter((x,i)=>!i||x!==q.N[i-1]);/* (dwa słupki tego samego przystanku pod rząd – ta sama trasa) */const k=q.N.join('|'),g=m.get(k)||{N:q.N,ks:[],n:0};g.ks.push(q);g.n+=q.n;m.set(k,g)});const G=[...m.values()];
+  G.forEach(g=>{g.ks=g.ks.sort((a,b)=>b.n-a.n).map(q=>q.k);g.t=g.N[0];g.via='';const same=G.filter(x=>x!==g&&x.N[0]===g.N[0]);if(!same.length)return;
+    const own=g.N.slice(1,-1).filter(n=>same.every(x=>!x.N.includes(n)));const part=own.length?own:g.N.slice(1,-1).filter(n=>same.some(x=>!x.N.includes(n)));if(part.length)g.via=part[Math.floor(part.length/2)]});
+  return G.sort((a,b)=>NUM_COL.compare(a.t,b.t)||NUM_COL.compare(a.via,b.via))}
+const fanName=g=>g.t+(g.via?' ('+trS('przez')+' '+g.via+')':'');
+/* (trasy z kursami w wybranym tygodniu; bez kursów – wszystkie) */
+function fanOf(r,L){if(!isFan(r,L.dirs))return null;const d=L.dirs[0],k='_fan'+WEEK;if(k in d)return d[k];const c=d.pats.map(()=>0);
+  DK([d]).forEach(day=>tripsOf(d,day).forEach(t=>{c[d.prof[t[1]][0]]++}));const any=c.some(x=>x);
+  const G=fanSplit(d.pats.map((p,i)=>({N:p.map(j=>sName(d.stops[j][0])),n:c[i],k:i})).filter(q=>!any||q.n));const v=G.length>1?G:null;Object.defineProperty(d,k,{value:v,configurable:true,enumerable:false});return v}
+const FAN={};   /* (wybrany początek trasy każdej linii – pamiętany przy przechodzeniu między przystankami) */
+/* (przebieg do pokazania przy przystanku si: z wybranej trasy, a gdy jej tam nie ma – najczęstszy) → [grupa, przebieg] */
+function fanAt(r,L,si){const G=fanOf(r,L);if(!G)return null;const d=L.dirs[0],has=g=>g.ks.find(k=>d.pats[k].includes(si));
+  let g=G.find(x=>fanName(x)===FAN[r.id]&&has(x)!==undefined);if(!g)g=G.filter(x=>has(x)!==undefined).sort((a,b)=>(b.ks.some(k=>d.pats[k][0]===si)-a.ks.some(k=>d.pats[k][0]===si))||b.n-a.n)[0];if(!g)return null;return [g,has(g)]}
+function fanOff(d,q){const c={};d.plans.flat().forEach(t=>{if(d.prof[t[1]][0]===q)c[t[1]]=(c[t[1]]||0)+1});const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k===undefined?null:d.prof[k][1]}
+/* (widok linii: lista początków trasy, każdy rozwijany do swojej trasy) */
+function fanList(r,L,G,box){const d=L.dirs[0],el=document.createElement('div');el.className='dir fanDir';el.innerHTML=`<div class="lbl">Kierunek</div><div class="dirname">${esc(d.head)}</div><div class="lbl fanLb">Początek trasy</div>`;
+  G.forEach(g=>{const p=d.pats[g.ks[0]],D=document.createElement('details');D.className='fanD';D.open=FAN[r.id]===fanName(g);
+    D.innerHTML=`<summary><span class="nm">${esc(g.t)}${g.via?` <small>${esc(trS('przez'))} ${esc(g.via)}</small>`:''}</span></summary>`;
+    const ul=document.createElement('ul');ul.className='slist';ul.style.setProperty('--lc',badgeColor(r));
+    p.forEach((si,j)=>{const s=d.stops[si],li=document.createElement('li');li.dataset.si=si;const last=j===p.length-1;if(!j||last)li.className='end';if(last)li.classList.add('noDep');
+      li.innerHTML=`<button type="button"${last?' disabled':''}><span class="nm">${esc(sName(s[0]))}</span><span class="num">${stopNum(IDX.stops[s[0]])}</span>${s[2]?HAND:''}</button>`;
+      if(!last)li.firstElementChild.onclick=()=>{FAN[r.id]=fanName(g);location.hash='#t'+r.id+'-0-'+si};ul.appendChild(li)});
+    D.appendChild(ul);D.addEventListener('toggle',()=>{if(D.open){FAN[r.id]=fanName(g);el.querySelectorAll('.fanD[open]').forEach(x=>{if(x!==D)x.open=false})}else if(FAN[r.id]===fanName(g))delete FAN[r.id]});el.appendChild(D)});
+  box.appendChild(el)}
 async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
   const r=IDX.routes.find(x=>x.id===id);if(!r)return renderBoard();
   document.title='Linia '+r.n+' – ZTM Gdańsk';
@@ -3601,7 +3642,7 @@ async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
   const SV=IDX.routes.find(x=>x.id===r.id+'E'&&x.n===r.n&&x.t==='repl');let LSV=null;if(SV){try{LSV=await loadRoute(SV.id)}catch(e){}}
   // (komunikaty o linii wczytane przed trasą – do 1,2 s – żeby nie wskakiwały potem nad nią i nie przesuwały listy przystanków)
   {const g=alertGrp(city);if(g){await Promise.race([ztmAlerts(g).catch(()=>{}),new Promise(z=>setTimeout(z,1200))]);if(location.hash!==H0)return}}
-  const d0=L.dirs[0],p0=d0&&(d0.brk&&d0.seg!=null&&d0.pats[d0.seg]&&d0.pats[d0.seg][0]<d0.pats[0][0]?d0.pats[d0.seg]:d0.pats[0]),ft=p0?ft2(sName(d0.stops[p0[0]][0]),d0.head):'';   /* (S2: początek pierwszej części – Gdańsk Wrzeszcz) */
+  const d0=L.dirs[0],p0=d0&&(d0.brk&&d0.seg!=null&&d0.pats[d0.seg]&&d0.pats[d0.seg][0]<d0.pats[0][0]?d0.pats[d0.seg]:d0.pats[0]),GF=fanOf(r,L),ft=GF?`<div class="fromto2 fanFt"><div class="ft"><i></i><span class="ftN" data-full="${esc(d0.head)}">${esc(d0.head)}</span></div></div>`:p0?ft2(sName(d0.stops[p0[0]][0]),d0.head):'';   /* (S2: początek pierwszej części – Gdańsk Wrzeszcz) */
   if(swap){const o=document.getElementById('dirs'),n=document.createElement('div');n.className='dirs swapIn';n.id='dirs';o.replaceWith(n);
     document.querySelectorAll('.bgDayW,#bgDate').forEach(x=>x.remove());document.querySelectorAll('.lhead .tools .wkGrp').forEach(x=>x.hidden=false);
     const bb=document.getElementById('bgLineBtn');if(bb)bb.setAttribute('aria-pressed',String(!!opt.bryg));
@@ -3611,6 +3652,7 @@ async function renderLine(id,opt){const H0=location.hash;opt=opt||{};
   {const w=lineWarn(r,L);if(w)lwPlace(w);lineWarnLive(r)}}
   if(opt.bryg&&BG_INLINE&&BG_SRC[r.op]){const D=document.getElementById('dirs');D.className='bgDirs';const v=bgLineView(r,opt.want);D.replaceChildren(v.W);v.go();return}   /* (widok brygad zamiast kierunków) */
   const box=document.getElementById('dirs');
+  if(GF){fanList(r,L,GF,box);return}
   L.dirs.forEach((d,di)=>{
     const el=document.createElement('div');el.className='dir';
     el.innerHTML=`<div class="lbl">Kierunek</div><div class="dirname">${esc(d.head)}</div><div class="lbl" style="text-transform:none;letter-spacing:0;font-size:1rem;margin-bottom:10px">Przystanek</div>`;
@@ -3785,20 +3827,25 @@ async function renderStop(id,di,si){
   document.getElementById('hc').appendChild(chip(r,'big'));
   // stop list with minute offsets from the first stop of the main pattern
   const off=mainOffsets(d);if(TB){for(const k in off)delete off[k];TB.p.forEach((i,j)=>{if(j>=TB.j)off[j===TB.j?si:i]=TB.o[j]})}   /* (kraniec, z którego jadą dalej tylko kursy wariantu: minuty ich trasy) */
+  let FA=fanAt(r,L,si);if(FA)FAN[id]=fanName(FA[0]);
   const sl=document.getElementById('sl');const ends=new Set([mp[0],mp[mp.length-1]]);
+  /* (linia zbiorcza: trasa z wybranego początku; wybór początku nad listą przystanków) */
+  const fanRows=()=>{const p=d.pats[FA[1]],o=fanOff(d,FA[1]),j0=p.indexOf(si);return p.map((i,j)=>[i,o&&j>=j0?o[j]-o[j0]:''])};
+  if(FA){const G=fanOf(r,L),w=document.createElement('div');w.className='fanSelW';w.innerHTML=`<select class="fanSel" aria-label="${esc(trS('Początek trasy'))}">${G.map((g,i)=>`<option value="${i}"${g===FA[0]?' selected':''}>${esc(fanName(g))}</option>`).join('')}</select>`;
+    sl.closest('table').before(w);w.firstChild.onchange=e=>{const g=G[+e.target.value];FAN[id]=fanName(g);const q=fanAt(r,L,si);if(q&&q[0]===g){FA=q;document.querySelectorAll('.mins span.sel').forEach(x=>x.classList.remove('sel'));drawSL(null)}else location.hash='#t'+id+'-0-'+d.pats[g.ks[0]][0]}}
   // T: a trip picked in the timetable (its stops and minutes are shown, with its variant route; the rest is dimmed)
   // (a trip is listed in its own order, only the stops it serves)
   let DTX=null;const LIVE=liveStops(d);const drawSL=T=>{sl.innerHTML='';const tb=sl.closest('table');if(tb){tb.classList.toggle('tmClk',!!(T&&T.clock));const th=tb.querySelector('thead .slh .m')||tb.querySelector('thead th');if(th)th.textContent=T&&T.clock?trS('godz.'):'min'}
     // minutes from the chosen stop on to the end of the route (stops before it: none)
-    const o0=off[si];const rows=T?T.seq:d.stops.map((s,i)=>[i,off[i]===undefined?'':o0===undefined?off[i]:off[i]>=o0&&(i>=si||off[i]>o0)?off[i]-o0:'']);
-    rows.forEach(([i,m,sd],k)=>{const s=d.stops[i];if(!T&&TW.of.has(i))return;if(!T&&hideDepot&&s[4]&&i!==si)return;
-      if(!T&&s[1]&&i!==si&&hideVar)return;const me=i===si||TW.of.get(i)===si;
-      if(!T&&s[1]&&i!==si&&LIVE.size&&!LIVE.has(i))return;
+    const o0=off[si];const rows=T?T.seq:FA?fanRows():d.stops.map((s,i)=>[i,off[i]===undefined?'':o0===undefined?off[i]:off[i]>=o0&&(i>=si||off[i]>o0)?off[i]-o0:'']);
+    rows.forEach(([i,m,sd],k)=>{const s=d.stops[i];const FR=!T&&FA;if(!T&&!FR&&TW.of.has(i))return;if(!T&&!FR&&hideDepot&&s[4]&&i!==si)return;
+      if(!T&&!FR&&s[1]&&i!==si&&hideVar)return;const me=i===si||TW.of.get(i)===si;
+      if(!T&&!FR&&s[1]&&i!==si&&LIVE.size&&!LIVE.has(i))return;
       const S=IDX.stops[sd||s[0]]||IDX.stops[s[0]];const tr=document.createElement('tr');tr.dataset.si=i;
-      const end=T?(k===0||k===rows.length-1):ends.has(i);
-      tr.className='r'+(me?' cur':'')+(end?' end':'')+(s[1]?' var':'')+(k===0||k===rows.length-1?' fl':'');
+      const end=T||FR?(k===0||k===rows.length-1):ends.has(i);
+      tr.className='r'+(me?' cur':'')+(end?' end':'')+(s[1]&&!FR?' var':'')+(k===0||k===rows.length-1?' fl':'');
       tr.innerHTML=`<td colspan="2"><button class="sb" type="button"><span class="m">${m}</span><span class="d"></span><span class="n">${esc(S[0])}${s[2]?' '+HAND:''}</span><span class="p">${T?stopNum(S):twNum(d,i,LIVE)}</span></button></td>`;
-      if(i===d.pats[0][d.pats[0].length-1]&&i!==si&&!(TW.tw.get(i)||[]).some(k=>!LIVE.size||LIVE.has(k))){tr.querySelector('button').disabled=true;tr.classList.add('noDep')}else tr.querySelector('button').onclick=()=>{location.hash='#t'+id+'-'+di+'-'+i};sl.appendChild(tr)});if(!T&&DTX)dtSL(sl,DTX)};   // (the last stop: no departures, not a link)
+      if(FR&&k===rows.length-1||i===d.pats[0][d.pats[0].length-1]&&i!==si&&!(TW.tw.get(i)||[]).some(k=>!LIVE.size||LIVE.has(k))){tr.querySelector('button').disabled=true;tr.classList.add('noDep')}else tr.querySelector('button').onclick=()=>{location.hash='#t'+id+'-'+di+'-'+i};sl.appendChild(tr)});if(!T&&DTX)dtSL(sl,DTX)};   // (the last stop: no departures, not a link)
   drawSL(null);
   dtCxl(r,L).then(o=>{const X=o&&o[di];if(!X||!sl.isConnected)return;const td=todayType().ds;
     document.querySelectorAll('#grid .col').forEach(c=>{if(!c.dataset.td)return;let mv=false;
@@ -3880,7 +3927,8 @@ const CORRIDORS={};
 // pairs of circular lines that are each other's opposite direction (ids sorted, joined with _)
 const LOOP_PAIRS=['ns23_ns7'];
 // night trams (Kraków 62, 64, 69; Poznań 2xx): night lines, black, but round like trams
-function nightTrams(){IDX.routes.forEach(r=>{const c=(r.c||[]).join();
+function nightTrams(){IDX.routes.forEach(r=>{if(r.op==='ZKM Gdynia'&&/^7\d\d$/.test(r.n))r.t=r.n==='740'?'trol':'bus';   /* (Gdynia 7xx: autobusy, 740 trolejbusowa – decyzja użytkownika 25.12.2026) */
+  const c=(r.c||[]).join();
   if((r.op==='ZTM Gdańsk'&&r.n==='N0')||(c==='krk'&&/^6\d$/.test(r.n)&&(r.t==='tram'||r.nt))||(c==='poz'&&/^2\d\d$/.test(r.n)&&(r.nt||(r.ends||[]).length&&r.t==='night'&&/^20[1-3]$/.test(r.n)))){
     r.t='night';r.nt=true;r.f=false;delete r.k;delete r.kt}})}
 function setCorridor(area,lines,a,b){const ids=lines.map(n=>{const r=IDX.routes.find(r=>r.n===n&&areaOf(r)===area);return r&&r.id}).filter(Boolean);
@@ -4113,7 +4161,7 @@ function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: 
     const best=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
     /* (bez odjazdów w tym tygodniu – pierwszy przebieg z tym przystankiem; trasa podstawowa go nie ma i minuty na wydruku wychodziły „NaN”) */
     pat=best!==undefined?+best:Math.max(0,d.pats.findIndex(p=>p.includes(si)))}
-  const TB=both&&twLast(d,si)?twBest(d,si):null;if(TB)pat=TB.pat;
+  const TB=both&&twLast(d,si)?twBest(d,si):null;if(TB)pat=TB.pat;else{const F=fanAt(r,L,si);if(F)pat=F[1]}   /* (linia zbiorcza: trasa z wybranego początku) */
   const pc={};(d.plans?d.plans.flat():[]).forEach(t=>{if(d.prof[t[1]][0]===pat)pc[t[1]]=(pc[t[1]]||0)+1});
   const pk=Object.keys(pc).sort((a,b)=>pc[b]-pc[a])[0];const po=pk!==undefined?d.prof[pk][1]:null;
   const ps=d.pats[pat];const js=TB?TB.j:ps.indexOf(si);const list=[];
@@ -6079,10 +6127,14 @@ function lineDirs(id){const M=MAP.data&&MAP.data.routes[id];return M&&M.vr?[...n
 function lineDir(id){const D=lineDirs(id);MAP.dirOf=MAP.dirOf||{};if(D.includes(MAP.dirOf[id]))return MAP.dirOf[id];
   // (a detour shown, in one direction only: that direction first)
   const c=typeof DT!=='undefined'&&DT.on&&DT.res[id]&&DT.res[id].v;if(c){const k=Object.keys(c).map(Number).find(d=>D.includes(d));if(k!=null)return k}return D[0]}
+/* (linie zbiorcze 700–770: zamiast liter wariantów – wybór przystanku początkowego; 'fa' – wszystkie trasy, 'f<n>' – trasa z n-tego początku) */
+function fanMap(id){const M=MAP.data&&MAP.data.routes[id],r=MAP.byId[id];if(!M||!r||!M.vr||!isFan(r,[...new Set(M.vr.map(e=>e.d))]))return null;if(M._fan&&M._fan.vr===M.vr)return M._fan.G;
+  const G=fanSplit(M.vr.filter(e=>e.g&&e.g.length>1&&e.s.length>1).map(e=>({N:e.s.map(s=>(IDX.stops[s]||['?'])[0]),n:e.m?1:0,k:e})));const v=G.length>1?G:null;Object.defineProperty(M,'_fan',{value:{vr:M.vr,G:v},configurable:true,enumerable:false});return v}
 function varOfLine(id,v){const M=MAP.data&&MAP.data.routes[id];if(v==null||!M)return null;
   /* (oba kierunki: trasa podstawowa w obu kierunkach – bez pozostałych wariantów) */
   if(v==='main'&&dirAvail(id)&&!dirMode(id)&&lineDirs(id).length>1){const es=M.vr.filter(e=>e.m&&e.g&&e.g.length>1);if(es.length)return {id,es,r:MAP.byId[id],l:'main',both:true}}
   if(v==='main'){if(!dirMode(id))return {id,main:true,r:MAP.byId[id]};const d=lineDir(id);const es=M.vr.filter(e=>e.m&&e.d===d&&e.g&&e.g.length>1);return es.length?{id,es,r:MAP.byId[id],l:'main',dir:d}:{id,main:true,r:MAP.byId[id]}}
+  if(typeof v==='string'&&v[0]==='f'){const G=fanMap(id);if(!G)return {id,main:true,r:MAP.byId[id]};const es=v==='fa'?M.vr:G[+v.slice(1)]?G[+v.slice(1)].ks:M.vr;return {id,es:es.filter(e=>e.g&&e.g.length>1),r:MAP.byId[id],l:v}}
   if(v.run)return {id,es:[v.run],r:MAP.byId[id],l:'run'};
   let es=(M.vr||[]).filter(e=>e.l===v&&!(hideDepot&&e.dp));
   // (a variant in the direction shown; one running only the other way: that direction shown)
@@ -6102,7 +6154,7 @@ function updateVarPanel(){
   const box=document.getElementById('mapVar');if(!box)return;const tools=!!store.get('ztm.tools',false);
   // lines no longer shown are forgotten; a newly shown line starts with its main route, with the tools too (all its variants: chosen)
   Object.keys(MAP.varOf).forEach(id=>{if(!MAP.hl.has(id))delete MAP.varOf[id]});MAP.dirOf=MAP.dirOf||{};Object.keys(MAP.dirOf).forEach(id=>{if(!MAP.hl.has(id))delete MAP.dirOf[id]});
-  [...MAP.hl].forEach(id=>{if(!(id in MAP.varOf))MAP.varOf[id]='main';else if(!tools&&MAP.varOf[id]==null)MAP.varOf[id]='main'});
+  [...MAP.hl].forEach(id=>{if((MAP.varOf[id]==null||MAP.varOf[id]==='main')&&fanMap(id))MAP.varOf[id]='fa';if(!(id in MAP.varOf))MAP.varOf[id]='main';else if(!tools&&MAP.varOf[id]==null)MAP.varOf[id]='main'});
   MAP.lastId=[...MAP.hl].pop()||null;
   const ids=MAP.stopHL?[]:[...MAP.hl].filter(id=>MAP.byId[id]).filter(id=>lineLets(id).length||dirAvail(id)&&lineDirs(id).length>1);
   if(!ids.length||!tools&&MAP.hl.size>12||!tools&&MAP.combo&&MAP.combo===[...MAP.hl].sort().join()){/* (cała kategoria zaznaczona naraz: bez panelu wariantów jednej, przypadkowej linii) */box.hidden=true;box.innerHTML='';return}
@@ -6113,6 +6165,8 @@ function updateVarPanel(){
   box.classList.toggle('multi',list.length>1);box.hidden=false;
   if(tools)list.forEach(id=>varStats(id))}
 function varRow(id,tools){const M=MAP.data.routes[id],r=MAP.byId[id];const v=MAP.varOf[id];const cur=v==null?'':String(v);
+  const FG=fanMap(id);if(FG){const k=typeof v==='string'&&v[0]==='f'?v:(i=>i<0?'fa':'f'+i)(FG.findIndex(g=>g.ks.some(e=>e.l===v)));const e0=FG[0].ks[0];
+    return `<div class="varRow" data-id="${esc(id)}"><span class="varLine">${chip(r,'small',true).outerHTML}</span><select class="fanSel" data-id="${esc(id)}" aria-label="${esc(trS('Początek trasy'))}"><option value="fa"${k==='fa'?' selected':''}>${esc(trS('Wszystkie trasy'))}</option>${FG.map((g,i)=>`<option value="f${i}"${k==='f'+i?' selected':''}>${esc(fanName(g))}</option>`).join('')}</select><div class="vdesc">${esc(trS('Kierunek'))}: ${esc((IDX.stops[e0.s[e0.s.length-1]]||[''])[0])}</div></div>`}
   const lets=lineLets(id);const nm=s=>(IDX.stops[s]||['?'])[0];const m0=M.vr.find(x=>x.m);
   const btn=(val,txt,cls,ttl)=>`<button type="button"${cls?` class="${cls}"`:''} data-id="${esc(id)}" data-v="${val}" aria-pressed="${cur===val}"${ttl?` title="${esc(ttl)}"`:''}>${txt}</button>`;
   const desc=v==null?'Wszystkie warianty trasy':v==='main'?(m0?`Trasa podstawowa: ${esc(nm(m0.s[0]))} – ${esc(nm(m0.s[m0.s.length-1]))}`:'Trasa podstawowa'):`<b class="k">${VLET[v]||'*'}</b> ${esc(M.lt[v]||'')}`;
@@ -6208,7 +6262,7 @@ function renderLabels(){if(!MAP.vb)return;
   const add=b=>cells(b,c=>{const l=grid.get(c);l?l.push(b):grid.set(c,[b])});
   items.forEach(it=>{[it.sx,it.sy]=scr(it.X,it.Y);const r=it.isT?8:6;it.rc=MAP.stopHL&&it.L.name===MAP.stopHL&&it.pp&&it.pp.length?stopRect(it,k):null;it.rk=it.rc&&ra?stopRect(it,k,ra):it.rc;
     if(it.rc){const b=it.rk.bb;add([it.sx+b[0]-2,it.sy+b[1]-2,it.sx+b[2]+2,it.sy+b[3]+2])}else add([it.sx-r,it.sy-r,it.sx+r,it.sy+r])});   /* (prostokąt dotkniętego przystanku zajmuje miejsce – nazwa obok niego) */
-  const out=[],crowd=MAP.hl.size>6&&!MAP.stopHL;
+  const out=[],crowd=(MAP.hl.size>6||Object.values(MAP.varOf||{}).includes('fa'))&&!MAP.stopHL;   /* (także wszystkie trasy linii zbiorczej – kilkanaście krańców) */
   items.forEach(it=>{
     const {L,mine,isT,term,vterm}=it;
     // marker colour: the selected line, or the only line here, otherwise neutral
@@ -7884,16 +7938,18 @@ function setupMap(){
   document.getElementById('mapRunX').onclick=()=>{const x=document.querySelector('#runPanel .rpH .mpX');if(x)x.click()};
   document.getElementById('mapClear').onclick=()=>{MAP.stopHL=null;closeStopPop(true);MAP.hl.clear();applyHL()};
   document.getElementById('mapClose').onclick=closeMap;
-  document.getElementById('mapVar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const varView=id=>{const vs=varOfLine(id,MAP.varOf[id]);const pts=vs&&!vs.main?vs.es.flatMap(x=>x.g):[];if(pts.length>1){   // bring the chosen variant into view
+      const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),v=MAP.vb;
+      if(x0<v.x||x1>v.x+v.w||y0<v.y||y1>v.y+v.h){const w=Math.max(x1-x0,(y1-y0)*v.w/v.h)*1.25;const h=w*v.h/v.w;MAP.vb={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};applyVB();renderLabels()}}};
+  document.getElementById('mapVar').onchange=e=>{const s=e.target.closest('select.fanSel');if(!s)return;const id=s.dataset.id;MAP.varOf[id]=s.value;updateVarPanel();renderLabels();varView(id)};
+  document.getElementById('mapVar').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('ssel'))return;
     if(b.classList.contains('varFold')){MAP.varFold=!MAP.varFold;updateVarPanel();return}
     if(b.classList.contains('vdir')){MAP.dirOf=MAP.dirOf||{};MAP.dirOf[b.dataset.id]=b.dataset.dir==='both'?'both':+b.dataset.dir;const cv=MAP.varOf[b.dataset.id];
       if(b.dataset.dir!=='both'&&cv!=null&&cv!=='main'&&typeof cv==='number'&&!(MAP.data.routes[b.dataset.id].vr||[]).some(e=>e.l===cv&&e.d===+b.dataset.dir))MAP.varOf[b.dataset.id]='main';updateVarPanel();renderLabels();return}
     const id=b.dataset.id,v=b.dataset.v;if(!id)return;MAP.varOf[id]=v===''?null:v==='main'?'main':+v;updateVarPanel();
     if(MAP.view==='schema'){schVariant();renderLabels();return}   // the diagram shows it over its own edges
     renderLabels();
-    const vs=varOfLine(id,MAP.varOf[id]);const pts=vs&&!vs.main?vs.es.flatMap(x=>x.g):[];if(pts.length>1){   // bring the chosen variant into view
-      const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),v=MAP.vb;
-      if(x0<v.x||x1>v.x+v.w||y0<v.y||y1>v.y+v.h){const w=Math.max(x1-x0,(y1-y0)*v.w/v.h)*1.25;const h=w*v.h/v.w;MAP.vb={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};applyVB();renderLabels()}}};
+    varView(id)};
   document.getElementById('mapNight').onchange=e=>{MAP.night=e.target.checked;renderMapList(sections());if(MAP.view==='schema')MAP.vb=null;drawMap()};   // the diagram with night lines has its own layout
   // night lines: always on the map (lines and vehicles); the diagram comes in two, the day's lines and the night's
   document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{const v=b.dataset.mv;const night=v!=='schema';const nOnly=v==='schemaN';if(nOnly)await nightRail();const ch=MAP.night!==night||!!MAP.nOnly!==nOnly;MAP.nOnly=nOnly;

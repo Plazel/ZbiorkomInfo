@@ -1,6 +1,8 @@
 # Dutch and Norwegian (Bokmål) translations of the interface: Polish (as in i18n_src.py) -> (Dutch, Norwegian).
 # Read by build_i18n.py; a phrase missing here falls back to English on the page.
 NLNO = {
+    'Początek trasy': ('Beginpunt', 'Startpunkt'),
+    'Wszystkie trasy': ('Alle routes', 'Alle ruter'),
     'Opcje łączeń': ('Combinatie-opties', 'Kombinasjonsvalg'),
     'Dodaj łączenie linii': ('Lijncombinatie toevoegen', 'Legg til linjekombinasjon'),
     'Dodaj': ('Toevoegen', 'Legg til'),

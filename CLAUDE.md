@@ -1133,7 +1133,7 @@
 - **Kursy zajezdniowe – Gdańsk i Gdynia inaczej** (nie „ujednolicać” bez pytania użytkownika): Gdańsk – tramwaje z/do zajezdni mają numer zwykłej linii i są w pliku (pokazywane, przełącznik ukrywania), przejazdy autobusów z/do bazy ZTM oznacza
   `NON_PASSENGER` i nie ma ich w GTFS. Gdynia – kursy autobusów i trolejbusów do zajezdni jako osobne linie 700, 710, 740, 760, 770 („... – Grabówek SKM”), z normalnym wsiadaniem.
 - **Gdynia – linie 700–770 pomijane od początku (25.12.2026)**: build.py odrzucał linie o nazwie „...” z dopiskiem „depot runs”, choć można do nich wsiąść (205 kursów w dzień roboczy); porównania sprawdzały tylko linie obecne na stronie.
-  Teraz zwykłe linie w sekcji „Linie zastępcze i specjalne” (`ZKM_ZJ`; jeden kierunek – wspólny kraniec, kilkanaście początków, więc bez `fix_dirs`). ZASADA: linię z pliku pomijać tylko, gdy nie można do niej wsiąść; po budowaniu
+  Teraz zwykłe linie (`ZKM_ZJ`; kategoria i widok trasy – „linie zbiorcze” niżej; jeden kierunek – wspólny kraniec, kilkanaście początków, więc bez `fix_dirs`). ZASADA: linię z pliku pomijać tylko, gdy nie można do niej wsiąść; po budowaniu
   przejrzeć `pominiete_linie` w data/kontrola.json. Test: t/l700.js.
 - **Beliansky Expres (Muszyna – Poprad-Tatry, 25.12.2026)**: linia M7 w pliku Kolei Małopolskich (`KML_M7` w KR_LINES, id `kBE`, tylko obszar `km`) – pociąg był w pliku, ale pomijany, bo `KR_LINES` to lista wpisana ręcznie; nowa linia Krynicy/Nowego Sącza
   = wpis w `KR_LINES` + `kml_line` + stacje spoza `NS_BOX` w `kr_allowed`. Sezonowy (soboty i niedziele): poza sezonem nie ma go w pliku i znika ze strony – to prawidłowe. Przebieg: `is_coarse` (mediana odcinka > 120 m) uznaje za szkic także prawdziwe przebiegi
@@ -1173,3 +1173,7 @@
 - **Linia wspólna dwóch przewoźników (171: ZTM Gdańsk + ZKM Gdynia, 25.12.2026)**: każdy podaje w swoim pliku tylko SWOJE kursy, a build.py pomijał linię w pliku ZKM, bo „jest już u ZTM” – brakowało 27 z 77 kursów w dzień roboczy. Teraz `wspolne.py`
   dopisuje kursy drugiego przewoźnika do pliku pierwszego (te same słupki po nazwie i numerze, kierunek z kolejności przystanków, tylko dni z pliku pierwszego). ZASADA: linii obecnej w dwóch plikach nie pomijać bez porównania kursów; `pominiete_linie`
   w data/kontrola.json pokazuje 171 przy ZKM nadal (kontrola liczy ją przy ZTM). Test: `python3 -I t/wspolne.py ztm.zip zkm.zip data` („bad 0”).
+- **Gdynia 700–770: linie zbiorcze – trasa osobno z każdego początku (25.12.2026)**: kursy z 2–21 krańców do jednego celu złożone w jedną listę dawały do 104 wierszy z wcięciami i litery a–s bez znaczenia. Teraz `isFan`/`fanSplit`/`fanOf`: widok linii = lista
+  początków rozwijana do samej trasy (`fanList`), rozkład przystanku = kolumna „Trasa” z wyborem początku (`fanAt`, wybór w `FAN`), mapa = lista początków zamiast liter (`fanMap`, warianty 'fa' i 'f<n>' w `varOfLine`), wydruk – trasa z wybranego początku.
+  Godziny i dane bez zmian (rozkład przystanku dalej ma wszystkie odjazdy). Dwa słupki początku pod rząd to ta sama trasa; ten sam początek, inna droga = „(przez …)”. Kategoria: autobusy, 740 trolejbusy (decyzja użytkownika; plik ZKM podaje
+  odwrotnie: trolejbusowe 710 i 723) – `nightTrams` i build.py. Test: t/zbiorcze.js (także LANG_=de), t/mapboth.js (musi mieć `n` > 0).

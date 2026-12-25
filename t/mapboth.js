@@ -1,0 +1,5 @@
+/* „Oba kierunki” na mapie = trasa podstawowa obu kierunków (bez wariantów). P=port */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:1300,height:900},timezoneId:'Europe/Warsaw',serviceWorkers:'block'})).newPage(),e=[];p.on('pageerror',x=>e.push(x.message));p.setDefaultTimeout(90000);
+await p.goto(`http://localhost:${process.env.P||8765}/?miasto=gda#mapa`);await p.waitForFunction(()=>MAP.data&&MAP.vb&&typeof varOfLine==='function');await p.waitForTimeout(2500);
+const o=await p.evaluate(()=>{const o={bad:0,n:0};for(const n of ['6','3','127','168']){const R=IDX.routes.find(x=>x.n===n&&MAP.data.routes[x.id]);if(!R)continue;const id=R.id;MAP.stopHL=null;MAP.hl=new Set([id]);applyHL();const v=varOfLine(id,MAP.varOf[id]);o.n++;const D=lineDirs(id).length;if(D>1&&(!v.both||v.es.some(x=>!x.m)||new Set(v.es.map(x=>x.d)).size!==2))o.bad++;if(!document.querySelector('#mapVar .varRow')||document.querySelector('#mapVar .fanSel'))o.bad++}if(!o.n)o.bad++;return o});
+console.log(JSON.stringify(o),e);await b.close()})()
