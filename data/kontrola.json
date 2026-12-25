@@ -1,5 +1,5 @@
 {
- "data": "2026-12-25 23:21",
+ "data": "2026-12-26 00:13",
  "uwagi": [
   [
    "ham",
@@ -14,8 +14,8 @@
    "od 20270101 linie 19, 33, 39, 49 zlikwidowane, a 24, 34, 42, 46 z rozkładem przewidywanym – przewoźnik nie uruchomił jeszcze nowego rozkładu"
   ],
   [
-   "DPO Ostrava",
-   "przywrócone dane z pliku przewoźnika z 25.12.2026 21:47 (źródło zapasowe było gorsze)"
+   "MPGK Krynica-Zdrój",
+   "strona z rozkładami nie została sprawdzona (HTTP Error 403: Forbidden)"
   ]
  ],
  "zmiany": [],
@@ -723,6 +723,24 @@
    "rozne": {},
    "przyklady": []
   },
+  "DPO Ostrava": {
+   "linie": 88,
+   "dni": [
+    "20261225",
+    "20270131"
+   ],
+   "w pliku": 216202,
+   "na stronie": 216202,
+   "zgodne": 216202,
+   "tydzien": {
+    "w pliku": 36668
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
   "DPMB Brno": {
    "linie": 70,
    "dni": [
@@ -866,24 +884,6 @@
     "20270119",
     "20270124"
    ],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
-  "DPO Ostrava": {
-   "linie": 88,
-   "dni": [
-    "20261225",
-    "20270131"
-   ],
-   "w pliku": 216202,
-   "na stronie": 216202,
-   "zgodne": 216202,
-   "tydzien": {
-    "w pliku": 36668
-   },
-   "przewidywane": [],
    "tylko_na_stronie": [],
    "pominiete_linie": {},
    "rozne": {},
