@@ -26,7 +26,7 @@ elif area in ('zkm', 'byd'):
 else:
     exec(cut('def fix_dirs', '\nfor rk in list(groups)'), g); os.chdir(H)
     if area == 'ham' and len(zips) > 1: shutil.copytree(zips[1], SCR + '/hamS')   # (S-Bahn z gtfs.de – osobny katalog)
-    b = cut('NEW_AREAS = {', "\nused = {s[0] for f in os.listdir(OUT + '/r')"); i = b.index('\nfor area, A in NEW_AREAS.items()'); _want = area; exec(b[:i], g); A_ = NEW_AREAS[_want]; NEW_AREAS = {_want: A_}
+    b = cut('NEW_AREAS = {', "\n# ---------------- kontrola przed zapisem"); i = b.index('\nfor area, A in NEW_AREAS.items()'); _want = area; exec(b[:i], g); A_ = NEW_AREAS[_want]; NEW_AREAS = {_want: A_}
     for (fd, _), z in zip(A_['feeds'], zips):
         if os.path.exists(SCR + '/' + fd): continue
         if os.path.isdir(z): shutil.copytree(z, SCR + '/' + fd)

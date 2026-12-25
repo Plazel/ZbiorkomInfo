@@ -24,6 +24,7 @@
 - Dozwolone (i tylko te): wiersze bez wsiadania i wysiadania (zajezdnia, postój techniczny), ten sam słupek zapisany dwa razy pod rząd, kierunek z kolejności przystanków, gdy `direction_id` jest błędne,
   podział kursu „tam i z powrotem” (Gdynia, SPLIT_AT), dni przewidywane po końcu pliku (oznaczone),
   podwójny wpis „granica …” MPK Nowy Sącz (granica stref biletowych – dwa numery w jednym punkcie i o tej samej minucie).
+- Kontrola działa też w samym budowaniu (`kontrola.py`, niżej) – nie osłabiać progów, żeby „przeszło”; najpierw znaleźć przyczynę różnicy.
 - Po każdej zmianie w build.py: `W=1 python3 t/miasto_build.py <miasto> <plik>` – „identyczne” = „kursy” (każdy przystanek, słupek i minuta każdego kursu); wyjątki: Gdynia (podział), warszawskie M1/M2 (częstotliwości).
 
 ## Wymagania użytkownika dotyczące wyglądu (stałe)
@@ -1080,6 +1081,29 @@
   Wynik (10 zestawów × 4 przybliżenia): nachodzenie > 0,5 px 3,74 % → 1,2 % długości równoległej, przybliżanie z 33 liniami przy 4× wolniejszym procesorze 7,4 → 2,4 s pracy, długie zadania 52 → 2.
   Test: t/rown.js (nachodzenie i szczeliny; ONLY=, DPR=), t/linie.js (przystanek, klik linii, kurs, objazdy, kolej, motyw), t/zoom/zpar.js (klatki gestu, CPU=4), t/zoom/zflick.js (LN=2,6,11 – mignięcia z liniami), t/audyt/zazn.js, t/smoke.js.
 - **Zmienna `W` ustawiona w powłoce** psuje testy, które biorą z niej szerokość okna (zcover, miasto_build) – nie eksportować.
+- **PRZEGLĄD WIARYGODNOŚCI ROZKŁADÓW (25.12.2026) – zabezpieczenia, żeby błędne dane nie trafiały na stronę:**
+  - `kontrola.py` – NIEZALEŻNE porównanie gotowych plików linii z plikami przewoźników (każda linia, data, przystanek i minuta; własny odczyt GTFS, nie funkcje z build.py), wołane w build.py przed zapisem („kontrola przed zapisem”).
+    Miasto z > 2 % niezgodnych kursów w najbliższych 7 dniach zostaje z poprzednimi danymi, o ile są wyraźnie lepsze. Ręcznie: `python3 -I kontrola.py data KATALOG_GTFS gda=ztm: zkm=zkm:y byd=byd:b krk=krkA:KA,krkT:KT kolej=rail:kq`.
+    PUŁAPKA: ten sam numer mogą mieć dwie linie (praski prom P2 i pociąg P2 koło Pilzna) – kursy bez żadnego wspólnego słupka to osobna linia, nie brak.
+  - `zapas.py` – linie miasta, którego nie udało się ułożyć (wyjątek w bloku, brak pliku, odrzucone przez kontrolę: `padl(kto, warunek, e)`), przenoszone w całości z poprzedniego budowania. Każdy nowy blok miasta: `except Exception as e: padl(...)`,
+    nigdy sam `print`. Bez pliku budowanie wstrzymują tylko ztm, zkm, rail, byd, ztrips.
+  - `data/kontrola.json` + „Uwagi kontroli” w podsumowaniu przebiegu na GitHubie: różnice, miasta z poprzednich danych, linie, które zniknęły, zmiany na stronach przewoźników przepisywanych ręcznie (`zrodla_reczne.py`; po poprawieniu
+    reczne/*.json: `python3 zrodla_reczne.py --zapisz`), koniec listy SCH_OFF i jej rozjazd między build.py a index.html.
+  - `czy_budowac.py` – cogodzinna bramka: budowanie, gdy dane nie są z dzisiaj (po 5:00), brakowało źródła (co 3 h), jest nowy plik kolejowy albo MPK Nowy Sącz uruchomiło inny rozkład. Test: t/bramka.py.
+  - Testy: `t/budowa.py ŹRÓDŁA KATALOG [--dzis=RRRRMMDDGGMM] [--miasta=…] [--bez=…] [--stare] [--zepsuj=…]` – całe budowanie bez sieci w kopii repozytorium (udawana data, brakujące/uszkodzone/przyszłe pliki, celowo zepsute miasto),
+    t/tablica.js (tablica Odjazdów = pliki linii, wszystkie miasta), t/dst.js (dni zmiany czasu), t/wiaryg.js (ekrany, dymny). PUŁAPKA: nieznany kod miasta w `?miasto=` otwiera Gdańsk – test musi sprawdzić `city` (Haga to `haa`, Poznań `poz`).
+- **Znalezione wtedy przyczyny (nie powtarzać)**:
+  - MPK Nowy Sącz: opisy kursów w API („kursuje w piątki”, „od 1.09 do 30.06”, „nie kursuje 24.12”) były pomijane – linia 3 o 23:50 codziennie, 48 do Majdanu zimą. Teraz `ns_dni.py` na konkretnych datach; nierozpoznany opis = uwaga.
+  - RAFATEX: 31.12 jak sobota, 4–5.01.2027 bez kursów szkolnych (reczne/km_dni.json).
+  - Godzina na tablicach liczona od prawdziwej północy (`setHours(0,0,0,0)`) – w dniu zmiany czasu wszystko o 60 minut obok. Zawsze `mid0()`; dni dodawać `dAdd`, nie `+86400000`.
+  - Budowanie po północy gubiło kursy poprzedniego dnia rozkładowego po 24:00 (nocne do ~5:00) – `zapas.wczoraj`; dzień budowania liczony w UTC – w update.yml `TZ: Europe/Warsaw`.
+  - Linia okrężna wracająca na ten sam przystanek (122, 181, 21, 31, 111 w Krakowie…; 58 linii): `break` po pierwszym przejeździe – drugi odjazd nie istniał. Wspólna funkcja `depVisits` (tablice, strona przystanku) – nie pisać nowej pętli.
+  - Przystanek „tylko dla wysiadających” (`pickup_type=1`) pokazywany jako odjazd (Flensburg RE7, 191–194, Brno N89, 64): `prof[pi][2]` = miejsca bez wsiadania; każde nowe miejsce liczące odjazdy musi je pominąć (także Połączenia: `nob`).
+  - Połączenia tuż przed północą bez kursów zapisanych jako 0:xx następnego dnia – `jpNet` bierze też `[next,1440]`.
+  - Wybór daty sięgał poza dane przewoźnika („nic nie jeździ”) – `IDX.dtEnd` i `winDays()`.
+  - Brygady układane z osobno pobranych, innych plików niż rozkłady (Poznań 1 dzień, Warszawa do 1.01, numer „6/6/014”) – `brygady.py --gtfs` bierze pliki przygotowane przez build.py; gdy źródło zawiedzie, zostają poprzednie.
+  - Nowy plik obowiązujący dopiero od przyszłej daty uzupełniany tylko dla trzech miast – `merge_prev` działa dla każdego źródła.
+  - Pusta godzina w stop_times, archiwum uszkodzone w środku, strona błędu zamiast pliku – zatrzymywały całe budowanie; teraz `godziny()` i sprawdzenie archiwum w `fetch_src` (źródło zapasowe albo zachowana kopia).
 - **NetworkMaker – schematy sieci, algorytm napisany od nowa (25.12.2026; `schCore` w networkmaker/index.html)**. Przyczyny dawnych błędów: każda linia rysowana z własnego przebiegu i dopiero potem dosuwana do sąsiednich, więc linie
   jednej ulicy rozjeżdżały się; „wyprostowanie” dotyczyło pojedynczych punktów (95 % długości linii tramwajowych Gdańska poza kierunkami co 45°, zygzaki w Śródmieściu); przystanki i nazwy bez związku z gotowym rysunkiem. Teraz kolejno:
   A – jedna sieć ulic z przebiegów wszystkich linii (wspólna ulica = jeden odcinek, linia = ciąg odcinków); B – korytarze między węzłami na siatce, tylko kierunki co 45°, poprawianie małymi przesunięciami; C – kolejność linii w korytarzu

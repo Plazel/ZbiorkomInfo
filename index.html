@@ -2703,6 +2703,9 @@ const planD=(d,ds)=>{const i=d._d.m.get(ds);return i===undefined||i<0?[]:d.plans
    w swoim tygodniu, nie razem z 25.12. Klucz kolumny = rodzaj dnia + pierwsza data (w20261228, h20261227, x20261224) – sam wystarcza do odczytania
    kursów (tripsOf). WEEK = numer tygodnia od bieżącego. ---- */
 const isDK=k=>/^[a-z]\d{8}$/.test(k||'');
+/* Początek dnia do liczenia godzin z rozkładu: (chwila − mid0())/60000 = minuta na zegarze. W dniu zmiany czasu (28.03, 31.10) różni się o godzinę od
+   prawdziwej północy – liczone od niej godziny na tablicach, opóźnienia i pozycje pojazdów były przez cały dzień przesunięte o 60 minut */
+function mid0(d){const n=d||new Date();return new Date(n-(((n.getHours()*60+n.getMinutes())*60+n.getSeconds())*1000+n.getMilliseconds()))}
 const _DA=new Map(),dAdd=(ds,n)=>{const k=ds+n;let v=_DA.get(k);if(v===undefined){const d=dOf(ds);d.setDate(d.getDate()+n);v=ymd(d);if(_DA.size>5000)_DA.clear();_DA.set(k,v)}return v},monOf=ds=>dAdd(ds,-((dOf(ds).getDay()+6)%7));
 function wkSpan(ds){const W=IDX.weeks||[];if(!W.length)return null;let a=ymd(new Date()),b=W[W.length-1].to;if(a<W[0].from||a>b)a=W[0].from;
   const X=ds.filter(d=>d&&d.stops);
@@ -2725,7 +2728,8 @@ function planAt(d,ds,t){if(d._d)return planD(d,ds);if(!d.plans)return (d.trips&&
    roboczy inny niż dni przed nim i po nim, które są takie same – pojedynczy dzień szczególny (żółty); inny aż do końca albo do następnej zmiany –
    zmiana rozkładu (druga kolumna i ramka). Piątki inne w każdym tygodniu – kolumna „Piątki”. */
 const isSpec=x=>plainDay(x)==='h'&&dOf(x).getDay()!==0||/^(1224|1231|0101)$/.test(x.slice(4));
-function dtKinds(ds){const a=ds.map(d=>d._d.a).sort().pop(),b=ds.map(d=>d._d.b).sort()[0],K=ds[0]._d.K||(ds[0]._d.K=new Map()),kk=ds.length+'|'+ds.map(d=>DIDS.get(d)||(DIDS.set(d,++DIDN),DIDN)).join();if(K.has(kk))return K.get(kk);
+function dtKinds(ds){const a0=ds.map(d=>d._d.a).sort().pop(),b=ds.map(d=>d._d.b).sort()[0],td=ymd(new Date()),a=td>a0&&td<=b?td:a0,/* (dni minione nie decydują o kolumnach; pierwszy dzień danych – wczoraj – ma tylko kursy po północy) */
+  K=ds[0]._d.K||(ds[0]._d.K=new Map()),kk=a+'|'+ds.length+'|'+ds.map(d=>DIDS.get(d)||(DIDS.set(d,++DIDN),DIDN)).join();if(K.has(kk))return K.get(kk);
   const R=new Map(),id=x=>ds.map(d=>planId(planD(d,x))).join(),A=[];for(let x=a;x<=b;x=dAdd(x,1))A.push(x);const I=new Map(A.map(x=>[x,id(x)]));
   const fw=x=>ds.some(d=>(d._fw||[]).length)&&schoolOff(x);
   const reg={w:[],f:[],s:[],h:[]};A.forEach(x=>{if(isSpec(x))return;const t=plainDay(x);reg[t==='w'&&fw(x)?'f':t].push(x)});
@@ -3040,7 +3044,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798172972;
+const APP_BUILD=1798202042;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3654,8 +3658,9 @@ function twBest(d,si){const T=endTw(d).tw.get(si)||[],c={};DK([d]).forEach(day=>
   const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(k===undefined)return null;const [q,o]=d.prof[k],p=d.pats[q];return {pat:q,p,o,j:p.findIndex(i=>T.includes(i))}}
 function departures(d,si,day){
   const out=[];
-  tripsOf(d,day).forEach(([t0,pi,lf,tn])=>{const [pat,off]=d.prof[pi];const ps=d.pats[pat];
-    for(let j=0;j<ps.length-1;j++)if(ps[j]===si){out.push({t:t0+off[j],pat,lf,tn,j,pi,t0});break}});
+  /* (kurs przejeżdżający dwa razy przez ten sam słupek – dwa odjazdy; nb – przystanki, na których kurs tylko wysadza, prof[pi][2]) */
+  tripsOf(d,day).forEach(([t0,pi,lf,tn])=>{const [pat,off,nb]=d.prof[pi];const ps=d.pats[pat];
+    for(let j=0;j<ps.length-1;j++)if(ps[j]===si&&!(nb&&nb.includes(j)))out.push({t:t0+off[j],pat,lf,tn,j,pi,t0})});
   return out.sort((a,b)=>a.t-b.t);
 }
 // a timetable too wide for the screen (a phone): the days' headings side by side as tabs, only the chosen day's column shown
@@ -6725,7 +6730,7 @@ function estShape(rid,dd,di,pat){const k=rid+'|'+di+'|'+pat;if(EST_SH.has(k))ret
       if(!best||best.d>.4){ok=false;break}S.push(best.s);from=best.i}
     if(ok)R={P,S}}
   EST_SH.set(k,R);return R}
-async function estVehicles(){const base=new Date();base.setHours(0,0,0,0);const nowM=(Date.now()-base)/60000,out=[];
+async function estVehicles(){const base=mid0();const nowM=(Date.now()-base)/60000,out=[];
   const area=RT_GTFS[city],RD=EST_VEH[city]!=='dl'&&RT_FEEDS[area]?await rtRunDelays(area):null;out.mode=EST_VEH[city]==='dl'||RD&&RD.size?'dl':'tt';const seen=new Set();
   for(const r of IDX.routes.filter(inCity)){let L;try{L=await loadRoute(r.id)}catch(e){continue}
     for(const [key,sh] of depDayKeys())L.dirs.forEach((d,di)=>planOf(d,key).forEach(([tt,pi])=>{const pr=d.prof[pi];if(!pr)return;const [pat,off]=pr,ps=d.pats[pat],t0=tt+sh;
@@ -6756,10 +6761,10 @@ function zbVehicles(zc,ag){const key=zc+'|'+(ag||'');const c=ZB_CACHE[key];if(c&
       up:(x.upcomingStops||[]).map(u=>[dwFull(u.name||''),u.scheduledDeparture,u.sequence])})));
   ZB_CACHE[key]={t:Date.now(),p};p.catch(()=>{delete ZB_CACHE[key]});return p}
 // a zbiorkom.live vehicle on a run: one of its next stops (that place in the run, or that name) at the run's time there
-function zbOnRun(R,x){if(!x.up||!x.up.length||!R.off)return false;const base=new Date();base.setHours(0,0,0,0);
+function zbOnRun(R,x){if(!x.up||!x.up.length||!R.off)return false;const base=mid0();
   return x.up.some(([n,ms,sq])=>{const m=(ms-base)/60000,f=fold(n||'');
     for(let j=0;j<R.ps.length;j++){if(Math.abs(R.t0+R.off[j]-m)>1.01)continue;if(j===sq||IDX.stops[R.ps[j]]&&fold(sName(R.ps[j]))===f)return true}return false})}
-const vehT0=x=>{const base=new Date();base.setHours(0,0,0,0);return x.start?(Date.parse(x.start)-base)/60000:x.t0};
+const vehT0=x=>{const base=mid0();return x.start?(Date.parse(x.start)-base)/60000:x.t0};
 async function rtVehGet(url){const c=RV_CACHE[url];if(c&&Date.now()-c.t<5000)return c.p;
   const p=(async()=>{for(const w of [...(RT_PROXY?[RT_PROXY+'?url='+encodeURIComponent(url)]:[]),url]){try{const r=await fetch(w,{cache:'no-store'});if(!r.ok)continue;const buf=await r.arrayBuffer();const b=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder(),out=[];
     pbEach(b,0,b.length,(f,w2,a,c2)=>{if(f!==2||w2!==2)return;let vp=null,eid='';pbEach(b,a,c2,(f2,w3,a2,c3)=>{if(f2===4&&w3===2)vp=[a2,c3];else if(f2===1&&w3===2)eid=td.decode(b.subarray(a2,c3))});if(!vp)return;const e={tid:'',vid:'',label:'',lat:null,lon:null,seq:null,stat:2,eid};
@@ -6882,13 +6887,13 @@ document.addEventListener('keydown',e=>{const R=GUIDE.open&&GUIDE.run;if(!R||!R.
 // where the ride is now: the TEST place; else the vehicle itself (its GPS position, found once by its line and start time);
 // the phone's own position when it is with the vehicle (or no vehicle is published); else where the timetable puts the run
 // where the timetable puts a run now
-function gdTtPos(R){const base=new Date();base.setHours(0,0,0,0);const nowM=(Date.now()-base)/60000;const T=R.off.map(o=>R.t0+o);const P=R.ps.map(id=>IDX.stops[id]);
+function gdTtPos(R){const base=mid0();const nowM=(Date.now()-base)/60000;const T=R.off.map(o=>R.t0+o);const P=R.ps.map(id=>IDX.stops[id]);
   let j=T.findIndex(t=>t>nowM);if(j<0)return [P[P.length-1][2],P[P.length-1][3]];if(j===0)return [P[0][2],P[0][3]];
   const f=Math.max(0,Math.min(1,(nowM-T[j-1])/Math.max(.1,T[j]-T[j-1])));return [P[j-1][2]+(P[j][2]-P[j-1][2])*f,P[j-1][3]+(P[j][3]-P[j-1][3])*f]}
 async function gdRunPos(h){const R=GUIDE.run;const phone=gdPhoneOk();
   let V=null;try{V=await gdVehicles()}catch(e){}
   if(V){let v=R.veh?V.find(x=>x.id===R.veh):null;
-    if(!v){const base=new Date();base.setHours(0,0,0,0);
+    if(!v){const base=mid0();
       // the run's vehicle: its line, its start time, going the run's way (its headsign) and on the run's course
       const C=V.filter(x=>x.line===R.r.n&&(x.up?zbOnRun(R,x):Math.abs(vehT0(x)-R.t0)<=3)&&gdSameHead(x.head,R.head)&&gdOnRun(R,x));
       // the start time first (the feeds give the run's own start time), the place where the timetable puts it to break a tie
@@ -6901,7 +6906,7 @@ async function gdRunPos(h){const R=GUIDE.run;const phone=gdPhoneOk();
   // "Pozycja pojazdu" ("Rozkład" where nothing about the vehicles is published): never the phone; the vehicle's position or
   // (not found yet, or none published) the timetable – in Bydgoszcz moved by the delay the boards at the stops give
   if(city==='byd')gdBydDelay(R);
-  const base=new Date();base.setHours(0,0,0,0);const nowM=(Date.now()-base)/60000;const T=R.off.map(o=>R.t0+o+(city==='byd'&&R.bydDl?R.bydDl.dl:0));const P=R.ps.map(id=>IDX.stops[id]);
+  const base=mid0();const nowM=(Date.now()-base)/60000;const T=R.off.map(o=>R.t0+o+(city==='byd'&&R.bydDl?R.bydDl.dl:0));const P=R.ps.map(id=>IDX.stops[id]);
   let j=T.findIndex(t=>t>nowM);if(j<0)j=T.length-1;if(j===0)return {p:[P[0][2],P[0][3]],src:'tt'};
   const f=Math.max(0,Math.min(1,(nowM-T[j-1])/Math.max(.1,T[j]-T[j-1])));
   return {p:[P[j-1][2]+(P[j][2]-P[j-1][2])*f,P[j-1][3]+(P[j][3]-P[j-1][3])*f],src:'tt'}}
@@ -6910,7 +6915,7 @@ const gdVehInfo=()=>['gda','sop','gdy','all','byd'].includes(city)||!!VP_FEEDS[R
 function gdSrcLabel(){const b=document.querySelector('[data-gsrc="veh"]');if(b)b.textContent=trS(gdVehInfo()?'Pozycja pojazdu':'Rozkład')}
 // Bydgoszcz: the run's delay from the boards at its next stops (asked again every half minute)
 function gdBydDelay(R){const c=R.bydDl;if(c&&Date.now()-c.t<30000)return;R.bydDl={t:Date.now(),dl:c?c.dl:0};
-  (async()=>{try{const base=new Date();base.setHours(0,0,0,0);const nowM=(Date.now()-base)/60000;const S=R.off.map(o=>R.t0+o);let j=S.findIndex(t=>t+R.bydDl.dl>nowM);if(j<0)return;
+  (async()=>{try{const base=mid0();const nowM=(Date.now()-base)/60000;const S=R.off.map(o=>R.t0+o);let j=S.findIndex(t=>t+R.bydDl.dl>nowM);if(j<0)return;
     for(let q=j;q<Math.min(S.length,j+3);q++){const X=IDX.stops[R.ps[q]];if(!X)continue;const L=await depLiveBYD({n:X[0],c:'byd',poles:X[1]?[X[1]]:[]});
       const m=L&&L.find(e=>e.r.n===R.r.n&&Math.abs(e.st-S[q])<=1.5);if(m){R.bydDl.dl=m.delay/60;return}}}catch(e){}})()}
 function gdProgress(h,src,q){{const pk0=document.getElementById('gdPick');if(pk0.querySelector('.gdMsg')){pk0.innerHTML='';pk0.dataset.warn=''}}const R=GUIDE.run,st=document.getElementById('gdStat'),sip=document.getElementById('gdSip');const P=R.ps.map(id=>IDX.stops[id]);
@@ -7057,7 +7062,7 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
     let cplx=[];for(const [k,X] of Object.entries(IDX.stops))if(X[0]===S0[0]&&Math.abs(X[2]-S0[2])<.004&&distM(X[2],X[3],S0[2],S0[3])<300)cplx.push([k,X]);if(!cplx.length)cplx=[[own,S0]];
     const tst=!!R.tst,EB=GD_BRD[(tst?'t|':'')+own],LST=(EB&&EB.list)||[];
     {const seen=new Set(cplx.map(c=>c[0]));LST.forEach(d=>{if(d.sid&&!seen.has(d.sid)&&IDX.stops[d.sid]){seen.add(d.sid);cplx.push([d.sid,IDX.stops[d.sid]])}})}
-    nowM=tst?R.simM:(Date.now()-new Date().setHours(0,0,0,0))/60000;
+    nowM=tst?R.simM:(Date.now()-mid0())/60000;
     const ord=(a,b)=>NUM_COL.compare(String(a.n),String(b.n));
     // tylko przystanki z odjazdami w najbliższym czasie (i własny); linie z kierunkami (do widoku bez tablic)
     PV=cplx.map(([k,X])=>{const D=LST.filter(d=>d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+90).sort((a,b)=>a.t-b.t),Ls=[],LH=[];
@@ -7179,7 +7184,7 @@ const GD_DT_IC='<svg viewBox="0 0 24 24" class="gsDtI" fill="none" stroke="curre
 function gdDtCheck(R){if(R._dtc||typeof dtFor!=='function'||!DT.on)return;R._dtc=1;loadRoute(R.r.id).then(L=>dtFor(R.r,L)).then(o=>{if(!o)return;const ps=new Set(R.ps);let best=null,bn=0;
   Object.values(o).forEach(x=>{const n=(x.rows||[]).filter(w=>ps.has(w.id)).length;if(n>bn){bn=n;best=x}});if(!best||bn<2)return;R._dt=true;R._dtSkip=new Set(best.rows.filter(w=>w.st==='skip').map(w=>w.id));if(GUIDE.run===R)gdRedraw()}).catch(()=>{})}
 function gdSipNew(R,P,cur,next,MID){gdDtCheck(R);const last=P.length-1;const hd=Math.min(last,cur!=null?cur:next);
-  const base=new Date();base.setHours(0,0,0,0);const nowM=R.tst?R.simM:(Date.now()-base)/60000;const T=R.off.map(o=>R.t0+o);
+  const base=mid0();const nowM=R.tst?R.simM:(Date.now()-base)/60000;const T=R.off.map(o=>R.t0+o);
   const lag=Math.max(0,nowM-T[hd]);const mins=j=>{const m=T[j]+lag-nowM;return m<1?'&lt; 1 min':Math.round(m)+' min'};
   const s0=depStyle(R.r);const sym=`<span class="sym"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle class="dot" r="8.5"/></svg></span>`;
   const adm=!!(ACC.user&&ACC.mode==='admin');const ts=adm&&GUIDE.trSel;const sel=ts&&ts.run===R&&Date.now()-ts.t<20000&&ts.j>=hd&&ts.j<=last?ts.j:hd;
@@ -7357,7 +7362,7 @@ async function vehTick(){if(!VEH.on)return;const info=document.getElementById('v
   if(!VEH.on)return;
   if(!has){VEH.list=[];if(info)info.innerHTML=`<b>${esc(trS('Brak danych o pojazdach'))}</b><br>${esc(trS('Przewoźnicy w tym mieście nie udostępniają położenia pojazdów.'))}`;drawVehs();return}
   if(!V){if(info)info.textContent=trS('Nie udało się pobrać położenia pojazdów.');return}
-  const base=new Date();base.setHours(0,0,0,0);
+  const base=mid0();
   VEH.prev=VEH.prev||{};VEH.ang=VEH.ang||{};
   // (Trójmiasto: pojazd ZKM Gdynia – linia ZKM, ZTM Gdańsk – linia ZTM; w jednym mieście tylko pojazdy jego linii – w Gdańsku
   //  nie autobusy gdyńskie, chyba że ich linia jeździ także po Gdańsku)
@@ -7449,7 +7454,7 @@ function vehPick(L,e){vehPickClose();const svg=document.getElementById('mapSvg')
 // a vehicle tapped: its run in the timetable (line, start time, way), shown as the reduced view of a run (its course, stops,
 // times, the vehicle's number and model); where the run cannot be found, a small window with what is known
 async function vehRun(it){const r=it.r,v=it.v;if(!r.id||r.id[0]==='v')return null;let L;try{L=await loadRoute(r.id)}catch(e){return null}
-  const base=new Date();base.setHours(0,0,0,0);const st=v.start?(Date.parse(v.start)-base)/60000:v.t0;const byT=st!=null&&isFinite(st);
+  const base=mid0();const st=v.start?(Date.parse(v.start)-base)/60000:v.t0;const byT=st!=null&&isFinite(st);
   const C=[];for(const [key,sh] of depDayKeys())L.dirs.forEach((d,di)=>planOf(d,key).forEach(([tt,pi])=>{const t0=tt+sh;if(byT&&Math.abs(t0-st)>1.01&&Math.abs(t0-(st-1440))>1.01)return;const [pat,off]=d.prof[pi];   /* (12.2026: godzina początku kursu z pliku po północy liczona od dnia rozkładowego (Praga: „26:56”) – porównywana też z −24 h; wcześniej w nocy żaden kurs się nie zgadzał i pojazdy dostawały kurs „najbliższy położeniu” albo żaden – „Brak informacji o trasie”) */
     const ps=d.pats[pat].map(i=>d.stops[i][0]);if(!byT&&!zbOnRun({ps,off,t0},v))return;   // (zbiorkom.live: by its next stops' times)
     C.push({r,di,ps,off,t0,head:sName(ps[ps.length-1]),sch:true,t:t0})}));
@@ -7502,9 +7507,9 @@ async function runTickNR(d){let v=null;try{const V=await gdVehicles();v=V&&V.fin
   pn.innerHTML=`<div class="rpH">${runVehHtml(d)}<span class="rpAge" id="rpAge"></span><button type="button" class="mpX" aria-label="Zamknij">×</button></div><div class="rpNone">${INFO_IC.replace(/"26"/g,'"40"')}<p>${esc(trS('Brak informacji o trasie'))}</p></div>`;
   runAge();pn.querySelector('.mpX').onclick=runExit}
 async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);return}if(d.noRoute)return runTickNR(d);
-  const base=new Date();base.setHours(0,0,0,0);const nowM=d.noVeh?-1e6:(Date.now()-base)/60000;let dl=(d.delay||0)/60,gps=null;   /* (noVeh: kurs z rozkładu brygad innego dnia – sama trasa i godziny, bez pojazdu) */
+  const base=mid0();const nowM=d.noVeh?-1e6:(Date.now()-base)/60000;let dl=(d.delay||0)/60,gps=null;   /* (noVeh: kurs z rozkładu brygad innego dnia – sama trasa i godziny, bez pojazdu) */
   // ZTM Gdańsk: the vehicle's own position (a run from the guide's board: its vehicle found by line, start time and headsign)
-  if(!d.noVeh&&!d.trip&&['gda','sop','gdy','all'].includes(city)){try{const V=await gpsVehicles();const b0=new Date();b0.setHours(0,0,0,0);
+  if(!d.noVeh&&!d.trip&&['gda','sop','gdy','all'].includes(city)){try{const V=await gpsVehicles();const b0=mid0();
     const vid=d.veh&&/^z/.test(d.veh)?d.veh.slice(1):null;const veh=V&&(vid&&V.find(x=>String(x.vehicleId)===vid)||V.find(x=>String(x.routeShortName)===d.r.n&&Math.abs((Date.parse(x.scheduledTripStartTime)-b0)/60000-d.t0)<=2&&gdSameHead(x.headsign,d.head)));if(veh)d.trip=veh.scheduledTripStartTime}catch(e){}}
   // elsewhere (GTFS-RT vehicle positions: Poznań, Kraków, Praga): the run's vehicle by its id from the guide, or by line and start time
   let rtOnly=false,gdLive=false;
@@ -7517,7 +7522,7 @@ async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);r
   // Bydgoszcz (no vehicle positions published): the delay from the boards at the stops (ZDMiKP's live departures) for the
   // next stops of the run; the vehicle's place by the timetable moved by it
   let bydLive=false;
-  if(city==='byd'&&!gps){try{const base=new Date();base.setHours(0,0,0,0);const nowM=(Date.now()-base)/60000;const S=d.off.map(o=>d.t0+o);
+  if(city==='byd'&&!gps){try{const base=mid0();const nowM=(Date.now()-base)/60000;const S=d.off.map(o=>d.t0+o);
     let j=S.findIndex(t=>t+dl>nowM);if(j<0)j=S.length-1;
     for(let q=j;q<Math.min(S.length,j+3);q++){const X=IDX.stops[d.ps[q]];if(!X)continue;
       const L=await depLiveBYD({n:X[0],c:'byd',poles:X[1]?[X[1]]:[]});const m=L&&L.find(e=>e.r.n===d.r.n&&Math.abs(e.st-S[q])<=1.5);
@@ -7840,6 +7845,12 @@ const fold=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').repl
 /* wszystkie przystanki linii: trasa podstawowa (sn) i przystanki tylko na wariantach (sv – np. Godętowo, Bożepole Wielkie w kursach SKM
    do Lęborka); do pytań „które linie obsługują przystanek” (odjazdy, strona przystanku, wyszukiwarka) – sn zostaje dla kolorów, „Kurs przez” */
 function rSA(r){return r._sa||(r._sa=r.sv&&r.sv.length?[...(r.sn||[]),...r.sv]:(r.sn||[]))}
+/* miejsca w przebiegach kierunku, z których kurs odjeżdża z przystanku (nazwa; ok – czy słupek jest wybrany). Dwa słupki pod rząd to jeden odjazd (z pierwszego
+   wybranego), postoje na końcu kursu (także przejazd na drugi słupek krańca) – żaden, a linia okrężna wracająca na ten sam przystanek odjeżdża z niego przy
+   KAŻDYM przejeździe (dawniej liczony był tylko pierwszy – 122, 181, 21, 31, 111 w Krakowie). Wspólne dla tablic i strony przystanku. */
+function depVisits(d,name,ok){const is=d.stops.map(s=>sName(s[0])===name),V=[];if(!is.includes(true))return ()=>[];
+  return pat=>V[pat]||(V[pat]=(()=>{const ps=d.pats[pat],out=[];let e=ps.length-1,on=false;while(e>=0&&is[ps[e]])e--;
+    for(let j=0;j<=e;j++){if(!is[ps[j]])on=false;else if(!on&&ok(d.stops[ps[j]][0])){out.push(j);on=true}}return out})())}
 async function depFor(st,dayKey,shift){
   await idxArea(cityArea(st.c||city));
   const rs=IDX.routes.filter(r=>inCityOf(r,st.c||city)&&rSA(r).includes(st.n));const out=[];
@@ -7847,14 +7858,10 @@ async function depFor(st,dayKey,shift){
     // a special day (x) of this line falling on that date replaces its weekday timetable
     const dt=new Date();dt.setDate(dt.getDate()+Math.round(shift/1440));const ds=dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0');
     const dk=dayKeyOf(ds,L)||dayKey;
-    L.dirs.forEach(d=>{const seen=new Set();
-      d.stops.forEach((s,k)=>{if(sName(s[0])!==st.n)return;const S=IDX.stops[s[0]];{const tw=stTown(st);if(tw&&S[4]!==tw&&!(S[4]==='oth'&&!st.sc))return};const pole=S[1]||'';
-        if(st.poles&&st.poles.length&&!st.poles.includes(pole))return;
-        const plan=planOf(d,dk);
-        plan.forEach(([t0,pi])=>{const [pat,off]=d.prof[pi];const ps=d.pats[pat];
-          for(let j=0;j<ps.length-1;j++)if(ps[j]===k){const key=pi+'|'+t0;if(seen.has(key))break;
-            if(ps.slice(j+1).every(i=>sName(d.stops[i][0])===st.n))break;   /* (przejazd na drugi słupek tego samego krańca) */seen.add(key);
-            out.push({t:t0+off[j]+shift,r,head:sName(d.stops[ps[ps.length-1]][0]),pole,st:st.n,sid:s[0],sch:true,di:L.dirs.indexOf(d),ps:(d._ids||(d._ids={}))[pat]||(d._ids[pat]=ps.map(i=>d.stops[i][0])),t0:t0+shift,off,k:j});break}})})})}));
+    const tw=stTown(st),ok=sid=>{const S=IDX.stops[sid];return !(tw&&S[4]!==tw&&!(S[4]==='oth'&&!st.sc))&&(!st.poles||!st.poles.length||st.poles.includes(S[1]||''))};
+    L.dirs.forEach((d,di)=>{const V=depVisits(d,st.n,ok);
+      planOf(d,dk).forEach(([t0,pi])=>{const [pat,off,nb]=d.prof[pi],ps=d.pats[pat];
+        V(pat).forEach(j=>{if(nb&&nb.includes(j))return;const sid=d.stops[ps[j]][0];out.push({t:t0+off[j]+shift,r,head:sName(d.stops[ps[ps.length-1]][0]),pole:IDX.stops[sid][1]||'',st:st.n,sid,sch:true,di,ps:(d._ids||(d._ids={}))[pat]||(d._ids[pat]=ps.map(i=>d.stops[i][0])),t0:t0+shift,off,k:j})})})})}));
   return out}
 function depDayKeys(){const tt=todayType();const now=new Date();const wd=now.getDay();
   /* (klucz „@<data>|<zapas>”: planOf dobiera plan tej daty osobno dla każdej linii – dzień szczególny, święto, nowy rozkład od środka tygodnia) */
@@ -7885,7 +7892,7 @@ async function depLiveRT(st){const a=RT_GTFS[st.c];if(!a||!RT_LOCAL)return null;
   const ids=Object.entries(IDX.stops).filter(([sid,S])=>S[0]===st.n&&(S[4]===st.c||(st.sc&&S[4]===st.sc)||(st.c==='all'&&!st.sc&&['gda','sop','gdy'].includes(S[4])))&&(!st.poles||!st.poles.length||st.poles.includes(S[1]||''))).map(([sid])=>sid);
   if(!ids.length)return null;
   try{const r=await fetch('/rtdep?area='+a+'&stops='+encodeURIComponent(ids.join(',')),{cache:'no-store'});if(!r.ok)return null;
-    const j=await r.json();const base=new Date();base.setHours(0,0,0,0);const b=base.getTime();
+    const j=await r.json();const base=mid0();const b=base.getTime();
     // (only lines shown on the page; the delay against the timetable is shown next to the time)
     return j.map(d=>{const r0=IDX.routes.find(x=>x.n===d.r&&(x.c||[]).includes(st.c));if(!r0)return null;
       return {t:(d.t*1000-b)/60000,st:(d.st*1000-b)/60000,r:r0,head:d.h||'',pole:(IDX.stops[d.s]||[])[1]||'',live:true,delay:d.t-d.st,lastT:(d.t*1000-b)/60000}}).filter(Boolean)}
@@ -7939,7 +7946,7 @@ function tuDelayAt(e,fk,seq0,ids,t0,off,k,b0){let dl=null,pos=-1,later=false;
   return {dl,later}}
 // the delays of a run (opened on the map) at each of its stops, from the same trip updates the boards read
 async function runTuDelays(d){const area=RT_GTFS[city],feeds=RT_FEEDS[area];if(!feeds||!d.ps||!d.off)return null;const IXa=await rtIndex(area);
-  const base=new Date();base.setHours(0,0,0,0);const b0=base.getTime();
+  const base=mid0();const b0=base.getTime();
   for(const [fk,url] of feeds){let ents;try{ents=await rtFeedGet(url)}catch(e){continue}const ix=(IXa.f||{})[fk]||{};
     let e=d.tid&&ents.find(q=>q.tid===d.tid&&ix[q.tid]);
     if(!e)e=ents.find(q=>{const x=ix[q.tid];if(!x||x[0]!==d.r.n)return false;const dd=(((x[1]-d.t0)%1440)+1440)%1440;if(dd>1&&dd<1439)return false;
@@ -7951,7 +7958,7 @@ async function runTuDelays(d){const area=RT_GTFS[city],feeds=RT_FEEDS[area];if(!
 async function depLiveGT(st){const area=RT_GTFS[st.c],feeds=RT_FEEDS[area];if(!feeds)return null;
   let IXa;try{IXa=await rtIndex(area)}catch(e){return null}
   const byN=new Map(IDX.routes.filter(r=>inCityOf(r,st.c)&&rSA(r).includes(st.n)).map(r=>[r.n,r]));if(!byN.size)return null;
-  const base=new Date();base.setHours(0,0,0,0);const b0=base.getTime();const nowM=(Date.now()-b0)/60000;const keys=depDayKeys();
+  const base=mid0();const b0=base.getTime();const nowM=(Date.now()-b0)/60000;const keys=depDayKeys();
   const out=[];let ok=0;
   for(const [fk,url] of feeds){let ents;try{ents=await rtFeedGet(url)}catch(e){continue}ok++;const ix=(IXa.f||{})[fk]||{};
     for(const e of ents){const x=ix[e.tid];if(!x)continue;const r=byN.get(x[0]);if(!r)continue;let L;try{L=await loadRoute(r.id)}catch(_){continue}
@@ -7981,7 +7988,7 @@ async function depLiveBYD(st){if(!RT_PROXY)return null;const M=await bydMap();
   const poles=Object.entries(IDX.stops).filter(([id,X])=>id[0]==='b'&&X[0]===st.n&&(!st.poles||!st.poles.length||st.poles.includes(X[1]||'')));
   const ids=poles.map(([id,X])=>[M[String(parseInt(id.slice(1),10))],X[1]||'']).filter(x=>x[0]!=null);if(!ids.length)return null;
   const got=await Promise.all(ids.map(([iid,pole])=>bydPole(iid).then(l=>l&&l.map(e=>({...e,pole})))));if(!got.some(Boolean))return null;
-  const base=new Date();base.setHours(0,0,0,0);const nowM=(Date.now()-base)/60000;
+  const base=mid0();const nowM=(Date.now()-base)/60000;
   let sch=[];for(const [k,sh] of depDayKeys())sch.push(...await depFor({n:st.n,c:'byd',poles:st.poles||[]},k,sh));
   sch=sch.filter(d=>d.t>nowM-40&&d.t<nowM+120);const used=new Set();const out=[];
   const w1=t=>fold(t||'').replace(/[^a-z0-9 ]/g,' ').trim().split(/\s+/)[0]||'';
@@ -8033,7 +8040,7 @@ function railDelay(M,k,nowM){const {ps,off,t0,j0,T}=M;let cur=null,pos=-1;
   return Math.max(0,cur)*60}
 async function depLiveRail(st){if(!['gda','sop','gdy','all'].includes(st.c))return null;
   const R=IDX.routes.filter(r=>r.t==='rail'&&inCityOf(r,st.c)&&rSA(r).includes(st.n));if(!R.length)return null;
-  const base=new Date();base.setHours(0,0,0,0);const b0=base.getTime(),nowM=(Date.now()-b0)/60000,keys=depDayKeys(),out=[];let ok=0;
+  const base=mid0();const b0=base.getTime(),nowM=(Date.now()-b0)/60000,keys=depDayKeys(),out=[];let ok=0;
   // (tylko perony wybrane na tablicy – jak przy autobusach i tramwajach)
   const at=(d,ps)=>ps.findIndex((si,j)=>j<ps.length-1&&sName(d.stops[si][0])===st.n&&(!st.poles||!st.poles.length||st.poles.includes((IDX.stops[d.stops[si][0]]||[])[1]||'')));
   for(const F of RAIL_LIVE){const rs=R.filter(r=>F.lines.includes(r.n));if(!rs.length)continue;let ents;try{ents=await rtFeedGet(F.url)}catch(e){continue}ok++;
@@ -8063,7 +8070,7 @@ async function depLiveTri(st){
   const ids=ztmIds(st);if(!ids.length)return null;
   const out=[];let ok=0;
   await Promise.all(ids.map(async([sid,pole])=>{let ds;try{ds=await rtFetch(sid)}catch(e){return}ok++;
-    const base=new Date();base.setHours(0,0,0,0);
+    const base=mid0();
     ds.forEach(d=>{const t=Date.parse(d.estimatedTime||d.theoreticalTime);if(!isFinite(t))return;
       const n=String(d.routeShortName||d.routeId);
       const r=IDX.routes.find(x=>x.n===n&&areaOf(x)==='tri')||{id:'rt'+n,n,t:/^\d{1,2}$/.test(n)?'tram':/^N/.test(n)?'night':'bus',c:['gda']};
@@ -8090,7 +8097,7 @@ async function gpsVehicles(){if(GPS.v&&Date.now()-GPS.t<5000)return GPS.v;if(GPS
 const VDL=new Map();
 function vehDelay(veh){const key=veh.vehicleId+'|'+veh.generated;let c=VDL.get(key);if(c)return c;
   c=(async()=>{const n=String(veh.routeShortName);const R=IDX.routes.filter(x=>x.n===n&&areaOf(x)==='tri');if(!R.length)return null;
-    const base=new Date();base.setHours(0,0,0,0);const tS=(Date.parse(veh.scheduledTripStartTime)-base)/60000;if(!isFinite(tS))return null;
+    const base=mid0();const tS=(Date.parse(veh.scheduledTripStartTime)-base)/60000;if(!isFinite(tS))return null;
     const nowM=((Date.parse(veh.generated)||Date.now())-base)/60000;const fd=isFinite(+veh.delay)?+veh.delay:null;const exp=nowM-(fd||0)/60;
     const cs=Math.cos(veh.lat*Math.PI/180);const xy=S=>[(S[3]-veh.lon)*cs*111320,(S[2]-veh.lat)*110540];const head=fixHead(veh.headsign||'');
     const runs=[];
@@ -8117,7 +8124,7 @@ async function fixDelays(out){const lv=out.filter(d=>d.live&&d.trip&&d.sch!=null
   let V=null;try{V=await gpsVehicles()}catch(e){}if(!V)return;
   // a run no vehicle is on yet (its vehicle still on the run before, maybe going the other way): the API still gives an
   // "estimated" time, guessed from the timetable – shown as the timetable's time, not as a live one
-  const base0=new Date();base0.setHours(0,0,0,0);const nowM0=(Date.now()-base0)/60000;
+  const base0=mid0();const nowM0=(Date.now()-base0)/60000;
   // a line's two directions can have runs starting at the same minute: the vehicle also by its headsign
   await Promise.all(lv.map(async d=>{const any=V.some(v=>String(v.routeShortName)===d.r.n&&v.scheduledTripStartTime===d.trip);const veh=gdVehOf(V,d.r.n,d.trip,d.head);if(any&&!veh)return;
     if(!veh){const t0=(Date.parse(d.trip)-base0)/60000;if(isFinite(t0)&&t0>nowM0-1){d.live=false;d.t=d.sch;d.delay=0;d.lastT=d.t}return}
@@ -8125,7 +8132,7 @@ async function fixDelays(out){const lv=out.filter(d=>d.live&&d.trip&&d.sch!=null
 // ZTM Gdańsk's live list empty at a stop (it sometimes is, at night above all) while its vehicles run: each run's delay
 // from its vehicle's own GPS position (the vehicle found by line, start time and headsign)
 async function depGpsLive(st,a){if(!['gda','sop','gdy','all'].includes(st.c||city)||!a||!a.length)return null;let V=null;try{V=await gpsVehicles()}catch(e){}if(!V||!V.length)return null;
-  const base=new Date();base.setHours(0,0,0,0);const nowM=(Date.now()-base)/60000;const out=[];
+  const base=mid0();const nowM=(Date.now()-base)/60000;const out=[];
   await Promise.all(a.filter(d=>d.t0!=null&&d.r&&d.r.id&&d.t>=nowM-3&&d.t<=nowM+90).map(async d=>{
     const veh=V.find(v=>String(v.routeShortName)===d.r.n&&Math.abs((Date.parse(v.scheduledTripStartTime)-base)/60000-d.t0)<=1.5&&gdSameHead(v.headsign,d.head));if(!veh)return;
     const pd=await vehDelay(veh);if(pd==null)return;
@@ -8348,7 +8355,7 @@ const depAlertGrp=st=>{const c=st.c||city;return (railSt(st)&&railGrp(c))||alert
 async function alertsRail(g){const C=RAIL_AL[g];if(!C)return [];const out=[],hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
   // pociągi linii miasta z GTFS-RT (tylko gdzie tablica je dopasowuje): identyfikator kursu → linia, godzina, kierunek
   const TRN={};
-  if(C.tu){const base=new Date();base.setHours(0,0,0,0);const b0=base.getTime(),nowM=(Date.now()-b0)/60000,keys=depDayKeys();
+  if(C.tu){const base=mid0();const b0=base.getTime(),nowM=(Date.now()-b0)/60000,keys=depDayKeys();
     for(const i of C.tu){const F=RAIL_LIVE[i];const rs=IDX.routes.filter(r=>r.t==='rail'&&F.lines.includes(r.n)&&areaOf(r)===g);let ents;try{ents=await rtFeedGet(F.url)}catch(e){continue}
       const Ls=[];for(const r of rs){try{Ls.push([r,await loadRoute(r.id)])}catch(e){}}
       const MM=railMatchAll(ents.filter(e=>F.rid.test(e.rid||'')),Ls,keys,nowM,b0);
@@ -9475,9 +9482,9 @@ async function renderStopPage(name,pole,town){
   const drawAll=async()=>{const box=document.getElementById('spAllBox');if(!box)return;const out=[];
     for(const {r} of items){const L=LS.get(r.id);if(!L)continue;
       for(const [ds,sh] of [[prevDs(F.ds),-1440],[F.ds,0]]){const key=dayKeyOf(ds,L);if(!key)continue;
-      L.dirs.forEach(d=>{const seen=new Set();d.stops.forEach((s0,k)=>{if(sName(s0[0])!==name)return;const pl=(IDX.stops[s0[0]]||[])[1]||'';if(!inP(pl))return;
-        planOf(d,key).forEach(([t0,pi])=>{const [pat,off]=d.prof[pi];const pp=d.pats[pat];
-          for(let j=0;j<pp.length-1;j++)if(pp[j]===k){const kk=pi+'|'+t0;if(seen.has(kk))break;seen.add(kk);const t=t0+off[j]+sh;if(t>=0)out.push({t,r,head:sName(d.stops[pp[pp.length-1]][0]),pole:pl});break}})})})}}
+      L.dirs.forEach(d=>{const V=depVisits(d,name,sid=>inP((IDX.stops[sid]||[])[1]||''));
+        planOf(d,key).forEach(([t0,pi])=>{const [pat,off,nb]=d.prof[pi],pp=d.pats[pat];
+          V(pat).forEach(j=>{if(nb&&nb.includes(j))return;const t=t0+off[j]+sh;if(t>=0)out.push({t,r,head:sName(d.stops[pp[pp.length-1]][0]),pole:(IDX.stops[d.stops[pp[j]][0]]||[])[1]||''})})})})}}
     ALL=out.sort((a,b)=>a.t-b.t||numSort(a.r.n,b.r.n));redraw()};
   // (przeszłe kursy – ustawienie „Pokazuj przeszłe kursy”, domyślnie wyłączone: dziś tylko kursy jeszcze przed odjazdem, także te
   //  z rozkładu już minione, ale opóźnione – według odjazdów na żywo)
@@ -9698,7 +9705,9 @@ const dayLong=ds=>{const d=dOf(ds);return ['niedziela','poniedziałek','wtorek',
 const fmtT=m=>{m=Math.round(m);const x=((m%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 const WD=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 // the days the data covers, from today: [{ds, label}]
-function winDays(){const W=IDX.weeks||[];const out=[];if(!W.length)return out;const end=W[W.length-1].to;const t=new Date();
+/* (tylko do końca danych wszystkich przewoźników wybranego miasta, IDX.dtEnd – dalsze dni były puste, jakby nic nie jeździło) */
+function winDays(){const W=IDX.weeks||[];const out=[];if(!W.length)return out;const t=new Date(),td=ymd(t);let end=W[W.length-1].to;
+  if(IDX.dtEnd){new Set(IDX.routes.filter(inCity).map(r=>r.op)).forEach(o=>{const e=IDX.dtEnd[o];if(e&&e>=td&&e<end)end=e})}
   for(let i=0;i<31;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);const ds=ymd(d);if(ds>end)break;if(ds<W[0].from)continue;
     out.push({ds,label:i===0?'Dzisiaj':(i===1?'jutro, ':'')+WD[d.getDay()]+' '+ds.slice(6)+'.'+ds.slice(4,6)})}
   return out}
@@ -14115,7 +14124,7 @@ async function bgOpenTrip(t,P,ds,el,lab){const lr=lineIn(P.L[t[0]]);if(!lr)retur
   L.dirs.forEach((d,di)=>{planOf(d,k).forEach(([t0,pi])=>{const [pat,off]=d.prof[pi],ps=(d._ids||(d._ids={}))[pat]||(d._ids[pat]=d.pats[pat].map(i=>d.stops[i][0]));
     const e=Math.abs(t0+off[0]-t[1])+(nm&&sName(ps[0])!==nm?.5:0);if(e<bd){bd=e;best={r:lr,di,t0,ps,off,head:sName(ps[ps.length-1]),from:sName(ps[0]),t:t0+off[0]}}})});
   if(!best||bd>1.6){if(el){el.classList.add('bgMissT');el.title=trS('Nie znaleziono tego kursu w rozkładzie linii.')}return}
-  {const n=new Date(),b0=new Date(n);b0.setHours(0,0,0,0);const nm=(n-b0)/60000,e=best.t0+best.off[best.off.length-1];if(ds!==ymd(n)||nm<best.t-3||nm>e+5)best.noVeh=true}
+  {const n=new Date(),b0=mid0(n);const nm=(n-b0)/60000,e=best.t0+best.off[best.off.length-1];if(ds!==ymd(n)||nm<best.t-3||nm>e+5)best.noVeh=true}
   if(lab)best.brig=String(lab);if(ds!==ymd(new Date())){const D=dOf(ds);best.dayLab=D.toLocaleDateString(LANG==='cs'?'cs':LANG,{weekday:'long',day:'numeric',month:'numeric'})}   /* (pojazd tylko dla kursu jadącego teraz) */if(typeof navLink==='function')navLink();openRunOnMap(best,[])}
 // (śledzenie pojazdu brygady: pojazd o tym numerze taborowym z danych na żywo miasta → widok kursu na mapie, jak po dotknięciu pojazdu)
 async function bgTrack(code,r,btn){let V=[];try{V=await gdVehicles()||[]}catch(e){}
@@ -14138,20 +14147,21 @@ async function jpNet(ds){const key=city+'|'+ds;if(JP.net&&JP.netKey===key)return
   const P=JP.netP=jpNet0(ds,key);JP.netPK=key;try{return await P}finally{if(JP.netP===P)JP.netP=null}}
 async function jpNet0(ds,key){let T0=performance.now();const brk=async()=>{if(performance.now()-T0>10){await yieldUI();T0=performance.now()}};   /* (budowa sieci po kawałku – strona cały czas reaguje) */
   const rs=jpRoutes();for(let i=0;i<rs.length;i+=12){await Promise.all(rs.slice(i,i+12).map(r=>loadRoute(r.id).catch(()=>null)));await brk()}T0=performance.now();
-  const prev=ymd(new Date(dOf(ds).getTime()-86400000));
+  const prev=dAdd(ds,-1),next=dAdd(ds,1);
   const sIdx=new Map(),sid=[],lat=[],lon=[],nm=[];
   const S=id=>{let i=sIdx.get(id);if(i===undefined){const X=IDX.stops[id];i=sid.length;sIdx.set(id,i);sid.push(id);lat.push(X[2]);lon.push(X[3]);nm.push(X[0])}return i};
   // trips of the day, and the ones of the day before that run on after midnight
   const trips=[];let nc=0;
   for(const r of rs){const L=CACHE[r.id];if(!L)continue;await brk();
-    [[ds,0],[prev,-1440]].forEach(([day,sh])=>{const k=dayKeyOf(day,L);if(!k)return;
-      L.dirs.forEach((d,di)=>planOf(d,k).forEach(([t0,pi])=>{const [pat,off]=d.prof[pi];const ps=d.pats[pat];const b=t0+sh;
-        if(b+off[ps.length-1]<0)return;trips.push({r,d,di,ps,off,b,c0:nc,pi,t0,sh});nc+=ps.length-1}))})}
+    /* (i kursy z pierwszych godzin następnego dnia: przewoźnicy zapisują je raz jako 24:15, raz jako 0:15 nazajutrz – przy szukaniu tuż przed północą ich brakowało) */
+    [[ds,0],[prev,-1440],[next,1440]].forEach(([day,sh])=>{const k=dayKeyOf(day,L);if(!k)return;
+      L.dirs.forEach((d,di)=>planOf(d,k).forEach(([t0,pi])=>{const [pat,off,nb]=d.prof[pi];const ps=d.pats[pat];const b=t0+sh;
+        if(b+off[ps.length-1]<0||sh>0&&t0>=300)return;trips.push({r,d,di,ps,off,b,c0:nc,pi,t0,sh,nb});nc+=ps.length-1}))})}
   // runs cancelled by today's notices: kept, but marked (crossed out in the results)
   if(DT.on&&ds===todayType().ds){const C={};await Promise.all(rs.map(async r=>{const L=CACHE[r.id];if(L)try{C[r.id]=await dtCxl(r,L)}catch(e){}}));
     trips.forEach(T=>{const o=C[T.r.id];if(o&&!T.sh&&o[T.di]&&o[T.di].has(T.pi+','+T.t0))T.cx=true})}
-  const dep=new Int32Array(nc),arr=new Int32Array(nc),dt=new Int32Array(nc),at=new Int32Array(nc),tr=new Int32Array(nc),tok=new Uint8Array(trips.length);
-  for(let ti=0;ti<trips.length;ti++){if(!(ti&255))await brk();const T=trips[ti],st=T.ps.map(i=>S(T.d.stops[i][0]));for(let j=0;j<T.ps.length-1;j++){const c=T.c0+j;dep[c]=st[j];arr[c]=st[j+1];dt[c]=T.b+T.off[j];at[c]=T.b+T.off[j+1];tr[c]=ti}T.st=st}
+  const dep=new Int32Array(nc),arr=new Int32Array(nc),dt=new Int32Array(nc),at=new Int32Array(nc),tr=new Int32Array(nc),tok=new Uint8Array(trips.length),nob=new Uint8Array(nc);   /* nob – z tego przystanku kurs tylko wysadza */
+  for(let ti=0;ti<trips.length;ti++){if(!(ti&255))await brk();const T=trips[ti],st=T.ps.map(i=>S(T.d.stops[i][0]));for(let j=0;j<T.ps.length-1;j++){const c=T.c0+j;dep[c]=st[j];arr[c]=st[j+1];dt[c]=T.b+T.off[j];at[c]=T.b+T.off[j+1];tr[c]=ti;if(T.nb&&T.nb.includes(j))nob[c]=1}T.st=st}
   // connections in order of departure (counting sort by minute)
   const ord=t=>{let lo=1e9,hi=-1e9;for(let i=0;i<nc;i++){if(t[i]<lo)lo=t[i];if(t[i]>hi)hi=t[i]}const cnt=new Int32Array(hi-lo+2);for(let i=0;i<nc;i++)cnt[t[i]-lo+1]++;
     for(let i=1;i<cnt.length;i++)cnt[i]+=cnt[i-1];const o=new Int32Array(nc);for(let i=0;i<nc;i++)o[cnt[t[i]-lo]++]=i;return o};
@@ -14162,7 +14172,7 @@ async function jpNet0(ds,key){let T0=performance.now();const brk=async()=>{if(pe
     for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++){const g=grid.get((a+x)+':'+(b+y));if(g)g.forEach(i=>{const m=distM(la,lo,lat[i],lon[i]);if(m<=R)out.push([i,m])})}return out};
   const negDt=new Int32Array(nc),negAt=new Int32Array(nc);for(let i=0;i<nc;i++){negDt[i]=-at[i];negAt[i]=-dt[i]}
   await brk();const fo=ord(dt);await brk();const ro=ord(negDt);
-  JP.net={ns,sid,lat,lon,nm,trips,nc,dep,arr,dt,at,tr,tok,fo,ro,negDt,negAt,near,fp:{}};JP.netKey=key;return JP.net}
+  JP.net={ns,sid,lat,lon,nm,trips,nc,dep,arr,dt,at,tr,tok,nob,fo,ro,negDt,negAt,near,fp:{}};JP.netKey=key;return JP.net}
 // ---- safe changes (unless "Zezwalaj na ryzykowne przesiadki"): a reserve on top of the walk itself, for the distance,
 // the roads to cross on the way (main roads, mostly with traffic lights: a wait each; smaller streets: a little) and getting
 // onto or off a railway platform. The roads come from the map background (main and secondary streets).
@@ -14208,8 +14218,8 @@ function jpScan(N,rev,acc,egr,t0,o){const ns=N.ns,K=o.K;const INF=1e9;
   for(let q=lo;q<O.length;q++){const c=O[q];const d=DT[c];if(d>lim)break;
     let bmin=INF;for(let k=1;k<=K;k++)if(best[k]<bmin)bmin=best[k];if(d>bmin+o.slack)break;
     const T=TR[c];if(!N.tok[T])continue;let k=tk[T];const u=D[c];
-    for(let q2=1;q2<=K&&(k<0||q2<k);q2++){if(rdy[(q2-1)*ns+u]<=d){k=q2;tk[T]=q2;tb[T]=c;break}}
-    if(k<0)continue;
+    if(rev||!N.nob[c])for(let q2=1;q2<=K&&(k<0||q2<k);q2++){if(rdy[(q2-1)*ns+u]<=d){k=q2;tk[T]=q2;tb[T]=c;break}}
+    if(k<0||rev&&N.nob[c])continue;
     const v=A[c],ta=AT[c],ix=k*ns+v;
     if(ta<arr[ix]){arr[ix]=ta;rdy[ix]=ta+o.chg;lab[ix]={t:'v',T,b:tb[T],e:c};hit(k,v,ta);
       const fs=F[v];for(let f=0;f<fs.length;f++){const [w,m,mt]=fs[f];const j=k*ns+w;const tw=ta+m;
@@ -14281,7 +14291,7 @@ async function jpSearch(){if(JP.busy)return;const msg=document.getElementById('j
     JP.res=J;JP.N=N;JP.sel=J.findIndex(x=>x.rec);
     // nothing in the hours after the given time (e.g. at night): the nearest possible journey, on the next day (or, when
     // arriving by a time, on the day before), up to three days on
-    if(!J.length){const sel=document.getElementById('jpDate');const nd=ymd(new Date(dOf(ds).getTime()+(arrive?-1:1)*86400000));
+    if(!J.length){const sel=document.getElementById('jpDate');const nd=dAdd(ds,arrive?-1:1);
       if((JP.skip||0)<3&&[...sel.options].some(o=>o.value===nd)){JP.skip=(JP.skip||0)+1;JP.skipFrom=JP.skipFrom||ds;
         sel.value=nd;document.getElementById('jpTime').value=arrive?'23:59':'00:00';tpShow();setTimeout(jpSearch,0);return}}
     const skipped=JP.skipFrom&&J.length;JP.skip=0;JP.skipFrom=null;

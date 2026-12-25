@@ -4,7 +4,9 @@
 Dla każdego przewoźnika, który podaje w GTFS numer brygady (block_id / brigade),
 zapisuje data/bg/<źródło>.json (daty -> plan) i data/bg/<źródło>_<n>.json (plan dnia:
 brygady z listą kursów). Uruchamiane na końcu build.py albo osobno:
-    python brygady.py [folder_danych] [--zips folder_z_plikami_zip]
+    python brygady.py [folder_danych] [--zips folder_z_plikami_zip] [--gtfs folder_roboczy_build.py]
+Z build.py – z tych samych, już uzupełnionych plików co rozkłady (Poznań: wszystkie pliki, nie tylko ostatni – wcześniej brygady były na jeden dzień;
+Warszawa: także dni dołożone z mkuran.pl). Przewoźnik, którego pliku nie udało się wczytać, zachowuje poprzedni plan brygad.
 """
 import csv, datetime, hashlib, io, json, os, sys, urllib.request, zipfile, collections
 
@@ -19,7 +21,15 @@ SRC = {
 # źródła zapasowe (gdy główne nie odpowiada): mkuran.pl na końcu
 ALT = {'waw': ['https://mkuran.pl/gtfs/warsaw.zip']}
 ZIPNAME = {'ztm': ['ztm'], 'waw': ['waw'], 'poz': ['poz'], 'krk': ['krkA', 'krkT'], 'byd': ['byd']}
+GTFS_DIR = {'ztm': ['gtfs/x'], 'waw': ['waw'], 'poz': ['poz'], 'krk': ['krkA', 'krkT'], 'byd': ['byd']}
 DAYS_N = 21
+
+
+class Folder:
+    """rozpakowany plik GTFS – jak zipfile.ZipFile (tylko namelist i open)"""
+    def __init__(self, p): self.p = p
+    def namelist(self): return os.listdir(self.p)
+    def open(self, n): return open(os.path.join(self.p, n), 'rb')
 
 
 def tmin(t):
@@ -28,6 +38,10 @@ def tmin(t):
 
 
 def open_zip(src, i, zdir):
+    if zdir and zdir.startswith('gtfs:'):
+        p = os.path.join(zdir[5:], GTFS_DIR[src][i])
+        if not os.path.exists(p + '/trips.txt'): raise FileNotFoundError('brak pliku przewoźnika')
+        return Folder(p)
     if zdir:
         p = os.path.join(zdir, ZIPNAME[src][i] + '.zip')
         if os.path.exists(p): return zipfile.ZipFile(p)
@@ -82,7 +96,7 @@ def load(src, zdir, dates):
                 lab = b if i == 0 else 'T/' + b.replace('block_', '')
             else:   # waw, byd
                 b = t.get('block_id', ''); key = b; lab = t.get('block_short_name') or b
-                if not b and t.get('brigade'): b = t['brigade']; key, lab = line + '/' + b, line + '/' + b   # (zbiorkom.live: brygada w kolumnie brigade)
+                if t.get('brigade'): b = t['brigade']; key, lab = line + '/' + b, b   # (zbiorkom.live: brygada w kolumnie brigade; numer linii dopisuje plan_of – było „6/6/014”)
             if not b: continue
             T[t['trip_id']] = (line, key, lab, t.get('fleet_type', ''), t['service_id'])
         first, last = {}, {}
@@ -126,16 +140,21 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     out = args[0] if args else os.path.join(HERE, 'data')
     zdir = sys.argv[sys.argv.index('--zips') + 1] if '--zips' in sys.argv else None
-    if zdir in args: args.remove(zdir); out = args[0] if args else os.path.join(HERE, 'data')
+    gd = sys.argv[sys.argv.index('--gtfs') + 1] if '--gtfs' in sys.argv else None
+    for x in (zdir, gd):
+        if x in args: args.remove(x); out = args[0] if args else os.path.join(HERE, 'data')
+    if gd: zdir = 'gtfs:' + gd
     bg = os.path.join(out, 'bg'); os.makedirs(bg, exist_ok=True)
-    for f in os.listdir(bg): os.remove(os.path.join(bg, f))
     today = datetime.date.today()
     dates = [(today + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(DAYS_N)]
     for src in SRC:
         try:
             per = load(src, zdir, dates)
         except Exception as e:
-            print('Brygady', src, 'pominięte:', e); continue
+            print('Brygady', src, 'bez zmian (%s)' % e); continue
+        if not per: print('Brygady', src, 'bez zmian (plik bez brygad)'); continue
+        for f in os.listdir(bg):
+            if f == src + '.json' or f.startswith(src + '_'): os.remove(os.path.join(bg, f))
         seen, idx = {}, {}
         for d in dates:
             if d not in per: continue
