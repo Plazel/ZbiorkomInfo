@@ -5,13 +5,13 @@ const M=[['poz','Poznań Główny'],['krk','Kraków Główny'],['waw','Warszawa 
 (async()=>{const b=await chromium.launch();let bad=0;
 await Promise.all(M.map(async([c,st],i)=>{const p=await(await b.newContext({viewport:{width:i%2?390:1300,height:850},timezoneId:'Europe/Warsaw',serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));p.setDefaultTimeout(60000);
  await p.clock.setFixedTime(new Date(DT+'T14:20:00+01:00'));await p.goto(`http://localhost:${P}/?miasto=${c}#s${encodeURIComponent(st)}`);await p.waitForSelector('#spAllBox .spTable');await p.waitForTimeout(500);await p.screenshot({path:`${Z}/peron_${c}.png`});
- const o=await p.evaluate(async([c,st])=>{const W=new Set(),ds=todayType().ds;let dn=0;const per=new Set();
+ const o=await p.evaluate(async([c,st])=>{const W=[],ds=todayType().ds;let dn=0;const per=new Set();
   for(const r of IDX.routes.filter(r=>inCityOf(r,city)&&rSA(r).includes(st))){const L=await loadRoute(r.id);if(!L.d0)continue;const i=Math.round((dOf(ds)-dOf(L.d0))/864e5);
    L.dirs.forEach(d=>{const k=d.dt[i];if(!(k>=0))return;d.plans[k].forEach(([t0,pi])=>{const [q,off,nb,pf]=d.prof[pi];d.pats[q].forEach((s,j)=>{const S=IDX.stops[d.stops[s][0]];if(S[0]!==st||S[5]!=='rail'||(nb||[]).includes(j)||j===off.length-1)return;
-     const pl=pf&&pf[j]!==undefined?pf[j]:S[1];if(pf&&pf[j]!==undefined)dn++;per.add(pl);W.add(r.n+'|'+(t0+off[j])+'|'+pl)})})})}
+     const pl=pf&&pf[j]!==undefined?pf[j]:S[1];if(pf&&pf[j]!==undefined)dn++;per.add(pl);W.push(r.n+'|'+(t0+off[j])+'|'+pl)})})})}
   const K=depDayKeys()[1],G=(await depFor({n:st,c:city,poles:[]},...K)).filter(x=>x.r.t==='rail'),g=new Set(G.map(x=>x.r.n+'|'+x.t+'|'+x.pole));
   const one=[...per].filter(Boolean).sort()[0],F=(await depFor({n:st,c:city,poles:[one]},...K)).filter(x=>x.r.t==='rail');
-  return {pociagi:W.size,inny:dn,brak:[...W].filter(x=>!g.has(x)).slice(0,4),nadmiar:[...g].filter(x=>!W.has(x)).slice(0,4),peron:one,filtr:F.length-[...W].filter(x=>x.endsWith('|'+one)).length,obce:F.filter(x=>x.pole!==one).length,
+  return {pociagi:W.length,inny:dn,brak:[...W].filter(x=>!g.has(x)).slice(0,4),nadmiar:[...g].filter(x=>!W.includes(x)).slice(0,4),peron:one,filtr:F.length-[...W].filter(x=>x.endsWith('|'+one)).length,obce:F.filter(x=>x.pole!==one).length,
    wybor:[...per].filter(x=>x&&!document.querySelector('#spPoleSel')?.textContent.includes(x))}},[c,st]);
  /* lista trasy: stacja z kilkoma peronami w jednym wierszu */
  const l=await p.evaluate(async st=>{for(const r of IDX.routes.filter(r=>r.t==='rail'&&inCityOf(r,city)&&rSA(r).includes(st))){const L=await loadRoute(r.id);for(const [di,d] of L.dirs.entries())if(d.prof.some(x=>x[3]))for(let i=0;i<d.stops.length;i++)if(/\//.test(railNum(d,i)))return [r.id,di,i,railNum(d,i),L.dirs.map(d=>wkCols([d]).map(g=>g.k).join()).join(' ; ')]}return null},st);

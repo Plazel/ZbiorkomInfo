@@ -1,4 +1,4 @@
-"""Perony pociągów na stronie = perony z pliku kolejowego (każdy postój każdego kursu); „inny peron” ma być 0.
+"""Perony pociągów na stronie = perony z pliku kolejowego (każdy postój każdego kursu); „inny peron” ma być 0 (pojedynczy: pociąg spoza linii strony o tych samych godzinach – ścisłe porównanie z datami robi kontrola.py).
 Przykład: python3 -I t/peron.py rail.zip data gda_3,gdy_0,krk_0,km_0,waw_0,poz_0"""
 import zipfile,csv,io,sys,json,re,collections
 z=zipfile.ZipFile(sys.argv[1]); R=lambda n:csv.DictReader(io.TextIOWrapper(z.open(n),'utf-8-sig')); D=sys.argv[2]
