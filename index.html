@@ -515,6 +515,7 @@ html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none
 #mapRot{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%) rotate(var(--rot,0deg))}
 #mapMeBtn svg{display:block;margin:auto}#mapMeBtn{color:#1a73e8}#mapMeBtn.follow{background:#1a73e8;color:#fff}
 #mapNorth svg{display:block;margin:auto;transform:rotate(var(--rot,0deg))}
+#mapStops{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;will-change:transform}
 #mapBase{position:absolute;inset:-25%;width:150%;height:150%;pointer-events:none;transform-origin:50% 50%;will-change:transform}
 .mapArea.osm{background:var(--bm-land)}
 .mapAttr{position:absolute;right:max(8px, env(safe-area-inset-right, 0px));bottom:8px;margin:0;font-size:.72rem;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:4px;opacity:.9}
@@ -552,11 +553,8 @@ html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none
 #mapLabels text{paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
 #mapLabels .mtn{font-size:16px;font-weight:700;fill:var(--fg)}
 #mapLabels .msn{font-size:14px;font-weight:500;fill:var(--fg)}
-#mapLabels .mss{pointer-events:auto;cursor:pointer}
 #mapLabels .msp{font-weight:700;fill:var(--muted)}
-#mapLabels g.msp{fill:none;stroke:var(--muted);stroke-width:1.5}#mapLabels .symF .fh{fill:var(--bg)}#mapLabels .msd,#mapLabels .msdW{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}#mapLabels .msd{stroke-width:5}#mapLabels .msdW{stroke:var(--bg);stroke-width:7.5}
-#mapLabels .mss text{stroke:none;font-family:Roboto,"Segoe UI",sans-serif;font-weight:900;font-size:12.5px;text-anchor:middle}
-#mapLabels .mss text.s{font-size:7.8px;font-weight:900}
+#mapLabels g.msp{fill:none;stroke:var(--muted);stroke-width:1.5}
 #mapLabels .ms0{fill:#fff;stroke-width:2.5px}#mapLabels .mk{fill:var(--bg);stroke-width:2.5px}:root[data-theme=dark] #mapLabels .mk.mkW{fill:#fff;stroke:#000!important}:root:not([data-theme=dark]) #mapLabels .mk{fill:#fff}
 #mapMe,#mapFind{pointer-events:none}
 .findRing{fill:none;stroke:var(--brand,#d71920);animation:findP 1.6s ease-out infinite}@keyframes findP{0%{stroke-opacity:1}100%{stroke-opacity:.25}}
@@ -1644,7 +1642,7 @@ header.top #cityBtn:focus-visible{outline:2px solid var(--brand);outline-offset:
 @media (max-width:460px){header.top #cityBtn{font-size:1.02rem;padding:0 4px}}
 @media (min-width:901px){header.top #gsIn,header.top #gsBtn{height:38px}header.top #gsMob{display:none}}
 /* (telefon: przycisk wyszukiwania na środku między logo/miastem a przyciskami po prawej) */
-@media (max-width:900px){header.top{position:relative}header.top.gsMid>#gsMob{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0!important}header.top.gsMid .themebar,header.top.gsMid>.mapViews{margin-left:auto}html:not(.secMap) header.top.gsMid .themebar,html:has(#mapModal.run) header.top.gsMid .themebar{margin-left:auto!important}header.top.gsMid #cityBtn{min-width:0;overflow:hidden}header.top.gsMid #cityName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:900px){header.top{position:relative}header.top.gsMid>#gsMob{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0!important}header.top.gsMid .themebar,header.top.gsMid>.mapViews{margin-left:auto}html:not(.secMap) header.top.gsMid .themebar,html.mapRun header.top.gsMid .themebar{margin-left:auto!important}header.top.gsMid #cityBtn{min-width:0;overflow:hidden}header.top.gsMid #cityName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header.top>#gsMob{margin:0 auto!important;flex:none}header.top:has(>#gsMob) .themebar{margin-left:0}}
 #jpMap .jpZoom{display:none!important}
 .jpSet label.jmCk{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;min-height:32px}.jpSet label.jmCk .jmIc{display:inline-flex}
@@ -1730,7 +1728,7 @@ html.flat .bgTrack:not(:disabled):hover,.bgTrack:not(:disabled):hover{background
 .swapIn{animation:swapIn .18s ease-out}@keyframes swapIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.swapIn{animation:none}}
 /* (okienka brygad: komunikat wczytywania na środku okna, treść bez przewijania w trakcie) */.bgPopD .bgPopBox{position:relative}.bgPopB:has(.loading){overflow:hidden!important}
 .bgPopB .loading{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0!important;text-align:center;pointer-events:none}.bgPopD .bgPopBox:has(.bgPopB .loading){min-height:min(60vh,420px)}.bgDay select{min-width:12em}.bgPopB .bgList{margin:0;padding:0}.bgPopB{overflow:auto;min-height:0;padding:0 16px 16px}.bgPopB .bgTrips{width:100%}.bgPopB tr.bgNow td{font-weight:700}.bgPopB tr.bgNow{box-shadow:inset 3px 0 var(--fg)}.jpSet label.jmCk[hidden]{display:none}
-html:not(.secMap) header.top>.mapViews,html:has(#mapModal.run) header.top>.mapViews{display:none!important}
+html:not(.secMap) header.top>.mapViews,html.mapRun header.top>.mapViews{display:none!important}
 header.top>.mapViews{flex:none;display:inline-flex;gap:2px;height:38px;box-sizing:border-box;margin:0 4px 0 auto;align-self:center;border:0!important;background:none!important;padding:0!important}html.flat header.top>.mapViews>button,header.top>.mapViews>button{border:0!important;background:none!important;color:var(--fg)!important;box-shadow:none!important}html.flat header.top>.mapViews>button[aria-pressed=true],header.top>.mapViews>button[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}html.flat header.top>.mapViews>button:not([aria-pressed=true]):hover{background:var(--hover,rgba(127,127,127,.12))!important}
 header.top>.mapViews>button{height:100%!important;width:38px;min-height:0!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important;line-height:0}header.top>.mapViews>button svg{width:20px;height:20px;flex:none}
 html.secMap header.top:has(>.mapViews) .themebar{margin-left:0}
@@ -2281,7 +2279,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .jpTm .jpBadge{margin-left:0;vertical-align:0;line-height:1.5}
 .jpDet .jpMid{margin:0}
 /* (mapa na telefonie: przy otwartej tablicy przystanku bez panelu „Linie” u dołu) */
-@media (max-width:760px){#mapModal:has(#mapPop) #mapList{display:none!important}}
+@media (max-width:760px){#mapModal.popOn #mapList{display:none!important}}
 /* (widoki mapy: zostaje sam przełącznik „Pojazdy” – mapa z przystankami jest zawsze, pojazdy dokładane na nią) */
 .mapViews [data-mv=osm]{display:none!important}
 /* (menu „⋮”: bez żółtej obwódki fokusu na pozycjach) */
@@ -2576,7 +2574,7 @@ html.co-combo #combo>.comboOpt{display:none}
   <button class="btn mapErase mapGuideB" type="button" id="mapGuide" hidden title="Otwórz w mSIP" aria-label="Otwórz w mSIP"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--bg)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></button><button class="btn mapErase" type="button" id="mapClear" disabled title="Wyczyść podświetlenie" aria-label="Wyczyść podświetlenie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10M3 12h7M3 17h10"/><path d="M15.5 10.5l5 5M20.5 10.5l-5 5"/></svg></button><button class="btn mapErase mapRunX" type="button" id="mapRunX" title="Zamknij" aria-label="Zamknij"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button class="btn" type="button" id="mapClose" aria-label="Zamknij schemat" style="display:none">✕ Zamknij</button></div>
  <div class="mapBody"><button type="button" id="mlTog" aria-expanded="false" aria-controls="mapList"><span>Linie</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><aside id="mapList" aria-label="Linie do podświetlenia"></aside><div id="mlRes" role="separator" aria-orientation="vertical" aria-label="Szerokość listy linii" ></div>
-  <div class="mapArea"><div id="mapRot"><canvas id="mapBase" aria-hidden="true"></canvas><svg id="mapSvg" preserveAspectRatio="xMidYMid meet"></svg><div id="mapMeA" aria-hidden="true" hidden><i><svg viewBox="-30 -30 60 60" width="60" height="60"><path d="M0-27.5 10-9A13.5 13.5 0 0 0-10-9Z" fill="#1a73e8" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></i></div></div>
+  <div class="mapArea"><div id="mapRot"><canvas id="mapBase" aria-hidden="true"></canvas><canvas id="mapStops" aria-hidden="true"></canvas><svg id="mapSvg" preserveAspectRatio="xMidYMid meet"></svg><div id="mapMeA" aria-hidden="true" hidden><i><svg viewBox="-30 -30 60 60" width="60" height="60"><path d="M0-27.5 10-9A13.5 13.5 0 0 0-10-9Z" fill="#1a73e8" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></i></div></div>
    <p class="mapAttr" id="mapAttr" hidden>Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">autorzy OpenStreetMap</a><span id="cartoAttr">, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></span><span id="ortoAttr"></span></p>
    <div class="mapVar schSets" id="schSets" hidden><span class="vlab">Pokaż</span><div class="vbtns" id="schSetBtns" role="group" aria-label="Zakres schematu"></div></div>
    <div class="mapVar" id="mapVar" hidden><span id="varLine"></span><span class="vlab">Wariant</span><div class="vbtns" id="varBtns" role="group" aria-label="Wariant trasy"></div><div class="vdesc" id="varDesc"></div></div>
@@ -3059,7 +3057,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798219736;
+const APP_BUILD=1798223836;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -4099,7 +4097,9 @@ function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: 
   // the route: the main run, or where the stop is off it, the run most of its departures take; minutes along it
   let pat=0;
   if(!d.pats[0].includes(si)){const c={};DK(L.dirs).forEach(day=>DP(d,si,day).forEach(x=>c[x.pat]=(c[x.pat]||0)+1));
-    const best=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(best!==undefined)pat=+best}
+    const best=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
+    /* (bez odjazdów w tym tygodniu – pierwszy przebieg z tym przystankiem; trasa podstawowa go nie ma i minuty na wydruku wychodziły „NaN”) */
+    pat=best!==undefined?+best:Math.max(0,d.pats.findIndex(p=>p.includes(si)))}
   const TB=both&&twLast(d,si)?twBest(d,si):null;if(TB)pat=TB.pat;
   const pc={};(d.plans?d.plans.flat():[]).forEach(t=>{if(d.prof[t[1]][0]===pat)pc[t[1]]=(pc[t[1]]||0)+1});
   const pk=Object.keys(pc).sort((a,b)=>pc[b]-pc[a])[0];const po=pk!==undefined?d.prof[pk][1]:null;
@@ -4431,7 +4431,7 @@ function mapWarm(){if(!IDX||!MAP.data||MAP.open||city==='nm'||BIG_AREAS.includes
     const step=()=>{const t=performance.now();while(i<R.length&&performance.now()-t<8){const r=R[i++],M=MAP.data.routes[r.id];
         if(A&&cropOk(r)){if(!M._full)M._full={g:M.g,v:M.v,d:M.d,vr:M.vr,ve:M.ve,vs:M.vs};const cc=M._cc||(M._cc={});if(!(C in cc))cc[C]=cropRoute(M._full,A);}}
       if(i<R.length)idle(step);else idle(()=>{MAP.routes=sections().flatMap(s=>s.lines);MAP.byId={};MAP.routes.forEach(r=>MAP.byId[r.id]=r);if(MAP.city!==C)MAP.city=null;   /* (mapa narysowana wcześniej dla innego miasta – przy otwarciu rysowana od nowa) */
-        mapCropSync();idle(()=>{mapBounds();buildLabels('l');idle(()=>buildLabels('g'))})})};step()})}
+        mapCropSync();idle(()=>{mapBounds();buildLabels('l');idle(()=>{buildLabels('g');idle(()=>{const Q=scData();idle(()=>Q&&Q.P)})})})})};step()})}
 
 async function loadMapData0(){
   if(!MAP.data){
@@ -4453,7 +4453,7 @@ async function openMap(){
   if(MAP.city===city&&MAP.vb&&MAP.data&&document.querySelector('#mapSvg #mapLines,#mapSvg #schLines')){navMark();requestAnimationFrame(()=>{applyVB();if(!MAP.lblVB||['x','y','w','h'].some(k=>Math.abs(MAP.lblVB[k]-MAP.vb[k])>1e-9))renderLabels()});return}   /* (powrót do mapy: etykiety rysowane od nowa tylko przy zmianie widoku) */
   MAP.city=city;
   document.getElementById('mapTitle').textContent='';
-  document.getElementById('mapSvg').innerHTML='';mapMsg('Wczytywanie mapy…',{spin:true,delay:400});
+  document.getElementById('mapSvg').innerHTML='';scSoon();mapMsg('Wczytywanie mapy…',{spin:true,delay:400});
   try{await loadMapData()}catch(e){mapMsg('Nie udało się wczytać mapy',{err:true});return}
   mapMsg('');
   const secs=sections();MAP.routes=secs.flatMap(s=>s.lines);MAP.byId={};MAP.routes.forEach(r=>MAP.byId[r.id]=r);
@@ -5052,7 +5052,7 @@ function applyVB(){clearTimeout(MAP.cmt);MAP.cmt=0;clampVB();
      tylko dla MAP.vb – na brzegu mapy linia bez przystanków, aż do przesunięcia) */
   {const [W,H]=mapSvgWH(),q=MAP.vb;if(q&&W>20&&H>20){const k=Math.max(q.w/W,q.h/H),w=W*k,h=H*k;if(Math.abs(w-q.w)>q.w*1e-6||Math.abs(h-q.h)>q.h*1e-6)MAP.vb={x:q.x-(w-q.w)/2,y:q.y-(h-q.h)/2,w,h}}}
   const v=MAP.vb;MAP.vbC={...v};const svg=document.getElementById('mapSvg'),cv=document.getElementById('mapBase');
-  svg.style.transform=cv.style.transform='';svg.classList.remove('zooming');svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};meArrow();drawBase();MAP.vbB={...v};updatePar(true);clipLines();
+  svg.style.transform=cv.style.transform='';svg.classList.remove('zooming');svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};meArrow();scSoon();drawBase();MAP.vbB={...v};updatePar(true);clipLines();
   // the vehicles at their size for the new view at once (not after the labels, a moment later: they would jump)
   if(typeof VEH!=='undefined'&&VEH.on)drawVehs();if(typeof RUN!=='undefined'&&RUN.d)drawVeh();
   /* (przystanki i nazwy liczone dla widoku z chwili rysowania: widok zmieniony bez renderLabels – przesunięcie, dopasowanie, śledzenie
@@ -5066,7 +5066,9 @@ function previewVB(){if(!MAP.vbC){applyVB();return}
   clampVB();const C=MAP.vbC,v=MAP.vb;
   const svg=document.getElementById('mapSvg'),cv=document.getElementById('mapBase');
   const [sw0,sh0]=mapSvgWH(),f=Math.min((sw0||1)/v.w,(sh0||1)/v.h),k=C.w/v.w;   // (the element's own size: its on-screen box already includes the transform)
-  if(k>4||k<.25){applyVB();renderLabels();return}   // too far from the drawn view: draw it again at once
+  clearTimeout(MAP.lvt);MAP.lvt=0;   /* (rysowanie po zatrzymaniu i tak nastąpi – kontrola z applyVB w środku gestu rysowała nazwy drugi raz) */
+  // too far from the drawn view: draw it again at once (przystanki na płótnie są rysowane w każdej klatce w całym widoku – bez tego)
+  if((k>4||k<.25)&&!SC.on){applyVB();renderLabels();return}
   const tx=((C.x+C.w/2)-(v.x+v.w/2))*f,ty=((C.y+C.h/2)-(v.y+v.h/2))*f;
   // the lines follow at once: their layer takes the new view itself (a change of viewBox – their strokes keep their width, the
   // lines laid side by side are spaced again for the scale, once a frame); only the background canvas is moved and scaled until
@@ -5267,7 +5269,8 @@ function bmLabels(ctx,s,ox,oy,W,H,dpr,cs){
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle=halo;
   /* nazwy przystanków (SVG nad płótnem) też zajmują miejsce – napis podkładu pod nazwą przystanku był nieczytelny */
   {const cv=document.getElementById('mapBase'),T=document.querySelectorAll('#mapSvg text,#mapSvg rect[fill=transparent]');if(cv&&T.length<2500){const c=cv.getBoundingClientRect();
-    T.forEach(t=>{const r=t.getBoundingClientRect();if(r.width)used.push([(r.left-c.left)*dpr,(r.top-c.top)*dpr,(r.right-c.left)*dpr,(r.bottom-c.top)*dpr])})}}
+    T.forEach(t=>{const r=t.getBoundingClientRect();if(r.width)used.push([(r.left-c.left)*dpr,(r.top-c.top)*dpr,(r.right-c.left)*dpr,(r.bottom-c.top)*dpr])});
+    const A=mapAreaRect(),ax=A.left-c.left,ay=A.top-c.top,S=scList();S.syms.forEach(q=>used.push([(ax+q.x-q.hw)*dpr,(ay+q.y-11)*dpr,(ax+q.x+q.hw)*dpr,(ay+q.y+11)*dpr]));S.names.forEach(q=>used.push([(ax+q.x-2)*dpr,(ay+q.y-13)*dpr,(ax+q.x+q.w+2)*dpr,(ay+q.y+5)*dpr]))}}
   /* miejsca: miasto do s<1,6, miasteczko <.45, dzielnica/wieś <.16, część dzielnicy <.07, osiedle <.035 (s – jednostki mapy na piksel) */
   const PL=[0,1.6,.45,.16,.07,.035],PF=[0,15,13.5,12.5,11.5,11];
   (B._p||[]).forEach(([nm,rk,x,y])=>{if(s>PL[rk])return;const sx=X(x),sy=Y(y);if(sx<-50||sy<-50||sx>W+50||sy>H+50)return;
@@ -5753,201 +5756,152 @@ function symSVG_ring(o,x){const R=9.2,W=2.5;
 const SYM_Y=(12.5*.3555).toFixed(2);
 function symsSVG(sy){const n=sy.length,st=21;const hw=(n-1)*st/2+11;return `<rect x="${-hw}" y="-11" width="${2*hw}" height="22" fill="transparent"/>`+sy.map((o,i)=>symSVG(o,+((i-(n-1)/2)*st).toFixed(1))).join('')}
 const SYM_K1=.13,SYM_K2=.012,SYM_KL=.03;   // map units per pixel: stops appear below K1 (about 14 m/px), single platforms below K2 (about 2.5 m/px)
-// ---- symbole przystanków jako trwałe elementy (klucz: zespół albo peron): przy przybliżaniu zostają na miejscu i tylko
-// zmieniają skalę (nie znikają na czas ruchu), a przy przejściu ze scalonego przystanku na perony i z powrotem płynnie się
-// rozchodzą / schodzą do jednego punktu; pojawiające się i znikające – zanikają łagodnie
-/* (12.2026, przyczyna klatkowania przybliżania i obrotu – ślad: nazwy i symbole przystanków ~90 % rastrowania warstwy mapy): każda zmiana
-   viewBox i każde prostowanie nazw na obróconej mapie rasteryzuje całe SVG od nowa, a nazwy (tekst z obwódką 5 px – rysowany jako krzywe,
-   bez pamięci glifów przy zmieniającej się skali i kącie) i ikony symboli (kilkanaście ścieżek z obrysem na przystanek) są w nim najdroższe.
-   Teraz nazwy i symbole to gotowe obrazki (`SPR`, rysowane raz na płótnie w rozdzielczości ekranu, pamięć po treści i kolorach):
-   w klatkach gestu przeglądarka tylko rysuje bitmapy. Tekst zostaje w DOM (ukryty – pomiary, testy, czytniki), symbol zachowuje <title>.
-   Gdy obrazka nie da się zrobić (czcionka jeszcze niewczytana, nieznany element) – zwykłe SVG jak dawniej. */
-const SPR={m:new Map(),R:0,sig:''};
-function sprReset(){SPR.m.forEach(e=>{try{if(e&&e.url)URL.revokeObjectURL(e.url)}catch(_){}});SPR.m.clear()}
-function sprCanvas(w,h){const R=SPR.R,c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*R));c.height=Math.max(1,Math.ceil(h*R));return c}
-function sprStore(key,c,x,y){/* (PNG kodowany poza wątkiem strony – toBlob; do czasu wczytania obrazka zostaje zwykłe SVG) */
-  const e={url:'',x,y,w:c.width/SPR.R,h:c.height/SPR.R,ok:false,cb:[]};
-  try{c.toBlob(bl=>{if(!bl||SPR.m.get(key)!==e)return;e.url=URL.createObjectURL(bl);const im=new Image();im.src=e.url;(im.decode?im.decode():Promise.resolve()).then(()=>{e.ok=true;e.im=im;const cb=e.cb;e.cb=[];cb.forEach(f=>{try{f()}catch(_){}})},()=>{})},'image/png')}catch(_){return null}
-  if(SPR.m.size>900){const k0=SPR.m.keys().next().value;const o=SPR.m.get(k0);SPR.m.delete(k0);try{if(o&&o.url)URL.revokeObjectURL(o.url)}catch(_){}}
-  SPR.m.set(key,e);return e}
-function sprImg(e,cls){return `<image class="${cls}" href="${e.url}" x="${e.x.toFixed(2)}" y="${e.y.toFixed(2)}" width="${e.w.toFixed(3)}" height="${e.h.toFixed(3)}" preserveAspectRatio="none"/>`}
-function sprCheck(){const R=Math.min(4,Math.max(1,window.devicePixelRatio||1));if(R!==SPR.R){sprReset();SPR.R=R}}
-// symbol: prostokąty (rect) i ikony (g z transform translate/scale, ścieżki z obrysem) – jak w symSVG
-const SPR_T=document.createElement('template');
-function sprSymbol(inner){sprCheck();const key=inner.replace(/<title>[\s\S]*?<\/title>/,'');let e=SPR.m.get('s'+key);if(e!==undefined)return e;
-  SPR_T.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg">${key}</svg>`;const root=SPR_T.content.firstElementChild;let bb=null,bad=false;
-  const B=(x0,y0,x1,y1)=>{bb=bb?[Math.min(bb[0],x0),Math.min(bb[1],y0),Math.max(bb[2],x1),Math.max(bb[3],y1)]:[x0,y0,x1,y1]};
-  for(const n of root.children){if(n.tagName==='rect'){if((n.getAttribute('fill')||'')==='transparent')continue;const x=+n.getAttribute('x'),y=+n.getAttribute('y');B(x,y,x+ +n.getAttribute('width'),y+ +n.getAttribute('height'))}
-    else if(n.tagName==='g'&&/^translate\([-\d. ]+\) scale\([\d.]+\)$/.test(n.getAttribute('transform')||'')&&[...n.children].every(c=>c.tagName==='path'));else{bad=true;break}}
-  if(bad||!bb){SPR.m.set('s'+key,null);return null}
-  const P=1,x0=bb[0]-P,y0=bb[1]-P,c=sprCanvas(bb[2]-bb[0]+2*P,bb[3]-bb[1]+2*P),ctx=c.getContext('2d');ctx.scale(SPR.R,SPR.R);ctx.translate(-x0,-y0);
-  for(const n of root.children){if(n.tagName==='rect'){const f=n.getAttribute('fill');if(f==='transparent'||f==='none')continue;ctx.fillStyle=f;ctx.fillRect(+n.getAttribute('x'),+n.getAttribute('y'),+n.getAttribute('width'),+n.getAttribute('height'))}
-    else{const m=n.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/);ctx.save();ctx.translate(+m[1],+m[2]);ctx.scale(+m[3],+m[3]);
-      const st=n.getAttribute('stroke'),fi=n.getAttribute('fill');ctx.strokeStyle=st||'none';ctx.lineWidth=+(n.getAttribute('stroke-width')||1);ctx.lineJoin=n.getAttribute('stroke-linejoin')||'miter';ctx.lineCap=n.getAttribute('stroke-linecap')||'butt';
-      for(const pa of n.children){const p2=new Path2D(pa.getAttribute('d'));const pf=pa.getAttribute('fill')||fi,ps=pa.getAttribute('stroke')||st;if(pf&&pf!=='none'){ctx.fillStyle=pf;ctx.fill(p2)}if(ps&&ps!=='none'){ctx.strokeStyle=ps;ctx.stroke(p2)}}ctx.restore()}}
-  return sprStore('s'+key,c,x0,y0)}
-function sprSymSet(el,inner,cur){const se=sprSymbol(inner);
-  const swap=()=>{if(cur()!==inner||!el.isConnected)return;const sm=sprSymMarkup(inner);if(!sm)return;const old=[...el.childNodes];el.insertAdjacentHTML('beforeend',sm);
-    const im=el.querySelector(':scope>image.sprS:last-of-type');if(!old.length||!im){return}im.addEventListener('load',()=>{if(cur()===inner)old.forEach(n=>n.remove())},{once:true})};
-  if(!el.firstChild||!(se&&se.ok))el.innerHTML=inner;   /* (nowy element albo obrazek jeszcze niegotowy – zwykłe SVG) */
-  if(se){if(se.ok)swap();else se.cb.push(swap)}}
-function sprSymMarkup(inner){const e=sprSymbol(inner);if(!e||!e.ok)return null;const t=inner.match(/<title>[\s\S]*?<\/title>/);return (t?t[0]:'')+sprImg(e,'sprS')}
-// nazwy: grupa z <text> (nazwa, numer peronu) i znakiem słupka (g.msp) – kolory i krój z obliczonego stylu, tekst na płótnie tym samym krojem
-function sprLabels(N){sprCheck();const groups=[...N.children];if(!groups.length)return;const cs={};const sty=t=>{const k=t.getAttribute('class')||'';if(cs[k])return cs[k];const c=getComputedStyle(t);
-    return cs[k]={font:`${c.fontStyle==='normal'?'':c.fontStyle+' '}${c.fontWeight} ${c.fontSize} ${c.fontFamily}`,fill:c.fill,stroke:c.stroke,sw:parseFloat(c.strokeWidth)||0,po:c.paintOrder,lj:c.strokeLinejoin,anchor:c.textAnchor}};
-  const fsig=groups.length&&groups[0].querySelector('text');if(!fsig)return;const s0=sty(fsig);if(document.fonts&&!document.fonts.check(s0.font)){sprFontWait();return}
-  const ctx0=sprLabels.c||(sprLabels.c=document.createElement('canvas').getContext('2d'));
-  for(const g of groups){const T=[...g.children];if(!T.length||T.some(n=>!(n.tagName==='text'||(n.tagName==='g'&&n.classList.contains('msp')))))continue;
-    const items=T.map(n=>n.tagName==='text'?{t:n,s:sty(n),x:+n.getAttribute('x'),y:+n.getAttribute('y'),tx:n.textContent}:{g:n});
-    const key='l'+items.map(i=>i.t?[i.tx,i.x,i.y,i.s.font,i.s.fill,i.s.stroke,i.s.sw,i.s.anchor].join('\u0001'):i.g.outerHTML+getComputedStyle(i.g).stroke).join('\u0002');
-    let e=SPR.m.get(key);
-    if(e===undefined){let bb=null;const B=(a,b,c2,d)=>{bb=bb?[Math.min(bb[0],a),Math.min(bb[1],b),Math.max(bb[2],c2),Math.max(bb[3],d)]:[a,b,c2,d]};
-      for(const i of items){if(i.t){ctx0.font=i.s.font;const m=ctx0.measureText(i.tx),h=i.s.sw/2+1,ax=i.s.anchor==='middle'?-m.width/2:i.s.anchor==='end'?-m.width:0;
-          B(i.x+ax-m.actualBoundingBoxLeft-h,i.y-m.actualBoundingBoxAscent-h,i.x+ax+m.actualBoundingBoxRight+h,i.y+m.actualBoundingBoxDescent+h);i.ax=ax}
-        else{const m=(i.g.getAttribute('transform')||'').match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/);if(!m){bb=null;break}i.m=m.slice(1).map(Number);B(i.m[0]-1,i.m[1]-1,i.m[0]+10*i.m[2]+1,i.m[1]+15*i.m[2]+1)}}
-      if(!bb){SPR.m.set(key,null);continue}
-      const c=sprCanvas(bb[2]-bb[0],bb[3]-bb[1]),ctx=c.getContext('2d');ctx.scale(SPR.R,SPR.R);ctx.translate(-bb[0],-bb[1]);
-      for(const i of items){if(i.t){ctx.font=i.s.font;ctx.textBaseline='alphabetic';const X=i.x+i.ax,st=()=>{if(i.s.sw&&i.s.stroke!=='none'){ctx.lineWidth=i.s.sw;ctx.lineJoin=i.s.lj||'round';ctx.strokeStyle=i.s.stroke;ctx.strokeText(i.tx,X,i.y)}};
-          if(/^stroke/.test(i.s.po))st();ctx.fillStyle=i.s.fill;ctx.fillText(i.tx,X,i.y);if(!/^stroke/.test(i.s.po))st()}
-        else{const c2=getComputedStyle(i.g);ctx.save();ctx.translate(i.m[0],i.m[1]);ctx.scale(i.m[2],i.m[2]);ctx.strokeStyle=c2.stroke;ctx.lineWidth=parseFloat(c2.strokeWidth)||1.5;ctx.lineJoin='round';
-          for(const n of i.g.children){if(n.tagName==='rect'){const p2=new Path2D();p2.roundRect?p2.roundRect(+n.getAttribute('x'),+n.getAttribute('y'),+n.getAttribute('width'),+n.getAttribute('height'),+(n.getAttribute('rx')||0)):p2.rect(+n.getAttribute('x'),+n.getAttribute('y'),+n.getAttribute('width'),+n.getAttribute('height'));ctx.stroke(p2)}
-            else if(n.tagName==='path')ctx.stroke(new Path2D(n.getAttribute('d')))}ctx.restore()}}
-      e=sprStore(key,c,bb[0],bb[1])}
-    if(!e)continue;
-    /* (22.12, przyczyna migania nazw po każdym geście: tekst chowany od razu po wstawieniu obrazka, a obrazek z adresu blob na telefonie
-       pojawia się dopiero w następnej klatce – przez klatkę nie było nazw. Teraz tekst znika dopiero po zdarzeniu load obrazka) */
-    const put=()=>{if(!g.isConnected||g.querySelector(':scope>image.sprL'))return;g.insertAdjacentHTML('afterbegin',sprImg(e,'sprL'));const im=g.firstElementChild;
-      im.addEventListener('load',()=>{if(im.isConnected)for(const n of T)n.setAttribute('visibility','hidden')},{once:true})};
-    if(e.ok)put();else e.cb.push(put)}}
-try{new MutationObserver(()=>{try{if(MAP.vb&&MAP.open)requestAnimationFrame(()=>renderLabels())}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(_){}   /* (motyw: nazwy jako obrazki rysowane na nowo w nowych kolorach) */
-function sprFontWait(){if(SPR.fw||!document.fonts)return;SPR.fw=1;document.fonts.ready.then(()=>{SPR.fw=0;sprReset();try{if(MAP.vb&&MAP.open)renderLabels()}catch(_){}})}
-function symLayers(g){let S=g.querySelector(':scope>g.symL'),N=g.querySelector(':scope>g.symN');
-  if(!S||!N){g.replaceChildren();MAP.far=null;N=document.createElementNS('http://www.w3.org/2000/svg','g');N.setAttribute('class','symN');S=document.createElementNS('http://www.w3.org/2000/svg','g');S.setAttribute('class','symL');g.append(N,S)}
-  return {S,N}}
-const symTr=(x,y,k)=>`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k.toFixed(5)})${MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:''}`;
-const symCss=(x,y,k)=>`translate(${x}px,${y}px) scale(${k})${MAP.rot?` rotate(${-MAP.rot}deg)`:''}`;
-function symSync(S,marks,k,still){if(MAP.symDG!==S){MAP.symDG=S;MAP.symD=new Map();S.replaceChildren()}
-  /* (dwa przystanki w (prawie) tym samym miejscu – np. ten sam słupek pod dwiema nazwami w plikach dwóch przewoźników (Nowy Sącz): jeden symbol;
-      dwa nałożone z przesunięciem o 1–2 px wyglądały jak ikona wychodząca z kwadratu) */
-  {const keep=[],R2=(5*k)**2;for(const m of marks){if(keep.some(q=>q.inner===m.inner&&(q.x-m.x)**2+(q.y-m.y)**2<R2))continue;keep.push(m)}marks=keep}const D=MAP.symD,seen=new Set();let red=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fresh=[];
-  for(const m of marks){seen.add(m.key);let e=D.get(m.key);
-    if(!e){const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','mss');S.appendChild(el);e={el,inner:null,tr:null};D.set(m.key,e);fresh.push([e,m])}
-    const el=e.el;if(e.inner!==m.inner){e.inner=m.inner;sprSymSet(el,m.inner,()=>e.inner);}   /* (symbol jako obrazek – SPR; dawna treść zostaje do wczytania obrazka) */
-    for(const [a,v] of [['data-gi',m.gi],['data-sn',m.sn],['data-sp',m.sp]])if(el.getAttribute(a)!==String(v))el.setAttribute(a,v);if(m.m)el.setAttribute('data-m','1');else el.removeAttribute('data-m');
-    const t=symTr(m.x,m.y,k);if(e.tr!==t){el.setAttribute('transform',t);e.tr=t}Object.assign(e,{x:m.x,y:m.y,gi:m.gi,split:m.split})}
-  /* (animacja wejścia/wyjścia tylko przy kilku zmienionych symbolach – każda animacja to osobna warstwa kompozytora; po geście zmieniało się
-      ~250 symboli naraz → ~250 chwilowych warstw, przebudowa warstw mapy i miganie paska górnego na telefonie) */
-  if(!red){let gone=0;for(const key of D.keys())if(!seen.has(key))gone++;if(fresh.length+gone>8)red=true}
-  if(!red)for(const [e,m] of fresh){   // (nowy peron w miejscu, gdzie był scalony przystanek: wychodzi z niego)
-    const src=m.split?D.get('g'+m.gi):null,from=src&&!seen.has('g'+m.gi)?src:null;
-    if(from)e.el.animate([{transform:symCss(from.x,from.y,k)},{transform:symCss(m.x,m.y,k)}],{duration:260,easing:'ease-out'});
-    else e.el.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})}
-  for(const [key,e] of [...D]){if(seen.has(key))continue;D.delete(key);const el=e.el;el.style.pointerEvents='none';el.setAttribute('transform',symTr(e.x,e.y,k));   // (znikający – już w skali nowego widoku)
-    if(red){el.remove();continue}
-    const to=e.split?D.get('g'+e.gi):null;   // (peron schodzący do scalonego przystanku)
-    const a=to&&seen.has('g'+e.gi)?el.animate([{transform:symCss(e.x,e.y,k),opacity:1},{transform:symCss(to.x,to.y,k),opacity:0}],{duration:260,easing:'ease-in'}):el.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in'});
-    a.onfinish=()=>el.remove()}}
-/* kropka ↔ kwadrat (25.12.2026, wymaganie: płynne przejście): między SYM_K0 a SYM_K1 wygląd przystanku zależy wprost od skali (t = 0…1): kropka rośnie,
-   rogi się wyostrzają, ikona się pojawia, a znaki kilku rodzajów transportu rozchodzą się z jednego punktu. Liczone w każdej klatce gestu, dla wszystkich
-   przystanków naraz: jeden <marker> na rodzaj symbolu i jedna ścieżka z położeniami – w klatce zmienia się kilka atrybutów, nie tysiąc elementów.
-   Trwałe symbole (symSync) zastępują je dopiero po zatrzymaniu poniżej SYM_K1 i wyglądają tak samo */
+/* ---- Przystanki i nazwy na płótnie #mapStops (25.12.2026 – płynność przybliżania i oddalania) ----
+   Przyczyny klatkowania w dawnym sposobie (ślad, telefon, procesor 4× wolniejszy): (1) każdy przystanek i nazwa to elementy SVG – po każdym geście setki nowych
+   elementów i obrazków PNG (120–190 ms naraz), a w trakcie gestu wszystkie rasteryzowane od nowa; (2) kropki jako znaczniki <marker> – malowanie ~60 ms na klatkę
+   w Warszawie. Teraz jedno płótno między kafelkami a SVG, rysowane w każdej klatce wprost z danych: symbol każdego rodzaju to jeden gotowy obrazek (kopiowany
+   w miejsca przystanków), nazwa – obrazek z pamięci. Żadnych elementów na przystanek; wygląd zależy tylko od skali, więc nic nie jest „zamieniane” po zatrzymaniu.
+   Klik i kursor – scHit (najbliższy symbol pod palcem). Zaznaczone linie rysuje dalej SVG (#mapLabels) – płótno jest wtedy puste. */
 const SYM_K0=.21;
+/* kropka ↔ kwadrat (wymaganie: płynne przejście): między SYM_K0 a SYM_K1 wygląd przystanku zależy wprost od skali (t = 0…1): kropka rośnie, rogi się wyostrzają,
+   ikona się pojawia, a znaki kilku rodzajów transportu rozchodzą się z jednego punktu */
 const farT=k=>Math.max(0,Math.min(1,Math.log(SYM_K0/k)/Math.log(SYM_K0/SYM_K1)));
-function farInit(g){const F0=MAP.far;if(F0&&F0.G===MAP.stopG&&F0.el.isConnected)return F0;if(F0)F0.el.remove();const ns='http://www.w3.org/2000/svg',el=document.createElementNS(ns,'g');el.setAttribute('class','symF');
-  const F=MAP.far={G:MAP.stopG,el,T:[],on:false,box:null,k:0,t:-1,rot:null},by=new Map();
-  MAP.stopG.forEach(G=>{const key=G.sy.map(o=>o.t+o.cs.join()).join('|');let T=by.get(key);if(!T){T={sy:G.sy,L:[]};by.set(key,T);F.T.push(T)}T.L.push(G);G.fT=T});
-  /* (kolejność rysowania: autobusy pod tramwajami i pociągami – jak dawne kropki) */
-  const rank=T=>T.sy.reduce((a,o)=>a+({A:1,T:4,TRAIN:8}[o.t]||6),0);F.T.sort((a,b)=>rank(a)-rank(b));
-  let h='<defs>';F.T.forEach((T,i)=>{T.i=i;const n=T.sy.length;h+=`<marker id="sfm${i}" markerUnits="userSpaceOnUse" viewBox="-50 -50 100 100" overflow="visible">`;
-    /* (pierwszy rodzaj na wierzchu – jego kolor ma kropka) */
-    for(let j=n-1;j>=0;j--){const o=T.sy[j],m=symSVG(o,0).match(/^([\s\S]*?)(<g class="sic"[\s\S]*)$/),fr=(m[1].match(/<rect[^>]*>/g)||[]),c=/fill="([^"]+)"/.exec(fr[0])[1];
-      const box=SYM_BOX+m[2],e=sprSymbol(box),ic=()=>e&&e.ok?sprImg(e,'sprS'):m[2];
-      h+=`<g class="sic" data-x="${(j-(n-1)/2)*21}"><rect class="fh"/><rect class="fb" fill="${c}"/><g class="sic fc">${fr.length>1?m[1]:''}</g><g class="sic fi" data-j="${j}">${ic()}</g></g>`;
-      if(e&&!e.ok)e.cb.push(()=>{const q=el.querySelector(`#sfm${i} .fi[data-j="${j}"]`);if(q){q.innerHTML=ic();F.t=-1;if(F.on&&MAP.vb&&el.isConnected)farDraw(F,F.k,MAP.vb)}})}
-    h+='</marker>'});
-  el.innerHTML=h+'</defs>'+F.T.map((T,i)=>`<path fill="none" stroke="none" style="marker:url(#sfm${i});pointer-events:none"/><path class="msdW"/><path class="msd" style="stroke:${T.sy[0].cs[0]}"/>`).join('');g.prepend(el);
-  F.T.forEach((T,i)=>{T.m=el.querySelector('#sfm'+i);[T.p,T.dw,T.d]=[...el.querySelectorAll(':scope>path')].slice(3*i,3*i+3);
-    T.q=[...T.m.children].map(q=>({g:q,x:+q.dataset.x,h:q.querySelector('.fh'),b:q.querySelector('.fb'),c:q.querySelector('.fc'),i:q.querySelector('.fi')}))});
-  return F}
-const SYM_BOX='<rect x="-9.5" y="-9.5" width="19" height="19" fill="none"/>';
-/* (same kropki – t = 0 – jako zwykłe kreski z zaokrąglonym końcem: dwa razy tańsze niż znaczniki) */
-function farShow(F,on,dots){const m=on?dots?'d':'s':'';if(F.md===m)return;F.on=on;F.md=m;F.T.forEach(T=>{T.p.style.display=m==='s'?'':'none';T.d.style.display=T.dw.style.display=m==='d'?'':'none'});const g=F.el.parentNode;g.querySelectorAll(':scope>.symL,:scope>.symN').forEach(e=>e.style.display=on?'none':'')}
-/* rysunek dla skali k i widoku v; położenia (tanie – sam napis ścieżki) od nowa dopiero, gdy widok wyjdzie poza narysowany obszar albo zmaleje kilka razy */
-function farDraw(F,k,v){const b=F.box,m0=30*k;
-  if(!b||v.x<b[0]||v.y<b[1]||v.x+v.w>b[2]||v.y+v.h>b[3]||b[2]-b[0]>v.w*2.6+m0){const m=.25*Math.max(v.w,v.h)+m0,B=F.box=[v.x-m,v.y-m,v.x+v.w+m,v.y+v.h+m];
-    F.T.forEach(T=>{const a=[];T.L.forEach(G=>{if(G.x>B[0]&&G.x<B[2]&&G.y>B[1]&&G.y<B[3])a.push(G.x.toFixed(3)+' '+G.y.toFixed(3))});T.p.setAttribute('d',a.length?'M'+a.join('L'):'');const d=a.length?'M'+a.join('h0M')+'h0':'';T.dw.setAttribute('d',d);T.d.setAttribute('d',d)})}
-  const t=farT(k),rot=MAP.rot||0;
-  if(F.k!==k){F.k=k;const w=(100*k).toFixed(5);F.T.forEach(T=>{T.m.setAttribute('markerWidth',w);T.m.setAttribute('markerHeight',w)})}
-  if(F.rot!==rot){F.rot=rot;F.T.forEach(T=>T.m.setAttribute('orient',(-rot).toFixed(1)))}
-  if(F.t!==t){F.t=t;const s=5+14*t,hs=s+2.5*(1-t),io=Math.max(0,Math.min(1,(t-.35)/.5)),co=Math.max(0,(t-.6)/.4),R=(e,z)=>{const q=(z/2).toFixed(2);e.setAttribute('x',-q);e.setAttribute('y',-q);e.setAttribute('width',z.toFixed(2));e.setAttribute('height',z.toFixed(2));e.setAttribute('rx',(z/2*(1-t)).toFixed(2))};
-    F.T.forEach(T=>T.q.forEach(q=>{q.g.setAttribute('transform',`translate(${(q.x*t).toFixed(2)} 0)`);R(q.h,hs);R(q.b,s);const z=`scale(${(s/19).toFixed(4)})`;
-      /* (niewidoczne części bez rysowania, pełne bez przezroczystości – przezroczysta grupa to osobna warstwa na każdy przystanek) */
-      q.h.style.display=t<1?'':'none';for(const [e,o] of [[q.i,io],[q.c,co]]){e.style.display=o?'':'none';e.setAttribute('transform',z);const c=e.firstElementChild,n=c&&e.childElementCount===1?c:e;if(o<1)n.setAttribute('opacity',o.toFixed(3));else n.removeAttribute('opacity')}}))}
-  farShow(F,true,!t)}
-/* dotknięcie kwadratu, zanim powstały trwałe symbole (od połowy przejścia – mniejsze to jeszcze kropki) */
-function farHit(e){const F=MAP.far;if(!F||!F.on||!F.el.isConnected||F.t<.5)return null;const M=F.el.getScreenCTM();if(!M)return null;let best=null,bd=1e9;
-  F.T.forEach(T=>T.L.forEach(G=>{const dx=Math.abs(M.a*G.x+M.c*G.y+M.e-e.clientX),dy=Math.abs(M.b*G.x+M.d*G.y+M.f-e.clientY);if(dx<T.sy.length*10.5+2&&dy<12&&dx+dy<bd){bd=dx+dy;best=G}}));return best}
-// (w czasie przybliżania etykiety i znaczniki przystanków zostają, z nową skalą w każdej klatce – nie znikają i nie wracają
+const SC={on:false,g:null,cv:null,cx:null,W:0,H:0,D:0,css:null,ver:0,ty:new Map(),dm:new WeakMap(),nm:new Map(),npx:0,names:[],next:null,sp:null,vi:null,t:0,sig:'',any:false,mt:0,raf:0};
+function scReset(){SC.css=null;SC.nm.clear();SC.npx=0;SC.ver++}   /* (motyw, krój, gęstość ekranu: obrazki od nowa) */
+function scCv(){let c=SC.cv;if(!c||!c.isConnected){c=document.getElementById('mapStops');if(!c)return null;SC.cv=c;SC.cx=c.getContext('2d');SC.W=SC.H=SC.D=0;c.addEventListener('contextrestored',()=>{scReset();scSoon()})}
+  const [W,H]=elWH(document.querySelector('.mapArea'));if(!(W>20&&H>20))return null;const D=Math.min(3,Math.max(1,window.devicePixelRatio||1),Math.sqrt(16e6/(W*H)));
+  if(D!==SC.D){SC.D=D;scReset()}
+  /* (urządzenie, które nie nadąża – bez karty graficznej całe płótno jest w każdej klatce kopiowane do kompozytora – w trakcie ruchu dostaje płótno o gęstości 1,5;
+      po zatrzymaniu znów pełna ostrość. Szybkie urządzenia: zawsze pełna) */
+  const q=SC.q=SC.slow&&(MAP.cmt||SC.more)&&D>1.5?1.5/D:1,w=Math.round(W*D*q),h=Math.round(H*D*q);if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.width=W+'px';c.style.height=H+'px';SC.sig=''}SC.W=W;SC.H=H;return c}
+/* kolory i kroje nazw – z arkusza strony (#mapLabels .msn, .msp) */
+function scCss(){if(SC.css)return SC.css;const g=document.getElementById('mapLabels');if(!g)return null;const ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'g');p.setAttribute('visibility','hidden');
+  p.innerHTML='<text class="msn">A</text><text class="msn msp">1</text><g class="msp"></g>';g.append(p);const S=[...p.children].map(e=>{const c=getComputedStyle(e);return {f:`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`,fill:c.fill,st:c.stroke,sw:parseFloat(c.strokeWidth)||0}});p.remove();
+  const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#fff';
+  /* (krój jeszcze niewczytany – nazwy po jego wczytaniu; gdy się nie wczyta – krojem zastępczym) */
+  if(document.fonts&&!SC.fOk&&!document.fonts.check(S[0].f)){if(!SC.fw){SC.fw=1;const go=()=>{if(SC.fOk)return;SC.fOk=true;scReset();if(MAP.vb&&MAP.open)scSoon()};Promise.resolve(document.fonts.load(S[0].f)).then(go,go);setTimeout(go,4000)}}
+  return SC.css={n:S[0],p:S[1],s:S[2],bg}}
+const scNew=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
+/* ikona (z symSVG: grupa ścieżek z obrysem) narysowana raz w rozdzielczości ekranu; pole 21×21 px wokół środka symbolu */
+function scIcon(svg){const m=svg.match(/<g class="sic" transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)"([^>]*)>([\s\S]*)<\/g>/),D=SC.D,n=Math.ceil(21*D),c=scNew(n,n);if(!m)return c;const x=c.getContext('2d'),A=k=>(m[4].match(new RegExp('\\b'+k+'="([^"]*)"'))||[])[1];
+  x.setTransform(D,0,0,D,n/2,n/2);x.translate(+m[1],+m[2]);x.scale(+m[3],+m[3]);x.strokeStyle=A('stroke')||'#fff';x.lineWidth=+(A('stroke-width')||3);x.lineJoin='round';x.lineCap='round';
+  for(const p of m[5].matchAll(/<path[^>]*\bd="([^"]*)"[^>]*>/g))x.stroke(new Path2D(p[1]));return c}
+/* rodzaj symbolu: jeden znak albo kilka obok siebie (tramwaj | autobus); obrazek o – dla bieżącej skali */
+function scType(sy){const key=sy.map(o=>o.t+o.cs.join()).join('|');let T=SC.ty.get(key);if(T)return T;const n=sy.length;
+  T={key,n,parts:sy.map((o,j)=>{const s=symSVG(o,0);return {svg:s,x:(j-(n-1)/2)*21,cols:[...s.matchAll(/<rect x="([-\d.]+)" y="[-\d.]+" width="([\d.]+)" height="[\d.]+" fill="([^"]+)"/g)].map(m=>[+m[1],+m[2],m[3]]),ic:null}}),
+    /* (kolejność rysowania: autobusy pod tramwajami i pociągami) */
+    rank:sy.reduce((a,o)=>a+({A:1,T:4,TRAIN:8}[o.t]||6),0),o:null,sig:''};SC.ty.set(key,T);return T}
+function scDrawType(T,t){const D=SC.D,sig=t+'|'+D+'|'+SC.ver;if(T.sig===sig)return;if(T.icD!==D){T.icD=D;T.o=scNew(2*Math.ceil(((T.n-1)*10.5+12)*D),2*Math.ceil(12*D));T.x=T.o.getContext('2d');T.parts.forEach(p=>p.ic=scIcon(p.svg))}T.sig=sig;
+  const c=T.o,x=T.x,s=5+14*t,hs=s+2.5*(1-t),io=Math.max(0,Math.min(1,(t-.35)/.5)),co=Math.max(0,(t-.6)/.4),bg=SC.css?SC.css.bg:'#fff';
+  T.hw=Math.min(c.width/2,Math.ceil(((T.n-1)*10.5*t+hs/2+1)*D));T.hh=Math.min(c.height/2,Math.ceil((hs/2+1)*D));
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(D,0,0,D,c.width/2,c.height/2);
+  const box=(X,z,col)=>{x.fillStyle=col;if(t>=1){x.fillRect(X-z/2,-z/2,z,z);return}const r=z/2*(1-t),a=X-z/2,b=-z/2;x.beginPath();x.moveTo(a+r,b);x.arcTo(a+z,b,a+z,b+z,r);x.arcTo(a+z,b+z,a,b+z,r);x.arcTo(a,b+z,a,b,r);x.arcTo(a,b,a+z,b,r);x.closePath();x.fill()};
+  for(let j=T.n-1;j>=0;j--){const p=T.parts[j],X=p.x*t,z=s/19;if(t<1)box(X,hs,bg);box(X,s,p.cols[0][2]);   /* (pierwszy rodzaj na wierzchu – jego kolor ma kropka) */
+    if(p.cols.length>1&&co){x.globalAlpha=co;for(const q of p.cols){x.fillStyle=q[2];x.fillRect(X+q[0]*z,-s/2,q[1]*z,s)}x.globalAlpha=1}
+    if(io){x.globalAlpha=io;const w=p.ic.width/D*z;x.drawImage(p.ic,X-w/2,-w/2,w,w);x.globalAlpha=1}}}
+/* dane do rysowania dla zestawu przystanków MAP.stopG (liczone raz): przystanki scalone według rodzaju symbolu i perony osobno */
+function scData(){const G=MAP.stopG;if(!G)return null;let Q=SC.dm.get(G);if(Q)return Q;const by=new Map();
+  G.forEach(g=>{const T=scType(g.sy);let q=by.get(T);if(!q)by.set(T,q={T,L:[]});q.L.push(g)});
+  const M=[...by.values()].sort((a,b)=>a.T.rank-b.T.rank);
+  /* (dwa przystanki w (prawie) tym samym miejscu – np. ten sam słupek pod dwiema nazwami w plikach dwóch przewoźników (Nowy Sącz): jeden symbol, dopóki dzieli
+      je mniej niż 5 px; dwa nałożone z przesunięciem o 1–2 px wyglądały jak ikona wychodząca z kwadratu) */
+  const near=(X,Y,n)=>{const R=.12,gr=new Map(),nb=[],K=(a,b)=>(a+4e6)*1e7+b+5e6;for(let i=0;i<n;i++){const a=Math.floor(X[i]/R),b=Math.floor(Y[i]/R);for(let p=a-1;p<=a+1;p++)for(let r=b-1;r<=b+1;r++){const l=gr.get(K(p,r));if(l)for(const j of l){const d=Math.hypot(X[i]-X[j],Y[i]-Y[j]);if(d<R)(nb[i]=nb[i]||[]).push([j,d])}}const k=K(a,b),l=gr.get(k);l?l.push(i):gr.set(k,[i])}return nb};
+  M.forEach(q=>{const n=q.L.length;q.X=Float64Array.from(q.L,g=>g.x);q.Y=Float64Array.from(q.L,g=>g.y);q.nb=near(q.X,q.Y,n)});
+  /* perony (liczone przy pierwszym dużym przybliżeniu albo w wolnej chwili): każdy osobno, stacja jako jeden; o tych samych współrzędnych (dane bez dokładnych położeń) – obok siebie (ox – przesunięcie w px ekranu) */
+  const plat=()=>{const P=[];G.slice().sort((a,b)=>b.pri-a.pri).forEach(g=>g.subs.forEach(sb=>{const rp=sb.ps.filter(p=>p.rail),op=sb.ps.filter(p=>!p.rail);let f=true;
+    op.forEach(p=>{P.push({x:p.xy[0],y:p.xy[1],ox:0,sy:p.sy,pole:p.pole,name:sb.name,G:g,first:f});f=false});
+    if(rp.length)P.push({x:rp.reduce((a,p)=>a+p.xy[0],0)/rp.length,y:rp.reduce((a,p)=>a+p.xy[1],0)/rp.length,ox:0,sy:symsOf(rp.flatMap(p=>[...p.rs])),pole:'',name:sb.name,G:g,first:f})}));
+  const bk=new Map();P.forEach(p=>{p.T=scType(p.sy);const k=Math.round(p.x/.06)+','+Math.round(p.y/.06),l=bk.get(k);l?l.push(p):bk.set(k,[p])});
+  bk.forEach(l=>{if(l.length<2)return;let o=-l.reduce((a,p)=>a+p.sy.length*21+6,0)/2;l.forEach(p=>{const w=p.sy.length*21+6;p.ox=o+w/2;o+=w})});
+  P.forEach((p,i)=>p.i=i);P.sort((a,b)=>a.T.rank-b.T.rank);   /* (i – kolejność ważności przy szukaniu miejsca na nazwę) */
+  {const nb=near(P.map(p=>p.x),P.map(p=>p.y),P.length);P.forEach((p,i)=>{const l=(nb[i]||[]).filter(([j])=>P[j].T===p.T&&!P[j].ox&&!p.ox);if(l.length)p.nb=l})}
+  return P};
+  let P0=null;Q={M,get P(){return P0||(P0=plat())}};SC.dm.set(G,Q);
+  /* (perony przygotowane w wolnej chwili – bez przycięcia przy pierwszym dużym przybliżeniu) */
+  setTimeout(()=>(window.requestIdleCallback||(f=>setTimeout(f,60)))(()=>Q.P,{timeout:4000}),1200);return Q}
+/* nazwa (z numerem peronu i znakiem słupka) jako obrazek; x, y – lewy górny róg względem początku napisu */
+function scName(n,pole){const k=n+'\u0001'+pole;let e=SC.nm.get(k);if(e)return e;const S=SC.css,D=SC.D,m=scName.c||(scName.c=scNew(1,1).getContext('2d'));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const nw=TW(n,false),I=[[S.n,n,0]];if(pole)I.push([S.p,pole,nw+12]);
+  I.forEach(([s,t,x])=>{m.font=s.f;const q=m.measureText(t),h=s.sw/2+1;x0=Math.min(x0,x-q.actualBoundingBoxLeft-h);x1=Math.max(x1,x+q.actualBoundingBoxRight+h);y0=Math.min(y0,-q.actualBoundingBoxAscent-h);y1=Math.max(y1,q.actualBoundingBoxDescent+h)});
+  if(pole){y0=Math.min(y0,-11.6);y1=Math.max(y1,2)}
+  const c=scNew(Math.ceil((x1-x0)*D),Math.ceil((y1-y0)*D)),x=c.getContext('2d');x.setTransform(D,0,0,D,-x0*D,-y0*D);x.lineJoin='round';
+  I.forEach(([s,t,X])=>{x.font=s.f;if(s.sw&&s.st!=='none'){x.lineWidth=s.sw;x.strokeStyle=s.st;x.strokeText(t,X,0)}x.fillStyle=s.fill;x.fillText(t,X,0)});
+  if(pole){x.translate(nw+4,-10.6);x.scale(.8,.8);x.strokeStyle=S.s.st;x.lineWidth=S.s.sw;x.lineJoin='miter';const p=new Path2D();if(p.roundRect)p.roundRect(.75,.75,7.5,6,1.5);else p.rect(.75,.75,7.5,6);x.stroke(p);x.stroke(new Path2D('M4.5 6.75V13.5M2.5 13.25h4'))}
+  e={c,x:x0,y:y0};SC.nm.set(k,e);SC.npx+=c.width*c.height;
+  /* (pamięć: najdawniejsze obrazki usuwane powyżej 10 mln px) */
+  for(const [q,o] of SC.nm){if(SC.npx<1e7||q===k)break;SC.nm.delete(q);SC.npx-=o.c.width*o.c.height;o.c.width=o.c.height=0}return e}
+/* położenie na ekranie (px pola mapy) dla bieżącego widoku – ten sam widok, co viewBox linii i kafelki (MAP.vbS) */
+function scView(){const v=MAP.vbS||MAP.vb;if(!v)return null;const [w,h]=mapSvgWH(),k=Math.max(v.w/w,v.h/h),a=(MAP.rot||0)*Math.PI/180;return {v,k,cx:v.x+v.w/2,cy:v.y+v.h/2,c:Math.cos(a),s:Math.sin(a),W:SC.W/2,H:SC.H/2}}
+const scHide=k=>typeof VEH!=='undefined'&&VEH.on&&k>SYM_KL;   /* (z pojazdami: przystanki tylko przy dużym przybliżeniu – od SYM_KL, jak nazwy; dalej same pojazdy) */
+const scUp=()=>SC.on&&SC.g&&SC.g.isConnected&&MAP.vb&&MAP.stopG&&MAP.view!=='schema'&&MAP.drawn==='geo';
+/* przystanki widoczne na ekranie: f(rodzaj, x, y, przystanek albo peron, krycie) – rysowanie, klik i testy z jednego miejsca */
+function scEach(Q,V,sp,f){const {k,cx,cy,c,s,W,H}=V,q5=5*k,put=(T,X,Y,ox,o,al)=>{const a=(X-cx)/k,b=(Y-cy)/k,x=W+a*c-b*s+ox,y=H+a*s+b*c,m=T.n*10.5+3;if(x>-m&&y>-13&&x<2*W+m&&y<2*H+13)f(T,x,y,o,al)};
+  /* (perony rozchodzą się ze scalonego przystanku i schodzą z powrotem: sp 0…1) */
+  if(sp>0){const K=[];Q.P.forEach((p,i)=>{if(p.nb&&p.nb.some(([j,d])=>d<q5&&K[j]!==0)){K[i]=0;return}if(sp>=1)put(p.T,p.x,p.y,p.ox,p,1);else put(p.T,p.G.x+(p.x-p.G.x)*sp,p.G.y+(p.y-p.G.y)*sp,p.ox*sp,p,1)})}
+  if(sp<1)for(const q of Q.M){const K=q.nb.length?[]:null;for(let i=0;i<q.X.length;i++){if(K&&q.nb[i]&&q.nb[i].some(([j,d])=>d<q5&&K[j]!==0)){K[i]=0;continue}put(q.T,q.X[i],q.Y[i],0,q.L[i],1-sp)}}}
+/* rysowanie całej warstwy (raz na klatkę – scSoon zbiera wywołania z jednej klatki) */
+function scSoon(){if(SC.mt)return;SC.mt=1;queueMicrotask(()=>{SC.mt=0;scDraw()})}
+function scDraw(){if(!scUp()){if(SC.any&&SC.cv){SC.cx.setTransform(1,0,0,1,0,0);SC.cx.clearRect(0,0,SC.cv.width,SC.cv.height);SC.any=false;SC.cv.style.display='none'}SC.sig='';SC.sp=SC.vi=null;return}
+  {const n=performance.now(),d=n-(SC.lt||0);SC.lt=n;if(MAP.cmt&&d<200){SC.fr=(SC.fr||16)*.85+d*.15;if(SC.fr>24)SC.slow=true}}   /* (średni odstęp klatek w trakcie gestu) */
+  const c=scCv();if(!c||!scCss())return;const V=scView(),Q=scData(),k=V.k,D=SC.D,x=SC.cx,now=performance.now(),dt=SC.t?Math.min(50,now-SC.t):0;
+  const step=(cur,to,ms)=>cur==null||matchMedia('(prefers-reduced-motion: reduce)').matches?to:to>cur?Math.min(to,cur+dt/ms):Math.max(to,cur-dt/ms);
+  const spT=k<SYM_K2?1:0,viT=scHide(k)?0:1;SC.sp=step(SC.sp,spT,220);SC.vi=step(SC.vi,viT,160);let more=SC.sp!==spT||SC.vi!==viT;
+  /* nowe nazwy: obrazki brakujących robione po kawałku (do 5 ms na klatkę), poprzednie nazwy zostają, aż gotowe są wszystkie */
+  if(SC.next){const t0=performance.now();let ok=true;for(const n of SC.next){if(!SC.nm.has(n.n+'\u0001'+n.p)&&performance.now()-t0>5){ok=false;break}n.e=scName(n.n,n.p)}if(ok){SC.names=SC.next;SC.next=null;SC.nv=(SC.nv||0)+1}else more=true}
+  SC.more=more;if(!more&&SC.q<1&&!MAP.cmt)more=true;   /* (koniec ruchu i animacji: jeszcze jedno rysowanie – w pełnej ostrości) */
+  SC.t=more?now:0;if(more&&!SC.raf)SC.raf=requestAnimationFrame(()=>{SC.raf=0;scDraw()});
+  const rot=-(MAP.rot||0),tr=rot?`translate(-50%,-50%) rotate(${rot}deg)`:'translate(-50%,-50%)';if(c.style.transform!==tr)c.style.transform=tr;if(c.style.display)c.style.display='';
+  const sig=[V.v.x,V.v.y,V.v.w,rot,SC.W,SC.H,SC.q,SC.ver,SC.nv,SC.sp,SC.vi,MAP.stopG.length].join();if(sig===SC.sig&&SC.G===MAP.stopG)return;SC.sig=sig;SC.G=MAP.stopG;
+  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);SC.any=true;if(!SC.vi)return;const FW=SC.W*D,FH=SC.H*D;x.setTransform(SC.q,0,0,SC.q,0,0);
+  /* nazwy (pod symbolami): stała wielkość, przy oddalaniu znikają płynnie powyżej SYM_KL */
+  const na=SC.vi*Math.max(0,Math.min(1,1-(k/SYM_KL-1)/.35));if(na>0)for(const n of SC.names){if(!n.e)continue;const a=n.sp&&SC.sp<1?na*SC.sp:na;if(!a)continue;const u=(n.x-V.cx)/k,w=(n.y-V.cy)/k,X=(V.W+u*V.c-w*V.s+n.X+n.e.x)*D,Y=(V.H+u*V.s+w*V.c+n.Y+n.e.y)*D;
+    if(X>FW||Y>FH||X+n.e.c.width<0||Y+n.e.c.height<0)continue;x.globalAlpha=a;x.drawImage(n.e.c,X,Y)}
+  const t=farT(k),e=SC.sp<1?1-(1-SC.sp)**2:1;let al=-1;
+  scEach(Q,V,e,(T,X,Y,o,A)=>{scDrawType(T,t);A*=SC.vi;if(A!==al)x.globalAlpha=al=A;const w=T.hw,h=T.hh;x.drawImage(T.o,T.o.width/2-w,T.o.height/2-h,2*w,2*h,X*D-w,Y*D-h,2*w,2*h)})}
+/* to, co widać: symbole i nazwy z położeniem w px pola mapy (klik, własny podkład, testy) */
+function scList(){const o={syms:[],names:[]};if(!scUp()||!scCv())return o;const V=scView(),Q=scData();if(!V||!Q||scHide(V.k))return o;const split=V.k<SYM_K2,t=farT(V.k);
+  scEach(Q,V,split?1:0,(T,x,y,q)=>{const G=split?q.G:q;o.syms.push({x,y,hw:T.n*10.5+1,t,size:5+14*t,name:split?q.name:G.name,pole:split?q.pole:G.ps.length===1&&!G.ps[0].rail?G.ps[0].pole:'',gi:G.gi,m:!split&&!!(G.subs&&G.subs.length>1),T:T.key})});
+  if(V.k<=SYM_KL)(SC.next||SC.names).forEach(n=>{const u=(n.x-V.cx)/V.k,w=(n.y-V.cy)/V.k,x=V.W+u*V.c-w*V.s+n.X,y=V.H+u*V.s+w*V.c+n.Y;if(x+n.w>0&&x<SC.W&&y>0&&y<SC.H+14)o.names.push({name:n.n,pole:n.p,x,y,w:n.w})});return o}
+/* przystanek pod palcem/kursorem (od połowy przejścia kropki w kwadrat – mniejsze to jeszcze kropki) */
+function scHit(e){if(!scUp())return null;const A=mapAreaRect(),px=e.clientX-A.left,py=e.clientY-A.top;let best=null,bd=1e9;for(const s of scList().syms){if(s.t<.5)return null;const dx=Math.abs(s.x-px),dy=Math.abs(s.y-py);if(dx<=s.hw+1&&dy<=12&&dx+dy<=bd){bd=dx+dy;best=s}}return best}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&MAP.open){SC.sig='';scSoon()}});   /* (płótno wyczyszczone przez system w tle) */
+try{new MutationObserver(()=>{scReset();try{if(MAP.vb&&MAP.open)requestAnimationFrame(()=>renderLabels())}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(_){}
+// (w czasie przybliżania etykiety i znaczniki przystanków zaznaczonych linii zostają, z nową skalą w każdej klatce – nie znikają i nie wracają
 //  w innym rozmiarze; układ etykiet liczony od nowa dopiero po zatrzymaniu)
 const LBL_TR=new WeakMap();
 function labelsZoom(k){const g=document.getElementById('mapLabels');if(!g)return;const ks=k.toFixed(5);
-  for(const el of g.querySelectorAll(':scope>g[transform],:scope>g.symN>g[transform]')){let t=LBL_TR.get(el);const a=el.getAttribute('transform');
+  for(const el of g.querySelectorAll(':scope>g[transform]')){let t=LBL_TR.get(el);const a=el.getAttribute('transform');
     if(!t||t.last!==a){const m=a.match(/^translate\(([-\d.]+) ([-\d.]+)\) scale\([-\d.e]+\)(.*)$/);if(!m){LBL_TR.set(el,{bad:true,last:a});continue}t={x:m[1],y:m[2],rest:m[3]};LBL_TR.set(el,t)}
     if(t.bad)continue;const n=`translate(${t.x} ${t.y}) scale(${ks})${t.rest}`;if(n!==a){el.setAttribute('transform',n);t.last=n}}}
-// (w czasie przybliżania: tylko skala symboli – co klatkę, bez przebudowy)
-function symsZoom(){const k0=unitsPerPx(),F=MAP.far;if(F&&F.el.isConnected&&(F.on||k0>SYM_K1)){farDraw(F,k0,MAP.vb);return}
-  labelsZoom(k0);const S=MAP.symDG;if(!S||!S.isConnected||!MAP.symD)return;const k=k0;for(const e of MAP.symD.values()){const t=symTr(e.x,e.y,k);if(e.tr!==t){e.el.setAttribute('transform',t);e.tr=t}}}
-function renderStopSyms(g,k,v){const LY=symLayers(g);
-  if(!MAP.stopG){LY.N.replaceChildren();symSync(LY.S,[],k);return}
-  /* przy dużym oddaleniu przystanki jako małe kropki w kolorze rodzaju transportu (jak pojazdy w widoku pojazdów), nie znikają */
-  const F=farInit(g);if(k>SYM_K1){farDraw(F,k,v);LY.N.replaceChildren();symSync(LY.S,[],k,true);return}
+function symsZoom(){scSoon();if(!SC.on)labelsZoom(unitsPerPx())}
+/* przystanki bez zaznaczonej linii: symbole rysuje scDraw wprost z danych, tu – miejsca nazw dla widoku v */
+function renderStopSyms(g,k,v){SC.g=g;SC.on=true;if(g.firstChild)g.replaceChildren();SC.next=[];scSoon();
+  if(!MAP.stopG||k>SYM_KL)return;const Q=scData();
   const ra=(MAP.rot||0)*Math.PI/180,rc=Math.cos(ra),rs=Math.sin(ra);const scr=(X,Y)=>{const lx=(X-v.x)/k,ly=(Y-v.y)/k;return [lx*rc-ly*rs,lx*rs+ly*rc]};
-  const urot=MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:'';const m=Math.max(40*k,.3*Math.max(v.w,v.h))+(MAP.rot?(Math.hypot(v.w,v.h)-Math.min(v.w,v.h))/2:0);
-  let each=k<=.006;   // (from the former closest zoom on)   // closest zoom: every platform with its own name and number
+  const m=Math.max(40*k,.3*Math.max(v.w,v.h))+(MAP.rot?(Math.hypot(v.w,v.h)-Math.min(v.w,v.h))/2:0);
+  const split=k<SYM_K2,each=split||k<=.006;   /* perony osobno – każdy peron z nazwą i numerem (wszystkie etykiety, nie tylko pierwsza z zespołu) */
   const grid=new Map(),C=64;
   const cells=(b,f)=>{for(let i=Math.floor(b[0]/C);i<=Math.floor(b[2]/C);i++)for(let j=Math.floor(b[1]/C);j<=Math.floor(b[3]/C);j++)f(i+','+j)};
   const hit=b=>{let h=false;cells(b,c=>{if(h)return;const l=grid.get(c);if(l)for(const o of l)if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]){h=true;break}});return h};
   const add=b=>cells(b,c=>{const l=grid.get(c);l?l.push(b):grid.set(c,[b])});
-  const vis=MAP.stopG.filter(G=>{const b=G.bb||[G.x,G.y,G.x,G.y];return b[2]>v.x-m&&b[0]<v.x+v.w+m&&b[3]>v.y-m&&b[1]<v.y+v.h+m}).sort((a,b)=>b.pri-a.pri);   /* (zespół w kadrze, gdy którykolwiek jego peron jest w kadrze – środek zespołu peronów o tej samej nazwie bywa daleko poza kadrem, a jego perony w kadrze znikały, zwłaszcza po przybliżeniu) */
-  const out=[];const marks=[];
-  const split=k<SYM_K2;
-  if(split)each=true;   /* perony osobno – każdy peron z nazwą i numerem (wszystkie etykiety, nie tylko pierwsza z zespołu) */
+  const inV=b=>b[2]>v.x-m&&b[0]<v.x+v.w+m&&b[3]>v.y-m&&b[1]<v.y+v.h+m;   /* (zespół w kadrze, gdy którykolwiek jego peron jest w kadrze – środek zespołu peronów o tej samej nazwie bywa daleko poza kadrem) */
   // the signs: one per stop (with its neighbours of other kinds) when zoomed out; close up every platform, a station as one
-  const U=[];
-  vis.forEach(G=>{const gi=G.gi;
-    if(!split){U.push({x:G.x,y:G.y,sy:G.sy,pole:G.ps.length===1&&!G.ps[0].rail?G.ps[0].pole:'',name:G.name,gi,G,first:true,m:G.subs&&G.subs.length>1});return}
-    G.subs.forEach(sb=>{const rp=sb.ps.filter(p=>p.rail),op=sb.ps.filter(p=>!p.rail);let f=true;
-      op.forEach(p=>{U.push({x:p.xy[0],y:p.xy[1],sy:p.sy,pole:sb.ps.length>1||op.length>1?p.pole:p.pole,name:sb.name,gi,G,first:f});f=false});
-      if(rp.length)U.push({x:rp.reduce((a,p)=>a+p.xy[0],0)/rp.length,y:rp.reduce((a,p)=>a+p.xy[1],0)/rp.length,sy:symsOf(rp.flatMap(p=>[...p.rs])),pole:'',name:sb.name,gi,G,first:f})})});
-  // platforms at the very same place (data without exact positions): side by side
-  if(split){const ca=Math.cos(-ra),sa=Math.sin(-ra);const bucket=new Map();
-    U.forEach(u=>{const key=Math.round(u.x/.06)+','+Math.round(u.y/.06);const l=bucket.get(key);l?l.push(u):bucket.set(key,[u])});
-    bucket.forEach(l=>{if(l.length<2)return;const wsum=l.reduce((a,u)=>a+u.sy.length*21+6,0);let off=-wsum/2;
-      l.forEach(u=>{const w=u.sy.length*21+6;const d=(off+w/2)*k;off+=w;u.x+=d*ca;u.y+=d*sa})})}
-  const labelled=new Set(),KEYS=new Set();
-  U.forEach(u=>{const [sx,sy]=scr(u.x,u.y);const hw=u.sy.length*10.5+1;const b=[sx-hw,sy-11,sx+hw,sy+11];
-    /* (każdy przystanek w kadrze – wcześniej scalone przystanki zasłaniające inny były pomijane, a po przesunięciu mapy zmieniała się
-       kolejność i znikała część z nich; miejsce szukane już tylko dla nazw) */ add(b);u.sx=sx;u.sy2=sy;u.hw=hw;u.shown=true;
-    {const base=(split?'p':'g')+u.gi+(split?'|'+u.name+'|'+u.pole:'');let key=base,i=1;while(KEYS.has(key))key=base+'#'+(i++);KEYS.add(key);
-     marks.push({key,split,gi:u.gi,sn:u.name,sp:u.pole,m:!!u.m,x:u.x,y:u.y,o:u.G.fT?u.G.fT.i:0,inner:`<title>${esc(u.name)}${u.pole?' '+esc(u.pole):''}</title>${symsSVG(u.sy)}`})}});
-  U.forEach(u=>{if(!u.shown)return;
+  const U=split?Q.P.filter(p=>inV(p.G.bb)).sort((a,b)=>a.i-b.i).map(p=>({x:p.x,y:p.y,ox:p.ox,n:p.sy.length,pole:p.pole,name:p.name,gi:p.G.gi}))
+    :MAP.stopG.filter(G=>inV(G.bb||[G.x,G.y,G.x,G.y])).sort((a,b)=>b.pri-a.pri).map(G=>({x:G.x,y:G.y,ox:0,n:G.sy.length,pole:G.ps.length===1&&!G.ps[0].rail?G.ps[0].pole:'',name:G.name,gi:G.gi}));
+  U.forEach(u=>{const [sx,sy]=scr(u.x,u.y);u.sx=sx+u.ox;u.sy2=sy;u.hw=u.n*10.5+1;add([u.sx-u.hw,sy-11,u.sx+u.hw,sy+11])});
+  const out=SC.next,labelled=new Set();
+  U.forEach(u=>{
     // names: close up each platform with its number; otherwise one per stop, beside its first sign, where there is room
     if(!each){const key=u.gi+'|'+u.name;if(labelled.has(key))return;labelled.add(key)}
     /* nazwy: wszystkie albo żadna – przy przybliżeniu SYM_KL każdy przystanek dostaje nazwę (wolne miejsce szukane wokół symbolu,
        a gdy go nie ma – miejsce z najmniejszym nakładaniem), dalej żadnych nazw; numer peronu ze znakiem słupka */
-    if(k>SYM_KL)return;const pl=each&&u.pole,nw=TW(u.name,false),pw=pl?TW(' '+u.pole,false)+9:0;
+    const pl=each&&u.pole,nw=TW(u.name,false),pw=pl?TW(' '+u.pole,false)+9:0;
     const tw=nw+pw,hgt=17,sx=u.sx,sy=u.sy2,hw=u.hw;
     const cand=[[hw+5,-hgt/2],[-hw-5-tw,-hgt/2],[-tw/2,-12-hgt],[-tw/2,12],[hw+3,-hgt-6],[hw+3,6],[-hw-3-tw,-hgt-6],[-hw-3-tw,6],[hw+5,-hgt*1.5-6],[hw+5,hgt/2+6],[-tw/2,-24-hgt],[-tw/2,24]];
     const bx=c=>[sx+c[0]-2,sy+c[1]-1,sx+c[0]+tw+2,sy+c[1]+hgt+1];
     const PC=MAP.npc||(MAP.npc=new Map()),pk=u.gi+'|'+u.name+'|'+(each?u.pole:''),c0=cand[PC.get(pk)];let pos=c0&&!hit(bx(c0))?c0:cand.find(c=>!hit(bx(c)));
     if(!pos){const ov=b=>{let a=0;cells(b,c=>{const l=grid.get(c);if(l)for(const o of l)a+=Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0]))*Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1]))});return a};
       pos=cand.slice(0,4).reduce((p,c)=>ov(bx(c))<ov(bx(p))?c:p,cand[0])}
-    PC.set(pk,cand.indexOf(pos));add(bx(pos));const X=pos[0],Y=pos[1]+13;
-    out.push(`<g transform="translate(${u.x.toFixed(2)} ${u.y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" class="msn">${esc(u.name)}</text>${pl?`<text x="${(X+nw+12).toFixed(1)}" y="${Y.toFixed(1)}" class="msn msp">${esc(u.pole)}</text><g class="msp" transform="translate(${(X+nw+4).toFixed(1)} ${(Y-10.6).toFixed(1)}) scale(.8)"><rect x="0.75" y="0.75" width="7.5" height="6" rx="1.5"/><path d="M4.5 6.75V13.5M2.5 13.25h4"/></g>`:''}</g>`)});
-  LY.N.innerHTML=out.join('');sprLabels(LY.N);
-  /* (po przejściu z kropek: symbole od razu, w tej samej kolejności co znaczniki – bez zanikania i mrugnięcia) */
-  if(!split)marks.sort((a,b)=>a.o-b.o);symSync(LY.S,marks,k,F.on);farShow(F,false)}
+    PC.set(pk,cand.indexOf(pos));add(bx(pos));out.push({n:u.name,p:pl?String(pl):'',x:u.x,y:u.y,X:pos[0]+u.ox,Y:pos[1]+13,w:tw,sp:split})})}
 // a long name (Rafatex, Krynica-Bardejov) gets a wider rectangle, as on the page
 function badgeW(r){const round=r.t==='tram'||r.t==='rail'&&r.n.length<=5||r.nt;return (round||r.n.length<=3)?25:Math.max(25,TWL(r.n)/16*12.5+(r.t==='rail'?14:8))}
 function badge(r,x,y,outline){
@@ -6195,14 +6149,14 @@ function variantItems(vs,k,v,m){
 }
 function scheduleLabels(){if(MAP.lt)clearTimeout(MAP.lt);MAP.lt=setTimeout(()=>{MAP.lt=0;renderLabels()},90)}
 function renderLabels(){if(!MAP.vb)return;
-  if(MAP.drawn==='schema'){schLabels();return}
+  if(MAP.drawn==='schema'){SC.on=false;scSoon();schLabels();return}
   const svg=document.getElementById('mapSvg');const g=svg.querySelector('#mapLabels');if(!g||!MAP.labels)return;MAP.lblVB={...MAP.vb};
   layoutHL();if(MAP.par&&!MAP.par.G&&PAR_WK&&PAR_WK.busy)return;   /* (układ linii liczy się w tle – przystanki i nazwy razem z liniami, parAsk) */
   const k=unitsPerPx(),baseK=baseUPP();const zoomed=k<baseK/2.5;
   const ra=(MAP.rot||0)*Math.PI/180,rc=Math.cos(ra),rs=Math.sin(ra),scr=(X,Y)=>{const lx=(X-v.x)/k,ly=(Y-v.y)/k;return [lx*rc-ly*rs,lx*rs+ly*rc]},urot=MAP.rot?` rotate(${(-MAP.rot).toFixed(1)})`:'';
   const v=MAP.vb,m=60*k+(MAP.rot?(Math.hypot(MAP.vb.w,MAP.vb.h)-Math.min(MAP.vb.w,MAP.vb.h))/2:0);const sel=MAP.hl.size>0;   // (obrócona mapa: margines do połowy przekątnej – rogi ekranu wychodzą poza prostokąt widoku)
   drawMe();drawFind();drawVeh();if(typeof VEH!=='undefined'&&VEH.on)drawVehs();
-  if(!sel&&MAP.drawn==='geo'){if(typeof VEH!=='undefined'&&VEH.on&&k>SYM_KL){g.innerHTML='';MAP.symDG=null;return}renderStopSyms(g,k,v);return}   /* (z pojazdami: przystanki tylko przy dużym przybliżeniu – od SYM_KL, jak nazwy; dalej same pojazdy) */   // (the vehicles: the stops only of the lines chosen)
+  if(!sel&&MAP.drawn==='geo'){renderStopSyms(g,k,v);return}SC.on=false;scSoon();   // (the vehicles: the stops only of the lines chosen)
   // collect what is on screen, most important first
   const items=[];const vs=curVariant();
   if(vs&&!vs.main)items.push(...variantItems(vs,k,v,m));
@@ -6323,7 +6277,7 @@ function baseUPP(){const B=MAP.base,wh=elWH(document.querySelector('.mapArea'));
 function mapRotUpright(){if(mapRotUpright.f)return;mapRotUpright.f=requestAnimationFrame(()=>{mapRotUpright.f=0;const svg=document.getElementById('mapSvg');if(!svg)return;const r=` rotate(${(-(MAP.rot||0)).toFixed(1)})`;
   svg.querySelectorAll('g.urot').forEach(g=>g.setAttribute('transform',r.trim()));
   svg.querySelectorAll('#mapLabels [transform*="scale("], #mapSyms [transform*="scale("], g.mbl').forEach(e=>{if(e.classList.contains('sic')||e.querySelector(':scope>.urot'))return;/* (przystanek zaznaczonej linii: prosto trzymana jest wewnętrzna grupa .urot z nazwą – obrót także grupy zewnętrznej obracał nazwę podwójnie, a znacznik niepotrzebnie) *//* (ikona wewnątrz symbolu przystanku – obraca ją już grupa symbolu) */const t=e.getAttribute('transform');if(!t)return;const n=t.replace(/\s*rotate\([^)]*\)\s*$/,'')+r;if(n!==t)e.setAttribute('transform',n)});
-  svg.querySelectorAll('[style*="scale("]').forEach(e=>{const t=e.style.transform;if(!t||!/scale\(/.test(t))return;e.style.transform=t.replace(/\s*rotate\([^)]*\)\s*$/,'')+r.replace(/\)$/,'deg)')});if(MAP.far&&MAP.far.on&&MAP.vb)symsZoom();rotRelabel()})}
+  svg.querySelectorAll('[style*="scale("]').forEach(e=>{const t=e.style.transform;if(!t||!/scale\(/.test(t))return;e.style.transform=t.replace(/\s*rotate\([^)]*\)\s*$/,'')+r.replace(/\)$/,'deg)')});if(!MAP.raf)scSoon();rotRelabel()})}
 /* miejsca nazw wokół przystanków liczone od nowa już w trakcie obrotu (tą samą funkcją, co po jego zakończeniu – układ się potem nie zmienia),
    w odstępach zależnych od czasu rysowania; ostatnie rysowanie zawsze dla końcowego kąta */
 function rotRelabel(){const o=rotRelabel;if(o.t||o.rot===(MAP.rot||0))return;const w=Math.max(0,(o.at||0)+Math.max(60,(o.ms||0)*6)-performance.now());
@@ -6346,7 +6300,7 @@ function setMapRot(deg,keep){const R=document.getElementById('mapRot'),A=documen
 // (tablica przystanku w panelu na telefonie: wiersze, które nie mieszczą się nad przyciskiem „Przejdź do przystanku”, ukryte – po każdej zmianie wysokości panelu)
 function mpFit(el){const bx=el&&el.querySelector('.mpB');if(!bx)return;const R=[...bx.querySelectorAll('.mr')];if(!R.length)return;R.forEach(r=>r.style.display='');
   const lim=Math.min(el.getBoundingClientRect().bottom,(el.closest('.mapArea')||document.body).getBoundingClientRect().bottom);let cut=false;R.forEach((r,i)=>{if(i>0&&(cut||r.getBoundingClientRect().top>=lim)){r.style.display='none';cut=true}})}   /* (odjazdy widoczne także w zwiniętym panelu – ostatni może być ucięty; ukrywane tylko całe poza panelem) */
-function closeStopPop(keep){const p=document.getElementById('mapPop');if(p)p.remove();clearInterval(MAP.popT);
+function closeStopPop(keep){const p=document.getElementById('mapPop');if(p){p.remove();document.getElementById('mapModal').classList.remove('popOn')}clearInterval(MAP.popT);
   if(MAP.stopHL&&!keep){MAP.stopHL=null;MAP.hl.clear();applyHL()}}
 async function openStopPop(name,pole,e,gi,merged){closeStopPop(true);MAP.popAt={name,pole,gi,merged};
   // the routes of all lines leaving this stop (or platform), with their termini only (can be turned off in the settings)
@@ -6356,7 +6310,7 @@ async function openStopPop(name,pole,e,gi,merged){closeStopPop(true);MAP.popAt={
   const el=document.createElement('div');el.className='mapPop';el.id='mapPop';el.setAttribute('role','dialog');el.setAttribute('aria-label',name);
   el.innerHTML=`<div class="mpH"><span>${esc(name)}${pole?'<span class="spPole">'+POLE+esc(pole)+'</span>':''}</span><button type="button" class="mpGo mpGoI" title="Przejdź do przystanku" aria-label="Przejdź do przystanku">${POLE}</button><button type="button" class="mpX" aria-label="Zamknij">×</button></div>
     <div class="miniBoard"><div class="mpB"><p class="ldSm">Wczytywanie…</p></div></div>`;   /* (przejście do przystanku: ikona słupka w nagłówku, w miejscu X – na telefonie X nie ma) */
-  A.appendChild(el);
+  A.appendChild(el);document.getElementById('mapModal').classList.add('popOn');
   // beside the sign, inside the map area
   const W=el.offsetWidth,H=el.offsetHeight;let x=e.clientX-ar.left+14,y=e.clientY-ar.top-H/2;
   if(x+W>ar.width-8)x=e.clientX-ar.left-14-W;if(x<8)x=Math.max(8,(ar.width-W)/2);y=Math.max(8,Math.min(ar.height-H-8,y));
@@ -7489,7 +7443,7 @@ async function openRunOnMap(d,list){
   // the reduced view from the start (the full map is never shown on the way): its panel at once, the map shown once it is on the vehicle
   // (z samej mapy – pojazd dotknięty w widoku pojazdów: mapa zostaje widoczna, panel wsuwa się, widok płynnie zbliża się do pojazdu)
   const mm0=document.getElementById('mapModal'),inMap=!!(MAP.open&&MAP.vb&&!mm0.hidden);RUN.fly=inMap;const r0=inMap?document.getElementById('mapSvg').getBoundingClientRect():null;
-  {const mm=mm0;mm.classList.add('run');if(!inMap)mm.classList.add('runInit');let pn=document.getElementById('runPanel');
+  {const mm=mm0;mapRunCls(true);if(!inMap)mm.classList.add('runInit');let pn=document.getElementById('runPanel');
     if(!pn){pn=document.createElement('div');pn.id='runPanel';pn.className='runPanel'+(inMap?' rpIn':'');const mb=document.querySelector('.mapBody');mb.insertBefore(pn,mb.querySelector('.mapArea'))}
     const s0=depStyle(d.r);pn.innerHTML=`<div class="rpH">${runVehHtml(d)}</div>`}
   if(inMap)mapKeepView(r0);
@@ -7663,9 +7617,12 @@ function runVehHtml(d){const a=[];if(d.vlabel)a.push(`${esc(trS('Pojazd'))} <b>$
 function runExit(fromPop){if(!fromPop&&runVehBack()&&history.state&&history.state.runV){RUNV.skip++;history.back()}if(RUN.fromMap){const b=RUN.fromMap;closeRun();   // back to the stop and its board, where the run was chosen
     if(b&&b.vb){MAP.vb=b.vb;applyVB();renderLabels()}if(b&&b.pop)setTimeout(()=>reopenStopPop(b.pop),60);return}if(VEH.back){const b=VEH.back;VEH.back=false;closeRun();   // back to the live vehicles as they were: the lines chosen before (none: no line marked), the same place
     MAP.hl=new Set(b.hl||[]);Object.keys(MAP.varOf).forEach(id=>{if(!MAP.hl.has(id))delete MAP.varOf[id]});if(b.vb){MAP.vb=b.vb;applyVB()}applyHL();vehMode(true);return}const st=history.state||{};if(st.ov==='map'&&history.length>1){history.back();return}closeRun();closeMap()}
+/* (klasy zamiast reguł `html:has(#mapModal.run)` i `#mapModal:has(#mapPop)` – przez nie przeglądarka przeliczała styl całej strony po każdym
+   kafelku, symbolu i nazwie dodanych do mapy, także w trakcie przybliżania) */
+function mapRunCls(on){document.getElementById('mapModal').classList.toggle('run',on);document.documentElement.classList.toggle('mapRun',on)}
 function closeRun(){setTimeout(()=>{try{backTopUpd()}catch(e){}if(typeof RUN==='undefined'||!RUN.d){RUN.follow=false;meBtnMode();drawMe()}},0);if(GUIDE.bg&&!GUIDE.open){GUIDE.bg=false;clearInterval(GUIDE.tm);try{gdSSCancel()}catch(e){}}{const g=document.getElementById('mapGuide');if(g)g.hidden=true}{const h=document.getElementById('mapTitle');if(h&&h.classList.contains('rpT')){h.classList.remove('rpT');h.textContent=trS('Schemat sieci – '+CITIES[city][0])}}RUN.fromMap=false;clearInterval(RUN.tm);clearInterval(RUN.ageTm);cancelAnimationFrame(RUN.raf);if(RUN.d){const id=RUN.d.r.id;if(MAP.varOf[id]&&MAP.varOf[id].run)MAP.varOf[id]=RUN.e&&!RUN.e.m&&RUN.e.l>=0?RUN.e.l:'main';
    // (zaznaczenie linii śledzonego kursu znika – mapa wraca do linii zaznaczonych przed otwarciem kursu)
-   const h0=RUN.hl0;if(h0){MAP.hl=new Set(h0.hl);if(!h0.hl.includes(id))delete MAP.varOf[id];else if(h0.vo[id]!==undefined)MAP.varOf[id]=h0.vo[id];RUN.hl0=null;try{applyHL();updateVarPanel()}catch(e){}}}RUN.e=null;RUN.cut=null;RUN.fixT=null;document.getElementById('mapModal').classList.remove('runInit');try{const st=history.state||{};if(st.run&&!NAV_POP)history.replaceState(Object.assign({},st,{run:null}),'',location.href)}catch(e){}RUN.d=null;RUN.pos=null;const p=document.getElementById('runPanel');if(p)p.remove();document.getElementById('mapModal').classList.remove('run');drawVeh()}
+   const h0=RUN.hl0;if(h0){MAP.hl=new Set(h0.hl);if(!h0.hl.includes(id))delete MAP.varOf[id];else if(h0.vo[id]!==undefined)MAP.varOf[id]=h0.vo[id];RUN.hl0=null;try{applyHL();updateVarPanel()}catch(e){}}}RUN.e=null;RUN.cut=null;RUN.fixT=null;document.getElementById('mapModal').classList.remove('runInit');try{const st=history.state||{};if(st.run&&!NAV_POP)history.replaceState(Object.assign({},st,{run:null}),'',location.href)}catch(e){}RUN.d=null;RUN.pos=null;const p=document.getElementById('runPanel');if(p)p.remove();mapRunCls(false);drawVeh()}
 // a vehicle whose run is not known: only the vehicle followed (its live position), the panel without the course
 async function runTickNR(d){let v=null;try{const V=await gdVehicles();v=V&&V.find(x=>String(x.id)===String(d.veh))}catch(e){}
   if(RUN.d!==d)return;
@@ -7676,7 +7633,7 @@ async function runTickNR(d){let v=null;try{const V=await gdVehicles();v=V&&V.fin
   if(RUN.first){RUN.first=false;const v0=MAP.vb,f=Math.min(1,.02/unitsPerPx()),T={x:xy[0]-v0.w*f/2,y:xy[1]-v0.h*f/2,w:v0.w*f,h:v0.h*f};if(RUN.fly){RUN.fly=false;mapFly(T)}else{MAP.vb=T;applyVB()}}else if(RUN.follow&&!MAP.flyRaf)runCenter();
   drawVeh();
   let pn=document.getElementById('runPanel');if(!pn){pn=document.createElement('div');pn.id='runPanel';pn.className='runPanel';const mb=document.querySelector('.mapBody');mb.insertBefore(pn,mb.querySelector('.mapArea'))}
-  document.getElementById('mapModal').classList.add('run');runTitle(d,trS('na żywo'),'');
+  mapRunCls(true);runTitle(d,trS('na żywo'),'');
   pn.innerHTML=`<div class="rpH">${runVehHtml(d)}<span class="rpAge" id="rpAge"></span><button type="button" class="mpX" aria-label="Zamknij">×</button></div><div class="rpNone">${INFO_IC.replace(/"26"/g,'"40"')}<p>${esc(trS('Brak informacji o trasie'))}</p></div>`;
   runAge();pn.querySelector('.mpX').onclick=runExit}
 async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);return}if(d.noRoute)return runTickNR(d);
@@ -7730,7 +7687,7 @@ async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);r
   drawVeh();renderLabels();
   // the stops still ahead, with their times
   let pn=document.getElementById('runPanel');if(!pn){pn=document.createElement('div');pn.id='runPanel';pn.className='runPanel';const mb=document.querySelector('.mapBody');mb.insertBefore(pn,mb.querySelector('.mapArea'))}
-  document.getElementById('mapModal').classList.add('run');
+  mapRunCls(true);
   const s0=depStyle(d.r);let m=Math.round(dl);const live=!!tuD||(d.live||gps||bydLive)&&(!rtOnly||rtDelay)&&(!tri||!gps||gdLive);   // (ZTM Gdańsk's vehicle seen but no delay worked out: "na żywo", not a guess)
   // as on the guide's display: the line of the route, the stops passed dimmed, the next one marked; times with the delay
   const nx=d.noVeh?-1:gps&&segJ!=null?segJ:Math.max(0,T.findIndex(t=>t>=nowM-.25));const last=d.ps.length-1;   // (the vehicle seen: the next stop by its position)
@@ -7890,12 +7847,14 @@ function setupMap(){
       if(pts.size===1){const p=[...pts.values()][0];startDrag(p.x,p.y)}else drag=null;return}
     if(!pts.size)drag=null};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  /* (kursor i podpowiedź z nazwą nad przystankiem – symbole są na płótnie, nie w SVG) */
+  let hv=0;svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||hv)return;hv=requestAnimationFrame(()=>{hv=0;const h=MAP.vb?scHit(e):null,c=h?'pointer':'',x=h?h.name+(h.pole?' '+h.pole:''):'';if(svg.style.cursor!==c)svg.style.cursor=c;
+    let t=svg.querySelector(':scope>title');if(!x){if(t)t.remove();return}if(!t){t=document.createElementNS('http://www.w3.org/2000/svg','title');svg.prepend(t)}if(t.textContent!==x)t.textContent=x})});
   document.getElementById('mapNorth').onclick=()=>setMapRot(0);
   document.getElementById('mapMeBtn').onclick=()=>{meCompass(true);meGo()};
   svg.addEventListener('click',e=>{if(MAP.moved)return;
     if(VEH.on){const H=vehHits(e);closeStopPop(true);vehPickClose();if(H.length>1){vehPick(H,e);return}const v=H[0]||vehHit(e);if(v){vehOpen(v,e);return}}
-    const ms=e.target.closest('.mss');if(ms){openStopPop(ms.dataset.sn,ms.dataset.sp,e,+ms.dataset.gi,ms.dataset.m==='1');return}
-    {const G=farHit(e);if(G){openStopPop(G.name,G.ps.length===1&&!G.ps[0].rail?G.ps[0].pole:'',e,G.gi,!!(G.subs&&G.subs.length>1));return}}
+    const ms=scHit(e);if(ms){openStopPop(ms.name,ms.pole,e,ms.gi,ms.m);return}
     if(MAP.find){MAP.find=null;drawFind()}
     if(document.getElementById('mapPop')||MAP.stopHL){closeStopPop();return}
     const pl=e.target.closest('polyline,[data-id],[data-ids]');
@@ -15018,7 +14977,7 @@ const snapTake=(()=>{
    const T=el.tagName;
    if(T==='svg'){if(on){const h=svg(el,cs);if(h)put(z,`<zi-g${at(r,bt)} style="${E(pos(r,o,bt)+cut(r,c)+'color:'+cs.color+';')}">${h}</zi-g>`)}return}
    if(T==='IMG'){if(on&&/^(https?|data):/.test(el.currentSrc||el.src)&&el.complete&&(el.currentSrc||el.src).length<20000)put(z,`<zi-i style="${E(pos(r,o)+cut(r,c))}"><img src="${E(el.currentSrc||el.src)}"${el.crossOrigin!=null?' crossorigin="'+el.crossOrigin+'"':''} style="display:block;width:100%;height:100%"></zi-i>`);return}
-   if(T==='CANVAS'&&on&&r.width>40&&el.width){try{const k=Math.min(1,640/r.width),q=document.createElement('canvas');q.width=r.width*k;q.height=r.height*k;q.getContext('2d').drawImage(el,0,0,q.width,q.height);const u=q.toDataURL('image/webp',.6);if(u.length<2e5)put(z,`<zi-i style="${E(pos(r,o)+cut(r,c))}"><img src="${u}" style="display:block;width:100%;height:100%"></zi-i>`)}catch(e){}return}   /* (podkład mapy – pomniejszony) */
+   if(T==='CANVAS'&&on&&r.width>40&&el.width&&cs.display!=='none'){try{const k=el.id==='mapStops'?Math.min(2,el.width/r.width):Math.min(1,640/r.width),q=document.createElement('canvas');q.width=r.width*k;q.height=r.height*k;q.getContext('2d').drawImage(el,0,0,q.width,q.height);const u=q.toDataURL('image/webp',.6);if(u.length<2e5)put(z,`<zi-i style="${E(pos(r,o)+cut(r,c))}"><img src="${u}" style="display:block;width:100%;height:100%"></zi-i>`)}catch(e){}return}   /* (podkład mapy – pomniejszony) */
    if(T==='IFRAME'||T==='CANVAS'||T==='VIDEO'||T==='SCRIPT'||T==='STYLE')return;
    if(T==='INPUT'||T==='TEXTAREA'){if(on&&!/^(checkbox|radio|range|color|file)$/.test(el.type)&&el.type!=='password'&&(el.value||el.placeholder)){const q=el.value?cs:new Proxy(cs,{get:(a,k)=>k==='color'?getComputedStyle(el,'::placeholder').color:a[k]}),fs=parseFloat(cs.fontSize)*1.172,l=r.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth),tp=T==='INPUT'?r.top+(r.height-fs)/2:r.top+parseFloat(cs.paddingTop),x1=r.right-parseFloat(cs.paddingRight);
       txt({left:l,top:tp,right:l+2000,bottom:tp+fs,width:2000,height:fs},(el.value||el.placeholder).split('\n')[0],q,{l:c.l,t:c.t,b:c.b,r:Math.min(c.r,x1)},z,o,bt)}return}

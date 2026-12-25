@@ -855,7 +855,7 @@
   przeliczać `xl` i `SR`). Nazwy przystanków: z paskiem miast (`TB` – ten sam warunek co `bands.push('town')`) bez miejscowości, bez paska –
   `labF` (miejscowość ze źródła: „Kowale Szkoła Metropolitalna”, „Krynica Zdrojowa - Bank” → „Krynica Bank”). Wybór wariantu schowany
   (`KOR_PAT_UI=false`, kod zostaje; nagłówek grupy „Opcje”). Test: t/korsym.py, t/korpan.py. PDF w piaskownicy nie do sprawdzenia (cdnjs zablokowany).
-- **Klatkowanie przybliżania i obrotu mapy – symbole i nazwy przystanków (22.12, przyczyny, ślad t/zoom/zframe.js)**: (1) obrót dwoma palcami: obsługa
+- **Klatkowanie przybliżania i obrotu mapy – symbole i nazwy przystanków (22.12; część o obrazkach `SPR` ZASTĄPIONA 25.12.2026 – „Mapa klatkowała”; przyczyny, ślad t/zoom/zframe.js)**: (1) obrót dwoma palcami: obsługa
   gestu czytała `getBoundingClientRect`/`offsetWidth`/`clientWidth` po zmianie stylu w każdym ruchu (przeliczenie stylu i układu całej mapy), a kąt
   był zmienną CSS `--rot` na `#mapRot`, dziedziczoną przez wszystkie elementy SVG – teraz `mapAreaRect()` (pamięć, odświeżana przy dotknięciu,
   resize, scroll), wymiary z `elWH`/`R._wh`, kąt wprost w `transform`; (2) ~90 % rastrowania warstwy mapy to nazwy (tekst z obwódką 5 px) i ikony
@@ -864,7 +864,7 @@
   obrazka (czcionka niewczytana, nieznany element) – zwykłe SVG. Telefon DPR 3, gest obrotu: JS 1852 → ~600 ms, raster 1547 → ~400 ms; średnie
   przybliżenie: JS 5228 → 730 ms, długie zadania 47 → 1. Nowy element w `#mapLabels` z tekstem/ikonami – też przez SPR. t/rotsym.py nieaktualny
   (ikony nie są już w SVG) – obrót sprawdzać zrzutem. Przyciski +/− mapy usunięte (na życzenie); w Połączeniach były już ukryte.
-- **Miganie nazw i symboli po każdym geście (22.12, przyczyna)**: po zatrzymaniu przybliżania renderLabels rysuje nazwy od nowa; sprLabels chował
+- **Miganie nazw i symboli po każdym geście (22.12, przyczyna; ZASTĄPIONE 25.12.2026 – nic nie jest już podmieniane)**: po zatrzymaniu przybliżania renderLabels rysuje nazwy od nowa; sprLabels chował
   tekst od razu po wstawieniu obrazka, a obrazek (adres blob) na telefonie pojawia się dopiero w następnej klatce – przez klatkę mapa bez nazw;
   symbol podmieniany `innerHTML` – to samo. Teraz tekst / dawna treść symbolu znika dopiero po zdarzeniu `load` obrazka (`sprSymSet`).
   W Chromium bez karty graficznej obrazek jest od razu – mignięcia nie widać w teście; t/zoom/zflick.js (klatki nagrania: piksele nazw
@@ -1148,7 +1148,16 @@
   łączenia w swojej kolumnie od góry sekcji, na telefonie pod przyciskiem. Szara ramka selektorem z id (`html.flat` zeruje ramki `.btn`). Kolumna ma 128 px – dłuższy napis (de, nl) łamie się w dwa wiersze (miękki dywiz w i18n_src.py).
   Test: t/cobtn.js (4 szerokości, motywy, pl/de/nl/no, przycisk wyłączony w komponentach).
 - **Mapa – kropki przystanków przeskakiwały w kwadraty (25.12.2026, przyczyna)**: kropki i symbole to były dwa osobne rysunki zamieniane jednym progiem (`SYM_K1`) dopiero w renderLabels, czyli po zatrzymaniu gestu (w drugą stronę kwadraty zostawały
-  pełnej wielkości do końca oddalania). Teraz wygląd zależy wprost od skali w każdej klatce (`farT`, od `SYM_K0` do `SYM_K1`; `farInit`, `farDraw`, warstwa `g.symF`): kropka rośnie, rogi się wyostrzają, wchodzi ikona, znaki kilku rodzajów rozchodzą się
-  z jednego punktu. Jeden `<marker>` na rodzaj symbolu + jedna ścieżka z położeniami – NIE elementy na każdy przystanek (tworzenie ~1500 w trakcie gestu to przycięcie). Trwałe symbole (symSync) dopiero po zatrzymaniu poniżej `SYM_K1`, w tej samej kolejności
-  (`marks.sort` po `o`) i bez zanikania (`still`), więc zamiany nie widać. Koszt: same kropki jako zwykłe kreski (znaczniki 2× droższe), niewidoczne części `display:none`, bez `opacity` przy pełnym kryciu, położenia tylko w pobliżu kadru.
+  pełnej wielkości do końca oddalania). Teraz wygląd zależy wprost od skali w każdej klatce (`farT`, od `SYM_K0` do `SYM_K1`): kropka rośnie, rogi się wyostrzają, wchodzi ikona, znaki kilku
+  rodzajów rozchodzą się z jednego punktu. Rysuje `scDraw` (niżej).
   Test: t/zoom/zkw.js [mobile] (C=miasto, ROT=kąt; PNGJS=ścieżka) – `skok_px` < 1, `puste` 0, różnica przy zamianie ≈ 0, dotknięcie kwadratu w połowie przejścia.
+- **Mapa klatkowała przy przybliżaniu i oddalaniu (25.12.2026) – przyczyny** (telefon, procesor 4× wolniejszy: 75–145 → 17–20 ms na klatkę, najdłuższa klatka 250–550 → 50–100 ms):
+  - Reguły CSS z `:has()` na przodkach mapy (`html:has(#mapModal.run)`, `#mapModal:has(#mapPop)`): KAŻDY dodany albo usunięty element mapy (kafelek, symbol, linia) przeliczał styl całej strony (765 elementów). Teraz klasy ustawiane w JS: `html.mapRun`
+    (`mapRunCls`), `#mapModal.popOn`. NIE pisać `:has()` na `html`, `body`, `#mapModal`, `.mapArea`. Test: t/zoom/zhas.js (każda zmiana w mapie ≤ 40 elementów).
+  - Każdy przystanek i nazwa jako elementy SVG (tworzenie setek elementów i obrazków PNG po geście, rastrowanie w trakcie) i kropki jako `<marker>` (malowanie ~60 ms na klatkę w Warszawie). Teraz jedno płótno `#mapStops` między kafelkami a SVG
+    (`SC`, `scDraw`): symbol każdego rodzaju to jeden obrazek kopiowany w miejsca przystanków, nazwa – obrazek z pamięci; rysowane w każdej klatce, także w spoczynku – nic nie jest podmieniane, więc nic nie miga. Kliknięcie i kursor: `scHit`;
+    testy i inne miejsca pytające „co widać”: `scList()` (elementów `.mss`, `.symL` już nie ma). Przy zaznaczonych liniach przystanki i nazwy dalej w `#mapLabels`, płótno puste. Zakaz rysowania na płótnie co klatkę dotyczy podkładu i kafelków.
+  - Bez karty graficznej całe płótno jest kopiowane do kompozytora co klatkę („Commit” 20–36 ms przy gęstości 3): gdy klatki gestu są wolniejsze niż 24 ms (`SC.slow`), w trakcie ruchu płótno ma gęstość 1,5 (`SC.q`), po zatrzymaniu pełną.
+  - Nazwy rysowane drugi raz w środku gestu przez kontrolę z applyVB (`MAP.lvt`) – kasowana w previewVB; bez zaznaczonych linii pełne rysowanie przy zmianie skali > 4× niepotrzebne.
+  Test: t/zoom/zfps.js (CPU=4, S=nic,przystanek,linia,tramwaje,pojazdy, V=tel|kom, C=miasto; mierzyć OSOBNO, nie obok innych testów – wyniki potrafią się podwoić), t/zoom/zstops.js (działanie), zkw, zflick, zalign.
+- **Wydruk rozkładu – „NaN” zamiast minut** (drugi z dwóch słupków pod rząd, np. N1, N6, 124 – Grudziądzka): przystanek bez odjazdów w wybranym tygodniu dostawał trasę podstawową, na której go nie ma. Teraz `lineSheet` bierze pierwszy przebieg z tym przystankiem.
