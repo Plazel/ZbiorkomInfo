@@ -20,8 +20,9 @@ const VP=V==='tel'?{viewport:{width:390,height:844},deviceScaleFactor:3,isMobile
     const [w,h]=mapSvgWH(),k=+K0||.17;window.P0=[G.x,G.y];MAP.vb={x:G.x-w*k/2,y:G.y-h*k/2,w:w*k,h:h*k};applyVB();renderLabels();
     if(S==='pojazdy'){const R=MAP.routes.filter(r=>r.t!=='rail'),L=[];for(let i=0;i<350;i++){const r=R[i%R.length],g=MAP.data.routes[r.id];const c=g&&g.g&&g.g[0];if(!c)continue;const q=c[(i*37)%c.length];L.push({id:'v'+i,r,q})}
       window.VT=L.length;try{const u=q=>[-q[1]/1000,q[0]/(1000*Math.cos(54.45*Math.PI/180))];VEH.list=L.map((o,i)=>{const [lat,lon]=u(o.q);return {v:{id:o.id,rid:o.r.id,line:o.r.n,lat,lon,delay:i%5*60,num:String(1000+i)},r:o.r,ang:i*13%360,dl:i%5,an:null}});drawVehs()}catch(e){window.VE=String(e)}}
-    await new Promise(r=>setTimeout(r,1500));return {k:unitsPerPx(),hl:MAP.hl.size,G:G.name,veh:document.querySelectorAll('#mapVehs>*').length,ve:window.VE}},[S,E.K0]);
+    await new Promise(r=>setTimeout(r,1500));return {k:unitsPerPx(),hl:MAP.hl.size,G:G.name,veh:S!=='pojazdy'?0:typeof vhList==='function'?vhList().length:document.querySelectorAll('#mapVehs>*').length,ve:window.VE}},[S,E.K0]);
   if(E.PELNA)await p.evaluate(()=>Object.defineProperty(SC,'slow',{get:()=>false,set(){}}));   /* PELNA=1 – bez obniżania rozdzielczości płótna w ruchu */
+  if(E.JS)await p.evaluate(E.JS);   /* JS=… – kod wykonany przed pomiarem (próby: wyłączenie części rysowania) */
   if(+E.CPU>1){const c=await ctx.newCDPSession(p);await c.send('Emulation.setCPUThrottlingRate',{rate:+E.CPU})}
   const file=`/tmp/t/zfps_${process.pid}_${S}.json`;await b.startTracing(p,{path:file,categories:['devtools.timeline','blink.user_timing','disabled-by-default-devtools.timeline',...(E.TOP?['disabled-by-default-v8.cpu_profiler']:[])]});
   const R=await p.evaluate(async Z=>{const D=1400,F=[];let last=0,ph='';const nx=()=>new Promise(r=>requestAnimationFrame(t=>{if(last&&ph)F.push([ph,t-last]);last=t;r(t)}));
