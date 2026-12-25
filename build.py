@@ -1027,7 +1027,7 @@ def build_routes(groups, meta_of):
         cities = sorted({STOPS[s][4] for s in city_stops} - {'oth'})
         if m['t'] != 'rail':
             for s_ in city_stops: NM_MODES.setdefault(s_, set()).add({'tram': 'T', 'trol': 'Y'}.get(m['t'], 'B'))
-        ROUTES_OUT.append({'id': rid, 'n': m['n'], 't': m['t'], 'op': m['op'], 'f': cov24 >= 480 or (bool(peak_all) and min(peak_all) <= 15), 'pk': round(min(peak_all), 1) if peak_all and min(peak_all) < 999 else None,
+        ROUTES_OUT.append({'id': rid, 'n': m['n'], 't': m['t'], 'op': m['op'], **({'op2': m['op2']} if m.get('op2') else {}), 'f': cov24 >= 480 or (bool(peak_all) and min(peak_all) <= 15), 'pk': round(min(peak_all), 1) if peak_all and min(peak_all) < 999 else None,
                            'fh': round(cov24 / 60, 1), 'avg': round(660 / deps) if deps else None, 'c': cities,
                            'ends': [out_dirs[0]['from'], out_dirs[0]['head']],
                            'sn': sorted({STOPS[s][0] for s in main_stops})})
@@ -1209,8 +1209,9 @@ def linie_specjalne(path, feed):
         print('linia specjalna %s (%s): %d kursów, %d dni' % (L['n'], feed, len(tr), len(L['dates'])))
 linie_specjalne(P, 'ztm')
 # linie wspólne ZTM i ZKM (171): ZTM podaje w swoim pliku tylko swoje kursy – kursy ZKM dopisane na tych samych słupkach (do 25.12.2026 pomijane: 27 z 77 w dzień roboczy)
+WSPOLNE = set()
 try:
-    for _n, _x in __import__('wspolne').dolacz(P, SCR + '/gdy', 'zkm-', lambda n: re.sub(r'^Gdynia\s+', '', n)).items(): print('linia wspólna %s: dopisane kursy ZKM (kurs × dzień): %d, takie same: %d, nowe słupki: %d' % (_n, *_x))
+    for _n, _x in __import__('wspolne').dolacz(P, SCR + '/gdy', 'zkm-', lambda n: re.sub(r'^Gdynia\s+', '', n)).items(): WSPOLNE.add(_n); print('linia wspólna %s: dopisane kursy ZKM (kurs × dzień): %d, takie same: %d, nowe słupki: %d' % (_n, *_x))
 except Exception as e: uwaga('Linie wspólne ZTM i ZKM', 'kursy ZKM niedopisane (%s: %s)' % (type(e).__name__, e))
 for r in rd(P + '/stops.txt'):
     n, num = split_name(r['stop_name'])
@@ -1257,6 +1258,7 @@ for rk in groups:
     if short.startswith('N'): t = 'night'
     elif short[0] == 'T' or (short[0] == 'M' and short != 'M32'): t = 'repl'   # M32 is an ordinary bus line
     meta_of[rk] = {'id': rk, 'n': short, 't': t, 'op': 'ZTM Gdańsk', 'dates': dates[rk]}
+    if short in WSPOLNE: meta_of[rk]['op2'] = 'ZKM Gdynia'   # (drugi przewoźnik – podpis źródła)
     # (nocna linia tramwajowa N0 – sylwestrowa: 'night' gubił rodzaj, przystanki tramwajowe Brama Wyżynna 01/02 itd. dostawały symbol autobusu)
     if t == 'night' and rt['route_type'] in ('0', '900'): meta_of[rk]['nt'] = True
 for rk in groups:

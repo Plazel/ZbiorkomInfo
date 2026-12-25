@@ -3070,7 +3070,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798229313;
+const APP_BUILD=1798233311;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3508,7 +3508,7 @@ const SRC_OF=[[o=>o==='ZTM Gdańsk','ZTM Gdańsk','https://ckan.multimediagdansk
   [o=>/^Linia transgraniczna/.test(o),'krynica.org.pl','https://krynica.org.pl'],
   [o=>o==='NM','NetworkMaker',null],   // (a network drawn in NetworkMaker – the NM cities)
   ];   // (bez ogólnego „mkuran.pl” dla nieznanych przewoźników – z mkuran.pl są tylko Bydgoszcz i Wejherowo; wcześniej podpis dostawały też Monachium, Kolonia, Kilonia, GZM, kolej)
-function noteP(ops){const u=[...new Set(ops)],seen=new Set(),out=[];
+function noteP(ops){const u=[...new Set(ops)].filter(Boolean),seen=new Set(),out=[];
   for(const [f,n,url] of SRC_OF)if(u.some(f)&&!seen.has(n)){seen.add(n);out.push(url?`<a href="${url}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n))}
   return out.length?trS('Źródło')+': '+out.join(', '):''}
 // (linia bez kursów w całym wybranym okresie: „Linia nie kursuje w dniu … Najbliższy kurs w dniu …” – data najbliższego kursu przenosi rozkład do jej okresu)
@@ -3840,7 +3840,7 @@ async function renderStop(id,di,si){
   document.getElementById('grid').innerHTML=`${noRun||`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>`}
    <div class="notes"><h3>Uwagi</h3>${notes}${twNotes(TM).map(([t,n])=>`<p class="click" data-note="tw${n}" title="Pokaż kursy"><b class="k twk tw${n}"></b>${esc(t)}</p>`).join('')}${twAll(d,si,allD)?'<p>'+esc(twAll(d,si,allD))+'</p>':''}
    ${d.stops[si][2]?'<p><b class="k">'+HAND+'</b>przystanek na żądanie – zgłoś zamiar wysiadania przyciskiem lub daj znak kierowcy</p>':''}
-   ${SPLIT_AT[r.id]?`<p>${esc(trS(SPLIT_AT[r.id].note))}</p>`:''}<p>${noteP([r.op])}</p></div>`;
+   ${SPLIT_AT[r.id]?`<p>${esc(trS(SPLIT_AT[r.id].note))}</p>`:''}<p>${noteP([r.op,r.op2])}</p></div>`;
   const sw=document.getElementById('swap');
   if(sw)sw.onclick=()=>{const odi=di===0?1:0;const od=L.dirs[odi];const name=st[0];
     let j=od.stops.findIndex(s=>IDX.stops[s[0]][0]===name&&!s[1]);if(j<0)j=od.stops.findIndex(s=>IDX.stops[s[0]][0]===name);
@@ -4074,7 +4074,7 @@ async function renderComboStop(key,ci,i){
    <div class="notes"><h3>Uwagi</h3>
    ${notes}
    ${anyReq.length?'<p><b class="k">'+HAND+'</b>na tym przystanku część linii zatrzymuje się na żądanie</p>':''}
-   <p>${noteP(C.rs.map(x=>x.op))}</p></div>`;
+   <p>${noteP(C.rs.flatMap(x=>[x.op,x.op2]))}</p></div>`;
   const sw=document.getElementById('swap');
   if(sw)sw.onclick=()=>{const oci=ci===0?1:0;const od=C.dirs[oci];const j=od.common.indexOf(name);location.hash='#k'+key+'-'+oci+'-'+(j>=0?j:0)};
   hookPrint(()=>comboSheet(C,ci,i));
