@@ -1,0 +1,12 @@
+// Ślad przeglądarki jednego kroku: czas własny zdarzeń wątku głównego (styl, układ, malowanie, JS) i oś długich zadań. PRE, F, CPU, VP, MS jak w profil.js
+const {chromium}=require('playwright');const {ctxOf}=require('./audyt.js');
+(async()=>{const b=await chromium.launch();const c=await ctxOf(b,process.env.VP||'390x844','light','pl',!!process.env.ADM);const p=await c.newPage();
+ await p.goto('http://localhost:8765/?miasto='+(process.env.M||'gda'));await p.waitForFunction(()=>!document.documentElement.classList.contains('booting'));await p.waitForTimeout(+(process.env.W0||4500));
+ for(const x of (process.env.PRE||'').split('§').filter(Boolean)){await p.evaluate(f=>{(0,eval)(f)},x);await p.waitForTimeout(1800)}
+ const s=await c.newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:+(process.env.CPU||4)});const EV=[];s.on('Tracing.dataCollected',e=>EV.push(...e.value));
+ await s.send('Tracing.start',{transferMode:'ReportEvents',traceConfig:{includedCategories:['devtools.timeline','disabled-by-default-devtools.timeline','blink.user_timing']}});
+ await p.evaluate(f=>{(0,eval)(f)},process.env.F);await p.waitForTimeout(+(process.env.MS||1800));const done=new Promise(r=>s.once('Tracing.tracingComplete',r));await s.send('Tracing.end');await done;
+ const X=EV.filter(e=>e.ph==='X'&&e.dur),tid={};X.forEach(e=>{if(e.name==='UpdateLayoutTree'||e.name==='Layout')tid[e.pid+'|'+e.tid]=(tid[e.pid+'|'+e.tid]||0)+1});const main=Object.entries(tid).sort((a,b)=>b[1]-a[1])[0][0];
+ const M=X.filter(e=>e.pid+'|'+e.tid===main).sort((a,b)=>a.ts-b.ts||b.dur-a.dur),st=[],self={},cnt={};for(const e of M){while(st.length&&st[st.length-1].ts+st[st.length-1].dur<=e.ts)st.pop();if(st.length)self[st[st.length-1].name]-=e.dur;self[e.name]=(self[e.name]||0)+e.dur;cnt[e.name]=(cnt[e.name]||0)+1;st.push(e)}
+ console.log('własne (ms):',Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,16).map(([k,v])=>(v/1e3).toFixed(0)+' '+k+'×'+cnt[k]).join(' | '));
+ const t0=M[0].ts;M.filter(e=>/RunTask/.test(e.name)&&e.dur>45e3).forEach(e=>{const ch=M.filter(q=>q!==e&&q.ts>=e.ts&&q.ts+q.dur<=e.ts+e.dur&&q.dur>12e3&&!/RunTask|^v8/.test(q.name)).slice(0,14).map(q=>q.name+' '+(q.dur/1e3).toFixed(0)+(q.args?.beginData?.dirtyObjects?'('+q.args.beginData.dirtyObjects+'/'+q.args.beginData.totalObjects+')':q.args?.elementCount?'('+q.args.elementCount+' el.)':''));console.log('+'+((e.ts-t0)/1e3).toFixed(0),'zadanie',(e.dur/1e3).toFixed(0),'ms:',ch.join(', '))});await b.close()})()

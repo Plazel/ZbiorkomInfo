@@ -2424,6 +2424,20 @@ html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
 @media (max-width:760px){.lhead .tools .btn.ibtn.wkAr,html.tch .lhead .tools .btn.ibtn.wkAr{width:32px!important;min-width:32px!important}.wkRng{font-size:.86rem}}
 /* (okno wyboru miasta na telefonie: kończy się nad dolną nawigacją – bez tego ostatnie miasta były pod nią) */
 @media (max-width:760px){html #cityMenu.cityMenu{max-height:calc(100dvh - var(--top-h,56px) - 76px - env(safe-area-inset-bottom,0px))}}
+/* (25.12.2026, przegląd strony) rozkład brygad na telefonie: tydzień i dzień w drugim rzędzie – w jednym rzędzie daty tygodnia były ucięte do „2” */
+@media (max-width:760px){.lhead .tools:has(.bgDayW){flex-wrap:wrap!important;row-gap:4px!important}.lhead .tools:has(.bgDayW)::after{content:"";flex:0 0 100%;order:1}.lhead .tools .wkGrp:has(+.bgDayW),.lhead .tools .bgDayW{order:2}.lhead .tools .wkGrp:has(+.bgDayW){flex:none!important}}
+/* strona przystanku: napis wyboru w jednej linii z podpisem nad nim; na telefonie peron i data obok siebie, kierunek na całą szerokość */
+.spFilt .msel,.spFilt .ssel{margin-left:-13px}
+@media (max-width:760px){.spFilt{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.spFilt .msel,.spFilt .ssel,.spFilt .mselBtn{width:100%;box-sizing:border-box}.spFilt .msel,.spFilt .ssel{width:calc(100% + 13px);max-width:none}.spFilt:has(#spPoleSel)>label:has(#spDirSel){order:1;grid-column:1/-1}.spFilt>.spLf{order:2;grid-column:1/-1}}
+/* Połączenia: podpowiedź w polach mieści się w całości na telefonie */
+#jpFrom,#jpTo{text-overflow:ellipsis}@media (max-width:480px){#jpFrom::placeholder,#jpTo::placeholder{font-size:.88em}}
+/* (telefon, „Najbliższe odjazdy”: kolumny znaku, peronu i godziny tylko tak szerokie, jak trzeba – nazwy kierunków w jednym wierszu) */
+@media (max-width:480px){.spV2 .miniBoard .mr{grid-template-columns:minmax(32px,max-content) 1fr auto;gap:12px}.spV2 .miniBoard .mr.wpl{grid-template-columns:minmax(32px,max-content) 1fr auto minmax(44px,auto)}}
+/* (telefon, pasek nad rozkładem po zalogowaniu – z gwiazdką: przyciski zwężają się, a daty tygodnia zawsze w całości) */
+@media (max-width:760px){.lhead .tools>.btn.ibtn,.lhead .tools>.expWrap{flex:0 1 40px!important;min-width:30px!important}.lhead .tools>.expWrap>.btn.ibtn{width:100%!important;min-width:0!important}.lhead .tools .wkGrp{flex:none!important}}
+@media (max-width:400px){.lhead .tools .btn.ibtn.wkAr,html.tch .lhead .tools .btn.ibtn.wkAr{width:28px!important;min-width:28px!important}}
+/* (litery wariantów przy godzinach w ciemnym motywie – jaśniejszy odcień koloru akcentu) */
+html[data-theme=dark] .mins sup{color:color-mix(in srgb,var(--accent) 50%,#fff)}
 </style>
 </head>
 <body>
@@ -2564,6 +2578,7 @@ html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
 <div class="wrap" id="app"><p class="loading">Trwa wczytywanie rozkładów</p></div>
 
 <script>
+const NUM_COL=new Intl.Collator('pl',{numeric:true}),numSort=(a,b)=>NUM_COL.compare(a,b);   /* (jeden Collator – localeCompare z opcjami tworzył go przy każdym porównaniu) */
 const ICONS={
  exp:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(8 4) scale(.86)"><path d="M15 9h34c2 0 4 2 4 4v39H11V13c0-2 2-4 4-4z"/><path d="M20 13.5h24"/><path d="M14 18h36v15L16 38c-1 0-2-1-2-2z"/><path d="M11 19H7v9M53 19h4v9"/><path d="M15 45h6M43 45h6M27 47h10"/><path d="M15 52v4h6v-4M43 52v4h6v-4"/></g><path d="M2 24h8M0 33h10M3 42h7"/></svg>',   // express buses: the bus with lines of speed behind it
  ferry:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 37h48l-5 13c-1 2-2 3-4 3H17c-2 0-3-1-4-3z"/><path d="M16 37V27c0-2 1-3 3-3h26c2 0 3 1 3 3v10"/><path d="M25 24v-7c0-2 1-3 3-3h8c2 0 3 1 3 3v7"/><path d="M21 30h22"/><path d="M28 45h8"/><path d="M7 59c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 6-2 3 2 6 2 3-2 6-2 3 2 6 2"/></svg>',
@@ -2591,10 +2606,13 @@ const colOf=r=>r.k||(AREA_COLORS[areaOf(r)]||{})[r.n]||AUTO_COL[r.id]||colorFor(
 // kolory linii bez kolorów przewoźnika (poza Trójmiastem): każda kategoria osobno; kolory się powtarzają dopiero, gdy linii jest
 // więcej niż barw – i wtedy ten sam kolor dostają linie o najdłuższym wspólnym odcinku (najwięcej wspólnych przystanków)
 const AUTO_COL={};const AUTO_PAL=['#d7263d','#2e9d48','#1f5fbf','#f07c00','#7b2d8e','#0a8f8f','#c2185b','#6d4c41','#7c8a0e','#1a237e','#8b1a1a','#b8860b'];   // (barwy wyraźnie różne od siebie)
-function autoColors(){for(const k in AUTO_COL)delete AUTO_COL[k];const G={};const SN_POS={};Object.values(IDX.stops||{}).forEach(v=>{if(v&&!SN_POS[v[0]])SN_POS[v[0]]=[v[3],v[2]]});
-  IDX.routes.forEach(r=>{if(!r.f||r.k||r.t==='night'||areaOf(r)==='tri'||(AREA_COLORS[areaOf(r)]||{})[r.n])return;const g=areaOf(r)+'|'+(r.cat||r.t);(G[g]=G[g]||[]).push(r)});
-  for(const L of Object.values(G)){L.sort((a,b)=>String(a.n).localeCompare(String(b.n),'pl',{numeric:true}));const S=L.map(r=>new Set(r.sn||[]));
-    let grp=L.map((_,i)=>[i]);const n=L.length,O=new Int16Array(n*n);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let c=0;S[i].forEach(x=>{if(S[j].has(x))c++});O[i*n+j]=O[j*n+i]=c}   /* (wspólne przystanki par linii liczone raz) */
+const AUTO_DONE={};   /* (obszar policzony raz – dołączenie kolejnego miasta nie liczy od nowa wszystkich i nie zmienia już pokazanych kolorów) */
+function autoColors(){const G={};
+  IDX.routes.forEach(r=>{if(!r.f||r.k||r.t==='night'||areaOf(r)==='tri'||(AREA_COLORS[areaOf(r)]||{})[r.n]){delete AUTO_COL[r.id];return}const g=areaOf(r)+'|'+(r.cat||r.t);(G[g]=G[g]||[]).push(r)});
+  for(const g in G)if(AUTO_DONE[g]===IDX.generated+'|'+G[g].length)delete G[g];if(!Object.keys(G).length)return;
+  const SN_POS={};Object.values(IDX.stops||{}).forEach(v=>{if(v&&!SN_POS[v[0]])SN_POS[v[0]]=[v[3],v[2]]});
+  for(const [gk,L] of Object.entries(G)){AUTO_DONE[gk]=IDX.generated+'|'+L.length;L.sort((a,b)=>NUM_COL.compare(String(a.n),String(b.n)));const S=L.map(r=>new Set(r.sn||[]));
+    let grp=L.map((_,i)=>[i]);const n=L.length,O=new Int16Array(n*n),AT=new Map();S.forEach((x,i)=>x.forEach(m=>{const a=AT.get(m);if(a)a.push(i);else AT.set(m,[i])}));AT.forEach(a=>{for(let x=0;x<a.length;x++)for(let y=x+1;y<a.length;y++){O[a[x]*n+a[y]]++;O[a[y]*n+a[x]]++}});   /* (wspólne przystanki par linii liczone raz) */
     const ov=(A,B)=>{let m=0;for(const i of A)for(const j of B){const c=O[i*n+j];if(c>m)m=c}return m};
     let cap=Math.ceil(L.length/AUTO_PAL.length);   // (grupy po równo: najwyżej tyle linii jednego koloru, ile trzeba)
     /* (12.2026: linie bez wspólnego odcinka (142 i 143 w Warszawie) dostawały ten sam kolor przypadkiem – przy zerowym wspólnym odcinku wybierana
@@ -2622,15 +2640,18 @@ function xdNorm(L){const D=L.dates;if(!D)return;for(const k of Object.keys(D)){c
   (L.dirs||[]).forEach(d=>d._dt=D);dtInit(L)}
 /* dt (24.12.2026): dane podają plan KAŻDEJ daty okna (numer planu od dnia d0, -1 – linia nie jeździ) – strona niczego nie dobiera z „wzorcowych” dni;
    est – dni, których przewoźnik jeszcze nie opublikował (rozkład ostatniego takiego samego dnia). Klucz planu daty: „d<data>”. */
-function dtInit(L){if(!L.d0||!(L.dirs||[]).length||!L.dirs.every(d=>d.dt))return;const n=L.dirs[0].dt.length,b=dAdd(L.d0,n-1),est=new Set(L.est||[]);
-  L.dirs.forEach(d=>{const M=new Map();for(let i=0;i<n;i++)M.set(dAdd(L.d0,i),d.dt[i]);d._d={m:M,a:L.d0,b,est}})}
+function dtInit(L){if(!L.d0||!(L.dirs||[]).length||!L.dirs.every(d=>d.dt))return;const n=L.dirs[0].dt.length,b=dAdd(L.d0,n-1),est=new Set(L.est||[]),k=L.d0+'|'+n;
+  /* (spis dat wspólny dla wszystkich linii o tym samym oknie – przy otwarciu dużego przystanku powstawało kilkaset jednakowych map) */
+  let X=DT_IX.get(k);if(!X){X=new Map();for(let i=0;i<n;i++)X.set(dAdd(L.d0,i),i);DT_IX.set(k,X)}
+  L.dirs.forEach(d=>{const t=d.dt;d._d={m:{get:ds=>{const i=X.get(ds);return i===undefined?undefined:t[i]}},a:L.d0,b,est}})}
+const DT_IX=new Map();
 const planD=(d,ds)=>{const i=d._d.m.get(ds);return i===undefined||i<0?[]:d.plans[i]};
 /* ---- rozkład tydzień po tygodniu (24.12.2026): kolumny wynikają z KONKRETNYCH dat wybranego tygodnia (poniedziałek – niedziela, od dziś, do końca
    opublikowanego rozkładu), a nie z wzorca okresu – w tygodniu, w którym zostały same święta, nie ma kolumny „Dni robocze”, a 1.01 jest dopiero
    w swoim tygodniu, nie razem z 25.12. Klucz kolumny = rodzaj dnia + pierwsza data (w20261228, h20261227, x20261224) – sam wystarcza do odczytania
    kursów (tripsOf). WEEK = numer tygodnia od bieżącego. ---- */
 const isDK=k=>/^[a-z]\d{8}$/.test(k||'');
-const dAdd=(ds,n)=>{const d=dOf(ds);d.setDate(d.getDate()+n);return ymd(d)},monOf=ds=>dAdd(ds,-((dOf(ds).getDay()+6)%7));
+const _DA=new Map(),dAdd=(ds,n)=>{const k=ds+n;let v=_DA.get(k);if(v===undefined){const d=dOf(ds);d.setDate(d.getDate()+n);v=ymd(d);if(_DA.size>5000)_DA.clear();_DA.set(k,v)}return v},monOf=ds=>dAdd(ds,-((dOf(ds).getDay()+6)%7));
 function wkSpan(ds){const W=IDX.weeks||[];if(!W.length)return null;let a=ymd(new Date()),b=W[W.length-1].to;if(a<W[0].from||a>b)a=W[0].from;
   const X=ds.filter(d=>d&&d.stops);
   if(X.length&&X.every(d=>d._d)){const e=X.map(d=>d._d.b).sort()[0];if(e<b)b=e;if(a>b)a=X.map(d=>d._d.a).sort()[0];const L=[];for(let m=monOf(a);m<=b;m=dAdd(m,7))L.push(m);return {a,b,L,i:Math.min(WEEK||0,L.length-1)}}
@@ -2967,7 +2988,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798167499;
+const APP_BUILD=1798169128;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3056,13 +3077,24 @@ const comboOff=l=>(COMBO_OFF[comboScope()]||[]).includes([...l].sort().join('+')
 const cuHere=g=>cuC(g)===comboScope()&&!((!g||!g.u)&&comboOff(cuL(g)));
 const app=document.getElementById('app');
 
+function packLoad(rp){
+  if(!PACKS[rp]&&window.EMBEDDED_DATA&&EMBEDDED_DATA.rp&&EMBEDDED_DATA.rp[rp])PACKS[rp]=Promise.resolve(EMBEDDED_DATA.rp[rp]);
+  if(!PACKS[rp])PACKS[rp]=fetch(dv('data/rp/'+rp+'.json')).then(r=>{if(!r.ok)throw new Error('Brak danych linii');return r.json()}).catch(e=>{delete PACKS[rp];throw e});
+  return PACKS[rp]}
+/* (rozkłady wybranego miasta – paczki po ~70 kB po kompresji – pobierane w tle po starcie, po jednej, gdy przeglądarka nic nie robi: linia, przystanek i Odjazdy
+   otwierają się od razu, bez „Wczytywanie…”; nie przy oszczędzaniu danych, wolnym łączu i małej pamięci urządzenia) */
+function packsPrefetch(){const c=navigator.connection;if(!IDX||window.EMBEDDED_DATA||c&&(c.saveData||/2g/.test(c.effectiveType||''))||navigator.deviceMemory&&navigator.deviceMemory<2)return;
+  const C=city,run=packsPrefetch.n=(packsPrefetch.n||0)+1,idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:3000}):f=>setTimeout(f,60);
+  const Q=[...new Set(IDX.routes.filter(inCity).map(r=>r.rp).filter(Boolean))].filter(x=>!PACKS[x]);
+  const next=()=>{if(run!==packsPrefetch.n||city!==C||!Q.length)return;if(document.hidden){setTimeout(next,4000);return}packLoad(Q.shift()).catch(()=>{}).then(()=>idle(next))};
+  setTimeout(()=>idle(next),900)}
+/* (przerwa na narysowanie obrazu i obsługę dotknięć w długich obliczeniach) */
+const yieldUI=()=>window.scheduler&&scheduler.yield?scheduler.yield():new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
 async function loadRoute(id){
   if(!CACHE[id]&&window.EMBEDDED_DATA&&EMBEDDED_DATA.r[id])CACHE[id]=EMBEDDED_DATA.r[id];
   if(!CACHE[id]){const R=IDX.routes.find(x=>x.id===id);
     if(R&&R.rp){   // a packed file: all its routes go to the cache at once
-      if(!PACKS[R.rp]&&window.EMBEDDED_DATA&&EMBEDDED_DATA.rp&&EMBEDDED_DATA.rp[R.rp])PACKS[R.rp]=Promise.resolve(EMBEDDED_DATA.rp[R.rp]);
-      if(!PACKS[R.rp])PACKS[R.rp]=fetch(dv('data/rp/'+R.rp+'.json')).then(r=>{if(!r.ok)throw new Error('Brak danych linii');return r.json()}).catch(e=>{delete PACKS[R.rp];throw e});
-      Object.assign(CACHE,await PACKS[R.rp])}
+      Object.assign(CACHE,await packLoad(R.rp))}
     else{const r=await fetch(dv('data/r/'+id+'.json'));if(!r.ok)throw new Error('Brak danych linii');CACHE[id]=await r.json()}
     if(!CACHE[id])throw new Error('Brak danych linii')}
   depMark(CACHE[id]);{const L=CACHE[id];if(!L._nc){L._nc=1;xdNorm(L);(L.dirs||[]).forEach(d=>{if(d.notes)d.notes=d.notes.map(noteClean)});{const tw=f=>[...new Set((L.dirs||[]).flatMap(d=>Object.keys(d.tp||{})).filter(k=>f.test(k)).map(k=>k.slice(1)))],xw=[...new Set(tw(/^[wfsh]\d$/).concat(L.nw||[]))],fw=tw(/^f\d$/);if(L.nd&&L.dates)L.dates.nd=L.nd;(L.dirs||[]).forEach(d=>{d._xw=xw;d._op=L.op;if(fw.length)d._fw=fw})}/* (tydzień, w którym linia ma jakiekolwiek kursy – także tylko w drugą stronę – bez zastępowania następnym; Gdańsk 4, 149) */if(L.lt)L.lt=L.lt.map(noteClean)}}   /* (uwagi bez „Kurs rozpoczyna się…”) */
@@ -3092,7 +3124,7 @@ const isExpLine=r=>['bus','repl'].includes(r.t)&&(['gda','sop','gdy','all','wro'
 // (the kind of vehicle: ferries, metro and cable cars by their category – their type in the data is often just bus or rail)
 const lineIco=r=>r.cat==='ferry'||r.cat==='metro'||r.cat==='cable'?r.cat:r.nt?'nighttram':isExpLine(r)?'exp':ICONS[r.t]?r.t:'bus';
 function sections(){
-  const R=IDX.routes.filter(inCity), wordN=n=>/^\p{Lu}\p{Ll}{3,}$/u.test(n),nRank=n=>wordN(n)?2:/^\d/.test(n)?1:city==='brn'?3:city==='muc'&&/^E\d/.test(n)?3:n==='R'?.5:0,   /* (Monachium: linie E – wzmacniające – na końcu autobusów) */ rRank=r=>r.t==='rail'&&/^S\d/.test(r.n)?-1:0, by=(f)=>R.filter(f).sort((a,b)=>rRank(a)-rRank(b)||nRank(a.n)-nRank(b.n)||a.n.localeCompare(b.n,'pl',{numeric:true}));   // (lines named with a word – Lublin's Biała, Zielona – after the numbers)
+  const R=IDX.routes.filter(inCity), wordN=n=>/^\p{Lu}\p{Ll}{3,}$/u.test(n),nRank=n=>wordN(n)?2:/^\d/.test(n)?1:city==='brn'?3:city==='muc'&&/^E\d/.test(n)?3:n==='R'?.5:0,   /* (Monachium: linie E – wzmacniające – na końcu autobusów) */ rRank=r=>r.t==='rail'&&/^S\d/.test(r.n)?-1:0, by=(f)=>R.filter(f).sort((a,b)=>rRank(a)-rRank(b)||nRank(a.n)-nRank(b.n)||NUM_COL.compare(a.n,b.n));   // (lines named with a word – Lublin's Biała, Zielona – after the numbers)
   //   // lines starting with a letter first (C10 before T8), then the numbers, each in ascending order
   if(city==='km')return [
    {name:'Komunikacja Gminy Muszyna',icon:'bus',lines:by(r=>/^Zapopradzie/.test(r.op))},
@@ -3228,7 +3260,7 @@ function autoGroups(){
   const by={};IDX.routes.filter(inCity).forEach(r=>{const b=base(r.n);if(b&&r.t!=='night'){const k=r.op+'|'+b;(by[k]=by[k]||[]).push(r.n)}});
   const NOPAIR=new Set(['156+256','110+210','127+227']);   // automatic groups that are not shown
   const DROP={'112+212+512':['512']};   // lines left out of an automatic group
-  const v=Object.entries(by).filter(([,a])=>a.length>1).sort((a,b)=>a[0].localeCompare(b[0],'pl',{numeric:true})).map(([,a])=>a.sort())
+  const v=Object.entries(by).filter(([,a])=>a.length>1).sort((a,b)=>NUM_COL.compare(a[0],b[0])).map(([,a])=>a.sort())
     .filter(g=>!NOPAIR.has(g.join('+'))).map(g=>g.filter(n=>!(DROP[g.join('+')]||[]).includes(n))).filter(g=>g.length>1&&sharedCount(g)>=MIN_SHARED);
   // the big cities: their numbering does not group lines (102 and 202 in Warsaw have nothing in common); groups of lines with
   // long common sections are found instead
@@ -3264,23 +3296,26 @@ function bigGroups(){if(BIGG[city])return BIGG[city];
   const kind=r=>r.t==='tram'?'t':r.t==='rail'?'r':'b';
   const S=rs.map(r=>new Set(r.sn));const MIN={t:6,r:5,b:8};
   const pairs=[];
-  for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){if(kind(rs[i])!==kind(rs[j]))continue;
-    let c=0;S[i].forEach(n=>{if(S[j].has(n))c++});
-    const m=MIN[kind(rs[i])];if(c>=m&&c>=.35*Math.min(S[i].size,S[j].size))pairs.push([i,j,c])}
+  /* (wspólne przystanki liczone przez spis „przystanek → linie”, nie porównaniem każdej linii z każdą – w Warszawie kilkanaście razy szybciej) */
+  const N=rs.length,K=rs.map(kind),AT=new Map(),C=new Uint16Array(N*N);S.forEach((x,i)=>x.forEach(n=>{const a=AT.get(n);if(a)a.push(i);else AT.set(n,[i])}));
+  AT.forEach(a=>{for(let x=0;x<a.length;x++)for(let y=x+1;y<a.length;y++)if(K[a[x]]===K[a[y]])C[a[x]*N+a[y]]++});
+  for(let i=0;i<N;i++){const m=MIN[K[i]];for(let j=i+1;j<N;j++){const c=C[i*N+j];if(c>=m&&c>=.35*Math.min(S[i].size,S[j].size))pairs.push([i,j,c])}}
   pairs.sort((a,b)=>b[2]-a[2]);
   const used={},out=[],seen=new Set();
-  const add=g=>{const k=g.map(i=>rs[i].n).sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));const key=k.join('+');if(seen.has(key))return;
+  const add=g=>{const k=g.map(i=>rs[i].n).sort((a,b)=>NUM_COL.compare(a,b));const key=k.join('+');if(seen.has(key))return;
     // Flensburg: 5 A / 5 B and 8 A / 8 B are one ring line in its two directions, not a line with its shorter runs
     if(city==='fl'){const b=k.map(n=>n.replace(/\s*[AB]$/,''));if(new Set(b).size<b.length)return}
     if(g.some(i=>(used[i]||0)>=2))return;seen.add(key);g.forEach(i=>used[i]=(used[i]||0)+1);out.push(k)};
   pairs.forEach(([i,j,c])=>{
     // a third line that shares those stops with both
     let best=-1,bc=0;
-    for(let k=0;k<rs.length;k++){if(k===i||k===j||kind(rs[k])!==kind(rs[i]))continue;let cc=0;S[i].forEach(n=>{if(S[j].has(n)&&S[k].has(n))cc++});
-      if(cc>=MIN[kind(rs[i])]&&cc>=.6*c&&cc>bc){bc=cc;best=k}}
+    if((used[i]||0)>=2||(used[j]||0)>=2)return;   /* (obie próby dodania i tak byłyby odrzucone) */
+    const CC=new Uint16Array(N);S[i].forEach(n=>{if(S[j].has(n))for(const k of AT.get(n))CC[k]++});
+    for(let k=0;k<N;k++){const cc=CC[k];if(!cc||k===i||k===j||K[k]!==K[i])continue;
+      if(cc>=MIN[K[i]]&&cc>=.6*c&&cc>bc){bc=cc;best=k}}
     if(best>=0)add([i,j,best]);add([i,j])});
   return BIGG[city]=out.slice(0,40)}
-const lineAsc=(a,b)=>a.localeCompare(b,'pl',{numeric:true});
+const lineAsc=(a,b)=>NUM_COL.compare(a,b);
 function groupEl(lines,idx){
   const ok=lines.filter(n=>BYNAME[n]).sort(lineAsc);   // lines in a combination always ascending
   const g=document.createElement('div');g.className='group';
@@ -3315,7 +3350,7 @@ function acSuggest0(v){
   const seen=new Set();const pool=IDX.routes.filter(r=>!done.includes(r.n)&&BYNAME[r.n]===r&&!seen.has(r.n)&&seen.add(r.n));
   if(!done.length){
     if(BYNAME[last]){const base=[last];return pool.filter(r=>r.n!==last).map(r=>({lines:[last,r.n],c:sharedCount([last,r.n])})).filter(x=>x.c>=3).sort((a,b)=>b.c-a.c).slice(0,6)}
-    return pool.filter(r=>match(r.n)).sort((a,b)=>a.n.length-b.n.length||a.n.localeCompare(b.n,'pl',{numeric:true})).slice(0,6).map(r=>({lines:[r.n],c:null}))}
+    return pool.filter(r=>match(r.n)).sort((a,b)=>a.n.length-b.n.length||NUM_COL.compare(a.n,b.n)).slice(0,6).map(r=>({lines:[r.n],c:null}))}
   return pool.filter(r=>match(r.n)).map(r=>({lines:[...done,r.n],c:sharedCount([...done,r.n])})).filter(x=>x.c>=2)
     .sort((a,b)=>(BYNAME[a.lines.at(-1)].n===last?-1:0)-(BYNAME[b.lines.at(-1)].n===last?-1:0)||b.c-a.c).slice(0,6);
 }
@@ -3783,7 +3818,7 @@ function setCorridors(){
 async function buildCombo(key){
   /* (12.2026: linie w kolejności listy linii strony, niezależnie od kolejności wpisania – „8+3+9” pokazuje 3 + 8 + 9) */
   const TR=['tram','trol','metro','rail','bus','night'],rk=id=>{const r=IDX.routes.find(x=>x.id===id);const i=TR.indexOf(r.t);return [i<0?4:i,String(r.n)]};
-  const ids=key.split('_').filter(id=>IDX.routes.some(r=>r.id===id)).sort((a,b)=>{const A=rk(a),B=rk(b);return A[0]-B[0]||A[1].localeCompare(B[1],'pl',{numeric:true})});
+  const ids=key.split('_').filter(id=>IDX.routes.some(r=>r.id===id)).sort((a,b)=>{const A=rk(a),B=rk(b);return A[0]-B[0]||NUM_COL.compare(A[1],B[1])});
   const Ls=await Promise.all(ids.map(loadRoute));
   const rs=ids.map(id=>IDX.routes.find(r=>r.id===id));
   // two circular lines running the same loop in opposite directions (Nowy Sącz 7 and 23): one line is each direction
@@ -4093,7 +4128,9 @@ function buildSheet(S){
   // rows of one hour as high as each other in every day's column (a column whose minutes wrap would push its rows down)
   const eq=()=>{const tbs=[...ps.querySelectorAll('.psc table')].filter(t=>!t.querySelector('.psnone'));tbs.forEach(t=>[...t.rows].forEach(r=>r.style.height=''));
     if(tbs.length<2)return;const n=Math.max(...tbs.map(t=>t.rows.length));
-    for(let i=0;i<n;i++){const rs=tbs.map(t=>t.rows[i]).filter(Boolean);const h=Math.max(...rs.map(r=>r.getBoundingClientRect().height));rs.forEach(r=>r.style.height=h+'px')}};
+    /* (najpierw wszystkie pomiary, potem wszystkie zmiany – na przemian układ strony liczony był osobno dla każdego wiersza: ~0,8 s na otwarcie okna eksportu) */
+    const Q=[];for(let i=0;i<n;i++){const rs=tbs.map(t=>t.rows[i]).filter(Boolean);Q.push([rs,Math.max(...rs.map(r=>r.getBoundingClientRect().height))])}
+    Q.forEach(([rs,h])=>rs.forEach(r=>r.style.height=h+'px'))};
   const fits=f=>{ps.style.setProperty('--pf',f+'px');eq();return ![...ps.querySelectorAll('.psl,.psr,.psc')].some(el=>el.scrollHeight>el.clientHeight+1)&&ps.scrollHeight<=ps.clientHeight+1};
   // the largest type that still fits on the page (so a short timetable fills the sheet too)
   const base=11;
@@ -4102,7 +4139,7 @@ function buildSheet(S){
      mniejszy krój tylko wtedy, gdy rozkład naprawdę się nie mieści) */
   if(store.get('ztm.prScale',false)){const FXB=10;ps.classList.add('fx');ps.style.setProperty('--bsk',1);fits(fits(FXB)?FXB:best(FXB));host.classList.remove('measure');return host}
   // with many departures the line numbers at the top get smaller first, and only then the type
-  let lo=0,kk=1;for(const k of [1,.85,.7,.55]){ps.style.setProperty('--bsk',k);lo=best();kk=k;if(lo>=base)break}
+  let lo=0,kk=1;for(const k of [1,.85,.7,.55]){ps.style.setProperty('--bsk',k);kk=k;if(k!==.55&&!fits(base))continue;lo=best();if(lo>=base)break}   /* (gdy krój 11 px się nie mieści, od razu mniejszy symbol – bez szukania dokładnej wielkości) */
   ps.style.setProperty('--bsk',kk);fits(lo);
   host.classList.remove('measure');return host;
 }
@@ -4312,8 +4349,18 @@ const depPiece=(M,vi)=>(hideDepot&&M.vdp&&M.vdp[vi])||(M.vtech&&M.vtech[vi]&&!st
 function loadMapData(){const a=areaNow();if(MAP._ldp&&MAP._lda===a)return MAP._ldp;MAP._lda=a;const P=MAP._ldp=loadMapData0();P.then(()=>{if(MAP._ldp===P)MAP._ldp=null},()=>{if(MAP._ldp===P)MAP._ldp=null});return P}
 /* (dane mapy – kilka MB – pobierane w tle chwilę po starcie strony, gdy przeglądarka nic nie robi: pierwsze otwarcie Mapy bez czekania;
     nie przy oszczędzaniu danych ani wolnym łączu) */
-function mapPrefetch(){if(MAP._pf)return;MAP._pf=1;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
-  setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{if(!IDX||MAP.open)return;loadMapData().catch(()=>{})},{timeout:6000})},2500)}
+function mapPrefetch(){if(MAP._pf===city)return;MAP._pf=city;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+  setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{if(!IDX||MAP.open)return;loadMapData().then(mapWarm).catch(()=>{})},{timeout:6000})},2500)}
+/* (przygotowanie mapy w wolnych chwilach: przycięte trasy pociągów, nazwy i symbole przystanków – po kawałku, każdy krok osobno; stan
+   otwartej wcześniej mapy innego miasta bez zmian) */
+function mapWarm(){if(!IDX||!MAP.data||MAP.open||city==='nm'||BIG_AREAS.includes(areaNow())&&!(MAP.areas||{})[areaNow()])return;const run=mapWarm.n=(mapWarm.n||0)+1,C=city;
+  const idle=f=>(window.requestIdleCallback||(g=>setTimeout(g,60)))(()=>{if(run===mapWarm.n&&!MAP.open&&city===C)try{f()}catch(e){}},{timeout:4000});
+  idle(()=>{const R=sections().flatMap(s=>s.lines).filter(r=>MAP.data.routes[r.id]),A=C==='all'||!CITIES[C]?null:[C];let i=0;
+    const step=()=>{const t=performance.now();while(i<R.length&&performance.now()-t<8){const r=R[i++],M=MAP.data.routes[r.id];
+        if(A&&cropOk(r)){if(!M._full)M._full={g:M.g,v:M.v,d:M.d,vr:M.vr,ve:M.ve,vs:M.vs};const cc=M._cc||(M._cc={});if(!(C in cc))cc[C]=cropRoute(M._full,A);}}
+      if(i<R.length)idle(step);else idle(()=>{MAP.routes=sections().flatMap(s=>s.lines);MAP.byId={};MAP.routes.forEach(r=>MAP.byId[r.id]=r);if(MAP.city!==C)MAP.city=null;   /* (mapa narysowana wcześniej dla innego miasta – przy otwarciu rysowana od nowa) */
+        mapCropSync();idle(()=>{mapBounds();buildLabels('l');idle(()=>buildLabels('g'))})})};step()})}
+
 async function loadMapData0(){
   if(!MAP.data){
     if(window.EMBEDDED_DATA&&EMBEDDED_DATA.map)MAP.data=decodeMap(EMBEDDED_DATA.map);
@@ -4402,24 +4449,27 @@ function mapCropMarks(k){if(!MAP.data)return '';const rot=MAP.rot||0,out=[];
     M._ends.forEach(e=>{const a=(e.ang+rot)*Math.PI/180,tx=Math.cos(a)*16,ty=Math.sin(a)*16+5,anc=Math.cos(a)>.35?'start':Math.cos(a)<-.35?'end':'middle';
       out.push(`<g class="mcrop" transform="translate(${e.x.toFixed(3)} ${e.y.toFixed(3)}) scale(${k.toFixed(5)})"><path class="mcropA" d="M5 0 L-11 -8.5 L-11 8.5 Z" transform="rotate(${e.ang.toFixed(1)})" fill="${col}" style="fill:${col}!important;stroke:var(--bg);stroke-width:1.5;vector-effect:none"/><g class="urot" transform="rotate(${(-rot).toFixed(1)})"><text class="mtn mcropT" x="${tx.toFixed(1)}" y="${(Math.abs(Math.sin(a))>.7?(Math.sin(a)>0?ty+8:ty-6):ty).toFixed(1)}" text-anchor="${anc}">${esc(e.dest)}</text></g></g>`)})});
   return out.join('')}
+// zasięg mapy: przystanki w wybranym mieście (1.–99. percentyl, dalekie krańce go nie zmieniają) i – all – wszystkie przebiegi; z pamięci LBLC
+function mapBounds(){const K=lblKey();let c=LBLC.get(K);if(!c||city==='nm')LBLC.set(K,c={});if(c.b!==undefined)return c.b;const vis=visRoutes();
+  const pts=[];vis.forEach(r=>MAP.data.routes[r.id].d.forEach(dd=>dd.forEach(sid=>{const S=IDX.stops[sid];if(S&&(city==='all'||S[4]===city))pts.push(proj(S[2],S[3]))})));
+  if(!pts.length)vis.forEach(r=>routeCoords(r).forEach(c=>c.forEach(p=>pts.push(p))));
+  if(!pts.length)return c.b=null;
+  const q=(a,f)=>a[Math.floor(f*(a.length-1))],xs=Float64Array.from(pts,p=>p[0]).sort(),ys=Float64Array.from(pts,p=>p[1]).sort();
+  const x0=q(xs,.01),x1=q(xs,.99),y0=q(ys,.01),y1=q(ys,.99),pad=Math.max(x1-x0,y1-y0)*.06,B={x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad};
+  // (przesuwanie: do każdego przystanku linii miasta – także poza nim, jak Bardejov, i wiosek na skraju, jak Leluchów; oddalanie jak dotąd)
+  let a=1e9,b=1e9,cc=-1e9,d=-1e9;vis.forEach(r=>routeCoords(r).forEach(L=>L.forEach(p=>{if(p[0]<a)a=p[0];if(p[0]>cc)cc=p[0];if(p[1]<b)b=p[1];if(p[1]>d)d=p[1]})));
+  return c.b={base:B,all:a<cc?{x:Math.min(a,B.x),y:Math.min(b,B.y),w:Math.max(cc,B.x+B.w)-Math.min(a,B.x),h:Math.max(d,B.y+B.h)-Math.min(b,B.y)}:null}}
+const PTS=new WeakMap(),ptsStr=c=>{let t=PTS.get(c);if(!t)PTS.set(c,t=c.map(p=>p[0]+','+p[1]).join(' '));return t};   /* (punkty przebiegu jako napis – raz na przebieg) */
 function drawMap(){
   const svg=document.getElementById('mapSvg');mapCropSync();
   if(MAP.view==='schema'){if(schData()){MAP.drawn='schema';drawSchema()}return}
   MAP.drawn='geo';svg.classList.remove('sch');document.getElementById('schSets').hidden=true;document.querySelectorAll('#mapList .off').forEach(b=>b.classList.remove('off'));
   const vis=visRoutes();
-  // bounds: stops inside the chosen city (1st–99th percentile), so far-away termini do not shrink it
-  const pts=[];vis.forEach(r=>MAP.data.routes[r.id].d.forEach(dd=>dd.forEach(sid=>{const S=IDX.stops[sid];if(S&&(city==='all'||S[4]===city))pts.push(proj(S[2],S[3]))})));
-  if(!pts.length)vis.forEach(r=>routeCoords(r).forEach(c=>c.forEach(p=>pts.push(p))));
-  if(!pts.length){mapMsg('Nie znaleziono tras',{err:true});return}
-  const q=(a,f)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(f*(s.length-1))]};
-  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const x0=q(xs,.01),x1=q(xs,.99),y0=q(ys,.01),y1=q(ys,.99);const pad=Math.max(x1-x0,y1-y0)*.06;
-  MAP.base={x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad};if(!MAP.vb)MAP.vb={...MAP.base};
+  const BD=mapBounds();if(!BD){mapMsg('Nie znaleziono tras',{err:true});return}
+  MAP.base={...BD.base};if(!MAP.vb)MAP.vb={...MAP.base};
   // (otwarcie mapy: widok poza obszarem miasta – np. zapamiętany po przesunięciu wzdłuż kolei do Krakowa – wraca do miasta)
   if(MAP.openFit){MAP.openFit=false;const B=MAP.base,v=MAP.vb,cx=v.x+v.w/2,cy=v.y+v.h/2;if(cx<B.x-B.w*.25||cx>B.x+B.w*1.25||cy<B.y-B.h*.25||cy>B.y+B.h*1.25||v.w>B.w*3)MAP.vb={...B}}
-  // (przesuwanie: do każdego przystanku linii miasta – także poza nim, jak Bardejov, i wiosek na skraju, jak Leluchów; oddalanie jak dotąd)
-  {let a=1e9,b=1e9,c=-1e9,d=-1e9;vis.forEach(r=>routeCoords(r).forEach(cc=>cc.forEach(p=>{if(p[0]<a)a=p[0];if(p[0]>c)c=p[0];if(p[1]<b)b=p[1];if(p[1]>d)d=p[1]})));
-    MAP.baseAll=a<c?{x:Math.min(a,MAP.base.x),y:Math.min(b,MAP.base.y),w:Math.max(c,MAP.base.x+MAP.base.w)-Math.min(a,MAP.base.x),h:Math.max(d,MAP.base.y+MAP.base.h)-Math.min(b,MAP.base.y)}:null}
+  MAP.baseAll=BD.all&&{...BD.all};
   const order={bus:1,night:0,trol:2,repl:2,tram:3,rail:4};
   const sorted=[...vis].sort((a,b)=>(order[a.t]||0)-(order[b.t]||0));
   const parts=['<g id="mapLinesU"></g><g id="mapLines">'];
@@ -4427,10 +4477,10 @@ function drawMap(){
   MAP.par=null;MAP.parK=null;MAP.layKey=null;
   sorted.forEach(r=>{const tt=`<title>${esc(r.n)}: ${esc(r.ends.join(' – '))}</title>`;
     routeCoords(r).forEach((c,ci)=>{if(c.length<2)return;
-      parts.push(`<polyline data-id="${r.id}" data-ci="${ci}" points="${c.map(p=>p[0]+','+p[1]).join(' ')}" style="stroke:${lineColor(r)}" stroke-width="${lineWidth(r)}"${r.t==='night'?' stroke-dasharray="4 3"':''}>${tt}</polyline>`)});
+      parts.push(`<polyline data-id="${r.id}" data-ci="${ci}" style="stroke:${lineColor(r)}" stroke-width="${lineWidth(r)}"${r.t==='night'?' stroke-dasharray="4 3"':''}>${tt}</polyline>`)});
     // variant routes (extensions, short turns, depot runs): shown only while the line is highlighted
     {const M=MAP.data.routes[r.id];(M.v||[]).forEach((c,vi)=>{if(c.length<2||depPiece(M,vi))return;
-      parts.push(`<polyline data-id="${r.id}" data-vi="${vi}" class="var" points="${c.map(p=>p[0]+','+p[1]).join(' ')}" style="stroke:${lineColor(r)}" stroke-width="${lineWidth(r)}">${tt}</polyline>`)})}});
+      parts.push(`<polyline data-id="${r.id}" data-vi="${vi}" class="var" style="stroke:${lineColor(r)}" stroke-width="${lineWidth(r)}">${tt}</polyline>`)})}});
   parts.push('</g><g id="mapHL"></g><g id="mapLabels"></g>');
   svg.innerHTML=parts.join('');buildLabels();applyVB();applyHL();
   // the side-by-side layout is worked out right after the map is shown (it takes a moment in big cities)
@@ -4454,7 +4504,7 @@ const PAR_W=5;   // slot width on screen (px) = a line's width: lines side by si
     brzegach wiązki) */
 function parLayout(vis){const order={rail:0,tram:1,trol:2,bus:3,repl:3,night:4};
   const S=.25,RS=.42,C=.5,L=4,COS=.75,M=4194304;
-  const rs=vis.slice().sort((a,b)=>(order[a.t]??3)-(order[b.t]??3)||a.n.localeCompare(b.n,'pl',{numeric:true}));
+  const rs=vis.slice().sort((a,b)=>(order[a.t]??3)-(order[b.t]??3)||NUM_COL.compare(a.n,b.n));
   const gk=r=>lineColor(r)+(r.t==='night'?'|n':'');const gmap=new Map();const gid=rs.map(r=>{const k=gk(r);if(!gmap.has(k))gmap.set(k,gmap.size);return gmap.get(k)});
   const mc=rs.map(r=>r.t==='rail'||r.cat==='metro'?0:r.cat==='cable'||r.cat==='ferry'?2:1);
   // --- 1) skeleton
@@ -4651,7 +4701,7 @@ function clipLines(force){const v=MAP.vb;if(!v||MAP.view==='schema')return;const
   const inside=W&&v.x>=W.x+v.w*.15&&v.y>=W.y+v.h*.15&&v.x+v.w<=W.x+W.w-v.w*.15&&v.y+v.h<=W.y+W.h-v.h*.15&&W.w<v.w*4;
   if(inside&&!force&&!CLIP.dirty)return;CLIP.dirty=false;
   const win=(inside&&!force)?W:{x:v.x-v.w*.6,y:v.y-v.h*.6,w:v.w*2.2,h:v.h*2.2};CLIP.win=win;const x0=win.x,y0=win.y,x1=win.x+win.w,y1=win.y+win.h,k=unitsPerPx();
-  document.querySelectorAll('#mapLines polyline,#mapLinesU polyline,#mapHL polyline').forEach(pl=>{let e=CLIP.src.get(pl);const cur=pl.getAttribute('points')||'';
+  document.querySelectorAll('#mapLines polyline.on,#mapLinesU polyline,#mapHL polyline').forEach(pl=>{let e=CLIP.src.get(pl);const cur=pl.getAttribute('points')||'';
     if(!e||cur!==e.out){if(cur.length<CLIP.MIN*12){if(e)CLIP.src.delete(pl);return}e={str:cur,f:clipParse(cur),out:null};CLIP.src.set(pl,e)}
     const f=e.f,n=f.length>>1;let a=-1,b=-1;
     for(let i=0;i<n;i++){const x=f[2*i],y=f[2*i+1];if(x>=x0&&x<=x1&&y>=y0&&y<=y1){if(a<0)a=i;b=i}
@@ -4718,6 +4768,10 @@ function previewVB(){if(!MAP.vbC){applyVB();return}
 // ---- background map (OpenStreetMap data from data/base.json, drawn on a canvas under the lines) ----
 const BM_ORDER=[['u','fill','--bm-urban'],['i','fill','--bm-ind'],['g','fill','--bm-green'],['f','fill','--bm-wood'],['b','fill','--bm-beach'],['w','fill','--bm-water'],['bd','fill','--bm-bld'],
   ['ww','stroke','--bm-water',2.2],['r4','stroke','--bm-r4',1.4],['r3','stroke','--bm-r3',2.2],['r2','stroke','--bm-r2',3],['r1','stroke','--bm-r1',3.6],['tm','stroke','--bm-tram',1.1],['rl','stroke','--bm-rail',1.4]];
+/* (własny podkład – kilka MB i rysowanie ścieżek – pobierany dopiero, gdy jest potrzebny: wybrany tOSM albo kafelki niedostępne; wcześniej wczytywany przy każdym
+   otwarciu mapy, choć na ekranie były kafelki) */
+const baseOwn=()=>(MAP.bgK||mapBaseGet())==='tosm'||TILES.bad>6&&!TILES.ok;
+function baseLazy(cb){if(MAP._bmW)return;MAP._bmW=1;loadBase().then(()=>{MAP._bmW=0;cb()},()=>{MAP._bmW=0})}
 async function loadBase(){
   // one background file per area: the Tricity, or Krynica-Zdrój with Muszyna
   const key=baseArea();MAP.bmc=MAP.bmc||{};MAP.bmp=MAP.bmp||{};
@@ -4857,7 +4911,7 @@ function drawBase(){
   ctx.setTransform(dpr/s,0,0,dpr/s,-ox*dpr/s,-oy*dpr/s);ctx.lineJoin='round';ctx.lineCap='round';
   const cs=getComputedStyle(document.documentElement);const zoomK=Math.min(1.6,Math.max(.55,.05/s));   // roads get a little wider when zoomed in
   if(cv.style.filter)cv.style.filter='';
-  if(!MAP.bm)return;   // (kafelki – tlUpdate; tu tylko własny podkład, gdy kafelków nie da się wczytać)   // OpenStreetMap tiles; the drawn outline of streets only if they cannot be loaded
+  if(!MAP.bm||MAP.bmc[baseArea()]!==MAP.bm){baseLazy(()=>{if(MAP.open)drawBase()});if(!MAP.bm||MAP.bmc[baseArea()])return}   // (kafelki – tlUpdate; tu tylko własny podkład, gdy kafelków nie da się wczytać)   // OpenStreetMap tiles; the drawn outline of streets only if they cannot be loaded
   if(s<.02)bmBuildings();   /* (budynki: osobny plik, pobierany przy pierwszym dużym przybliżeniu) */
   BM_ORDER.forEach(([k,how,tok,w])=>{const p=MAP.bm[k];if(!p)return;
     if(k==='bd'&&s>.02)return;            // (zarysy budynków tylko przy dużym przybliżeniu)
@@ -5019,7 +5073,6 @@ function schCurve(A,B){   // smooth link from end A to end B: each line keeps it
 }
 const SCH_LOOPS=[['Nowy Port Zajezdnia','Władysława IV']];
 const BUN={G:{c:'var(--chip-grey)',f:'var(--chip-grey-fg)'},N:{c:'var(--night)',f:'var(--night-fg)'}};
-const NUM_COL=new Intl.Collator('pl',{numeric:true}),numSort=(a,b)=>NUM_COL.compare(a,b);   /* (jeden Collator – localeCompare z opcjami tworzył go przy każdym porównaniu) */
 function drawSchema(){
   const svg=document.getElementById('mapSvg');const set=schSet();const G=schGraph(set);const gk=city+'|'+set.id+'|'+!!(MAP.night&&set.gn)+(MAP.night&&MAP.nOnly?'|n':'');
   SCH.k=SCH.k||1;SG.gap=SG0.gap*SCH.k;SG.w=SG0.w*SCH.k;
@@ -5249,17 +5302,22 @@ async function setMapView(vw){if(SCHEMA_OFF&&vw==='schema')vw='osm';
   mapViewsMark();
   const area=document.querySelector('.mapArea');area.classList.toggle('osm',vw==='osm');area.classList.toggle('schema',vw==='schema');
   document.getElementById('mapAttr').hidden=vw!=='osm';document.getElementById('cartoAttr').hidden=!CARTO_KEY||!!MAP.orto||MAP.bgK==='tosm';MAP.attrK='';
-  if(vw==='osm'){try{await loadBase()}catch(e){mapMsg('Nie udało się wczytać podkładu mapy',{err:true})}}
+  if(vw==='osm'&&baseOwn()){try{await loadBase()}catch(e){mapMsg('Nie udało się wczytać podkładu mapy',{err:true})}}
   if(vw==='schema'){await showSchema();return}
   hideSchema();drawBase();
 }
+/* (kliknięcie na liście linii: zaznaczenie widać od razu, przeliczenie mapy – przy całej kategorii kilkaset linii – zaraz po narysowaniu tej klatki) */
+let _hlR=0;function hlSoon(){document.querySelectorAll('#mapList [data-hl]').forEach(b=>b.classList.toggle('on',MAP.hl.has(b.dataset.hl)));cancelAnimationFrame(_hlR);clearTimeout(hlSoon.t);
+  const go=()=>{cancelAnimationFrame(_hlR);clearTimeout(hlSoon.t);if(MAP.data&&MAP.vb)applyHL()};_hlR=requestAnimationFrame(()=>{_hlR=requestAnimationFrame(go)});hlSoon.t=setTimeout(go,250)}
 function applyHL(){if(MAP.drawn==='geo'&&!applyHL.in&&mapCropSync()){applyHL.in=true;try{drawMap()}finally{applyHL.in=false}return}if(typeof VEH!=='undefined'&&VEH.on)setTimeout(drawVehs,0);
   const svg=document.getElementById('mapSvg');const any=MAP.hl.size>0;updateVarPanel();if(MAP.view==='schema')schVariant();
   svg.querySelectorAll('#schLines path[data-id],#schOver path[data-id],#schLab .tb').forEach(pl=>{const on=MAP.hl.has(pl.dataset.id);pl.classList.toggle('dim',any&&!on);pl.classList.toggle('on',on)});
   svg.querySelectorAll('#schLines path.bun,#schOver path.bun').forEach(pl=>pl.classList.toggle('dim',any));
   svg.querySelectorAll('#schLab .bl').forEach(t=>t.classList.toggle('dim',any&&!t.dataset.ids.split(' ').some(i=>MAP.hl.has(i))));
   const sg=svg.querySelector('#schLines');if(sg)svg.querySelectorAll('#schLines path.on').forEach(pl=>sg.appendChild(pl));
-  svg.querySelectorAll('#mapLines polyline').forEach(pl=>{const on=MAP.hl.has(pl.dataset.id);pl.classList.toggle('dim',any&&!on);pl.classList.toggle('on',on)});
+  /* (punkty przebiegu wpisywane dopiero zaznaczonej linii – pozostałych (setki, w sumie kilka MB) i tak nie widać) */
+  svg.querySelectorAll('#mapLines polyline').forEach(pl=>{const on=MAP.hl.has(pl.dataset.id);if(on&&!pl._pt){const M=MAP.data.routes[pl.dataset.id],c=M&&(pl.dataset.ci!=null?M.g[+pl.dataset.ci]:(M.v||[])[+pl.dataset.vi]);if(c){pl._pt=1;pl.setAttribute('points',ptsStr(c))}}
+    pl.classList.toggle('dim',any&&!on);pl.classList.toggle('on',on)});if(any){CLIP.dirty=true;clipSoon()}
   const g=svg.querySelector('#mapLines');if(g)svg.querySelectorAll('#mapLines polyline.on').forEach(pl=>g.appendChild(pl));
   if(MAP.drawn==='geo'&&MAP.view!=='schema'){const k=[...MAP.hl].sort().join(',');if(k!==MAP.layKey){MAP.layKey=k;relayout()}else renderLabels()}else renderLabels();
   document.querySelectorAll('#mapList [data-hl]').forEach(b=>b.classList.toggle('on',MAP.hl.has(b.dataset.hl)));
@@ -5275,7 +5333,13 @@ function mapSvgWH(){const el=document.getElementById('mapSvg'),r=elWH(el);const 
      narysowane od nowa; wcześniej część mapy, która się odsłoniła, była bez przystanków, dopóki nie przesunęło się mapy) */
   if(o&&!o.on)o.on=()=>{clearTimeout(o.rt);o.rt=setTimeout(()=>{if(MAP.vb&&el.isConnected&&el.getClientRects().length){applyVB();renderLabels()}},60)};return r}
 function unitsPerPx(){const v=MAP.vb,[w,h]=mapSvgWH();return Math.max(v.w/w,v.h/h)}
-function buildLabels(){
+/* (nazwy i symbole przystanków zależą tylko od miasta, widocznych linii i przycięcia pociągów – liczone raz i pamiętane; mapWarm liczy je w wolnej chwili,
+   zanim mapa zostanie otwarta) */
+const LBLC=new Map();
+function lblKey(){return [city,hideDepot?1:0,MAP.night?1:0,MAP.nOnly?1:0,MAP.view==='schema'?1:0,MAP.nRailC||'',IDX.generated,IDX.routes.length,MAP.routes.length,Object.keys(MAP.areas||{}).join(),MAP.routes.filter(r=>cropOk(r)&&MAP.data.routes[r.id]&&MAP.data.routes[r.id]._cropC).map(r=>r.id).join()].join('|')}
+function buildLabels(part){if(city==='nm'){buildLabels0();buildStopSyms();return}const k=lblKey();let c=LBLC.get(k);if(!c){LBLC.set(k,c={});if(LBLC.size>6)LBLC.delete(LBLC.keys().next().value)}
+  if(part!=='g'){if(!c.l){buildLabels0();c.l=MAP.labels}MAP.labels=c.l}if(part!=='l'){if(!c.g){buildStopSyms();c.g=MAP.stopG}MAP.stopG=c.g}}
+function buildLabels0(){
   const st={};const D=MAP.data.routes;
   const cl=S=>{const [x,y]=proj(S[2],S[3]);const list=st[S[0]]||(st[S[0]]=[]);
     // same name is one stop only when the poles are close together (names repeat across cities)
@@ -5292,8 +5356,7 @@ function buildLabels(){
     const vadd=sid=>{const S=IDX.stops[sid];if(!S||(hideDepot&&M.dpS&&M.dpS.has(sid)))return null;const o=cl(S);if(!o.lines.has(r.id))o.vlines.add(r.id);if(!o.snap[r.id]&&M.sn[sid])o.snap[r.id]=M.sn[sid];return o};
     (M.vs||[]).forEach(vadd);
     M.ve.forEach(sid=>{const o=vadd(sid);if(o)o.vterm.add(r)})});
-  buildStopSyms();
-  const srt=a=>[...a].sort((a,b)=>a.n.length-b.n.length||a.n.localeCompare(b.n,'pl',{numeric:true}));
+  const srt=a=>[...a].sort((a,b)=>a.n.length-b.n.length||NUM_COL.compare(a.n,b.n));
   MAP.labels=Object.entries(st).flatMap(([name,list])=>list.filter(o=>o.lines.size||o.vlines.size).map(o=>{
     // default position: the busiest line's point on its own drawing
     const ids=[...(o.lines.size?o.lines:o.vlines)].filter(id=>o.snap[id]);const best=ids.sort((a,b)=>lineWidth(MAP.byId[b])-lineWidth(MAP.byId[a]))[0];
@@ -5325,7 +5388,7 @@ function buildStopSyms(){const D=MAP.data.routes;const poles=new Map();
   // two poles with the same number (data of two operators) are one
   MAP.stopG=[...byName.values()].flat().map(g=>{const pm=new Map();g.ps.forEach(p=>{const k=([...p.rs].every(r=>r.t==='rail')?'R':'')+(p.pole||p.id);   // (a station's platform never joins a street stop's pole of the same letter)
     const o=pm.get(k);if(o){p.rs.forEach(r=>o.rs.add(r));o.n=(o.n||1)+1;o.xy=[(o.xy[0]+p.xy[0])/2,(o.xy[1]+p.xy[1])/2]}else pm.set(k,{...p,rs:new Set(p.rs)})});
-    const ps=[...pm.values()].sort((a,b)=>a.pole.localeCompare(b.pole,'pl',{numeric:true}));ps.forEach(p=>{p.sy=symsOf([...p.rs]);p.rail=[...p.rs].every(r=>r.t==='rail')});
+    const ps=[...pm.values()].sort((a,b)=>NUM_COL.compare(a.pole,b.pole));ps.forEach(p=>{p.sy=symsOf([...p.rs]);p.rail=[...p.rs].every(r=>r.t==='rail')});
     const all=new Set();ps.forEach(p=>p.rs.forEach(r=>all.add(r)));
     return {name:g.name,ps,x:ps.reduce((a,p)=>a+p.xy[0],0)/ps.length,y:ps.reduce((a,p)=>a+p.xy[1],0)/ps.length,sy:symsOf([...all]),
       pri:all.size+[...all].filter(r=>r.t==='rail'||r.t==='tram').length*4,rail:ps.every(p=>p.rail)}});
@@ -5339,7 +5402,7 @@ function buildStopSyms(){const D=MAP.data.routes;const poles=new Map();
     const main=near.slice().sort((a,b)=>b.pri-a.pri)[0];
     out.push({name:main.name,ps,subs:members,x:ps.reduce((a,p)=>a+p.xy[0],0)/ps.length,y:ps.reduce((a,p)=>a+p.xy[1],0)/ps.length,sy:symsOf([...all]),pri:members.reduce((a,m)=>a+m.pri,0)})});
   subs.forEach(g=>{if(!used.has(g))out.push(g)});
-  out.forEach(g=>{const X=g.ps.map(p=>p.xy[0]),Y=g.ps.map(p=>p.xy[1]);g.bb=[Math.min(g.x,...X),Math.min(g.y,...Y),Math.max(g.x,...X),Math.max(g.y,...Y)]});   /* (zasięg peronów zespołu – do wyboru przystanków w kadrze) */
+  out.forEach((g,i)=>{g.gi=i;const X=g.ps.map(p=>p.xy[0]),Y=g.ps.map(p=>p.xy[1]);g.bb=[Math.min(g.x,...X),Math.min(g.y,...Y),Math.max(g.x,...X),Math.max(g.y,...Y)]});   /* (zasięg peronów zespołu – do wyboru przystanków w kadrze) */
   MAP.stopG=out}
 // the words of a stop name that identify it (city names, PKP, SKM, Dworzec, nádraží … left out; the first six letters)
 const STOPW=new Set(['gdansk','gdynia','sopot','warszawa','krakow','praha','poznan','lodz','bydgoszcz','pkp','skm','pkm','ska','dworzec','nadrazi','stacja','zastavka','wkd','glowna']);
@@ -5495,7 +5558,7 @@ function renderStopSyms(g,k,v){const LY=symLayers(g);
   if(split)each=true;   /* perony osobno – każdy peron z nazwą i numerem (wszystkie etykiety, nie tylko pierwsza z zespołu) */
   // the signs: one per stop (with its neighbours of other kinds) when zoomed out; close up every platform, a station as one
   const U=[];
-  vis.forEach(G=>{const gi=MAP.stopG.indexOf(G);
+  vis.forEach(G=>{const gi=G.gi;
     if(!split){U.push({x:G.x,y:G.y,sy:G.sy,pole:G.ps.length===1&&!G.ps[0].rail?G.ps[0].pole:'',name:G.name,gi,G,first:true,m:G.subs&&G.subs.length>1});return}
     G.subs.forEach(sb=>{const rp=sb.ps.filter(p=>p.rail),op=sb.ps.filter(p=>!p.rail);let f=true;
       op.forEach(p=>{U.push({x:p.xy[0],y:p.xy[1],sy:p.sy,pole:sb.ps.length>1||op.length>1?p.pole:p.pole,name:sb.name,gi,G,first:f});f=false});
@@ -5752,7 +5815,7 @@ function updateVarPanel(){
   [...MAP.hl].forEach(id=>{if(!(id in MAP.varOf))MAP.varOf[id]='main';else if(!tools&&MAP.varOf[id]==null)MAP.varOf[id]='main'});
   MAP.lastId=[...MAP.hl].pop()||null;
   const ids=MAP.stopHL?[]:[...MAP.hl].filter(id=>MAP.byId[id]).filter(id=>lineLets(id).length||dirAvail(id)&&lineDirs(id).length>1);
-  if(!ids.length||!tools&&MAP.combo&&MAP.combo===[...MAP.hl].sort().join()){box.hidden=true;box.innerHTML='';return}
+  if(!ids.length||!tools&&MAP.hl.size>12||!tools&&MAP.combo&&MAP.combo===[...MAP.hl].sort().join()){/* (cała kategoria zaznaczona naraz: bez panelu wariantów jednej, przypadkowej linii) */box.hidden=true;box.innerHTML='';return}
   // with the tools and several lines: all of them in a list that folds away; otherwise the line chosen last
   const list=tools&&ids.length>1?ids.slice().reverse():[ids.includes(MAP.lastId)?MAP.lastId:ids[ids.length-1]];
   box.innerHTML=(list.length>1?`<button type="button" class="varFold" aria-expanded="${!MAP.varFold}">Warianty linii (${list.length}) ${MAP.varFold?'▾':'▴'}</button>`:'')+
@@ -5859,7 +5922,7 @@ function renderLabels(){if(!MAP.vb)return;
   const add=b=>cells(b,c=>{const l=grid.get(c);l?l.push(b):grid.set(c,[b])});
   items.forEach(it=>{[it.sx,it.sy]=scr(it.X,it.Y);const r=it.isT?8:6;it.rc=MAP.stopHL&&it.L.name===MAP.stopHL&&it.pp&&it.pp.length?stopRect(it,k):null;it.rk=it.rc&&ra?stopRect(it,k,ra):it.rc;
     if(it.rc){const b=it.rk.bb;add([it.sx+b[0]-2,it.sy+b[1]-2,it.sx+b[2]+2,it.sy+b[3]+2])}else add([it.sx-r,it.sy-r,it.sx+r,it.sy+r])});   /* (prostokąt dotkniętego przystanku zajmuje miejsce – nazwa obok niego) */
-  const out=[];
+  const out=[],crowd=MAP.hl.size>6&&!MAP.stopHL;
   items.forEach(it=>{
     const {L,mine,isT,term,vterm}=it;
     // marker colour: the selected line, or the only line here, otherwise neutral
@@ -5879,7 +5942,9 @@ function renderLabels(){if(!MAP.vb)return;
     // (mapa pojazdów: przystanki trasy jako zwykłe kropki, bez nazw – nazwy tylko na krańcach)
     if(typeof VEH!=='undefined'&&VEH.on&&!isT){out.push(`<g transform="translate(${it.X.toFixed(2)} ${it.Y.toFixed(2)}) scale(${k.toFixed(5)})"><title>${esc(L.name)}</title><circle r="3.2" style="fill:${col};stroke:#fff;stroke-width:1.2"/></g>`);return}
     // label block: name, plus a row of line symbols at termini; try right, left, above, below
-    const tw=TW(L.name,isT),bw=[...term,...vterm].reduce((a,r)=>a+badgeW(r)+4,0)-4,w=Math.max(tw,isT?bw:0),hgt=isT?46:17,gap=isT?11:9;
+    /* (wiele linii kończących na jednym przystanku: znaki w kilku rzędach, najwyżej ~8 w rzędzie – jeden rząd 20 znaków ciągnął się przez pół mapy) */
+    const BR=[[]],bws=[0];if(isT)[...term.map(r=>[r,false]),...vterm.map(r=>[r,true])].forEach(q=>{const z=badgeW(q[0])+4;let i=BR.length-1;if(BR[i].length&&bws[i]+z>268){BR.push([]);bws.push(0);i++}BR[i].push(q);bws[i]+=z});
+    const tw=TW(L.name,isT),bw=Math.max(...bws)-4,w=Math.max(tw,isT?bw:0),hgt=isT?46+(BR.length-1)*28:17,gap=isT?11:9;
     /* (dotknięty przystanek: nazwa obok prostokąta – na prawo/lewo od jego końca, nad nim albo pod nim, nigdy na nim) */
     /* (…na przedłużeniu prostokąta, za krawędzią wiązki – przy wiązce poziomej nad/pod prostokątem, przy pionowej z prawej/lewej; nie na liniach) */
     const cand=it.rc?(g=>{const m=6,b=g.bb,e1=[g.cx+g.nx*g.len/2,g.cy+g.ny*g.len/2],e2=[g.cx-g.nx*g.len/2,g.cy-g.ny*g.len/2];
@@ -5890,12 +5955,12 @@ function renderLabels(){if(!MAP.vb)return;
     let pos=null;const ord=prev.has(L)&&L.pc?[cand[L.pc],...cand].filter(Boolean):cand;   /* (najpierw dotychczasowe miejsce – nazwa nie przeskakuje bez potrzeby) */
     for(const c of ord){const b=[it.sx+c[0]-2,it.sy+c[1]-1,it.sx+c[0]+w+2,it.sy+c[1]+hgt+1];if(!hit(b)){pos=c;add(b);break}}
     // no free place: the label waits for a closer zoom (a selected line's terminus always keeps it)
-    if(!pos&&term.length&&sel){pos=cand[0];add([it.sx+pos[0]-2,it.sy+pos[1]-1,it.sx+pos[0]+w+2,it.sy+pos[1]+hgt+1])}   /* (kraniec trasy podstawowej zawsze; samego wariantu – gdy jest miejsce) */
+    if(!pos&&term.length&&sel&&!crowd){pos=cand[0];add([it.sx+pos[0]-2,it.sy+pos[1]-1,it.sx+pos[0]+w+2,it.sy+pos[1]+hgt+1])}   /* (kraniec trasy podstawowej zawsze; samego wariantu – gdy jest miejsce; przy wielu zaznaczonych liniach – np. całej kategorii – też tylko, gdy jest miejsce, inaczej nazwy i znaki leżały jedne na drugich) */
     let inner=mark;
     if(pos){L.pc=cand.indexOf(pos);MAP.shownLab.add(L);const [bx,by]=pos;
       inner+=`<g class="urot" transform="${(urot||' rotate(0)').trim()}">`;
       inner+=`<text x="${bx.toFixed(1)}" y="${(by+(isT?15:13)).toFixed(1)}" class="${isT?'mtn':'msn'}">${esc(L.name)}</text>`;
-      if(isT){let x=bx;term.forEach(r=>{inner+=badge(r,x,by+20,false);x+=badgeW(r)+4});vterm.forEach(r=>{inner+=badge(r,x,by+20,true);x+=badgeW(r)+4})}
+      if(isT)BR.forEach((row,ri)=>{let x=bx;row.forEach(([r,vt])=>{inner+=badge(r,x,by+20+ri*28,vt);x+=badgeW(r)+4})});
       inner+='</g>'}
     out.push(`<g transform="translate(${it.X.toFixed(2)} ${it.Y.toFixed(2)}) scale(${k.toFixed(5)})"${isT?' class="lt"':''}><title>${esc(L.name)}</title>${inner}</g>`)});
   // numbers of the lines along a common stretch of one colour (lines drawn as one): one label per stretch every ~280 px
@@ -5923,11 +5988,11 @@ function renderMapList(secs){
   secs.forEach(s=>{if(s.icon==='night'&&!MAP.night)return;const h=document.createElement('div');h.className='mlh';h.textContent=s.name;h.setAttribute('role','button');h.tabIndex=0;h.title='Pokaż wszystkie linie: '+s.name;
     // the heading shows all the lines of the group on the map (others stay); clicked again, it takes them off
     const tg=()=>{if(MAP.stopHL){MAP.stopHL=null;MAP.hl.clear();closeStopPop(true)}const ids=s.lines.map(r=>r.id).filter(id=>MAP.data&&MAP.data.routes[id]);const all=ids.length&&ids.every(id=>MAP.hl.has(id));
-      ids.forEach(id=>all?MAP.hl.delete(id):MAP.hl.add(id));applyHL()};
+      ids.forEach(id=>all?MAP.hl.delete(id):MAP.hl.add(id));hlSoon()};
     h.onclick=tg;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};box.appendChild(h);
     const c=document.createElement('div');c.className=mode==='list'?'mlc mll':'mlc';
     s.lines.forEach(r=>{const el=chip(r,'small',true);el.dataset.hl=r.id;el.setAttribute('role','button');el.tabIndex=0;el.title='Podświetl linię '+r.n;
-      const t=()=>{if(MAP.stopHL){MAP.stopHL=null;MAP.hl.clear();closeStopPop(true)}if(MAP.hl.has(r.id))MAP.hl.delete(r.id);else{MAP.hl.add(r.id);mapFitIfOut(r.id)}applyHL()};
+      const t=()=>{if(MAP.stopHL){MAP.stopHL=null;MAP.hl.clear();closeStopPop(true)}if(MAP.hl.has(r.id))MAP.hl.delete(r.id);else{MAP.hl.add(r.id);mapFitIfOut(r.id)}hlSoon()};
       el.onclick=t;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}};
       if(mode==='list'){const row=document.createElement('div');row.className='mlr';const tx=document.createElement('span');tx.textContent=r.ends.join(' – ');tx.onclick=t;row.append(el,tx);c.appendChild(row)}
       else c.appendChild(el)});
@@ -6796,7 +6861,7 @@ function gdTrLoad(sid){if(GD_TR[sid])return GD_TR[sid];const S=IDX.stops[sid];
 function gdTransfers(sid,r,tAt){const E=gdTrLoad(sid);if(!E.ok)return '';const seen=new Set();
   const grp=x=>x.t==='tram'?0:x.t==='rail'?1:/^\d/.test(x.n)?3:2;
   return E.list.filter(({r:x,T})=>x.n!==r.n&&T.some(t=>t>=tAt-5&&t<=tAt+45)&&!seen.has(x.n)&&seen.add(x.n))
-    .sort((a,b)=>grp(a.r)-grp(b.r)||a.r.n.localeCompare(b.r.n,'pl',{numeric:true})).map(({r:x})=>chip(x,'small'+(String(x.n).length===1?' one':''),true).outerHTML).join('')}
+    .sort((a,b)=>grp(a.r)-grp(b.r)||NUM_COL.compare(a.r.n,b.r.n)).map(({r:x})=>chip(x,'small'+(String(x.n).length===1?' one':''),true).outerHTML).join('')}
 // a small departure board under the next stop: the next departures of other lines from it and from the stops within 200 m of
 // it, after the ride gets there (a stop of another name: its name with the pole)
 const GD_BRD={};
@@ -6860,7 +6925,7 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
     const tst=!!R.tst,EB=GD_BRD[(tst?'t|':'')+own],LST=(EB&&EB.list)||[];
     {const seen=new Set(cplx.map(c=>c[0]));LST.forEach(d=>{if(d.sid&&!seen.has(d.sid)&&IDX.stops[d.sid]){seen.add(d.sid);cplx.push([d.sid,IDX.stops[d.sid]])}})}
     nowM=tst?R.simM:(Date.now()-new Date().setHours(0,0,0,0))/60000;
-    const ord=(a,b)=>String(a.n).localeCompare(String(b.n),'pl',{numeric:true});
+    const ord=(a,b)=>NUM_COL.compare(String(a.n),String(b.n));
     // tylko przystanki z odjazdami w najbliższym czasie (i własny); linie z kierunkami (do widoku bez tablic)
     PV=cplx.map(([k,X])=>{const D=LST.filter(d=>d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+90).sort((a,b)=>a.t-b.t),Ls=[],LH=[];
       LST.forEach(d=>{if(d.sid!==k||d.t<nowM-.5||d.t>nowM+120)return;if(!Ls.some(r=>r.n===d.r.n))Ls.push(d.r);if(!LH.some(x=>x.r.n===d.r.n&&x.h===d.head))LH.push({r:d.r,h:d.head||''})});
@@ -7239,7 +7304,7 @@ function vehPickOut(e){if(!e.target.closest('#vehPick'))vehPickClose()}
 function vehPickKey(e){if(e.key==='Escape'){e.stopPropagation();vehPickClose()}}
 function vehPick(L,e){vehPickClose();const svg=document.getElementById('mapSvg'),host=svg.parentElement;const P=document.createElement('div');P.id='vehPick';P.className='vehPick';P.setAttribute('role','menu');
   const ul=document.createElement('ul');
-  L.slice().sort((a,b)=>String(a.r.n).localeCompare(String(b.r.n),'pl',{numeric:true})||String(a.v.head||'').localeCompare(String(b.v.head||''),'pl')).forEach(it=>{
+  L.slice().sort((a,b)=>NUM_COL.compare(String(a.r.n),String(b.r.n))||String(a.v.head||'').localeCompare(String(b.v.head||''),'pl')).forEach(it=>{
     const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');
     b.append(chip(it.r,'small',true));const h=document.createElement('span');h.className='vpH';h.textContent=it.v.head||'';b.append(h);
     if(it.v.label){const n=document.createElement('small');n.textContent=it.v.label;b.append(n)}
@@ -8817,7 +8882,7 @@ function depChips(){const box=document.getElementById('depChips');box.replaceChi
     const rm=document.createElement('button');rm.type='button';rm.className='rm';rm.textContent='×';rm.setAttribute('aria-label','Usuń '+st.n);
     rm.onclick=()=>{const L=depStops(DEP.editP);L.splice(L.indexOf(st),1);depChips();depSearch();depChanged(true)};c.append(rm);box.append(c)})}
 function depLinesTable(){const tb=document.getElementById('depLinesB');tb.replaceChildren();
-  const rs=[...new Map([...DEP.data[0],...DEP.data[1]].map(d=>[d.r.id,d.r])).values()].sort((a,b)=>a.n.localeCompare(b.n,'pl',{numeric:true}));
+  const rs=[...new Map([...DEP.data[0],...DEP.data[1]].map(d=>[d.r.id,d.r])).values()].sort((a,b)=>NUM_COL.compare(a.n,b.n));
   if(!rs.length){tb.innerHTML='<tr><td colspan="6" class="depNote">Najpierw wybierz przystanek.</td></tr>';return}
   rs.forEach(r=>{const st=depStyle(r);const tr=document.createElement('tr');const td=()=>document.createElement('td');
     const t1=td();t1.textContent=r.n;const t2=td();const sel=document.createElement('select');sel.innerHTML='<option value="circle">Koło</option><option value="rect">Prostokąt</option>';sel.value=st.shape;t2.append(sel);
@@ -9024,7 +9089,7 @@ function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(c
     // (śledzony kurs innego miasta: śledzenie przerwane, otwiera się mapa z pojazdami wybranego miasta)
     if(RUN.d){closeRun();try{localStorage.setItem('zi.mapVeh','1')}catch(e){}}if(VEH.on)vehMode(false,true);
     MAP.vb=null;MAP.vbs=null;openMap();return}
-  if(location.hash)location.hash='';else if(IDX)renderBoard()}
+  if(location.hash)location.hash='';else if(IDX)renderBoard();try{packsPrefetch();mapPrefetch()}catch(e){}}
 (()=>{const btn=document.getElementById('cityBtn'),menu=document.getElementById('cityMenu');
   // okno wyboru miasta: zakładki krajów, w nich miasta według województw / krajów związkowych / regionów
   const tabs=[...menu.querySelectorAll('.cmTabs [data-cty]')],grp=[...menu.querySelectorAll('.cmBody .cmg')];
@@ -9233,7 +9298,7 @@ async function renderStopPage(name,pole,town){
   const inT=S=>!town||S[4]===town||S[4]==='oth';
   if(town)R=R.filter(r=>{const L=LS.get(r.id);return L&&L.dirs.some(d=>d.stops.some(s=>{const S=IDX.stops[s[0]];return S&&S[0]===name&&inT(S)}))});
   const poleSet=new Set();for(const r of R){const L=LS.get(r.id);if(!L)continue;L.dirs.forEach(d=>d.stops.forEach(s=>{const S=IDX.stops[s[0]];if(S&&S[0]===name&&S[1]&&inT(S))poleSet.add(S[1])}))}
-  const poles=[...poleSet].sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));
+  const poles=[...poleSet].sort((a,b)=>NUM_COL.compare(a,b));
   // the chosen platforms (several may be chosen: "01,03" in the address)
   const PS=new Set(String(pole||'').split(',').filter(p=>poles.includes(p)));pole=[...PS].join(',');const inP=pl=>!PS.size||PS.has(pl);
   app.innerHTML=`<h1 class="boardH spHead">${esc(name)}${town&&city==='all'?' <span class="spTown">'+esc(CITIES[town][0])+'</span>':''}${pole?' <span class="spPole">'+POLE+esc([...PS].join(', '))+'</span>':''}<button type="button" class="btn spMapBtn" data-focusn="${esc(name)}" data-focusp="${esc(pole||'')}" title="Pokaż na mapie" aria-label="Pokaż na mapie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 1 6.5 6.5c0 4.8-6.5 12.5-6.5 12.5S5.5 13.8 5.5 9A6.5 6.5 0 0 1 12 2.5z"/><circle cx="12" cy="9" r="2.3" fill="currentColor" stroke="none"/></svg></button></h1>
@@ -9244,7 +9309,7 @@ async function renderStopPage(name,pole,town){
    <div class="stopPage spV2"><div class="spMain"><h2 class="spH">Odjazdy z przystanku</h2><div id="spAllBox"><p class="ldSm">Wczytywanie…</p></div></div>
     <aside class="spSide"><div class="miniBoard spNext"><h3>Najbliższe odjazdy</h3><div id="spBoard"><p class="ldSm">Wczytywanie…</p></div><p id="spSrc"></p></div>
      <div class="spLinesW" hidden><h2 class="spH">Linie na przystanku</h2><ul class="spLines" id="spLines"><li class="ldSm">Wczytywanie…</li></ul></div></aside></div>`;
-  const items=[];
+  const HEAD0=app.querySelector('.spHead'),items=[];
   for(const r of R){const L=LS.get(r.id);if(!L)continue;
     const dirs=[];L.dirs.forEach((d,di)=>{const si=d.stops.findIndex((s,k)=>sName(s[0])===name&&inP((IDX.stops[s[0]]||[])[1]||'')&&d.pats.some(p=>p.indexOf(k)>=0&&p.indexOf(k)<p.length-1));
       if(si>=0)dirs.push({di,si,head:d.head})});
@@ -9261,7 +9326,7 @@ async function renderStopPage(name,pole,town){
   // filters: platform (changes the page), direction, single lines, date
   const F={dirs:new Set(),lines:new Set(),ds:''};
   const pk=v=>'#s'+encodeURIComponent(name)+(v||town?'|'+encodeURIComponent(v||''):'')+(town&&city==='all'?'|'+town:'');
-  const ps=document.getElementById('spPoleSel');if(ps)msel(ps,poles.map(p=>({v:p,t:p})),PS,'Wszystkie perony',sel=>{location.hash=pk([...sel].sort((a,b)=>a.localeCompare(b,'pl',{numeric:true})).join(','))});
+  const ps=document.getElementById('spPoleSel');if(ps)msel(ps,poles.map(p=>({v:p,t:p})),PS,'Wszystkie perony',sel=>{location.hash=pk([...sel].sort((a,b)=>NUM_COL.compare(a,b)).join(','))});
   const heads=[...new Set(items.flatMap(x=>x.dirs.map(d=>d.head)))].sort((a,b)=>a.localeCompare(b,'pl'));
   const dsel=document.getElementById('spDirSel');msel(dsel,heads.map(h=>({v:h,t:h})),F.dirs,'Wszystkie kierunki',()=>redraw());
   const lsel=document.getElementById('spLineSel');
@@ -9292,12 +9357,16 @@ async function renderStopPage(name,pole,town){
        (content-visibility); jednakowa szerokość kolumny znaków – z pomiaru; bez zmian – nic nie jest rysowane) */
     const cw=SPL.cw||(SPL.cw=(()=>{const q=document.createElement('div');q.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';q.innerHTML=items.map(x=>chH(x.r)).join('');box.appendChild(q);const w=Math.max(46,...[...q.children].map(e=>e.offsetWidth));q.remove();return w})());
     const row=d=>{const past=today&&d.t<tt.min-.5,lt=past?late(d):null;return `<tr class="${past&&!lt?'past':''}"><td class="t">${hm(d.t)}${lt?` <small class="spLate">+${Math.round(lt.t-d.t)}</small>`:''}</td><td>${chH(d.r)}</td><td>${esc(d.head)}</td>${poles.length>1&&PS.size!==1?`<td class="pl">${d.pole?POLE+esc(d.pole):''}</td>`:''}</tr>`};
-    let html='';for(let i=0;i<a.length;i+=60)html+=`<div class="spPart" style="--n:${Math.min(60,a.length-i)}"><table class="spTable"><tbody>${a.slice(i,i+60).map(row).join('')}</tbody></table></div>`;
-    if(!a.length)html='<p class="hint">Brak odjazdów dla wybranych ustawień.</p>';if(SPL.html!==html||!box.firstElementChild){SPL.html=html;box.style.setProperty('--spCw',cw+'px');box.innerHTML=html}
+    const part=i=>`<div class="spPart" style="--n:${Math.min(60,a.length-i)}"><table class="spTable"><tbody>${a.slice(i,i+60).map(row).join('')}</tbody></table></div>`;
+    /* (pierwszy ekran od razu, dalsze godziny dopisywane w przerwach – otwarcie dużego przystanku nie wstrzymuje obrazu) */
+    clearTimeout(SPL.rest);const N0=box.children.length>2?a.length:120;let html='';for(let i=0;i<a.length&&i<N0;i+=60)html+=part(i);
+    if(!a.length)html='<p class="hint">Brak odjazdów dla wybranych ustawień.</p>';if(SPL.html!==html||!box.firstElementChild){SPL.html=html;box.style.setProperty('--spCw',cw+'px');box.innerHTML=html;
+      let i=N0;const more=()=>{if(!box.isConnected)return;const t=performance.now();do{box.insertAdjacentHTML('beforeend',part(i));i+=60}while(i<a.length&&performance.now()-t<7);if(i<a.length)SPL.rest=setTimeout(more,24)};if(i<a.length)SPL.rest=setTimeout(more,60)}
     document.querySelectorAll('#spLines li[data-n]').forEach(li=>{const ok=!F.lines.size||F.lines.has(li.dataset.n);let anyDir=false;
       li.querySelectorAll('a[data-h]').forEach(x=>{const v=!F.dirs.size||F.dirs.has(x.dataset.h);x.hidden=!v;if(v)anyDir=true});li.hidden=!(ok&&anyDir)});
     if(typeof lastShow==='function')lastShow()};
   let lastShow=null;
+  await yieldUI();if(!document.getElementById('spAllBox')||app.querySelector('.spHead')!==HEAD0)return;   /* (najpierw nagłówek i wybór, w następnej klatce lista odjazdów) */
   drawAll();
   // the timetable first (at once), then the live times where they can be had
   const draw=async()=>{let sch=[];for(const [k,sh] of depDayKeys())sch.push(...await depFor(st,k,sh));
@@ -9423,7 +9492,14 @@ window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.
   const lbl=el=>{const b=el.matches('button')?el:el.querySelector('button');if(!b)return;let sp=b.querySelector(':scope>.mlbl');if(!sp){sp=document.createElement('span');sp.className='mlbl';b.append(sp)}const t=txt(b);if(sp.textContent!==t)sp.textContent=t};
   const relabel=()=>moved.forEach(([el])=>lbl(el));new MutationObserver(()=>{if(!busy)relabel()}).observe(M,{childList:true,subtree:true,attributes:true,attributeFilter:['title','aria-label']});
   const over=()=>{const r=H.getBoundingClientRect();return [...H.querySelectorAll('.themebar>*:not([hidden])')].some(e=>e.getBoundingClientRect().right>r.right-2)||H.scrollWidth>H.clientWidth+1||cnCut()};
-  const fit=()=>{if(busy)return;busy=true;const wasOpen=!M.hidden;try{M.hidden=true;B.setAttribute('aria-expanded','false');
+  /* (układ paska zależy tylko od szerokości okna, miasta, języka, sekcji i widocznych przycisków – policzony raz dla danego zestawu; wcześniej każda zmiana
+     sekcji i każde odświeżenie widoku przestawiały przyciski i mierzyły pasek od nowa, do 80 ms na słabszym telefonie) */
+  const FC=new Map(),TBI=[...H.querySelectorAll('.themebar>*')],FID=['gdFull','topFull','themeBtn','langBtn','accTop','setBtn','lineMapTop','tmNewTab','hubEdB','hubNtB','hubFsB','gdLocTop','gdTTop','topLoc'];
+  const fitSig=()=>[innerWidth,innerHeight,city,LANG,document.documentElement.className,document.body.className,document.querySelector('#mapModal').className,H.querySelectorAll('*').length-M.querySelectorAll('.mlbl').length,TBI.concat(FID.map(i=>document.getElementById(i))).map(e=>e?(e.hidden?1:0)+(e.style.display||''):'-').join()].join('|');
+  const fitState=()=>moved.map(([el])=>TBI.indexOf(el)).join()+'|'+(cnEl?cnEl.textContent:'')+'|'+W.hidden;
+  try{document.fonts.ready.then(()=>FC.clear())}catch(e){}
+  const fit=()=>{if(busy)return;const sig=fitSig();if(FC.has(sig)&&FC.get(sig)===fitState())return;fit0();if(FC.size>60)FC.clear();FC.set(fitSig(),fitState())};
+  const fit0=()=>{busy=true;const wasOpen=!M.hidden;try{M.hidden=true;B.setAttribute('aria-expanded','false');
       while(moved.length){const [el,ph]=moved.pop();el.querySelectorAll('.mlbl').forEach(x=>x.remove());ph.replaceWith(el)}W.hidden=true;
       {const full=typeof CITIES!=='undefined'&&CITIES[city]?CITIES[city][0]:cnEl&&cnEl.textContent;if(cnEl&&full){cnEl.textContent=full;cnEl.removeAttribute('title');if(CN_SHORT[full]&&cnCut()){cnEl.textContent=CN_SHORT[full];cnEl.title=full}}}
       // (mSIP: konto i pełny ekran pod „⋯” tylko, gdy brak miejsca – jak reszta)
@@ -9472,7 +9548,7 @@ const NAV0=(()=>{let v='';try{v=sessionStorage.getItem('ztm.nav')||''}catch(e){}
   // (the data may come from the phone's store at once – before the page's later scripts have been read: wait for them first)
   if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
   IDX=j;IDX_HAS.add(j.area||'*');cityAvail();hideRoutes();nightTrams();try{autoColors()}catch(e){}setByName();setCorridors();await route();if(typeof alertBar==='function')alertBar();
-  NAV_READY=true;try{autoCityStart()}catch(e){}try{mapPrefetch()}catch(e){}{const hs=location.hash.slice(1),hv=Object.keys(NAV_HASH).find(k=>NAV_HASH[k]===hs);const v0=hv||(location.hash&&!hv?'':NAV0);   // (an address of a section opens it; a timetable's address its timetable)
+  NAV_READY=true;try{autoCityStart()}catch(e){}try{packsPrefetch();mapPrefetch()}catch(e){}{const hs=location.hash.slice(1),hv=Object.keys(NAV_HASH).find(k=>NAV_HASH[k]===hs);const v0=hv||(location.hash&&!hv?'':NAV0);   // (an address of a section opens it; a timetable's address its timetable)
     if(v0&&v0!=='tt'){const b=document.querySelector(`[data-nav="${v0}"]`);if(b&&(!b.hidden||navCan(v0)))b.click();else if(v0==='tm'&&(ACC.token||store.get('ztm.token',''))&&store.get('ztm.lastMode',null)==='admin'&&ACC.state!=='bad'){   // (NetworkMaker left open by the administrator: opened at once, not after the account's login – which only confirms it; a failed login closes it again)
       window.ACC_ADMIN=true;NAV_PEND='';openTool('tm')}
     else{NAV_PEND=v0;const d=document.documentElement;   // (still hidden while the account logs in – the section opens then, with no glimpse of the timetables; no account: shown at once)
@@ -9511,7 +9587,7 @@ function xnKey(L,k,ds){const m=/^([a-z])(\d+)$/.exec(k||'');if(!m||!L||!L.dates)
 const tpKey=(d,k)=>{if(!d.tp||!k||d.tp[k]!==undefined||isXD(k))return k;if(d._xw&&d._xw.includes(k.slice(1)))return k;if(Object.keys(d.tp).some(x=>x.slice(1)===k.slice(1)))return k;for(let w=+k.slice(1)+1;w<=k.slice(1)*1+6;w++)if(d.tp[k[0]+w]!==undefined)return k[0]+w;return k};
 const planOf=(d,k)=>{if(k&&k[0]==='@'){const [ds,fb]=k.slice(1).split('|');k=dayKeyOf(ds,{dates:d._dt||{},dirs:[d]})||(d._d?'':fb)}if(d._d&&k&&k[0]==='d')return planD(d,k.slice(1));k=tpKey(d,k);return d.plans&&d.tp&&k&&d.tp[k]!==undefined?d.plans[d.tp[k]]:[]};
 const daySelect=(sel,cur)=>{const D=winDays();sel.innerHTML=D.map(x=>`<option value="${x.ds}"${x.ds===cur?' selected':''}>${esc(x.label)}</option>`).join('');return sel.value};
-const cityLines=()=>IDX.routes.filter(inCity).map(r=>r.n).filter((n,i,a)=>a.indexOf(n)===i).sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));
+const cityLines=()=>IDX.routes.filter(inCity).map(r=>r.n).filter((n,i,a)=>a.indexOf(n)===i).sort((a,b)=>NUM_COL.compare(a,b));
 const lineIn=n=>{const r=BYNAME[n];return r&&inCity(r)?r:IDX.routes.find(x=>x.n===n&&inCity(x))};
 
 // line suggestions under a field, as wide as it: the line's symbol and its ends (the field's own Enter works when nothing is picked)
@@ -9521,7 +9597,7 @@ function lineAC(inp,box0,onPick,keep){const box=document.createElement('ul');box
   const mark=()=>[...box.children].forEach((li,i)=>{li.classList.toggle('cur',i===cur);if(i===cur)li.scrollIntoView({block:'nearest'})});
   const render=()=>{if(!IDX)return;const raw=inp.value.split(/[+,;\s]+/).pop().trim().toUpperCase();const seen=new Set();
     items=IDX.routes.filter(r=>{if(!inCity(r)||seen.has(r.n)||(keep&&!keep(r.n)))return false;seen.add(r.n);return !raw||r.n.startsWith(raw)||r.n.replace(/^[A-Z]+/,'').startsWith(raw)})
-      .sort((a,b)=>(b.n===raw)-(a.n===raw)||b.n.startsWith(raw)-a.n.startsWith(raw)||(/^[A-Z]/.test(b.n)?1:0)-(/^[A-Z]/.test(a.n)?1:0)||a.n.length-b.n.length||a.n.localeCompare(b.n,'pl',{numeric:true})).slice(0,60);
+      .sort((a,b)=>(b.n===raw)-(a.n===raw)||b.n.startsWith(raw)-a.n.startsWith(raw)||(/^[A-Z]/.test(b.n)?1:0)-(/^[A-Z]/.test(a.n)?1:0)||a.n.length-b.n.length||NUM_COL.compare(a.n,b.n)).slice(0,60);
     box.replaceChildren();cur=-1;if(!items.length){close();return}
     items.forEach((r,i)=>{const li=document.createElement('li');li.setAttribute('role','option');li.appendChild(chip(r,'small',true));
       const sp=document.createElement('span');sp.textContent=r.ends.join(' – ');li.appendChild(sp);
@@ -10203,7 +10279,7 @@ function batchAdmRender(A,back){if(!IDX){A.innerHTML=back;return}
       const Ls=await Promise.all(rs.map(r=>loadRoute(r.id)));if(BATCH[key].join(',')!==tok)return;const M=new Map();
       rs.forEach((r,i)=>Ls[i].dirs.forEach((d,di)=>batchStops(Ls[i],di).forEach(si=>{const id=d.stops[si][0],x=IDX.stops[id];if(!x)return;const k=String(id);
         const e=M.get(k)||{key:k,name:x[0],pole:String(x[1]||'').trim(),lines:[],use:[]};if(!e.lines.includes(r))e.lines.push(r);e.use.push([r,di,si]);M.set(k,e)})));
-      S=[...M.values()].sort((a,b)=>a.name.localeCompare(b.name,'pl')||a.pole.localeCompare(b.pole,'pl',{numeric:true}));BATCH.poles=(BATCH.poles||[]).filter(k=>M.has(k));sb.disabled=false;fillStop()};
+      S=[...M.values()].sort((a,b)=>a.name.localeCompare(b.name,'pl')||NUM_COL.compare(a.pole,b.pole));BATCH.poles=(BATCH.poles||[]).filter(k=>M.has(k));sb.disabled=false;fillStop()};
     pick.onclick=()=>batchPickDlg(R,show,key);sb.onclick=()=>batchStopDlg(S,fillStop);show();
     go.onclick=()=>{const P=S.filter(x=>(BATCH.poles||[]).includes(x.key));if(!P.length)return;const by=new Map();
       P.forEach(x=>x.use.forEach(([r,di,si])=>{const k=r.id+'|'+di;const e=by.get(k)||[r,[di],[]];if(!e[2].includes(si))e[2].push(si);by.set(k,e)}));
@@ -11240,7 +11316,7 @@ function mkPickRender(B){const wm=trS('mKomputer'),FS=on=>on?'<path d="M9 4v5H4M
   SH.querySelector('.mkBack').onclick=()=>{if(backTo==='duty'&&MK.pick)duties(MK.pick);else{show('line');lines(q.value)}};
   // the lines matching what is typed: bars with the line's ends
   const lines=v=>{show('line');LN.replaceChildren();const f=v.trim().toLowerCase();if(!f){hint(trS('Wprowadź numer linii lub brygady'));return}
-    const L=IDX.routes.filter(inCity).filter(r=>r.n.toLowerCase().startsWith(f)).sort((a,b)=>a.n.length-b.n.length||a.n.localeCompare(b.n,'pl',{numeric:true})).slice(0,12);
+    const L=IDX.routes.filter(inCity).filter(r=>r.n.toLowerCase().startsWith(f)).sort((a,b)=>a.n.length-b.n.length||NUM_COL.compare(a.n,b.n)).slice(0,12);
     hint(L.length?'':trS('Nie ma takiej linii.'));
     L.forEach(r=>{const b=document.createElement('button');b.type='button';b.className='mkLb';const c=document.createElement('span');c.className='mkC';c.append(chip(r,'small',true));const t=document.createElement('span');t.className='mkLe';const e=r.ends||[];t.textContent=e.length?e[0]+(e[1]&&e[1]!==e[0]?' – '+e[1]:''):'';
       const a=document.createElement('span');a.className='mkGo';a.textContent='›';b.append(c,t,a);b.onclick=()=>duties(r);LN.append(b)})};
@@ -11248,7 +11324,7 @@ function mkPickRender(B){const wm=trS('mKomputer'),FS=on=>on?'<path d="M9 4v5H4M
   const duties=async r=>{MK.pick=r;MK.duty=null;MK.dutyQ=null;q.value=r.n;if(r.op==='TEST'){const D=netDuties(r);hasDuty=!!D.length;if(!D.length){runs(r);return}head(r,' '+trS('Wybierz brygadę'));backTo='line';DG.replaceChildren();
       D.forEach(({d,lab,trips})=>{const bt=document.createElement('button');bt.type='button';bt.innerHTML='<b></b><small></small>';bt.firstChild.textContent=lab;bt.lastChild.textContent=trips.length?m2hm(trips[0].t)+'–'+m2hm(trips[trips.length-1].t):'';bt.onclick=()=>{MK.duty=lab;netDutyShow(r,lab,trips,'duty')};DG.append(bt)});DA.onclick=()=>runs(r);show('duty');return}
     const src=BG_SRC[r.op];let Pl=null;if(src)try{Pl=await bgPlan(src,ymd(new Date()))}catch(e){}
-    const li0=Pl?Pl.L.indexOf(r.n):-1,D=li0<0?[]:Pl.B.filter(b=>b[2].some(t=>t[0]===li0)).map(b=>({b,lab:String(bgLabel(src,b,Pl))})).sort((x,y)=>x.lab.localeCompare(y.lab,'pl',{numeric:true}));
+    const li0=Pl?Pl.L.indexOf(r.n):-1,D=li0<0?[]:Pl.B.filter(b=>b[2].some(t=>t[0]===li0)).map(b=>({b,lab:String(bgLabel(src,b,Pl))})).sort((x,y)=>NUM_COL.compare(x.lab,y.lab));
     hasDuty=!!D.length;if(!D.length){runs(r);return}
     head(r,' '+trS('Wybierz brygadę'));backTo='line';DG.replaceChildren();
     D.forEach(({b,lab})=>{const bt=document.createElement('button');bt.type='button';const t0=Math.min(...b[2].map(t=>t[1])),t1=Math.max(...b[2].map(t=>t[3]));bt.innerHTML=`<b></b><small></small>`;bt.firstChild.textContent=lab;bt.lastChild.textContent=fmtT(t0)+'–'+fmtT(t1);bt.onclick=()=>{MK.duty=lab;dutyShow(r,src,Pl,b,'duty')};DG.append(bt)});
@@ -12779,12 +12855,15 @@ function holdDrag(ul,sel,done){ul.querySelectorAll(sel).forEach(li=>{let hold=0,
   li.style.touchAction='pan-y';li.addEventListener('touchmove',e=>{if(on)e.preventDefault()},{passive:false});li.addEventListener('contextmenu',e=>{if(on)e.preventDefault()})})}
 const dbdList=()=>{const a=ACC.data.dboards;return Array.isArray(a)?a:(ACC.data.dboards=[])};
 const dbdCfg=()=>{dbdX(DBD.st);return Object.fromEntries(DBD_KEYS.map(k=>[k,k==='xt'||k==='xb'?DBD.st[k].slice():DBD.st[k]]))};
+const DBD_BG=new Map();
 // (the LEDs, each drawn: the lit ones glowing a little, the dark ones faintly seen)
 function dbdDots(cv,cols,rows,colorAt,cssW,glow){const dpr=Math.min(window.devicePixelRatio||1,2.5),pitch=cssW/cols;cv.width=Math.max(1,Math.round(cssW*dpr));cv.height=Math.max(1,Math.round(pitch*rows*dpr));cv.style.height=(pitch*rows)+'px';
   const P=cv.width/cols,x=cv.getContext('2d');x.fillStyle='#060707';x.fillRect(0,0,cv.width,cv.height);const off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;const o=off.getContext('2d');
-  const unlit=new Path2D(),hot=new Path2D(),by=new Map(),rU=P*.34,rL=P*.43,rH=P*.17;
-  for(let y=0;y<rows;y++)for(let i=0;i<cols;i++){const cx=(i+.5)*P,cy=(y+.5)*P,c=colorAt(i,y);if(!c){unlit.moveTo(cx+rU,cy);unlit.arc(cx,cy,rU,0,Math.PI*2);continue}if(!by.has(c))by.set(c,new Path2D());const p=by.get(c);p.moveTo(cx+rL,cy);p.arc(cx,cy,rL,0,Math.PI*2);hot.moveTo(cx+rH,cy);hot.arc(cx,cy,rH,0,Math.PI*2)}
-  x.fillStyle='rgba(255,255,255,0.06)';x.fill(unlit);by.forEach((p,c)=>{o.fillStyle=c==='#ffffff'?'#f3f6ff':c;o.fill(p)});
+  const hot=new Path2D(),by=new Map(),rU=P*.34,rL=P*.43,rH=P*.17;
+  /* (zgaszone diody – kilka tysięcy kółek – rysowane raz na rozmiar tablicy; zapalone i tak je zakrywają) */
+  const bk=cols+'x'+rows+'|'+cv.width;let bg=DBD_BG.get(bk);if(!bg){bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const q=bg.getContext('2d'),u=new Path2D();for(let y=0;y<rows;y++)for(let i=0;i<cols;i++){const cx=(i+.5)*P,cy=(y+.5)*P;u.moveTo(cx+rU,cy);u.arc(cx,cy,rU,0,Math.PI*2)}q.fillStyle='rgba(255,255,255,0.06)';q.fill(u);if(DBD_BG.size>7)DBD_BG.clear();DBD_BG.set(bk,bg)}
+  for(let y=0;y<rows;y++)for(let i=0;i<cols;i++){const cx=(i+.5)*P,cy=(y+.5)*P,c=colorAt(i,y);if(!c)continue;if(!by.has(c))by.set(c,new Path2D());const p=by.get(c);p.moveTo(cx+rL,cy);p.arc(cx,cy,rL,0,Math.PI*2);hot.moveTo(cx+rH,cy);hot.arc(cx,cy,rH,0,Math.PI*2)}
+  x.drawImage(bg,0,0);by.forEach((p,c)=>{o.fillStyle=c==='#ffffff'?'#f3f6ff':c;o.fill(p)});
   if(glow!==false&&'filter' in x){x.save();x.filter='blur('+Math.max(1,P*.9)+'px)';x.globalAlpha=.55;x.drawImage(off,0,0);x.restore()}x.drawImage(off,0,0);x.fillStyle='rgba(255,255,255,0.32)';x.fill(hot)}
 // (the row that changes: its first text, then the further ones, one each "every" seconds)
 // (the frames after the first: each one a top and a bottom text; boards saved with the older list of texts keep it)
@@ -12961,7 +13040,7 @@ function dbdRender(){const A=document.getElementById('tdDbd');if(!A||TD.view!=='
   // (foldery: najpierw lista folderów (i tablice bez folderu), wejście w folder – jego tablice; wyjście przyciskiem wstecz
   // przeglądarki, systemu albo myszy. Zapisane wcześniej bez ręcznego folderu – w folderze linii)
   {let ch=false;L.forEach(b=>{const f=b.fd||'';dbdAutoFd(b);if((b.fd||'')!==f)ch=true});if(ch){accSave();dbdRender();return}}
-  {const fds=[...new Set(L.map(b=>b.fd||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));if(DBD.fd&&!fds.includes(DBD.fd))DBD.fd=null;
+  {const fds=[...new Set(L.map(b=>b.fd||'').filter(Boolean))].sort((a,b)=>NUM_COL.compare(a,b));if(DBD.fd&&!fds.includes(DBD.fd))DBD.fd=null;
    if(fds.length){const byK=new Map([...ul.children].map(x=>[x.dataset.k,x]));ul.replaceChildren();
     if(DBD.fd){const h=document.createElement('li');h.className='dbdFolder dbdFdCur';h.innerHTML=`<div><button type="button" class="dbdUp" id="dbdUp" title="${esc(trS('Wstecz'))}" aria-label="${esc(trS('Wstecz'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b></b></div>`;h.querySelector('b').textContent=DBD.fd;ul.append(h);
       L.filter(b=>(b.fd||'')===DBD.fd).forEach(b=>{const x=byK.get(b.id);if(x){const t=x.querySelector('.dbdOpen b');if(t)t.textContent=dbdDirTxt(b);ul.append(x)}});
@@ -13817,7 +13896,7 @@ async function bgList(){const main=document.getElementById('bgMain');if(!main)re
   main.innerHTML='<p class="loading">Trwa wczytywanie danych brygad</p>';let P;
   try{P=await bgPlan(src,BG.date)}catch(e){main.innerHTML='<div class="tdMsg">Nie udało się wczytać rozkładów brygad.</div>';return}
   if(!P){main.innerHTML='<div class="tdMsg">Brak danych o brygadach na ten dzień.</div>';return}
-  const li=P.L.indexOf(r.n);const list=li<0?[]:P.B.filter(b=>b[2].some(t=>t[0]===li)).map(b=>[bgLabel(src,b,P),b]).sort((x,y)=>x[0].localeCompare(y[0],'pl',{numeric:true})).map(x=>x[1]);
+  const li=P.L.indexOf(r.n);const list=li<0?[]:P.B.filter(b=>b[2].some(t=>t[0]===li)).map(b=>[bgLabel(src,b,P),b]).sort((x,y)=>NUM_COL.compare(x[0],y[0])).map(x=>x[1]);
   if(!list.length){main.innerHTML=`<div class="tdMsg">Linia ${esc(r.n)} nie kursuje tego dnia (brak brygad).</div>`;return}
   const today=BG.date===ymd(new Date());const live=null,fleet=null;   /* (lista od razu; pojazdy na żywo dokładane po wczytaniu – pobieranie pozycji trwało kilka sekund) */
   const ds0=BG.date,rows=[];
@@ -13884,22 +13963,24 @@ const distM=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)/2*Math.PI/180)*111320,y=(c-
 const walkMin=m=>Math.max(1,Math.ceil(m*1.25/JP_SPEED));
 // the city's network: routes of the city (the whole Tricity together), joined at stops
 function jpRoutes(){const grp=['gda','sop','gdy','all'].includes(city)?['gda','sop','gdy']:[city];return IDX.routes.filter(r=>(r.c||[]).some(c=>grp.includes(c)))}
-async function jpNet(ds){const key=city+'|'+ds;if(JP.net&&JP.netKey===key)return JP.net;
-  const rs=jpRoutes();await Promise.all(rs.map(r=>loadRoute(r.id).catch(()=>null)));
+async function jpNet(ds){const key=city+'|'+ds;if(JP.net&&JP.netKey===key)return JP.net;if(JP.netP&&JP.netPK===key)return JP.netP;
+  const P=JP.netP=jpNet0(ds,key);JP.netPK=key;try{return await P}finally{if(JP.netP===P)JP.netP=null}}
+async function jpNet0(ds,key){let T0=performance.now();const brk=async()=>{if(performance.now()-T0>10){await yieldUI();T0=performance.now()}};   /* (budowa sieci po kawałku – strona cały czas reaguje) */
+  const rs=jpRoutes();for(let i=0;i<rs.length;i+=12){await Promise.all(rs.slice(i,i+12).map(r=>loadRoute(r.id).catch(()=>null)));await brk()}T0=performance.now();
   const prev=ymd(new Date(dOf(ds).getTime()-86400000));
   const sIdx=new Map(),sid=[],lat=[],lon=[],nm=[];
   const S=id=>{let i=sIdx.get(id);if(i===undefined){const X=IDX.stops[id];i=sid.length;sIdx.set(id,i);sid.push(id);lat.push(X[2]);lon.push(X[3]);nm.push(X[0])}return i};
   // trips of the day, and the ones of the day before that run on after midnight
   const trips=[];let nc=0;
-  rs.forEach(r=>{const L=CACHE[r.id];if(!L)return;
+  for(const r of rs){const L=CACHE[r.id];if(!L)continue;await brk();
     [[ds,0],[prev,-1440]].forEach(([day,sh])=>{const k=dayKeyOf(day,L);if(!k)return;
       L.dirs.forEach((d,di)=>planOf(d,k).forEach(([t0,pi])=>{const [pat,off]=d.prof[pi];const ps=d.pats[pat];const b=t0+sh;
-        if(b+off[ps.length-1]<0)return;trips.push({r,d,di,ps,off,b,c0:nc,pi,t0,sh});nc+=ps.length-1}))})});
+        if(b+off[ps.length-1]<0)return;trips.push({r,d,di,ps,off,b,c0:nc,pi,t0,sh});nc+=ps.length-1}))})}
   // runs cancelled by today's notices: kept, but marked (crossed out in the results)
   if(DT.on&&ds===todayType().ds){const C={};await Promise.all(rs.map(async r=>{const L=CACHE[r.id];if(L)try{C[r.id]=await dtCxl(r,L)}catch(e){}}));
     trips.forEach(T=>{const o=C[T.r.id];if(o&&!T.sh&&o[T.di]&&o[T.di].has(T.pi+','+T.t0))T.cx=true})}
   const dep=new Int32Array(nc),arr=new Int32Array(nc),dt=new Int32Array(nc),at=new Int32Array(nc),tr=new Int32Array(nc),tok=new Uint8Array(trips.length);
-  trips.forEach((T,ti)=>{const st=T.ps.map(i=>S(T.d.stops[i][0]));for(let j=0;j<T.ps.length-1;j++){const c=T.c0+j;dep[c]=st[j];arr[c]=st[j+1];dt[c]=T.b+T.off[j];at[c]=T.b+T.off[j+1];tr[c]=ti}T.st=st});
+  for(let ti=0;ti<trips.length;ti++){if(!(ti&255))await brk();const T=trips[ti],st=T.ps.map(i=>S(T.d.stops[i][0]));for(let j=0;j<T.ps.length-1;j++){const c=T.c0+j;dep[c]=st[j];arr[c]=st[j+1];dt[c]=T.b+T.off[j];at[c]=T.b+T.off[j+1];tr[c]=ti}T.st=st}
   // connections in order of departure (counting sort by minute)
   const ord=t=>{let lo=1e9,hi=-1e9;for(let i=0;i<nc;i++){if(t[i]<lo)lo=t[i];if(t[i]>hi)hi=t[i]}const cnt=new Int32Array(hi-lo+2);for(let i=0;i<nc;i++)cnt[t[i]-lo+1]++;
     for(let i=1;i<cnt.length;i++)cnt[i]+=cnt[i-1];const o=new Int32Array(nc);for(let i=0;i<nc;i++)o[cnt[t[i]-lo]++]=i;return o};
@@ -13909,7 +13990,8 @@ async function jpNet(ds){const key=city+'|'+ds;if(JP.net&&JP.netKey===key)return
   const near=(la,lo,R)=>{const out=[];const a=Math.floor(la/cell),b=Math.floor(lo/(cell/COSL)),n=Math.ceil(R/440)+1;
     for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++){const g=grid.get((a+x)+':'+(b+y));if(g)g.forEach(i=>{const m=distM(la,lo,lat[i],lon[i]);if(m<=R)out.push([i,m])})}return out};
   const negDt=new Int32Array(nc),negAt=new Int32Array(nc);for(let i=0;i<nc;i++){negDt[i]=-at[i];negAt[i]=-dt[i]}
-  JP.net={ns,sid,lat,lon,nm,trips,nc,dep,arr,dt,at,tr,tok,fo:ord(dt),ro:ord(negDt),negDt,negAt,near,fp:{}};JP.netKey=key;return JP.net}
+  await brk();const fo=ord(dt);await brk();const ro=ord(negDt);
+  JP.net={ns,sid,lat,lon,nm,trips,nc,dep,arr,dt,at,tr,tok,fo,ro,negDt,negAt,near,fp:{}};JP.netKey=key;return JP.net}
 // ---- safe changes (unless "Zezwalaj na ryzykowne przesiadki"): a reserve on top of the walk itself, for the distance,
 // the roads to cross on the way (main roads, mostly with traffic lights: a wait each; smaller streets: a little) and getting
 // onto or off a railway platform. The roads come from the map background (main and secondary streets).
@@ -14198,6 +14280,7 @@ function tpShow(){jdShow();const v=document.getElementById('jpTime').value||'';c
   const dl=dd?ds.value.slice(6,8)+'.'+ds.value.slice(4,6)+', ':'';
   const arr=JP.mode==='arr';   // (przyjazd: „Przyjazd 14:20” – wybór odjazd/przyjazd jest w okienku godziny)
   document.getElementById('jpTimeBtn').innerHTML=TP_IC+`<span>${esc((arr?trS('Przyjazd')+' ':'')+(!JP.userTime&&!dd&&!arr?trS('Teraz'):dl+(v||'--:--')))}</span>`;
+  {const P=document.getElementById('jpTimePanel');if(!P||P.hidden)return}   /* (kalendarz i listy godzin dopiero przy otwarciu okienka) */
   tpCal();
   const [h,m]=v.split(':');document.querySelectorAll('#jpTimePanel .tpH li').forEach(li=>li.classList.toggle('on',li.dataset.v===h));document.querySelectorAll('#jpTimePanel .tpM li').forEach(li=>li.classList.toggle('on',li.dataset.v===m))}
 const TP_IC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5h13a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 9.5h16M8 3v4M15 3v4"/><circle cx="17" cy="17" r="4.5"/><path d="M17 14.8V17l1.5 1"/></svg>';
@@ -14298,7 +14381,7 @@ function jpDraw(live){const cv=document.getElementById('jpCv');if(!JP.open||!cv)
   /* (12.2026: kafelki jak na Mapie – obrazki w warstwach pod płótnem (jpTiles), w ruchu tylko transform; płótno tylko trasa, punkty i – bez kafelków – własny podkład) */
   const cs=getComputedStyle(document.documentElement),tiled=jpTiles(!!live);if(!tiled){ctx.fillStyle=cs.getPropertyValue('--bm-land').trim();ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.setTransform(dpr/s,0,0,dpr/s,-ox*dpr/s,-oy*dpr/s);ctx.lineJoin='round';ctx.lineCap='round';
-  const B=MAP.bmc&&MAP.bmc[baseArea()];const zoomK=Math.min(1.6,Math.max(.55,.05/s));
+  const B=MAP.bmc&&MAP.bmc[baseArea()];if(!tiled&&!B)baseLazy(()=>{if(JP.open)jpDraw()});const zoomK=Math.min(1.6,Math.max(.55,.05/s));
   if(B&&!tiled)BM_ORDER.forEach(([k,how,tok,w])=>{const p=B[k];if(!p)return;if(k==='bd'&&s>.02)return;if(k==='bd'){if(!B.bdC)return;const vx1=ox+W*s,vy1=oy+H*s;ctx.fillStyle=cs.getPropertyValue(tok).trim();for(const c of B.bdC)if(c.x1>=ox&&c.x0<=vx1&&c.y1>=oy&&c.y0<=vy1)ctx.fill(c.p);return}if(k==='r4'&&s>.03)return;if(k==='r3'&&s>.09)return;const col=cs.getPropertyValue(tok).trim();
     if(how==='fill'){ctx.fillStyle=col;ctx.fill(p)}else{ctx.strokeStyle=col;ctx.lineWidth=w*zoomK*s;ctx.stroke(p)}});
   /* (12.2026: trasa, kropki i A/B rysowane w pikselach ekranu – przy dużym przybliżeniu przekształcenie z jednostek mapy (współrzędne ~10⁴,
@@ -14422,7 +14505,7 @@ async function openJP(){if(!IDX)return;if(MAP.open)closeMap();if(DEP.open)closeD
   // (początek podróży: od razu bieżąca lokalizacja, jeśli przeglądarka ją udostępnia i początek nie jest jeszcze wybrany – bez komunikatów przy odmowie)
   if(!JP.from&&navigator.geolocation&&!JP.autoLoc){JP.autoLoc=1;const go=()=>navigator.geolocation.getCurrentPosition(p=>{if(JP.from||!JP.open)return;const la=p.coords.latitude,lo=p.coords.longitude,nn=jpNearestName(la,lo);if(!nn||nn[1]>20000)return;jpSet('from',jpPoint(la,lo,'Moja lokalizacja'));jpFit();jpDraw();if(JP.to)jpSearch()},()=>{},{enableHighAccuracy:true,timeout:10000,maximumAge:120000});
     try{if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state!=='denied')go()}).catch(go);else go()}catch(e){go()}}
-  try{await loadBase()}catch(e){}try{await loadMapData()}catch(e){}jpDraw();
+  if(baseOwn())try{await loadBase()}catch(e){}try{await loadMapData()}catch(e){}jpDraw();
   // the timetables of the city load in the background, so the first search is quicker
   setTimeout(()=>{if(JP.open)jpNet(document.getElementById('jpDate').value).catch(()=>{})},450)}   /* (budowa sieci po przejściu między sekcjami – w trakcie blokowała obraz) */
 function closeJP(){const m=document.getElementById('jpModal');if(m.hidden)return;m.hidden=true;JP.open=false;jpAcShow([]);navMark()}

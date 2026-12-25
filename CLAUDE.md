@@ -1038,3 +1038,18 @@
 - **Czcionki w repozytorium (`fonts/`)**: arkusz z fonts.googleapis.com wstrzymywał pierwszy obraz strony, a czcionki dochodziły po chwili (przeskok kroju przy każdym odświeżeniu). Pliki zmienne Roboto / Roboto Condensed, `font-display:fallback`,
   preload; w sw.js z pamięci urządzenia bez pytania serwera. Kroje bez zmian (0 różnic szerokości napisów).
 - **Komunikaty wczytywania (`.loading`, `.ldSm`) pokazują się dopiero po 0,35 s** (`ldLate`) – przy szybkim wczytaniu nic nie miga.
+- **PRZEGLĄD PŁYNNOŚCI CAŁEJ STRONY (25.12.2026) – przyczyny przycięć** (narzędzia: t/audyt/plynnosc.js – długie zadania w krokach, `VP=`, `O=`; t/audyt/profil.js – profil JS jednego kroku; t/audyt/slad.js – ślad przeglądarki):
+  - `localeCompare` z opcjami w sortowaniu – zawsze wspólny `NUM_COL.compare` (deklarowany na początku głównego skryptu).
+  - Wspólne przystanki par linii (kolory, grupy podobnych linii) liczone przez porównywanie zbiorów każdej pary – teraz przez spis „przystanek → linie” (`bigGroups`, `autoColors`; GZM 660 → 16 ms). Test zgodności ze starą wersją przy zmianie: te same grupy i kolory we wszystkich obszarach.
+  - Własny podkład (kilka MB) wczytywany mimo działających kafelków – teraz `baseLazy` tylko przy tOSM albo braku kafelków.
+  - Mapa: punkty wszystkich niewidocznych linii w DOM, nazwy i symbole liczone przy każdym otwarciu – punkty wpisuje dopiero `applyHL` zaznaczonej linii (`ptsStr`), nazwy i symbole w pamięci (`LBLC`), przygotowanie w wolnej chwili (`mapWarm`).
+    Kto potrzebuje punktów niezaznaczonej linii, bierze je z `MAP.data`, nie z atrybutu `points`.
+  - Rozkłady linii miasta (`packsPrefetch`) i dane mapy pobierane w tle po starcie i po zmianie miasta – bez „Trwa wczytywanie…” przy otwieraniu linii (nie przy oszczędzaniu danych, 2G, małej pamięci).
+  - `topFit` mierzył pasek górny przy każdej zmianie sekcji i co 2,5 s – wynik pamiętany po podpisie (`fitSig`). Nowy element paska zmieniający szerokość musi wejść do `fitSig`. Test: t/audyt/pasek.js.
+  - Sieć połączeń (`jpNet`) i lista odjazdów dużego przystanku – w kawałkach z oddaniem sterowania (`brk`, `yieldUI`).
+  - Eksport (`buildSheet`): pomiar i zmiana wysokości wierszy na przemian = układ strony liczony dla każdego wiersza; teraz najpierw wszystkie pomiary, potem zmiany; mniejszy symbol linii bez szukania dokładnego kroju, gdy 11 px się nie mieści. Arkusze identyczne.
+  - Tablica Kierunkowa: zgaszone diody (kilka tysięcy kółek) rysowane raz na rozmiar (`DBD_BG`).
+- **NetworkMaker – kółko myszy** (`SW`): Leaflet robił osobną animację na każdy krok kółka, a w przerwach między nimi mapa rysowała się od nowa (na słabszym komputerze 4–5 razy w jednym obrocie). Teraz widok dogania cel w każdej klatce (`map._move` jak przy geście dwoma palcami),
+  punkt pod kursorem stoi w miejscu, jedno rysowanie po zatrzymaniu; `map._stop` kończy przybliżanie (setView, przeciągnięcie). Test: P=projekt.json node t/nm/kolko.js. Zaznaczenie i ukrycie linii z listy – najpierw lista, mapa w następnej klatce (`laterDraw`; na mapie ZI `hlSoon`).
+- **Mapa – nazwy krańców jedna na drugiej przy wielu zaznaczonych liniach** (cała kategoria): nazwa krańca była rysowana zawsze, także bez wolnego miejsca. Powyżej 6 linii – tylko, gdy jest miejsce (reszta po przybliżeniu); znaki linii krańca w kilku rzędach (do ~268 px). Panel wariantów ukryty powyżej 12 linii. Test: t/audyt/zazn.js.
+- **Telefon – zakres tygodnia ucięty („2”, „27.1”)**: przyciski nad rozkładem miały stałą szerokość, a zwężały się daty. Teraz odwrotnie; w rozkładzie brygad tydzień i dzień w drugim rzędzie. Każdy nowy przycisk w `.lhead .tools` sprawdzić po zalogowaniu (gwiazdka) na 360 px.

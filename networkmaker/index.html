@@ -2049,6 +2049,7 @@ function renderLines(){syncAmode();syncVariants();
   if(!col)ls.forEach(l=>box.appendChild(lineCard(l)))})});
  {const st=box0.scrollTop,keep=new Set(NC);[...box0.childNodes].forEach(e=>{if(!keep.has(e))e.remove()});let at=box0.firstChild;NC.forEach(e=>{if(e===at)at=at.nextSibling;else box0.insertBefore(e,at)});if(box0.scrollTop!==st)box0.scrollTop=st}
  lmRefresh()}
+let _ldR=0;const laterDraw=()=>{cancelAnimationFrame(_ldR);_ldR=requestAnimationFrame(()=>{_ldR=requestAnimationFrame(()=>redraw())})};
 const CARDS=new WeakMap();   // linia → gotowa karta listy (używana ponownie, dopóki jej treść się nie zmieni)
 // the line's settings in a window of their own (the gear on its card): the look, the variants and stops, the timetable
 const LM={id:null,box:null};
@@ -2108,7 +2109,7 @@ function lineCard(l,M){
  const rc=!M&&!selHere&&!ui.note&&!XP;{const o=rc&&CARDS.get(l);if(o&&o.h===H_&&o.hid===!!l.hidden){const e=o.e;e.className='card';e.style.cssText=l.hidden?'opacity:.55':'';e.querySelectorAll('.lmM:not([hidden])').forEach(x=>{x.hidden=true;const b=x.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});return e}}
  if(rc)CARDS.set(l,{h:H_,e:c,hid:!!l.hidden});c.innerHTML=H_;
  if(l.hidden)c.style.opacity=.55;
- if(M)c.className='lnEd';else c.onclick=()=>{if(!selHere)S.sel=l.id;renderLines();redraw()};
+ if(M)c.className='lnEd';else c.onclick=()=>{if(!selHere)S.sel=l.id;renderLines();laterDraw()};   /* (najpierw lista, mapa w następnej klatce – zaznaczenie widać od razu) */
  const q=x=>c.querySelector(x);
  c.querySelectorAll('input,select,textarea,.tools button').forEach(x=>x.onclick=e=>e.stopPropagation());
  if(!l.par&&!M){dragSort(c,c,'line',l.id);c.dataset.lid=l.id}
@@ -2148,7 +2149,7 @@ function lineCard(l,M){
  c.querySelectorAll('[data-vr]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [id,ix]=b.dataset.vr.split(':'),v=S.lines.find(x=>x.id===id);if(!v)return;const rid=v.stops[+ix],root=S.lines.find(x=>x.id===v.par),hit=root&&!v.auto?branchRuns(root,v).find(o=>o.left&&o.right&&o.items.length===1&&o.items[0]===rid):null;if(!v.auto)(v.excl=v.excl||[]).push(rid);v.stops.splice(+ix,1);
   if(hit){collapseSection(root,v,hit.left,hit.right);save();renderLines();redraw();drawStops();say('Usunięto ostatni przystanek rozgałęzienia – ta część trasy wróciła do przebiegu głównego.');return}
   save();renderLines();drawStops();stopsChanged(v)});
- if(q('.eye'))q('.eye').onclick=e=>{e.stopPropagation();l.hidden=!l.hidden;save();renderLines();redraw()};
+ if(q('.eye'))q('.eye').onclick=e=>{e.stopPropagation();l.hidden=!l.hidden;save();renderLines();laterDraw()};
  if(q('.gear'))q('.gear').onclick=e=>{e.stopPropagation();lineDlg(l)};
  // (zegarek: okno Rozkłady otwarte od razu na tej linii; ⋯: ukrycie, komentarz, blokada i usunięcie)
  if(q('.ttg'))q('.ttg').onclick=e=>{e.stopPropagation();ttEdit(l)};
@@ -4463,7 +4464,21 @@ ZG.settle=()=>{clearTimeout(ZG.t);if(map._animatingZoom){ZG.t=setTimeout(ZG.sett
  ZG.on=false;
  lineL.clearLayers();stopL.clearLayers();   /* (i tak rysowane od nowa – bez przeliczania starych do nowego powiększenia) */
  ZG.cv.forEach(c=>{c._onZoomEnd();c._update()});if(!(map._popup&&map._popup.isOpen()))map.closePopup();redraw()};
-map.on('zoomstart',()=>{clearTimeout(ZG.t);ZG.on=true});map.on('zoomanim',e=>{if(!e.noUpdate)layAhead(e.zoom)});map.on('zoomend',()=>{clearTimeout(ZG.t);ZG.e=performance.now();ZG.t=setTimeout(ZG.settle,130)});map.on('moveend',onMoveEnd);
+map.on('zoomstart',()=>{clearTimeout(ZG.t);ZG.on=true});map.on('zoomanim',e=>{if(!e.noUpdate)layAhead(e.zoom)});map.on('zoomend',()=>{clearTimeout(ZG.t);ZG.e=performance.now();ZG.t=setTimeout(ZG.settle,SW.q?30:130);SW.q=false});map.on('moveend',onMoveEnd);
+// kółko myszy: ciągłe przybliżanie (widok dogania cel w każdej klatce, punkt pod kursorem stoi w miejscu) zamiast osobnej animacji Leafleta na każdy
+// krok – te szły jedna po drugiej z przerwami, a na wolniejszym komputerze mapa rysowała się od nowa także między nimi. Jedno rysowanie po zatrzymaniu.
+const SW={on:false,q:false,g:0,z:0,raf:0,t:0,w:0,k:0,P:null,ll:null};
+SW.step=now=>{if(!SW.on)return;const dt=Math.max(8,Math.min(70,now-SW.t));SW.t=now;const d=SW.g-SW.z,z0=SW.z;SW.z=Math.abs(d)<.004?SW.g:SW.z+d*(1-Math.exp(-dt/75));
+ if(SW.z!==z0)map._move(map.unproject(map.project(SW.ll,SW.z).subtract(SW.P).add(map.getSize().divideBy(2)),SW.z),SW.z,{pinch:true,round:false});
+ if(SW.z===SW.g&&performance.now()-SW.w>120){SW.end();return}SW.raf=requestAnimationFrame(SW.step)};
+SW.end=()=>{if(!SW.on)return;SW.on=false;SW.q=true;cancelAnimationFrame(SW.raf);map._moveEnd(true)};
+{const st0=map._stop;map._stop=function(){SW.end();return st0.apply(this,arguments)};   /* (przesuwanie, wyszukanie miejsca, gest dwoma palcami w trakcie przybliżania) */
+ map.scrollWheelZoom.disable();L.DomEvent.on(map.getContainer(),'wheel',e=>{L.DomEvent.stop(e);if(map._animatingZoom)return;
+  const dz=e.ctrlKey&&e.deltaMode===0?-e.deltaY/69.3:Math.max(-1.2,Math.min(1.2,L.DomEvent.getWheelDelta(e)/map.options.wheelPxPerZoomLevel*.66));if(!dz)return;   /* (Ctrl: uszczypnięcie na gładziku – skala wprost z gestu) */
+  const P=map.mouseEventToContainerPoint(e),n=performance.now();SW.w=n;
+  if(!SW.on){map._stop();SW.z=SW.g=map.getZoom();if(map._limitZoom(SW.g+dz)===SW.g)return;SW.on=true;SW.t=n;SW.k=0;SW.P=P;SW.ll=map.containerPointToLatLng(P);map._moveStart(true,false);SW.raf=requestAnimationFrame(SW.step)}
+  else if(P.distanceTo(SW.P)>2){SW.P=P;SW.ll=map.containerPointToLatLng(P)}
+  SW.g=map._limitZoom(SW.g+dz);const k=Math.round(SW.g*2);if(k!==SW.k){SW.k=k;layAhead(SW.g)}})}
 // while the map moves, the panels over it lose their blur (the map behind them would be blurred again in every frame) – a solid background in its place, the blur back once the map stops
 {const B=document.body;let mvT=0;map.on('movestart zoomstart',()=>{clearTimeout(mvT);B.classList.add('mapMv')});map.on('moveend zoomend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>B.classList.remove('mapMv'),120)})}
 {const hh=()=>document.documentElement.style.setProperty('--hh',$('#top').getBoundingClientRect().height+'px');hh();addEventListener('resize',hh)}

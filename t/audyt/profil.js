@@ -1,0 +1,10 @@
+// Profil JS jednego kroku: PRE="wyrażenie;…" (przygotowanie) F="wyrażenie" [CPU=4 VP=390x844 MS=1800 N=25] node t/audyt/profil.js – własne i łączne czasy funkcji (nazwa:wiersz)
+const {chromium}=require('playwright');const {ctxOf}=require('./audyt.js');
+(async()=>{const b=await chromium.launch();const c=await ctxOf(b,process.env.VP||'390x844','light','pl',!!process.env.ADM);const p=await c.newPage();await p.addInitScript(()=>{window.__lt=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push(Math.round(e.duration)))).observe({entryTypes:['longtask']})});
+ await p.goto('http://localhost:8765/?miasto='+(process.env.M||'gda'));await p.waitForFunction(()=>!document.documentElement.classList.contains('booting'));await p.waitForTimeout(+(process.env.W0||4500));
+ for(const x of (process.env.PRE||'').split('§').filter(Boolean)){await p.evaluate(f=>{(0,eval)(f)},x);await p.waitForTimeout(1800)}
+ const s=await c.newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:+(process.env.CPU||4)});await s.send('Profiler.enable');await s.send('Profiler.setSamplingInterval',{interval:400});await p.evaluate(()=>{__lt.length=0});await s.send('Profiler.start');
+ await p.evaluate(f=>{(0,eval)(f)},process.env.F);await p.waitForTimeout(+(process.env.MS||1800));const {profile}=await s.send('Profiler.stop');console.log('długie zadania',await p.evaluate(()=>__lt.join(' ')));
+ const id=new Map(profile.nodes.map(n=>[n.id,n])),self={},tot={},par={};profile.nodes.forEach(n=>(n.children||[]).forEach(c=>par[c]=n.id));const nm=n=>(n.callFrame.functionName||'·')+':'+(n.callFrame.lineNumber+1);
+ profile.samples.forEach((q,i)=>{const d=profile.timeDeltas[i]/1e3,n=id.get(q);self[nm(n)]=(self[nm(n)]||0)+d;const seen=new Set();for(let k=q;k;k=par[k]){const z=nm(id.get(k));if(!seen.has(z)){seen.add(z);tot[z]=(tot[z]||0)+d}}});
+ const f=o=>Object.entries(o).filter(x=>!/root|idle/.test(x[0])).sort((a,b)=>b[1]-a[1]).slice(0,+(process.env.N||25)).map(([k,v])=>v.toFixed(0)+' '+k).join(' | ');console.log('WŁASNE',f(self));console.log('ŁĄCZNIE',f(tot));await b.close()})()
