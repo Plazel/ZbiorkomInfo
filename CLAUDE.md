@@ -1137,3 +1137,5 @@
   mapa miasta ma dawny zasięg; każde miejsce porównujące obszar przystanku z `city` ma brać `gdCityAreas`/`dtAreasOut`. Dwie różne linie S2, S9, S10 (np. Praga – Kolín i Tábor – Č. Budějovice) były zlane w jedną – druga ma własne id (`PRG_DUP`).
   Łódź: `R…` (R11, R16, R22, R24, R26) to zwykłe kursy z wsiadaniem i kierunkiem – pokazywane w „Linie zastępcze i specjalne”; pomijane tylko kursy z kierunkiem „PRZEWÓZ PRACOWNIKÓW” (P1, P2, P4, P7, oP6). ZASADA: o pominięciu decyduje treść
   pliku (kierunek, wsiadanie), nie wzór numeru. Test: t/podmiejskie.js, `W=1 python3 t/miasto_build.py prg|ldz plik.zip`.
+- **„Opcje łączeń” (`#combo`, 25.12.2026)**: przycisk na wysokości nagłówka „Łączenia linii”, przy lewej krawędzi znaków linii (na telefonie zaraz za nagłówkiem), w szarej ramce; łączenia pod nim. Ramka selektorem z id
+  (`html.flat` zeruje ramki `.btn`). Na telefonie kolumna przycisku `minmax(max-content,1fr)` – z `minmax(0,1fr)` niemiecki napis wychodził poza ekran 360 px. Test: t/cobtn.js (4 szerokości, motywy, pl/de, przycisk wyłączony w komponentach).

@@ -615,7 +615,6 @@ html .vehPick button{display:flex;align-items:center;gap:10px;width:100%;min-hei
 .mins span[data-tr]{cursor:pointer}
 .mins span.sel{outline:2px solid var(--fg);border-radius:3px}
 .themeBtn .thA{font-family:"Roboto Condensed",Roboto,sans-serif;font-weight:700;font-size:1.05rem;line-height:1}
-.comboOpt{margin-top:14px}
 .depBox.coBox{max-width:620px;width:100%;background:var(--bg);color:var(--fg);border-color:var(--line);grid-template-rows:auto 1fr}.depBox.coBox .depX{color:var(--muted)}.coBox .hint{margin:4px 0}.coBox .groups{display:flex;flex-wrap:wrap;gap:12px}.coBox h3{font-size:1rem;margin:16px 0 6px}.coBox h3:first-child{margin-top:0}.coBox .frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .depBox.coBox input[type=text]{border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:8px 10px;font:inherit;min-width:0;flex:1;border-radius:0}
 .coAB{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.coAB label{display:flex;align-items:center;gap:6px;position:relative}.coAB .lnAc li{color:var(--fg)}.coAB label>span{font-weight:700}#coDlg input[type=text]:focus,#coDlg input[type=text]:focus-visible{outline:none;border-color:var(--fg)}#coDlg .lnAc{box-sizing:border-box;left:0;right:0;width:auto}#coDlg .coFld{flex:1;min-width:0;display:flex}#coDlg .coFld input{flex:1;width:100%}#coDlg input[type=text],#coDlg .frow>.btn,#coDlg .coAB>.btn{height:40px;box-sizing:border-box}#coDlg .frow>.btn,#coDlg .coAB>.btn{padding-top:0;padding-bottom:0}#coDlg .lnAc::-webkit-scrollbar{display:none}#coDlg{overflow:auto}#coDlg .depBox.coBox{max-height:none}#coDlg .depBody{overflow:visible}
@@ -2495,6 +2494,16 @@ html.shW #depDlg.depDlg{top:var(--top-h,56px)}
 .gnRow .chs .chip.rail.wide.wide,.gdSip.gn .gnRow .chs .chip.rail.wide.wide,.gdSip.gn .gnTrR .chip.rail.wide.wide,.gdPick .chip.rail.wide.wide{width:auto!important;padding:0 .5em!important;border-radius:999px}
 .gsList li .chip.rail.wide.wide{padding:0 7px}
 #gdPick button:has(.chip.rail.wide){grid-template-columns:3.3em max-content minmax(0,1fr) 2.8em!important}#gdPick .chip.rail.wide.wide{width:auto!important;max-width:none!important;padding:0 .5em!important;border-radius:999px!important}
+/* („Opcje łączeń”: na wysokości nagłówka „Łączenia linii”, przy lewej krawędzi znaków linii, szara ramka; łączenia pod spodem) */
+html.flat #combo #coBtn{border-color:var(--line)!important}
+@media (hover:hover){html.flat #combo #coBtn:hover{border-color:var(--fg)!important}}
+#combo>.groups,#combo>.comboOpt{min-width:0}
+@media (min-width:761px){#combo{grid-template-rows:auto 1fr}#combo>.shead{grid-column:1;grid-row:1/3}
+ /* (środek przycisku = środek pierwszego wiersza nagłówka: ikona 54 px, odstęp 8 px, wiersz 24 px) */
+ #combo>.comboOpt{grid-column:2;grid-row:1;height:24px;margin-top:62px;display:flex;align-items:center}
+ #combo>.groups{grid-column:2;grid-row:2;margin-top:14px}
+ html.co-combo #combo>.comboOpt{display:none}html.co-combo #combo>.groups{grid-row:1/3;margin-top:0}}
+@media (max-width:760px){#combo{grid-template-columns:auto minmax(max-content,1fr);column-gap:12px}#combo>.comboOpt{align-self:center}#combo #coBtn{white-space:nowrap}#combo>.groups{grid-column:1/-1;width:0;min-width:100%}}
 </style>
 </head>
 <body>
@@ -3049,7 +3058,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798208734;
+const APP_BUILD=1798209834;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3236,8 +3245,8 @@ function renderBoard(){
   app.innerHTML=`${annBoxes(city)}<h1 class="boardH">Rozkłady jazdy ${esc(CITIES[city][1])}</h1>
   <div id="board"></div>
   <section class="section" id="combo"><div class="shead">${comboHeadIcon()}<div><h2>Łączenia linii</h2></div></div>
-  <div style="min-width:0"><div class="groups" id="groups"></div>
-   <div class="comboOpt"><button class="btn" id="coBtn" type="button">Opcje łączeń</button></div></div></section>`;
+  <div class="comboOpt"><button class="btn" id="coBtn" type="button">Opcje łączeń</button></div>
+  <div class="groups" id="groups"></div></section>`;
   const board=document.getElementById('board');
   sections().forEach((s,i)=>{
     const sec=document.createElement('section');sec.className='section'+(i?'':' first');
