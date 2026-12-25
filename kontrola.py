@@ -91,7 +91,7 @@ def dzien(L, i):
         k = d['dt'][i]
         if k < 0: continue
         for t in d['plans'][k]:
-            pat, off, *nb = d['prof'][t[1]]; nb = nb[0] if nb else (); out.append(tuple((d['stops'][s][0] + ('!' if j in nb else ''), t[0] + o) for j, (s, o) in enumerate(zip(d['pats'][pat], off))))
+            pat, off, *nb = d['prof'][t[1]]; pf = nb[1] if len(nb) > 1 else {}; nb = nb[0] if nb else (); out.append(tuple(((re.sub(r'p(\d+[a-f]?)?$', 'p' + pf[str(j)], d['stops'][s][0]) if str(j) in pf else d['stops'][s][0]) + ('!' if j in nb else ''), t[0] + o) for j, (s, o) in enumerate(zip(d['pats'][pat], off))))
     return out
 
 
@@ -158,19 +158,19 @@ def miasto(op, linie, feeds, od=None):
 
 
 def kolej(op, linie, P, pre, od=None):
-    """pociągi: strona pokazuje linię bez stacji spoza obszaru i przewoźnika z numerem linii ustalonym w build.py, więc sprawdzany jest każdy pociąg strony – te same stacje
-    i minuty muszą być po kolei w jednym pociągu pliku, który jedzie tego dnia; pre – litery, od których zaczynają się słupki („k”, „q”: k<stacja>p<peron>)"""
+    """pociągi: strona pokazuje linię bez stacji spoza obszaru i przewoźnika z numerem linii ustalonym w build.py, więc sprawdzany jest każdy pociąg strony – te same stacje,
+    perony i minuty muszą być po kolei w jednym pociągu pliku, który jedzie tego dnia; pre – litery, od których zaczynają się słupki („k”, „q”: k<stacja>p<peron>)"""
     t0 = time.time(); linie = [(r, L) for r, L in linie if L.get('d0')]; od = od or datetime.date.today().strftime('%Y%m%d'); tydz = S(D(od) + datetime.timedelta(6))
     if not linie: return {'op': op, 'linie': 0}
     days = sorted({d for _, L in linie for d in daty(L) if d >= od}); C = calendar(P, days); T = {r['trip_id']: r['service_id'] for r in rows(P + '/trips.txt') if C.get(r['service_id'])}
-    par = {r['stop_id']: r.get('parent_station') or r['stop_id'] for r in rows(P + '/stops.txt')}; st = collections.defaultdict(list)
+    par = {r['stop_id']: (r.get('parent_station') or r['stop_id']) + 'p' + (r['platform_code'].strip() if re.fullmatch(r'\s*\d+[a-f]?\s*', r.get('platform_code') or '') else '') for r in rows(P + '/stops.txt')}; st = collections.defaultdict(list)
     for r in rows(P + '/stop_times.txt'):
-        if r['trip_id'] in T: st[r['trip_id']].append((int(r['stop_sequence']), par.get(r['stop_id'], r['stop_id']), mins(r['departure_time']), mins(r['arrival_time'])))
+        if r['trip_id'] in T: st[r['trip_id']].append((int(r['stop_sequence']), par.get(r['stop_id'], r['stop_id'] + 'p'), mins(r['departure_time']), mins(r['arrival_time'])))
     by = collections.defaultdict(set); K = {}
     for t, v in st.items():
         v.sort(); K[t] = q = [(s, a if a is not None else b) for (_, s, a, b) in v]; q = K[t] = luki(q); on = C[T[t]]
         for x in q: by[x].add(t)
-    W = collections.Counter(); W1 = collections.Counter(); roz = collections.defaultdict(collections.Counter); ex = []; memo = {}; sta = lambda s: re.sub(r'p\d*$', '', s[1:])
+    W = collections.Counter(); W1 = collections.Counter(); roz = collections.defaultdict(collections.Counter); ex = []; memo = {}; sta = lambda s: s[1:]
     def szukaj(q):
         if q not in memo:
             out = []

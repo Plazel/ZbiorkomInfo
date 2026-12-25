@@ -2705,10 +2705,23 @@ function xdNorm(L){const D=L.dates;if(!D)return;for(const k of Object.keys(D)){c
   (L.dirs||[]).forEach(d=>d._dt=D);dtInit(L)}
 /* dt (24.12.2026): dane podają plan KAŻDEJ daty okna (numer planu od dnia d0, -1 – linia nie jeździ) – strona niczego nie dobiera z „wzorcowych” dni;
    est – dni, których przewoźnik jeszcze nie opublikował (rozkład ostatniego takiego samego dnia). Klucz planu daty: „d<data>”. */
+/* perony pociągów (25.12.2026): wiersz linii ma peron najczęstszy, a prof[pi][3] = {miejsce: numer} – perony, z których ten pociąg naprawdę odjeżdża (jak w pliku
+   przewoźnika). pidAt – słupek tego kursu; tids – słupki wierszy kursu z jego peronami w `.tp` (sidT, do wyświetlania – szukanie po słupkach wierszy bez zmian).
+   Sam inny peron to nie inny rozkład: planId liczony z pominięciem peronów (pfInit) */
+function pfSid(s,pl){const q=s.replace(/p(\d+[a-f]?)?$/,'')+'p'+pl;if(!IDX.stops[q]){const S=IDX.stops[s];if(!S)return s;IDX.stops[q]=Object.assign([...S],{1:pl})}return q}
+function pidAt(d,pi,j){const p=d.prof[pi],s=d.stops[d.pats[p[0]][j]][0],f=p[3];return f&&f[j]!==undefined?pfSid(s,f[j]):s}
+function tids(d,pi){const p=d.prof[pi],A=d._ids||(d._ids={}),b=A[p[0]]||(A[p[0]]=d.pats[p[0]].map(i=>d.stops[i][0]));if(!p[3])return b;
+  const C=d._tid||(d._tid={});if(!C[pi]){const c=[...b];c.tp={};for(const j in p[3])c.tp[j]=pfSid(b[j],p[3][j]);C[pi]=c}return C[pi]}
+const sidT=(ps,j)=>ps.tp&&ps.tp[j]||ps[j];
+function pfInit(L){L.dirs.forEach(d=>{if(!d.prof||!d.plans||!d.prof.some(p=>p[3]))return;const m=new Map(),pc=d.prof.map((p,i)=>{const k=JSON.stringify([p[0],p[1],p[2]||[]]);if(!m.has(k))m.set(k,i);return m.get(k)});d.plans.forEach(a=>planId(a,pc))})}
+/* numery peronów stacji w wybranym tygodniu („peron 4 / 6”) */
+function railNum(d,si){const c=d._rn||(d._rn={}),k=WEEK+'|'+si;if(c[k]!==undefined)return c[k];const P=new Set(),S=IDX.stops[d.stops[si][0]];
+  if(d._d&&d.prof.some(p=>p[3])){const W=wkSpan([d]),m=W&&W.L[W.i];if(m)for(let i=0;i<7;i++){const x=dAdd(m,i);if(x>=W.a&&x<=W.b)planD(d,x).forEach(t=>d.pats[d.prof[t[1]][0]].forEach((r,j)=>{if(r===si)P.add((IDX.stops[pidAt(d,t[1],j)]||[])[1]||'')}))}}
+  P.delete('');return c[k]=P.size?'peron '+[...P].sort((a,b)=>NUM_COL.compare(a,b)).join(' / '):stopNum(S)}
 function dtInit(L){if(!L.d0||!(L.dirs||[]).length||!L.dirs.every(d=>d.dt))return;const n=L.dirs[0].dt.length,b=dAdd(L.d0,n-1),est=new Set(L.est||[]),k=L.d0+'|'+n;
   /* (spis dat wspólny dla wszystkich linii o tym samym oknie – przy otwarciu dużego przystanku powstawało kilkaset jednakowych map) */
   let X=DT_IX.get(k);if(!X){X=new Map();for(let i=0;i<n;i++)X.set(dAdd(L.d0,i),i);DT_IX.set(k,X)}
-  L.dirs.forEach(d=>{const t=d.dt;d._d={m:{get:ds=>{const i=X.get(ds);return i===undefined?undefined:t[i]}},a:L.d0,b,est}})}
+  L.dirs.forEach(d=>{const t=d.dt;d._d={m:{get:ds=>{const i=X.get(ds);return i===undefined?undefined:t[i]}},a:L.d0,b,est}});pfInit(L)}
 const DT_IX=new Map();
 const planD=(d,ds)=>{const i=d._d.m.get(ds);return i===undefined||i<0?[]:d.plans[i]};
 /* ---- rozkład tydzień po tygodniu (24.12.2026): kolumny wynikają z KONKRETNYCH dat wybranego tygodnia (poniedziałek – niedziela, od dziś, do końca
@@ -2729,7 +2742,7 @@ function wkSpan(ds){const W=IDX.weeks||[];if(!W.length)return null;let a=ymd(new
   const L=[];for(let m=monOf(a);m<=b;m=dAdd(m,7))L.push(m);return {a,b,L,i:Math.min(WEEK||0,L.length-1)}}
 /* (numery rozkładów o tych samych kursach – porównanie dni; bez oznaczeń pojazdu, które nie zmieniają rozkładu) */
 const PLN={m:new WeakMap(),s:new Map()};
-const planId=a=>{if(!a||!a.length)return 0;let i=PLN.m.get(a);if(i===undefined){const q=JSON.stringify(a.map(t=>[t[0],t[1],t[3]===undefined?-1:t[3]]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]));i=PLN.s.get(q);if(!i)PLN.s.set(q,i=PLN.s.size+1);PLN.m.set(a,i)}return i};
+const planId=(a,pc)=>{if(!a||!a.length)return 0;let i=PLN.m.get(a);if(i===undefined){const q=JSON.stringify(a.map(t=>[t[0],pc?pc[t[1]]:t[1],t[3]===undefined?-1:t[3]]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]));i=PLN.s.get(q);if(!i)PLN.s.set(q,i=PLN.s.size+1);PLN.m.set(a,i)}return i};
 const bwOf=ds=>(IDX.weeks||[]).findIndex(w=>w.from<=ds&&ds<=w.to);
 /* stałe piątki (Berlin, Hamburg, Warszawa – noc na sobotę): w każdym zwykłym piątku okna osobny rozkład – kolumna „Piątki”, nie dzień szczególny */
 function friOwn(ds){const W=IDX.weeks||[];if(W.length<2)return false;let n=0;for(let x=W[0].from,e=W[W.length-1].to;x<=e;x=dAdd(x,1)){if(dOf(x).getDay()!==5||plainDay(x)!=='w'||x.slice(4)==='1231')continue;if(!ds.some(d=>d&&(d._dt||{})['x'+x]===x))return false;n++}return n>1}
@@ -3568,7 +3581,7 @@ function perMain(L){if(!L||!L.dirs)return L;const key='_pm'+WEEK;if(key in L)ret
       /* (przystanek do nazwy jak w build.py: najrzadszy w innych przebiegach, potem obsługiwany przez najwięcej linii) */
       const inp=n=>d.pats.filter((pp,k)=>k!==o&&pp.some(i=>nm(i)===n)).length,hub=n=>IDX.routes.filter(r=>r.sn&&r.sn.includes(n)).length;
       return 'Kurs przez: '+ex.slice().sort((x,y)=>inp(x)-inp(y)||hub(y)-hub(x))[0]});   /* (przebiegi o tych samych krańcach – uwaga liczona od trasy podstawowej okresu) */
-    ch=true;return Object.assign({},d,{pats:order.map(o=>d.pats[o]),prof:d.prof.map(p=>[map[p[0]],p[1]]),notes,nl:d.nl?order.map(o=>o===0?-1:d.nl[o]):d.nl,
+    ch=true;return Object.assign({},d,{pats:order.map(o=>d.pats[o]),_ids:null,_tid:null,_rn:null,prof:d.prof.map(p=>[map[p[0]],...p.slice(1)]),notes,nl:d.nl?order.map(o=>o===0?-1:d.nl[o]):d.nl,
       stops:d.stops.map((st,i)=>{const c=st.slice();c[1]=ms.has(i)?0:1;return c})})});
   if(!ch){L[key]=null;return L}const lt=[...(L.lt||[])];dirs.forEach(d=>(d.notes||[]).forEach(t=>{if(t&&!lt.includes(t))lt.push(t)}));
   const V=Object.assign({},L,{dirs,lt});Object.defineProperty(L,key,{value:V,configurable:true,enumerable:false});return V}
@@ -3652,7 +3665,7 @@ function endTw(d){if(d._tw)return d._tw;const of=new Map(),tw=new Map(),V={of,tw
   return V}
 const twLast=(d,si)=>si===d.pats[0][d.pats[0].length-1]&&endTw(d).tw.has(si);   /* (kraniec, na którym kursy trasy podstawowej kończą, a wariantu – jadą dalej) */
 /* (numery słupków krańca: „01 / 02” – tylko słupki używane w wybranym okresie) */
-function twNum(d,si,LIVE){const S=IDX.stops[d.stops[si][0]],T=endTw(d).tw.get(si);if(!T)return stopNum(S);
+function twNum(d,si,LIVE){const S=IDX.stops[d.stops[si][0]],T=endTw(d).tw.get(si);if(S[5]==='rail')return railNum(d,si);if(!T)return stopNum(S);
   const P=[...new Set([S[1],...T.filter(i=>!LIVE||!LIVE.size||LIVE.has(i)).map(i=>(IDX.stops[d.stops[i][0]]||[])[1])].filter(Boolean))].sort((a,b)=>NUM_COL.compare(a,b));
   return P.length?stopNum(Object.assign([...S],{1:P.join(' / ')})):''}
 /* (odjazdy z krańca ze wszystkich jego słupków; x.tw – wiersz innego słupka, gdy trzeba go podać w uwadze przy kursie) */
@@ -3778,10 +3791,10 @@ async function renderStop(id,di,si){
   let DTX=null;const LIVE=liveStops(d);const drawSL=T=>{sl.innerHTML='';const tb=sl.closest('table');if(tb){tb.classList.toggle('tmClk',!!(T&&T.clock));const th=tb.querySelector('thead .slh .m')||tb.querySelector('thead th');if(th)th.textContent=T&&T.clock?trS('godz.'):'min'}
     // minutes from the chosen stop on to the end of the route (stops before it: none)
     const o0=off[si];const rows=T?T.seq:d.stops.map((s,i)=>[i,off[i]===undefined?'':o0===undefined?off[i]:off[i]>=o0&&(i>=si||off[i]>o0)?off[i]-o0:'']);
-    rows.forEach(([i,m],k)=>{const s=d.stops[i];if(!T&&TW.of.has(i))return;if(!T&&hideDepot&&s[4]&&i!==si)return;
+    rows.forEach(([i,m,sd],k)=>{const s=d.stops[i];if(!T&&TW.of.has(i))return;if(!T&&hideDepot&&s[4]&&i!==si)return;
       if(!T&&s[1]&&i!==si&&hideVar)return;const me=i===si||TW.of.get(i)===si;
       if(!T&&s[1]&&i!==si&&LIVE.size&&!LIVE.has(i))return;
-      const S=IDX.stops[s[0]];const tr=document.createElement('tr');tr.dataset.si=i;
+      const S=IDX.stops[sd||s[0]]||IDX.stops[s[0]];const tr=document.createElement('tr');tr.dataset.si=i;
       const end=T?(k===0||k===rows.length-1):ends.has(i);
       tr.className='r'+(me?' cur':'')+(end?' end':'')+(s[1]?' var':'')+(k===0||k===rows.length-1?' fl':'');
       tr.innerHTML=`<td colspan="2"><button class="sb" type="button"><span class="m">${m}</span><span class="d"></span><span class="n">${esc(S[0])}${s[2]?' '+HAND:''}</span><span class="p">${T?stopNum(S):twNum(d,i,LIVE)}</span></button></td>`;
@@ -3840,7 +3853,7 @@ async function renderStop(id,di,si){
     if(was){drawSL(null);return}
     sp.classList.add('sel');const [pi,t0]=sp.dataset.tr.split(',').map(Number);const [pat,po]=d.prof[pi];
     // (zaznaczony kurs: zamiast minut przejazdu – godziny tego kursu na kolejnych przystankach)
-    const ck=t=>{const m=((Math.round(t)%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};drawSL({clock:1,seq:d.pats[pat].map((k,j)=>[k,ck(t0+po[j])])})});
+    const ck=t=>{const m=((Math.round(t)%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};drawSL({clock:1,seq:d.pats[pat].map((k,j)=>[k,ck(t0+po[j]),pidAt(d,pi,j)])})});
   // a click on an empty place (not on a departure, a button or a link) lets go of the chosen trip
   if(window._ttDesel)document.removeEventListener('click',window._ttDesel);
   window._ttDesel=e=>{if(!document.querySelector('.mins span.sel'))return;if(!document.getElementById('grid')){document.removeEventListener('click',window._ttDesel);return}
@@ -4014,7 +4027,7 @@ async function renderComboStop(key,ci,i){
   // T: kurs wybrany w rozkładzie – jego przystanki z godzinami (jak w rozkładzie jednej linii); bez wyboru – wspólne przystanki
   const drawSL=T=>{sl.innerHTML='';const tb=sl.closest('table');if(tb){tb.classList.toggle('tmClk',!!T);const th=tb.querySelector('thead .slh .m');if(th)th.textContent=T?trS('godz.'):'min'}
     const h2=sl.closest('.side').querySelector('h2');if(h2)h2.textContent=trS(T?'Trasa':'Wspólne przystanki');
-    if(T){T.seq.forEach(([si,tm],k)=>{const S=IDX.stops[T.d.stops[si][0]]||[sName(T.d.stops[si][0]),''];const tr=document.createElement('tr');const nm=sName(T.d.stops[si][0]);
+    if(T){T.seq.forEach(([si,tm,sd],k)=>{const S=IDX.stops[sd]||IDX.stops[T.d.stops[si][0]]||[sName(T.d.stops[si][0]),''];const tr=document.createElement('tr');const nm=sName(T.d.stops[si][0]);
       tr.className='r'+(nm===name?' cur':'')+(k===0||k===T.seq.length-1?' end fl':'');
       tr.innerHTML=`<td colspan="2"><button class="sb" type="button"><span class="m">${tm}</span><span class="d"></span><span class="n">${esc(S[0])}${T.d.stops[si][2]?' '+HAND:''}</span><span class="p">${stopNum(S)}</span></button></td>`;
       const j=cd.common.indexOf(nm);const b=tr.querySelector('button');if(j>=0)b.onclick=()=>{location.hash='#k'+key+'-'+ci+'-'+j};else b.disabled=true;sl.appendChild(tr)});return}
@@ -4070,7 +4083,7 @@ async function renderComboStop(key,ci,i){
     const was=sp.classList.contains('sel');document.querySelectorAll('.mins span.sel').forEach(x=>x.classList.remove('sel'));
     if(was){drawSL(null);return}
     sp.classList.add('sel');const [li,pi,t0]=sp.dataset.tr.split(',').map(Number);const m=cd.members.find(q=>q.li===li);if(!m)return;const d=C.Ls[li].dirs[m.di];const [pat,po]=d.prof[pi];
-    const ck=t=>{const mm=((Math.round(t)%1440)+1440)%1440;return Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0')};drawSL({d,seq:d.pats[pat].map((k,j)=>[k,ck(t0+po[j])])})});
+    const ck=t=>{const mm=((Math.round(t)%1440)+1440)%1440;return Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0')};drawSL({d,seq:d.pats[pat].map((k,j)=>[k,ck(t0+po[j]),pidAt(d,pi,j)])})});
   if(window._ttDesel)document.removeEventListener('click',window._ttDesel);
   window._ttDesel=e=>{if(!document.querySelector('.mins span.sel'))return;if(!document.getElementById('grid')){document.removeEventListener('click',window._ttDesel);return}
     if(e.target.closest('.mins span[data-tr],button,a,select,input,label,summary,[role=button]'))return;
@@ -4106,10 +4119,10 @@ function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: 
   const ps=d.pats[pat];const js=TB?TB.j:ps.indexOf(si);const list=[];
   ps.forEach((i,j)=>{const x=d.stops[i],S=IDX.stops[x[0]];
     if(list.length&&list[list.length-1].n===S[0]&&j!==js)return;
-    list.push({n:S[0],p:(both?twNum(d,i):stopNum(S)).replace(/<[^>]*>/g,'').trim(),cur:j===js,before:j<js,req:!!x[2],m:j>=js&&po?po[j]-po[js]:''})});
+    list.push({n:S[0],p:(both||S[5]==='rail'?twNum(d,i):stopNum(S)).replace(/<[^>]*>/g,'').trim(),cur:j===js,before:j<js,req:!!x[2],m:j>=js&&po?po[j]-po[js]:''})});
   const notes=[...used].sort().map(l=>[l,Object.keys(noteKey).find(k=>noteKey[k]===l)]);
   twNotes(TM).forEach(([t,n])=>notes.push(['',t,n]));const tA=both?twAll(d,si,allD):'';if(tA)notes.push(['',tA]);
-  return {rs:[r],head:TB?sName(d.stops[TB.p[TB.p.length-1]][0]):d.head,name:st[0],num:(both?twNum(d,si):stopNum(st)).replace(/<[^>]*>/g,'').trim(),list,cols,notes,req:!!d.stops[si][2],ops:[r.op]};
+  return {rs:[r],head:TB?sName(d.stops[TB.p[TB.p.length-1]][0]):d.head,name:st[0],num:(both||st[5]==='rail'?twNum(d,si):stopNum(st)).replace(/<[^>]*>/g,'').trim(),list,cols,notes,req:!!d.stops[si][2],ops:[r.op]};
 }
 // data of a stop of combined lines: minutes carry the line number
 function comboSheet(C,ci,i){
@@ -7164,7 +7177,7 @@ const GNM={el:null,img:new Map()};
 function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||R._sel==null)return;
   if(!GNM.el){GNM.el=document.createElement('div');GNM.el.className='gnMap';GNM.el.innerHTML='<div class="gnMT"></div><svg class="gnMO" aria-hidden="true"></svg><div class="gnMB"></div>'}
   slot.appendChild(GNM.el);const W=slot.clientWidth,H=slot.clientHeight;if(W<60||H<60)return;
-  const sel=R._sel,hd=R._hd,mp=R.mp||{},S0=IDX.stops[R.ps[sel]];if(!S0)return;
+  const sel=R._sel,hd=R._hd,mp=R.mp||{},S0=IDX.stops[sidT(R.ps,sel)];if(!S0)return;
   const atStop=sel!==hd||!mp.h||mp.cur!=null||mp.dB<150;
   const esA=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const col=colOf(R.r)||'#d7263d',own=R.ps[sel],lay=GNM.el.lastChild,brdOn=store.get('ztm.gdMapB',true);
@@ -7186,7 +7199,7 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
   let cLa,cLo,z,PV=[],nowM=0,LAY=null;
   if(atStop){
     // przystanki zespołu (ta sama nazwa, do 300 m) i pobliskie przystanki z tablicy przesiadek
-    let cplx=[];for(const [k,X] of Object.entries(IDX.stops))if(X[0]===S0[0]&&Math.abs(X[2]-S0[2])<.004&&distM(X[2],X[3],S0[2],S0[3])<300)cplx.push([k,X]);if(!cplx.length)cplx=[[own,S0]];
+    let cplx=[];for(const [k,X] of Object.entries(IDX.stops))if(X[0]===S0[0]&&Math.abs(X[2]-S0[2])<.004&&distM(X[2],X[3],S0[2],S0[3])<300)cplx.push([k,X]);if(!cplx.length)cplx=[[sidT(R.ps,sel),S0]];
     const tst=!!R.tst,EB=GD_BRD[(tst?'t|':'')+own],LST=(EB&&EB.list)||[];
     {const seen=new Set(cplx.map(c=>c[0]));LST.forEach(d=>{if(d.sid&&!seen.has(d.sid)&&IDX.stops[d.sid]){seen.add(d.sid);cplx.push([d.sid,IDX.stops[d.sid]])}})}
     nowM=tst?R.simM:(Date.now()-mid0())/60000;
@@ -7194,7 +7207,7 @@ function gnMapDraw(sip,R){const slot=sip.querySelector('.gnMapS');if(!slot||!R||
     // tylko przystanki z odjazdami w najbliższym czasie (i własny); linie z kierunkami (do widoku bez tablic)
     PV=cplx.map(([k,X])=>{const D=LST.filter(d=>d.sid===k&&d.t>=nowM-.5&&d.t<=nowM+90).sort((a,b)=>a.t-b.t),Ls=[],LH=[];
       LST.forEach(d=>{if(d.sid!==k||d.t<nowM-.5||d.t>nowM+120)return;if(!Ls.some(r=>r.n===d.r.n))Ls.push(d.r);if(!LH.some(x=>x.r.n===d.r.n&&x.h===d.head))LH.push({r:d.r,h:d.head||''})});
-      LH.sort((a,b)=>ord(a.r,b.r));return {k,X,L:Ls.sort(ord),LH,D:D.slice(0,3),me:k===own}}).filter(q=>q.D.length||q.me);
+      LH.sort((a,b)=>ord(a.r,b.r));return {k,X,L:Ls.sort(ord),LH,D:D.slice(0,3),me:k===sidT(R.ps,sel)}}).filter(q=>q.D.length||q.me);
     PV.sort((a,b)=>b.me-a.me||b.D.length-a.D.length||b.L.length-a.L.length);
     // (to samo, co ostatnio: bez przeliczania – mapa nie miga i nie przycina)
     const key=[own,W,H,ang.toFixed(3),st,brdOn,Math.floor(nowM),PV.map(q=>q.k+':'+q.D.map(d=>Math.round(d.t)+d.r.n).join(',')).join(';')].join('|');
@@ -7583,13 +7596,13 @@ function vehPick(L,e){vehPickClose();const svg=document.getElementById('mapSvg')
 async function vehRun(it){const r=it.r,v=it.v;if(!r.id||r.id[0]==='v')return null;let L;try{L=await loadRoute(r.id)}catch(e){return null}
   const base=mid0();const st=v.start?(Date.parse(v.start)-base)/60000:v.t0;const byT=st!=null&&isFinite(st);
   const C=[];for(const [key,sh] of depDayKeys())L.dirs.forEach((d,di)=>planOf(d,key).forEach(([tt,pi])=>{const t0=tt+sh;if(byT&&Math.abs(t0-st)>1.01&&Math.abs(t0-(st-1440))>1.01)return;const [pat,off]=d.prof[pi];   /* (12.2026: godzina początku kursu z pliku po północy liczona od dnia rozkładowego (Praga: „26:56”) – porównywana też z −24 h; wcześniej w nocy żaden kurs się nie zgadzał i pojazdy dostawały kurs „najbliższy położeniu” albo żaden – „Brak informacji o trasie”) */
-    const ps=d.pats[pat].map(i=>d.stops[i][0]);if(!byT&&!zbOnRun({ps,off,t0},v))return;   // (zbiorkom.live: by its next stops' times)
+    const ps=tids(d,pi);if(!byT&&!zbOnRun({ps,off,t0},v))return;   // (zbiorkom.live: by its next stops' times)
     C.push({r,di,ps,off,t0,head:sName(ps[ps.length-1]),sch:true,t:t0})}));
   // no run starting then (a tram's start time in the feed is sometimes that of its duty, not of the run): the run of the line
   // going that way that by its timetable should be nearest to where the vehicle is now
   if(!C.length){const nowM=(Date.now()-base)/60000;
     for(const [key,sh] of depDayKeys())L.dirs.forEach((d,di)=>planOf(d,key).forEach(([tt,pi])=>{const t0=tt+sh;const [pat,off]=d.prof[pi];if(t0>nowM+2||t0+off[off.length-1]<nowM-3)return;
-      const ps=d.pats[pat].map(i=>d.stops[i][0]);const head=sName(d.stops[d.pats[pat][d.pats[pat].length-1]][0]);if(v.head&&!gdSameHead(v.head,head))return;
+      const ps=tids(d,pi);const head=sName(d.stops[d.pats[pat][d.pats[pat].length-1]][0]);if(v.head&&!gdSameHead(v.head,head))return;
       const T=off.map(o=>t0+o);let j=T.findIndex(t=>t>nowM);if(j<=0)j=Math.max(1,j<0?T.length-1:1);const A=IDX.stops[ps[j-1]],B=IDX.stops[ps[j]];if(!A||!B)return;
       const f=Math.max(0,Math.min(1,(nowM-T[j-1])/Math.max(.1,T[j]-T[j-1])));const dm=distM(A[2]+(B[2]-A[2])*f,A[3]+(B[3]-A[3])*f,v.lat,v.lon);
       if(dm<1500)C.push({r,di,ps,off,t0,head,sch:true,t:t0,_d:dm})}));
@@ -7694,7 +7707,7 @@ async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);r
   if(tuD){const v=tuD[Math.min(nx,last)];if(v!=null)m=Math.round(v/60)}   // (the delay shown: at the next stop, as on its board)
   // (the stops on request marked with the hand, as everywhere)
   const RQ=(()=>{try{const L=CACHE[d.r.id],D=L&&L.dirs[d.di];return new Set(D?D.stops.filter(x=>x[2]).map(x=>x[0]):[])}catch(e){return new Set()}})();
-  const rows=d.ps.map((id,j)=>{const X=IDX.stops[id]||['',''];const pl=d.t0+d.off[j];const ch=Math.round(T[j])!==Math.round(pl);
+  const rows=d.ps.map((id,j)=>{const X=IDX.stops[sidT(d.ps,j)]||IDX.stops[id]||['',''];const pl=d.t0+d.off[j];const ch=Math.round(T[j])!==Math.round(pl);
     return `<li data-sid="${esc(id)}" class="${j<nx?'past':j===nx?'nx':''}${j===0?' first':''}${j===last?' last':''}"><span class="t${ch&&j>=nx?(T[j]<pl?' early':' late'):''}">${fmtT(T[j])}${ch?`<s>${fmtT(pl)}</s>`:''}</span><span class="rl"><i></i></span><span class="n">${townName(X[0])}${X[1]?' <span class="spPole">'+POLE+esc(X[1])+'</span>':''}${RQ.has(id)?HAND:''}</span></li>`}).join('');
   runTitle(d,live?(m===0?trS('na czas'):(m>0?'+':'−')+Math.abs(m)+' min'):rtOnly?trS('na żywo'):trS('wg rozkładu'),live?(m>0?'late':m<0?'early':'ok'):'');
   const sc0=pn.querySelector('.rpList');const keep=sc0?sc0.scrollTop:null;
@@ -7982,8 +7995,8 @@ function rSA(r){return r._sa||(r._sa=r.sv&&r.sv.length?[...(r.sn||[]),...r.sv]:(
    wybranego), postoje na końcu kursu (także przejazd na drugi słupek krańca) – żaden, a linia okrężna wracająca na ten sam przystanek odjeżdża z niego przy
    KAŻDYM przejeździe (dawniej liczony był tylko pierwszy – 122, 181, 21, 31, 111 w Krakowie). Wspólne dla tablic i strony przystanku. */
 function depVisits(d,name,ok){const is=d.stops.map(s=>sName(s[0])===name),V=[];if(!is.includes(true))return ()=>[];
-  return pat=>V[pat]||(V[pat]=(()=>{const ps=d.pats[pat],out=[];let e=ps.length-1,on=false;while(e>=0&&is[ps[e]])e--;
-    for(let j=0;j<=e;j++){if(!is[ps[j]])on=false;else if(!on&&ok(d.stops[ps[j]][0])){out.push(j);on=true}}return out})())}
+  return pi=>V[pi]||(V[pi]=(()=>{const ps=d.pats[d.prof[pi][0]],out=[];let e=ps.length-1,on=false;while(e>=0&&is[ps[e]])e--;
+    for(let j=0;j<=e;j++){if(!is[ps[j]])on=false;else if(!on&&ok(pidAt(d,pi,j))){out.push(j);on=true}}return out})())}
 async function depFor(st,dayKey,shift){
   await idxArea(cityArea(st.c||city));
   const rs=IDX.routes.filter(r=>inCityOf(r,st.c||city)&&rSA(r).includes(st.n));const out=[];
@@ -7994,7 +8007,7 @@ async function depFor(st,dayKey,shift){
     const tw=stTown(st),ok=sid=>{const S=IDX.stops[sid];return !(tw&&S[4]!==tw&&!(S[4]==='oth'&&!st.sc))&&(!st.poles||!st.poles.length||st.poles.includes(S[1]||''))};
     L.dirs.forEach((d,di)=>{const V=depVisits(d,st.n,ok);
       planOf(d,dk).forEach(([t0,pi])=>{const [pat,off,nb]=d.prof[pi],ps=d.pats[pat];
-        V(pat).forEach(j=>{if(nb&&nb.includes(j))return;const sid=d.stops[ps[j]][0];out.push({t:t0+off[j]+shift,r,head:sName(d.stops[ps[ps.length-1]][0]),pole:IDX.stops[sid][1]||'',st:st.n,sid,sch:true,di,ps:(d._ids||(d._ids={}))[pat]||(d._ids[pat]=ps.map(i=>d.stops[i][0])),t0:t0+shift,off,k:j})})})})}));
+        V(pi).forEach(j=>{if(nb&&nb.includes(j))return;const sid=pidAt(d,pi,j);out.push({t:t0+off[j]+shift,r,head:sName(d.stops[ps[ps.length-1]][0]),pole:IDX.stops[sid][1]||'',st:st.n,sid,sch:true,di,ps:tids(d,pi),t0:t0+shift,off,k:j})})})})}));
   return out}
 function depDayKeys(){const tt=todayType();const now=new Date();const wd=now.getDay();
   /* (klucz „@<data>|<zapas>”: planOf dobiera plan tej daty osobno dla każdej linii – dzień szczególny, święto, nowy rozkład od środka tygodnia) */
@@ -8099,15 +8112,15 @@ async function depLiveGT(st){const area=RT_GTFS[st.c],feeds=RT_FEEDS[area];if(!f
       let best=null;
       for(const [key,sh] of keys)L.dirs.forEach(d=>planOf(d,key).forEach(([tt,pi])=>{if(Math.abs(tt-x[1])>1)return;const t0=tt+sh;if(t0<nowM-300||t0>nowM+180)return;
         const [pat,off]=d.prof[pi];const ps=d.pats[pat];
-        const k=ps.findIndex((si,j)=>j<ps.length-1&&sName(d.stops[si][0])===st.n&&(!st.poles||!st.poles.length||st.poles.includes((IDX.stops[d.stops[si][0]]||[])[1]||'')));
-        if(k<0)return;if(!best||Math.abs(t0-nowM)<Math.abs(best.t0-nowM))best={d,ps,off,k,t0}}));
-      if(!best)continue;const {d,ps,off,k,t0}=best;
+        const k=ps.findIndex((si,j)=>j<ps.length-1&&sName(d.stops[si][0])===st.n&&(!st.poles||!st.poles.length||st.poles.includes((IDX.stops[pidAt(d,pi,j)]||[])[1]||'')));
+        if(k<0)return;if(!best||Math.abs(t0-nowM)<Math.abs(best.t0-nowM))best={d,pi,ps,off,k,t0}}));
+      if(!best)continue;const {d,pi,ps,off,k,t0}=best;
       // the delay: the last update at or before this stop (by stop id, or by its place in the run)
       let {dl,later}=tuDelayAt(e,fk,x[2],ps.map(si=>d.stops[si][0]),t0,off,k,b0);
       if(dl==null)continue;   // (none, or the vehicle past this stop)
       if(dl<-900)continue;
       const tS=t0+off[k],t=tS+dl/60;if(t<nowM-1||t>nowM+120)continue;
-      out.push({t,st:tS,r,head:sName(d.stops[ps[ps.length-1]][0]),pole:(IDX.stops[d.stops[ps[k]][0]]||[])[1]||'',live:true,delay:Math.round(dl),lastT:t,di:L.dirs.indexOf(d),ps:ps.map(i=>d.stops[i][0]),t0,off,k})}}
+      out.push({t,st:tS,r,head:sName(d.stops[ps[ps.length-1]][0]),pole:(IDX.stops[pidAt(d,pi,k)]||[])[1]||'',live:true,delay:Math.round(dl),lastT:t,di:L.dirs.indexOf(d),ps:tids(d,pi),t0,off,k})}}
   if(!ok)return null;return out}
 // Bydgoszcz: ZDMiKP's live departures (the boards at the stops), through the worker (/byd): line, destination and minutes to
 // the departure of each pole; each matched with its run in the timetable (same line and way, the nearest scheduled time),
@@ -8153,12 +8166,12 @@ function railMatchAll(ents,Ls,keys,nowM,b0,want){const res=new Map(),byS=new Map
     T.forEach((t,q)=>{if(t==null||t<nowM-400||t>nowM+300)return;const b=Math.floor(t);if(!bk.has(b))bk.set(b,[]);bk.get(b).push([x,q])})}
   const put=(x,M)=>{const o=res.get(x.e);if(!o||M.sc<o.sc)res.set(x.e,M)};   // (po samym kursie – identyfikator ten sam co dzień)
   for(const [r,L] of Ls)for(const [key,sh] of keys)L.dirs.forEach(d=>planOf(d,key).forEach(([tt,pi])=>{const t0=tt+sh;if(t0<nowM-300||t0>nowM+180)return;
-    const [pat,off]=d.prof[pi];const ps=d.pats[pat];if(want&&want(d,ps)<0)return;
-    const ex=byS.get(Math.round(tt)+'|'+ps.length);if(ex)ex.forEach(x=>{if(x.dsh==null||x.dsh===sh)put(x,{r,L,d,ps,off,t0,j0:0,T:x.T,sc:-1+Math.abs(t0-nowM)/1e4})});
+    const [pat,off]=d.prof[pi];const ps=d.pats[pat];if(want&&want(d,ps,pi)<0)return;
+    const ex=byS.get(Math.round(tt)+'|'+ps.length);if(ex)ex.forEach(x=>{if(x.dsh==null||x.dsh===sh)put(x,{r,L,d,pi,ps,off,t0,j0:0,T:x.T,sc:-1+Math.abs(t0-nowM)/1e4})});
     if(ps.length<6)return;const s0=t0+off[0];   // (krótsze kursy pasowałyby też do przypadkowych pociągów w innych częściach kraju)
     for(let b=Math.floor(s0-3);b<=Math.floor(s0+8);b++)(bk.get(b)||[]).forEach(([x,j0])=>{if(j0+ps.length>x.nS)return;let lo=1e9,hi=-1e9;
       for(let q=0;q<ps.length;q++){const v=x.T[j0+q];if(v==null)return;const df=v-(t0+off[q]);if(df<lo)lo=df;if(df>hi)hi=df}
-      if(hi-lo>1.5||lo<-3||lo>8)return;put(x,{r,L,d,ps,off,t0,j0,T:x.T,sc:Math.abs(lo)})})}));
+      if(hi-lo>1.5||lo<-3||lo>8)return;put(x,{r,L,d,pi,ps,off,t0,j0,T:x.T,sc:Math.abs(lo)})})}));
   return res}
 // opóźnienie pociągu przy stacji k kursu: w danych są godziny rzeczywiste stacji już minionych, a dalej – godziny z
 // rozkładu (opóźnienie nie jest przenoszone). Stąd: stacja miniona – jej godzina rzeczywista; stacja przed pociągiem –
@@ -8175,16 +8188,16 @@ async function depLiveRail(st){if(!['gda','sop','gdy','all'].includes(st.c))retu
   const R=IDX.routes.filter(r=>r.t==='rail'&&inCityOf(r,st.c)&&rSA(r).includes(st.n));if(!R.length)return null;
   const base=mid0();const b0=base.getTime(),nowM=(Date.now()-b0)/60000,keys=depDayKeys(),out=[];let ok=0;
   // (tylko perony wybrane na tablicy – jak przy autobusach i tramwajach)
-  const at=(d,ps)=>ps.findIndex((si,j)=>j<ps.length-1&&sName(d.stops[si][0])===st.n&&(!st.poles||!st.poles.length||st.poles.includes((IDX.stops[d.stops[si][0]]||[])[1]||'')));
+  const at=(d,ps,pi)=>ps.findIndex((si,j)=>j<ps.length-1&&sName(d.stops[si][0])===st.n&&(!st.poles||!st.poles.length||st.poles.includes((IDX.stops[pidAt(d,pi,j)]||[])[1]||'')));
   for(const F of RAIL_LIVE){const rs=R.filter(r=>F.lines.includes(r.n));if(!rs.length)continue;let ents;try{ents=await rtFeedGet(F.url)}catch(e){continue}ok++;
     const Ls=[];for(const r of rs){try{Ls.push([r,await loadRoute(r.id)])}catch(e){}}
     const MM=railMatchAll(ents.filter(e=>F.rid.test(e.rid||'')),Ls,keys,nowM,b0,at);
-    for(const e of ents){const M=MM.get(e);if(!M)continue;const {r,L,d,ps,off,t0,j0}=M,k=at(d,ps);
+    for(const e of ents){const M=MM.get(e);if(!M)continue;const {r,L,d,pi,ps,off,t0,j0}=M,k=at(d,ps,pi);
       const dl=railDelay(M,k,nowM);if(dl==null||dl<-600||dl>7200)continue;
       const tS=t0+off[k],t=tS+dl/60;if(t<nowM-1||t>nowM+120)continue;
       // (jeden pociąg na kurs: przy kilku – najlepiej dopasowany)
       const key=L.dirs.indexOf(d)+'|'+r.id+'|'+t0,sc=M.sc||0,o=out.findIndex(x=>x.key===key);if(o>=0){if(out[o].sc<=sc)continue;out.splice(o,1)}
-      out.push({t,st:tS,r,head:sName(d.stops[ps[ps.length-1]][0]),pole:(IDX.stops[d.stops[ps[k]][0]]||[])[1]||'',live:true,delay:Math.round(dl),lastT:t,di:L.dirs.indexOf(d),ps:ps.map(i=>d.stops[i][0]),t0,off,k,key,sc})}}
+      out.push({t,st:tS,r,head:sName(d.stops[ps[ps.length-1]][0]),pole:(IDX.stops[pidAt(d,pi,k)]||[])[1]||'',live:true,delay:Math.round(dl),lastT:t,di:L.dirs.indexOf(d),ps:tids(d,pi),t0,off,k,key,sc})}}
   return ok?out:null}
 // the live data's shortened directions written out as in the timetables ("Łostowice Świętokrz." – Łostowice Świętokrzyska)
 // (nazwy z myślnikiem, które w rozkładzie są bez spacji – „Wilka-Krzyżanowskiego”, a operator podaje „Wilka - Krzyżanowskiego”)
@@ -9570,7 +9583,7 @@ async function renderStopPage(name,pole,town){
   if(['gda','sop','gdy'].includes(city))town=city;else if(towns.length>1){if(!towns.includes(town))town=towns[0]}else town='';
   const inT=S=>!town||S[4]===town||S[4]==='oth';
   if(town)R=R.filter(r=>{const L=LS.get(r.id);return L&&L.dirs.some(d=>d.stops.some(s=>{const S=IDX.stops[s[0]];return S&&S[0]===name&&inT(S)}))});
-  const poleSet=new Set();for(const r of R){const L=LS.get(r.id);if(!L)continue;L.dirs.forEach(d=>d.stops.forEach(s=>{const S=IDX.stops[s[0]];if(S&&S[0]===name&&S[1]&&inT(S))poleSet.add(S[1])}))}
+  const poleSet=new Set();for(const r of R){const L=LS.get(r.id);if(!L)continue;L.dirs.forEach(d=>{const add=id=>{const S=IDX.stops[id];if(S&&S[0]===name&&S[1]&&inT(S))poleSet.add(S[1])};d.stops.forEach(s=>add(s[0]));d.prof.forEach((p,pi)=>{for(const j in p[3]||{})add(pidAt(d,pi,j))})})}
   const poles=[...poleSet].sort((a,b)=>NUM_COL.compare(a,b));
   // the chosen platforms (several may be chosen: "01,03" in the address)
   const PS=new Set(String(pole||'').split(',').filter(p=>poles.includes(p)));pole=[...PS].join(',');const inP=pl=>!PS.size||PS.has(pl);
@@ -9617,7 +9630,7 @@ async function renderStopPage(name,pole,town){
       for(const [ds,sh] of [[prevDs(F.ds),-1440],[F.ds,0]]){const key=dayKeyOf(ds,L);if(!key)continue;
       L.dirs.forEach(d=>{const V=depVisits(d,name,sid=>inP((IDX.stops[sid]||[])[1]||''));
         planOf(d,key).forEach(([t0,pi])=>{const [pat,off,nb]=d.prof[pi],pp=d.pats[pat];
-          V(pat).forEach(j=>{if(nb&&nb.includes(j))return;const t=t0+off[j]+sh;if(t>=0)out.push({t,r,head:sName(d.stops[pp[pp.length-1]][0]),pole:(IDX.stops[d.stops[pp[j]][0]]||[])[1]||''})})})})}}
+          V(pi).forEach(j=>{if(nb&&nb.includes(j))return;const t=t0+off[j]+sh;if(t>=0)out.push({t,r,head:sName(d.stops[pp[pp.length-1]][0]),pole:(IDX.stops[pidAt(d,pi,j)]||[])[1]||''})})})})}}
     ALL=out.sort((a,b)=>a.t-b.t||numSort(a.r.n,b.r.n));redraw()};
   // (przeszłe kursy – ustawienie „Pokazuj przeszłe kursy”, domyślnie wyłączone: dziś tylko kursy jeszcze przed odjazdem, także te
   //  z rozkładu już minione, ale opóźnione – według odjazdów na żywo)
@@ -11224,7 +11237,7 @@ function navOrder(){const nav=document.querySelector('nav.rail'),o=ACC.user&&Arr
 // ---- a line's runs of today, from its first stop (the administrator's test mSIP, searched by line; the driver's mKomputer)
 async function lineRunsToday(r){let L;try{L=await loadRoute(r.id)}catch(e){return []}const k=depDayKeys()[1][0],out=[];
   L.dirs.forEach((d,di)=>{const plan=planOf(d,k);
-    plan.forEach(([t0,pi])=>{const [pat,off]=d.prof[pi],ps=(d._ids||(d._ids={}))[pat]||(d._ids[pat]=d.pats[pat].map(i=>d.stops[i][0]));
+    plan.forEach(([t0,pi])=>{const off=d.prof[pi][1],ps=tids(d,pi);
       out.push({r,di,t0,ps,off,head:sName(ps[ps.length-1]),from:sName(ps[0]),t:t0+off[0]})})});
   return out.sort((a,b)=>a.di-b.di||a.t-b.t)}
 // the administrator's mSIP (always the test mode): a line's runs of the whole day, by direction; the run chosen started
@@ -13995,9 +14008,9 @@ function tkSave(){store.set('ztm.takt.'+city,{lines:TK.lines,hl:TK.hl,op:TK.op,x
 // (tryb „Przystanek”: odjazdy wszystkich linii z wybranych peronów przystanku – żaden wybrany = wszystkie – i odstępy między nimi)
 function tkStopDeps(){const out=[],PS=new Set(TK.spoles||[]);if(!TK.SL)return out;
   for(const [r,L] of TK.SL){const k=dayKeyOf(TK.date,L);if(!k)continue;
-    L.dirs.forEach(d=>{const seen=new Set();d.stops.forEach((s0,si)=>{const S=IDX.stops[s0[0]];if(!S||sName(s0[0])!==TK.sname||PS.size&&!PS.has(S[1]||''))return;
+    L.dirs.forEach(d=>{const seen=new Set();d.stops.forEach((s0,si)=>{const S=IDX.stops[s0[0]];if(!S||sName(s0[0])!==TK.sname)return;
       planOf(d,k).forEach(([t0,pi])=>{const [pat,off]=d.prof[pi];const ps=d.pats[pat];
-        for(let j=0;j<ps.length-1;j++)if(ps[j]===si){const kk=pi+'|'+t0+'|'+si;if(!seen.has(kk)){seen.add(kk);out.push({t:t0+off[j],r,head:sName(d.stops[ps[ps.length-1]][0]),pole:S[1]||''})}break}})})})}
+        for(let j=0;j<ps.length-1;j++)if(ps[j]===si){const kk=pi+'|'+t0+'|'+si;if(!seen.has(kk)){seen.add(kk);const pole=(IDX.stops[pidAt(d,pi,j)]||S)[1]||'';if(!PS.size||PS.has(pole))out.push({t:t0+off[j],r,head:sName(d.stops[ps[ps.length-1]][0]),pole})}break}})})})}
   return out}
 // one line on its own: its directions with the stops of the main route
 function singleCombo(r,L){return {ids:[r.id],Ls:[L],rs:[r],dirs:L.dirs.map((d,di)=>{const names=[];d.pats[0].forEach(i=>{const n=sName(d.stops[i][0]);if(!names.includes(n))names.push(n)});return {members:[{li:0,di}],common:names}})}}
@@ -14254,7 +14267,7 @@ async function bgList(){const main=document.getElementById('bgMain');if(!main)re
 // kurs brygady na mapie: ten kurs linii z rozkładu (dzień brygady, ten sam przystanek początkowy i odjazd ±1 min) → widok kursu
 async function bgOpenTrip(t,P,ds,el,lab){const lr=lineIn(P.L[t[0]]);if(!lr)return;let L;try{L=await loadRoute(lr.id)}catch(e){return}
   const k=dayKeyOf(ds,L)||depDayKeys()[1][0],nm=String(P.S[t[2]]||'').replace(/\s+\d{2}$/,'');let best=null,bd=9;
-  L.dirs.forEach((d,di)=>{planOf(d,k).forEach(([t0,pi])=>{const [pat,off]=d.prof[pi],ps=(d._ids||(d._ids={}))[pat]||(d._ids[pat]=d.pats[pat].map(i=>d.stops[i][0]));
+  L.dirs.forEach((d,di)=>{planOf(d,k).forEach(([t0,pi])=>{const off=d.prof[pi][1],ps=tids(d,pi);
     const e=Math.abs(t0+off[0]-t[1])+(nm&&sName(ps[0])!==nm?.5:0);if(e<bd){bd=e;best={r:lr,di,t0,ps,off,head:sName(ps[ps.length-1]),from:sName(ps[0]),t:t0+off[0]}}})});
   if(!best||bd>1.6){if(el){el.classList.add('bgMissT');el.title=trS('Nie znaleziono tego kursu w rozkładzie linii.')}return}
   {const n=new Date(),b0=mid0(n);const nm=(n-b0)/60000,e=best.t0+best.off[best.off.length-1];if(ds!==ymd(n)||nm<best.t-3||nm>e+5)best.noVeh=true}
@@ -14294,7 +14307,7 @@ async function jpNet0(ds,key){let T0=performance.now();const brk=async()=>{if(pe
   if(DT.on&&ds===todayType().ds){const C={};await Promise.all(rs.map(async r=>{const L=CACHE[r.id];if(L)try{C[r.id]=await dtCxl(r,L)}catch(e){}}));
     trips.forEach(T=>{const o=C[T.r.id];if(o&&!T.sh&&o[T.di]&&o[T.di].has(T.pi+','+T.t0))T.cx=true})}
   const dep=new Int32Array(nc),arr=new Int32Array(nc),dt=new Int32Array(nc),at=new Int32Array(nc),tr=new Int32Array(nc),tok=new Uint8Array(trips.length),nob=new Uint8Array(nc);   /* nob – z tego przystanku kurs tylko wysadza */
-  for(let ti=0;ti<trips.length;ti++){if(!(ti&255))await brk();const T=trips[ti],st=T.ps.map(i=>S(T.d.stops[i][0]));for(let j=0;j<T.ps.length-1;j++){const c=T.c0+j;dep[c]=st[j];arr[c]=st[j+1];dt[c]=T.b+T.off[j];at[c]=T.b+T.off[j+1];tr[c]=ti;if(T.nb&&T.nb.includes(j))nob[c]=1}T.st=st}
+  for(let ti=0;ti<trips.length;ti++){if(!(ti&255))await brk();const T=trips[ti],st=T.ps.map((_,j)=>S(pidAt(T.d,T.pi,j)));for(let j=0;j<T.ps.length-1;j++){const c=T.c0+j;dep[c]=st[j];arr[c]=st[j+1];dt[c]=T.b+T.off[j];at[c]=T.b+T.off[j+1];tr[c]=ti;if(T.nb&&T.nb.includes(j))nob[c]=1}T.st=st}
   // connections in order of departure (counting sort by minute)
   const ord=t=>{let lo=1e9,hi=-1e9;for(let i=0;i<nc;i++){if(t[i]<lo)lo=t[i];if(t[i]>hi)hi=t[i]}const cnt=new Int32Array(hi-lo+2);for(let i=0;i<nc;i++)cnt[t[i]-lo+1]++;
     for(let i=1;i<cnt.length;i++)cnt[i]+=cnt[i-1];const o=new Int32Array(nc);for(let i=0;i<nc;i++)o[cnt[t[i]-lo]++]=i;return o};

@@ -4,6 +4,7 @@ Each file: the index's header fields, 'cities' (every city code the whole data h
 stops of the area – those with its code and every stop its lines call at.
     python ixsplit.py [data]"""
 import collections, json, os, sys
+import zapas
 
 import re
 # (obszary odczytywane z SEP_AREAS w index.html – wcześniej lista przepisana ręcznie nie miała nowych miast: ich linie trafiały do
@@ -55,8 +56,8 @@ def build(out):
             try: L = json.load(open(os.path.join(out, 'r', r['id'] + '.json'), encoding='utf-8'))
             except Exception: L = None
         for d in (L or {}).get('dirs', []):
-            for s in d.get('stops', []):
-                for a in A: used[a].add(s[0])
+            for s in zapas.slupki(d) if d.get('stops') else ():   # (także perony poszczególnych pociągów)
+                for a in A: used[a].add(s)
     cities = sorted({v[4] for v in stops.values() if len(v) > 4 and v[4]})
     head = {k: v for k, v in idx.items() if k not in ('stops', 'routes')}
     dest = os.path.join(out, 'ix'); os.makedirs(dest, exist_ok=True)

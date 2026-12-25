@@ -971,8 +971,8 @@ def build_routes(groups, meta_of):
             for day, *_r in tl: trips_out.setdefault(day, [])
             for day, lf, rows, tn in tl:
                 p = tuple(x[0] for x in rows); t0 = rows[0][1]
-                k = (pidx[p], tuple(x[1] - t0 for x in rows), tuple(j for j, x in enumerate(rows[:-1]) if x[2] == '1'))   # (trzecie pole: przystanki, na których kurs tylko wysadza – bez odjazdu)
-                if k not in prof_idx: prof_idx[k] = len(profiles); profiles.append([k[0], list(k[1])] + ([list(k[2])] if k[2] else []))
+                k = (pidx[p], tuple(x[1] - t0 for x in rows), tuple(j for j, x in enumerate(rows[:-1]) if x[2] == '1'), tuple((j, x[4]) for j, x in enumerate(rows) if len(x) > 4 and x[4] != x[0]))   # (czwarte: pociąg staje na innym peronie niż w wierszu linii – {miejsce: numer peronu}; trzecie pole: przystanki, na których kurs tylko wysadza – bez odjazdu)
+                if k not in prof_idx: prof_idx[k] = len(profiles); profiles.append([k[0], list(k[1])] + ([list(k[2])] if k[2] or k[3] else []) + ([{str(j): STOPS[q][1] for j, q in k[3]}] if k[3] else []))
                 entry = [t0, prof_idx[k], 1 if lf else 0]
                 if tn is not None:
                     if tn not in tends: tends.append(tn)
@@ -1349,9 +1349,17 @@ n0 = len(ROUTES_OUT); build_routes(groups, meta_of); print('ZKM', len(ROUTES_OUT
 # ---------------- Rail: S1 (SKM), S2 and S22 (PKM, POLREGIO) ----------------
 P = SCR + '/tr'
 parent = {}; rstops = {}; plat = {}
+def nr_peronu(t):
+    """numer peronu kolejowego dokładnie jak w pliku („3”, „1a”); inne oznaczenia („BUS”) i brak – pusty"""
+    m = re.fullmatch(r'\s*(\d+[a-f]?)\s*', t or ''); return m.group(1) if m else ''
+def peron_kursu(sid, pl):
+    """słupek peronu, z którego naprawdę odjeżdża ten pociąg (wiersz linii ma peron najczęstszy) – wpis przystanku jak dla wiersza, z własnym numerem"""
+    q = re.sub(r'p(\d+[a-f]?)?$', '', sid) + 'p' + pl
+    if q not in STOPS: STOPS[q] = [STOPS[sid][0], pl, *STOPS[sid][2:]]
+    return q
 for r in rd(P + '/stops.txt'):
     parent[r['stop_id']] = r['parent_station'] or r['stop_id']
-    m = re.match(r'\s*(\d+)', r['platform_code'] or ''); plat[r['stop_id']] = m.group(1) if m else ''
+    plat[r['stop_id']] = nr_peronu(r['platform_code'])
     if not r['parent_station']: rstops[r['stop_id']] = r
 def station(sid): return parent.get(sid, sid)
 rtrips = {}
@@ -1480,7 +1488,7 @@ try:
             if sid not in STOPS:
                 r = rstops[x[1]]; la, lo = round(float(r['stop_lat']), 5), round(float(r['stop_lon']), 5)
                 STOPS[sid] = [r['stop_name'], pl, la, lo, 'km' if in_km_box(la, lo) else 'kmx', 'rail']
-            rows2.append((sid, x[2], x[3], x[4]))
+            rows2.append((sid, x[2], x[3], x[4], peron_kursu(sid, x[5])))
         shp = kr_trips[tid].get('shape_id')
         if shp: SHAPE_OF.setdefault((lid, tuple(x[0] for x in rows2)), 'r' + shp + '|c')
         full = krst[tid]
@@ -1505,7 +1513,7 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
     par, rs_, pl_ = {}, {}, {}
     for r in rd(folder + '/stops.txt'):
         par[r['stop_id']] = r.get('parent_station') or r['stop_id']
-        m = re.match(r'\s*(\d+)', r.get('platform_code') or ''); pl_[r['stop_id']] = m.group(1) if m else ''
+        pl_[r['stop_id']] = nr_peronu(r.get('platform_code'))
         if not r.get('parent_station'): rs_[r['stop_id']] = r
     st_ = lambda sid: par.get(sid, sid)
     nm_ = lambda s: rs_[s]['stop_name'] if s in rs_ else s
@@ -1606,7 +1614,7 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
                 if sid not in STOPS:
                     r = rs_[x[1]]
                     STOPS[sid] = [r['stop_name'], pl, round(float(r['stop_lat']), 5), round(float(r['stop_lon']), 5), area(r['stop_name']) if callable(area) else area, 'rail']
-                rows2.append((sid, x[2], x[3], x[4]))
+                rows2.append((sid, x[2], x[3], x[4], peron_kursu(sid, x[5])))
             shp = trips[tid].get('shape_id')
             if shp and folder == P: SHAPE_OF.setdefault((lid, tuple(x[0] for x in rows2)), 'r' + shp + '|c')
             full = rows[tid]
@@ -2594,7 +2602,7 @@ _teraz = collections.defaultdict(dict); _d7 = {(TODAY + datetime.timedelta(days=
 for r in ROUTES_OUT: _teraz[r['op']][r['id']] = zapas.liczby(ZAPAS[r['id']][1] if r['id'] in ZAPAS else json.load(open(_rf(r), encoding='utf-8')), _d7) if r['id'] in ZAPAS or os.path.exists(_rf(r)) else {}
 UBYTKI = zapas.ubytki(PREV, _teraz, _dz)
 for u in UBYTKI: print('Porównanie z poprzednimi danymi –', u)
-used = {s[0] for f in os.listdir(OUT + '/r') for dd in json.load(open(OUT + '/r/' + f, encoding='utf-8'))['dirs'] for s in dd['stops']} | {s[0] for _, L in ZAPAS.values() for dd in L['dirs'] for s in dd['stops']}
+used = {s for f in os.listdir(OUT + '/r') for dd in json.load(open(OUT + '/r/' + f, encoding='utf-8'))['dirs'] for s in zapas.slupki(dd)} | {s for _, L in ZAPAS.values() for dd in L['dirs'] for s in zapas.slupki(dd)}
 fi = next(rd(SCR + '/gtfs/x/feed_info.txt'), {})
 end = fi.get('feed_end_date') or ''
 fmt = lambda d: f'{d[6:8]}.{d[4:6]}.{d[:4]}' if len(d) == 8 else ''

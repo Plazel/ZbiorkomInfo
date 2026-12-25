@@ -1166,3 +1166,7 @@
   zostaje w poprzedniej wersji i nie blokuje reszty. Po przebudowie sprawdzać wynik całego przebiegu (krok „Zapisz zmiany”), nie tylko log budowania. Test: t/dopas.py.
 - **Dwie przebudowy z tych samych plików dawały różne dane (25.12.2026)**: kolejność zbiorów (`set`) w Pythonie jest losowa przy każdym uruchomieniu – przy remisie zmieniał się peron stacji (11 linii kolejowych), kolejność przebiegów i częstotliwość (`pk`, `fh`, `avg`)
   ok. 300 linii. Teraz `PYTHONHASHSEED: '0'` w update.yml i jawny remis w wyborze peronu. Test: dwa razy `PYTHONHASHSEED=0 t/budowa.py` na osobnych kopiach – pliki data/ identyczne.
+- **Pociągi z numerem peronu innego pociągu (25.12.2026)**: rozkład linii ma jeden wiersz na stację, a jego słupek to NAJCZĘSTSZY peron linii w tym kierunku – tablice i strona przystanku pokazywały go przy każdym pociągu (2233 z 71 921 postojów
+  źle, Poznań Główny 347 z 465). `kontrola.py` porównywała same stacje, więc tego nie widziała. Teraz `prof[pi][3]` = {miejsce w kursie: numer peronu}, gdy pociąg staje na innym peronie niż w wierszu; strona: `pidAt(d,pi,j)` (słupek tego
+  kursu), `tids`/`sidT` (kurs z peronami do wyświetlania), `railNum` („peron 4 / 6” na trasie linii – wszystkie perony z wybranego tygodnia). NIE brać peronu z `d.stops[ps[j]]` ani zakładać, że `prof` ma 3 pola; sam inny peron to nie inny
+  rozkład (`planId` go pomija – inaczej powstawałyby dodatkowe kolumny dni). Kontrola porównuje także perony. Test: t/peron.py (dane = plik, „inny peron” 0), t/perony.js (strona).

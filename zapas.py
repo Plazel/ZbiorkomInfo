@@ -52,6 +52,18 @@ def liczby(L, dni=None):
     return out
 
 
+def slupki(d):
+    """wszystkie słupki kierunku: wiersze linii i perony, z których odjeżdżają poszczególne pociągi (prof[pi][3] = {miejsce: numer peronu}, kolej_id)"""
+    out = {s[0] for s in d['stops']}
+    for p in d.get('prof') or ():
+        if len(p) > 3:
+            for j, pl in p[3].items(): out.add(peron(d['stops'][d['pats'][p[0]][int(j)]][0], pl))
+    return out
+
+
+def peron(sid, pl): return re.sub(r'p(\d+[a-f]?)?$', '', sid) + 'p' + pl
+
+
 def przenies(P, wybor, mam, STOPS, dzis):
     """linie z poprzednich danych: [(wpis indeksu bez „rp”, dane linii)]; tylko te, które jeszcze kursują (od „dzis” do końca swoich danych)"""
     out = []
@@ -59,8 +71,8 @@ def przenies(P, wybor, mam, STOPS, dzis):
         n = {x: c for x, c in zip(daty(L), [sum(d['dt'][i] >= 0 for d in L['dirs']) for i in range(len(L['dirs'][0]['dt']))]) if x >= dzis}
         if not any(n.values()): continue
         for d in L['dirs']:
-            for s in d['stops']:
-                if s[0] not in STOPS and s[0] in P.ix['stops']: STOPS[s[0]] = P.ix['stops'][s[0]]
+            for s in slupki(d):
+                if s not in STOPS and s in P.ix['stops']: STOPS[s] = P.ix['stops'][s]
         if any(s[0] not in STOPS for d in L['dirs'] for s in d['stops']): continue
         out.append(({k: v for k, v in r.items() if k != 'rp'}, L))
     return out
