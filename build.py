@@ -319,9 +319,18 @@ def feed_last(zp):
 #  jeśli jest nowsza; dawniej taki plik nadpisywał dobrą kopię i miasto zostawało bez linii)
 def feed_old(zp):
     l = feed_last(zp); return bool(l) and l < datetime.date.today().strftime('%Y%m%d')
+# źródło zapasowe gorsze od pliku przewoźnika: gdy przewoźnik chwilowo nie odpowiada, najpierw zachowana kopia JEGO pliku (do 14 dni, obejmująca najbliższy tydzień),
+#  dopiero potem zapas (Ostrawa 25.12.2026: krajowy plik CIS JŘ bez rozkładu świątecznego 28–31.12 i z podwójnymi kursami zastąpił dobry plik DPO)
+KOPIA_NAJPIERW = {'ost'}
+def kopia_dobra(key, kept):
+    try:
+        return (key in KOPIA_NAJPIERW and zipfile.is_zipfile(kept) and not os.path.exists(kept + '.zapas') and time.time() - os.path.getmtime(kept) < 14 * 86400
+                and (feed_last(kept) or '') >= (datetime.date.today() + datetime.timedelta(days=7)).strftime('%Y%m%d'))
+    except Exception: return False
 def fetch_src(key, dest):
-    kept = os.path.join(SRC_CACHE, key)
+    kept = os.path.join(SRC_CACHE, key); err = None
     for url in [u for u in [SOURCES[key]] + ([SOURCES_ALT[key]] if key in SOURCES_ALT else []) if u]:
+        if url != SOURCES[key] and err and kopia_dobra(key, kept): break
         try:
             fetch(url, dest)
             # a page of an error or a half-downloaded file instead of the feed: not kept, the next source (or the copy kept) is used
@@ -341,6 +350,8 @@ def fetch_src(key, dest):
                 elif ns and ns <= td and os.path.exists(kept + '.prev'): os.remove(kept + '.prev')
             except Exception: pass
             shutil.copyfile(dest, kept)
+            if SOURCES[key] and url != SOURCES[key]: open(kept + '.zapas', 'w').close()   # (kopia ze źródła zapasowego – nie ma pierwszeństwa)
+            elif os.path.exists(kept + '.zapas'): os.remove(kept + '.zapas')
             if SOURCES[key] and url != SOURCES[key]: uwaga(key, 'ze źródła zapasowego (%s)' % url); MISSING[key] = 'pobrane ze źródła zapasowego'
             return True
         except Exception as e:
@@ -1347,7 +1358,6 @@ for rid, r in zroutes.items(): first_route.setdefault('y' + re.sub(r'\W', '', r[
 for rk in groups:
     r = first_route[rk]; short = r['route_short_name']
     t = 'trol' if (r['route_type'] == '800' or short in TROLLEY_LINES) else 'bus'
-    if re.match(r'^7\d\d$', short): t = 'trol' if short == '740' else 'bus'   # (decyzja użytkownika 25.12.2026; plik ZKM: trolejbusowe 710 i 723)
     if short.startswith('N'): t = 'night'
     meta_of[rk] = {'id': rk, 'n': short, 't': t, 'op': 'ZKM Gdynia', 'dates': dates[rk]}
 n0 = len(ROUTES_OUT); build_routes(groups, meta_of); print('ZKM', len(ROUTES_OUT) - n0)

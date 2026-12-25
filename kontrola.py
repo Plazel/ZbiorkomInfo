@@ -113,6 +113,11 @@ def czesci(M, src):
     return ok, miss, [q for q, n in left.items() for _ in range(n)]
 
 
+def numer(op, n):
+    """numer linii jak na stronie; zapasowy plik Ostrawy (CIS JŘ) podaje numer licencji: 915001 = linia 1"""
+    return str(int(n[3:])) if op == 'DPO Ostrava' and re.fullmatch(r'915\d{3}', n) else n
+
+
 def miasto(op, linie, feeds, od=None):
     """linie: [(wpis indeksu, dane linii)] przewoźnika op; feeds: [(folder pliku GTFS, przedrostek słupków na stronie)] -> wynik porównania"""
     t0 = time.time(); W = collections.Counter(); W1 = collections.Counter(); roz = collections.defaultdict(collections.Counter); ex = []
@@ -123,8 +128,8 @@ def miasto(op, linie, feeds, od=None):
     src = collections.defaultdict(lambda: collections.defaultdict(collections.Counter)); names = collections.defaultdict(set); odd = collections.Counter()
     for P, pre in feeds:
         o, ty, od_ = zrodlo(P, days); odd += od_
-        for k, v in o.items():
-            names[k] |= ty[k]
+        for k0, v in o.items():
+            k = numer(op, k0); names[k] |= ty[k0]
             for d, c in v.items():
                 for q, m in c.items(): src[k][d][tuple((pre + i, x) for i, x in q)] += m
     by = collections.defaultdict(list)
