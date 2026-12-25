@@ -1376,6 +1376,7 @@ for rk in groups:
     meta_of[rk] = {'id': rk, 'n': short, 't': t, 'op': 'ZKM Gdynia', 'dates': dates[rk]}
 n0 = len(ROUTES_OUT); build_routes(groups, meta_of); print('ZKM', len(ROUTES_OUT) - n0)
 for r in ROUTES_OUT[n0:]:
+    if re.fullmatch(r'y?7\d\d', r['id']): r['f'] = False   # (linie 7xx w Trójmieście nigdy kolorowe, niezależnie od częstotliwości)
     if r['id'] in ZKM_ZJ and r.get('ends'): r['ends'] = ['…', r['ends'][-1]]   # (kursy z wielu krańców do jednego celu – jak w pliku ZKM: „... - Kacze Buki”)
 
 # ---------------- Rail: S1 (SKM), S2 and S22 (PKM, POLREGIO) ----------------

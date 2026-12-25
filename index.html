@@ -3086,7 +3086,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798237776;
+const APP_BUILD=1798240425;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3930,7 +3930,8 @@ const CORRIDORS={};
 // pairs of circular lines that are each other's opposite direction (ids sorted, joined with _)
 const LOOP_PAIRS=['ns23_ns7'];
 // night trams (Kraków 62, 64, 69; Poznań 2xx): night lines, black, but round like trams
-function nightTrams(){IDX.routes.forEach(r=>{if(r.op==='ZKM Gdynia'&&r.t==='repl')r.t='trol';   /* (723 w danych sprzed 26.12.2026; rodzaj linii 7xx jak w pliku ZKM: 710 i 723 trolejbusy, reszta autobusy) */
+function nightTrams(){IDX.routes.forEach(r=>{if(/^7\d\d$/.test(r.n)&&/^Z[TK]M Gd/.test(r.op))r.f=false;   /* (linie 7xx w Trójmieście nigdy kolorowe, niezależnie od częstotliwości) */
+  if(r.op==='ZKM Gdynia'&&r.t==='repl')r.t='trol';   /* (723 w danych sprzed 26.12.2026; rodzaj linii 7xx jak w pliku ZKM: 710 i 723 trolejbusy, reszta autobusy) */
   const c=(r.c||[]).join();
   if((r.op==='ZTM Gdańsk'&&r.n==='N0')||(c==='krk'&&/^6\d$/.test(r.n)&&(r.t==='tram'||r.nt))||(c==='poz'&&/^2\d\d$/.test(r.n)&&(r.nt||(r.ends||[]).length&&r.t==='night'&&/^20[1-3]$/.test(r.n)))){
     r.t='night';r.nt=true;r.f=false;delete r.k;delete r.kt}})}
