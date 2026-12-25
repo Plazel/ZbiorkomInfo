@@ -3207,7 +3207,7 @@ function sections(){
     if(['ham','ber','muc','ffm','kie'].includes(city)&&/^X\d+$/.test(n))return 'exp';   /* (linie X – pospieszne) */if(city==='wro'&&/^[A-Z]$/.test(n))return 'exp';if(city==='waw'&&/^(E-?\d+|[45]\d\d)$/.test(n))return 'exp';if(city==='brn'&&/^E\d+$/.test(n))return 'exp';   // Brno: linie E – pospieszne;   // Warszawa: E-1, E-2, the 4xx and 5xx lines
        // Hamburg: the X lines (Schnellbusse) are express lines   // Warszawa: the local lines L-1 … L52   // C lines (e.g. to the cemeteries around 1 November): every city
     if(!tri)return r.t;
-    if(/^[A-Z]$/.test(n))return 'exp';if(/^(C\d+|3\d\d|6\d|6\d\d)$/.test(n))return 'seas';if(/^9\d\d?$/.test(n))return 'repl';return r.t};
+    if(/^[A-Z]$/.test(n))return 'exp';if(/^(C\d+|3\d\d|6\d|6\d\d)$/.test(n))return 'seas';if(/^(9\d\d?|7\d\d)$/.test(n))return 'repl';return r.t};   /* (Gdynia 700–770: kursy z wielu krańców w stronę zajezdni) */
   return [
    {name:'Tramwaje',icon:'tram',lines:by(r=>tk(r)==='tram')},
    {name:'Trolejbusy',icon:'trol',lines:by(r=>tk(r)==='trol')},

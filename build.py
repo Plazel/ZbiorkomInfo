@@ -1267,10 +1267,12 @@ P = SCR + '/gdy'
 for r in rd(P + '/stops.txt'):
     n, num = split_name(r['stop_name'])
     STOPS['y' + r['stop_id']] = [n, num, round(float(r['stop_lat']), 5), round(float(r['stop_lon']), 5), zkm_city(r['zone_id'])]
-zroutes = {}
+zroutes = {}; ZKM_ZJ = set()
 for r in rd(P + '/routes.txt'):
     short = r['route_short_name']
-    if r['route_long_name'].startswith('...'): continue        # depot runs
+    # („... - Grabówek SKM”: linie 700, 710, 740, 760, 770 – kursy z wielu krańców w stronę zajezdni albo Dworca Głównego, z normalnym wsiadaniem;
+    #  do 25.12.2026 pomijane jako „depot runs”)
+    if r['route_long_name'].startswith('...'): ZKM_ZJ.add('y' + re.sub(r'\W', '', short))
     if short in ztm_names: continue                              # joint line already in ZTM feed (171)
     zroutes[r['route_id']] = r
 rot = {}; tmeta = {}
@@ -1331,7 +1333,7 @@ def fix_dirs(lst):
         out.append((k, lf, nd, rows))
     return out
 for rk in list(groups):
-    if rk not in SPLIT_AT: groups[rk] = fix_dirs(groups[rk])
+    if rk not in SPLIT_AT and rk not in ZKM_ZJ: groups[rk] = fix_dirs(groups[rk])   # (ZKM_ZJ: jeden wspólny kraniec, a początków kilkanaście – zawsze jeden kierunek)
 # trolleybus lines where only some trips are run by buses (the GTFS marks them as bus routes)
 TROLLEY_LINES = {'34', '181', 'X'}
 first_route = {}
@@ -1340,7 +1342,7 @@ for rk in groups:
     r = first_route[rk]; short = r['route_short_name']
     t = 'trol' if (r['route_type'] == '800' or short in TROLLEY_LINES) else 'bus'
     if short.startswith('N'): t = 'night'
-    elif re.match(r'^7\d\d$', short): t = 'repl'
+    elif re.match(r'^7\d\d$', short) and rk not in ZKM_ZJ: t = 'repl'
     meta_of[rk] = {'id': rk, 'n': short, 't': t, 'op': 'ZKM Gdynia', 'dates': dates[rk]}
 n0 = len(ROUTES_OUT); build_routes(groups, meta_of); print('ZKM', len(ROUTES_OUT) - n0)
 
