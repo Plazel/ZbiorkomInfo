@@ -2438,6 +2438,45 @@ html[lang=no] .depChips:empty::before{content:"Ingen holdeplass valgt ennå."}
 @media (max-width:400px){.lhead .tools .btn.ibtn.wkAr,html.tch .lhead .tools .btn.ibtn.wkAr{width:28px!important;min-width:28px!important}}
 /* (litery wariantów przy godzinach w ciemnym motywie – jaśniejszy odcień koloru akcentu) */
 html[data-theme=dark] .mins sup{color:color-mix(in srgb,var(--accent) 50%,#fff)}
+/* OKNA – jedna reguła dla wszystkich (25.12.2026): okno nigdy nie wystaje poza ekran. Tło (.depDlg) zajmuje dokładnie widoczne miejsce
+   (bez paska górnego, dolnej nawigacji i klawiatury ekranowej --kb), a okno ma najwyżej 100 % tego miejsca – bez liczenia wysokości
+   z 100dvh osobno dla każdego okna. html.shW = mało miejsca w pionie (telefon w poziomie, otwarta klawiatura): okno na całą wysokość, także nad paskami. */
+.depDlg:not(.pdfPv){box-sizing:border-box;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);bottom:var(--kb,0px);padding-bottom:max(16px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.depDlg:not(.pdfPv)>.depBox.depBox,.hubTT.depDlg>.hubTTBox.depBox,.bgPopD.depDlg>.bgPopBox.depBox{max-height:100%!important;box-sizing:border-box}
+@media (max-width:760px){.depDlg:not(.pdfPv){bottom:max(calc(60px + env(safe-area-inset-bottom,0px)),var(--kb,0px));padding:8px}}
+html.shW .depDlg:not(.pdfPv){top:0;bottom:var(--kb,0px);z-index:9000;padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:8px}
+html.shW .depDlg:not(.pdfPv) .depHead{padding-top:8px;padding-bottom:4px}
+html .admDlg.depDlg:has(.admBulkBox){bottom:var(--kb,0px)!important}
+/* (na tablecie okno obok bocznego paska, nie na nim) */
+@media (min-width:761px) and (max-width:1250px){.depDlg:not(.pdfPv){padding-left:calc(96px + 16px)}}
+/* (Połącz linie: lista podpowiedzi wychodzi poza okno, więc przewija się całe tło) */
+#coDlg.depDlg{grid-template-rows:auto}#coDlg.depDlg>.coBox.depBox{max-height:none!important}
+.hubTT .hubTTBox iframe{height:auto}
+/* (dodawanie kont: stała wysokość okna, tabela wypełnia resztę; przyciski zawsze widoczne, środek przewijany, gdy brakuje miejsca) */
+.admDlg .depBox.admBulkBox{height:820px}
+.admBulkBox .depBody>.admBulk{flex:1 1 0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.admBulkBox .admBulk .admBulkW,.admBulkBox .admBkTab .admBulkW{flex:1 0 150px!important;height:auto;min-height:0}
+.admBulkBox .admBulkT{min-height:4.8em;height:clamp(4.8em,calc(40vh - 160px),11em)}
+@media (max-height:700px) and (min-width:761px){.admBulkBox .admBulk .admRole{flex-direction:row;align-items:center;gap:10px}.admBulkBox .depBody{padding-top:8px;padding-bottom:14px}}
+@media (max-width:560px){.compUDlg .cuTools{flex-wrap:wrap}.compUDlg .cuTools .cuQ{flex:1 0 100%}}
+/* (elementy okien konta nie są ściskane – przewija się treść okna; listy wyboru zostają użyteczne na niskim ekranie) */
+.admDlg:not(:has(.admBulkBox)) .depBody>:not(.mpW){flex-shrink:0}
+.mpBox .mpW{min-height:150px}
+/* (menu ⋮ i panele ustawień: najwyżej do dolnej krawędzi ekranu / dolnej nawigacji) */
+#topMoreMenu #setPanel,#topMoreMenu #accMenu{box-sizing:border-box;max-height:calc(100dvh - var(--top-h,56px) - 16px);overflow-y:auto;overscroll-behavior:contain}
+@media (max-width:760px){#topMoreMenu{box-sizing:border-box;max-height:calc(100dvh - var(--top-h,56px) - 70px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+#topMoreMenu #setPanel{max-height:calc(100dvh - var(--top-h,56px) - 76px - env(safe-area-inset-bottom,0px))}}
+.depDlg:not(.pdfPv)>.depBox.depBox.depBox{max-width:100%!important}
+/* (ustawienia tablicy Odjazdów są w warstwie pod paskami – na niskim ekranie mieszczą się między nimi) */
+html.shW #depDlg.depDlg{top:var(--top-h,56px)}
+@media (max-width:760px){html.shW #depDlg.depDlg{bottom:max(calc(60px + env(safe-area-inset-bottom,0px)),var(--kb,0px))}}
+/* (Dane logowania: „Sposób logowania” przy lewej krawędzi jak „Login”, wybór w tym samym wierszu po prawej) */
+.admDlg .depBody>.admAuth.admAuth{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding-left:0;padding-right:0;text-align:left}
+.admDlg .admAuth.admAuth>.seg{margin:0 0 0 auto;flex:none}
+@media (max-width:420px){.admDlg .admAuth.admAuth>.seg button{padding-left:7px;padding-right:7px}}
+@media (max-width:350px){.admBulk .admRole .seg button{padding-left:8px;padding-right:8px}}
+/* (wybór miasta na tablecie: okno jest pod bocznym paskiem, więc na środku miejsca obok niego – w pionie 768 px pasek zasłaniał lewą część) */
+@media (min-width:761px) and (max-width:1250px){html #cityMenu.cityMenu{left:calc(50% + 48px);width:min(680px,calc(100vw - 96px - 24px))}}
 </style>
 </head>
 <body>
@@ -2988,7 +3027,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798169128;
+const APP_BUILD=1798169888;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -10204,6 +10243,10 @@ const selAllSet=(b,allOn)=>{const t=trS(allOn?'Odznacz widocznych':'Zaznacz wido
 // okienko postępu na środku strony (jak w NetworkMakerze): kółko, tytuł, pasek z procentem
 // okna nakładane w kolejności otwierania: nowe okno (podgląd PDF, potwierdzenie, postęp) zawsze nad tym, z którego je otwarto
 // (stałe z-index różnych okien – np. okno kont 9000, podgląd PDF 70 – chowały nowe okno pod starym)
+/* miejsce na okna: --kb = wysokość klawiatury ekranowej (nie zmniejsza ona 100dvh, więc zasłaniała dół okna), html.shW = mało miejsca w pionie */
+(()=>{const E=document.documentElement,V=window.visualViewport;let k0=-1;const f=()=>{const z=V&&Math.abs(V.scale-1)<.05,k=z?Math.round(innerHeight-V.height-V.offsetTop):0,kb=k>100?k:0;
+  if(kb!==k0){k0=kb;E.style.setProperty('--kb',kb+'px')}E.classList.toggle('shW',innerHeight-kb<480)};
+  f();addEventListener('resize',f);if(V){V.addEventListener('resize',f);V.addEventListener('scroll',f)}})();
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||!n.matches('.depDlg,.alertDlg,.progDlg,.updDlg'))continue;
   let top=0;for(const o of document.body.children)if(o!==n&&o.matches('.depDlg,.alertDlg,.progDlg,.updDlg')){const z=+getComputedStyle(o).zIndex||0;if(z>top)top=z}
   const own=+getComputedStyle(n).zIndex||0;if(top>=own)n.style.zIndex=String(top+1)}}).observe(document.body,{childList:true});

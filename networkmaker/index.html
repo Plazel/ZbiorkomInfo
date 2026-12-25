@@ -360,6 +360,10 @@ html.dk #nmGate{background:#111416;color:#e8eaed}html.dk #nmGate .gBox{backgroun
 .reqMk{display:inline-flex;vertical-align:-2px;margin-left:4px;color:var(--fg)}.reqMk svg{display:block}
 .b.reqB{display:inline-flex;align-items:center;justify-content:center}
 button.b.ico.reqB.on,button.b.ico.reqB.on:hover{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+/* (okna i menu nigdy poza ekranem: najwyżej wysokość tła .mback, które zajmuje cały ekran; vh z odstępami tła wychodziło poza niski ekran) */
+.mback{box-sizing:border-box}.mback>.mbox.mbox{max-height:100%;box-sizing:border-box}
+.txModal .mb.mb{max-height:none}.mbox>.mh,.mbox>.mf{flex:none}
+#nmGate{overflow:auto}#nmGate .gBox{margin:auto;max-height:100%;overflow:auto}
 </style><script>
 // (samodzielna strona: bez ważnej sesji konta z dostępem do NetworkMakera – tylko logowanie; w ZbiorkomInfo pilnuje tego sama strona)
 if(window.parent===window)document.documentElement.classList.add('nmGate');
