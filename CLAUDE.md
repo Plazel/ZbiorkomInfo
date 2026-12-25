@@ -1146,3 +1146,8 @@
   pliku (kierunek, wsiadanie), nie wzór numeru. Test: t/podmiejskie.js, `W=1 python3 t/miasto_build.py prg|ldz plik.zip`.
 - **„Opcje łączeń” (`#combo`, 25.12.2026)**: przycisk na wysokości nagłówka „Łączenia linii”, przy lewej krawędzi znaków linii (na telefonie zaraz za nagłówkiem), w szarej ramce; łączenia pod nim. Ramka selektorem z id
   (`html.flat` zeruje ramki `.btn`). Na telefonie kolumna przycisku `minmax(max-content,1fr)` – z `minmax(0,1fr)` niemiecki napis wychodził poza ekran 360 px. Test: t/cobtn.js (4 szerokości, motywy, pl/de, przycisk wyłączony w komponentach).
+- **Mapa – kropki przystanków przeskakiwały w kwadraty (25.12.2026, przyczyna)**: kropki i symbole to były dwa osobne rysunki zamieniane jednym progiem (`SYM_K1`) dopiero w renderLabels, czyli po zatrzymaniu gestu (w drugą stronę kwadraty zostawały
+  pełnej wielkości do końca oddalania). Teraz wygląd zależy wprost od skali w każdej klatce (`farT`, od `SYM_K0` do `SYM_K1`; `farInit`, `farDraw`, warstwa `g.symF`): kropka rośnie, rogi się wyostrzają, wchodzi ikona, znaki kilku rodzajów rozchodzą się
+  z jednego punktu. Jeden `<marker>` na rodzaj symbolu + jedna ścieżka z położeniami – NIE elementy na każdy przystanek (tworzenie ~1500 w trakcie gestu to przycięcie). Trwałe symbole (symSync) dopiero po zatrzymaniu poniżej `SYM_K1`, w tej samej kolejności
+  (`marks.sort` po `o`) i bez zanikania (`still`), więc zamiany nie widać. Koszt: same kropki jako zwykłe kreski (znaczniki 2× droższe), niewidoczne części `display:none`, bez `opacity` przy pełnym kryciu, położenia tylko w pobliżu kadru.
+  Test: t/zoom/zkw.js [mobile] (C=miasto, ROT=kąt; PNGJS=ścieżka) – `skok_px` < 1, `puste` 0, różnica przy zamianie ≈ 0, dotknięcie kwadratu w połowie przejścia.
