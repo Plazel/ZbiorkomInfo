@@ -1,0 +1,14 @@
+// Schemat sieci (rdzeń schCore z networkmaker/index.html) na przypadkach brzegowych: pętle, dwa przystanki, brak przebiegu, przystanki w jednym punkcie, 20 linii razem.
+// node t/nm/schbrzeg.js  („uwagi 0”)
+const fs=require('fs');const H=fs.readFileSync(__dirname+'/../../networkmaker/index.html','utf8'),A=H.indexOf('function schCore(D,prog){'),Z=H.indexOf('\nreturn RES}\n',A);if(A<0||Z<0)throw new Error('nie znaleziono schCore');
+const run=D=>new Function('return '+H.slice(A,Z+12))()(D,()=>{});
+const U=[],u=(n,x,y)=>{U.push({name:n,x,y});return U.length-1};let GG=0;const L=(num,us,o={})=>({g:GG++,g0:num,w:1,num,color:o.c||'#d11',bw:4,pts:o.pts||(o.geo===0?[]:us.map(i=>[U[i].x,U[i].y])),st:us.map(i=>[i,U[i].x,U[i].y]),loop:!!o.loop,b:!!o.b,v:!!o.v,ow:!!o.ow,tu:null});
+const a=u('A',0,0),b=u('B',500,40),c=u('C',1000,60),d=u('D',1000,700),e=u('E',500,900),f=u('F',0,700),g=u('G',500,42),h=u('H',5000,-4000),k=u('Bardzo długa nazwa przystanku z wieloma słowami',1500,60);
+const T={
+ 'jedna, 2 przystanki':[L('1',[a,b])],'jedna bez przebiegu':[L('1',[a,b,c],{geo:0})],'pętla':[L('1',[a,b,c,d,e,f,a],{loop:true})],'pętla nieoznaczona':[L('1',[a,b,c,d,e,f,a])],
+ 'tam i z powrotem':[L('1',[a,b,c,b,a])],'ten sam przystanek 2×':[L('1',[a,a,b,c])],'dwa w tym samym miejscu':[L('1',[a,b,g,c]),L('2',[a,g,c])],'lasso':[L('1',[a,b,c,d,e,b,a])],
+ 'rozłączne':[L('1',[a,b,c]),L('2',[h,u('I',5600,-4000)])],'daleki':[L('1',[a,b,h])],'autokar 400 km':[L('1',[a,b,c,k,u('W',300000,-260000)]),L('2',[f,e,d]),L('3',[a,b,e])],'krótka':[L('1',[u('x',0,0),u('y',3,0)])],'przebieg 1 pkt':[L('1',[a,b,c],{pts:[[0,0]]})],
+ '20 linii razem':Array.from({length:20},(_,i)=>L(String(i+1),i%2?[a,b,c,d]:[a,b,c,k],{c:'#'+(100+i*37)})),'cyfra 8':[L('1',[a,b,d,c,b,f])],'kierunki różne':[L('1',[a,b,c]),L('1',[c,d,e,a],{g:'1b',b:true})],'krzyż':[L('1',[a,d]),L('2',[c,f])],'wszystko w punkcie':[L('1',[u('p',5,5),u('q',5,5),u('r',5,5)])]};
+let bad=0;for(const st of['cur','classic','map'])for(const n in T){const t=Date.now();let r,m='';try{r=run(JSON.parse(JSON.stringify({style:st,lines:T[n].map((l,i)=>({...l,g:i,g0:T[n].findIndex(z=>z.num===l.num)})),units:U,cw:{r:{},b:{}}})));if(!r){console.log(st,n,"– pusty wynik");continue}}catch(x){console.log('BŁĄD',st,n,x.message,(x.stack.split('\n')[1]||''));bad++;continue}
+ const j=JSON.stringify(r);if(/null/.test(JSON.stringify(r.box))||/NaN|Infinity/.test(r.lines.map(l=>l&&l.d).join()))m+=' NaN';const no=r.lines.filter(l=>!l||!l.d).length;if(no)m+=' bez rysunku: '+no;const us=new Set(T[n].flatMap(l=>l.st.map(s=>s[0]))),nm=new Set(r.stops.flatMap(s=>[s.n]));const br=[...us].filter(i=>![...nm].some(z=>z.includes(U[i].name)));if(br.length)m+=' brak przystanków '+br.map(i=>U[i].name);if(m){console.log(st,n,m);bad++}if(Date.now()-t>2000)console.log(st,n,Date.now()-t,'ms')}
+console.log('przypadki',Object.keys(T).length*3,'uwagi',bad);
