@@ -1146,3 +1146,6 @@
   pliku (kierunek, wsiadanie), nie wzór numeru. Test: t/podmiejskie.js, `W=1 python3 t/miasto_build.py prg|ldz plik.zip`.
 - **„Opcje łączeń” (`#combo`, 25.12.2026)**: przycisk na wysokości nagłówka „Łączenia linii”, przy lewej krawędzi znaków linii (na telefonie zaraz za nagłówkiem), w szarej ramce; łączenia pod nim. Ramka selektorem z id
   (`html.flat` zeruje ramki `.btn`). Na telefonie kolumna przycisku `minmax(max-content,1fr)` – z `minmax(0,1fr)` niemiecki napis wychodził poza ekran 360 px. Test: t/cobtn.js (4 szerokości, motywy, pl/de, przycisk wyłączony w komponentach).
+- **Przebudowa 25.12.2026 policzyła dane dobrze, ale nic nie opublikowała**: `reczne/dopasowanie_cache.json` (przebiegi dopasowane do ulic) przekroczył 100 MB – GitHub odrzuca wtedy cały zapis, także rozkłady. Plik rósł od dawna
+  (99 MB przed liniami podmiejskimi Pragi). Teraz przebiegi zapisane różnicowo (`pack`/`unpack` w dopasuj.py, bez strat, 99 → 24 MB, jeden wpis w wierszu), powyżej `CACHE_MAX` zostają tylko używane, a w update.yml plik > 95 MB
+  zostaje w poprzedniej wersji i nie blokuje reszty. Po przebudowie sprawdzać wynik całego przebiegu (krok „Zapisz zmiany”), nie tylko log budowania. Test: t/dopas.py.
