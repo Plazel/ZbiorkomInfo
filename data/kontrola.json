@@ -1,5 +1,5 @@
 {
- "data": "2026-12-25 22:37",
+ "data": "2026-12-25 23:21",
  "uwagi": [
   [
    "ham",
@@ -22,9 +22,7 @@
    "DPO Ostrava: 84 linii, kursy zgodne 0 z 0 – BRAKUJE 0, NADMIAR 226184 (linie: 8, 104, 17, 2, 4, 48, 1, 12, 15, 54, 37, 101); linie spoza pliku: 26, 47, 99, 34, 59, 39, 74, 54"
   ]
  ],
- "zmiany": [
-  "DPO Ostrava: nie ma linii, które były w poprzednich danych: 251, 256"
- ],
+ "zmiany": [],
  "z_poprzednich": {},
  "ns": "86 2026-09-11 16:29:25",
  "kontrola": {
@@ -564,11 +562,11 @@
     "20261225",
     "20270110"
    ],
-   "w pliku": 85958,
-   "na stronie": 85958,
-   "zgodne": 85958,
+   "w pliku": 86260,
+   "na stronie": 86260,
+   "zgodne": 86260,
    "tydzien": {
-    "w pliku": 40538
+    "w pliku": 40673
    },
    "przewidywane": [
     "20270109",
