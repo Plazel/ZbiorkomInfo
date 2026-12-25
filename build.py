@@ -324,13 +324,26 @@ def feed_old(zp):
 KOPIA_NAJPIERW = {'ost'}
 def kopia_dobra(key, kept):
     try:
-        return (key in KOPIA_NAJPIERW and zipfile.is_zipfile(kept) and not os.path.exists(kept + '.zapas') and time.time() - os.path.getmtime(kept) < 14 * 86400
+        return (key in KOPIA_NAJPIERW and zipfile.is_zipfile(kept) and os.path.exists(kept + '.wlasny') and time.time() - os.path.getmtime(kept) < 14 * 86400
                 and (feed_last(kept) or '') >= (datetime.date.today() + datetime.timedelta(days=7)).strftime('%Y%m%d'))
     except Exception: return False
+def opublikowane_dobre(key):
+    """dane linii na stronie z pliku przewoźnika (nie ze źródła zapasowego), obejmujące najbliższy tydzień – zostają zamiast gorszego zapasu"""
+    try:
+        if key not in KOPIA_NAJPIERW: return False
+        k = json.load(open(OUT + '/kontrola.json', encoding='utf-8'))
+        if any(u[0] == key and 'ze źródła zapasowego' in u[1] for u in k.get('uwagi') or ()): return False
+        l = {r['op'] for r in PREV.ix['routes'] if r.get('rp') and key in (r.get('c') or ())}
+        return bool(l) and min((PREV.ix.get('dtEnd') or {}).get(o) or '' for o in l) >= (datetime.date.today() + datetime.timedelta(days=7)).strftime('%Y%m%d')
+    except Exception as e: print('%s: opublikowane dane niesprawdzone (%s)' % (key, e)); return False
 def fetch_src(key, dest):
     kept = os.path.join(SRC_CACHE, key); err = None
     for url in [u for u in [SOURCES[key]] + ([SOURCES_ALT[key]] if key in SOURCES_ALT else []) if u]:
-        if url != SOURCES[key] and err and kopia_dobra(key, kept): break
+        if url != SOURCES[key] and err:
+            print('UWAGA: %s – źródło przewoźnika: %s: %s' % (key, type(err).__name__, str(err)[:300]))   # (przyczyna w dzienniku także wtedy, gdy zadziała zapas)
+            if kopia_dobra(key, kept): break
+            if opublikowane_dobre(key):
+                MISSING[key] = '%s: %s' % (type(err).__name__, str(err)[:300]); uwaga(key, 'niedostępne (%s) – zostają opublikowane dane przewoźnika' % MISSING[key]); return False
         try:
             fetch(url, dest)
             # a page of an error or a half-downloaded file instead of the feed: not kept, the next source (or the copy kept) is used
@@ -350,9 +363,10 @@ def fetch_src(key, dest):
                 elif ns and ns <= td and os.path.exists(kept + '.prev'): os.remove(kept + '.prev')
             except Exception: pass
             shutil.copyfile(dest, kept)
-            if SOURCES[key] and url != SOURCES[key]: open(kept + '.zapas', 'w').close()   # (kopia ze źródła zapasowego – nie ma pierwszeństwa)
-            elif os.path.exists(kept + '.zapas'): os.remove(kept + '.zapas')
-            if SOURCES[key] and url != SOURCES[key]: uwaga(key, 'ze źródła zapasowego (%s)' % url); MISSING[key] = 'pobrane ze źródła zapasowego'
+            if key in KOPIA_NAJPIERW:   # (znacznik: kopia z pliku przewoźnika, nie ze źródła zapasowego)
+                if url == SOURCES[key]: open(kept + '.wlasny', 'w').close()
+                elif os.path.exists(kept + '.wlasny'): os.remove(kept + '.wlasny')
+            if SOURCES[key] and url != SOURCES[key]: uwaga(key, 'ze źródła zapasowego (%s)%s' % (url, ' – źródło przewoźnika: %s: %s' % (type(err).__name__, str(err)[:200]) if err else '')); MISSING[key] = 'pobrane ze źródła zapasowego'
             return True
         except Exception as e:
             err = e
