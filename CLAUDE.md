@@ -1182,4 +1182,4 @@
 - **Tygodnie i kolumny (25.12.2026, wymagania użytkownika)**: (1) każde wejście w linię = bieżący tydzień (`route.wk` w route0) – `WEEK` było wspólne dla wszystkich linii i zostawało z poprzedniej; zostaje tylko przy zmianie przystanku i kierunku tej samej linii;
   (2) tydzień, którego przewoźnik nie opublikował w całości, nie jest pokazywany (`est` w wkSpan; Gdańsk 4–10.01: plik do piątku) – dni przewidywane widać tylko w bieżącym tygodniu i na liniach 24, 34, 42, 46 MPK Nowy Sącz (decyzja użytkownika);
   (3) kolumny (dni szczególne) z rozkładu całej trasy POKAZYWANEGO kierunku, nie obu: K7 z Krynicy miała żółtą kolumnę 25–26.12 z tymi samymi godzinami, bo w przeciwną stronę nie jechał jeden pociąg (30657 Tarnów – Muszyna).
-  Test: t/tydzien.js, t/tygdt.js (oba kierunki razem i osobno, „przewidywany” po bieżącym tygodniu = błąd).
+  Test: t/tydzien.js, t/slupki4.js (napisany od nowa – wołał usuniętą funkcję), t/tygdt.js (oba kierunki razem i osobno, „przewidywany” po bieżącym tygodniu = błąd).
