@@ -1,0 +1,8 @@
+// Start NetworkMakera z dużym projektem: czas i najdroższe funkcje. P=P.json [CPU=1] node t/nm/start.js
+const {chromium}=require('playwright');const fs=require('fs');const W=require('./wsp.js');
+(async()=>{const b=await chromium.launch();const nc=b.newContext.bind(b);b.newContext=async o=>{const c=await nc(o),np=c.newPage.bind(c);c.newPage=async()=>{const p=await np();await p.addInitScript(()=>{window.__lt=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({entryTypes:['longtask'],buffered:true})});const s=await c.newCDPSession(p);if(process.env.CPU)await s.send('Emulation.setCPUThrottlingRate',{rate:+process.env.CPU});await s.send('Profiler.enable');await s.send('Profiler.setSamplingInterval',{interval:1000});await s.send('Profiler.start');p.__s=s;return p};return c};
+ const {p,E}=await W.nmPage(b,{wait:+(process.env.WAIT||4000)});const {profile}=await p.__s.send('Profiler.stop');const id=new Map(profile.nodes.map(n=>[n.id,n])),par=new Map();profile.nodes.forEach(n=>(n.children||[]).forEach(c=>par.set(c,n.id)));const by={},tot={};
+ const nm=n=>n.callFrame.functionName+' :'+(n.callFrame.lineNumber+1);
+ profile.samples.forEach((s,i)=>{const d=profile.timeDeltas[i]/1000;by[nm(id.get(s))]=(by[nm(id.get(s))]||0)+d;const seen=new Set();for(let q=s;q;q=par.get(q)){const k=nm(id.get(q));if(!seen.has(k)){seen.add(k);tot[k]=(tot[k]||0)+d}}});
+ const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>v.toFixed(0)+' ms '+k).join('\n   ');console.log('WŁASNE\n   '+top(by,14)+'\nŁĄCZNIE\n   '+top(tot,40));
+ console.log('długie zadania',JSON.stringify(await p.evaluate(()=>__lt.filter(x=>x[1]>80))),E);await b.close()})()

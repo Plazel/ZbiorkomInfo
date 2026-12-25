@@ -12,7 +12,7 @@ const one=async(n,h)=>{const ctx=await b.newContext({viewport:{width:390,height:
  if(n==='brak połączenia'){off=true;await pull();await p.waitForTimeout(1500);const r=await res();T(r.stara&&!nav&&!r.ptr,r)}
  else if(n==='bez gestu'){await pull();const r=await res();T(r.stara&&!nav&&!ver&&!r.ptr,r)}
  else if(n==='ta sama'){await pull();const r=await res();T(!r.stara&&nav===1&&r.hash===h&&r.c==='gda'&&!r.ptr,r)}
- else{const b0=await p.evaluate(()=>APP_BUILD);newer=true;await pull();await p.waitForSelector('.updDlg',{timeout:5000});await p.screenshot({path:'/tmp/t/ptrupd.png'});let r=await res();T(!r.stara&&r.b===b0&&!r.dlg,r);   /* (serwer jeszcze ze starą stroną) */
+ else{const b0=await p.evaluate(()=>APP_BUILD);newer=true;await pull();await p.waitForTimeout(400);T(!(await p.$('.updDlg')),'bez okienka');let r=await res();T(!r.stara&&r.b===b0&&!r.dlg,r);   /* (serwer jeszcze ze starą stroną) */
   newer='nowa';await pull();r=await res();T(!r.stara&&r.b===b0+5&&r.hash===h&&!r.dlg,r)}
  await ctx.close()};
 await Promise.all([one('ta sama',''),one('nowsza',''),one('brak połączenia','')]);

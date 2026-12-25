@@ -1,7 +1,7 @@
 // ZbiorkomInfo service worker: makes the site installable and keeps the last version of the page and the data used,
 // so it opens without a connection too. Always the network first (fresh timetables), the stored copy when offline.
 const C = 'zbiorkominfo-v5';
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png']).catch(() => {}))); self.skipWaiting(); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/roboto-latin.woff2', 'fonts/roboto-latin-ext.woff2', 'fonts/robotoc-latin.woff2']).catch(() => {}))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== TC).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
@@ -10,6 +10,8 @@ self.addEventListener('fetch', e => {
   // otwarciu mapy i przy przybliżaniu w znanym miejscu obraz od razu, bez pobierania z serwera
   if (/(^|\.)basemaps\.cartocdn\.com$/.test(u.hostname)) { e.respondWith(tile(r)); return; }
   if (u.origin !== location.origin) return;   // live data: straight from the network
+  // (czcionki się nie zmieniają: z urządzenia, bez pytania serwera)
+  if (/\/fonts\//.test(u.pathname)) { e.respondWith(caches.match(r, { ignoreVary: true }).then(m => m || fetch(r).then(x => { if (x.status === 200) { const cp = x.clone(); caches.open(C).then(c => c.put(r, cp)); } return x; }))); return; }
   // (the page and its data asked of the server every time, not taken from the browser's cache for up to 10 minutes:
   // an unchanged file costs only a short "not modified" answer)
   const fresh = /\.(json|html)$|\/$/.test(u.pathname) ? new Request(r, { cache: 'no-cache' }) : r;
@@ -24,6 +26,17 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(C).then(c => c.match(r)).then(m => { const p = net().catch(() => m);
       const age = m ? Date.now() - (Date.parse(m.headers.get('date') || '') || 0) : Infinity;
       if (m && age < 6 * 3600e3) { e.waitUntil(p.catch(() => {})); return m; } return p.then(x => x || m); }));
+    return;
+  }
+  // (the page itself: the network first, but on a weak connection not waited for longer than 1.5 s – the stored copy opens, the
+  // newest one is stored meanwhile and the page updates itself in the background)
+  if (r.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname)) {
+    const page = () => caches.open(C).then(c => c.match(r).then(m => m || c.match(r, { ignoreSearch: true })).then(m => m || (/networkmaker/.test(u.pathname) ? undefined : c.match('index.html'))));
+    e.respondWith(new Promise((ok, no) => {
+      let done = false; const p = net(); e.waitUntil(p.catch(() => {}));
+      const t = r.cache === 'reload' ? 0 : setTimeout(() => page().then(m => { if (m && !done) { done = true; ok(m); } }), 1500);
+      p.then(x => { clearTimeout(t); if (!done) { done = true; ok(x); } }, err => { clearTimeout(t); if (!done) page().then(m => { done = true; m ? ok(m) : no(err); }, no); });
+    }));
     return;
   }
   e.respondWith(net().catch(() => caches.match(r).then(m => m || caches.match('index.html'))));
