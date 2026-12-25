@@ -2490,6 +2490,11 @@ html.shW #depDlg.depDlg{top:var(--top-h,56px)}
 @media (min-width:761px) and (max-width:940px){.admT .cNr{width:4.4em}#tdAdm .admLg{display:none}#tdAdm .admSh{display:inline}.admT .cAct{width:94px}#tdAdm .admAct .accBtn{margin:2px 0 2px 2px}#tdAdm .admT td.admAct{white-space:normal;padding:4px 10px 4px 6px}}
 /* wybór podkładu mapy (3 nazwy) był szerszy niż panel ustawień – „tOSM” ucięte; ciaśniejsze przyciski, a gdy i to się nie mieści – pod nagłówkiem */
 #setPanel :has(>.seg>[data-mbase]){flex-wrap:wrap;row-gap:6px}#setPanel .seg:has(>[data-mbase]){flex:none;margin-left:auto}#setPanel .seg>[data-mbase]{padding-left:6px;padding-right:6px}
+/* (kolej o nazwie słownej – „Beliansky Expres”: wydłużony znak zamiast koła o stałej szerokości, w którym nazwa była ucięta) */
+.chip.rail.wide.wide{white-space:nowrap;border-radius:999px}.chip.small.rail.wide{width:auto;padding:0 8px}
+.gnRow .chs .chip.rail.wide.wide,.gdSip.gn .gnRow .chs .chip.rail.wide.wide,.gdSip.gn .gnTrR .chip.rail.wide.wide,.gdPick .chip.rail.wide.wide{width:auto!important;padding:0 .5em!important;border-radius:999px}
+.gsList li .chip.rail.wide.wide{padding:0 7px}
+#gdPick button:has(.chip.rail.wide){grid-template-columns:3.3em max-content minmax(0,1fr) 2.8em!important}#gdPick .chip.rail.wide.wide{width:auto!important;max-width:none!important;padding:0 .5em!important;border-radius:999px!important}
 </style>
 </head>
 <body>
@@ -3044,7 +3049,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798202042;
+const APP_BUILD=1798206324;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3166,7 +3171,7 @@ function depMark(L){if(!L||L._dm||!L.dirs)return;L._dm=1;if(L.dirs.some(d=>(d.st
 const SNOW_SVG='<svg viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.4l3.5-.6-1.2-3.4M18.1 6.4l-1.2 3.4 3.5.6M3.6 13.6l3.5.6-1.2 3.4M18.1 17.6l-1.2-3.4 3.5-.6"/></svg>';
 function chip(r,extra='',plain=false){
   if(typeof r==='string')r=BYNAME[r];
-  const a=document.createElement(plain?'span':'a');if(!plain)a.href='#l'+r.id;a.className='chip '+r.t+(r.nt?' nt':'')+(r.n.length>4&&r.t!=='tram'&&r.t!=='rail'&&!r.nt?' wide':'')+(r.n.length<=3&&r.t!=='tram'&&r.t!=='rail'&&!r.nt&&r.n!=='S22'?' sq':'')+(r.n==='S22'?' circle':'')+(r.t==='rail'&&r.n.length<=2?' r2':'')+(r.f?' freq':'')+(extra?' '+extra:'');a.textContent=r.n;
+  const a=document.createElement(plain?'span':'a');if(!plain)a.href='#l'+r.id;a.className='chip '+r.t+(r.nt?' nt':'')+(r.n.length>4&&r.t!=='tram'&&(r.t!=='rail'||r.n.length>5)&&!r.nt?' wide':'')+(r.n.length<=3&&r.t!=='tram'&&r.t!=='rail'&&!r.nt&&r.n!=='S22'?' sq':'')+(r.n==='S22'?' circle':'')+(r.t==='rail'&&r.n.length<=2?' r2':'')+(r.f?' freq':'')+(extra?' '+extra:'');a.textContent=r.n;
   // (linia bez numeru, oznaczona symbolem – Bratysława: świąteczny tramwaj ze śnieżynką)
   if(r.n==='❄'){a.innerHTML=SNOW_SVG;a.setAttribute('aria-label','Linia świąteczna')}
   if(r.f||r.t==='rail'){a.style.setProperty('--c',colOf(r));a.style.setProperty('--t',txtOf(r))}
@@ -5776,12 +5781,12 @@ function renderStopSyms(g,k,v){const LY=symLayers(g);
     out.push(`<g transform="translate(${u.x.toFixed(2)} ${u.y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" class="msn">${esc(u.name)}</text>${pl?`<text x="${(X+nw+12).toFixed(1)}" y="${Y.toFixed(1)}" class="msn msp">${esc(u.pole)}</text><g class="msp" transform="translate(${(X+nw+4).toFixed(1)} ${(Y-10.6).toFixed(1)}) scale(.8)"><rect x="0.75" y="0.75" width="7.5" height="6" rx="1.5"/><path d="M4.5 6.75V13.5M2.5 13.25h4"/></g>`:''}</g>`)});
   LY.N.innerHTML=out.join('');sprLabels(LY.N);symSync(LY.S,marks,k)}
 // a long name (Rafatex, Krynica-Bardejov) gets a wider rectangle, as on the page
-function badgeW(r){const round=r.t==='tram'||r.t==='rail'||r.nt;return (round||r.n.length<=3)?25:Math.max(25,TWL(r.n)/16*12.5+8)}
+function badgeW(r){const round=r.t==='tram'||r.t==='rail'&&r.n.length<=5||r.nt;return (round||r.n.length<=3)?25:Math.max(25,TWL(r.n)/16*12.5+(r.t==='rail'?14:8))}
 function badge(r,x,y,outline){
-  const col=badgeColor(r);const round=r.t==='tram'||r.t==='rail'||r.nt;const W=badgeW(r);
+  const col=badgeColor(r);const round=r.t==='tram'||r.t==='rail'&&r.n.length<=5||r.nt;const W=badgeW(r);   /* (Beliansky Expres: wydłużony znak kolei) */
   const fill=outline?'#fff':col,txt=outline?col:txtOf(r),sw=outline?' stroke-width="2.2"':'';
   const st=outline?`fill:${fill};stroke:${col}`:`fill:${fill}`;
-  const shape=round?`<circle cx="12.5" cy="12.5" r="${outline?11.4:12.5}" style="${st}"${sw}/>`:`<rect x="${outline?1.1:0}" y="${outline?1.1:0}" width="${(outline?W-2.2:W).toFixed(1)}" height="${outline?22.8:25}" style="${st}"${sw}/>`;
+  const shape=round?`<circle cx="12.5" cy="12.5" r="${outline?11.4:12.5}" style="${st}"${sw}/>`:`<rect x="${outline?1.1:0}" y="${outline?1.1:0}" width="${(outline?W-2.2:W).toFixed(1)}" height="${outline?22.8:25}"${r.t==='rail'?` rx="${outline?11.4:12.5}"`:''} style="${st}"${sw}/>`;
   const fit=W===25&&r.n.length>2?' textLength="19" lengthAdjust="spacingAndGlyphs"':'';
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${shape}<text x="${(W/2).toFixed(1)}" y="17" class="mtc" style="fill:${txt}"${fit}>${esc(r.n)}</text></g>`;
 }
