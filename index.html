@@ -3049,7 +3049,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798207401;
+const APP_BUILD=1798208734;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3277,7 +3277,7 @@ function openComboDlg(){let d=document.getElementById('coDlg');if(d)d.remove();
     save(ok,msg);inp.value=''};
   d.querySelector('#coAdd').onclick=add;setupAC(inp,lines=>{inp.value=lines.join('+')},add);
   // stops of this city for A and B
-  const names=[...new Set(Object.values(IDX.stops).filter(S=>city==='all'?['gda','sop','gdy'].includes(S[4]):S[4]===city).map(S=>S[0]))].sort((a,b)=>a.localeCompare(b,'pl'));
+  const names=[...new Set(Object.values(IDX.stops).filter(S=>city==='all'?['gda','sop','gdy'].includes(S[4]):gdCityAreas(city).has(S[4])).map(S=>S[0]))].sort(NUM_COL.compare);
   // stop lists in the page's style (not the browser's own list)
   const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
   ['#coA','#coB'].forEach(sel=>{const inp=d.querySelector(sel);const host=document.createElement('span');host.className='lnAcHost coFld';inp.parentNode.insertBefore(host,inp);host.appendChild(inp);
@@ -6904,7 +6904,7 @@ async function gdOpenTransfer(d){let x=d;
 function gdChoose(run){GUIDE.runStack=[];if(run.tst)gdTSave(run);else store.set('ztm.gdTRun',null);document.getElementById('gdSip').classList.toggle('tst',!!run.tst);gdReqLoad(run);gdZonesLoad();if(store.get('ztm.gdAuto',false)&&!GUIDE.voice)document.getElementById('gdVoice').click();if(!GUIDE.run){GUIDE.backStop=GUIDE.stopSel;try{history.pushState({ov:'guide',gd:1},'',location.href)}catch(e){}}GUIDE.stopSel=null;GUIDE.lastHd=null;GUIDE.annMax=-1;GUIDE.nxMax=-1;GUIDE.run=run;GUIDE.j=0;GUIDE.lastAnn='';GUIDE.choice=null;document.getElementById('gdPick').innerHTML='';gdBackBtn();gdTick()}
 // the areas of the stops that belong to a city (the Tricity's cities and their suburbs together; Krynica with the stops of its
 // lines outside it; Nowy Sącz with those of RX1)
-const gdCityAreas=c=>new Set(['gda','sop','gdy','wej','all'].includes(c)?['gda','sop','gdy','wej','oth']:c==='km'?['km','kmx']:c==='ns'?['ns','kmx','km']:[c]);
+const gdCityAreas=c=>new Set(['gda','sop','gdy','wej','all'].includes(c)?['gda','sop','gdy','wej','oth']:c==='km'?['km','kmx']:c==='ns'?['ns','kmx','km']:c==='krk'?['krk','krkx']:c==='prg'?['prg','prgx']:[c]);
 async function gdTick(){if(!(GUIDE.open||GUIDE.bg)||GUIDE.busy)return;if(GUIDE.run&&!GUIDE.run.req)gdReqLoad(GUIDE.run);GUIDE.lastTick=Date.now();gdBackBtn();const st=document.getElementById('gdStat'),sip=document.getElementById('gdSip'),pk=document.getElementById('gdPick');const h=gdHere();
   if(GUIDE.run&&GUIDE.run.tst){gdTstDraw();return}
   // (lista kursów linii wybranej w trybie testowym zostaje – odświeżanie jej nie zastępuje)
@@ -14459,7 +14459,7 @@ function jpStopPoint(name){const A=CITY_AREAS();let ids=Object.keys(IDX.stops).f
   const n=ids.length||1;
   return {kind:'stop',name,label:name,lat:ids.reduce((s,id)=>s+IDX.stops[id][2],0)/n,lon:ids.reduce((s,id)=>s+IDX.stops[id][3],0)/n}}
 // the stops outside the cities' own areas that belong with them: around the Tricity ('oth': Rumia, Pruszcz…, its stations), around Krynica ('kmx')
-function dtAreasOut(A){if(A.has('gda')||A.has('gdy')||A.has('sop'))A.add('oth');if(A.has('km'))A.add('kmx');return A}
+function dtAreasOut(A){if(A.has('gda')||A.has('gdy')||A.has('sop'))A.add('oth');if(A.has('km'))A.add('kmx');if(A.has('krk'))A.add('krkx');if(A.has('prg'))A.add('prgx');return A}   /* (krkx, prgx – stacje i przystanki linii regionalnych poza miastem) */
 function jpNearestName(la,lo){let b=null,bd=1e9;const names=new Set(),areas=new Set();jpRoutes().forEach(r=>{rSA(r).forEach(n=>names.add(n));(r.c||[]).forEach(c=>areas.add(c))});dtAreasOut(areas);
   for(const [id,X] of Object.entries(IDX.stops)){if(!names.has(X[0])||(X[4]&&!areas.has(X[4])))continue;   // (a stop of the same name in another city is not it)
 const d=distM(la,lo,X[2],X[3]);if(d<bd){bd=d;b=X[0]}}return b?[b,bd]:null}

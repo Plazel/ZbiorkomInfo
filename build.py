@@ -2298,7 +2298,7 @@ def city_kind(area, short, rtype):
         if rtype == '11': return 'trol'
         if re.fullmatch(r'9\d\d', short): return 'night'
         if short.startswith('X'): return 'repl'
-    if area == 'ldz' and short.startswith('Z'): return 'repl'
+    if area == 'ldz' and re.match(r'Z|R\d', short): return 'repl'
     if area == 'gzm':   # ZTM GZM (oznaczenia linii wg metropoliaztm.pl): trolejbusy Tychów A–H, nocne …N, komunikacja zastępcza Z-…, T-…
         if rtype == '11': return 'trol'
         if re.fullmatch(r'\d+N|[A-Z]\d*N', short): return 'night'
@@ -2318,6 +2318,31 @@ def city_kind(area, short, rtype):
 DE_RAIL_NAMES = {}   # Berlin, Hamburg: the names of the trains and trams, which their replacement buses bear too
 NEW_ROUTE_IDS = collections.defaultdict(list)
 for _a, _ids in EXTRA_RAIL.items(): NEW_ROUTE_IDS[_a].extend(_ids)   # the added trains belong to their area's files (map, schema)
+prg_dalej = lambda rt: not (rt['route_type'] == '2' and re.fullmatch(r'S\d+', rt['route_short_name'].strip())) and (rt.get('is_regional') == '1' or rt['route_type'] == '2' or bool(re.match(r'(MHD|BB\d|IKEA)', rt['route_short_name'].strip())))
+PRG_DUP = {}   # Praga: dwie różne linie o tym samym numerze (S2 Praha – Kolín i S2 Tábor – Č. Budějovice) – druga ma własne id
+PRG_REG = set()   # linie podmiejskie Pragi (id) – sekcja „Linie regionalne”
+def prg_linie(P, pre, routes):
+    """Praga: linie podmiejskie, regionalne i pociągi zatrzymujące się w Pradze (przystanek z zone_region_type 1). Ich przystanki poza Pragą, z których nie
+    korzystają linie miejskie ani Esko, mają obszar „prgx” (jak krkx) – mapa miasta nie obejmuje pół Czech"""
+    tr = {r['trip_id']: r['route_id'] for r in rd(P + '/trips.txt')}; w = {r['stop_id'] for r in rd(P + '/stops.txt') if r.get('zone_region_type') == '1'}
+    dal = {k for k, rt in routes.items() if prg_dalej(rt)}; st = collections.defaultdict(set); miej = set(); miejw = set()
+    for x in rd(P + '/stop_times.txt'):
+        k = tr.get(x['trip_id'])
+        if k in dal: st[k].add(x['stop_id'])
+        elif k:
+            miej.add(x['stop_id'])
+            if x['stop_id'] in w: miejw.add(k)
+    ok = {k for k, v in st.items() if v & w}; tr_w = ok | miejw
+    for s in set().union(*(st[k] for k in ok)) - miej - w:
+        if pre + s in STOPS: STOPS[pre + s][4] = 'prgx'
+    PRG_DUP.clear(); wid = {}
+    for k in sorted((k for k in set(tr.values()) if k in routes and (k in ok or k not in dal)), key=lambda k: (k not in tr_w, k)):
+        n = re.sub(r'\W', '', routes[k]['route_short_name'].strip())
+        if n in wid: PRG_DUP[k] = 'z' + re.sub(r'\W', '', k)
+        wid.setdefault(n, k)
+    PRG_REG.update('pg' + re.sub(r'\W', '', routes[k]['route_short_name'].strip()) for k in ok if routes[k].get('is_regional') == '1' and routes[k]['route_type'] == '3')
+    print('Praga: linie podmiejskie i pociągi zatrzymujące się w mieście: %d, pominięte linie spoza Pragi: %d' % (len(ok), len(dal - ok)))
+    return ok
 FL_REG = {}   # Flensburg: linie regionalne (id -> przewoźnik)
 for area, A in NEW_AREAS.items():
     try:
@@ -2333,6 +2358,7 @@ for area, A in NEW_AREAS.items():
                 STOPS[pre + r['stop_id']] = [city_name(area, r), city_pole(area, r), round(float(r['stop_lat']), 5), round(float(r['stop_lon']), 5), area]
                 if area == 'ldz' and NZ_RE.search(r['stop_name']): REQ_NAMED.add(pre + r['stop_id'])
             routes = {r['route_id']: r for r in rd(P + '/routes.txt')}
+            if area == 'prg': PRG_W = prg_linie(P, pre, routes)
             for r in rd(P + '/trips.txt'):
                 rt = routes.get(r['route_id'])
                 if not rt: continue
@@ -2341,11 +2367,12 @@ for area, A in NEW_AREAS.items():
                 if area == 'ost' and re.fullmatch(r'915\d{3}', short): short = str(int(short[3:]))   # (CIS JŘ: licencja 915001 = linia 1)
                 if area == 'ost' and rt['route_type'] == '704' and re.fullmatch(r'\d+', short) and int(short) <= 20 and (rt.get('route_long_name') or '').startswith('Ostrava - '): rt = dict(rt, route_type='3')   # (autobus podmiejski o numerze tramwaju)
                 if area == 'poz' and short == 'PKS': continue   # Poznań: PKS Poznań's regional line (no ZTM fares), not shown
-                if area == 'ldz' and re.fullmatch(r'o?[PR]\d+', short): continue   # Łódź: staff and works lines, not for passengers
-                if area == 'prg' and not (rt['route_type'] == '2' and re.fullmatch(r'S\d+', short)) and (rt.get('is_regional') == '1' or rt['route_type'] == '2' or re.match(r'(MHD|BB\d|IKEA)', short)): continue   # Prague: the city lines and the Esko (S) trains
+                if area == 'ldz' and 'PRZEWÓZ PRACOWNIKÓW' in (r.get('trip_headsign') or '').upper(): continue   # (Łódź: przejazdy służbowe P1, P2, P4, P7, oP6 – kierunek w pliku; R11, R16… mają zwykłe kierunki i wsiadanie)
+                if area == 'prg' and prg_dalej(rt) and r['route_id'] not in PRG_W: continue   # (Praga: linie podmiejskie i pociągi, które stają w Pradze; nie – miejskie Benešova, Kolina i linie regionu bez Pragi)
                 rk = A['rk'] + re.sub(r'\W', '', short)
                 if area == 'fl' and (rt.get('route_desc') or '').startswith('REG|'): rk = 'flr' + re.sub(r'\W', '', short); FL_REG[rk] = rt['route_desc'][4:] or 'Regional'   # (linie regionalne: osobne id i przewoźnik)
                 if area == 'ldz' and short.endswith('.'): rk += 'z'   # (autobus „6.” osobno od tramwaju 6)
+                if area == 'prg': rk += PRG_DUP.get(r['route_id'], '')
                 if area == 'gzm' and re.match(r'T-\d', short): rk = A['rk'] + 'Tz' + re.sub(r'\W', '', short[1:])   # (autobus za tramwaj T-13 osobno od tramwaju T13)
                 if area in ('wro', 'lub', 'bts'): rk = A['rk'] + re.sub(r'[^0-9A-Za-z]', lambda m: '_%x' % ord(m.group()), short)   # (Šk, Biała: plain file names)
                 if area == 'ham': short = re.sub(r'\s*\(Shuttle\)$', '', short)   # (Hamburg: "386(Shuttle)" shown as 386; its id kept)
@@ -2508,6 +2535,7 @@ for area, A in NEW_AREAS.items():
         for r in ROUTES_OUT[n0:]:   # Prague: metro and the funicular in sections of their own
             if r['id'] in FL_REG: r['cat'] = 'rail' if r.get('t') == 'rail' else 'reg'   # (pociągi – w kolei, nie w liniach regionalnych)
             if area == 'prg' and r['id'] in rmeta: r['cat'] = {'1': 'metro', '7': 'cable', '4': 'ferry'}.get(rmeta[r['id']][1], r.get('cat'))
+            if r['id'] in PRG_REG and r['t'] == 'bus': r['cat'] = 'reg'
             if area == 'waw' and r['id'] in rmeta and rmeta[r['id']][1] == '1': r['cat'] = 'metro'   # Warszawa: the metro (M1, M2) apart from the trains (S)
             if area in ('ber', 'ham') and r['id'] in rmeta: r['cat'] = {'400': 'metro', '402': 'metro', '1000': 'ferry', '1200': 'ferry'}.get(rmeta[r['id']][1], r.get('cat'))   # U-Bahn, ferries
             if area == 'bts': r['f'] = False   # Bratislava: only DPB's own colours (below), its grey lines grey
@@ -3059,7 +3087,7 @@ print('Schemat sieci:', len(MAPD), 'linii,', os.path.getsize(OUT + '/map.json') 
 # (base_ns.json), each loaded only when shown
 BASE = OUT + '/base.json'
 _st = list(json.load(open(OUT + '/index.json', encoding='utf-8'))['stops'].values())
-for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'krkx', 'byd', 'ns', 'poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') + XAREAS, (54.30, 54.62, 18.35, 18.85)),
+for path, sel, core in ((BASE, lambda v: v[4] not in ('km', 'kmx', 'krkx', 'prgx', 'byd', 'ns', 'poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') + XAREAS, (54.30, 54.62, 18.35, 18.85)),
                         # the big cities: their centres in detail, the suburbs coarser (a whole city in detail would be too big a file)
                         (OUT + '/base_poz.json', lambda v: v[4] == 'poz', (52.37, 52.45, 16.85, 16.99)),
                         (OUT + '/base_krk.json', lambda v: v[4] == 'krk', (50.025, 50.095, 19.88, 20.03)),

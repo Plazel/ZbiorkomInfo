@@ -69,7 +69,7 @@ if os.environ.get('W'):
             memo[key_] = 1; mine = collections.defaultdict(list)
             for d in L['dirs']:
                 for t in (d['plans'][d['dt'][i]] if d['dt'][i] >= 0 else []):
-                    pat, off = d['prof'][t[1]]; q = tuple((d['stops'][k][0], t[0] + o) for k, o in zip(d['pats'][pat], off)); mine[q[-1][1], len(q)].append((q, d['d']))
+                    pat, off = d['prof'][t[1]][:2]; q = tuple((d['stops'][k][0], t[0] + o) for k, o in zip(d['pats'][pat], off)); mine[q[-1][1], len(q)].append((q, d['d']))
             pool = [x for v in mine.values() for x in v]; byl = collections.defaultdict(list)
             for x in pool: byl[x[0][-1][1]].append(x)
             for t in src_:

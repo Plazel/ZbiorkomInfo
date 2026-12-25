@@ -1132,3 +1132,8 @@
   = wpis w `KR_LINES` + `kml_line` + stacje spoza `NS_BOX` w `kr_allowed`. Sezonowy (soboty i niedziele): poza sezonem nie ma go w pliku i znika ze strony – to prawidłowe. Przebieg: `is_coarse` (mediana odcinka > 120 m) uznaje za szkic także prawdziwe przebiegi
   kolei poza miastem; gdy `kolej_tory.snap` nie policzy torów, zostawały proste między stacjami – teraz zostaje przebieg przewoźnika (`krok` w `_rail`). Nazwa słowna kolei (> 5 znaków) = klasa `wide` (`.chip.rail.wide`, `badge`) – małe znaki kolei mają stałą
   szerokość i nazwa była ucięta. Test: t/beliansky.js (`ucięte` = 0), t/budowa.py + t/tablica.js A=km.
+- **Praga i Łódź – linie pomijane przez regułę „po numerze” (25.12.2026)**: Praga odrzucała wszystkie linie podmiejskie (300–730, 951–963) i pociągi R/T, także zatrzymujące się w mieście. Teraz `prg_linie`: każda linia PID, która staje w Pradze
+  (`zone_region_type` = 1) – autobusy w sekcji „Linie regionalne”, 95x/96x w nocnych, pociągi w kolei; bez linii regionu, które do Pragi nie wjeżdżają (ok. 400: Benešov, Kolín, Klatovy…). Przystanki poza miastem mają obszar `prgx` (jak `krkx`) –
+  mapa miasta ma dawny zasięg; każde miejsce porównujące obszar przystanku z `city` ma brać `gdCityAreas`/`dtAreasOut`. Dwie różne linie S2, S9, S10 (np. Praga – Kolín i Tábor – Č. Budějovice) były zlane w jedną – druga ma własne id (`PRG_DUP`).
+  Łódź: `R…` (R11, R16, R22, R24, R26) to zwykłe kursy z wsiadaniem i kierunkiem – pokazywane w „Linie zastępcze i specjalne”; pomijane tylko kursy z kierunkiem „PRZEWÓZ PRACOWNIKÓW” (P1, P2, P4, P7, oP6). ZASADA: o pominięciu decyduje treść
+  pliku (kierunek, wsiadanie), nie wzór numeru. Test: t/podmiejskie.js, `W=1 python3 t/miasto_build.py prg|ldz plik.zip`.
