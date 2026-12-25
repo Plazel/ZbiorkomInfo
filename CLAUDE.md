@@ -973,7 +973,7 @@
   WYŁĄCZNIE na ekranie wyboru linii (`#app>#board`) – na stronie linii, przystanku i łączenia gestu nie ma (wymaganie 24.12.2026); odświeżanie wbudowane
   w przeglądarkę wyłączone (`html{overscroll-behavior-y:none}` w gestTest). Odjazdy i Aktualności – jak dotąd odświeżana tylko treść. Test: t/ptrupd.js; sam gest: t/dfind.js (G=1).
 - **Kolumna dnia szczególnego (24.12…) tylko na części przystanków**: `dropSameX` porównywał odjazdy z jednego przystanku – tam, gdzie godziny były jak w niedzielę, kolumna znikała.
-  Rozkład szczególny obowiązuje na całej trasie (wymaganie 24.12.2026): o kolumnie i łączeniu takich samych dni decyduje rozkład całej linii w obu kierunkach (`lineSig`).
+  Rozkład szczególny obowiązuje na całej trasie (wymaganie 24.12.2026): o kolumnie i łączeniu takich samych dni decyduje rozkład całej trasy (`lineSig`; od 25.12.2026 tylko pokazywanego kierunku – „Tygodnie i kolumny” niżej).
   Test: t/slupki4.js (A=miasto, CZ=k/n) – „rozne” puste.
 - **„Zniknął wybór okresu” (24.12.2026) – to nie błąd**: wybór jest tylko, gdy w danych są co najmniej 2 różne zwykłe rozkłady (`periodsOf`). Do 22.12 były (nowy rozkład od 23.12, a święto 26.12 udawało
   zwykłą sobotę); plik ZTM Gdańsk obejmuje 23.12–6.01 i zwykły rozkład zmieniają w nim tylko 127, 199, 269, 512 (od 4.01) – te linie wybór mają. Sprawdzać na pliku źródłowym, dzień po dniu.
@@ -1179,3 +1179,7 @@
 - **Ostrawa – gorszy rozkład ze źródła zapasowego (25.12.2026, 22:37)**: serwer DPO chwilowo nie odpowiadał, a `fetch_src` brał plik zapasowy (CIS JŘ) przed zachowaną kopią pliku DPO – na stronę trafił rozkład bez dni świątecznych 28–31.12
   i z podwójnymi kursami (linia 107: 148 zamiast 75). Teraz `KOPIA_NAJPIERW`: kopia pliku przewoźnika (do 14 dni) przed zapasem. Kontrola pokazywała „0 z 0”, bo w zapasie linia 1 ma numer 915001 (`numer` w kontrola.py) – zgodność z plikiem
   zapasowym NIE znaczy, że plik jest dobry: nowe źródło zapasowe porównać z plikiem przewoźnika dzień po dniu. Test: t/kopia_zrodla.py.
+- **Tygodnie i kolumny (25.12.2026, wymagania użytkownika)**: (1) każde wejście w linię = bieżący tydzień (`route.wk` w route0) – `WEEK` było wspólne dla wszystkich linii i zostawało z poprzedniej; zostaje tylko przy zmianie przystanku i kierunku tej samej linii;
+  (2) tydzień, którego przewoźnik nie opublikował w całości, nie jest pokazywany (`est` w wkSpan; Gdańsk 4–10.01: plik do piątku) – dni przewidywane widać tylko w bieżącym tygodniu i na liniach 24, 34, 42, 46 MPK Nowy Sącz (decyzja użytkownika);
+  (3) kolumny (dni szczególne) z rozkładu całej trasy POKAZYWANEGO kierunku, nie obu: K7 z Krynicy miała żółtą kolumnę 25–26.12 z tymi samymi godzinami, bo w przeciwną stronę nie jechał jeden pociąg (30657 Tarnów – Muszyna).
+  Test: t/tydzien.js, t/tygdt.js (oba kierunki razem i osobno, „przewidywany” po bieżącym tygodniu = błąd).
