@@ -1,5 +1,5 @@
 {
- "_opis": "Dni, w które przewoźnik (op) albo linia nie jeździ lub jeździ jak w inny dzień: [dni, rodzaj dnia albo null]. Dni: MMDD, W<n> – dni od Wielkanocy (W0 niedziela, W1 poniedziałek, W60 Boże Ciało), H – każde święto. Bez wpisu: święto = rozkład niedzielny. Źródła: legendy rozkładów przewoźników, odczytane 23.12.2026.",
+ "_opis": "Dni, w które przewoźnik (op) albo linia nie jeździ lub jeździ jak w inny dzień: [dni, rodzaj dnia albo null]. Dni: MMDD, RRRRMMDD (dzień jednego roku – z ogłoszenia przewoźnika), W<n> – dni od Wielkanocy (W0 niedziela, W1 poniedziałek, W60 Boże Ciało), H – każde święto. Bez wpisu: święto = rozkład niedzielny. Źródła: legendy rozkładów przewoźników, odczytane 23.12.2026. Ogłoszenie RAFATEX z 10.12.2026: 31.12 linie do Szczawnika i Tropia jak w sobotę; od 23.12 do 6.01 bez kursów szkolnych „S”.",
  "Z6": [
   [
    [
@@ -34,6 +34,13 @@
     "W0"
    ],
    null
+  ],
+  [
+   [
+    "20270104",
+    "20270105"
+   ],
+   "f"
   ]
  ],
  "SAD Prešov": [
@@ -70,6 +77,30 @@
     "1226"
    ],
    null
+  ]
+ ],
+ "RX": [
+  [
+   [
+    "20261231"
+   ],
+   "s"
+  ]
+ ],
+ "RXN": [
+  [
+   [
+    "20261231"
+   ],
+   "s"
+  ]
+ ],
+ "R2": [
+  [
+   [
+    "20261231"
+   ],
+   "s"
   ]
  ]
 }
