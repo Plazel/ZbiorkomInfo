@@ -3058,7 +3058,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798209834;
+const APP_BUILD=1798210339;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -4637,7 +4637,7 @@ function parCore(PAR_W){
       const BX=[VX.slice(),VY.slice(),VX.slice(),VY.slice()],away=(v,x,y)=>H(Math.max(x-BX[0][v],BX[2][v]-x),Math.max(y-BX[1][v],BX[3][v]-y)),LM=n=>K*(.3*n+4)*Math.max(1,K/.5),
         join=(v,u)=>{if(v!==u)for(let j=0;j<4;j++){const b=BX[j];b[u]=j<2?Math.min(b[u],b[v]):Math.max(b[u],b[v])}};
       let act=null;
-      for(let it=0,pr=0,pts=0;it<80&&pts<4e6;it++){
+      for(let it=0,pr=0,pts=0,fin=0;it<80&&pts<4e6;it++){
         // sieć: ad[v] = [sąsiad, liczba linii, ostatnia linia, …]
         const ad=new Array(VX.length),put=(a,b,g)=>{const l=ad[a];if(!l){ad[a]=[b,1,g];return}for(let j=0;j<l.length;j+=3)if(l[j]===b){if(l[j+2]!==g){l[j+1]++;l[j+2]=g}return}l.push(b,1,g)};
         for(const si of bg){const q=SQ[si],g=gid[si];if(!q)continue;pts+=q.length;for(let i=1;i<q.length;i++){put(q[i-1],q[i],g);put(q[i],q[i-1],g)}}
@@ -4653,13 +4653,14 @@ function parCore(PAR_W){
         for(let v=0;v<inc.length;v++){if(!inc[v])continue;const l0=ad[v];for(let j=0;j<l0.length;j+=3){let a=v,b=l0[j],n=l0[j+1],L=D(a,b);const ch=[a,b];
             while(!inc[b]){const l=ad[b],x=l[0]===a?3:0;a=b;b=l[x];ch.push(b);if(l[x+1]>n)n=l[x+1];L+=D(a,b)}
             if(v>b||v===b&&ch[1]>ch[ch.length-2])continue;const s=sg.push({v:ch,n,L})-1;inc[v].push([s,0]);inc[b].push([s,1])}}
-        // zawrotki krótsze niż pół szerokości wiązki, z której odchodzą (leżałyby pod nią) – pominięte; początki i końce odnóg wariantów tuż przy skrzyżowaniu – na skrzyżowaniu
-        {let ch=0;const nd=new Map(),pe=pr++<3;
+        // zawrotki krótsze niż pół szerokości wiązki, z której odchodzą (leżałyby pod nią) – pominięte; początki i końce kawałków linii tuż przy skrzyżowaniu – na skrzyżowaniu
+        // (każdy taki koniec dzielił ulicę na odcinki po 3–10 px, na których linie nie miały gdzie zmienić miejsca i wchodziły na siebie: Rondo Kaponiera)
+        {let ch=0;const nd=new Map(),len=p=>{let l=0;for(let i=1;i<p.length;i++)l+=D(p[i-1],p[i]);return l},pe=pr++<3||fin===1;if(fin===1)fin=2;
           if(pe)sg.forEach(g=>{for(const e of [0,1]){const c=e?g.v.slice().reverse():g.v;let mx=0,l=0;for(const [t] of inc[c[0]])mx=Math.max(mx,sg[t].n);mx=Math.min(mx*K/2,g.L*.45);for(let i=1;i<c.length-1;i++){l+=D(c[i-1],c[i]);if(l>mx)break;nd.set(c[i],c.slice(0,i+1))}}});
           SQ.forEach((q,si)=>{if(!q)return;let o=q,m=0;
             if(tips[si])for(let i=1;i<o.length-1;){if(o[i-1]!==o[i+1]){i++;continue}let a=1,l=D(o[i],o[i-1]);while(i-a-1>=0&&i+a+1<o.length&&o[i-a-1]===o[i+a+1]){a++;l+=D(o[i-a],o[i-a+1])}
               const b=i-a,n=Math.max(b>0?nw(o[b-1],o[b]):1,i+a+1<o.length?nw(o[i+a],o[i+a+1]):1);if((l<K/2*(n+1)||l<3*real(si,o[i]))&&o.length-2*a>1){o=o.slice(0,b).concat(o.slice(i+a));m=1;i=Math.max(1,b)}else i++}
-            if(pe&&cs[si].pale)for(let e=0;e<2;e++){const p=nd.get(o[0]);if(p&&o.length>2){if(o[1]!==p[p.length-2]){o=p.slice(0,-1).concat(o);m=1}else if(o.length>p.length+1){o=o.slice(p.length-1);m=1}}o=o.slice().reverse()}
+            if(pe)for(let e=0;e<2;e++){const p=nd.get(o[0]);if(p&&o.length>2&&(cs[si].pale||len(p)<8*K)){if(o[1]!==p[p.length-2]){o=p.slice(0,-1).concat(o);m=1}else if(o.length>p.length+1){o=o.slice(p.length-1);m=1}}o=o.slice().reverse()}
             if(m&&o.length>1){SQ[si]=o;tips[si]=tipsOf(o);ch=1}});
           if(ch)continue}
         const at=(s,e,d)=>{const c=sg[s].v,m=c.length,st=e?-1:1;let l=0,j=e?m-1:0;while(j+st>=0&&j+st<m){l+=D(c[j],c[j+st]);j+=st;if(l>=d)break}return c[j]};
@@ -4669,9 +4670,10 @@ function parCore(PAR_W){
           if(u===w){let r=0;for(const v of g.v)r=Math.max(r,D(v,u));if(r<K*g.n*1.2&&g.v.every(v=>away(v,VX[u],VY[u])<=LM(g.n)*1.5))ops.push([r/(K*g.n),0,s]);return}
           const iu=inc[u],iw=inc[w];if(iu.length<3||iw.length<3)return;let mx=0;for(const [t] of iu)mx+=sg[t].n;for(const [t] of iw)mx+=sg[t].n;if(D(u,w)>mx*K/2)return;
           const d0=dir(s,0,g.L),wd=l=>{let m=0;for(const [t,e] of l){if(t===s)continue;const d=dir(t,e,Math.max(3,sg[t].n)*K);m=Math.max(m,sg[t].n*Math.abs(d[0]*d0[1]-d[1]*d0[0]))}return m};
-          const th=(wd(iu)+wd(iw))/2*K,l=D(u,w);if(l>=th||g.L>=2.5*th)return;
+          const l=D(u,w),ti=l<1.5*K&&g.L<4*K,th=Math.max(ti?1.5*K:0,(wd(iu)+wd(iw))/2*K);if(l>=th||g.L>=2.5*th)return;
           let a=0,b=0,m=0;for(const [t] of iu)if(t!==s){a+=sg[t].n;m=Math.max(m,sg[t].n)}for(const [t] of iw)if(t!==s){b+=sg[t].n;m=Math.max(m,sg[t].n)}
-          const x=(VX[u]*a+VX[w]*b)/(a+b),y=(VY[u]*a+VY[w]*b)/(a+b);if(away(u,x,y)<=LM(m)&&away(w,x,y)<=LM(m))ops.push([l/th,1,s,x,y])});
+          const x=(VX[u]*a+VX[w]*b)/(a+b),y=(VY[u]*a+VY[w]*b)/(a+b);const lm=LM(m)*(ti||l<.4*th?1.6:1);   // (dużo krótszy niż szerokość wiązek, które się na nim spotykają – linie nie miałyby gdzie zmienić miejsca)
+          if(away(u,x,y)<=lm&&away(w,x,y)<=lm)ops.push([l/th,1,s,x,y])});
         for(let u=0;u<inc.length;u++){const l=inc[u];if(!l||!on(u))continue;for(let i=0;i<l.length;i++)for(let j=0;j<l.length;j++){if(i===j)continue;const [a,ea]=l[i],[b,eb]=l[j];if(a===b)continue;const A=sg[a],B=sg[b];if(A.n<B.n||A.n===B.n&&(A.L<B.L||A.L===B.L&&a>b))continue;
             // ulica q (węższa) przy p: najbliższe punkty po kolei, dopóki odległość mniejsza niż połowa sumy szerokości
             const th=((A.n+B.n)/2+.4)*K,p=ea?A.v.slice().reverse():A.v,q=eb?B.v.slice().reverse():B.v,mp=[0];let ja=0,z=0,tB=0,tA=0,lb=0,zr=0,tr=0;
@@ -4682,7 +4684,7 @@ function parCore(PAR_W){
             if(full&&q[z]===p[p.length-1]&&u!==q[z]){mp[z]=p.length-1;ops.push([.2,2,b,p,q,mp,z,a]);continue}
             if(full&&tB>1.1*th&&q[z]!==u&&tA>=.55*tB){ops.push([.5+th/tB,2,b,p,q,mp,z,a]);continue}
             if(zr&&tr>=.6*K&&q[zr]!==u&&mp[zr])ops.push([1+K/tr,2,b,p,q,mp,zr,a])}}
-        if(!ops.length)break;ops.sort((x,y)=>x[0]-y[0]);const rep=new Int32Array(VX.length);for(let i=0;i<rep.length;i++)rep[i]=i;const busy=new Set(),xp=new Map(),mx=new Uint8Array(rep.length);let done=0;act=new Set();
+        if(!ops.length){if(fin)break;fin=1;act=new Set();continue}ops.sort((x,y)=>x[0]-y[0]);const rep=new Int32Array(VX.length);for(let i=0;i<rep.length;i++)rep[i]=i;const busy=new Set(),xp=new Map(),mx=new Uint8Array(rep.length);let done=0;act=new Set();
         // przesunięcie skrzyżowania: ulice, które się w nim schodzą, dochodzą do nowego miejsca łagodnie
         const bend=(c,dx,dy)=>{let L=0;for(let i=1;i<c.length;i++)L+=D(c[i-1],c[i]);const R=Math.min(L,Math.max(16*K,2.5*H(dx,dy)));let l=0,px=VX[c[0]],py=VY[c[0]];for(let i=1;i<c.length-1;i++){l+=H(VX[c[i]]-px,VY[c[i]]-py);px=VX[c[i]];py=VY[c[i]];if(l>=R)break;const t=1-l/R,w=t*t*(3-2*t);VX[c[i]]+=dx*w;VY[c[i]]+=dy*w}};
         const mv=(v,x,y,no)=>{const dx=x-VX[v],dy=y-VY[v];if(!dx&&!dy)return;for(const [t,e] of inc[v])if(t!==no)bend(e?sg[t].v.slice().reverse():sg[t].v,dx,dy);VX[v]=x;VY[v]=y};
@@ -4717,6 +4719,14 @@ function parCore(PAR_W){
     const TR=SQ.map((sv,si)=>{if(!sv)return null;const o=[];for(let i=0;i<sv.length-1;){const [s,f]=segOf.get(EK(sv[i],sv[i+1]));const n=segs[s].v.length-1,oo=sv[i]===f?1:-1;
         if(o.length){const q=o[o.length-1][0];if(q!==s){const so=!cs[si].pale;addT(q,sv[i],gid[si],s,so);addT(s,sv[i],gid[si],q,so)}}
         o.push([s,oo]);i+=n}return o});
+    /* linia zapisana w kilku kawałkach (odnogi, objazdy): kawałek kończący się na skrzyżowaniu, przez które ta sama linia jedzie dalej innym kawałkiem, wie o dalszym ciągu ([odcinek, zwrot, 1] – sam styk, bez odcinka):
+       to samo miejsce w wiązce i połączenie na rogu – inaczej koniec wisiał obok wiązki */
+    {const EN=new Map(),CN=new Set(),ve=e=>{const c=segs[e>>1].v;return e&1?c[c.length-1]:c[0]};segs.forEach((g,i)=>{for(const e of [2*i,2*i+1]){const v=ve(e),l=EN.get(v);l?l.push(e):EN.set(v,[e])}});
+      const xe=(q,out)=>2*q[0]+(out===(q[1]>0)?1:0),dr=e=>{const c=segs[e>>1].v,n=c.length,st=e&1?-1:1;let j=e&1?n-1:0,w=0;const v=c[j];while(j+st>=0&&j+st<n&&w<6*K){w+=dist(c[j],c[j+st]);j+=st}const x=VX[c[j]]-VX[v],y=VY[c[j]]-VY[v],l=Math.sqrt(x*x+y*y)||1;return [x/l,y/l]};
+      TR.forEach((t,i)=>{if(t)for(let j=1;j<t.length;j++){CN.add(xe(t[j-1],true)*4096+gid[i]);CN.add(xe(t[j],false)*4096+gid[i])}});
+      TR.forEach((t,i)=>{if(!t||cs[i].pale)return;const g=gid[i],so=!cs[i].pale;for(const en of [0,1]){const e=xe(t[en?t.length-1:0],!!en);if(CN.has(e*4096+g))continue;const v=ve(e),A=dr(e);let b=.95,bf=-1;
+          for(const f of EN.get(v)){if(f>>1===e>>1||!segs[f>>1].so.get(g))continue;const B=dr(f),c=-(A[0]*B[0]+A[1]*B[1]);if(c>b){b=c;bf=f}}
+          if(bf<0)continue;const x=[bf>>1,(bf&1)===(en?0:1)?1:-1,1];if(en)t.push(x);else t.unshift(x)}})}
     const endV=(s,first)=>{const v=segs[s].v;return first?v[0]:v[v.length-1]};
     const other=(s,v)=>{const ch=segs[s].v;return ch[0]===v?ch[ch.length-1]:ch[0]};
     const away=(s,v)=>{const ch=segs[s].v,n=ch.length;let w=0,j=ch[0]===v?0:n-1;const st=j?-1:1;while(j+st>=0&&j+st<n&&w<6*K){w+=dist(ch[j],ch[j+st]);j+=st}const q=ch[j];const x=VX[q]-VX[v],y=VY[q]-VY[v],l=Math.hypot(x,y)||1;return [x/l,y/l]};
@@ -4730,11 +4740,17 @@ function parCore(PAR_W){
         was.add(t1);v=other(t1,v);cur=t1}
       return fb?[fb,fv]:[0,v]};
     const away2=(a,b,v)=>{const p=away(a,v),q=away(b,v);return -(p[0]*q[0]+p[1]*q[1])};
-    const cmp=(s,G,H)=>{const [f,vf]=side(s,G,H,true),[b0,vb]=side(s,G,H,false),b=-b0;
-      let r=(f&&b&&f!==b)?(vf<vb?f:b):(f||b);if(!r)r=(G<H?1:-1)*(vf<=vb?1:-1);return -r};
+    const cmp=(s,G,H,pr)=>{const [f,vf]=side(s,G,H,true),[b0,vb]=side(s,G,H,false),b=-b0;
+      let r=(f&&b&&f!==b)?((pr?pr>0:vf<vb)?f:b):(f||b);if(!r)r=(G<H?1:-1)*(vf<=vb?1:-1);return -r};
     /* (porównania „kto z lewej” bywają sprzeczne w kółko (A przed B, B przed C, C przed A), a wtedy wynik Array.sort zależał od kolejności porównań w przeglądarce –
         ta sama mapa raz tak, raz inaczej; teraz liczba wygranych porównań, przy remisie samo porównanie) */
-    const ordOf=(s,g)=>{const n=g.length;if(n<2)return g;const w=g.map(()=>0),c=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=cmp(s,g[i],g[j])<0?1:-1;c[i*n+j]=r;c[j*n+i]=-r;w[r>0?i:j]++}
+    const ordOf=(s,g)=>{const n=g.length;if(n<2)return g;
+      /* pary linii, które gdzieś na tym odcinku muszą się przeciąć (oba końce każą inaczej): wszystkie na tym samym końcu. Przy dużym węźle (> 30 par: Rondo Kaponiera) tam, gdzie ulice odchodzą bardziej prostopadle –
+         przecięcie kilkudziesięciu par pod małym kątem ciągnęło się przez całe skrzyżowanie; przy kilku liniach – na końcu, od którego naprawdę się rozchodzą */
+      const X=[],v1=endV(s,false),v0=endV(s,true);let pa=0;for(let i=0;i<n;i++)for(let j=0;j<i;j++){const a=side(s,g[i],g[j],true),b=side(s,g[i],g[j],false);if(a[0]&&a[0]===b[0]){X.push([g[i],g[j]]);pa+=(a[1]===v1?1:0)-(b[1]===v0?1:0)}}
+      if(X.length>30){const sn=(v,G,H)=>{const m=T.get(s*M+v),p=m&&m.get(G),q=m&&m.get(H);let z=0;if(p&&q)p.forEach(x=>q.forEach(y=>{if(x!==y){const A=away(x,v),B=away(y,v);z=Math.max(z,Math.abs(A[0]*B[1]-A[1]*B[0]))}}));return z};pa=0;for(const [G,H] of X)pa+=sn(v0,G,H)-sn(v1,G,H)}
+      const pr=pa>=0?1:-1;
+      const w=g.map(()=>0),c=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=cmp(s,g[i],g[j],pr)<0?1:-1;c[i*n+j]=r;c[j*n+i]=-r;w[r>0?i:j]++}
       const o=[];for(let i=0;i<n;i++){let p=o.length;while(p>0&&(w[o[p-1]]<w[i]||w[o[p-1]]===w[i]&&c[i*n+o[p-1]]>0))p--;o.splice(p,0,i)}return o.map(i=>g[i])};
     /* kolejność ustala najgęstszy odcinek, a sąsiednie ją przejmują (linie, które dochodzą, wstawiane w najlepsze miejsce) – ustalana na każdym odcinku osobno
        dawała sprzeczne wyniki na sąsiednich odcinkach i linie zamieniały się miejscami w środku wiązki */
@@ -4742,7 +4758,7 @@ function parCore(PAR_W){
     const ORD=segs.map(()=>null),FR=new Map(),ordN=s=>{const N=NBS[s].filter(q=>ORD[q.t]).sort((x,y)=>y.g.size-x.g.size||x.t-y.t);if(!N.length)return ordOf(s,segs[s].g);
       const rel=new Map(),RK=(a,b)=>a*4096+b;N.forEach(q=>{const l=ORD[q.t].filter(g=>q.g.has(g));if(q.oo<0)l.reverse();for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const k=RK(l[i],l[j]);if(rel.has(k))continue;rel.set(k,1);rel.set(RK(l[j],l[i]),-1)}});
       const q0=N[0],o=ORD[q0.t].filter(g=>q0.g.has(g));if(q0.oo<0)o.reverse();const has=new Set(o),rest=segs[s].g.filter(g=>!has.has(g));
-      const R=(a,b)=>{const r=rel.get(RK(a,b));return r?r:cmp(s,a,b)<0?1:-1};   // (1: a przed b)
+      const R=(a,b)=>{const r=rel.get(RK(a,b));return r?r:cmp(s,a,b,q0.e)<0?1:-1};   // (1: a przed b)
       rest.map(g=>{let w=0;rest.forEach(h=>{if(h!==g)w+=R(g,h)});return [g,w]}).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).forEach(([g])=>{let c=0,b=0,bi=0;for(let i=0;i<o.length;i++){c+=R(o[i],g);if(c>b){b=c;bi=i+1}}o.splice(bi,0,g)});return o};
     const push=s=>NBS[s].forEach(q=>{if(!ORD[q.t])FR.set(q.t,Math.max(FR.get(q.t)||0,q.g.size))});
     const SD=segs.map((g,i)=>i).sort((a,b)=>segs[b].g.length-segs[a].g.length||segs[b].v.length-segs[a].v.length||a-b);
@@ -4768,7 +4784,7 @@ function parCore(PAR_W){
       const ks=sgn[q.b]*q.oo*sgn[q.a],kc=sgn[q.b]*(q.oo*off[q.a]+c-off[q.b]);
       memb[rb].forEach(e=>{const s0=sgn[e];sgn[e]=s0*ks;off[e]=off[e]+s0*kc;root[e]=ra;memb[ra].push(e)});memb[rb]=[]});
     // (stała w grupie dobrana tak, by punkt zerowy był średnią: mniejsze przesunięcia)
-    const fx=new Uint8Array(nE),ez=new Float64Array(nE);   // długość wyrównania (w miejscach): największa różnica na tym końcu odcinka
+    const fx=new Uint8Array(nE),ez=new Float64Array(nE),hm=new Float64Array(nE);   // hm – najdalsze miejsce zmieniającej je linii; ez – długość wyrównania (w miejscach): największa różnica na tym końcu odcinka
     const EZ=new Map();              // `${koniec}|${koniec poprzedni}|g` → różnica
     P.forEach(q=>{if(!q.str)return;const A=segs[q.a>>1],B=segs[q.b>>1];
       const r=[];q.gs.forEach((s,g)=>{const pa=A.pos.get(g)+off[q.a],pb=B.pos.get(g)+off[q.b];const d=q.oo*pa-pb;r.push([g,d])});q.r=r;if(r.every(x=>Math.abs(x[1])<1e-6)){q.on=0;return}
@@ -4776,14 +4792,14 @@ function parCore(PAR_W){
       const bad=(E,e,f)=>{let n=0;const K=new Map(r);E.ord.forEach(m=>{if(K.has(m))return;const pm=E.pos.get(m);r.forEach(([g,d])=>{const p=E.pos.get(g),q0=p+f(d);if((q0-pm)*(p-pm)<0||Math.abs(q0-pm)<.99)n+=E.so.get(m)?1:.3})});return n};
       const nb=bad(B,q.b,d=>d),na=bad(A,q.a,d=>-q.oo*d);q.on=nb<na||nb===na&&(B.n<A.n||B.n===A.n&&B.v.length>=A.v.length)?2:1;
       {const e=q.on===2?q.b:q.a,E=q.on===2?B:A,f=q.on===2?(d=>d):(d=>-q.oo*d);for(let i=0;i<r.length;i++)for(let j=0;j<i;j++){const a=E.pos.get(r[i][0]),b=E.pos.get(r[j][0]);if((a-b)*(a+f(r[i][1])-b-f(r[j][1]))<0)fx[e]=1}if(bad(E,e,f))fx[e]=1}
-      r.forEach(([g,d])=>{const e=q.on===2?q.b:q.a,o=q.on===2?q.a:q.b,x=q.on===2?d:-q.oo*d;if(Math.abs(x)<1e-6)return;EZ.set(e+'|'+o+'|'+g,x);ez[e]=Math.max(ez[e],Math.abs(x))})});
+      r.forEach(([g,d])=>{const e=q.on===2?q.b:q.a,o=q.on===2?q.a:q.b,x=q.on===2?d:-q.oo*d;if(Math.abs(x)<1e-6)return;EZ.set(e+'|'+o+'|'+g,x);hm[e]=Math.max(hm[e],Math.abs(segs[e>>1].pos.get(g)+x));ez[e]=Math.max(ez[e],Math.abs(x))})});
     const strP=new Set(P.filter(q=>q.str).map(q=>q.a*M+q.b));
     // (kierunek „z powrotem” tą samą ulicą to ten sam rysunek – liczony i rysowany raz)
-    const sm=new Map(),same=TR.map((t,i)=>{if(!t)return i;const p=cs[i].id+'|'+gid[i]+'|'+cs[i].pale+'|',a=p+t.map(q=>q[0]*q[1]+(q[1]<0?-.5:.5)).join(),b=p+t.map(q=>-(q[0]*q[1]+(q[1]<0?-.5:.5))).reverse().join();const j=sm.get(a);if(j!==undefined)return j;sm.set(a,i);sm.set(b,i);return i});
+    const sm=new Map(),same=TR.map((t,i)=>{if(!t)return i;const p=cs[i].id+'|'+gid[i]+'|'+cs[i].pale+'|',a=p+t.map(q=>q[0]*q[1]+(q[1]<0?-.5:.5)+(q[2]?'t':'')).join(),b=p+t.map(q=>-(q[0]*q[1]+(q[1]<0?-.5:.5))+(q[2]?'t':'')).reverse().join();const j=sm.get(a);if(j!==undefined)return j;sm.set(a,i);sm.set(b,i);return i});
     segs.forEach(g=>{let l=0;for(let i=1;i<g.v.length;i++)l+=dist(g.v[i-1],g.v[i]);g.rl=l});
     // złączenia w wierzchołku proste – do wygładzania osi
     const jx=new Map();P.forEach(q=>{let o=jx.get(q.v);if(!o)jx.set(q.v,o=new Map());if(q.str){o.set(q.a,1);o.set(q.b,1)}});
-    return {RS,VX,VY,segs,TR,same,gid,root,sgn,off,ez,fx,EZ,P,strP,jx,M,cs,stat:{V:VX.length,seg:segs.length,pairs:P.length,res:P.filter(q=>q.on).length,ezm:Math.max(0,...ez)}}}
+    return {RS,VX,VY,segs,TR,same,gid,root,sgn,off,ez,fx,hm,EZ,P,strP,jx,M,cs,stat:{V:VX.length,seg:segs.length,pairs:P.length,res:P.filter(q=>q.on).length,ezm:Math.max(0,...ez)}}}
 
   /* geometria dla skali k (j. mapy na px): punkty każdego przebiegu w px względem [ox,oy], tylko odcinki w oknie win (reszta – prosto między końcami) */
   function parGeo(L,k,win){const W=PAR_W,{VX,VY,segs,M}=L,NS=segs.length;const ox=Math.round((win.x+win.w/2)*256)/256,oy=Math.round((win.y+win.h/2)*256)/256,PX=v=>(VX[v]-ox)/k,PY=v=>(VY[v]-oy)/k;
@@ -4846,15 +4862,20 @@ function parCore(PAR_W){
           for(let j=b+1;j<b+q;j++)up(j);for(let j=b+q-1;j>b;j--)up(j);
           const D=al+gh/2;let r=L.root[ea];RN[r]+=w*L.sgn[ea]*(al*s[b+1]-D*L.off[ea]);RD[r]+=w*D;r=L.root[eb];RN[r]+=w*L.sgn[eb]*(al*s[b+q-1]-D*L.off[eb]);RD[r]+=w*D}
         for(const i of act)for(const e of [2*i,2*i+1])if(L.root[e]===e||RD[L.root[e]]){const r=L.root[e];if(RD[r]){SR[r]+=1.0*(RN[r]/RD[r]-SR[r]);RD[r]=0}}}}
+    /* zmiana miejsca, przy której linie się przecinają: zawsze pod kątem 25°, początek przesunięty wzdłuż ulicy zależnie od miejsca linii – sąsiednie linie zmieniające miejsce razem są dokładnie równoległe
+       (dawna łagodna krzywa: linie mijały się pod kilkoma stopniami i na długości kilkunastu px leżały częściowo na sobie). LC – długość potrzebna, lane – [początek, koniec] od węzła */
+    const TA=Math.tan(25*Math.PI/180),TH=Math.tan(25*Math.PI/360),LC=(e,z)=>W*(z/TA+2*L.hm[e]*TH),
+      lane=(e,p,x,la)=>{const sg=e&1?-1:1,F=Math.min(1,la/LC(e,L.ez[e])),a=W*F*TH*(L.hm[e]+Math.sign(x)*(p+x));return [a,a+W*F*Math.abs(x)/TA]},
+      at=(g,a)=>{let j=1;while(j<g.n-1&&g.A[j]<a)j++;const t=(a-g.A[j-1])/(g.A[j]-g.A[j-1]||1);return [g.X[j-1]+(g.X[j]-g.X[j-1])*t,g.Y[j-1]+(g.Y[j]-g.Y[j-1])*t,g.D[j-1]+(g.D[j]-g.D[j-1])*t]};
     for(const i of act){const g=G[i];s[g.b]=L.sgn[2*i]*SR[L.root[2*i]]+L.off[2*i];s[g.b+g.q]=L.sgn[2*i+1]*SR[L.root[2*i+1]]+L.off[2*i+1];
       const n=g.n,D=g.D=new Float64Array(n);for(let j=0;j<n;j++){const a=g.A[j]/g.L*g.q,c=Math.min(g.q-1,Math.floor(a)),t=a-c;D[j]=s[g.b+c]*(1-t)+s[g.b+c+1]*t}
-      const ea=L.ez[2*i],eb=L.ez[2*i+1],mx=g.L*(ea&&eb?.5:1);const el=(z,e)=>z?Math.min(mx,L.fx[e]?Math.max(12,2.6*W*z):Math.max(20,4*W*z)):0;g.ea=el(ea,2*i);g.eb=el(eb,2*i+1)}
+      const ea=L.ez[2*i],eb=L.ez[2*i+1],mx=g.L*(ea&&eb?.5:1);const el=(z,e)=>z?Math.min(mx,L.fx[e]?LC(e,z):Math.max(20,4*W*z)):0;g.ea=el(ea,2*i);g.eb=el(eb,2*i+1)}
     const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
     // przebiegi
     const ph=L.TR.map(()=>0),raw=L.TR.map(()=>null),out=L.TR.map((t,ci)=>{if(!t||L.same[ci]!==ci)return null;const gg=L.gid[ci];let res=null;let X=[],Y=[],D=[];
       const flush=()=>{if(X.length>1){const R=offRun(X,Y,D);res=res?joinRuns(res,R):R}else if(X.length&&res)res.push([X[0],Y[0]]);X=[];Y=[];D=[]};
       let any=false,rl=0;
-      for(let i=0;i<t.length;i++){const [e,o]=t[i];
+      for(let i=0;i<t.length;i++){const [e,o,tk]=t[i];if(tk)continue;   // (styk z dalszym ciągiem linii: tylko położenie, nic do rysowania)
         if(!inn[e]){if(any){flush();const v=segs[e].v,u=o>0?v[v.length-1]:v[0];if(res)res.push([PX(u),PY(u),1]);res&&(res.gap=1)}else rl+=segs[e].rl/k;continue}
         if(!any){any=true;ph[ci]=rl}const g=G[e],n=g.n,p=segs[e].pos.get(gg),en=2*e+(o>0?0:1),ex=2*e+(o>0?1:0);
         let da=0,db=0,con=false;
@@ -4862,7 +4883,9 @@ function parCore(PAR_W){
         if(i<t.length-1){const [e2,o2]=t[i+1],x2=2*e2+(o2>0?0:1);db=L.EZ.get(ex+'|'+x2+'|'+gg)||0}
         if(!con)flush();
         const la=o>0?g.ea:g.eb,lb=o>0?g.eb:g.ea;
-        for(let q=0;q<n;q++){const j=o>0?q:n-1-q,a=o>0?g.A[j]:g.L-g.A[j];let d=p+g.D[j];if(da&&a<la)d+=da*(1-sm(a/la));if(db&&g.L-a<lb)d+=db*(1-sm((g.L-a)/lb));d*=o*W;
+        const ca=da&&L.fx[en]?lane(en,p,da,la):null,cb=db&&L.fx[ex]?lane(ex,p,db,lb):null,part=(c,l,a)=>c?a<=c[0]?1:a>=c[1]?0:(c[1]-a)/(c[1]-c[0]):1-sm(a/l),dd=a=>(da?da*part(ca,la,a):0)+(db?db*part(cb,lb,g.L-a):0),ct=[];let cn=0;
+        if(ca)ct.push(ca[0],ca[1]);if(cb)ct.push(g.L-cb[1],g.L-cb[0]);
+        for(let q=0;q<n;q++){const j=o>0?q:n-1-q,a=o>0?g.A[j]:g.L-g.A[j];while(cn<ct.length&&ct[cn]<a-.05){const c=ct[cn++];if(c>.05&&X.length){const u=at(g,o>0?c:g.L-c);X.push(u[0]);Y.push(u[1]);D.push((p+u[2]+dd(c))*o*W)}}const d=(p+g.D[j]+dd(a))*o*W;
           if(q===0&&con&&X.length){D[D.length-1]=(D[D.length-1]+d)/2;continue}X.push(g.X[j]);Y.push(g.Y[j]);D.push(d)}
         // (wyrównanie potrzebuje gęstszych punktów, gdy odcinek ma długie boki – dokładane niżej w offRun)
       }
