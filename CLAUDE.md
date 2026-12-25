@@ -1069,6 +1069,7 @@
 - **PRZEGLĄD WIARYGODNOŚCI ROZKŁADÓW (25.12.2026) – zabezpieczenia, żeby błędne dane nie trafiały na stronę:**
   - `kontrola.py` – NIEZALEŻNE porównanie gotowych plików linii z plikami przewoźników (każda linia, data, przystanek i minuta; własny odczyt GTFS, nie funkcje z build.py), wołane w build.py przed zapisem („kontrola przed zapisem”).
     Miasto z > 2 % niezgodnych kursów w najbliższych 7 dniach zostaje z poprzednimi danymi, o ile są wyraźnie lepsze. Ręcznie: `python3 -I kontrola.py data KATALOG_GTFS gda=ztm: zkm=zkm:y byd=byd:b krk=krkA:KA,krkT:KT kolej=rail:kq`.
+    PUŁAPKA: ten sam numer mogą mieć dwie linie (praski prom P2 i pociąg P2 koło Pilzna) – kursy bez żadnego wspólnego słupka to osobna linia, nie brak.
   - `zapas.py` – linie miasta, którego nie udało się ułożyć (wyjątek w bloku, brak pliku, odrzucone przez kontrolę: `padl(kto, warunek, e)`), przenoszone w całości z poprzedniego budowania. Każdy nowy blok miasta: `except Exception as e: padl(...)`,
     nigdy sam `print`. Bez pliku budowanie wstrzymują tylko ztm, zkm, rail, byd, ztrips.
   - `data/kontrola.json` + „Uwagi kontroli” w podsumowaniu przebiegu na GitHubie: różnice, miasta z poprzednich danych, linie, które zniknęły, zmiany na stronach przewoźników przepisywanych ręcznie (`zrodla_reczne.py`; po poprawieniu

@@ -135,10 +135,13 @@ def miasto(op, linie, feeds, od=None):
         ks = [n] if n in src else ['963'] if n == '❄' and '963' in src else by.get(norm(n)) or [k for k in src if re.sub(r'\s*\(Shuttle\)$', '', k) == n]
         if not ks: only.append(n)
         used |= set(ks); E = set().union(*[L.get('est') or () for L in LL]); est |= E; idx = [{d: i for i, d in enumerate(daty(L))} for L in LL]
+        inna = len(set().union(*[names[k] for k in ks])) > 1; slup = {x[0] for L in LL for q in L['dirs'] for x in q['stops']}
         for d in days:
             if d in E or not any(d in x for x in idx): continue
             A = collections.Counter()
             for k in ks: A += src[k].get(d, collections.Counter())
+            if inna:   # (numer ma w pliku kilka rodzajów transportu – np. praski prom P2 i pociąg P2 w innym kraju: kursy bez żadnego słupka linii ze strony to osobna, pominięta linia)
+                for q in [q for q in A if not any(i.rstrip('!') in slup for i, _ in q)]: odd['kursy innej linii o tym samym numerze'] += A.pop(q)
             B = collections.Counter(q for L, x in zip(LL, idx) if d in x for q in dzien(L, x[d]))
             W['w pliku'] += sum(A.values()); W['na stronie'] += sum(B.values())
             if d <= tydz: W1['w pliku'] += sum(A.values())
