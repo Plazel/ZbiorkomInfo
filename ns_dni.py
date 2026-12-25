@@ -74,3 +74,14 @@ def zastosuj(regs, dd, rows, nazwa):
         if r == 'bez' and w:
             zb = {re.sub(r'\W', '', x.lower()) for x in prz}; rows = [x for x in rows if re.sub(r'\W', '', nazwa(x[0]).lower()) not in zb]
     return rows
+
+
+def zmiany(Z, linie, uwaga):
+    """zapowiedziane zmiany (reczne/ns_zmiany.json) -> ({zlikwidowana linia: od dnia}, {linia bez nowych godzin: od dnia}); linie – numery w pobranym rozkładzie.
+    Gdy nie ma w nim już żadnej ze zlikwidowanych linii, przewoźnik uruchomił nowy rozkład – nic nie zmieniać"""
+    konc, przew = {}, {}
+    for z in Z['zmiany']:
+        if not set(z['koniec']) & linie: uwaga('MPK Nowy Sącz', 'nowy rozkład od %s już działa – wpis w reczne/ns_zmiany.json można usunąć' % z['od']); continue
+        konc.update({n: z['od'] for n in z['koniec']}); przew.update({n: z['od'] for n in z['przewidywane']})
+        uwaga('MPK Nowy Sącz', 'od %s linie %s zlikwidowane, a %s z rozkładem przewidywanym – przewoźnik nie uruchomił jeszcze nowego rozkładu' % (z['od'], ', '.join(z['koniec']), ', '.join(z['przewidywane'])))
+    return konc, przew

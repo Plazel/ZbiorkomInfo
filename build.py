@@ -2076,6 +2076,8 @@ if NSA:
     # "Bulwar Narwiku - Dw. MPK st. 2": the stand is the pole; "Nawojowska-Graniczna" written as "Nawojowska - Graniczna"
     nsname = lambda n: re.sub(r'\s*-$', '', re.sub(r'\s+st\.\s*\d+$', '', re.sub(r'\s*-\s*', ' - ', ' '.join(n.split()))))
     groups = collections.defaultdict(list); meta = {}; ns_kind = {}
+    # zapowiedziane zmiany, których serwis przewoźnika jeszcze nie ma (reczne/ns_zmiany.json)
+    ns_end, ns_est = ns_dni.zmiany(json.load(open(os.path.join(HERE, 'reczne', 'ns_zmiany.json'), encoding='utf-8')), {L['name'] for L, _ in ns_lines}, uwaga)
     for L, D in ns_lines:
         rk = 'ns' + re.sub(r'\W', '', L['name']); ns_kind[rk] = L.get('type')
         _reg, _uw = ns_dni.dopiski(D, szkola=lambda dd: dd not in hol and dtype(dd) == 'w' and not sch_off(dd))   # („Kursuje tylko w Piątek”, „Nie kursuje w dniu 24.12”, „W okresie … z pominięciem przystanków …”)
@@ -2095,11 +2097,15 @@ if NSA:
                 if len(rows) < 2 or len({x[0] for x in rows}) < 2: continue   # (kurs z jednym przystankiem – w pliku Bratysławy postój na pętli linii okrężnej zapisany jako kurs „Jesenského – Jesenského”: drugi, nieistniejący kierunek)
                 d = '0' if run.get('direction') == 1 else '1'
                 def ns_day(dd):   # przystanki kursu w dniu dd (None – nie jeździ): święta i Wigilia – niedziela, Sylwester – dzień powszedni, do tego dopiski kursu
+                    if dd >= ns_end.get(L['name'], '9'): return None   # (linia zlikwidowana)
                     if not run.get(WDK[6 if dd in hol else datetime.date(int(dd[:4]), int(dd[4:6]), int(dd[6:])).weekday()]): return None
                     r_ = ns_dni.zastosuj(_reg.get(run['id']), dd, rows, lambda s: STOPS[s][0]); return r_ if r_ and len({x[0] for x in r_}) >= 2 else None
                 for k, dd in [*DAYS.items(), *(('C' + S_, S_) for S_ in ((TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS))), *(('D' + S_, S_) for S_ in SPEC_WIN)]:
                     r_ = ns_day(dd)
                     if r_: groups[rk].append((k, 0, d, r_))
+        if L['name'] in ns_est:   # (nowych godzin jeszcze nie ma: od tego dnia rozkład przewidywany)
+            _od = ns_est[L['name']]; _w = [(TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS)]
+            LINE_END[rk] = ((datetime.datetime.strptime(_od, '%Y%m%d') - datetime.timedelta(days=1)).strftime('%Y%m%d'), WEEKS[-1]['to'], {d for d in _w if d >= _od})
         meta[rk] = {'id': rk, 'n': L['name'], 't': 'night' if L.get('type') == 2 else 'bus', 'op': 'MPK Nowy Sącz', 'dates': {**DAYS, **{'D' + d: d for d in SPEC_WIN}, '!c': {'C' + d: [d] for d in ((TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS))}}}
     # streets between stops
     pairs = {(a[0], b[0]) for tl in groups.values() for *_x, rows in tl for a, b in zip(rows, rows[1:]) if a[0] != b[0]}

@@ -11,7 +11,7 @@ if not os.path.exists(K + '/build.py'): shutil.copytree(H, K, ignore=lambda d, n
 else:
     for f in os.listdir(H):
         if f.endswith('.py'): shutil.copy2(os.path.join(H, f), K)
-    for f in ('krynica_muszyna.json', 'km_dodatkowe.json', 'km_dni.json', 'linie_specjalne.json'): shutil.copy2(H + '/reczne/' + f, K + '/reczne')
+    for f in ('krynica_muszyna.json', 'km_dodatkowe.json', 'km_dni.json', 'linie_specjalne.json', 'ns_zmiany.json'): shutil.copy2(H + '/reczne/' + f, K + '/reczne')
 if 'stare' not in O: shutil.rmtree(K + '/cache/zrodla', ignore_errors=True)
 os.makedirs(K + '/cache', exist_ok=True)
 if os.path.isdir(T_SRC + '/fl') and 'fl' not in O.get('bez', '').split(','):
