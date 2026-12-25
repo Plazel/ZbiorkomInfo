@@ -1170,3 +1170,6 @@
   źle, Poznań Główny 347 z 465). `kontrola.py` porównywała same stacje, więc tego nie widziała. Teraz `prof[pi][3]` = {miejsce w kursie: numer peronu}, gdy pociąg staje na innym peronie niż w wierszu; strona: `pidAt(d,pi,j)` (słupek tego
   kursu), `tids`/`sidT` (kurs z peronami do wyświetlania), `railNum` („peron 4 / 6” na trasie linii – wszystkie perony z wybranego tygodnia). NIE brać peronu z `d.stops[ps[j]]` ani zakładać, że `prof` ma 3 pola; sam inny peron to nie inny
   rozkład (`planId` go pomija – inaczej powstawałyby dodatkowe kolumny dni). Kontrola porównuje także perony. Test: t/peron.py (dane = plik, „inny peron” 0), t/perony.js (strona).
+- **Linia wspólna dwóch przewoźników (171: ZTM Gdańsk + ZKM Gdynia, 25.12.2026)**: każdy podaje w swoim pliku tylko SWOJE kursy, a build.py pomijał linię w pliku ZKM, bo „jest już u ZTM” – brakowało 27 z 77 kursów w dzień roboczy. Teraz `wspolne.py`
+  dopisuje kursy drugiego przewoźnika do pliku pierwszego (te same słupki po nazwie i numerze, kierunek z kolejności przystanków, tylko dni z pliku pierwszego). ZASADA: linii obecnej w dwóch plikach nie pomijać bez porównania kursów; `pominiete_linie`
+  w data/kontrola.json pokazuje 171 przy ZKM nadal (kontrola liczy ją przy ZTM). Test: `python3 -I t/wspolne.py ztm.zip zkm.zip data` („bad 0”).

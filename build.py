@@ -1208,6 +1208,10 @@ def linie_specjalne(path, feed):
         add('trips.txt', tr); add('stop_times.txt', stt)
         print('linia specjalna %s (%s): %d kursów, %d dni' % (L['n'], feed, len(tr), len(L['dates'])))
 linie_specjalne(P, 'ztm')
+# linie wspólne ZTM i ZKM (171): ZTM podaje w swoim pliku tylko swoje kursy – kursy ZKM dopisane na tych samych słupkach (do 25.12.2026 pomijane: 27 z 77 w dzień roboczy)
+try:
+    for _n, _x in __import__('wspolne').dolacz(P, SCR + '/gdy', 'zkm-', lambda n: re.sub(r'^Gdynia\s+', '', n)).items(): print('linia wspólna %s: dopisane kursy ZKM (kurs × dzień): %d, takie same: %d, nowe słupki: %d' % (_n, *_x))
+except Exception as e: uwaga('Linie wspólne ZTM i ZKM', 'kursy ZKM niedopisane (%s: %s)' % (type(e).__name__, e))
 for r in rd(P + '/stops.txt'):
     n, num = split_name(r['stop_name'])
     c = ztm_city(n)
@@ -1273,7 +1277,7 @@ for r in rd(P + '/routes.txt'):
     # („... - Grabówek SKM”: linie 700, 710, 740, 760, 770 – kursy z wielu krańców w stronę zajezdni albo Dworca Głównego, z normalnym wsiadaniem;
     #  do 25.12.2026 pomijane jako „depot runs”)
     if r['route_long_name'].startswith('...'): ZKM_ZJ.add('y' + re.sub(r'\W', '', short))
-    if short in ztm_names: continue                              # joint line already in ZTM feed (171)
+    if short in ztm_names: continue                              # linia wspólna (171): kursy ZKM już dopisane do pliku ZTM (wspolne.py)
     zroutes[r['route_id']] = r
 rot = {}; tmeta = {}
 for r in rd(P + '/trips.txt'):
