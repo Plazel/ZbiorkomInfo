@@ -1119,4 +1119,7 @@
   24, 34, 42, 46 ze starym rozkładem w ramce „Rozkład przewidywany – opublikowano do…” (`LINE_END`). Wpis działa tylko, dopóki w pobranym rozkładzie jest którakolwiek ze zlikwidowanych linii – po uruchomieniu nowego rozkładu wyłącza się sam,
   a uwagi kontroli przypominają, żeby go usunąć. Numery linii w komunikatach (`lines_in`): „linie komunikacyjne nr 19, 33…” i „l**inia 42**” (pogrubienie w środku wyrazu) były pomijane – komunikat nie trafiał do 4 z 8 linii. Test: t/nszm.js.
 - **Kursy zajezdniowe – Gdańsk i Gdynia inaczej** (nie „ujednolicać” bez pytania użytkownika): Gdańsk – tramwaje z/do zajezdni mają numer zwykłej linii i są w pliku (pokazywane, przełącznik ukrywania), przejazdy autobusów z/do bazy ZTM oznacza
-  `NON_PASSENGER` i nie ma ich w GTFS. Gdynia – kursy autobusów i trolejbusów do zajezdni jako osobne linie 700, 710, 740, 760, 770 („... – Grabówek SKM”), z normalnym wsiadaniem; build.py je pomija (~200 kursów w dzień roboczy).
+  `NON_PASSENGER` i nie ma ich w GTFS. Gdynia – kursy autobusów i trolejbusów do zajezdni jako osobne linie 700, 710, 740, 760, 770 („... – Grabówek SKM”), z normalnym wsiadaniem.
+- **Gdynia – linie 700–770 pomijane od początku (25.12.2026)**: build.py odrzucał linie o nazwie „...” z dopiskiem „depot runs”, choć można do nich wsiąść (205 kursów w dzień roboczy); porównania sprawdzały tylko linie obecne na stronie.
+  Teraz zwykłe linie w sekcji „Linie zastępcze i specjalne” (`ZKM_ZJ`; jeden kierunek – wspólny kraniec, kilkanaście początków, więc bez `fix_dirs`). ZASADA: linię z pliku pomijać tylko, gdy nie można do niej wsiąść; po budowaniu
+  przejrzeć `pominiete_linie` w data/kontrola.json. Test: t/l700.js.
