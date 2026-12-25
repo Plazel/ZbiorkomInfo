@@ -1146,3 +1146,6 @@
   pliku (kierunek, wsiadanie), nie wzór numeru. Test: t/podmiejskie.js, `W=1 python3 t/miasto_build.py prg|ldz plik.zip`.
 - **„Opcje łączeń” (`#combo`, 25.12.2026)**: przycisk na wysokości nagłówka „Łączenia linii”, przy lewej krawędzi znaków linii (na telefonie zaraz za nagłówkiem), w szarej ramce; łączenia pod nim. Ramka selektorem z id
   (`html.flat` zeruje ramki `.btn`). Na telefonie kolumna przycisku `minmax(max-content,1fr)` – z `minmax(0,1fr)` niemiecki napis wychodził poza ekran 360 px. Test: t/cobtn.js (4 szerokości, motywy, pl/de, przycisk wyłączony w komponentach).
+- **Budowanie policzone, ale niezapisane (25.12.2026): `reczne/dopasowanie_cache.json` przekroczył 100 MB** – GitHub odrzuca cały push („GH001: Large files”), więc nie zapisuje się ŻADNA aktualizacja rozkładów. Pamięć rosła z każdym nowym
+  plikiem przewoźnika i nic jej nie ograniczało. Teraz zapis różnicami współrzędnych (`_pack`/`_unpack` w dopasuj.py, bezstratnie, 99 → 36 MB), a powyżej `CACHE_MAX` (70 MB) zostają tylko kształty użyte w tym budowaniu. Czytać tylko przez
+  `dopasuj.cache_load`. Po budowaniu sprawdzać krok „Zapisz zmiany”, nie tylko samo budowanie. PUŁAPKA: `git push … | tail && …` – kod wyjścia jest z `tail`, więc dalsza część rusza także po odrzuconym pushu (`set -o pipefail`).
