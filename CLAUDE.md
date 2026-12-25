@@ -71,7 +71,7 @@
 - **GTFS-RT bez `vehicle.id`** (OVapi – Amsterdam, Haga): wszystkie pojazdy miały ten sam klucz i rysował się jeden. Klucz: vehicle.id → id encji → numer+kurs.
 - **Entur (Oslo) podaje w trip updates tylko opóźnienia, bez czasów** – pozycje z rozkładu przesuniętego o opóźnienie (estVehicles + rtRunDelays).
 - **Testy Playwright z czasem rozkładowym: ustawić `timezoneId`** (Europe/Warsaw / Europe/Oslo) – domyślnie UTC i kursy się „nie zgadzają”.
-- **Przesunięcie linii równoległych (updatePar)** zmieniane skokowo dawało uskok linii i przystanek obok niej – wygładzane na kilku szerokościach.
+- **Przesunięcie linii równoległych (updatePar)** (ZASTĄPIONE 25.12.2026 – „Linie równoległe – nowy układ”) zmieniane skokowo dawało uskok linii i przystanek obok niej – wygładzane na kilku szerokościach.
 - **Podkład CARTO przy przybliżaniu**: rysowanie w każdej klatce zamawiało kafelki wszystkich pośrednich powiększeń (~150 na jedno
   przybliżenie) i bieżące czekały w kolejce. W klatkach ruchu tylko kafelki z pamięci, kafelki opuszczonych widoków przerywane.
 - **Zmiana algorytmu tras po ulicach nie działa na stare wpisy `drogi_cache.json`** – klucz z wersją (`r2|`), stare liczone na nowo.
@@ -150,7 +150,7 @@
 - **dBoard – grubość**: pogrubianie `dx=1`, `dy` tylko dla krojów ≥15 wierszy; Z ze środkiem jednokolumnowym (dwukolumnowy wyglądał jak Ż).
 - **Luka w kursach w środku dnia**: `hourUnion` zwracał tylko godziny z odjazdami – teraz ciągły zakres (`o.real` = godziny z kursami,
   do `roundClock`), puste godziny luki mają klasę `gp` i nie są ukrywane jak zwykłe `eh` w widoku zakładek/zawijania.
-- **Linie na mapie przy rondach (wiązka linii)**: przesunięta linia po wewnętrznej stronie ostrego zakrętu cofała się (ząbki). updatePar pomija
+- **Linie na mapie przy rondach (wiązka linii)** (ZASTĄPIONE 25.12.2026 – „Linie równoległe – nowy układ”): przesunięta linia po wewnętrznej stronie ostrego zakrętu cofała się (ząbki). updatePar pomija
   punkt, do którego przesunięty odcinek biegnie wstecz. Wygładzanie samych przebiegów (Chaikin w build.py) sprawdzone i odrzucone –
   parLayout rozjeżdżał wiązkę (strzałki przy rondzie). Test: t/krmap1.js (wszystkie linie Krynicy przy Kraszewskiego – Szpital).
 - **Ulice, dzielnice, miejscowości przystanków (koraliki)**: ulice.py z kafelków OpenFreeMap (transportation_name, place) → data/ulice/<obszar>.json,
@@ -261,7 +261,7 @@
   spychała cel spod kursora i para „mrugała”); `hubUnpair` przywraca pełną szerokość samotnej tablicy. Tryb edycji: treść kafelków
   `pointer-events:none` (wybór przystanku `.hubSE` i perony – wyższa specyficzność), przyciski kafelka nad treścią. Tablicę dodaje się z menu
   „Dodaj widżet” (pusta, przystanek wybierany w tablicy). Test: t/hubg2.js (menu, pusta tablica, wybór, klik w edycji, para, przywrócenie), t/hubg3.js.
-- **Mapa – linie w wiązce różnej szerokości i nieprzylegające**: (1) kreska zaznaczonych linii 6 px przy miejscu 4,4 px – linie rysowane później
+- **Mapa – linie w wiązce różnej szerokości i nieprzylegające** (ZASTĄPIONE 25.12.2026 – „Linie równoległe – nowy układ”): (1) kreska zaznaczonych linii 6 px przy miejscu 4,4 px – linie rysowane później
   zasłaniały sąsiednie (widoczne 2–10 px); (2) punkty linii zapisywane `toFixed(2)` w jednostkach mapy – przy dużym przybliżeniu 0,01 j. ≈ 1,7 px,
   więc sąsiednie linie rozjeżdżały się i nachodziły o ±0,8 px. Teraz miejsce = kreska = `PAR_W` (5 px), dokładność punktów zależna od skali
   (`DP`, błąd < 0,05 px), a pod wiązką kopie linii o 0,8 px szersze (`#mapLinesU`, `parUnder`, widoczność z obliczonego stylu linii,
@@ -722,8 +722,8 @@
 - **PRZYCZYNA wolnego przesuwania po dotknięciu przystanku (ślad: RasterTask ~170 ms/klatkę)**: przy każdej zmianie viewBox przeglądarka rysuje
   od nowa całe polilinie zaznaczonych linii (32 linie przez miasto, ~50 tys. punktów; linie nocne przerywane – kreski liczone na całej długości
   w px przy przybliżeniu; kopie pod wiązką `#mapLinesU` też przerywane; `opacity` na każdej polilinii = osobna warstwa). Teraz: `clipLines`
-  (fragment polilinii w oknie 2,2× widoku, pełne punkty w `CLIP.src`, obserwator `points`, `stroke-dashoffset` = pominięta długość), brak kopii
-  pod liniami przerywanymi (parUnder), `.dim`/`.pale` przez `stroke-opacity`. 1440×900: 183 → 50 ms (programowe rysowanie w teście), 390×844 DPR 3:
+  (fragment polilinii w oknie 2,2× widoku, pełne punkty w `CLIP.src`, obserwator `points`, `stroke-dashoffset` = pominięta długość; od 25.12.2026 tylko dla `#mapHL` – wiązkę przycina
+  parCore), brak kopii pod liniami przerywanymi, `.dim`/`.pale` przez `stroke-opacity`. 1440×900: 183 → 50 ms (programowe rysowanie w teście), 390×844 DPR 3:
   67 → 17 ms. Test: t/pan.py [stop] [--trace], t/clipt.py (linie po dalekim przesunięciu).
 - **Glitche podkładu przy przesuwaniu (pas bez podkładu)**: po zmianie na przesuwanie płótna bez rysowania w klatkach przesunięcie odsłaniało
   pusty pas do następnego rysowania (450 ms). Płótno `#mapBase` większe od mapy (`inset:-25%`, `BASE_M`, rozdzielczość ≤ 2×), rysowane w ruchu
@@ -1053,3 +1053,18 @@
   punkt pod kursorem stoi w miejscu, jedno rysowanie po zatrzymaniu; `map._stop` kończy przybliżanie (setView, przeciągnięcie). Test: P=projekt.json node t/nm/kolko.js. Zaznaczenie i ukrycie linii z listy – najpierw lista, mapa w następnej klatce (`laterDraw`; na mapie ZI `hlSoon`).
 - **Mapa – nazwy krańców jedna na drugiej przy wielu zaznaczonych liniach** (cała kategoria): nazwa krańca była rysowana zawsze, także bez wolnego miejsca. Powyżej 6 linii – tylko, gdy jest miejsce (reszta po przybliżeniu); znaki linii krańca w kilku rzędach (do ~268 px). Panel wariantów ukryty powyżej 12 linii. Test: t/audyt/zazn.js.
 - **Telefon – zakres tygodnia ucięty („2”, „27.1”)**: przyciski nad rozkładem miały stałą szerokość, a zwężały się daty. Teraz odwrotnie; w rozkładzie brygad tydzień i dzień w drugim rzędzie. Każdy nowy przycisk w `.lhead .tools` sprawdzić po zalogowaniu (gwiazdka) na 360 px.
+- **Linie równoległe – nowy układ (25.12.2026; `parCore`, `parSync`, `updatePar`, `parAsk`, `parDraw`, `parNear`)** – linie jednej ulicy przylegają dokładnie (miejsce = kreska = `PAR_W` 5 px). Przyczyny nachodzenia
+  w dawnym sposobie: (1) każda linia przesuwana i wygładzana osobno (inny narożnik i inne przejście na skrzyżowaniu niż u sąsiadki); (2) środek wiązki przeskakiwał przy każdym dołączeniu/odejściu linii; (3) punkty w jednostkach mapy
+  (SVG liczy w float32) i zaokrąglane; (4) po geście zostawała geometria dla skali o 4 % innej; (5) odnogi w `#mapHL` 6 px na miejscu 5 px; (6) sąsiednie równoległe wiązki (dwie jezdnie, bliskie ulice) nic o sobie nie wiedziały;
+  (7) kolejność w wiązce z `Array.sort` z porównaniem, które bywa cykliczne – inny wynik przy tych samych danych. Teraz: wspólny szkielet ulic → odcinki o stałym zestawie linii → kolejność (liczba wygranych porównań, `ordOf`) →
+  przesuwana jest CAŁA wiązka, gładko i z odstępem od sąsiednich → dokładne równoległe ze wspólnymi narożnikami. Zasady:
+  - Punkty w pikselach względem środka okna, `#mapLines`/`#mapLinesU` mają `transform` ze skalą; w trakcie gestu skalują się razem z kreskami (przyleganie w każdej klatce), po zatrzymaniu geometria dokładnie dla skali. NIE wracać do
+    `vector-effect` i punktów w jednostkach mapy dla wiązki.
+  - Duże zestawy i układ nowego poziomu powiększenia (`RSL`) liczy wątek roboczy tworzony z `parCore.toString()` – funkcja musi być samowystarczalna. Test po geście musi poczekać na dokładną geometrię (`MAP.par.G.k` = unitsPerPx()).
+  - Linie tego samego koloru w tym samym miejscu rysowane RAZ i tylko w oknie 2,2× widoku (`parStr`) – bez tego rastrowanie było 2,7× droższe niż dawniej. Dlatego element `<path data-id>` nie istnieje dla każdej linii – zaznaczone
+    linie brać z `MAP.hl`/`MAP.par.C`, położenie narysowanej linii z `parNear`. Jedna zaznaczona linia – jak dotąd `#mapHL`.
+  - Gdy tylko część kursów linii skręca, o jej miejscu decyduje dalszy wspólny przebieg (`side`) – inaczej linie przeplatały się wzdłuż całej ulicy (Krynica, kmZ6/kmZ3 173 px jedna na drugiej).
+  - Gęste węzły (20–30 linii na krótkich ulicach: Rondo Kaponiera, centrum Krynicy) – wiązka szersza niż odstęp ulic, tam krótkie nachodzenie zostaje. Zwykłe zestawy (tramwaje, kilka autobusów): 0.
+  Wynik (10 zestawów × 4 przybliżenia): nachodzenie > 0,5 px 3,74 % → 1,2 % długości równoległej, przybliżanie z 33 liniami przy 4× wolniejszym procesorze 7,4 → 2,4 s pracy, długie zadania 52 → 2.
+  Test: t/rown.js (nachodzenie i szczeliny; ONLY=, DPR=), t/linie.js (przystanek, klik linii, kurs, objazdy, kolej, motyw), t/zoom/zpar.js (klatki gestu, CPU=4), t/zoom/zflick.js (LN=2,6,11 – mignięcia z liniami), t/audyt/zazn.js, t/smoke.js.
+- **Zmienna `W` ustawiona w powłoce** psuje testy, które biorą z niej szerokość okna (zcover, miasto_build) – nie eksportować.

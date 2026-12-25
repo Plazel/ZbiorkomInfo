@@ -6,8 +6,9 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
  const b=await chromium.launch();const ctx=await b.newContext({viewport:mob?{width:390,height:844}:{width:1440,height:900},deviceScaleFactor:mob?2:1,isMobile:mob,hasTouch:mob,timezoneId:'Europe/Warsaw',serviceWorkers:'block'});
  const TZ=process.env.TZ_DIR;await ctx.route(/cartocdn/,async r=>{await new Promise(z=>setTimeout(z,+(process.env.LAT||120)));let body=tile;if(TZ){const m=r.request().url().match(/\/(\d+)\/\d+\/\d+/);try{body=fs.readFileSync(path.join(TZ,m[1]+'.png'))}catch(e){}}r.fulfill({status:200,contentType:'image/png',body,headers:{'access-control-allow-origin':'*'}})});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto('http://localhost:8765/?miasto=gda#mapa');await p.waitForFunction(()=>{try{return !!(MAP.vb&&MAP.drawn)}catch(e){return false}},null,{timeout:60000});await p.waitForTimeout(2500);
+ await p.goto('http://localhost:'+(process.env.PORT||8765)+'/?miasto=gda#mapa');await p.waitForFunction(()=>{try{return !!(MAP.vb&&MAP.drawn)}catch(e){return false}},null,{timeout:60000});await p.waitForTimeout(2500);
  await p.evaluate(()=>{const [x,y]=proj(54.3530,18.6460);const s=.02,el=document.getElementById('mapRot'),bw=el.clientWidth,bh=el.clientHeight;MAP.vb={x:x-bw*s/2,y:y-bh*s/2,w:bw*s,h:bh*s};applyVB();renderLabels()});
+ await p.evaluate(L=>{if(!L)return;L.split(',').forEach(i=>MAP.hl.add(i));applyHL();renderLabels()},process.env.LN||'');   /* LN=2,6,11 – z zaznaczonymi liniami */
  await p.waitForTimeout(2500);
  const c=await ctx.newCDPSession(p);const frames=[];c.on('Page.screencastFrame',async f=>{frames.push({t:f.metadata.timestamp,d:f.data});try{await c.send('Page.screencastFrameAck',{sessionId:f.sessionId})}catch(e){}});
  await c.send('Page.startScreencast',{format:'png',everyNthFrame:1});
