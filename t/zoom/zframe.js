@@ -14,7 +14,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
    MAP.vb={x:x-bw*s/2,y:y-bh*s/2,w:bw*s,h:bh*s};applyVB();renderLabels()},+(process.env.K||0));
  await p.waitForTimeout(2500);
  if(process.env.PRE)await p.evaluate(process.env.PRE);
- const info=await p.evaluate(()=>({syms:document.querySelectorAll('#mapLabels .mss').length,labels:document.querySelectorAll('#mapLabels text.msn').length,sprites:document.querySelectorAll('#mapLabels image').length,lines:document.querySelectorAll('#mapLines polyline').length,k:unitsPerPx()}));
+ const info=await p.evaluate(()=>({syms:document.querySelectorAll('#mapLabels .mss').length,labels:document.querySelectorAll('#mapLabels text.msn').length,sprites:document.querySelectorAll('#mapLabels image').length,lines:document.querySelectorAll('#mapLines path').length,k:unitsPerPx()}));
  console.log('scene',JSON.stringify(info));
  const box=await p.locator('#mapSvg').boundingBox();const c=await ctx.newCDPSession(p);const cx=box.x+box.width/2,cy=box.y+box.height*.45;
  const T=(pts)=>pts.map((q,i)=>({x:q[0],y:q[1],id:i}));

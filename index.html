@@ -523,12 +523,7 @@ html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none
 #mapSvg:active{cursor:grabbing}
 #mapSvg polyline{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:1;cursor:pointer}
 #mapSvg polyline.dim{opacity:.12}
-#mapLines polyline:not(.on){display:none}   /* only the lines chosen in the list are drawn */
-#mapLines polyline.var{display:none}
-#mapLines polyline.var.on{display:inline}
-#mapLines polyline.ghost{stroke-opacity:0}
-#mapLines polyline.faint{opacity:.22!important}
-#mapLines polyline.nov{display:none!important}polyline.var.pale{display:inline;opacity:.38}#mapSvg polyline.var.pale.on{opacity:.38}/* (odnogi wariantów bledsze także przy zaznaczonej linii – reguła #mapSvg polyline.on{opacity:1} je przesłaniała) */
+/* (linie obok siebie: kreska w jednostkach własnej grupy – skaluje się razem z odstępami, więc linie przylegają w każdej klatce) */
 .mapVar{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:calc(100% - 80px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .mapVar .vlab{font-size:.85rem;color:var(--muted)}
 .mapVar.multi{flex-direction:column;align-items:stretch;max-height:calc(100% - 24px);overflow:auto}
@@ -548,8 +543,8 @@ html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none
 #mapDT polyline{pointer-events:none}#mapDT .dtOff{stroke:#9aa0a6;stroke-width:7}#mapDT .dtCase{stroke:var(--alert);stroke-width:12}#mapDT .dtPath{stroke-width:5}#mapDT .dtX{stroke:var(--alert);stroke-width:4}
 #mapHL polyline{stroke-width:6;opacity:1;pointer-events:none;stroke-linejoin:round;stroke-linecap:round}#mapHL polyline.runPast{stroke:#a3a9b0;stroke-width:4}
 #mapSvg polyline.on{opacity:1;stroke-width:6}
-#mapLines polyline.on{stroke-width:5}
-#mapLinesU polyline{fill:none;stroke-width:5.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+#mapLines path{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;cursor:pointer}#mapLines path.pale{stroke-opacity:.38}
+#mapLinesU path{fill:none;stroke-width:5.8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
 #mapSvg .mstop circle{fill:var(--bg);stroke-width:2.5}
 #mapLabels{pointer-events:none;font-family:var(--font-body)}
 #mapSvg,#mapSvg *,#mapList,#mapList *,.mapPop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -3049,7 +3044,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798174933;
+const APP_BUILD=1798202042;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -4532,221 +4527,354 @@ function drawMap(){
   // (otwarcie mapy: widok poza obszarem miasta – np. zapamiętany po przesunięciu wzdłuż kolei do Krakowa – wraca do miasta)
   if(MAP.openFit){MAP.openFit=false;const B=MAP.base,v=MAP.vb,cx=v.x+v.w/2,cy=v.y+v.h/2;if(cx<B.x-B.w*.25||cx>B.x+B.w*1.25||cy<B.y-B.h*.25||cy>B.y+B.h*1.25||v.w>B.w*3)MAP.vb={...B}}
   MAP.baseAll=BD.all&&{...BD.all};
-  const order={bus:1,night:0,trol:2,repl:2,tram:3,rail:4};
-  const sorted=[...vis].sort((a,b)=>(order[a.t]||0)-(order[b.t]||0));
-  const parts=['<g id="mapLinesU"></g><g id="mapLines">'];
-  // lines sharing a street are drawn side by side (MAP.par: their slots across the street, see parLayout)
-  MAP.par=null;MAP.parK=null;MAP.layKey=null;
-  sorted.forEach(r=>{const tt=`<title>${esc(r.n)}: ${esc(r.ends.join(' – '))}</title>`;
-    routeCoords(r).forEach((c,ci)=>{if(c.length<2)return;
-      parts.push(`<polyline data-id="${r.id}" data-ci="${ci}" style="stroke:${lineColor(r)}" stroke-width="${lineWidth(r)}"${r.t==='night'?' stroke-dasharray="4 3"':''}>${tt}</polyline>`)});
-    // variant routes (extensions, short turns, depot runs): shown only while the line is highlighted
-    {const M=MAP.data.routes[r.id];(M.v||[]).forEach((c,vi)=>{if(c.length<2||depPiece(M,vi))return;
-      parts.push(`<polyline data-id="${r.id}" data-vi="${vi}" class="var" style="stroke:${lineColor(r)}" stroke-width="${lineWidth(r)}">${tt}</polyline>`)})}});
-  parts.push('</g><g id="mapHL"></g><g id="mapLabels"></g>');
-  svg.innerHTML=parts.join('');buildLabels();applyVB();applyHL();
-  // the side-by-side layout is worked out right after the map is shown (it takes a moment in big cities)
-  const run=MAP.parRun=(MAP.parRun||0)+1;
-  setTimeout(()=>{if(run!==MAP.parRun||MAP.drawn!=='geo')return;relayout()},40);
+  /* (linie wpisuje parDraw – tylko zaznaczone, obok siebie) */
+  MAP.par=null;
+  svg.innerHTML='<g id="mapLinesU"></g><g id="mapLines"></g><g id="mapHL"></g><g id="mapLabels"></g>';buildLabels();applyVB();applyHL();
 }
-// Lines side by side, as on Remix.
-// 1) Skeleton: every route is snapped onto a shared graph of vertices. The first route along a street (trains first, then trams,
-//    then the rest; longer routes first) lays down the vertices; later routes running along the same street (same direction
-//    of travel or the opposite one) reuse exactly those vertices, so a corridor has one geometry. Trains never share with
-//    street traffic. Short snapped / unsnapped bits are cleaned up and gaps are bridged along the graph, so no route breaks.
-// 2) Stretches: the graph is cut into stretches with the same set of lines (lines of one colour count as one and share a slot).
-//    On each stretch the lines are ordered so that two lines keep their order along everything they share: at the place where
-//    they part, the one turning more to the left goes on the left. Two lines can therefore only cross where they part.
-// 3) Drawing: each route is one polyline along the skeleton, offset by its slot (slots are centred on the street). Where its
-//    slot changes it eases over ~100 m on the side of the junction with fewer lines, so the bundle stays tight.
-const PAR_W=5;   // slot width on screen (px) = a line's width: lines side by side touch
-/* (kreska linii w wiązce = dokładnie szerokość miejsca, więc każda linia ma tę samą widoczną szerokość – wcześniej kreska 6 px przy miejscu
-    4,4 px: linie rysowane później zasłaniały po 1,6 px sąsiednich. Żeby na styku dwóch linii nie prześwitywało tło (wygładzanie krawędzi),
-    pod wiązką leży kopia każdej linii o 0,8 px szersza (#mapLinesU) – wypełnia szczeliny kolorami sąsiadów, a widać ją tylko na zewnętrznych
-    brzegach wiązki) */
-function parLayout(vis){const order={rail:0,tram:1,trol:2,bus:3,repl:3,night:4};
-  const S=.25,RS=.42,C=.5,L=4,COS=.75,M=4194304;
-  const rs=vis.slice().sort((a,b)=>(order[a.t]??3)-(order[b.t]??3)||NUM_COL.compare(a.n,b.n));
-  const gk=r=>lineColor(r)+(r.t==='night'?'|n':'');const gmap=new Map();const gid=rs.map(r=>{const k=gk(r);if(!gmap.has(k))gmap.set(k,gmap.size);return gmap.get(k)});
-  const mc=rs.map(r=>r.t==='rail'||r.cat==='metro'?0:r.cat==='cable'||r.cat==='ferry'?2:1);
-  // --- 1) skeleton
-  const VX=[],VY=[],DX=[],DY=[],VM=[],VO=[],VI=[],dead=[],adj=[];const grid=new Map();
-  const cellOf=(x,y)=>Math.floor(x/C)*100003+Math.floor(y/C);
-  const gadd=(id)=>{const k=cellOf(VX[id],VY[id]);let l=grid.get(k);if(!l)grid.set(k,l=[]);l.push(id)};
-  const newV=(x,y,dx,dy,m,o,i)=>{const id=VX.length;VX.push(x);VY.push(y);DX.push(dx);DY.push(dy);VM.push(m);VO.push(o);VI.push(i);dead.push(0);adj.push([]);gadd(id);return id};
-  const moveV=(id,x,y)=>{const l=grid.get(cellOf(VX[id],VY[id]));if(l){const j=l.indexOf(id);if(j>=0)l.splice(j,1)}VX[id]=x;VY[id]=y;gadd(id)};
-  const nearV=(x,y,dx,dy,m,o,i)=>{let best=-1,bd=RS*RS;const cx=Math.floor(x/C),cy=Math.floor(y/C);
-    for(let a=cx-1;a<=cx+1;a++)for(let b=cy-1;b<=cy+1;b++){const l=grid.get(a*100003+b);if(!l)continue;
-      for(const v of l){if(dead[v]||VM[v]!==m||(VO[v]===o&&Math.abs(VI[v]-i)<15))continue;const ex=VX[v]-x,ey=VY[v]-y,d=ex*ex+ey*ey;if(d>=bd)continue;
-        if(Math.abs(DX[v]*dx+DY[v]*dy)<COS)continue;bd=d;best=v}}return best};
-  const EK=(a,b)=>a<b?a*M+b:b*M+a;const E=new Map();
-  const link=(a,b)=>{if(a!==b&&!adj[a].includes(b)){adj[a].push(b);adj[b].push(a)}};
-  const dist=(a,b)=>Math.hypot(VX[a]-VX[b],VY[a]-VY[b]);
-  // a short way from a to b along the skeleton (few vertices, not much longer than the straight line)
-  const bfs=(a,b)=>{const lim=2.2*dist(a,b)+2*S;const prev=new Map([[a,-1]]);let fr=[a];
-    for(let d=0;d<6&&fr.length&&prev.size<500;d++){const nf=[];
-      for(const u of fr)for(const w of adj[u]){if(prev.has(w))continue;prev.set(w,u);
-        if(w===b){const p=[];let x=b;while(x!==-1){p.push(x);x=prev.get(x)}p.reverse();let len=0;for(let i=1;i<p.length;i++)len+=dist(p[i-1],p[i]);return len<=lim?p:null}
-        nf.push(w)}fr=nf}
-    return null};
-  const runsOf=sn=>{const R=[];let k0=0;for(let i=1;i<=sn.length;i++)if(i===sn.length||sn[i]!==sn[k0]){R.push([k0,i,sn[k0]]);k0=i}return R};
-  const seqs=[];rs.forEach((r,ri)=>(MAP.data.routes[r.id].g||[]).forEach((c,ci)=>{if(c.length<2)return;let len=0;for(let i=1;i<c.length;i++)len+=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);seqs.push({r,ri,ci,c,len})}));
-  const bo=seqs.map((s,i)=>i).sort((x,y)=>(order[seqs[x].r.t]??3)-(order[seqs[y].r.t]??3)||seqs[y].len-seqs[x].len);
-  bo.forEach(si=>{const s=seqs[si],m=mc[s.ri];
-    const p=[];densPts(s.c,S).forEach(q=>{const l=p[p.length-1];if(!l||Math.abs(l[0]-q[0])+Math.abs(l[1]-q[1])>1e-6)p.push(q)});const n=p.length;if(n<2)return;
-    const dx=new Float32Array(n),dy=new Float32Array(n);
-    for(let i=0;i<n;i++){const a=p[Math.max(0,i-2)],b=p[Math.min(n-1,i+2)];const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;dx[i]=x/l;dy[i]=y/l}
-    const id=new Int32Array(n),sn=new Uint8Array(n);
-    for(let i=0;i<n;i++){const v=nearV(p[i][0],p[i][1],dx[i],dy[i],m,si,i);if(v>=0){id[i]=v;sn[i]=1}else id[i]=newV(p[i][0],p[i][1],dx[i],dy[i],m,si,i)}
-    // a short snapped bit between own ones would make a spike: it keeps its own course
-    let R=runsOf(sn);if(R.length>1)R.forEach(([a,b,v])=>{if(v&&b-a<3)for(let i=a;i<b;i++){id[i]=newV(p[i][0],p[i][1],dx[i],dy[i],m,si,i);sn[i]=0}});
-    // a short own bit between snapped ones is dropped (the gap is bridged along the skeleton)
-    R=runsOf(sn);R.forEach(([a,b,v],t)=>{if(!v&&t>0&&t<R.length-1&&b-a<=4)for(let i=a;i<b;i++){if(VO[id[i]]===si)dead[id[i]]=1;id[i]=-1}});
-    // where an own course meets a shared one it bends in gently instead of jumping
-    R=runsOf(sn);const sx=new Float32Array(n),sy=new Float32Array(n),sh=new Uint8Array(n);
-    R.forEach(([a,b,v],t)=>{if(v||id[a]<0)return;
-      const bend=(bi,dir)=>{const ox=VX[id[bi]]-p[bi][0],oy=VY[id[bi]]-p[bi][1];for(let k=1;k<=3;k++){const i=bi+dir*k;if(i<a||i>=b)break;const w=1-k/4;sx[i]+=ox*w;sy[i]+=oy*w;sh[i]=1}};
-      if(t>0&&R[t-1][2])bend(a-1,1);if(t<R.length-1&&R[t+1][2])bend(b,-1)});
-    for(let i=0;i<n;i++)if(sh[i]&&id[i]>=0&&VO[id[i]]===si)moveV(id[i],p[i][0]+sx[i],p[i][1]+sy[i]);
-    // the route's vertices: repeats and there-and-back steps dropped, gaps bridged along the skeleton
-    const clean=a=>{const o=[];let pp=false;for(const v of a){if(v<0)continue;if(o.length&&o[o.length-1]===v)continue;if(!pp&&o.length>1&&o[o.length-2]===v){o.pop();pp=true;continue}pp=false;o.push(v)}return o};   // (only one-vertex spikes: a route going back the way it came stays whole)
-    const sv=clean(id);if(sv.length<2)return;const full=[sv[0]];
-    for(let i=1;i<sv.length;i++){const a=full[full.length-1],b=sv[i];if(a===b)continue;
-      if(!adj[a].includes(b)){const q=bfs(a,b);if(q)for(let j=1;j<q.length-1;j++)full.push(q[j])}full.push(b)}
-    const fv=clean(full);if(fv.length<2)return;s.sv=fv;
-    for(let i=1;i<fv.length;i++){const a=fv[i-1],b=fv[i];link(a,b);const k=EK(a,b);let e=E.get(k);if(!e)E.set(k,e={g:new Set(),ln:new Set()});e.g.add(gid[s.ri]);e.ln.add(s.ri)}});
-  // --- 2) stretches and the order of the lines on them
-  const sig=new Map();E.forEach((e,k)=>sig.set(k,[...e.g].sort((a,b)=>a-b).join(',')));
-  const junc=v=>{const a=adj[v];return a.length!==2||sig.get(EK(v,a[0]))!==sig.get(EK(v,a[1]))};
-  const segs=[],segOf=new Map();
-  E.forEach((e,k)=>{if(segOf.has(k))return;const a=Math.floor(k/M),b=k%M;const fw=[],bw=[];let cyc=false;
-    let prev=a,cur=b;while(!junc(cur)){const nx=adj[cur][0]===prev?adj[cur][1]:adj[cur][0];fw.push(nx);if(nx===a){cyc=true;break}prev=cur;cur=nx;if(fw.length>2e5)break}
-    if(!cyc){prev=b;cur=a;while(!junc(cur)){const nx=adj[cur][0]===prev?adj[cur][1]:adj[cur][0];bw.push(nx);prev=cur;cur=nx;if(bw.length>2e5)break}}
-    const ch=bw.reverse().concat([a,b],fw);const si=segs.length;const ln=new Set();
-    for(let i=1;i<ch.length;i++){const kk=EK(ch[i-1],ch[i]);segOf.set(kk,[si,ch[i-1]]);const ee=E.get(kk);if(ee)ee.ln.forEach(x=>ln.add(x))}
-    segs.push({v:ch,g:[...e.g].sort((x,y)=>x-y),ln})});
-  // each route as a series of stretches; which stretches each colour goes on to at each end of a stretch
-  const T=new Map();const addT=(s,v,g,t)=>{const k=s*M+v;let m=T.get(k);if(!m)T.set(k,m=new Map());let st=m.get(g);if(!st)m.set(g,st=new Set());st.add(t)};
-  seqs.forEach(s=>{const sv=s.sv;if(!sv)return;const n=sv.length;s.es=new Int32Array(n-1);s.eo=new Int8Array(n-1);const g=gid[s.ri];
-    for(let i=0;i<n-1;i++){const [si,first]=segOf.get(EK(sv[i],sv[i+1]));s.es[i]=si;s.eo[i]=sv[i]===first?1:-1;
-      if(i>0&&s.es[i-1]!==si){addT(s.es[i-1],sv[i],g,si);addT(si,sv[i],g,s.es[i-1])}}});
-  const endV=(s,first)=>{const v=segs[s].v;return first?v[0]:v[v.length-1]};
-  const other=(s,v)=>{const ch=segs[s].v;return ch[0]===v?ch[ch.length-1]:ch[0]};
-  const away=(s,v)=>{const ch=segs[s].v,n=ch.length;const q=ch[0]===v?ch[Math.min(3,n-1)]:ch[Math.max(0,n-4)];const x=VX[q]-VX[v],y=VY[q]-VY[v],l=Math.hypot(x,y)||1;return [x/l,y/l]};
-  const turn=(cur,v,set)=>{const a=away(cur,v),ix=-a[0],iy=-a[1];let t=0;set.forEach(s=>{const o=away(s,v);t+=-Math.atan2(ix*o[1]-iy*o[0],ix*o[0]+iy*o[1])});return t/set.size};
-  // walking from stretch s towards one end along what G and H share: +1 = G parts to the left of H, -1 = to the right, 0 = not known
-  const side=(s,G,H,toLast)=>{let cur=s,v=endV(s,!toLast);
-    for(let step=0;step<400;step++){const m=T.get(cur*M+v);const TG=m&&m.get(G),TH=m&&m.get(H);if(!TG||!TH)return [0,v];
-      if(TG.size===1&&TH.size===1){const t1=TG.values().next().value;if(t1===TH.values().next().value){v=other(t1,v);cur=t1;continue}}
-      const d=turn(cur,v,TG)-turn(cur,v,TH);return [Math.abs(d)<1e-3?0:d>0?1:-1,v]}
-    return [0,v]};
-  const cmp=(s,G,H)=>{const [f,vf]=side(s,G,H,true),[b0,vb]=side(s,G,H,false),b=-b0;
-    let r=(f&&b&&f!==b)?(vf<vb?f:b):(f||b);           // when the two ends disagree, the lines cross at the end with the higher vertex number (the same for every stretch they share)
-    if(!r)r=(G<H?1:-1)*(vf<=vb?1:-1);                  // they share everything: a fixed order, oriented along the shared course
-    return -r};
-  segs.forEach((sg,s)=>{const o=sg.g.length>1?sg.g.slice().sort((G,H)=>cmp(s,G,H)):sg.g;sg.pos=new Map();o.forEach((g,i)=>sg.pos.set(g,(o.length-1)/2-i))});
-  // --- 3) the routes, offset by their slots
-  // a course (points P, slot per piece off, number of lines per piece kk) → points, normals (with mitre) and slots per point;
-  // where the slot changes it eases over ~L points on the side with fewer lines
-  const shape=(P,off,kk)=>{const n=P.length;const vo=new Float32Array(n);for(let j=0;j<n-1;j++)vo[j]=off[j];vo[n-1]=off[n-2];
-    const chg=[];for(let j=1;j<n-1;j++)if(off[j]!==off[j-1])chg.push(j);
-    chg.forEach((j,t)=>{const a=off[j-1],b=off[j],pb=t>0?chg[t-1]:0,nb=t<chg.length-1?chg[t+1]:n-1;const rb=Math.floor((j-pb)/2),ra=Math.floor((nb-j)/2);
-      let lo,hi;if(kk[j]<kk[j-1]){lo=j;hi=j+Math.min(L,ra)}else if(kk[j]>kk[j-1]){hi=j;lo=j-Math.min(L,rb)}else{lo=j-Math.min(L/2,rb);hi=j+Math.min(L/2,ra)}
-      if(hi<=lo){vo[j]=(a+b)/2;return}for(let m=lo;m<=hi;m++){const x=(m-lo)/(hi-lo);vo[m]=a+(b-a)*x*x*(3-2*x)}});
-    const nx=new Float32Array(n),ny=new Float32Array(n);
-    for(let j=0;j<n;j++){const a=P[Math.max(0,j-1)],b=P[j],c=P[Math.min(n-1,j+1)];
-      let e1x=b[0]-a[0],e1y=b[1]-a[1],l1=Math.hypot(e1x,e1y),e2x=c[0]-b[0],e2y=c[1]-b[1],l2=Math.hypot(e2x,e2y);
-      if(!l1){e1x=e2x;e1y=e2y;l1=l2}if(!l2){e2x=e1x;e2y=e1y;l2=l1}if(!l1)continue;
-      const n1x=e1y/l1,n1y=-e1x/l1,n2x=e2y/l2,n2y=-e2x/l2;let mx=n1x+n2x,my=n1y+n2y,ml=Math.hypot(mx,my);if(ml<1e-6){mx=n1x;my=n1y;ml=1}mx/=ml;my/=ml;
-      const sc=1/Math.max(.5,mx*n1x+my*n1y);nx[j]=mx*sc;ny[j]=my*sc}
-    return {pts:P,nx,ny,sl:vo}};
-  // any other course of a line (its variants, a chosen variant's pieces): snapped onto the skeleton without changing it; on stretches
-  // the line has, it takes the line's own slot; on stretches of other lines it runs just outside them; elsewhere on its own course
-  const ownV=new Map();seqs.forEach(q=>{if(!q.sv)return;let o=ownV.get(q.ri);if(!o)ownV.set(q.ri,o=new Set());q.sv.forEach(v=>o.add(v))});
-  const fit=(c,ri)=>{const g=gid[ri],m=mc[ri];const p=[];densPts(c,S).forEach(q=>{const l=p[p.length-1];if(!l||Math.abs(l[0]-q[0])+Math.abs(l[1]-q[1])>1e-6)p.push(q)});const n=p.length;
-    if(n<2)return null;const id=new Int32Array(n);
-    for(let i=0;i<n;i++){const a=p[Math.max(0,i-2)],b=p[Math.min(n-1,i+2)];const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;id[i]=nearV(p[i][0],p[i][1],x/l,y/l,m,-1,0)}
-    let sn=Array.from(id,v=>v>=0?1:0),R=runsOf(sn);if(R.length>1)R.forEach(([a,b,v])=>{if(v&&b-a<3)for(let i=a;i<b;i++){id[i]=-1;sn[i]=0}});
-    const drop=new Uint8Array(n);R=runsOf(sn);R.forEach(([a,b,v],t)=>{if(!v&&t>0&&t<R.length-1&&b-a<=4)for(let i=a;i<b;i++)drop[i]=1});
-    const it=[];for(let i=0;i<n;i++){if(drop[i])continue;const v=id[i];
-      if(v<0){it.push(-1-i);continue}const la=it.length?it[it.length-1]:-1;if(la===v)continue;
-      if(it.length>1&&it[it.length-2]===v){it.pop();continue}
-      if(la>=0&&!adj[la].includes(v)){const q=bfs(la,v);if(q)for(let j=1;j<q.length-1;j++)it.push(q[j])}it.push(v)}
-    // a variant piece starts and ends on the line's main course: join it there
-    const own=ownV.get(ri);const join=(q,end)=>{if(!own)return;const x=q>=0?VX[q]:p[-1-q][0],y=q>=0?VY[q]:p[-1-q][1];let best=-1,bd=.9*.9;
-      own.forEach(v=>{const d=(VX[v]-x)**2+(VY[v]-y)**2;if(d<bd){bd=d;best=v}});if(best<0||best===q)return;
-      // (the piece's own first / last point is dropped when the main course point lies beyond it: no spike)
-      const ps=v=>v>=0?[VX[v],VY[v]]:p[-1-v],d2=(a,b)=>{const A=ps(a),B=ps(b);return (A[0]-B[0])**2+(A[1]-B[1])**2};
-      if(end){if(it.length>1&&d2(best,it[it.length-2])<d2(q,it[it.length-2])){it.pop();q=it[it.length-1]}
-        if(q>=0&&!adj[q].includes(best)&&d2(q,best)>S*S*2.25){const r=bfs(q,best);if(r)for(let j=1;j<r.length-1;j++)it.push(r[j])}if(q!==best)it.push(best)}
-      else{if(it.length>1&&d2(best,it[1])<d2(q,it[1])){it.shift();q=it[0]}
-        const pre=[best];if(q>=0&&!adj[best].includes(q)&&d2(q,best)>S*S*2.25){const r=bfs(best,q);if(r)for(let j=1;j<r.length-1;j++)pre.push(r[j])}if(q===best)pre.pop();it.unshift(...pre)}};
-    if(it.length){join(it[0],false);join(it[it.length-1],true)}
-    if(it.length<2)return null;const P=it.map(v=>v>=0?[VX[v],VY[v]]:p[-1-v]);const off=new Float32Array(it.length-1),kk=new Int32Array(it.length-1),fo=new Float32Array(it.length-1);
-    for(let i=0;i<it.length-1;i++){const a=it[i],b=it[i+1];const so=a>=0&&b>=0?segOf.get(EK(a,b)):null;
-      if(so){const sg=segs[so[0]],o=a===so[1]?1:-1;if(sg.pos.has(g))off[i]=sg.pos.get(g)*o;else{off[i]=NaN;fo[i]=(sg.g.length-1)/2+1}kk[i]=sg.g.length}
-      else if(a>=0&&b>=0&&i>0){off[i]=off[i-1];kk[i]=kk[i-1]}else{off[i]=0;kk[i]=1}}
-    // along other lines it runs just outside their bundle, on the side where the line itself is next to it (else on the right)
-    const NE=off.length;for(let i=0;i<NE;i++)if(isNaN(off[i])){let sg=0;for(let d=1;d<NE&&!sg;d++){const x=i-d>=0&&!isNaN(off[i-d])&&off[i-d]?off[i-d]:0,y=i+d<NE&&!isNaN(off[i+d])&&off[i+d]?off[i+d]:0;sg=Math.sign(x||y)}off[i]=(sg||-1)*fo[i]}
-    // at its ends on the main course it meets the line at the line's own slot there
-    const ma=mainAt.get(ri);const slotAt=(v,ux,uy)=>{const q=ma&&ma.get(v);if(!q)return null;const ul=Math.hypot(ux,uy)||1;return [q[0]*(q[1]*uy/ul-q[2]*ux/ul),99]};
-    const m1=it.length-1,onG=i=>{const a=it[i],b=it[i+1];const so=a>=0&&b>=0?segOf.get(EK(a,b)):null;return so&&segs[so[0]].pos.has(g)};
-    if(own&&it[0]>=0&&own.has(it[0])&&!onG(0)){const q=slotAt(it[0],P[1][0]-P[0][0],P[1][1]-P[0][1]);if(q){off[0]=q[0];kk[0]=q[1]}}
-    if(own&&it[m1]>=0&&own.has(it[m1])&&!onG(m1-1)){const q=slotAt(it[m1],P[m1][0]-P[m1-1][0],P[m1][1]-P[m1-1][1]);if(q){off[m1-1]=q[0];kk[m1-1]=q[1]}}
-    // the very end points sit exactly on the main line's drawn point (same normal and slot), so the two lines meet
-    const sh=shape(P,off,kk);[[0,it[0]],[m1,it[m1]]].forEach(([j,v])=>{const q=v>=0&&ma&&ma.get(v);if(q){sh.nx[j]=q[1];sh.ny[j]=q[2];sh.sl[j]=q[0]}});
-    return sh};
-  const lines=[],at=new Map(),lab=[],labDone=new Set(),mainAt=new Map();
-  seqs.forEach(s=>{const sv=s.sv;if(!sv)return;const n=sv.length,g=gid[s.ri];
-    const off=new Float32Array(n-1),kk=new Int32Array(n-1);for(let i=0;i<n-1;i++){const sg=segs[s.es[i]];off[i]=(sg.pos.get(g)||0)*s.eo[i];kk[i]=sg.g.length}
-    const sh=shape(sv.map(v=>[VX[v],VY[v]]),off,kk);let mm=mainAt.get(s.ri);if(!mm)mainAt.set(s.ri,mm=new Map());sv.forEach((v,j)=>{if(!mm.has(v))mm.set(v,[sh.sl[j],sh.nx[j],sh.ny[j]])});
-    const li=lines.length;
-    // numbers of the lines drawn as one (one colour) along each stretch they share
-    let i0=0;for(let i=1;i<=n-1;i++)if(i===n-1||s.es[i]!==s.es[i0]){const si=s.es[i0],key=si*512+g;
-      if(!labDone.has(key)){const mem=[...segs[si].ln].filter(x=>gid[x]===g);if(mem.length>1){labDone.add(key);const ids=mem.map(x=>rs[x].id);
-        if(i-i0>=8)for(let m=i0+4;m<i-3;m+=8)lab.push({li,i:m,ids,c:lineColor(s.r)})}}
-      i0=i}
-    at.set(s.r.id+'|'+s.ci,li);sh.w=lineWidth(s.r);lines.push(sh)});
-  rs.forEach((r,ri)=>(MAP.data.routes[r.id].v||[]).forEach((c,vi)=>{if(c.length<2||depPiece(MAP.data.routes[r.id],vi))return;const f=fit(c,ri);if(!f)return;f.w=lineWidth(r);at.set(r.id+'|v'+vi,lines.length);lines.push(f)}));
-  const rix=new Map(rs.map((r,i)=>[r.id,i]));
-  lab.forEach(q=>{const N=q.ids.map(id=>MAP.byId[id]).filter(Boolean).map(r=>r.n).sort(numSort);q.key=N.join(' ');q.txt=N.join(' ')});
-  return {lines,at,lab,fit:(c,id)=>rix.has(id)?fit(c,rix.get(id)):null}}
-// the map shows only the lines chosen in the list (none at first); they are laid out side by side among themselves
-function relayout(){if(MAP.drawn!=='geo'||!MAP.vb)return;   /* (vb puste między zmianą miasta a wczytaniem jego mapy – opóźnione przeliczenia rzucały wyjątek) */
-  const svg=document.getElementById('mapSvg');
-  const vis=visRoutes().filter(r=>MAP.hl.has(r.id));MAP.par=vis.length?parLayout(vis):null;MAP.parK=null;
-  svg.querySelectorAll('#mapLines polyline').forEach(pl=>{delete pl.dataset.pi;if(!MAP.par)return;
-    const pi=MAP.par.at.get(pl.dataset.id+'|'+(pl.dataset.ci!=null?pl.dataset.ci:'v'+pl.dataset.vi));if(pi!==undefined)pl.dataset.pi=pi});
-  updatePar();renderLabels()}
-function updatePar(){if(!MAP.vb||!MAP.par||MAP.view==='schema'||MAP.drawn!=='geo')return;const k=unitsPerPx();if(MAP.parK&&Math.abs(k/MAP.parK-1)<.04)return;MAP.parK=k;
-  const W=PAR_W*k;
-  /* (dokładność zapisu punktów do skali: przy dużym przybliżeniu 0,01 jednostki mapy to ponad 1 px – zaokrąglenie rozsuwało i nakładało
-      sąsiednie linie wiązki o ±0,8 px; teraz błąd < 0,05 px) */
-  const DP=Math.min(7,Math.max(2,Math.ceil(-Math.log10(k*.05))));
-  // (przesunięcie linii obok innych zmienia się łagodnie na odcinku kilku szerokości, nie skokiem – wcześniej w miejscu, gdzie
-  //  druga linia odchodziła, rysunek „przeskakiwał” na bok)
-  const R=W*3;
-  document.querySelectorAll('#mapLines polyline[data-pi]').forEach(pl=>{const L=MAP.par.lines[+pl.dataset.pi];if(!L)return;const o=[],n=L.pts.length,ac=new Float64Array(n);
-    for(let i=1;i<n;i++)ac[i]=ac[i-1]+Math.hypot(L.pts[i][0]-L.pts[i-1][0],L.pts[i][1]-L.pts[i-1][1]);
-    let a0=0,a1=0,sum=0;const sm=new Float64Array(n);
-    for(let i=0;i<n;i++){while(a1<n&&ac[a1]<=ac[i]+R){sum+=L.sl[a1];a1++}while(ac[a0]<ac[i]-R){sum-=L.sl[a0];a0++}sm[i]=(i===0||i===n-1||L.sl[i]===0&&a1-a0<=1)?L.sl[i]:sum/(a1-a0)}
-    // (po wewnętrznej stronie ostrego zakrętu przesunięta linia „cofa się” – pętelki i ząbki przy rondach i rozjazdach wiązki linii;
-    //  punkt, do którego przesunięty odcinek biegnie wstecz względem przebiegu, jest pomijany)
-    let lx=null,ly=null,li=-1;
-    for(let i=0;i<n;i++){const d=sm[i]*W,x=L.pts[i][0]+L.nx[i]*d,y=L.pts[i][1]+L.ny[i]*d;
-      if(li>=0&&i<n-1&&d!==0&&(x-lx)*(L.pts[i][0]-L.pts[li][0])+(y-ly)*(L.pts[i][1]-L.pts[li][1])<=0)continue;
-      o.push(x.toFixed(DP)+','+y.toFixed(DP));lx=x;ly=y;li=i}
-    pl.setAttribute('points',o.join(' '))});parUnder()}
-// kopie linii pod wiązką: te same punkty, kolor, przerywanie i widoczność co linia (widoczność z obliczonego stylu – klasy linii zmienia wiele miejsc)
-function parUnder(){const G=document.getElementById('mapLinesU'),L=document.getElementById('mapLines');if(!G||!L)return;
-  if(!MAP.parMO){MAP.parMO=new MutationObserver(()=>{if(MAP.parMOq)return;MAP.parMOq=requestAnimationFrame(()=>{MAP.parMOq=0;parUnder()})})}
-  MAP.parMO.disconnect();const want=new Map();
-  if(MAP.par&&MAP.view!=='schema'&&MAP.drawn==='geo')L.querySelectorAll('polyline[data-pi]').forEach(pl=>{const cs=getComputedStyle(pl);if(cs.display==='none'||+cs.opacity<.5||+cs.strokeOpacity<.5||pl.hasAttribute('stroke-dasharray'))return;want.set(pl,cs)   /* (bez kopii pod liniami przerywanymi – przerwy są zamierzone, a kopie podwajały koszt rysowania kresek; przezroczystość także jako stroke-opacity) */});
-  const have=new Map();G.querySelectorAll('polyline').forEach(u=>{if(u._o&&want.has(u._o))have.set(u._o,u);else u.remove()});
-  want.forEach((cs,pl)=>{let u=have.get(pl);if(!u){u=document.createElementNS('http://www.w3.org/2000/svg','polyline');u._o=pl;G.append(u)}
-    const pts=pl.getAttribute('points');if(u.getAttribute('points')!==pts)u.setAttribute('points',pts);const st=cs.stroke;if(u.style.stroke!==st)u.style.stroke=st;
-    const da=pl.getAttribute('stroke-dasharray');if(da)u.setAttribute('stroke-dasharray',da);else u.removeAttribute('stroke-dasharray');const op=cs.opacity;if(u.style.opacity!==op)u.style.opacity=op});
-  MAP.parMO.observe(L,{attributes:true,attributeFilter:['class','style'],subtree:true,childList:true})}
+/* Linie obok siebie (12.2026 – nowy sposób): linie o wspólnym przebiegu przylegają do siebie dokładnie (odstęp osi = szerokość kreski), bez nachodzenia i bez szczelin,
+   przy każdym powiększeniu i w każdej klatce gestu.
+   1) Szkielet: przebiegi zaznaczonych linii „przyklejane” do wspólnych wierzchołków ulicy (tor i ulica osobno); im mniejsze powiększenie, tym dalsze ulice łączone w jedną wiązkę
+      (do 6 px). Linie jednego koloru to jedno miejsce. Odcinki o stałym zestawie linii; kolejność linii taka, że krzyżują się tylko tam, gdzie się rozchodzą.
+   2) Geometria dla danej skali (w pikselach): oś ulicy wygładzona, CAŁA wiązka przesuwana wspólnie i łagodnie (linie jadące dalej prosto nie skaczą na środek ulicy
+      po odejściu innej), sąsiednie równoległe wiązki odsunięte od siebie; każda linia to dokładna równoległa do osi – naroża wspólne dla wszystkich linii wiązki.
+      Dawniej każda linia wygładzała swoje przesunięcie osobno i miała własne naroża – stąd nachodzenie o ułamki i całe piksele przy rozjazdach.
+   3) Rysunek w grupie z własnym układem (początek w środku okna, jednostka = piksel): w trakcie przybliżania skaluje się razem z kreskami, więc linie przylegają także
+      między przeliczeniami, a punkty nie tracą dokładności (współrzędne mapy ~54 000 w liczbach 32-bitowych mają krok 0,004 j. – przy dużym przybliżeniu do 4 px).
+   Małe zaznaczenia liczone od razu, duże w trakcie gestu w wątku roboczym (parAsk) – mapa się nie przycina. */
+const PAR_W=5;   // szerokość kreski i miejsca linii w wiązce (px)
+function parCore(PAR_W){
+  function dens(c,step){const o=[[c[0],c[1]]];for(let i=2;i<c.length;i+=2){const p=[c[i-2],c[i-1]],q=[c[i],c[i+1]],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/step));
+    for(let k=1;k<=n;k++)o.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])}return o}
+  function parLayout(cs,RS){RS=RS||.42;
+    const S=RS*.6,C=RS*1.2,COS=.75,M=4194304,STR=.78;
+    const gm=new Map(),gid=cs.map(c=>{let g=gm.get(c.g);if(g===undefined)gm.set(c.g,g=gm.size);return g});
+    // --- 1) wspólny szkielet
+    const VX=[],VY=[],DX=[],DY=[],VM=[],VO=[],VI=[],dead=[],adj=[],grid=new Map();
+    const cellOf=(x,y)=>Math.floor(x/C)*100003+Math.floor(y/C);
+    const gadd=id=>{const k=cellOf(VX[id],VY[id]);let l=grid.get(k);if(!l)grid.set(k,l=[]);l.push(id)};
+    const newV=(x,y,dx,dy,m,o,i)=>{const id=VX.length;VX.push(x);VY.push(y);DX.push(dx);DY.push(dy);VM.push(m);VO.push(o);VI.push(i);dead.push(0);adj.push([]);gadd(id);return id};
+    const moveV=(id,x,y)=>{const l=grid.get(cellOf(VX[id],VY[id]));if(l){const j=l.indexOf(id);if(j>=0)l.splice(j,1)}VX[id]=x;VY[id]=y;gadd(id)};
+    const nearV=(x,y,dx,dy,m,o,i)=>{let best=-1,bd=RS*RS;const cx=Math.floor(x/C),cy=Math.floor(y/C);
+      for(let a=cx-1;a<=cx+1;a++)for(let b=cy-1;b<=cy+1;b++){const l=grid.get(a*100003+b);if(!l)continue;
+        for(const v of l){if(dead[v]||VM[v]!==m||(VO[v]===o&&Math.abs(VI[v]-i)<15))continue;const ex=VX[v]-x,ey=VY[v]-y,d=ex*ex+ey*ey;if(d>=bd)continue;
+          if(Math.abs(DX[v]*dx+DY[v]*dy)<COS)continue;bd=d;best=v}}return best};
+    // (sąsiedzi punktu: także własne, dopiero układane punkty tego samego przebiegu – powrót tą samą ulicą po własnych punktach)
+    let cur=-1,cid=null;const nbr=v=>{if(VO[v]!==cur)return adj[v];const i=VI[v],o=adj[v].slice();[i-1,i+1].forEach(j=>{const w=j>=0&&j<cid.length?cid[j]:-1;if(w>=0&&w!==v&&!dead[w]&&!o.includes(w))o.push(w)});return o};
+    // (linia, która już biegnie po szkielecie, trzyma się tej samej nitki, dopóki ta jest w pobliżu – bez przeskoków między dwiema nitkami jednej ulicy)
+    const RT=(RS*1.25)**2;
+    const trackV=(u,u0,x,y,dx,dy,o,i)=>{let best=-1,bd=RT;const seen=[u,u0];let fr=[u];
+      for(let h=0;h<=3&&fr.length;h++){const nf=[];for(const v of fr){if(!dead[v]&&!(VO[v]===o&&Math.abs(VI[v]-i)<15)){const ex=VX[v]-x,ey=VY[v]-y,d=ex*ex+ey*ey;if(d<bd&&Math.abs(DX[v]*dx+DY[v]*dy)>=COS){bd=d;best=v}}
+        if(h<3)for(const w of nbr(v))if(!seen.includes(w)){seen.push(w);nf.push(w)}}fr=nf}return best};
+    const EK=(a,b)=>a<b?a*M+b:b*M+a,E=new Map();
+    const link=(a,b)=>{if(a!==b&&!adj[a].includes(b)){adj[a].push(b);adj[b].push(a)}};
+    const dist=(a,b)=>Math.hypot(VX[a]-VX[b],VY[a]-VY[b]);
+    const bfs=(a,b)=>{const lim=2.2*dist(a,b)+2*S;const prev=new Map([[a,-1]]);let fr=[a];
+      for(let d=0;d<6&&fr.length&&prev.size<500;d++){const nf=[];
+        for(const u of fr)for(const w of nbr(u)){if(prev.has(w))continue;prev.set(w,u);
+          if(w===b){const p=[];let x=b;while(x!==-1){p.push(x);x=prev.get(x)}p.reverse();let len=0;for(let i=1;i<p.length;i++)len+=dist(p[i-1],p[i]);return len<=lim?p:null}
+          nf.push(w)}fr=nf}
+      return null};
+    const runsOf=sn=>{const R=[];let k0=0;for(let i=1;i<=sn.length;i++)if(i===sn.length||sn[i]!==sn[k0]){R.push([k0,i,sn[k0]]);k0=i}return R};
+    const clean=a=>{const o=[];let pp=false;for(const v of a){if(v<0)continue;if(o.length&&o[o.length-1]===v)continue;if(!pp&&o.length>1&&o[o.length-2]===v){o.pop();pp=true;continue}pp=false;o.push(v)}return o};
+    const len=cs.map(({c})=>{let l=0;for(let i=2;i<c.length;i+=2)l+=Math.hypot(c[i]-c[i-2],c[i+1]-c[i-1]);return l});
+    const SQ=cs.map(()=>null),fix=new Set(),own=new Map();
+    cs.map((_,i)=>i).sort((x,y)=>cs[x].pale-cs[y].pale||cs[x].o-cs[y].o||len[y]-len[x]).forEach(si=>{const m=cs[si].m,pale=cs[si].pale,O=own.get(cs[si].id);
+      const p=[];dens(cs[si].c,S).forEach(q=>{const l=p[p.length-1];if(!l||Math.abs(l[0]-q[0])+Math.abs(l[1]-q[1])>1e-6)p.push(q)});const n=p.length;if(n<2)return;
+      const dx=new Float32Array(n),dy=new Float32Array(n);
+      for(let i=0;i<n;i++){const a=p[Math.max(0,i-2)],b=p[Math.min(n-1,i+2)];const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;dx[i]=x/l;dy[i]=y/l}
+      const id=new Int32Array(n).fill(-1),sn=new Uint8Array(n);let u=-1,u0=-1;cur=si;cid=id;
+      for(let i=0;i<n;i++){let v=u>=0?trackV(u,u0,p[i][0],p[i][1],dx[i],dy[i],si,i):-1;if(v<0)v=nearV(p[i][0],p[i][1],dx[i],dy[i],m,si,i);
+        if(v>=0){if(v!==u){u0=u;if(u0>=0&&!nbr(u0).includes(v)){const q=bfs(u0,v);if(q&&q.length>2)u0=q[q.length-2]}}id[i]=u=v;sn[i]=1}else{id[i]=newV(p[i][0],p[i][1],dx[i],dy[i],m,si,i);u=u0=-1}}
+      let R=runsOf(sn);if(R.length>1)R.forEach(([a,b,v])=>{if(v&&b-a<3)for(let i=a;i<b;i++){id[i]=newV(p[i][0],p[i][1],dx[i],dy[i],m,si,i);sn[i]=0}});
+      R=runsOf(sn);R.forEach(([a,b,v],t)=>{if(!v&&t>0&&t<R.length-1&&b-a<=4)for(let i=a;i<b;i++){if(VO[id[i]]===si)dead[id[i]]=1;id[i]=-1}});
+      R=runsOf(sn);const sx=new Float32Array(n),sy=new Float32Array(n),sh=new Uint8Array(n);
+      R.forEach(([a,b,v],t)=>{if(v||id[a]<0)return;
+        const bend=(bi,dir)=>{const ox=VX[id[bi]]-p[bi][0],oy=VY[id[bi]]-p[bi][1];for(let k=1;k<=3;k++){const i=bi+dir*k;if(i<a||i>=b)break;const w=1-k/4;sx[i]+=ox*w;sy[i]+=oy*w;sh[i]=1}};
+        if(t>0&&R[t-1][2])bend(a-1,1);if(t<R.length-1&&R[t+1][2])bend(b,-1)});
+      for(let i=0;i<n;i++)if(sh[i]&&id[i]>=0&&VO[id[i]]===si)moveV(id[i],p[i][0]+sx[i],p[i][1]+sy[i]);
+      const sv=clean(id);if(sv.length<2)return;const full=[sv[0]];
+      for(let i=1;i<sv.length;i++){const a=full[full.length-1],b=sv[i];if(a===b)continue;
+        if(!nbr(a).includes(b)){const q=bfs(a,b);if(q)for(let j=1;j<q.length-1;j++)full.push(q[j])}full.push(b)}
+      let fv=clean(full);
+      if(pale&&O){ // odnoga wariantu: zaczyna się i kończy na trasie podstawowej swojej linii (z krótkim odcinkiem tej trasy – ciągłość przesunięcia)
+        const tie=fv=>{const x=fv[0];if(!O.has(x)){let b=-1,bd=RS*RS*4.6;O.forEach((_,v)=>{const d=(VX[v]-VX[x])**2+(VY[v]-VY[x])**2;if(d<bd){bd=d;b=v}});if(b<0)return fv;
+            if(fv.length>1&&(VX[b]-VX[fv[1]])**2+(VY[b]-VY[fv[1]])**2<(VX[x]-VX[fv[1]])**2+(VY[x]-VY[fv[1]])**2)fv.shift();
+            if(fv[0]!==b){const q=!adj[b].includes(fv[0])&&bfs(b,fv[0]);fv.unshift(...(q?q.slice(0,-1):[b]))}}
+          for(let s=0;s<4&&fv.length>1;s++){const v=fv[0],w=fv[1],ax=VX[w]-VX[v],ay=VY[w]-VY[v],al=Math.hypot(ax,ay)||1;let b=-1,bc=.5;(O.get(v)||[]).forEach(z=>{if(z===w)return;const ex=VX[v]-VX[z],ey=VY[v]-VY[z],c=(ex*ax+ey*ay)/al/(Math.hypot(ex,ey)||1);if(c>bc){bc=c;b=z}});if(b<0||fv.includes(b))break;fv.unshift(b)}return fv};
+        fv=tie(fv);fv=tie(fv.reverse()).reverse();fv=clean(fv)}
+      if(fv.length<2)return;SQ[si]=fv;fix.add(fv[0]);fix.add(fv[fv.length-1]);
+      for(let i=1;i<fv.length;i++){const a=fv[i-1],b=fv[i];link(a,b);if(i<fv.length-1&&fv[i+1]===a)fix.add(b);const k=EK(a,b);let e=E.get(k);if(!e)E.set(k,e=new Map());const g=gid[si];if(!pale||!e.has(g))e.set(g,pale?0:1)}
+      if(!pale){let o=own.get(cs[si].id);if(!o)own.set(cs[si].id,o=new Map());for(let i=0;i<fv.length;i++){let l=o.get(fv[i]);if(!l)o.set(fv[i],l=[]);if(i>0)l.push(fv[i-1]);if(i<fv.length-1)l.push(fv[i+1])}}});
+    // --- 2) odcinki o stałym zestawie linii
+    const sig=new Map();E.forEach((e,k)=>sig.set(k,[...e].map(([g,s])=>g*2+s).sort((a,b)=>a-b).join(',')));
+    const junc=v=>{const a=adj[v];return a.length!==2||fix.has(v)||sig.get(EK(v,a[0]))!==sig.get(EK(v,a[1]))};
+    const segs=[],segOf=new Map();
+    E.forEach((e,k)=>{if(segOf.has(k))return;const a=Math.floor(k/M),b=k%M;const fw=[],bw=[];let cyc=false;
+      let prev=a,cur=b;while(!junc(cur)){const nx=adj[cur][0]===prev?adj[cur][1]:adj[cur][0];fw.push(nx);if(nx===a){cyc=true;break}prev=cur;cur=nx;if(fw.length>2e5)break}
+      if(!cyc){prev=b;cur=a;while(!junc(cur)){const nx=adj[cur][0]===prev?adj[cur][1]:adj[cur][0];bw.push(nx);prev=cur;cur=nx;if(bw.length>2e5)break}}
+      const ch=bw.reverse().concat([a,b],fw),si=segs.length;
+      for(let i=1;i<ch.length;i++)segOf.set(EK(ch[i-1],ch[i]),[si,ch[i-1]]);
+      segs.push({v:ch,g:[...e.keys()].sort((x,y)=>x-y),so:e})});
+    // przebiegi jako ciągi odcinków: [odcinek, zwrot]
+    const T=new Map(),addT=(s,v,g,t,so)=>{const k=s*M+v;let m=T.get(k);if(!m)T.set(k,m=new Map());let st=m.get(g);if(!st||so&&!st.so){m.set(g,st=new Set());st.so=so}else if(st.so&&!so)return;st.add(t)};   // (odnoga wariantu nie wpływa na kolejność linii pełnej)
+    const TR=SQ.map((sv,si)=>{if(!sv)return null;const o=[];for(let i=0;i<sv.length-1;){const [s,f]=segOf.get(EK(sv[i],sv[i+1]));const n=segs[s].v.length-1,oo=sv[i]===f?1:-1;
+        if(o.length){const q=o[o.length-1][0];if(q!==s){const so=!cs[si].pale;addT(q,sv[i],gid[si],s,so);addT(s,sv[i],gid[si],q,so)}}
+        o.push([s,oo]);i+=n}return o});
+    const endV=(s,first)=>{const v=segs[s].v;return first?v[0]:v[v.length-1]};
+    const other=(s,v)=>{const ch=segs[s].v;return ch[0]===v?ch[ch.length-1]:ch[0]};
+    const away=(s,v)=>{const ch=segs[s].v,n=ch.length;const q=ch[0]===v?ch[Math.min(3,n-1)]:ch[Math.max(0,n-4)];const x=VX[q]-VX[v],y=VY[q]-VY[v],l=Math.hypot(x,y)||1;return [x/l,y/l]};
+    const turn=(cur,v,set)=>{const a=away(cur,v),ix=-a[0],iy=-a[1];let t=0;set.forEach(s=>{const o=away(s,v);let q=-Math.atan2(ix*o[1]-iy*o[0],ix*o[0]+iy*o[1]);if(q<-3.1)q+=2*Math.PI;t+=q});return t/set.size};   // (zawrócenie: ±180° zależało od ostatniego bitu – zawsze ta sama strona)
+    /* po której stronie G względem H rozchodzą się na danym końcu wspólnego przebiegu; gdy tylko część kursów którejś z linii skręca, a reszta jedzie dalej razem –
+       liczy się dalszy wspólny przebieg (skręcająca część przecina wiązkę w poprzek na skrzyżowaniu, zamiast całej linii przeplatającej się wzdłuż), a skręt dopiero, gdy dalej jest remis */
+    const side=(s,G,H,toLast)=>{let cur=s,v=endV(s,!toLast),fb=0,fv=v;const was=new Set([s]);
+      for(let step=0;step<400;step++){const m=T.get(cur*M+v);const TG=m&&m.get(G),TH=m&&m.get(H);if(!TG||!TH)return fb?[fb,fv]:[0,v];
+        let t1=-1;TG.forEach(t=>{if(TH.has(t)&&!was.has(t)&&(t1<0||away2(cur,t,v)>away2(cur,t1,v)))t1=t});
+        const eq=TG.size===1&&TH.size===1&&t1>=0;if(!eq){const d=turn(cur,v,TG)-turn(cur,v,TH),q=Math.abs(d)<1e-3?0:d>0?1:-1;if(t1<0)return q?[q,v]:fb?[fb,fv]:[0,v];if(!fb&&q){fb=q;fv=v}}
+        was.add(t1);v=other(t1,v);cur=t1}
+      return fb?[fb,fv]:[0,v]};
+    const away2=(a,b,v)=>{const p=away(a,v),q=away(b,v);return -(p[0]*q[0]+p[1]*q[1])};
+    const cmp=(s,G,H)=>{const [f,vf]=side(s,G,H,true),[b0,vb]=side(s,G,H,false),b=-b0;
+      let r=(f&&b&&f!==b)?(vf<vb?f:b):(f||b);if(!r)r=(G<H?1:-1)*(vf<=vb?1:-1);return -r};
+    /* (porównania „kto z lewej” bywają sprzeczne w kółko (A przed B, B przed C, C przed A), a wtedy wynik Array.sort zależał od kolejności porównań w przeglądarce –
+        ta sama mapa raz tak, raz inaczej; teraz liczba wygranych porównań, przy remisie samo porównanie) */
+    const ordOf=(s,g)=>{const n=g.length;if(n<2)return g;const w=g.map(()=>0),c=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=cmp(s,g[i],g[j])<0?1:-1;c[i*n+j]=r;c[j*n+i]=-r;w[r>0?i:j]++}
+      const o=[];for(let i=0;i<n;i++){let p=o.length;while(p>0&&(w[o[p-1]]<w[i]||w[o[p-1]]===w[i]&&c[i*n+o[p-1]]>0))p--;o.splice(p,0,i)}return o.map(i=>g[i])};
+    segs.forEach((sg,s)=>{let o=ordOf(s,sg.g);const ns=o.reduce((a,g)=>a+sg.so.get(g),0);let nl=0;
+      /* (blade odnogi wariantów po zewnętrznych stronach wiązki – linie pełne zawsze jedna przy drugiej, na środku ulicy) */
+      if(ns&&ns<o.length){const A=[],B=[],Z=[];let c=0;o.forEach(g=>{if(sg.so.get(g)){Z.push(g);c++}else(c*2<ns||c*2===ns&&A.length<=B.length?A:B).push(g)});nl=A.length;o=A.concat(Z,B)}
+      sg.ord=o;sg.n=o.length;sg.w=o.reduce((a,g)=>a+(sg.so.get(g)?1:.25),0);sg.pos=new Map();const c0=ns?nl+(ns-1)/2:(o.length-1)/2;o.forEach((g,i)=>sg.pos.set(g,c0-i));sg.pl=c0+.5;sg.pr=c0-o.length+.5;   // (brzegi wiązki: lewy pl, prawy pr)
+      let a=1e9,b=1e9,c=-1e9,d=-1e9;sg.v.forEach(v=>{const x=VX[v],y=VY[v];if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y});sg.bb=[a,b,c,d]});
+    // --- 3) złączenia odcinków: linie przechodzące prosto zachowują położenie (wspólne przesunięcie całej wiązki), różnicę wyrównuje się łagodnie na jednym z odcinków
+    const PR=new Map();   // para końców odcinków: {a,b,oo,gs}
+    TR.forEach((t,si)=>{if(!t)return;for(let i=1;i<t.length;i++){const [a,oa]=t[i-1],[b,ob]=t[i];const ea=2*a+(oa>0?1:0),eb=2*b+(ob>0?0:1);if(ea===eb)continue;const fl=ea>eb,k=fl?eb*M+ea:ea*M+eb;let q=PR.get(k);
+      if(!q){const v=oa>0?segs[a].v[segs[a].v.length-1]:segs[a].v[0],A=away(a,v),B=away(b,v);PR.set(k,q={a:fl?eb:ea,b:fl?ea:eb,oo:oa*ob,cos:-(A[0]*B[0]+A[1]*B[1]),v,gs:new Map()})}
+      if(!q.gs.has(gid[si])||!cs[si].pale)q.gs.set(gid[si],cs[si].pale?0:1)}});
+    const nE=segs.length*2,root=new Int32Array(nE),sgn=new Int8Array(nE).fill(1),off=new Float64Array(nE);for(let i=0;i<nE;i++)root[i]=i;
+    const memb=Array.from({length:nE},(_,i)=>[i]);
+    const P=[...PR.values()];P.forEach(q=>{q.w=0;q.gs.forEach(s=>q.w+=s?1:.25);q.str=q.cos>STR});
+    // (s_b = oo·s_a + c)
+    P.filter(q=>q.str).sort((x,y)=>y.w-x.w||y.cos-x.cos).forEach(q=>{const A=segs[q.a>>1],B=segs[q.b>>1],cc=[];q.gs.forEach((s,g)=>cc.push([q.oo*A.pos.get(g)-B.pos.get(g),s?1:.25]));
+      cc.sort((x,y)=>x[0]-y[0]);let W=0,h=0;cc.forEach(x=>W+=x[1]);let c=cc[0][0];for(const x of cc){h+=x[1];if(h>=W/2){c=x[0];break}}
+      const ra=root[q.a],rb=root[q.b];if(ra===rb)return;
+      // s_a=sga*Sa+oa ; s_b=sgb*Sb+ob ; s_b=oo*s_a+c  →  Sb = sgb*(oo*sga*Sa + oo*oa + c - ob)
+      const ks=sgn[q.b]*q.oo*sgn[q.a],kc=sgn[q.b]*(q.oo*off[q.a]+c-off[q.b]);
+      memb[rb].forEach(e=>{const s0=sgn[e];sgn[e]=s0*ks;off[e]=off[e]+s0*kc;root[e]=ra;memb[ra].push(e)});memb[rb]=[]});
+    // (stała w grupie dobrana tak, by punkt zerowy był średnią: mniejsze przesunięcia)
+    const fx=new Uint8Array(nE),ez=new Float64Array(nE);   // długość wyrównania (w miejscach): największa różnica na tym końcu odcinka
+    const EZ=new Map();              // `${koniec}|${koniec poprzedni}|g` → różnica
+    P.forEach(q=>{if(!q.str)return;const A=segs[q.a>>1],B=segs[q.b>>1];
+      const r=[];q.gs.forEach((s,g)=>{const pa=A.pos.get(g)+off[q.a],pb=B.pos.get(g)+off[q.b];const d=q.oo*pa-pb;r.push([g,d])});q.r=r;if(r.every(x=>Math.abs(x[1])<1e-6)){q.on=0;return}
+      // na którym odcinku wyrównać: tam, gdzie linie nie wchodzą na sąsiadów
+      const bad=(E,e,f)=>{let n=0;const K=new Map(r);E.ord.forEach(m=>{if(K.has(m))return;const pm=E.pos.get(m);r.forEach(([g,d])=>{const p=E.pos.get(g),q0=p+f(d);if((q0-pm)*(p-pm)<0||Math.abs(q0-pm)<.99)n+=E.so.get(m)?1:.3})});return n};
+      const nb=bad(B,q.b,d=>d),na=bad(A,q.a,d=>-q.oo*d);q.on=nb<na||nb===na&&(B.n<A.n||B.n===A.n&&B.v.length>=A.v.length)?2:1;
+      {const e=q.on===2?q.b:q.a,E=q.on===2?B:A,f=q.on===2?(d=>d):(d=>-q.oo*d);for(let i=0;i<r.length;i++)for(let j=0;j<i;j++){const a=E.pos.get(r[i][0]),b=E.pos.get(r[j][0]);if((a-b)*(a+f(r[i][1])-b-f(r[j][1]))<0)fx[e]=1}if(bad(E,e,f))fx[e]=1}
+      r.forEach(([g,d])=>{const e=q.on===2?q.b:q.a,o=q.on===2?q.a:q.b,x=q.on===2?d:-q.oo*d;if(Math.abs(x)<1e-6)return;EZ.set(e+'|'+o+'|'+g,x);ez[e]=Math.max(ez[e],Math.abs(x))})});
+    const strP=new Set(P.filter(q=>q.str).map(q=>q.a*M+q.b));
+    // (kierunek „z powrotem” tą samą ulicą to ten sam rysunek – liczony i rysowany raz)
+    const sm=new Map(),same=TR.map((t,i)=>{if(!t)return i;const p=cs[i].id+'|'+gid[i]+'|'+cs[i].pale+'|',a=p+t.map(q=>q[0]*q[1]+(q[1]<0?-.5:.5)).join(),b=p+t.map(q=>-(q[0]*q[1]+(q[1]<0?-.5:.5))).reverse().join();const j=sm.get(a);if(j!==undefined)return j;sm.set(a,i);sm.set(b,i);return i});
+    segs.forEach(g=>{let l=0;for(let i=1;i<g.v.length;i++)l+=dist(g.v[i-1],g.v[i]);g.rl=l});
+    // złączenia w wierzchołku proste – do wygładzania osi
+    const jx=new Map();P.forEach(q=>{let o=jx.get(q.v);if(!o)jx.set(q.v,o=new Map());if(q.str){o.set(q.a,1);o.set(q.b,1)}});
+    return {RS,VX,VY,segs,TR,same,gid,root,sgn,off,ez,fx,EZ,P,strP,jx,M,cs,stat:{V:VX.length,seg:segs.length,pairs:P.length,res:P.filter(q=>q.on).length,ezm:Math.max(0,...ez)}}}
+
+  /* geometria dla skali k (j. mapy na px): punkty każdego przebiegu w px względem [ox,oy], tylko odcinki w oknie win (reszta – prosto między końcami) */
+  function parGeo(L,k,win,O){O=O||{};const W=PAR_W,{VX,VY,segs,M}=L,NS=segs.length;const ox=Math.round((win.x+win.w/2)*256)/256,oy=Math.round((win.y+win.h/2)*256)/256,PX=v=>(VX[v]-ox)/k,PY=v=>(VY[v]-oy)/k;
+    const LS=75,SM=O.smax||6,ND=15;
+    const inn=new Uint8Array(NS);segs.forEach((s,i)=>{const m=((s.n/2+SM)*W+160)*k;if((s.bb[2]>win.x-m&&s.bb[0]<win.x+win.w+m&&s.bb[3]>win.y-m&&s.bb[1]<win.y+win.h+m))inn[i]=1});
+    // oś odcinka: rzadsze punkty (≥3 px) i wygładzenie (promień rzędu połowy wiązki)
+    const G=new Array(NS),jp=new Map();
+    for(let i=0;i<NS;i++){if(!inn[i])continue;const v=segs[i].v,m=v.length,X=[PX(v[0])],Y=[PY(v[0])];let lx=X[0],ly=Y[0];
+      for(let j=1;j<m-1;j++){const x=PX(v[j]),y=PY(v[j]);if(Math.hypot(x-lx,y-ly)>=3){X.push(x);Y.push(y);lx=x;ly=y}}
+      const x=PX(v[m-1]),y=PY(v[m-1]);if(X.length>1&&Math.hypot(x-lx,y-ly)<1.5){X.pop();Y.pop()}X.push(x);Y.push(y);
+      G[i]={X,Y,X0:X.slice(),Y0:Y.slice(),n:X.length};
+      [[0,v[0]],[1,v[m-1]]].forEach(([e,u])=>{let J=jp.get(u);if(!J)jp.set(u,J={x:PX(u),y:PY(u),x0:PX(u),y0:PY(u),e:[]});J.e.push(2*i+e)})}
+    // wygładzanie: przeskoki Gaussa–Seidla (błona z kotwicą w danych), punkty wspólne odcinków liczone raz
+    const lam=segs.map(s=>4+Math.min(9,.6*s.n));
+    for(let it=0;it<10;it++){
+      for(let i=0;i<NS;i++){const g=G[i];if(!g)continue;const {X,Y,X0,Y0,n}=g,mu=lam[i]*lam[i];if(n<3)continue;
+        if(it===0){g.h=new Float64Array(n);for(let j=1;j<n;j++)g.h[j]=Math.max(.5,Math.hypot(X0[j]-X0[j-1],Y0[j]-Y0[j-1]))}
+        const h=g.h,f=j=>{const a=mu/h[j],b=mu/h[j+1],w=(h[j]+h[j+1])/2,s=a+b+w;X[j]=(X0[j]*w+X[j-1]*a+X[j+1]*b)/s;Y[j]=(Y0[j]*w+Y[j-1]*a+Y[j+1]*b)/s};
+        if(it&1)for(let j=n-2;j>0;j--)f(j);else for(let j=1;j<n-1;j++)f(j)}
+      jp.forEach((J,v)=>{const st=L.jx.get(v);if(!st||!st.size)return;let sx=0,sy=0,sw=0;
+        J.e.forEach(e=>{if(!st.has(e))return;const g=G[e>>1],n=g.n,a=e&1?n-2:1,mu=lam[e>>1]**2,h=Math.max(1,Math.hypot(g.X0[a]-J.x0,g.Y0[a]-J.y0)),w=segs[e>>1].w,c=w*mu/h,q=w*h/2;sx+=g.X[a]*c+J.x0*q;sy+=g.Y[a]*c+J.y0*q;sw+=c+q});
+        if(!sw)return;J.x=sx/sw;J.y=sy/sw;J.e.forEach(e=>{const g=G[e>>1],j=e&1?g.n-1:0;g.X[j]=J.x;g.Y[j]=J.y})})}
+    // przesunięcie wiązek: węzły co ~15 px
+    let N=0;for(let i=0;i<NS;i++){const g=G[i];if(!g)continue;const n=g.n,A=g.A=new Float64Array(n);for(let j=1;j<n;j++)A[j]=A[j-1]+Math.hypot(g.X[j]-g.X[j-1],g.Y[j]-g.Y[j-1]);g.L=A[n-1]||.01;g.q=Math.max(1,Math.round(g.L/ND));g.hh=Math.max(.5,g.L/g.q);g.b=N;N+=g.q+1}
+    const s=new Float64Array(N),lo=new Float64Array(N).fill(-SM),hi=new Float64Array(N).fill(SM),SR=new Float64Array(NS*2);
+    // sąsiednie równoległe wiązki: pary (węzeł, odcinek, odległość, miejsce)
+    const CN=[];if(O.coll!==0){const CS=40,gr=new Map();let nmax=1;
+      for(let i=0;i<NS;i++){const g=G[i];if(!g)continue;if(segs[i].n>nmax)nmax=segs[i].n;for(let j=1;j<g.n;j++){const x0=Math.floor(Math.min(g.X[j-1],g.X[j])/CS),x1=Math.floor(Math.max(g.X[j-1],g.X[j])/CS),y0=Math.floor(Math.min(g.Y[j-1],g.Y[j])/CS),y1=Math.floor(Math.max(g.Y[j-1],g.Y[j])/CS);
+        if((x1-x0+1)*(y1-y0+1)<=9){for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const q=x*65537+y;let l=gr.get(q);if(!l)gr.set(q,l=[]);l.push(i,j)}}
+        else{const st=Math.ceil(Math.hypot(g.X[j]-g.X[j-1],g.Y[j]-g.Y[j-1])/(CS*.4));let last=null;for(let t=0;t<=st;t++){const q=Math.floor((g.X[j-1]+(g.X[j]-g.X[j-1])*t/st)/CS)*65537+Math.floor((g.Y[j-1]+(g.Y[j]-g.Y[j-1])*t/st)/CS);if(q===last)continue;last=q;let l=gr.get(q);if(!l)gr.set(q,l=[]);l.push(i,j)}}}}
+      const bf=new Map();
+      for(let i=0;i<NS;i++){const g=G[i];if(!g||g.q<2)continue;const pf=new Map();let j=1;
+        for(let c=1;c<g.q;c++){const a=g.L*c/g.q;while(j<g.n-1&&g.A[j]<a)j++;const d=g.A[j]-g.A[j-1]||1,t=(a-g.A[j-1])/d,x=g.X[j-1]+(g.X[j]-g.X[j-1])*t,y=g.Y[j-1]+(g.Y[j]-g.Y[j-1])*t,tx=(g.X[j]-g.X[j-1])/d,ty=(g.Y[j]-g.Y[j-1])/d;
+          const R=((segs[i].n+nmax)/2+1)*W,r0=Math.ceil(R/CS),cx=Math.floor(x/CS),cy=Math.floor(y/CS);bf.clear();
+          for(let u=cx-r0;u<=cx+r0;u++)for(let w=cy-r0;w<=cy+r0;w++){const l=gr.get(u*65537+w);if(!l)continue;
+            for(let z=0;z<l.length;z+=2){const f=l[z];if(f===i)continue;const F=G[f],e=l[z+1],ax=F.X[e-1],ay=F.Y[e-1],bx=F.X[e]-ax,by=F.Y[e]-ay,l2=bx*bx+by*by;if(!l2)continue;let r=((x-ax)*bx+(y-ay)*by)/l2;const cl=r<0||r>1;r=r<0?0:r>1?1:r;
+              const qx=ax+bx*r-x,qy=ay+by*r-y,dd=qx*qx+qy*qy,RR=((segs[i].n+segs[f].n)/2+1)*W;if(dd>RR*RR)continue;const o=bf.get(f);if(o&&o[0]<=dd)continue;
+              bf.set(f,[dd,e,r,cl&&(e===1&&r===0||e===F.n-1&&r===1),(tx*bx+ty*by)/Math.sqrt(l2),qx*ty-qy*tx])}}
+          bf.forEach((o,f)=>{if(o[3]||Math.abs(o[4])<.8)return;const F=G[f],ar=F.A[o[1]-1]+(F.A[o[1]]-F.A[o[1]-1])*o[2];let l=pf.get(f);if(!l)pf.set(f,l=[]);l.push([g.b+c,o[5]/W,Math.sign(o[4]),F.b,ar/F.L*F.q,F.q])})}
+        pf.forEach((l,f)=>{const A=segs[i],B=segs[f],m=l.length,sd=new Int8Array(m),H=(A.n+B.n)/2,T=Math.max(.6,H*.5);
+          // strona sąsiada wzdłuż odcinka: zmienia się tylko przy wyraźnym przejściu na drugą stronę (prawdziwe skrzyżowanie), drobne przeplatanie osi – jedna strona
+          const R=[];let c=0;l.forEach((q,j)=>{const z=Math.abs(q[1])>=T?Math.sign(q[1]):0;if(z&&z!==c){R.push([j,z]);c=z}});
+          if(!R.length){let a=0;l.forEach(q=>a+=q[1]);R.push([0,a>=0?1:-1])}
+          for(let r=1;r<R.length;r++){let j=R[r][0];while(j>R[r-1][0]&&l[j-1][1]*R[r][1]>0)j--;R[r][0]=j}R[0][0]=0;
+          for(let r=1;r<R.length;){const e=r+1<R.length?R[r+1][0]:m;if(e-R[r][0]<4&&m-(e-R[r][0])>=4){R.splice(r,r+1<R.length?2:1)}else r++}
+          if(R.length>1&&R[1][0]<4&&m-R[1][0]>=4){R[1][0]=0;R.shift()}
+          R.forEach(([j,z],r)=>{const e=r+1<R.length?R[r+1][0]:m;for(let x=j;x<e;x++)sd[x]=r&&x-j<1||r+1<R.length&&e-x<=1?0:z});
+          l.forEach((q,x)=>{const sdx=sd[x];if(sdx)CN.push([q[0],q[1],q[2],q[3],q[4],q[5],sdx,(sdx>0?A.pl:-A.pr)+(q[2]*sdx>0?-B.pr:B.pl),B.w/(A.w+B.w)])})})}}
+    // rozwiązanie: rzadkie układy Gaussa–Seidla; końce odcinków wspólne przez korzeń złączenia
+    const act=[];for(let i=0;i<NS;i++)if(G[i])act.push(i);const RN=new Float64Array(NS*2),RD=new Float64Array(NS*2);
+    const OI=O.outer||(CN.length?8:1),II=O.inner||(CN.length?6:24);
+    for(let ot=0;ot<OI;ot++){
+      if(CN.length&&ot){lo.fill(-SM);hi.fill(SM);for(const q of CN){const c=Math.min(q[5]-1,Math.floor(q[4])),t=q[4]-c,sf=s[q[3]+c]*(1-t)+s[q[3]+c+1]*t,rel=q[1]+q[2]*sf-s[q[0]];if(rel*q[6]<=0&&Math.abs(q[1])<q[7]*.5&&Math.abs(rel)>.5)continue;
+          const sl=(rel*q[6]-q[7])*q[8];if(q[6]>0){const b=s[q[0]]+sl;if(b<hi[q[0]])hi[q[0]]=b}else{const b=s[q[0]]-sl;if(b>lo[q[0]])lo[q[0]]=b}}
+        for(let i=0;i<N;i++)if(lo[i]>hi[i])lo[i]=hi[i]=(lo[i]+hi[i])/2}
+      for(let it=0;it<II;it++){RN.fill(0);RD.fill(0);
+        for(const i of act){const g=G[i],b=g.b,q=g.q,ea=2*i,eb=ea+1,al=LS*LS/g.hh,gh=g.hh,w=segs[i].w;
+          s[b]=L.sgn[ea]*SR[L.root[ea]]+L.off[ea];s[b+q]=L.sgn[eb]*SR[L.root[eb]]+L.off[eb];
+          const up=j=>{let z=al*(s[j-1]+s[j+1])/(2*al+gh);s[j]=z<lo[j]?lo[j]:z>hi[j]?hi[j]:z};
+          for(let j=b+1;j<b+q;j++)up(j);for(let j=b+q-1;j>b;j--)up(j);
+          const D=al+gh/2;let r=L.root[ea];RN[r]+=w*L.sgn[ea]*(al*s[b+1]-D*L.off[ea]);RD[r]+=w*D;r=L.root[eb];RN[r]+=w*L.sgn[eb]*(al*s[b+q-1]-D*L.off[eb]);RD[r]+=w*D}
+        for(const i of act)for(const e of [2*i,2*i+1])if(L.root[e]===e||RD[L.root[e]]){const r=L.root[e];if(RD[r]){SR[r]+=1.0*(RN[r]/RD[r]-SR[r]);RD[r]=0}}}}
+    for(const i of act){const g=G[i];s[g.b]=L.sgn[2*i]*SR[L.root[2*i]]+L.off[2*i];s[g.b+g.q]=L.sgn[2*i+1]*SR[L.root[2*i+1]]+L.off[2*i+1];
+      const n=g.n,D=g.D=new Float64Array(n);for(let j=0;j<n;j++){const a=g.A[j]/g.L*g.q,c=Math.min(g.q-1,Math.floor(a)),t=a-c;D[j]=s[g.b+c]*(1-t)+s[g.b+c+1]*t}
+      const ea=L.ez[2*i],eb=L.ez[2*i+1],mx=g.L*(ea&&eb?.5:1);const el=(z,e)=>z?Math.min(mx,L.fx[e]?Math.max(12,2.6*W*z):Math.max(20,8*W*z)):0;g.ea=el(ea,2*i);g.eb=el(eb,2*i+1)}
+    const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+    // przebiegi
+    const ph=L.TR.map(()=>0),raw=L.TR.map(()=>null),out=L.TR.map((t,ci)=>{if(!t||L.same[ci]!==ci)return null;const gg=L.gid[ci];let res=null;let X=[],Y=[],D=[];
+      const flush=()=>{if(X.length>1){const R=offRun(X,Y,D);res=res?joinRuns(res,R):R}else if(X.length&&res)res.push([X[0],Y[0]]);X=[];Y=[];D=[]};
+      let any=false,rl=0;
+      for(let i=0;i<t.length;i++){const [e,o]=t[i];
+        if(!inn[e]){if(any){flush();const v=segs[e].v,u=o>0?v[v.length-1]:v[0];if(res)res.push([PX(u),PY(u),1]);res&&(res.gap=1)}else rl+=segs[e].rl/k;continue}
+        if(!any){any=true;ph[ci]=rl}const g=G[e],n=g.n,p=segs[e].pos.get(gg),en=2*e+(o>0?0:1),ex=2*e+(o>0?1:0);
+        let da=0,db=0,con=false;
+        if(i>0&&inn[t[i-1][0]]){const [e2,o2]=t[i-1],x2=2*e2+(o2>0?1:0);con=x2!==en&&L.strP.has(x2<en?x2*M+en:en*M+x2);if(con)da=L.EZ.get(en+'|'+x2+'|'+gg)||0;else if(x2===en)con=false}
+        if(i<t.length-1){const [e2,o2]=t[i+1],x2=2*e2+(o2>0?0:1);db=L.EZ.get(ex+'|'+x2+'|'+gg)||0}
+        if(!con)flush();
+        const la=o>0?g.ea:g.eb,lb=o>0?g.eb:g.ea;
+        for(let q=0;q<n;q++){const j=o>0?q:n-1-q,a=o>0?g.A[j]:g.L-g.A[j];let d=p+g.D[j];if(da&&a<la)d+=da*(1-sm(a/la));if(db&&g.L-a<lb)d+=db*(1-sm((g.L-a)/lb));d*=o*W;
+          if(q===0&&con&&X.length){D[D.length-1]=(D[D.length-1]+d)/2;continue}X.push(g.X[j]);Y.push(g.Y[j]);D.push(d)}
+        // (wyrównanie potrzebuje gęstszych punktów, gdy odcinek ma długie boki – dokładane niżej w offRun)
+      }
+      flush();if(!res||res.length<2)return null;raw[ci]=res;return thin(res)});
+    return {ox,oy,k,out,ph,raw,N,cn:CN.length,G}}
+  /* rysunek (atrybut d): linie jednego koloru w tym samym miejscu wiązki tylko raz (30 linii autobusowych = jedna kreska, nie 30 jedna na drugiej), bez części poza oknem;
+     kolejność ord – od wierzchu (kawałek rysuje linia leżąca najwyżej). Linie przerywane: osobny kawałek z własną fazą kresek, reszta – jeden napis na przebieg */
+  function parStr(L,r,ord){const sets=[new Map(),new Map()],R=r.raw.map(()=>null);const f2=x=>Math.round(x*100)/100;
+    ord.forEach(ci=>{const P=r.raw[ci];if(!P)return;const c=L.cs[ci],g=L.gid[ci],pl=c.pale?1:0;let S=sets[pl].get(g);if(!S)sets[pl].set(g,S=new Set());const S0=pl?sets[0].get(g):null;
+      const o=[];let cur=null,a=0,a0=0;const end=()=>{if(cur){const t=thin(cur);let d='M'+f2(t[0])+','+f2(t[1])+'L';for(let i=2;i<t.length;i+=2)d+=(i>2?' ':'')+f2(t[i])+','+f2(t[i+1]);o.push([d,a0]);cur=null}};
+      for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy);if(A[2]||B[2]){end();a+=l;continue}if(l<.01)continue;
+        const k=((Math.round((A[0]+B[0])*8)+262144)*524288+Math.round((A[1]+B[1])*8)+262144)*8192+Math.min(4095,Math.round(l*8))*2+(dx*dy>0?1:0);
+        if(S.has(k)||S0&&S0.has(k)){end();a+=l;continue}S.add(k);if(!cur){cur=[A];a0=a}cur.push(B);a+=l}
+      end();if(o.length)R[ci]=c.ds?o.map(q=>[q[0],(((-r.ph[ci]-q[1])%7+7)%7).toFixed(1)]):o.map(q=>q[0]).join('')});return R}
+  /* punkty na prostych pominięte (błąd < 0,02 px), wynik: płaska tablica */
+  function thin(P){const n=P.length,O=[P[0][0],P[0][1]];let a=0;for(let i=2;i<=n;i++){const A=P[a],B=P[i];let ok=i<n&&i-a<14;if(ok){const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy);if(l<1e-6)ok=false;else for(let j=a+1;j<i;j++){const ex=P[j][0]-A[0],ey=P[j][1]-A[1],t=ex*dx+ey*dy;if(Math.abs(ex*dy-ey*dx)>.02*l||t<0||t>l*l){ok=false;break}}}
+      if(!ok){a=i-1;O.push(P[a][0],P[a][1])}}
+    return Float32Array.from(O)}
+  /* linia równoległa do osi (X,Y) w odległości D[i]: naroża wewnętrzne – przecięcie boków, zewnętrzne ostre – łuk; pętle po wewnętrznej stronie ciasnych łuków wycięte */
+  function offRun(X0,Y0,D0){
+    // boki dłuższe niż 12 px, na których przesunięcie się zmienia – podzielone
+    let X=[],Y=[],D=[];for(let i=0;i<X0.length;i++){if(i){const l=Math.hypot(X0[i]-X0[i-1],Y0[i]-Y0[i-1]);if(l<.02){D[D.length-1]=D0[i];continue}}X.push(X0[i]);Y.push(Y0[i]);D.push(D0[i])}
+    const n=X.length;if(n<2)return X.map((x,i)=>[x,Y[i]]);const Q=[],I=[];const put=(x,y,i)=>{Q.push([x,y]);I.push(i)};
+    let ux=X[1]-X[0],uy=Y[1]-Y[0],l=Math.hypot(ux,uy);ux/=l;uy/=l;put(X[0]+uy*D[0],Y[0]-ux*D[0],0);
+    for(let i=1;i<n-1;i++){let vx=X[i+1]-X[i],vy=Y[i+1]-Y[i],m=Math.hypot(vx,vy);vx/=m;vy/=m;const d=D[i],c=ux*vx+uy*vy,s=ux*vy-uy*vx;   // (s>0: skręt w prawo na ekranie; d>0: lewa strona)
+      if(Math.abs(d)<.01){put(X[i],Y[i],i)}
+      else{const outer=d*s>0;
+        if(c>.9||(!outer&&c>-.8)){const nx=uy+vy,ny=-(ux+vx),q=d/(1+c);put(X[i]+nx*q,Y[i]+ny*q,i)}
+        else if(outer){const a0=Math.atan2(-ux*Math.sign(d),uy*Math.sign(d)),da=Math.atan2(s,c),k=Math.max(1,Math.ceil(Math.abs(da)/.3)),r=Math.abs(d);for(let z=0;z<=k;z++){const a=a0+da*z/k;put(X[i]+Math.cos(a)*r,Y[i]+Math.sin(a)*r,i)}}
+        else{put(X[i]+uy*d,Y[i]-ux*d,i);put(X[i]+vy*d,Y[i]-vx*d,i)}}
+      ux=vx;uy=vy}
+    put(X[n-1]+uy*D[n-1],Y[n-1]-ux*D[n-1],n-1);
+    // boki biegnące wstecz → wycięcie pętli w miejscu przecięcia
+    const bad=j=>{const a=I[j],b=I[j+1];if(a===b)return false;const dx=X[b]-X[a],dy=Y[b]-Y[a];return (Q[j+1][0]-Q[j][0])*dx+(Q[j+1][1]-Q[j][1])*dy<0};
+    let R=null;
+    for(let j=0;j<Q.length-1;j++){if(!bad(j)){continue}
+      if(!R){R=[];for(let z=0;z<=j;z++)R.push(Q[z])}
+      let e=j+1;while(e<Q.length-1&&bad(e))e++;
+      // przecięcie wcześniejszego boku wyniku z dalszym bokiem
+      const mxd=Math.abs(D[I[j]])*4+20;let best=null,la=0;
+      for(let a=R.length-1;a>0&&la<mxd&&!best;a--){const A=R[a-1],B=R[a];let lb=0;
+        for(let b=e;b<Q.length-1&&lb<mxd;b++){const x=isect(A,B,Q[b],Q[b+1]);if(x){best=[a,b,x];break}lb+=Math.hypot(Q[b+1][0]-Q[b][0],Q[b+1][1]-Q[b][1])}
+        la+=Math.hypot(A[0]-B[0],A[1]-B[1])}
+      if(best){R.length=best[0];R.push(best[2]);for(let z=best[1]+1;z<Q.length;z++)R.push(Q[z]);
+        // dalszy ciąg od boku best[1]
+        Q.splice(0,Q.length,...R);const ni=I.slice(best[1]+1);I.length=best[0];I.push(ni.length?ni[0]:n-1);for(const q of ni)I.push(q);j=best[0]-1;R=null;continue}
+      // bez przecięcia: punkty wstecz pominięte
+      const z0=j+1;Q.splice(z0,e-j-(e===Q.length-1?1:0));I.splice(z0,e-j-(e===I.length-1?1:0));R=null;if(z0>=Q.length-1)break}
+    return Q}
+  function isect(a,b,c,d){const rx=b[0]-a[0],ry=b[1]-a[1],sx=d[0]-c[0],sy=d[1]-c[1],q=rx*sy-ry*sx;if(Math.abs(q)<1e-12)return null;const t=((c[0]-a[0])*sy-(c[1]-a[1])*sx)/q,u=((c[0]-a[0])*ry-(c[1]-a[1])*rx)/q;return t>=0&&t<=1&&u>=0&&u<=1?[a[0]+rx*t,a[1]+ry*t]:null}
+  /* połączenie dwóch części przebiegu na ostrym zakręcie: w przecięciu ich (przedłużonych) linii */
+  function joinRuns(A,B){const a=A[A.length-1],b=B[0],gap=Math.hypot(a[0]-b[0],a[1]-b[1]);if(A.gap){B.forEach(q=>A.push(q));A.gap=0;return A}
+    if(gap<.05){for(let i=1;i<B.length;i++)A.push(B[i]);return A}
+    const E=gap*2+6,R=gap*2+12;let x=null,bs=1e9;
+    const a1=A[A.length-2]||a,b1=B[1]||b,la=Math.hypot(a[0]-a1[0],a[1]-a1[1])||1,lb=Math.hypot(b[0]-b1[0],b[1]-b1[1])||1;
+    const ae=[a[0]+(a[0]-a1[0])/la*E,a[1]+(a[1]-a1[1])/la*E],be=[b[0]+(b[0]-b1[0])/lb*E,b[1]+(b[1]-b1[1])/lb*E];
+    const TA=A.concat([ae]),TB=[be].concat(B);let da=-E;
+    for(let i=TA.length-1;i>0&&da<R;i--){let db=-E;for(let j=1;j<TB.length&&db<R;j++){const q=isect(TA[i-1],TA[i],TB[j-1],TB[j]);if(q){const c=Math.abs(da)+Math.abs(db)*1.0;const cc=Math.hypot(q[0]-(a[0]+b[0])/2,q[1]-(a[1]+b[1])/2);if(cc<bs){bs=cc;x=[i,j,q]}}db+=Math.hypot(TB[j][0]-TB[j-1][0],TB[j][1]-TB[j-1][1])}
+      da+=Math.hypot(TA[i][0]-TA[i-1][0],TA[i][1]-TA[i-1][1])}
+    if(x&&bs<gap*2.5+6){A.length=Math.min(A.length,x[0]);A.push(x[2]);for(let j=x[1];j<TB.length;j++)A.push(TB[j]);return A}
+    B.forEach(q=>A.push(q));return A}
+  /* układ zależy od powiększenia (promień łączenia sąsiednich ulic w jedną wiązkę ≤ 6 px) – poziomy liczone raz, gdy są potrzebne */
+  const RSL=[.42,.67,1.08,1.7,2.75,4.4,7];
+  const level=(k,cur)=>{const f=q=>{const i=RSL.findIndex(r=>q<=r/6);return i<0?RSL.length-1:i},l=f(k);return cur!=null&&cur!==l&&(f(k*1.06)===cur||f(k/1.06)===cur)?cur:l};
+  /* (kolejność rysowania od spodu: blade odnogi, potem według rodzaju – tramwaje i pociągi na wierzchu) */
+  const zord=cs=>cs.map((_,i)=>i).sort((a,b)=>cs[b].pale-cs[a].pale||cs[b].o-cs[a].o||a-b);
+  const make=cs=>{const LY=[],ord=zord(cs).reverse();return {has:lv=>!!LY[lv],same:null,geo(k,win,cur){const lv=level(k,cur),L=LY[lv]||(LY[lv]=parLayout(cs,RSL[lv])),t=performance.now(),r=parGeo(L,k,win),str=parStr(L,r,ord);
+    return {ox:r.ox,oy:r.oy,k,win,lv,ms:performance.now()-t,out:r.out,same:L.same,str,n:r.N,_G:r.G}}}};
+  return {make,zord,level,parLayout,parGeo}}
+const PARC=parCore(PAR_W);
+const PAR_O={rail:0,tram:1,trol:2,bus:3,repl:3,night:4},PAR_F=new WeakMap();
+const parFlat=c=>{let f=PAR_F.get(c);if(!f){f=new Float64Array(c.length*2);c.forEach((p,i)=>{f[2*i]=p[0];f[2*i+1]=p[1]});PAR_F.set(c,f)}return f};
+/* przebiegi do ułożenia obok siebie: trasy podstawowe, blade odnogi wariantów i wybrane warianty zaznaczonych linii (jedna linia z wybranym wariantem lub kierunkiem – zwykły rysunek w #mapHL) */
+function parCourses(){const C=[];curVariants().sort((a,b)=>NUM_COL.compare(a.r.n,b.r.n)).forEach(vs=>{const r=vs.r,M=MAP.data.routes[vs.id];if(!M||!r||r.t==='night'&&!MAP.night)return;
+    const add=(src,pale)=>{if(src&&src.length>1)C.push({id:vs.id,r,src,pale:pale?1:0,g:lineColor(r)+(r.t==='night'?'|n':''),m:r.t==='rail'||r.cat==='metro'?0:r.cat==='cable'||r.cat==='ferry'?2:1,o:PAR_O[r.t]??3,ds:r.t==='night'?1:0})};
+    if(vs.main){M.g.forEach(c=>add(c));if(!hideVar)(M.v||[]).forEach((c,vi)=>{if(!depPiece(M,vi))add(c,1)})}
+    else if(MAP.hl.size>1&&vs.l!=='run')vs.es.forEach(e=>add(e.g))});return C}
+/* układ zaznaczonych linii zgodny z mapą: nowy, gdy zmieniły się linie, ich warianty albo kolory; na koniec geometria dla bieżącego widoku */
+function parSync(){const U=document.getElementById('mapLinesU'),G=document.getElementById('mapLines');if(!G||!U||!MAP.vb||!MAP.data)return;
+  const C=MAP.hl.size&&MAP.drawn==='geo'&&MAP.view!=='schema'?parCourses():[],P=MAP.par;
+  if(P&&P.host===G&&P.C.length===C.length&&C.every((c,i)=>{const q=P.C[i];return q.src===c.src&&q.g===c.g&&q.pale===c.pale&&q.id===c.id})){updatePar(!MAP.cmt);return}
+  G.replaceChildren();U.replaceChildren();MAP.par=null;if(!C.length)return;
+  const cs=C.map(c=>({id:c.id,c:parFlat(c.src),g:c.g,m:c.m,o:c.o,pale:c.pale,ds:c.ds}));
+  MAP.par={no:MAP.parNo=(MAP.parNo||0)+1,C,cs,E:PARC.make(cs),host:G,under:U,el:null,G:null,ms:0};updatePar(true)}
+/* geometria dla bieżącej skali: w spoczynku dokładnie dla niej, w trakcie gestu co kilka procent zmiany skali (między przeliczeniami grupa skaluje się razem z kreskami);
+   w głównym wątku tylko pierwsze liczenie po zaznaczeniu i małe zestawy – duże oraz układ dla nowego poziomu powiększenia w wątku roboczym (także na koniec gestu) */
+function parWin(){const v=MAP.vb;return {x:v.x-v.w*.6,y:v.y-v.h*.6,w:v.w*2.2,h:v.h*2.2}}
+function parOk(P,k,tol){const G=P.G,v=MAP.vb;if(!G)return false;const w=G.win,mx=v.w*.04,my=v.h*.04;return v.x-mx>=w.x&&v.y-my>=w.y&&v.x+v.w+mx<=w.x+w.w&&v.y+v.h+my<=w.y+w.h&&Math.abs(k/G.k-1)<tol}
+function updatePar(rest){const P=MAP.par;if(!P||!MAP.vb||MAP.view==='schema'||MAP.drawn!=='geo')return;const k=unitsPerPx(),G=P.G,far=!!G&&(P.ms>6||!P.E.has(PARC.level(k,G.lv)));if(!(k>0&&k<1e6))return;   /* (mapa schowana – bez wymiarów) */
+  if(parOk(P,k,rest?2e-4:far?.015:.05)||far&&parAsk(P,k))return;
+  const R=P.E.geo(k,parWin(),G?G.lv:null);P.ms=R.ms;parDraw(P,R)}
+/* wątek roboczy: jedno zapytanie naraz, po odpowiedzi następne dla skali, która jest już na ekranie; po zatrzymaniu gestu – aż geometria będzie dokładna dla widoku
+   (gdy linie się przy tym przesunęły – przystanki i nazwy rysowane od nowa na nich) */
+let PAR_WK=null;
+function parAsk(P,k){if(PAR_WK===false)return false;
+  if(!PAR_WK){try{const src='const C=('+parCore.toString()+')('+PAR_W+');let E=null,no=0;onmessage=e=>{const m=e.data;if(m.cs){E=C.make(m.cs);no=m.no;return}if(!E||m.no!==no){postMessage({no:m.no});return}const R=E.geo(m.k,m.win,m.lv);delete R._G;postMessage({no,R},R.out.filter(Boolean).map(a=>a.buffer))}';
+      PAR_WK={w:new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'}))),no:0,busy:0};
+      PAR_WK.w.onmessage=e=>{PAR_WK.busy=0;const q=MAP.par,R=e.data.R;if(!q||!q.host.isConnected||!MAP.vb)return;const rest=!MAP.cmt;
+        if(R&&e.data.no===q.no&&!(rest&&parOk(q,unitsPerPx(),2e-4))){const G=q.G,mv=!G||G.lv!==R.lv||Math.abs(R.k/G.k-1)>.02;parDraw(q,R);if(rest&&parOk(q,unitsPerPx(),2e-4)){if(mv||q.lbl)renderLabels();q.lbl=false;return}q.lbl=q.lbl||mv}
+        updatePar(rest)};
+      PAR_WK.w.onerror=()=>{PAR_WK=false;updatePar(!MAP.cmt)}}catch(e){PAR_WK=false;return false}}
+  if(PAR_WK.busy&&performance.now()-PAR_WK.busy<3000)return true;
+  if(PAR_WK.no!==P.no){PAR_WK.no=P.no;PAR_WK.w.postMessage({no:P.no,cs:P.cs})}
+  PAR_WK.busy=performance.now();PAR_WK.w.postMessage({no:P.no,k,lv:P.G?P.G.lv:null,win:parWin()});return true}
+/* rysunek: linie pełne nad odnogami; pod wiązką kopie o 0,8 px szersze, żeby na styku dwóch linii (wygładzanie krawędzi) nie prześwitywało tło – widać je tylko na zewnętrznych brzegach */
+function parDraw(P,R){P.G=R;P.np=null;const ns='http://www.w3.org/2000/svg',tr=`translate(${R.ox} ${R.oy}) scale(${R.k})`;P.host.setAttribute('transform',tr);P.under.setAttribute('transform',tr);
+  if(!P.el){P.el=[];const multi=new Set(P.C.filter(c=>!c.pale).map(c=>c.g)).size>1;
+    PARC.zord(P.cs).forEach(i=>{const c=P.C[i],e=document.createElementNS(ns,'path'),t=document.createElementNS(ns,'title');
+      e.dataset.id=c.id;e.setAttribute('class',c.pale?'on pale':'on');e.style.stroke=lineColor(c.r);if(c.ds)e.setAttribute('stroke-dasharray','4 3');t.textContent=c.r.n+': '+c.r.ends.join(' – ');e.append(t);P.host.append(e);
+      let u=null;if(multi&&!c.pale&&!c.ds){u=document.createElementNS(ns,'path');u.style.stroke=lineColor(c.r);P.under.append(u)}P.el[i]=[[e],u]})}
+  P.el.forEach(([es,u],i)=>{const s=R.str[i];if(!P.C[i].ds){const d=s||'';if(es[0].getAttribute('d')!==d){es[0].setAttribute('d',d);if(u)u.setAttribute('d',d)}return}
+    const l=s||[];while(es.length<l.length){const e=es[0].cloneNode(true);es[es.length-1].after(e);es.push(e)}es.forEach((e,j)=>{e.setAttribute('d',l[j]?l[j][0]:'');if(l[j])e.setAttribute('stroke-dashoffset',l[j][1])})})}
+/* najbliższy punkt narysowanej linii id (j. mapy): [x, y, odległość², kierunek] albo null */
+function parNear(id,x,y,lim){const P=MAP.par,R=P&&P.G;if(!R)return null;
+  if(!P.np){P.np=new Map();P.C.forEach((c,i)=>{const a=R.same[i]===i&&R.out[i];if(!a)return;const bb=[];for(let s=0;s<a.length/2-1;s+=16){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let j=s;j<=Math.min(a.length/2-1,s+16);j++){const X=a[2*j],Y=a[2*j+1];if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}bb.push(x0,y0,x1,y1)}
+      let l=P.np.get(c.id);if(!l)P.np.set(c.id,l=[]);l.push([a,bb])})}
+  const X=(x-R.ox)/R.k,Y=(y-R.oy)/R.k;let r=lim/R.k,b=null;
+  (P.np.get(id)||[]).forEach(([a,bb])=>{for(let q=0;q<bb.length;q+=4){if(X<bb[q]-r||Y<bb[q+1]-r||X>bb[q+2]+r||Y>bb[q+3]+r)continue;const s=q*4;
+      for(let j=s;j<Math.min(a.length/2-1,s+16);j++){const ax=a[2*j],ay=a[2*j+1],dx=a[2*j+2]-ax,dy=a[2*j+3]-ay,l=dx*dx+dy*dy;let t=l?((X-ax)*dx+(Y-ay)*dy)/l:0;t=t<0?0:t>1?1:t;const px=ax+t*dx,py=ay+t*dy,d=Math.hypot(px-X,py-Y);if(d<r){r=d;b=[px,py,dx,dy]}}}});
+  return b?[R.ox+b[0]*R.k,R.oy+b[1]*R.k,(r*R.k)**2,[b[2],b[3]]]:null}
 // (the map kept to the area of the city's lines: not zoomed out much further than all of them, its middle inside them)
 function clampVB(){const v=MAP.vb,B=MAP.base;if(!v||!B||!B.w||!B.h)return;const mw=B.w*1.5,mh=B.h*1.5;let cx=v.x+v.w/2,cy=v.y+v.h/2;
   if(v.w>mw&&v.h>mh){const k=Math.max(mw/v.w,mh/v.h);v.w*=k;v.h*=k}
@@ -4755,7 +4883,7 @@ function clampVB(){const v=MAP.vb,B=MAP.base;if(!v||!B||!B.w||!B.h)return;const 
    rysuje od nowa CAŁE polilinie zaznaczonych linii (32 linie przez całe miasto, ~50 tys. punktów, linie nocne przerywane – kreski liczone na
    całej długości, setki tysięcy px przy przybliżeniu). Teraz polilinie dłuższe niż kilkaset punktów dostają tylko fragment w oknie 3×3 widoku
    (od punktu przed wejściem w okno do punktu za wyjściem); okno liczone na nowo, gdy widok zbliży się do jego brzegu albo przy dużym przybliżeniu.
-   Pełne punkty zostają w CLIP.src (WeakMap); zmiana `points` przez inne funkcje (updatePar, parUnder, rysowanie linii) – wykrywana obserwatorem.
+   Pełne punkty zostają w CLIP.src (WeakMap); zmiana `points` przez inne funkcje – wykrywana obserwatorem. (Linie obok siebie mają od razu tylko punkty z okna – parGeo.)
    Przesunięcie kresek: stroke-dashoffset = długość pominiętego początku (kreski się nie przesuwają przy nowym oknie) */
 const CLIP={src:new WeakMap(),win:null,dirty:true,raf:0,MIN:300};
 function clipParse(str){const a=str.trim().split(/[\s,]+/),n=a.length>>1,f=new Float64Array(n*2);for(let i=0;i<n*2;i++)f[i]=+a[i];return f}
@@ -4763,7 +4891,7 @@ function clipLines(force){const v=MAP.vb;if(!v||MAP.view==='schema')return;const
   const inside=W&&v.x>=W.x+v.w*.15&&v.y>=W.y+v.h*.15&&v.x+v.w<=W.x+W.w-v.w*.15&&v.y+v.h<=W.y+W.h-v.h*.15&&W.w<v.w*4;
   if(inside&&!force&&!CLIP.dirty)return;CLIP.dirty=false;
   const win=(inside&&!force)?W:{x:v.x-v.w*.6,y:v.y-v.h*.6,w:v.w*2.2,h:v.h*2.2};CLIP.win=win;const x0=win.x,y0=win.y,x1=win.x+win.w,y1=win.y+win.h,k=unitsPerPx();
-  document.querySelectorAll('#mapLines polyline.on,#mapLinesU polyline,#mapHL polyline').forEach(pl=>{let e=CLIP.src.get(pl);const cur=pl.getAttribute('points')||'';
+  document.querySelectorAll('#mapHL polyline').forEach(pl=>{let e=CLIP.src.get(pl);const cur=pl.getAttribute('points')||'';
     if(!e||cur!==e.out){if(cur.length<CLIP.MIN*12){if(e)CLIP.src.delete(pl);return}e={str:cur,f:clipParse(cur),out:null};CLIP.src.set(pl,e)}
     const f=e.f,n=f.length>>1;let a=-1,b=-1;
     for(let i=0;i<n;i++){const x=f[2*i],y=f[2*i+1];if(x>=x0&&x<=x1&&y>=y0&&y<=y1){if(a<0)a=i;b=i}
@@ -4774,7 +4902,7 @@ function clipLines(force){const v=MAP.vb;if(!v||MAP.view==='schema')return;const
     if(pl.hasAttribute('stroke-dasharray')||e.dash){let L=0;for(let i=1;i<=Math.max(0,a);i++)L+=Math.hypot(f[2*i]-f[2*i-2],f[2*i+1]-f[2*i-1]);e.dash=1;pl.style.strokeDashoffset=a>0?(-L/k).toFixed(1)+'px':''}});
   CLIP.obs&&CLIP.obs.takeRecords()}
 function clipSoon(){if(!CLIP.raf)CLIP.raf=requestAnimationFrame(()=>{CLIP.raf=0;clipLines()})}
-CLIP.obs=new MutationObserver(()=>{CLIP.dirty=true;clipSoon()});
+CLIP.obs=new MutationObserver(m=>{if(!m.some(x=>{const g=x.target.closest&&x.target.closest('g[id]');return !g||g.id!=='mapLines'&&g.id!=='mapLinesU'}))return;CLIP.dirty=true;clipSoon()});
 setTimeout(()=>{const svg=document.getElementById('mapSvg');if(svg)CLIP.obs.observe(svg,{subtree:true,childList:true,attributes:true,attributeFilter:['points']})},0);
 /* prostokąt dotkniętego przystanku (px wokół punktu przystanku): w poprzek wiązki, przez rzuty na wszystkie zaznaczone linie; bb – ramka na ekranie */
 function stopRect(it,k,ra){const rc=Math.cos(ra||0),rs=Math.sin(ra||0),Q=it.pp.map(p=>{const a=(p[0]-it.X)/k,b=(p[1]-it.Y)/k;return [a*rc-b*rs,a*rs+b*rc]});
@@ -4790,7 +4918,7 @@ function applyVB(){clearTimeout(MAP.cmt);MAP.cmt=0;clampVB();
      tylko dla MAP.vb – na brzegu mapy linia bez przystanków, aż do przesunięcia) */
   {const [W,H]=mapSvgWH(),q=MAP.vb;if(q&&W>20&&H>20){const k=Math.max(q.w/W,q.h/H),w=W*k,h=H*k;if(Math.abs(w-q.w)>q.w*1e-6||Math.abs(h-q.h)>q.h*1e-6)MAP.vb={x:q.x-(w-q.w)/2,y:q.y-(h-q.h)/2,w,h}}}
   const v=MAP.vb;MAP.vbC={...v};const svg=document.getElementById('mapSvg'),cv=document.getElementById('mapBase');
-  svg.style.transform=cv.style.transform='';svg.classList.remove('zooming');svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};meArrow();drawBase();MAP.vbB={...v};updatePar();clipLines();
+  svg.style.transform=cv.style.transform='';svg.classList.remove('zooming');svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);MAP.vbS={...v};meArrow();drawBase();MAP.vbB={...v};updatePar(true);clipLines();
   // the vehicles at their size for the new view at once (not after the labels, a moment later: they would jump)
   if(typeof VEH!=='undefined'&&VEH.on)drawVehs();if(typeof RUN!=='undefined'&&RUN.d)drawVeh();
   /* (przystanki i nazwy liczone dla widoku z chwili rysowania: widok zmieniony bez renderLabels – przesunięcie, dopasowanie, śledzenie
@@ -5377,11 +5505,7 @@ function applyHL(){if(MAP.drawn==='geo'&&!applyHL.in&&mapCropSync()){applyHL.in=
   svg.querySelectorAll('#schLines path.bun,#schOver path.bun').forEach(pl=>pl.classList.toggle('dim',any));
   svg.querySelectorAll('#schLab .bl').forEach(t=>t.classList.toggle('dim',any&&!t.dataset.ids.split(' ').some(i=>MAP.hl.has(i))));
   const sg=svg.querySelector('#schLines');if(sg)svg.querySelectorAll('#schLines path.on').forEach(pl=>sg.appendChild(pl));
-  /* (punkty przebiegu wpisywane dopiero zaznaczonej linii – pozostałych (setki, w sumie kilka MB) i tak nie widać) */
-  svg.querySelectorAll('#mapLines polyline').forEach(pl=>{const on=MAP.hl.has(pl.dataset.id);if(on&&!pl._pt){const M=MAP.data.routes[pl.dataset.id],c=M&&(pl.dataset.ci!=null?M.g[+pl.dataset.ci]:(M.v||[])[+pl.dataset.vi]);if(c){pl._pt=1;pl.setAttribute('points',ptsStr(c))}}
-    pl.classList.toggle('dim',any&&!on);pl.classList.toggle('on',on)});if(any){CLIP.dirty=true;clipSoon()}
-  const g=svg.querySelector('#mapLines');if(g)svg.querySelectorAll('#mapLines polyline.on').forEach(pl=>g.appendChild(pl));
-  if(MAP.drawn==='geo'&&MAP.view!=='schema'){const k=[...MAP.hl].sort().join(',');if(k!==MAP.layKey){MAP.layKey=k;relayout()}else renderLabels()}else renderLabels();
+  renderLabels();
   document.querySelectorAll('#mapList [data-hl]').forEach(b=>b.classList.toggle('on',MAP.hl.has(b.dataset.hl)));
   document.getElementById('mapClear').disabled=!any;
 }
@@ -5667,15 +5791,6 @@ const TWL=(()=>{const c=document.createElement('canvas').getContext('2d');const 
     let ok=true;try{ok=document.fonts.check('600 16px "Roboto Condensed"')}catch(e){}if(ok)memo[t]=w;return w}})();   // kept once the web font is in
 const TW=(()=>{const c=document.createElement('canvas').getContext('2d');const memo={};
   return (t,big)=>{const k=(big?1:0)+t;if(memo[k])return memo[k];c.font=(big?'700 16px ':'500 14px ')+'Roboto, "Segoe UI", sans-serif';return memo[k]=c.measureText(t).width}})();
-// highlighted lines that share streets are drawn side by side (offset across the street, in screen pixels)
-function segGrid(polys){const g=new Map();polys.forEach(c=>{for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i];
-  for(let x=Math.floor(Math.min(a[0],b[0]));x<=Math.floor(Math.max(a[0],b[0]));x++)for(let y=Math.floor(Math.min(a[1],b[1]));y<=Math.floor(Math.max(a[1],b[1]));y++){
-    const key=x+','+y;let l=g.get(key);if(!l)g.set(key,l=[]);l.push([a,b])}}});return g}
-function gridNear(g,p){const cx=Math.floor(p[0]),cy=Math.floor(p[1]);let bd=1e9,dir=null;
-  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=g.get((cx+i)+','+(cy+j));if(!l)continue;
-    for(const [a,b] of l){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=t<0?0:t>1?1:t;
-      const d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);if(d<bd){bd=d;dir=[dx,dy]}}}
-  return {d:bd,dir}}
 // lines without an exact timetable (the Warsaw metro runs at given intervals): the interval of each hour, except the first and
 // the last hour of the day, whose departures are given exactly; {hour: minutes} or null
 function freqHours(r,deps){if(!(r&&r.cat==='metro'&&(r.c||[]).includes('waw'))||deps.length<3)return null;
@@ -5744,52 +5859,25 @@ function mergeDirs(C){const U=MG_D/111,ST=8/111,NB=Math.round(60/8);
   return runs}
 function layoutHL(){
   const svg=document.getElementById('mapSvg');const g=svg.querySelector('#mapHL');if(!g)return;
-  svg.querySelectorAll('#mapLines polyline.ghost').forEach(p=>p.classList.remove('ghost'));
-  svg.querySelectorAll('#mapLines polyline.faint').forEach(p=>p.classList.remove('faint'));
-  svg.querySelectorAll('#mapLines polyline.nov').forEach(p=>p.classList.remove('nov'));
-  svg.querySelectorAll('#mapLines polyline.pale').forEach(p=>p.classList.remove('pale'));
+  parSync();
   // each highlighted line in its chosen variant: the main route (no variant pieces), or only the variant's own course
-  let vh='';const W0=PAR_W*unitsPerPx();
-  const mgOn=store.get('ztm.mapMgDir',false)===true&&!(MAP.hl.size>1&&MAP.par&&MAP.drawn==='geo');MAP.mg=null;
+  let vh='';
+  const mgOn=store.get('ztm.mapMgDir',false)===true&&!(MAP.hl.size>1&&MAP.drawn==='geo');MAP.mg=null;
   curVariants().forEach(vs=>{
     if(mgOn&&vs.both&&vs.l!=='run'){const C=vs.es.filter(e=>e.g.length>1).map(e=>smoothPts(e.g));const key=vs.id+'|'+C.map(c=>c.length+':'+c[0]).join('|');
       const c0=MAP.mgCache||(MAP.mgCache=new Map());let runs=c0.get(key);if(!runs){runs=mergeDirs(C);c0.set(key,runs);if(c0.size>40)c0.delete(c0.keys().next().value)}
-      svg.querySelectorAll(`#mapLines polyline[data-id="${vs.id}"]`).forEach(p=>p.classList.add('nov'));(MAP.mg=MAP.mg||{})[vs.id]=runs;
+      (MAP.mg=MAP.mg||{})[vs.id]=runs;
       vh+=runs.map(r=>`<polyline class="mgd" points="${r.map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' ')}" style="stroke:${lineColor(vs.r)}"/>`).join('');return}
-    // (trasa podstawowa: pozostałe warianty linii bledszym kolorem – albo wcale, gdy „Ukryj trasy wariantów”)
-    if(vs.main){svg.querySelectorAll(`#mapLines polyline.var[data-id="${vs.id}"]`).forEach(p=>p.classList.add(hideVar?'nov':'pale'));return}
-    svg.querySelectorAll(`#mapLines polyline[data-id="${vs.id}"]`).forEach(p=>p.classList.add('nov'));
+    if(vs.main||MAP.hl.size>1&&vs.l!=='run')return;   /* (rysowane obok siebie – parDraw) */
     vh+=vs.es.filter(e=>e.g.length>1).map(e=>{
       // a run followed: the part behind the vehicle grey and under the part still ahead (a line going out and back along the
       // same streets is then not drawn twice in black)
       if(vs.l==='run'&&RUN.cut&&RUN.e===e&&RUN.d&&RUN.d.r.id===vs.id){const c=RUN.cut,ln=q=>smoothPts(q).map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
         const past=[...e.g.slice(0,c.ci+1),c.pt],fut=[c.pt,...e.g.slice(c.ci+1)];
         return (past.length>1?`<polyline class="runPast" points="${ln(past)}"/>`:'')+`<polyline points="${ln(fut)}" style="stroke:${lineColor(vs.r)}"/>`}
-      const f=vs.l!=='run'&&MAP.hl.size>1&&MAP.par&&MAP.drawn==='geo'&&MAP.par.fit(e.g,vs.id);   // (one run followed, one line alone: on its own course, not moved aside onto the bundles' grid)
-      const pts=f?f.pts.map((q,i)=>(q[0]+f.nx[i]*f.sl[i]*W0).toFixed(2)+','+(q[1]+f.ny[i]*f.sl[i]*W0).toFixed(2)):smoothPts(e.g).map(q=>q[0].toFixed(2)+','+q[1].toFixed(2));
+      const pts=smoothPts(e.g).map(q=>q[0].toFixed(4)+','+q[1].toFixed(4));   // (jedna linia – jej własny przebieg)
       return `<polyline points="${pts.join(' ')}" style="stroke:${lineColor(vs.r)}"/>`}).join('')});
-  const ids=[...MAP.hl].filter(id=>MAP.data.routes[id]&&MAP.byId[id]&&(MAP.night||MAP.byId[id].t!=='night'));
-  if(ids.length<2||MAP.par||vh){g.innerHTML=vh;return}
-  const k=unitsPerPx(),W=6*k,R=Math.max(.35,4*k);
-  MAP.gridCache=MAP.gridCache||{};
-  const polys={},grids={};ids.forEach(id=>{const M=MAP.data.routes[id];polys[id]=[...M.g,...(M.v||[])];grids[id]=MAP.gridCache[id]||(MAP.gridCache[id]=segGrid(polys[id]))});
-  const out=[];
-  ids.forEach(id=>{const r=MAP.byId[id];const nMain=MAP.data.routes[id].g.length;
-    polys[id].forEach((c,ci)=>{if(c.length<2)return;
-      const pts=densPts(c,.25);
-      const offs=[],nrm=[];
-      pts.forEach((p,i)=>{
-        const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let own=[b[0]-a[0],b[1]-a[1]];
-        const near=[];let ref=null;
-        ids.forEach(o=>{if(o===id){near.push(o);if(!ref)ref=own;return}const q=gridNear(grids[o],p);if(q.d<R){near.push(o);if(!ref)ref=q.dir}});
-        let nx=-ref[1],ny=ref[0];const l=Math.hypot(nx,ny)||1;nrm.push([nx/l,ny/l]);
-        offs.push(near.length<2?0:(near.indexOf(id)-(near.length-1)/2)*W)});
-      // smooth the offset so the lines slide apart instead of jumping
-      const sm=offs.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(offs.length-1,i+3);j++){s+=offs[j];n++}return s/n});
-      const res=pts.map((p,i)=>(p[0]+nrm[i][0]*sm[i]).toFixed(2)+','+(p[1]+nrm[i][1]*sm[i]).toFixed(2));
-      out.push(`<polyline points="${res.join(' ')}" style="stroke:${lineColor(r)}" class="${ci>=nMain?'var':''}"/>`)})});
-  g.innerHTML=out.join('');
-  svg.querySelectorAll('#mapLines polyline.on').forEach(p=>p.classList.add('ghost'));
+  g.innerHTML=vh;
 }
 // ---- a chosen route variant on the diagram: the stations it serves, joined along the diagram's edges (dashed where the
 // line itself does not run there on the diagram, i.e. on the variant's own streets) ----
@@ -5960,15 +6048,11 @@ function renderLabels(){if(!MAP.vb)return;
   /* przystanek na narysowanej linii: linie w wiązce są przesunięte w bok od osi ulicy (każda na swoim miejscu), a punkt przystanku
      z danych leży na osi – kółko stało obok swojej linii. Teraz rzut na narysowaną (przesuniętą) linię każdej zaznaczonej linii
      przystanku i środek tych rzutów (przystanek kilku linii – pośrodku nich) */
-  if(sel&&MAP.par&&MAP.drawn==='geo'){const cache=new Map(),lim=(PAR_W*k)*Math.max(4,MAP.hl.size+2);
-    const polys=id=>{let a=cache.get(id);if(a)return a;a=[];document.querySelectorAll(`#mapLines polyline[data-pi][data-id="${CSS.escape(String(id))}"]`).forEach(pl=>{if(getComputedStyle(pl).display==='none')return;
-      a.push(pl.getAttribute('points').trim().split(/\s+/).map(q=>{const c=q.split(',');return [+c[0],+c[1]]}))});cache.set(id,a);return a};
-    const near=(x,y,P)=>{let bd=lim*lim,bx=0,by=0,ok=false;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=t<0?0:t>1?1:t;
-      const px=a[0]+t*dx,py=a[1]+t*dy,d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;bx=px;by=py;ok=true;near.t=[dx,dy]}}return ok?[bx,by,bd,near.t]:null};
-    items.forEach(it=>{let sx=0,sy=0,n=0;it.pp=[];(it.mine||[]).forEach(id=>{let best=null;polys(id).forEach(P=>{const q=near(it.X,it.Y,P);if(q&&(!best||q[2]<best[2]))best=q});if(best){sx+=best[0];sy+=best[1];n++;it.pp.push([best[0],best[1]])}});
+  if(sel&&MAP.par&&MAP.drawn==='geo'){const lim=(PAR_W*k)*Math.max(6,MAP.hl.size+4);
+    items.forEach(it=>{let sx=0,sy=0,n=0;it.pp=[];(it.mine||[]).forEach(id=>{const best=parNear(id,it.X,it.Y,lim);if(best){sx+=best[0];sy+=best[1];n++;it.pp.push([best[0],best[1]])}});
       if(n){it.X=sx/n;it.Y=sy/n}
       /* (dotknięty przystanek: rzuty na WSZYSTKIE zaznaczone linie w pobliżu – prostokąt obejmuje całą wiązkę; kierunek z odcinków linii) */
-      if(MAP.stopHL&&it.L.name===MAP.stopHL){it.pp=[];let tx=0,ty=0;MAP.hl.forEach(id=>{let best=null;polys(id).forEach(P=>{const q=near(it.X,it.Y,P);if(q&&(!best||q[2]<best[2]))best=q});
+      if(MAP.stopHL&&it.L.name===MAP.stopHL){it.pp=[];let tx=0,ty=0;MAP.hl.forEach(id=>{const best=parNear(id,it.X,it.Y,lim);
         if(best){it.pp.push([best[0],best[1]]);let [a,b]=best[3];const l=Math.hypot(a,b)||1;a/=l;b/=l;if(a*tx+b*ty<0){a=-a;b=-b}tx+=a;ty+=b}});it.tg=(tx||ty)?[tx,ty]:null}})}
   /* (Scalaj kierunki: przystanki linii na scalonej linii – rzut na najbliższą nitkę wyniku, gdy bliżej niż MG_D) */
   if(sel&&MAP.mg){const lim=(MG_D/111)**2;items.forEach(it=>{const id=(it.mine||[]).find(i=>MAP.mg[i]);if(!id)return;let bd=lim,bx=0,by=0,ok=false;
@@ -6002,7 +6086,7 @@ function renderLabels(){if(!MAP.vb)return;
        a bez niego z rozrzutu rzutów na linie) */
     if(it.rc){const g=it.rc;mark=`<rect class="mkStop" x="${(-g.len/2).toFixed(1)}" y="${-g.th/2}" width="${g.len.toFixed(1)}" height="${g.th}" rx="${g.th/2}" transform="translate(${g.cx.toFixed(1)} ${g.cy.toFixed(1)}) rotate(${g.ang.toFixed(1)})"/>`}
     // (mapa pojazdów: przystanki trasy jako zwykłe kropki, bez nazw – nazwy tylko na krańcach)
-    if(typeof VEH!=='undefined'&&VEH.on&&!isT){out.push(`<g transform="translate(${it.X.toFixed(2)} ${it.Y.toFixed(2)}) scale(${k.toFixed(5)})"><title>${esc(L.name)}</title><circle r="3.2" style="fill:${col};stroke:#fff;stroke-width:1.2"/></g>`);return}
+    if(typeof VEH!=='undefined'&&VEH.on&&!isT){out.push(`<g transform="translate(${it.X.toFixed(4)} ${it.Y.toFixed(4)}) scale(${k.toFixed(6)})"><title>${esc(L.name)}</title><circle r="3.2" style="fill:${col};stroke:#fff;stroke-width:1.2"/></g>`);return}
     // label block: name, plus a row of line symbols at termini; try right, left, above, below
     /* (wiele linii kończących na jednym przystanku: znaki w kilku rzędach, najwyżej ~8 w rzędzie – jeden rząd 20 znaków ciągnął się przez pół mapy) */
     const BR=[[]],bws=[0];if(isT)[...term.map(r=>[r,false]),...vterm.map(r=>[r,true])].forEach(q=>{const z=badgeW(q[0])+4;let i=BR.length-1;if(BR[i].length&&bws[i]+z>268){BR.push([]);bws.push(0);i++}BR[i].push(q);bws[i]+=z});
@@ -6024,17 +6108,9 @@ function renderLabels(){if(!MAP.vb)return;
       inner+=`<text x="${bx.toFixed(1)}" y="${(by+(isT?15:13)).toFixed(1)}" class="${isT?'mtn':'msn'}">${esc(L.name)}</text>`;
       if(isT)BR.forEach((row,ri)=>{let x=bx;row.forEach(([r,vt])=>{inner+=badge(r,x,by+20+ri*28,vt);x+=badgeW(r)+4})});
       inner+='</g>'}
-    out.push(`<g transform="translate(${it.X.toFixed(2)} ${it.Y.toFixed(2)}) scale(${k.toFixed(5)})"${isT?' class="lt"':''}><title>${esc(L.name)}</title>${inner}</g>`)});
-  // numbers of the lines along a common stretch of one colour (lines drawn as one): one label per stretch every ~280 px
-  const bl=[];
-  if(MAP.par&&MAP.par.lab&&!sel&&k<baseK/1.6){const W=PAR_W*k;const placed=new Map();
-    MAP.par.lab.forEach(q=>{const Ln=MAP.par.lines[q.li];if(!Ln)return;const p=Ln.pts[q.i];const d=Ln.sl[q.i]*W;const X=p[0]+Ln.nx[q.i]*d,Y=p[1]+Ln.ny[q.i]*d;
-      if(X<v.x||X>v.x+v.w||Y<v.y||Y>v.y+v.h)return;const [sx,sy]=scr(X,Y);
-      const P=placed.get(q.key)||[];if(P.some(o=>Math.hypot(o[0]-sx,o[1]-sy)<280))return;
-      const w=q.txt.length*6.3+10,h=16,b=[sx-w/2-2,sy-h/2-2,sx+w/2+2,sy+h/2+2];if(hit(b))return;add(b);P.push([sx,sy]);placed.set(q.key,P);
-      bl.push(`<g class="mbl" transform="translate(${X.toFixed(2)} ${Y.toFixed(2)}) scale(${k.toFixed(5)})${urot}"><title>Linie: ${esc(q.key)}</title><rect x="${(-w/2).toFixed(1)}" y="-8" width="${w.toFixed(1)}" height="16" style="fill:${q.c}"/><text x="0" y="4">${esc(q.txt)}</text></g>`)})}
+    out.push(`<g transform="translate(${it.X.toFixed(4)} ${it.Y.toFixed(4)}) scale(${k.toFixed(6)})"${isT?' class="lt"':''}><title>${esc(L.name)}</title>${inner}</g>`)});
   // termini last so they sit on top
-  g.innerHTML=bl.join('')+out.reverse().join('')+mapCropMarks(k);
+  g.innerHTML=out.reverse().join('')+mapCropMarks(k);
 }
 function renderMapList(secs){
   if(MAP.nOnly)secs=secs.map(s=>Object.assign({},s,{lines:s.lines.filter(r=>r.t==='night'||(MAP.nRail&&MAP.nRail.has(r.id)))})).filter(s=>s.lines.length);   // the night diagram: its lines only
