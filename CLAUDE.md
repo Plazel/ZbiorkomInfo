@@ -315,14 +315,14 @@
   `.shGrab` dokładany MutationObserverem (treść paneli jest przepisywana `innerHTML`). Wysokość w stylu elementu, progi w ułamkach wysokości mapy.
 - **Start**: zarys strony `#bootSk` widoczny tylko z `html.booting`; konto i jego dane pobierane równolegle (`dP` w accLogin0), limit czekania na konto 1,8 s.
 - **Widoki mapy w górnym pasku**: `.mapViews` przenoszone przy starcie do `header.top` (klasa `topViews`), widoczne tylko z `html.secMap`
-  (navMark) i poza śledzeniem (`#mapModal.run`); pusty `.mapHead` ukryty (`:has(.vehEst:not([hidden]))`). Motyw/język/konto/ustawienia
+  (navMark) i poza śledzeniem (`#mapModal.run`); `.mapHead` widoczny tylko w widoku kursu. Motyw/język/konto/ustawienia
   zawsze w „⋯” – przyciski wstawiane do paska ustawiać przed `#topMoreW`, NIE przed `.langWrap` (ta jest już w menu – gdFull lądował w menu).
 - **Lista linii na telefonie = stały panel** (`sheet(L,{peek:52,label:'Linie'})`): zwinięty pasek u dołu, przeciąganie/dotknięcie uchwytu.
   Przy `setPointerCapture` cel `pointerup` to panel, nie uchwyt – „dotknięcie uchwytu” zapamiętywać w pointerdown (`st.grab`).
   Etykieta uchwytu tworzona w `ensure()` (treść panelu przepisywana `innerHTML`). Test: t/mlist.js.
 - **Mapa – rozmiar SVG z ResizeObservera** (`elWH`, unitsPerPx/baseUPP): `clientWidth` czytany w klatce po zmianie atrybutów wymuszał
   przeliczenie układu (najdroższa funkcja JS w profilu przybliżania). Przy `resize` okna pamięć unieważniana (`_whG`). Pojazdy: indeks tras
-  `VEH.rix` (zamiast `IDX.routes.find` na każdy pojazd) i płynne przejście położenia (`vehLL`, `VEH_AN`, rAF tylko w trakcie przejść,
+  `VEH.rix` (zamiast `IDX.routes.find` na każdy pojazd) i płynne przejście położenia (`vehXY`, `VEH_AN`, rAF tylko w trakcie przejść,
   skok >2 km bez animacji, prefers-reduced-motion – bez). Test: t/vanim.js, profil t/mprof.js.
 - **Odjazdy – lokalizacja**: najpierw ostatnie położenie (≤90 s, `ztm.here`), w tle odczyt (koniec ≤25 m albo 4 s, maximumAge 15 s);
   tablica zmieniana tylko przy przesunięciu >30 m. Testy geolokalizacji: zi.test to http – Chromium odmawia; podmieniać `navigator.geolocation`
@@ -345,7 +345,7 @@
 - **Lupa na środku paska (telefon)**: `gsCenter()` po każdym topFit – `header.top.gsMid>#gsMob` absolutnie na środku, nazwa miasta przycinana
   przed lupą, a gdy przyciski z prawej sięgają środka – `gsFree` (dawne położenie). Reguła `html.secMap header.top:has(>.mapViews) .themebar
   {margin-left:0}` działa też w widoku kursu (widoki ukryte) – osobne `margin-left:auto` dla `#mapModal.run`. Test: t/gsc.js (środek lupy = W/2 we wszystkich sekcjach).
-- **Obrócona mapa – pojazdy prosto**: grupa pojazdu z `rotate(-MAP.rot)`, strzałka i strona numeru z kąta `ang+MAP.rot`; setMapRot rysuje pojazdy
+- **Obrócona mapa – pojazdy prosto**: płótno pojazdów obrócone z powrotem o `-MAP.rot`, strzałka i strona numeru z kąta `ang+MAP.rot`; setMapRot rysuje pojazdy
   od nowa. Widok kursu: bez X (`#mapRunX`), bez „Pokaż całość” (`#mapReset`, ikona SVG zamiast znaku ⤢), bez „→” przed kierunkiem. Trzy kropki pionowo.
 - **Menu „⋯”**: etykiety bez bieżącej wartości (txt obcina po „: ”), kropka trybu konta przy ikonie (`#topMoreMenu #accTop.on::after`).
 - **mSIP – przesiadki**: kierunek (`.dh`) i przystanek przesiadki (`.ds`) jedną wielkością (`--gs*.74*.85`). Test: t/gtr.js.
@@ -701,7 +701,7 @@
   kompozytora), rysowane na nowo najwyżej co 150 ms przy oddalaniu (puste brzegi) i co 450 ms przy przybliżaniu. Wynik: Commit 1640 → 280 ms na 80 klatek,
   mediana klatki 27 → 16,6 ms (z pojazdami i bez, 1440×900 i 390×844 DPR 3). NIE wracać do rysowania płótna w każdej klatce. Test: t/zp4.py, trace.py.
 - **Śledzony pojazd – kółko z ciągłą obwódką** (dawniej przerywana przy położeniu z rozkładu – na życzenie usunięta). Przełącznik pojazdów zapamiętany
-  na urządzeniu (`localStorage` 'zi.mapVeh', wcześniej sessionStorage – ginął z kartą). Dotknięty pojazd przenoszony do `#mapVehKeep` (bez wygaszania
+  na urządzeniu (`localStorage` 'zi.mapVeh', wcześniej sessionStorage – ginął z kartą). Dotknięty pojazd zostaje na płótnie jako `VH.keep` (bez wygaszania
   warstwy .3 s – był półprzezroczysty, „podświetlony” do czasu wczytania kursu), usuwany przez drawVeh. Test: t/vtap.py, t/vpers.py.
 - **Cofanie zamyka okna** (podgląd PDF, potwierdzenia uiAsk, okna w `<body>` z klasą `.alertDlg/.depDlg`, bez `.progDlg/.updDlg`): MutationObserver na
   dzieciach `<body>` daje każdemu oknu krok w historii (`OVL.stack`, id `ovlD<n>`, `dataset.ovlDyn`); popstate → `dlgClose` (X `.depX`, inaczej Esc,
@@ -1160,6 +1160,18 @@
   - Bez karty graficznej całe płótno jest kopiowane do kompozytora co klatkę („Commit” 20–36 ms przy gęstości 3): gdy klatki gestu są wolniejsze niż 24 ms (`SC.slow`), w trakcie ruchu płótno ma gęstość 1,5 (`SC.q`), po zatrzymaniu pełną.
   - Nazwy rysowane drugi raz w środku gestu przez kontrolę z applyVB (`MAP.lvt`) – kasowana w previewVB; bez zaznaczonych linii pełne rysowanie przy zmianie skali > 4× niepotrzebne.
   Test: t/zoom/zfps.js (CPU=4, S=nic,przystanek,linia,tramwaje,pojazdy, V=tel|kom, C=miasto; mierzyć OSOBNO, nie obok innych testów – wyniki potrafią się podwoić), t/zoom/zstops.js (działanie), zkw, zflick, zalign.
+- **Mapa z pojazdami klatkowała, a symbole pojazdów przeskakiwały (25.12.2026) – przyczyny** (telefon, 258 pojazdów, procesor 4× wolniejszy: najdłuższa klatka 133–167 → 50–67 ms, praca na klatkę 37 → 26–30 ms):
+  - Każdy pojazd był grupą kilkunastu elementów SVG z tekstem składanym i skalowanym w każdej klatce (układ + styl + malowanie). Teraz moduł `VH`: pojazdy rysowane na płótnie przystanków (`scDraw` → `vhPaint`); własne płótno `#mapVehC` tylko
+    przy zaznaczonych liniach (`VH.in1` = false) – drugie płótno to drugie kopiowanie całego ekranu w każdej klatce („Commit” 12 → 18 ms). Elementów `#mapVehs`, `VEH.dom`, `#mapVehKeep` nie ma; „co widać” i klik – `vhList()`, `vehHits`.
+  - Skalowanie gotowych obrazków (`drawImage` w innym rozmiarze) jest przy rysowaniu bez karty graficznej wielokrotnie droższe niż kopiowanie w całe piksele (260 pojazdów: 44 a 17 ms na klatkę). Obrazki wspólne dla koloru i rodzaju (strzałki co 5°) zawsze
+    w całych pikselach; w ruchu rysowane od nowa dopiero, gdy symbol urośnie o ponad pół piksela (`VH.GS`).
+  - Skoki wyglądu na dwóch progach (kropka → symbol, przy .03 numer nagle mniejszy i odsunięty): wszystkie wymiary z jednej ciągłej funkcji skali `vhGeo` (`VK0…VKC`). Nowy element symbolu – tylko przez `vhGeo`, bez progów. Stany końcowe jak dotąd.
+  Test: t/zoom/zpoj.js (V=tel|kom: ciągłość wymiarów i obrazu, położenie, obrót, klik, skupisko, kurs, zaznaczona linia, opóźnienia, wygaszanie), t/zoom/ztick.js (włączenie i odświeżanie co 10 s), zfps (S=pojazdy; starą i nową wersję mierzyć na przemian),
+  zflick z VE=1. PUŁAPKA testu: nagranie ekranu oddaje czasem klatki w złej kolejności – pozorne mignięcia A→B→A; układać po czasie.
+- **Źródła danych na mapie pod jednym szarym przyciskiem (wymaganie 26.12.2026)**: `#mapSrcB` w prawym dolnym rogu mapy (telefon: nad paskiem „Linie”, w widoku kursu nad panelem trasy – `--rpB` z `sheet`), okienko `#mapSrc`: skąd są położenia pojazdów
+  (`#vehEst`, tylko gdy są szacowane) i czyj jest podkład (`#mapAttr`). Zastępuje niebieski pasek nad mapą i podpis na mapie – nie przywracać; przycisk ma pozostać szary, mały, na wpół przezroczysty. Przycisku nie usuwać ani nie ukrywać: OpenStreetMap
+  i CARTO wymagają podania autorów, a wytyczne OSM dopuszczają zwinięcie podpisu właśnie pod „(i)” w rogu mapy. Mapa w Połączeniach ma dalej zwykły podpis (`.jpAttr2`). Przyczyna przy okazji: w widoku kursu na komputerze trzy kropki nachodziły na
+  pole wyszukiwania – `.themebar{margin-left:0}` liczy na widoki mapy obok, a te są wtedy ukryte (`html.mapRun` → `auto`). Test: t/zrodla.js (V=tel|kom, C=, TH=dark, LANG_=de SZ=360).
 - **Wydruk rozkładu – „NaN” zamiast minut** (drugi z dwóch słupków pod rząd, np. N1, N6, 124 – Grudziądzka): przystanek bez odjazdów w wybranym tygodniu dostawał trasę podstawową, na której go nie ma. Teraz `lineSheet` bierze pierwszy przebieg z tym przystankiem.
 - **Przebudowa 25.12.2026 policzyła dane dobrze, ale nic nie opublikowała**: `reczne/dopasowanie_cache.json` (przebiegi dopasowane do ulic) przekroczył 100 MB – GitHub odrzuca wtedy cały zapis, także rozkłady. Plik rósł od dawna
   (99 MB przed liniami podmiejskimi Pragi). Teraz przebiegi zapisane różnicowo (`pack`/`unpack` w dopasuj.py, bez strat, 99 → 24 MB, jeden wpis w wierszu), powyżej `CACHE_MAX` zostają tylko używane, a w update.yml plik > 95 MB

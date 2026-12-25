@@ -9,6 +9,9 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
  await p.goto('http://localhost:'+(process.env.PORT||8765)+'/?miasto=gda#mapa');await p.waitForFunction(()=>{try{return !!(MAP.vb&&MAP.drawn)}catch(e){return false}},null,{timeout:60000});await p.waitForTimeout(2500);
  await p.evaluate(()=>{const [x,y]=proj(54.3530,18.6460);const s=.02,el=document.getElementById('mapRot'),bw=el.clientWidth,bh=el.clientHeight;MAP.vb={x:x-bw*s/2,y:y-bh*s/2,w:bw*s,h:bh*s};applyVB();renderLabels()});
  await p.evaluate(L=>{if(!L)return;L.split(',').forEach(i=>MAP.hl.add(i));applyHL();renderLabels()},process.env.LN||'');   /* LN=2,6,11 – z zaznaczonymi liniami */
+ /* VE=1 – z włączonymi pojazdami (co drugi stoi, co drugi jedzie); „symbole” to wtedy piksele w kolorze pojazdów (#ff00c8) */
+ if(process.env.VE)await p.evaluate(()=>{window.vehTick=async()=>{};const o=vehSty;window.vehSty=(it,on)=>({...o(it,on),bg:'#ff00c8',fg:'#fff'});VEH.on=true;const R=MAP.routes.filter(r=>r.t!=='rail'),v=MAP.vb,L=[];for(let i=0;i<60;i++){const X=v.x+v.w*(.5+.45*Math.sin(i*7.1)),Y=v.y+v.h*(.45+.4*Math.cos(i*3.7));L.push({v:{id:'v'+i,lat:-Y/1000,lon:X/(1000*Math.cos(54.45*Math.PI/180)),label:'x'},r:R[i*7%R.length],ang:i*47%360,dl:0,an:null})}VEH.list=L;drawVehs();
+   setInterval(()=>{const t=performance.now();L.forEach((it,i)=>{if(i%2||it.X===undefined)return;it.an={f:[it.X,it.Y],t0:t};it.X+=.1});VH.anT=t+VEH_AN+40;vhSoon()},1700)});
  await p.waitForTimeout(2500);
  const c=await ctx.newCDPSession(p);const frames=[];c.on('Page.screencastFrame',async f=>{frames.push({t:f.metadata.timestamp,d:f.data});try{await c.send('Page.screencastFrameAck',{sessionId:f.sessionId})}catch(e){}});
  await c.send('Page.startScreencast',{format:'png',everyNthFrame:1});
@@ -18,10 +21,10 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
      for(let i=1;i<=20;i++){const d=a+(z-a)*i/20;await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:T([[cx-d/2,cy],[cx+d/2,cy]])});await p.waitForTimeout(16)}
      await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(700)}}
  else{await p.mouse.move(cx,cy);const W=process.env.BIG?[-300,-300,-300,300,300,300,300,300,-300,-300]:[-100,-100,100,100,-100,100];for(const dy of W){await p.mouse.wheel(0,dy);await p.waitForTimeout(+(process.env.GAP||500))}}
- await p.waitForTimeout(800);await c.send('Page.stopScreencast');await p.waitForTimeout(300);
+ await p.waitForTimeout(800);await c.send('Page.stopScreencast');await p.waitForTimeout(300);frames.sort((x,y)=>x.t-y.t);   /* (nagranie oddaje czasem klatki w złej kolejności – pozorne mignięcia) */
  const fg=await p.evaluate(()=>{const e=document.querySelector('#mapLabels text.msn');return e?getComputedStyle(e).fill:scCss().n.fill});
  const [fr,fgc,fb]=fg.match(/\d+/g).map(Number);
- const S=[[0xd7,0x19,0x20],[0x2f,0x63,0xad],[0x1d,0x8a,0x3e]];
+ const S=process.env.VE?[[0xff,0,0xc8]]:[[0xd7,0x19,0x20],[0x2f,0x63,0xad],[0x1d,0x8a,0x3e]];
  const G=40,small=[];const res=frames.map(f=>{const png=PNG.sync.read(Buffer.from(f.d,'base64'));let t=0,s=0;const D=png.data;
    {const g=new Float64Array(G*G),n=new Float64Array(G*G);for(let y=0;y<png.height;y+=2)for(let x=0;x<png.width;x+=2){const i=(y*png.width+x)*4,k=Math.floor(y*G/png.height)*G+Math.floor(x*G/png.width);g[k]+=D[i]*.3+D[i+1]*.59+D[i+2]*.11;n[k]++}for(let k=0;k<G*G;k++)g[k]/=n[k]||1;small.push(g)}
    for(let i=0;i<D.length;i+=16){const r=D[i],g=D[i+1],bb=D[i+2];if(Math.abs(r-fr)<30&&Math.abs(g-fgc)<30&&Math.abs(bb-fb)<30)t++;for(const q of S)if(Math.abs(r-q[0])<14&&Math.abs(g-q[1])<14&&Math.abs(bb-q[2])<14){s++;break}}return {t,s}});
