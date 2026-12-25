@@ -19,7 +19,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
      await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(700)}}
  else{await p.mouse.move(cx,cy);const W=process.env.BIG?[-300,-300,-300,300,300,300,300,300,-300,-300]:[-100,-100,100,100,-100,100];for(const dy of W){await p.mouse.wheel(0,dy);await p.waitForTimeout(+(process.env.GAP||500))}}
  await p.waitForTimeout(800);await c.send('Page.stopScreencast');await p.waitForTimeout(300);
- const fg=await p.evaluate(()=>getComputedStyle(document.querySelector('#mapLabels text.msn')||document.body).fill);
+ const fg=await p.evaluate(()=>{const e=document.querySelector('#mapLabels text.msn');return e?getComputedStyle(e).fill:scCss().n.fill});
  const [fr,fgc,fb]=fg.match(/\d+/g).map(Number);
  const S=[[0xd7,0x19,0x20],[0x2f,0x63,0xad],[0x1d,0x8a,0x3e]];
  const G=40,small=[];const res=frames.map(f=>{const png=PNG.sync.read(Buffer.from(f.d,'base64'));let t=0,s=0;const D=png.data;
@@ -29,5 +29,5 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
  const dif=(a,b)=>{let m=0;for(let k=0;k<a.length;k++)m=Math.max(m,Math.abs(a[k]-b[k]));return m};const fl=[];for(let i=1;i<small.length-1;i++){const a=dif(small[i-1],small[i]),c2=dif(small[i],small[i+1]),e=dif(small[i-1],small[i+1]);if(a>25&&c2>25&&e<Math.min(a,c2)*.5)fl.push(i+':'+a.toFixed(0))}
  console.log('whole-frame flashes',fl.length,fl.slice(0,15).join(' '));
  if(process.env.SAVE){fs.mkdirSync('/tmp/t/zfl',{recursive:true});frames.forEach((f,i)=>fs.writeFileSync(`/tmp/t/zfl/${String(i).padStart(3,'0')}.png`,Buffer.from(f.d,'base64')))}
- console.log(mode,'frames',frames.length,'names dips',JSON.stringify(dips('t')),'symbol dips',JSON.stringify(dips('s')),'errors',errs.slice(0,3));
+ {const md=k=>res.map(r=>r[k]).sort((x,y)=>x-y)[res.length>>1];console.log('mediana pikseli: nazwy',md('t'),'symbole',md('s'))}console.log(mode,'frames',frames.length,'names dips',JSON.stringify(dips('t')),'symbol dips',JSON.stringify(dips('s')),'errors',errs.slice(0,3));
  if(process.env.DUMP)console.log(res.map(r=>r.t+'/'+r.s).join(' '));await b.close()})();

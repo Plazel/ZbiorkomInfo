@@ -2,7 +2,7 @@
 # Each row: Polish (exactly as on the page), English, German, Slovak, Czech.
 ROWS = [
     ('Wybrany punkt', 'Selected point', 'Gewählter Punkt', 'Vybraný bod', 'Vybraný bod'),
-    ('Opcje łączeń', 'Combination options', 'Kombinationsoptionen', 'Možnosti kombinácií', 'Možnosti kombinací'),
+    ('Opcje łączeń', 'Combination options', 'Kombinations­optionen', 'Možnosti kombinácií', 'Možnosti kombinací'),
     ('Dodaj łączenie linii', 'Add a line combination', 'Linienkombination hinzufügen', 'Pridať kombináciu liniek', 'Přidat kombinaci linek'),
     ('Dodaj', 'Add', 'Hinzufügen', 'Pridať', 'Přidat'),
     ('Wpisz co najmniej dwie linie oddzielone plusem.', 'Enter at least two lines separated by a plus.', 'Mindestens zwei Linien mit Plus getrennt eingeben.', 'Zadajte aspoň dve linky oddelené plusom.', 'Zadejte alespoň dvě linky oddělené plusem.'),

@@ -5,4 +5,4 @@ const {chromium}=require('playwright');const {ctxOf}=require('./audyt.js');
  await p.evaluate(()=>{MAP.hl=new Set([IDX.routes.find(r=>r.n==='2').id,IDX.routes.find(r=>r.n==='6').id]);applyHL()});await p.waitForTimeout(800);
  if(h!=='#mapa'){await p.click(`nav.rail [data-nav=${{'#polaczenia':'jp','#t2-0-0':'tt','#odjazdy':'dep'}[h]}]`);await p.waitForTimeout(800)}
  await p.evaluate(()=>setCity('ns'));await p.waitForTimeout(2500);if(h!=='#mapa'){await p.click('nav.rail [data-nav=map]');await p.waitForTimeout(3000)}
- console.log(h,JSON.stringify(await p.evaluate(()=>({city,hl:[...MAP.hl],drawn:MAP.drawn,kropki:[...document.querySelectorAll('#mapSvg path')].reduce((a,e)=>a+(e.getAttribute('d')||'').length,0),syms:document.querySelectorAll('#mapSyms > *').length}))),[...new Set(E)]);await ctx.close()}));await b.close()})();
+ console.log(h,JSON.stringify(await p.evaluate(()=>({city,hl:[...MAP.hl],drawn:MAP.drawn,syms:scList().syms.length}))),[...new Set(E)]);await ctx.close()}));await b.close()})();

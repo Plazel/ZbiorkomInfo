@@ -1,3 +1,4 @@
+# (nieaktualny od 25.12.2026: ikony przystanków są na płótnie #mapStops – obrót sprawdza t/zoom/zstops.js)
 # symbole przystanków na obróconej mapie: ikona (g.sic) w środku swojego kwadratu (Strzyża PKM, obrót 0/23/140). W trybie bez GPU wolne (~3 min).
 from playwright.sync_api import sync_playwright
 import sys
