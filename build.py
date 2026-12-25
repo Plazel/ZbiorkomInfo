@@ -1475,7 +1475,7 @@ try:
     for tid, lid, k, d, run in runs_kr:
         rows2 = []
         for x in run:
-            pl = pc[(d, x[1])].most_common(1)[0][0]
+            pl = min(pc[(d, x[1])].items(), key=lambda q: (-q[1], q[0]))[0]   # (remis: niższy numer – nie przypadkowa kolejność)
             sid = 'k' + x[1] + 'p' + pl
             if sid not in STOPS:
                 r = rstops[x[1]]; la, lo = round(float(r['stop_lat']), 5), round(float(r['stop_lon']), 5)
@@ -1601,7 +1601,7 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
         for tid, lst, run in runs:
             d = d_of(run, tid); rows2 = []
             for x in run:
-                pl = pc[(d, x[1])].most_common(1)[0][0]
+                pl = min(pc[(d, x[1])].items(), key=lambda q: (-q[1], q[0]))[0]   # (remis: niższy numer – nie przypadkowa kolejność)
                 sid = prefix + x[1] + 'p' + pl
                 if sid not in STOPS:
                     r = rs_[x[1]]

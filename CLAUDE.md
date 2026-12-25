@@ -1164,3 +1164,5 @@
 - **Przebudowa 25.12.2026 policzyła dane dobrze, ale nic nie opublikowała**: `reczne/dopasowanie_cache.json` (przebiegi dopasowane do ulic) przekroczył 100 MB – GitHub odrzuca wtedy cały zapis, także rozkłady. Plik rósł od dawna
   (99 MB przed liniami podmiejskimi Pragi). Teraz przebiegi zapisane różnicowo (`pack`/`unpack` w dopasuj.py, bez strat, 99 → 24 MB, jeden wpis w wierszu), powyżej `CACHE_MAX` zostają tylko używane, a w update.yml plik > 95 MB
   zostaje w poprzedniej wersji i nie blokuje reszty. Po przebudowie sprawdzać wynik całego przebiegu (krok „Zapisz zmiany”), nie tylko log budowania. Test: t/dopas.py.
+- **Dwie przebudowy z tych samych plików dawały różne dane (25.12.2026)**: kolejność zbiorów (`set`) w Pythonie jest losowa przy każdym uruchomieniu – przy remisie zmieniał się peron stacji (11 linii kolejowych), kolejność przebiegów i częstotliwość (`pk`, `fh`, `avg`)
+  ok. 300 linii. Teraz `PYTHONHASHSEED: '0'` w update.yml i jawny remis w wyborze peronu. Test: dwa razy `PYTHONHASHSEED=0 t/budowa.py` na osobnych kopiach – pliki data/ identyczne.

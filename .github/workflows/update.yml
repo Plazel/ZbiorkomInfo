@@ -12,6 +12,7 @@ permissions:
 # (dzień rozkładowy liczony czasem polskim: na serwerach GitHuba jest UTC, więc między północą a 1:00–2:00 „dzisiaj” było jeszcze wczoraj)
 env:
   TZ: Europe/Warsaw
+  PYTHONHASHSEED: '0'   # (te same pliki źródłowe = te same dane: bez tego perony kolei i częstotliwości linii zmieniały się losowo między przebudowami)
 
 # (kolejka „aktualizacja” tylko dla samego budowania: GitHub trzyma w kolejce jedno czekające zadanie, nowsze anuluje starsze – cogodzinne
 #  sprawdzenie, które nic nie buduje, wyrzucało czekającą przebudowę uruchomioną ręcznie. Sprawdzenie jest więc osobnym zadaniem poza kolejką)
