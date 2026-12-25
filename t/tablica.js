@@ -8,9 +8,10 @@ try{await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX&&IDX.routes&&IDX.r
 if(await p.evaluate(()=>city)!==c){console.log(c,'NIEZNANE MIASTO – strona otworzyła',await p.evaluate(()=>city));return}
 const o=await p.evaluate(async([N])=>{const R=IDX.routes.filter(inCity),td=ymd(new Date()),nm=s=>IDX.stops[s][0],all={},pk={},ex=[];
  for(const r of R){const L=(pk[r.rp]=pk[r.rp]||await (await fetch('data/rp/'+r.rp+'.json')).json())[r.id];if(!L||!L.d0)continue;
-  const add=(n,ds,sh)=>L.dirs.forEach(d=>{const i=Math.round((dOf(ds)-dOf(L.d0))/864e5),k=i<0||i>=d.dt.length?-1:d.dt[i];if(k<0)return;d.plans[k].forEach(([t0,pi])=>{const [pat,off]=d.prof[pi],ps=d.pats[pat];
+  const add=(n,ds,sh)=>L.dirs.forEach(d=>{const i=Math.round((dOf(ds)-dOf(L.d0))/864e5),k=i<0||i>=d.dt.length?-1:d.dt[i];if(k<0)return;d.plans[k].forEach(([t0,pi])=>{const [pat,off,nb]=d.prof[pi],ps=d.pats[pat];
     ps.forEach((x,j)=>{const S=nm(d.stops[x][0]);const tw=IDX.stops[d.stops[x][0]][4];if(['gda','gdy','sop'].includes(city)&&tw!==city&&tw!=='oth')return;if(ps.slice(j).every(y=>nm(d.stops[y][0])===S))return;
      /* dwa słupki jednego przystanku pod rząd – jeden postój (pierwszy słupek) */ if(j&&nm(d.stops[ps[j-1]][0])===S)return;
+     /* tylko dla wysiadających (pickup_type=1) – to nie odjazd */ if(nb&&nb.includes(j))return;
      const m=t0+off[j]+sh;(all[S]=all[S]||[]).push(r.n+' '+m)})})});
   add(0,dAdd(td,-1),-1440);add(0,td,0);add(0,dAdd(td,1),1440)}
  const names=Object.keys(all).sort(),st=Math.max(1,Math.floor(names.length/N)),pick=names.filter((_,i)=>i%st===0);let n=0,miss=0,extra=0;const ml={},t=pick.slice(0,N);
