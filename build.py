@@ -1424,6 +1424,8 @@ KR_LINES = {   # route_id (z kolej_zb.py) -> line id, number, operator, colour
     'KML_K71': ('kK71', 'K71', 'Koleje Małopolskie', '#5a53a8'),
     'PR_REG': ('kK46', 'K46', 'POLREGIO', '#c10000'),
     'PR_K3P': ('kK3P', 'K3P', 'POLREGIO', '#0f6e3a'),
+    # (Muszyna – Plaveč – Poprad-Tatry, z ZSSK; sezonowo w soboty i niedziele – kursy i dni z pliku Kolei Małopolskich, linia M7; poza sezonem jej w pliku nie ma)
+    'KML_M7': ('kBE', 'Beliansky Expres', 'Koleje Małopolskie', '#436915'),
 }
 kr_line = lambda t: KR_LINES.get(t['route_id'])
 NS_BOX = (49.3, 50.1, 20.2, 21.6)   # (pociągi przez Nowy Sącz poza korytarzem Krynica – Kraków: Jasło, Marcinkowice – w tym obszarze)
@@ -1436,7 +1438,7 @@ try:
     ns_st = {s for s, r in rstops.items() if r['stop_name'].startswith('Nowy Sącz')}
     for r in rd(P + '/stop_times.txt'):
         if station(r['stop_id']) == kr_station or station(r['stop_id']) in ns_st: kr_hit.add(r['trip_id'])
-    kml_line = {t for t, r in kr_trips.items() if r['route_id'] in ('KML_K7P', 'KML_K7', 'KML_K71')}   # Koleje Małopolskie towards Krynica and Nowy Sącz
+    kml_line = {t for t, r in kr_trips.items() if r['route_id'] in ('KML_K7P', 'KML_K7', 'KML_K71', 'KML_M7')}   # Koleje Małopolskie towards Krynica and Nowy Sącz
     krst = collections.defaultdict(list)
     for r in rd(P + '/stop_times.txt'):
         if r['trip_id'] in kr_hit or r['trip_id'] in kml_line:
@@ -1451,6 +1453,7 @@ try:
             seg = [x[1] for x in (rows[i:j + 1] if i < j else rows[j:i + 1][::-1])]
             if len(seg) > len(kr_seq): kr_seq = seg
     kr_allowed = set(kr_seq) | {s for s, r in rstops.items() if NS_BOX[0] <= float(r['stop_lat'] or 0) <= NS_BOX[1] and NS_BOX[2] <= float(r['stop_lon'] or 0) <= NS_BOX[3]}
+    kr_allowed |= {x[1] for t, v in krst.items() if kr_trips[t]['route_id'] == 'KML_M7' for x in v}   # (stacje na Słowacji leżą poza NS_BOX)
     ns_ll = next(((float(r['stop_lat']), float(r['stop_lon'])) for s, r in rstops.items() if r['stop_name'] == 'Nowy Sącz'), (49.62, 20.71))
     ns_d = lambda sid: (float(rstops[sid]['stop_lat']) - ns_ll[0]) ** 2 + ((float(rstops[sid]['stop_lon']) - ns_ll[1]) * .65) ** 2
     rot = {}
@@ -1489,7 +1492,7 @@ try:
         build_routes({lid: groups[lid]}, {lid: {'id': lid, 'n': num, 't': 'rail', 'op': op, 'dates': kr_dates[lid],
                                                 **({'main_ends': ('Krynica-Zdrój', 'Kraków Główny')} if reaches else {})}})
         in_km = any(STOPS[x[0]][4] == 'km' for g in groups[lid] for x in g[3])
-        for r in ROUTES_OUT[n0:]: r['c'] = ['km', 'ns'] if in_km else ['ns']; r['f'] = True; r['k'] = col; r['cat'] = 'rail'   # (Krynica-Zdrój i Muszyna oraz Nowy Sącz – sekcja Kolej)
+        for r in ROUTES_OUT[n0:]: r['c'] = ['km'] if lid == 'kBE' else ['km', 'ns'] if in_km else ['ns']; r['f'] = True; r['k'] = col; r['cat'] = 'rail'   # (Krynica-Zdrój i Muszyna oraz Nowy Sącz – sekcja Kolej)
         print('Kolej Krynica-Zdrój – Kraków,', op + ':', len(groups[lid]), 'kursów')
 except Exception as e: padl('Kolej Krynica-Zdrój – Kraków', lambda r: r['t'] == 'rail' and bool({'km', 'ns'} & set(r.get('c') or ())), e)
 
@@ -2768,8 +2771,12 @@ for f, d in data_all.items():
             import kolej_tory
             # (12.2026: stacje techniczne – „Gdynia Postojowa”, „Gdynia Cisowa Postojowa” – leżą przy torach postojowych obok szlaku;
             #  przebieg prowadzony przez nie zjeżdżał z toru głównego na bocznice i wracał ukośnie (artefakty w Gdyni) – pomijane)
-            return kolej_tory.snap([STOPS[dd['stops'][i][0]][2:4] for i in pat if dd['stops'][i][0] in STOPS
+            tor = kolej_tory.snap([STOPS[dd['stops'][i][0]][2:4] for i in pat if dd['stops'][i][0] in STOPS
                                     and not re.search(r'Postojow|Towarow|Rozrządow', STOPS[dd['stops'][i][0]][0])]) or sh
+            # (długie odcinki poza miastem – mediana > 120 m – wyglądały na „same stacje połączone prosto”; gdy tory z kafelków się nie policzyły
+            #  (brak sieci, limit czasu, nieznana para), prawdziwy przebieg przewoźnika zastępowały proste między stacjami – Muszyna – Poprad)
+            krok = lambda p: max((math.hypot(a[0] - b[0], (a[1] - b[1]) * .65) for a, b in zip(p, p[1:])), default=0)
+            return sh if sh and len(sh) > 3 * len(pat) and krok(tor) > 1.5 * krok(sh) else tor
         except Exception as e: print('Tory pominięte:', d['id'], e); return sh
     for di, dd in enumerate(d['dirs']):
         sh = _rail(shape_for(dd.pop('_shape', None), dd, dd['pats'][0]), dd['pats'][0])
