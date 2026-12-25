@@ -1339,6 +1339,19 @@ NLNO = {
     'Najbliższy przystanek znajduje się w innym mieście niż wybrane': ('De dichtstbijzijnde halte ligt in een andere stad dan de gekozen stad', 'Nærmeste holdeplass ligger i en annen by enn den valgte'),
     'Czy chcesz zmienić miasto?': ('Wil je van stad wisselen?', 'Vil du bytte by?'),
     'Automatyczne dopasowanie miasta': ('Stad automatisch aanpassen', 'Tilpass byen automatisk'),
+    'Hasła': ('Wachtwoorden', 'Passord'),
+    'Domyślny sposób logowania nowych kont': ('Standaard inlogmethode voor nieuwe accounts', 'Standard innloggingsmetode for nye kontoer'),
+    'Wymagania dotyczące haseł użytkowników': ('Eisen aan wachtwoorden van gebruikers', 'Krav til brukernes passord'),
+    'Minimalna liczba znaków': ('Minimumaantal tekens', 'Minste antall tegn'),
+    'Wielkie i małe litery': ('Hoofdletters en kleine letters', 'Store og små bokstaver'),
+    'Znaki specjalne': ('Speciale tekens', 'Spesialtegn'),
+    'Liczba znaków: od 4 do 64.': ('Aantal tekens: 4 tot 64.', 'Antall tegn: 4 til 64.'),
+    'Twoje hasło jest tymczasowe. Ustaw nowe hasło.': ('Je wachtwoord is tijdelijk. Stel een nieuw wachtwoord in.', 'Passordet ditt er midlertidig. Angi et nytt passord.'),
+    'Hasło nie spełnia wymagań.': ('Het wachtwoord voldoet niet aan de eisen.', 'Passordet oppfyller ikke kravene.'),
+    'Wpisz nowe hasło.': ('Voer een nieuw wachtwoord in.', 'Skriv inn et nytt passord.'),
+    'Wygeneruj hasło': ('Wachtwoord genereren', 'Generer passord'),
+    'Kopiuj hasło': ('Wachtwoord kopiëren', 'Kopier passord'),
+    'w oknie logowania wybierz „Użyj kodu dostępu” i wpisz kod': ('kies in het inlogvenster ‘Een toegangscode gebruiken’ en voer de code in', 'velg «Bruk en tilgangskode» i innloggingsvinduet og skriv inn koden'),
 }
 
 WEEKDAYS_NLNO = {

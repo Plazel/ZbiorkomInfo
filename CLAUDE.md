@@ -1059,3 +1059,9 @@
   flex ściskały się do 2 px (`flex-shrink:0`). Wybór miasta (`#cityMenu`) leży pod bocznym paskiem – na 768 px pasek zasłaniał lewą część okna. NetworkMaker: `.mbox{max-height:100%}` tła `.mback`.
   Test: t/oknaciete.js (38 okien i menu × 15 rozmiarów, `bad 0`; KB=300 – z klawiaturą, LANG_=de), t/nm/okna.js.
 - **Dane logowania**: „Sposób logowania” przy lewej krawędzi (jak „Login”), wybór w tym samym wierszu po prawej – także na telefonie.
+- **Hasła (Zarządzanie kontami → „Hasła”, `admPwDlg`; 25.12.2026)**: zasady w `cfg:mk.pw` {auth, on, min, mix, dig, spec} – wspólne dla wszystkich administratorów; `pwPol` jest w DWÓCH miejscach (index.html i proxy/worker.js – zmieniać oba),
+  sprawdza strona (`pwRules`) i serwer (`pwOk`, błąd `weak` z aktualnymi zasadami). Nowe konta: `auth:'code'` = stały kod dostępu, `'pw'` = kod jednorazowy. Zmiana hasła: `accPwChange` (lista wymagań, „Wygeneruj hasło” – `pwGen`). Serwer bez nowego
+  worker.js oddaje ustawienia bez `pw` → komunikat w oknie. Test: t/hasla.js (strona z prawdziwym workerem i atrapą KV; OLD=1 – stary serwer). PUŁAPKA testów: KV przyjmuje jeden zapis klucza na sekundę – między utworzeniem konta a logowaniem odczekać.
+- **Przyciski okna poza widoczną częścią na niskim ekranie**: stopka okna (`.accRow.pwB`, ostatni `.accRow` z `.accBtn.pri` w `.admDlg`) jest przyklejona do dołu. PUŁAPKA: element `sticky` zatrzymuje się NAD dolnym `padding` przewijanego okna i zasłania
+  treść – dolny odstęp musi być w samym wierszu przycisków, a `.depBody` ma `padding-bottom:0`. t/oknaciete.js sprawdza teraz także przewijanie w bok, ucięte napisy przycisków, równą krawędź tytułu i treści oraz widoczność przycisków stopki.
+- **Tabela kont na tablecie (768–1100 px) bez statusu**: suma stałych szerokości kolumn większa niż tabela (`table-layout:fixed`) → kolumna bez szerokości dostaje 0 px. Do 1240 px konto i rola są pod imieniem i nazwiskiem. Nowa kolumna = przeliczyć sumę dla 768 i 1000 px.

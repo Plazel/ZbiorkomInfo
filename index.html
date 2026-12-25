@@ -2372,7 +2372,6 @@ header.top,nav.rail{will-change:opacity}
 /* odstęp numeru słupka od nazwy */
 .jpSide .spPole{margin-left:4px}
 /* okno konta: bez pustego pasa pod przyciskami, awatar w linii z tytułem */
-#accDlg .depBody{padding-left:20px;padding-right:20px}
 .accDlg .accMsg:empty{display:none}
 /* lista odjazdów dnia w porcjach (content-visibility: poza ekranem nie jest układana) */
 .spPart{content-visibility:auto;contain-intrinsic-size:auto calc(var(--n)*61px)}.spV2 .spPart .spTable td:nth-child(2){width:var(--spCw,46px);min-width:var(--spCw,46px)}
@@ -2460,7 +2459,7 @@ html .admDlg.depDlg:has(.admBulkBox){bottom:var(--kb,0px)!important}
 @media (max-height:700px) and (min-width:761px){.admBulkBox .admBulk .admRole{flex-direction:row;align-items:center;gap:10px}.admBulkBox .depBody{padding-top:8px;padding-bottom:14px}}
 @media (max-width:560px){.compUDlg .cuTools{flex-wrap:wrap}.compUDlg .cuTools .cuQ{flex:1 0 100%}}
 /* (elementy okien konta nie są ściskane – przewija się treść okna; listy wyboru zostają użyteczne na niskim ekranie) */
-.admDlg:not(:has(.admBulkBox)) .depBody>:not(.mpW){flex-shrink:0}
+.admDlg:not(:has(.admBulkBox)) .depBody>:not(.mpW,.admBulkW){flex-shrink:0}
 .mpBox .mpW{min-height:150px}
 /* (menu ⋮ i panele ustawień: najwyżej do dolnej krawędzi ekranu / dolnej nawigacji) */
 #topMoreMenu #setPanel,#topMoreMenu #accMenu{box-sizing:border-box;max-height:calc(100dvh - var(--top-h,56px) - 16px);overflow-y:auto;overscroll-behavior:contain}
@@ -2472,11 +2471,30 @@ html.shW #depDlg.depDlg{top:var(--top-h,56px)}
 @media (max-width:760px){html.shW #depDlg.depDlg{bottom:max(calc(60px + env(safe-area-inset-bottom,0px)),var(--kb,0px))}}
 /* (Dane logowania: „Sposób logowania” przy lewej krawędzi jak „Login”, wybór w tym samym wierszu po prawej) */
 .admDlg .depBody>.admAuth.admAuth{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding-left:0;padding-right:0;text-align:left}
-.admDlg .admAuth.admAuth>.seg{margin:0 0 0 auto;flex:none}
-@media (max-width:420px){.admDlg .admAuth.admAuth>.seg button{padding-left:7px;padding-right:7px}}
+.admDlg .admAuth.admAuth>.seg{margin:0 0 0 auto;flex:0 1 auto;min-width:0}.admDlg .admAuth.admAuth>span:first-child{flex:0 1000 auto;min-width:min-content}   /* (najpierw zawija się nagłówek, przyciski dopiero, gdy i to nie wystarcza – długie niemieckie nazwy) */
+@media (max-width:420px){.admDlg .admAuth.admAuth>.seg button{padding-left:7px;padding-right:7px;white-space:normal;line-height:1.2;min-width:min-content}}
 @media (max-width:350px){.admBulk .admRole .seg button{padding-left:8px;padding-right:8px}}
 /* (wybór miasta na tablecie: okno jest pod bocznym paskiem, więc na środku miejsca obok niego – w pionie 768 px pasek zasłaniał lewą część) */
 @media (min-width:761px) and (max-width:1250px){html #cityMenu.cityMenu{left:calc(50% + 48px);width:min(680px,calc(100vw - 96px - 24px))}}
+/* HASŁA: okno ustawień (Zarządzanie kontami → Hasła) i ustawianie własnego hasła – wiersze: nazwa z lewej, przełącznik/pole z prawej */
+.pwRows{border:1px solid var(--line)}
+.pwRows .pwRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:4px 12px;margin:0;box-sizing:border-box;font-size:.95rem;color:var(--fg);cursor:pointer;position:relative}
+.pwRows .pwRow>span:first-child{flex:1;min-width:0}
+.pwRows .pwSub>.pwRow{border-top:1px solid var(--line)}
+.pwRows .pwRow .tdIn{flex:none;width:72px;height:34px;text-align:center;font-variant-numeric:tabular-nums}
+.depDlg .depBody>.accRow.pwB,.admDlg .depBody>.accRow:last-child:has(>.accBtn.pri){position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 0;padding:10px 0 18px;background:var(--d-panel)}.depDlg .depBody:has(>.accRow.pwB),.admDlg .depBody:has(>.accRow:last-child>.accBtn.pri){padding-bottom:0}   /* (dolny odstęp w wierszu przycisków – przyklejony element zatrzymuje się NAD odstępem przewijanego okna i zasłaniałby treść) */.depDlg .depBody>.pwB{justify-content:flex-end}.depDlg .depBody>.pwB>.accMsg{flex:1 0 100%;margin:0}.depDlg .depBody>.pwB>.accMsg:empty{display:none}   /* (przyciski okna zawsze widoczne – na niskim ekranie przewija się tylko treść nad nimi) */
+.depDlg.accDlg.accDlg>.depBox>.depBody{padding-left:20px;padding-right:20px}@media (max-width:760px){.depDlg.accDlg.accDlg>.depBox>.depBody{padding-left:16px;padding-right:16px}}@media (max-width:350px){.admDlg .admAuth.admAuth>.seg button{padding-left:4px;padding-right:4px;font-size:.78rem}}   /* (treść od tej samej krawędzi co tytuł okna) */
+#accPwDlg .accBtn[hidden]{display:none}
+.pwReq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.92rem;color:var(--muted)}
+.pwReq[hidden]{display:none}
+.pwReq li{display:flex;align-items:center;gap:8px;margin:0}
+.pwReq svg{flex:none}.pwReq .ok,.pwReq .on .no{display:none}.pwReq .on .ok{display:inline}.pwReq .on{color:var(--fg)}
+/* konta na tablecie (761–1240 px): suma stałych kolumn była szersza niż tabela i „Status” miał 0 px – konto i rola pod imieniem i nazwiskiem (jak na telefonie), długi status w kilku wierszach */
+.admT .admSt{white-space:normal;text-align:left;line-height:1.3}
+@media (min-width:761px) and (max-width:1240px){.admT .cAcc,.admT .cRole{width:0}.admT .cName{width:auto}.admT .cSt{width:20%}#tdAdm .admT :is(th,td):is(:nth-child(3),:nth-child(5)){padding:0!important;font-size:0;overflow:hidden;visibility:hidden}#tdAdm .admT th:is(:nth-child(3),:nth-child(5)) button{padding:0}#tdAdm .admSub{display:block;font-size:.82rem;color:var(--muted);white-space:normal;overflow-wrap:anywhere}#tdAdm .admT td:nth-child(4){white-space:normal;line-height:1.3}}
+@media (min-width:761px) and (max-width:940px){.admT .cNr{width:4.4em}#tdAdm .admLg{display:none}#tdAdm .admSh{display:inline}.admT .cAct{width:94px}#tdAdm .admAct .accBtn{margin:2px 0 2px 2px}#tdAdm .admT td.admAct{white-space:normal;padding:4px 10px 4px 6px}}
+/* wybór podkładu mapy (3 nazwy) był szerszy niż panel ustawień – „tOSM” ucięte; ciaśniejsze przyciski, a gdy i to się nie mieści – pod nagłówkiem */
+#setPanel :has(>.seg>[data-mbase]){flex-wrap:wrap;row-gap:6px}#setPanel .seg:has(>[data-mbase]){flex:none;margin-left:auto}#setPanel .seg>[data-mbase]{padding-left:6px;padding-right:6px}
 </style>
 </head>
 <body>
@@ -3027,7 +3045,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798169888;
+const APP_BUILD=1798170704;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -9676,7 +9694,7 @@ async function accApi(p,o={}){if(!RT_PROXY)throw Object.assign(new Error('proxy'
   const h={Authorization:'Bearer '+(o.tok||ACC.token)};if(o.body!=null)h['Content-Type']='application/json';
   let r;try{r=await fetch(RT_PROXY+p,{method:o.method||'GET',headers:h,body:o.body!=null?JSON.stringify(o.body):undefined,cache:'no-store'})}catch(e){throw Object.assign(new Error('net'),{st:0})}
   if(r.status===423&&!o.tok&&ACC.user){ACC.token='';store.set('ztm.token','');store.set('ztm.sess',0);ACC.user=null;ACC.state='susp';accShow();if(typeof closeTool==='function'&&TD.view)closeTool();accOpen()}
-  if(!r.ok){let ec='',det='';try{const j=await r.json();ec=j&&j.error?String(j.error):'';det=j&&j.detail?String(j.detail):''}catch(x){}throw Object.assign(new Error(String(r.status)),{st:r.status,ec,det})}return r.json()}
+  if(!r.ok){let ec='',det='',j=null;try{j=await r.json();ec=j&&j.error?String(j.error):'';det=j&&j.detail?String(j.detail):''}catch(x){}throw Object.assign(new Error(String(r.status)),{st:r.status,ec,det,j})}return r.json()}
 const accLink=t=>location.origin+location.pathname+location.search+'#konto='+encodeURIComponent(t);
 const accAdmin=()=>!!(ACC.user&&ACC.user.role==='admin');
 // the modes an account may work in ("Rola" in its menu): a driver also as a user, an administrator in all three; the
@@ -9767,14 +9785,34 @@ async function accLoginPw(login,pw){login=(login||'').trim();if(!login||!pw)retu
   let r;try{r=await fetch(RT_PROXY+'konto/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,password:pw}),cache:'no-store'})}catch(e){ACC.state='net';accRender();return false}
   if(r.status===429){ACC.state='many';accRender();return false}if(!r.ok){ACC.state='bad';accRender();return false}
   const j=await r.json();const ok=await accLogin(j.session,false,true);if(ok&&j.pwTmp)setTimeout(accPwChange,300);return ok}
-// hasło tymczasowe: zaraz po zalogowaniu okno zmiany hasła (u użytkownika, nie u administratora)
+// ---- zasady haseł (Zarządzanie kontami → Hasła; zapis: admin/ustawienia {pw}, te same reguły sprawdza worker – pwPol/pwOk)
+const pwPol=x=>{x=x||(ACC.user&&ACC.user.mk&&ACC.user.mk.pw)||{};const n=Math.round(+x.min);return {auth:x.auth==='code'?'code':'pw',on:x.on!==false,min:n>=4&&n<=64?n:8,mix:x.mix===true,dig:x.dig===true,spec:x.spec===true}};
+const PW_RULE=[['min',r=>trS('Minimalna liczba znaków')+': '+r.min,(t,r)=>t.length>=r.min],['mix',()=>trS('Wielkie i małe litery'),t=>/\p{Lu}/u.test(t)&&/\p{Ll}/u.test(t)],['dig',()=>trS('Cyfry'),t=>/\d/.test(t)],['spec',()=>trS('Znaki specjalne'),t=>/[^\p{L}\p{N}\s]/u.test(t)]];
+const pwRules=r=>r.on?PW_RULE.filter(([k])=>k==='min'||r[k]):[];
+// hasło zgodne z zasadami: co najmniej 12 znaków, bez znaków łatwych do pomylenia (0/O, 1/l/I); losowanie z crypto, równomierne
+function pwGen(r){const rnd=n=>{const b=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(b);while(b[0]>=m);return b[0]%n};
+  const S=['ABCDEFGHJKLMNPQRSTUVWXYZ','abcdefghijkmnpqrstuvwxyz','23456789',...(r.on&&r.spec?['!@#$%&*?+-=']:[])],all=S.join(''),o=S.map(x=>x[rnd(x.length)]),n=Math.max(12,r.on?r.min:0);
+  while(o.length<n)o.push(all[rnd(all.length)]);for(let i=o.length-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return o.join('')}
+// hasło tymczasowe: zaraz po zalogowaniu okno zmiany hasła (u użytkownika, nie u administratora); lista wymagań zaznacza się w trakcie
+// pisania; wygenerowane hasło jest widoczne i można je skopiować, a po zmianie ręcznej pola znów są zasłonięte
 function accPwChange(){let d=document.getElementById('accPwDlg');if(!d){d=document.createElement('div');d.id='accPwDlg';d.className='alertDlg depDlg accDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d)}
-  d.innerHTML=`<div class="depBox alertBox"><div class="depHead"><h2>${esc(trS('Zmień hasło'))}</h2></div><div class="depBody"><p class="accTxt">${esc(trS('Twoje hasło jest tymczasowe. Ustaw nowe hasło (co najmniej 8 znaków).'))}</p>
-    <div class="accLogF"><input type="password" class="tdIn" id="accPw1" autocomplete="new-password" maxlength="200" placeholder="${esc(trS('Nowe hasło'))}" aria-label="${esc(trS('Nowe hasło'))}"><input type="password" class="tdIn" id="accPw2" autocomplete="new-password" maxlength="200" placeholder="${esc(trS('Powtórz hasło'))}" aria-label="${esc(trS('Powtórz hasło'))}"></div>
-    <div class="accRow accLogB"><span></span><button type="button" class="accBtn pri" id="accPwGo">${esc(trS('Zapisz'))}</button></div><p class="accMsg accSusp" id="accPwM" role="status"></p></div></div>`;d.hidden=false;d.style.zIndex=300;
-  const m=d.querySelector('#accPwM'),go=async()=>{const a=d.querySelector('#accPw1').value,b=d.querySelector('#accPw2').value;if(a.length<8){m.textContent=trS('Hasło musi mieć co najmniej 8 znaków.');return}if(a!==b){m.textContent=trS('Hasła nie są takie same.');return}
-    try{await accApi('konto/haslo',{method:'POST',body:{new:a}});ACC.user.pwTmp=false;d.hidden=true}catch(e){m.textContent=trS('Nie udało się zapisać.')}};
-  d.querySelector('#accPwGo').onclick=go;d.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});setTimeout(()=>d.querySelector('#accPw1').focus(),30)}
+  let R=pwPol();
+  d.innerHTML=`<div class="depBox alertBox"><div class="depHead"><h2>${esc(trS('Zmień hasło'))}</h2></div><div class="depBody"><p class="accTxt">${esc(trS('Twoje hasło jest tymczasowe. Ustaw nowe hasło.'))}</p>
+    <div class="accLogF"><input type="password" class="tdIn" id="accPw1" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="200" aria-describedby="accPwR" placeholder="${esc(trS('Nowe hasło'))}" aria-label="${esc(trS('Nowe hasło'))}"><input type="password" class="tdIn" id="accPw2" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="${esc(trS('Powtórz hasło'))}" aria-label="${esc(trS('Powtórz hasło'))}"></div>
+    <ul class="pwReq" id="accPwR"></ul>
+    <div class="accRow accLogB pwB"><p class="accMsg accSusp" id="accPwM" role="status"></p><button type="button" class="accBtn icoBtn" id="accPwCp" hidden title="${esc(trS('Kopiuj hasło'))}" aria-label="${esc(trS('Kopiuj hasło'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12"/><path d="M5 15H3V3h12v2"/></svg></button><button type="button" class="accBtn" id="accPwGen">${esc(trS('Wygeneruj hasło'))}</button><button type="button" class="accBtn pri" id="accPwGo">${esc(trS('Zapisz'))}</button></div></div></div>`;d.hidden=false;d.style.zIndex=300;
+  const m=d.querySelector('#accPwM'),A=d.querySelector('#accPw1'),B=d.querySelector('#accPw2'),U=d.querySelector('#accPwR'),cp=d.querySelector('#accPwCp');
+  const list=()=>{U.innerHTML=pwRules(R).map(([k,t])=>`<li data-k="${k}"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ok" d="M4 10.5l4 4 8-9"/><path class="no" d="M6 10h8"/></svg>${esc(t(R))}</li>`).join('');U.hidden=!R.on;mark()};
+  const mark=()=>pwRules(R).filter(([k,,f])=>{const ok=f(A.value,R),l=U.querySelector(`[data-k="${k}"]`);if(l)l.classList.toggle('on',ok);return !ok}).length;
+  const show=v=>{A.type=B.type=v?'text':'password';cp.hidden=!v};
+  const go=async()=>{const a=A.value;if(!a||mark()){m.textContent=trS(a?'Hasło nie spełnia wymagań.':'Wpisz nowe hasło.');A.focus();return}if(a!==B.value){m.textContent=trS('Hasła nie są takie same.');B.focus();return}
+    const G=d.querySelector('#accPwGo');if(G.disabled)return;G.disabled=true;
+    try{await accApi('konto/haslo',{method:'POST',body:{new:a}});ACC.user.pwTmp=false;d.hidden=true;d.innerHTML=''}
+    catch(e){G.disabled=false;if(e.ec==='weak'&&e.j&&e.j.pw){R=pwPol(e.j.pw);list()}m.textContent=trS(e.ec==='weak'||e.ec==='format'?'Hasło nie spełnia wymagań.':'Nie udało się zapisać.')}};
+  d.querySelectorAll('input').forEach(i=>{i.oninput=()=>{m.textContent='';if(A.type==='text')show(false);mark()};i.onkeydown=e=>{if(e.key==='Enter')go()}});
+  d.querySelector('#accPwGen').onclick=()=>{A.value=B.value=pwGen(R);m.textContent='';show(true);mark()};
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(A.value);m.textContent=trS('Skopiowano')}catch(e){A.focus();A.select()}};
+  d.querySelector('#accPwGo').onclick=go;list();setTimeout(()=>A.focus(),30)}
 // the menu under the account's sign
 function accMenu(open){const m=document.getElementById('accMenu'),b=document.getElementById('accTop');if(!m)return;
   if(open==null)open=m.hidden;if(!ACC.user){m.hidden=true;b.setAttribute('aria-expanded','false');if(open)accOpen();return}
@@ -10583,10 +10621,10 @@ function admDlgClose(){if(ADM.dlg){ADM.dlg.D.remove();ADM.dlg=null}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ADM.dlg&&!document.querySelector('.uiAsk')){if(ADM.dlg.guard)ADM.dlg.guard();else admDlgClose()}});
 function accAdminRender(){const A=document.getElementById('tdAdm');if(!A||TD.view!=='adm')return;if(!(ADM.sel instanceof Set))ADM.sel=new Set();if(!window.ACC_ADMIN){closeTool();return}if(!ACC.admin)accAdminLoad();if(!ADM.poll)admPoll(true);
   const gs=document.getElementById('gsIn');if(gs){gs.placeholder=trS('Szukaj osoby: nazwa, imię, nazwisko, numer');gs.setAttribute('aria-label',gs.placeholder);if(gs.value!==ADM.f)gs.value=ADM.f}
-  A.innerHTML=`<div class="admHead"><h2>${esc(trS('Zarządzanie kontami'))}</h2><span class="admHB"><button type="button" class="accBtn warn" id="admSelDel" disabled>${esc(trS('Usuń konta'))}</button><button type="button" class="accBtn" id="admSelGo" disabled>${esc(trS('Kody jednorazowe (PDF)'))}</button><button type="button" class="accBtn pri" id="admBulk">${esc(trS('Dodaj konto'))}</button></span></div><div class="admTW"><table class="admT"><colgroup><col class="cCk"><col class="cNr"><col class="cAcc"><col class="cName"><col class="cRole"><col class="cSt"><col class="cLa"><col class="cAct"></colgroup><thead></thead><tbody></tbody></table></div><p class="hint" id="admNote"></p>`;
+  A.innerHTML=`<div class="admHead"><h2>${esc(trS('Zarządzanie kontami'))}</h2><span class="admHB"><button type="button" class="accBtn warn" id="admSelDel" disabled>${esc(trS('Usuń konta'))}</button><button type="button" class="accBtn" id="admPwSet">${esc(trS('Hasła'))}</button><button type="button" class="accBtn" id="admSelGo" disabled>${esc(trS('Kody jednorazowe (PDF)'))}</button><button type="button" class="accBtn pri" id="admBulk">${esc(trS('Dodaj konto'))}</button></span></div><div class="admTW"><table class="admT"><colgroup><col class="cCk"><col class="cNr"><col class="cAcc"><col class="cName"><col class="cRole"><col class="cSt"><col class="cLa"><col class="cAct"></colgroup><thead></thead><tbody></tbody></table></div><p class="hint" id="admNote"></p>`;
   document.getElementById('admBulk').onclick=()=>admBulkDlg();
   // zaznaczanie zawsze w pierwszej kolumnie; „Usuń konta” i „Kody jednorazowe (PDF)” działają na zaznaczonych
-  document.getElementById('admSelGo').onclick=()=>admCodesGo();document.getElementById('admSelDel').onclick=()=>admDelGo();admTable()}
+  document.getElementById('admSelGo').onclick=()=>admCodesGo();document.getElementById('admSelDel').onclick=()=>admDelGo();document.getElementById('admPwSet').onclick=()=>admPwDlg();admTable()}
 // ostatnia aktywność konta (z serwera kont – zapis najwyżej raz na godzinę): dziś / wczoraj z godziną, wcześniej data
 function admLa(iso){if(!iso)return '–';const d=new Date(iso);if(isNaN(d))return '–';const t=new Date(),y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1),hm=d.toLocaleTimeString(LANG==='cs'?'cs':LANG,{hour:'2-digit',minute:'2-digit'});
   if(d.toDateString()===t.toDateString())return trS('dziś')+', '+hm;if(d.toDateString()===y.toDateString())return trS('wczoraj')+', '+hm;
@@ -10690,26 +10728,27 @@ function admBulkDlg(){const st={txt:'',man:{},role:'driver',lf:false,mode:store.
     check()};
   T.oninput=()=>{st.man={};draw()};B.querySelector('#admBkImp').onclick=admImport;   /* (wczytanie kont z pliku eksportu – w oknie dodawania) */
   go.onclick=async()=>{go.disabled=true;T.disabled=true;B.querySelectorAll('[data-ar],[data-lf],[data-bm],.admBulkN,.admBkF').forEach(x=>x.disabled=true);
-    const out=P.map((p,k)=>({fn:p.fn,ln:p.ln,login:N[k],pw:'',err:'',why:''})),role=st.role;
-    await admCreateRows(out,role,trS('Trwa tworzenie kont, proszę czekać…'));admBulkDone(out,null,rows=>admCreateRows(rows,role,trS('Trwa tworzenie kont, proszę czekać…')))};
+    const out=P.map((p,k)=>({fn:p.fn,ln:p.ln,login:N[k],pw:'',err:'',why:''})),role=st.role,au=pwPol().auth,run=rows=>admCreateRows(rows,role,trS('Trwa tworzenie kont, proszę czekać…'),au);   /* (sposób logowania nowych kont – z okna „Hasła”) */
+    await run(out);admBulkDone(out,null,run,au)};
   draw();if(st.mode==='tab'){const f=TB.querySelector('.admBkF');if(f)f.focus()}else T.focus()}
 // tworzenie kont z kodami jednorazowymi: po 10 kont w jednym żądaniu (admin/konta/zbiorczo – numery i loginy nadaje serwer, jeden zapis
 // licznika na paczkę); starszy worker bez tej ścieżki (404) – po jednym koncie jak dawniej. Wiersze już utworzone (r.id) – tylko nowy kod.
 // Wiersze z r.pw pomijane (ponowienie „Spróbuj ponownie” wywołuje to samo dla nieudanych).
-async function admCreateRows(rows,role,title){const todo=rows.filter(r=>!r.pw);if(!todo.length)return rows;const pg=progDlg(title);let done=0;pg.set(0,todo.length);
+async function admCreateRows(rows,role,title,au){const byCode=au==='code';const todo=rows.filter(r=>!r.pw);if(!todo.length)return rows;const pg=progDlg(title);let done=0;pg.set(0,todo.length);
   const fail=(r,e,made)=>{r.net=!e||!e.st||e.st>=500;r.err=trS(made?'Nie udało się nadać kodu.':'Nie udało się utworzyć konta.');r.why=admErrWhy(e)+(made&&r.mk?' '+trS('Konto zostało utworzone – kod można nadać później („Kody jednorazowe (PDF)”).'):'')};
-  const addA=x=>{if(!Array.isArray(ACC.admin))return;const a=Object.assign({},x);delete a.password;delete a.login;delete a.token;a.auth='pw';a.pwTmp=true;const o=ACC.admin.find(y=>y.id===a.id);if(o)Object.assign(o,a);else ACC.admin.push(a)};
-  const code=async r=>{for(let t=0;t<12;t++){try{const h=await accApi('admin/konta/'+r.id+'/haslo',{method:'POST'});r.login=h.login||r.login;r.pw=h.password;r.err=r.why='';addA({id:r.id,name:r.login});return}
+  const addA=x=>{if(!Array.isArray(ACC.admin))return;const a=Object.assign({},x);delete a.password;delete a.login;delete a.token;a.auth=byCode?'code':'pw';a.pwTmp=!byCode;const o=ACC.admin.find(y=>y.id===a.id);if(o)Object.assign(o,a);else ACC.admin.push(a)};
+  const code=async r=>{if(byCode){try{const h=await accApi('admin/konta/'+r.id+'/token',{method:'POST',body:{}});r.pw=h.token;r.err=r.why='';addA({id:r.id,name:r.login})}catch(e){fail(r,e,true)}return}
+    for(let t=0;t<12;t++){try{const h=await accApi('admin/konta/'+r.id+'/haslo',{method:'POST'});r.login=h.login||r.login;r.pw=h.password;r.err=r.why='';addA({id:r.id,name:r.login});return}
       catch(e){if(e.st!==409||!r.mk){fail(r,e,true);return}const m=r.login.match(/^(.*?)(\d*)$/);r.login=m[1]+admNum((+m[2]||0)+1);try{await accApi('admin/konta/'+r.id,{method:'PUT',body:{name:r.login}})}catch(e2){fail(r,e2,true);return}}}
     r.err=trS('Nie udało się nadać kodu.');r.why=trS('Każda z kolejnych nazw konta była zajęta jako login innego konta.')};
-  const one=async r=>{try{const x=await accApi('admin/konta',{method:'POST',body:{name:r.login,fn:r.fn,ln:r.ln,role}});r.id=x.id;r.mk=true;addA(x)}catch(e){fail(r,e,false);return}await code(r)};
+  const one=async r=>{try{const x=await accApi('admin/konta',{method:'POST',body:{name:r.login,fn:r.fn,ln:r.ln,role}});r.id=x.id;r.mk=true;addA(x);if(byCode&&x.token){r.pw=x.token;r.err=r.why='';return}}catch(e){fail(r,e,false);return}await code(r)};
   // (po błędzie połączenia konto mogło jednak powstać – przed ponowieniem lista kont z serwera: takie konto dostaje tylko nowy kod, bez duplikatu)
   if(todo.some(r=>r.net&&!r.id)){try{const L=await accApi('admin/konta');if(Array.isArray(L)){ACC.admin=L;todo.forEach(r=>{if(!r.net||r.id)return;const a=L.find(a=>String(a.name).toLowerCase().replace(/\d+$/,'')===String(r.login).toLowerCase().replace(/\d+$/,'')&&(a.fn||'')===r.fn&&(a.ln||'')===r.ln&&!rows.some(o=>o.id===a.id));if(a){r.id=a.id;r.login=a.name}})}}catch(e){}}
   try{for(const r of todo.filter(r=>r.id)){await code(r);pg.set(++done,todo.length)}
     const fresh=todo.filter(r=>!r.id);let batch=!ADM.noBatch;
     for(let i=0;i<fresh.length;i+=10){const ch=fresh.slice(i,i+10);
-      if(batch){try{const res=await accApi('admin/konta/zbiorczo',{method:'POST',body:{accounts:ch.map(r=>({name:r.login,fn:r.fn,ln:r.ln,role}))}});if(!Array.isArray(res)||res.length!==ch.length)throw Object.assign(new Error('nb'),{st:404,ec:'not found'});   /* (odpowiedź nie z tej ścieżki – jak starszy worker) */
-          ch.forEach((r,k)=>{const x=Array.isArray(res)?res[k]:null;if(x&&x.password){r.id=x.id;r.mk=true;r.login=x.login||r.login;r.pw=x.password;r.err=r.why='';addA(x)}else fail(r,{st:x&&x.error==='server'?500:400,ec:x&&x.error||'',det:x&&x.detail||''},false)});
+      if(batch){try{const res=await accApi('admin/konta/zbiorczo',{method:'POST',body:{auth:byCode?'code':'pw',accounts:ch.map(r=>({name:r.login,fn:r.fn,ln:r.ln,role}))}});if(!Array.isArray(res)||res.length!==ch.length)throw Object.assign(new Error('nb'),{st:404,ec:'not found'});   /* (odpowiedź nie z tej ścieżki – jak starszy worker) */
+          ch.forEach((r,k)=>{const x=Array.isArray(res)?res[k]:null;const pw=x&&(byCode?x.token:x.password);if(pw){r.id=x.id;r.mk=true;r.login=x.login||r.login;r.pw=pw;r.err=r.why='';addA(x)}else fail(r,{st:x&&x.error==='server'?500:400,ec:x&&x.error||'',det:x&&x.detail||''},false)});
           done+=ch.length;pg.set(done,todo.length);continue}
         catch(e){if(e.st===404&&e.ec==='not found'){batch=false;ADM.noBatch=true}else{ch.forEach(r=>fail(r,e,false));done+=ch.length;pg.set(done,todo.length);continue}}}
       for(const r of ch){await one(r);pg.set(++done,todo.length)}}}
@@ -10722,17 +10761,17 @@ function admErrWhy(e){const st=e&&e.st,ec=e&&e.ec||'';
     'accounts not set up':'Serwer kont nie jest skonfigurowany.','server':'Błąd serwera kont.','bad json':'Serwer odrzucił wysłane dane.','format':'Serwer odrzucił wysłane dane.','not found':'Nie znaleziono konta na serwerze.','suspended':'Twoje konto jest zawieszone.'};
   const t=!st?'Brak połączenia z serwerem kont (sieć albo serwer niedostępny).':W[ec]||(st===409?'Nazwa konta jest zajęta.':st===401?W.unauthorized:st===403?W.forbidden:st===429?W['too many']:st>=500?'Błąd serwera kont.':'Serwer kont odrzucił żądanie.');
   return trS(t)+(st?' (HTTP '+st+(ec?', '+ec:'')+')':'')+(e&&e.det?' – '+e.det:'')}
-function admBulkDone(R,ttl,retry){const ok=R.filter(r=>r.pw),bad=R.filter(r=>!r.pw);
+function admBulkDone(R,ttl,retry,au){const perm=au==='code';const ok=R.filter(r=>r.pw),bad=R.filter(r=>!r.pw);
   const B=admDlg(trS(ttl||'Dodaj konto'),`<p class="hint">${esc(trS(ttl?'Nowe kody:':'Utworzone konta:'))} ${ok.length}${bad.length?' · '+esc(trS('nieudane:'))+' '+bad.length:''}</p>
-    <div class="admTW admBulkW"><table class="admT admBulkL"><thead><tr><th>${esc(trS('Imię i nazwisko'))}</th><th>${esc(trS('Nazwa konta'))}</th><th>${esc(trS('Kod jednorazowy'))}</th></tr></thead><tbody></tbody></table></div>
+    <div class="admTW admBulkW"><table class="admT admBulkL"><thead><tr><th>${esc(trS('Imię i nazwisko'))}</th><th>${esc(trS('Nazwa konta'))}</th><th>${esc(trS(perm?'Kod dostępu':'Kod jednorazowy'))}</th></tr></thead><tbody></tbody></table></div>
     <div class="accRow admBulkB">${retry&&bad.length?`<button type="button" class="accBtn" id="admBkRe">${esc(trS('Spróbuj ponownie'))}</button>`:''}<button type="button" class="accBtn" id="admBkPdf"${ok.length?'':' disabled'}>${esc(trS('Pobierz PDF'))}</button><button type="button" class="accBtn pri" id="admBkEnd">${esc(trS('Gotowe'))}</button></div>`,'bulkDone');
   const TB=B.querySelector('tbody');R.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td>';tr.children[0].textContent=r.fn+' '+r.ln;tr.children[1].textContent=r.pw?r.login:'–';
     if(r.pw){const c=document.createElement('code');c.className='admBulkC';c.textContent=r.pw;tr.children[2].append(c)}else{tr.children[2].textContent=r.err;tr.children[2].className='admBulkE';if(r.why){const b=document.createElement('button');b.type='button';b.className='admWhy';b.title=r.why;b.setAttribute('aria-label',r.why);b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';tr.children[2].append(b)}}TB.append(tr)});
-  let saved=false;const pdf=B.querySelector('#admBkPdf');pdf.onclick=async()=>{const o=pdf.textContent;pdf.disabled=true;pdf.textContent=trS('Trwa przygotowywanie pliku PDF');try{await admBulkPDF(ok);saved=true}catch(e){console.error(e)}finally{pdf.disabled=false;pdf.textContent=o}};
+  let saved=perm;/* (kod dostępu można podejrzeć później w Danych logowania) */const pdf=B.querySelector('#admBkPdf');pdf.onclick=async()=>{const o=pdf.textContent;pdf.disabled=true;pdf.textContent=trS('Trwa przygotowywanie pliku PDF');try{await admBulkPDF(ok,perm);saved=true}catch(e){console.error(e)}finally{pdf.disabled=false;pdf.textContent=o}};
   // (kody widać tylko teraz: zamknięcie bez pobrania listy – potwierdzenie)
   admBulkGuard(async()=>saved||!ok.length||await admAsk2('Kody jednorazowe nie będą już widoczne. Zamknąć bez pobrania listy?'));
   B.querySelector('#admBkEnd').onclick=()=>ADM.dlg.guard();
-  {const re=B.querySelector('#admBkRe');if(re)re.onclick=async()=>{re.disabled=true;await retry(R);admBulkDone(R,ttl,retry)}}   /* (ponowienie tylko nieudanych wierszy) */}
+  {const re=B.querySelector('#admBkRe');if(re)re.onclick=async()=>{re.disabled=true;await retry(R);admBulkDone(R,ttl,retry,au)}}   /* (ponowienie tylko nieudanych wierszy) */}
 // usunięcie zaznaczonych kont: dwa potwierdzenia; konta administratorów (ich konta i dane – osobne okno) i własne konto pomijane
 async function admDelGo(){const L=(Array.isArray(ACC.admin)?ACC.admin:[]).filter(a=>ADM.sel&&ADM.sel.has(a.id));const adm=L.filter(a=>a.role==='admin'||a.id===(ACC.user&&ACC.user.id)),use=L.filter(a=>!adm.includes(a));
   if(!use.length){await uiAsk(trS('Usuń konta'),trS('Konta administratorów usuwa się pojedynczo (Dane osoby → Usuń konto).'),'OK');return}
@@ -10749,6 +10788,19 @@ async function admCodesGo(){const L=(Array.isArray(ACC.admin)?ACC.admin:[]).filt
   if(!use.length)return;
   const out=use.map(a=>({id:a.id,fn:a.fn||'',ln:a.ln||(a.fn?'':a.name),login:a.name,pw:'',err:'',why:''})),run=rows=>admCreateRows(rows,null,trS('Trwa nadawanie kodów jednorazowych, proszę czekać…'));
   await run(out);ADM.sel=new Set();accAdminRender();admBulkDone(out,'Kody jednorazowe',run)}
+// ustawienia haseł: sposób logowania nowych kont i wymagania dla haseł, które użytkownicy ustawiają sami
+function admPwDlg(){const R=pwPol(),sw=(k,t)=>`<label class="pwRow sw-depot"><span>${esc(trS(t))}</span><input type="checkbox" data-pw="${k}"${R[k]?' checked':''}><span class="track"></span></label>`;
+  const B=admDlg(trS('Hasła'),`<div class="admRole admAuth"><span>${esc(trS('Domyślny sposób logowania nowych kont'))}</span><span class="seg">${[['code','Kod dostępu'],['pw','Login i hasło']].map(([k,t])=>`<button type="button" data-pa="${k}" aria-pressed="${R.auth===k}">${esc(trS(t))}</button>`).join('')}</span></div>
+    <div class="pwRows">${sw('on','Wymagania dotyczące haseł użytkowników')}<div class="pwSub"${R.on?'':' hidden'}><label class="pwRow"><span>${esc(trS('Minimalna liczba znaków'))}</span><input type="number" class="tdIn" id="admPwMin" min="4" max="64" step="1" inputmode="numeric" value="${R.min}"></label>${sw('mix','Wielkie i małe litery')}${sw('dig','Cyfry')}${sw('spec','Znaki specjalne')}</div></div>
+    <div class="accRow pwB"><span class="accMsg" id="admPwM" role="status"></span><button type="button" class="accBtn" id="admPwNo">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="admPwOk">${esc(trS('Zapisz'))}</button></div>`,'pwset');
+  const M=B.querySelector('#admPwM'),N=B.querySelector('#admPwMin'),ok=B.querySelector('#admPwOk');
+  B.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{R.auth=b.dataset.pa;B.querySelectorAll('[data-pa]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));M.textContent=''});
+  B.querySelectorAll('[data-pw]').forEach(c=>c.onchange=()=>{R[c.dataset.pw]=c.checked;if(c.dataset.pw==='on')B.querySelector('.pwSub').hidden=!c.checked;M.textContent=''});
+  N.oninput=()=>{M.textContent=''};B.querySelector('#admPwNo').onclick=admDlgClose;
+  ok.onclick=async()=>{const n=+N.value;if(R.on&&!(Number.isInteger(n)&&n>=4&&n<=64)){M.textContent=trS('Liczba znaków: od 4 do 64.');N.focus();return}if(R.on)R.min=n;
+    ok.disabled=true;M.textContent=trS('Zapisywanie…');
+    try{const r=await accApi('admin/ustawienia',{method:'PUT',body:{pw:R}});if(ACC.user)ACC.user.mk=r;if(!r||!r.pw){M.textContent=trS('Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js.');ok.disabled=false;return}admDlgClose()}
+    catch(e){M.textContent=trS('Nie udało się zapisać.');ok.disabled=false}}}
 function admPermAsk(perm){return new Promise(res=>{const D=document.createElement('div');D.className='alertDlg depDlg admDlg uiAsk admPerm';D.setAttribute('role','alertdialog');D.setAttribute('aria-modal','true');
   D.innerHTML=`<div class="depBox alertBox"><div class="depHead"><h2>${esc(trS('Kody jednorazowe'))}</h2></div><div class="depBody"><p>${esc(trS('Niektóre z wybranych kont mają już stałe hasło, czy na pewno chcesz je zresetować?'))}</p>
     <button type="button" class="accLink admPermT" aria-expanded="false">${esc(trS('Pokaż konta'))} (${perm.length})</button><ul class="admPermL" hidden></ul>
@@ -10762,11 +10814,11 @@ function admBulkGuard(ok){const D=ADM.dlg.D;D.onclick=null;const g=async()=>{if(
 // dwa kolejne potwierdzenia
 async function admAsk2(msg){return await uiAsk(trS('Dodaj konto'),trS(msg),trS('Zamknij'))&&await uiAsk(trS('Czy na pewno?'),trS('Wpisane dane i kody zostaną bezpowrotnie utracone.'),trS('Zamknij i utrać dane'))}
 // lista kodów do wydruku: kartki do rozcięcia (3 × 4 na stronie A4), na każdej osoba, nazwa konta i kod jednorazowy
-async function admBulkPDF(R){await loadVec();let host=document.getElementById('printSheet');if(!host){host=document.createElement('div');host.id='printSheet';document.body.appendChild(host)}
+async function admBulkPDF(R,perm){await loadVec();let host=document.getElementById('printSheet');if(!host){host=document.createElement('div');host.id='printSheet';document.body.appendChild(host)}
   const site='plazel.github.io/ZbiorkomInfo',dt=new Date().toLocaleDateString(LANG==='cs'?'cs':LANG),pages=[];for(let i=0;i<R.length;i+=12)pages.push(R.slice(i,i+12));
   host.innerHTML=pages.map((pg,pi)=>`<div class="ps accPs"><div class="accPsH"><b>ZbiorkomInfo</b><span>${esc(trS('Konta'))} · ${esc(dt)}${pages.length>1?' · '+(pi+1)+'/'+pages.length:''}</span></div><div class="accPsG">${pg.map(r=>`<div class="accPsC"><b class="accPsN">${esc(r.fn+' '+r.ln)}</b>
-    <div class="accPsF"><span>${esc(trS('Nazwa użytkownika'))}</span><b>${esc(r.login)}</b></div><div class="accPsF"><span>${esc(trS('Kod jednorazowy'))}</span><b class="accPsK">${esc(r.pw)}</b></div>
-    <small>${esc(site)} · ${esc(trS('kod wpisz w polu hasła; po zalogowaniu ustawisz własne hasło'))}</small></div>`).join('')}</div></div>`).join('');
+    <div class="accPsF"><span>${esc(trS('Nazwa użytkownika'))}</span><b>${esc(r.login)}</b></div><div class="accPsF"><span>${esc(trS(perm?'Kod dostępu':'Kod jednorazowy'))}</span><b class="accPsK">${esc(r.pw)}</b></div>
+    <small>${esc(site)} · ${esc(trS(perm?'w oknie logowania wybierz „Użyj kodu dostępu” i wpisz kod':'kod wpisz w polu hasła; po zalogowaniu ustawisz własne hasło'))}</small></div>`).join('')}</div></div>`).join('');
   host.classList.add('measure');const sh=[...host.querySelectorAll('.ps')];let doc=null;try{for(const ps of sh)doc=await vectorPDF(ps,doc)}finally{host.classList.remove('measure')}
   await pdfPreview(doc,'konta-'+new Date().toISOString().slice(0,10)+'.pdf',sh)}
 // --- the person's data: the picture's place (the symbol of a user), the profile, the account's removal
