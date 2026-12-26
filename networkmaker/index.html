@@ -3958,7 +3958,13 @@ if(!MAPM){const dirA=(c,e)=>{const P=e?c.g.slice().reverse():c.g;let s=0,i=1;for
  const seen=new Set();for(let h0=0;h0<CO.length*2;h0++){if(seen.has(h0))continue;const f=[];let h=h0;while(!seen.has(h)){seen.add(h);f.push(h);const a=out_.get(h&1?CO[h>>1].a:CO[h>>1].b),i=a.findIndex(q=>q[0]===(h^1));h=a[(i+a.length-1)%a.length][0]}
   const n=new Map();f.forEach(x=>n.set(x>>1,(n.get(x>>1)||0)+1));const g=f.filter(x=>n.get(x>>1)===1);if(g.length<2)continue;   // (ślepe odnogi w środku oczka pomijane)
   let A=0,L=0;const P=g.flatMap(x=>{const c=CO[x>>1];L+=c.len;return x&1?c.g.slice().reverse():c.g});P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});
-  if(A<5000||L>24*U0)continue;const k=LOOP.length;LOOP.push({c:g.map(x=>x>>1),L,w:160*(CLS?.6:1)*Math.min(1,(24-L/U0)/6)});g.forEach(x=>loopOf[x>>1].push(k))}}
+  if(A<5000||L>24*U0)continue;const k=LOOP.length;LOOP.push({h:g,c:g.map(x=>x>>1),L,w:240*(CLS?.6:1)*Math.min(1,(24-L/U0)/6)});g.forEach(x=>loopOf[x>>1].push(k))}
+ // pętla przecięta ulicą (Nowy Port): także zewnętrzny obrys 2–4 sąsiednich pól – on ma być prostym czworokątem, pola w środku ważą połowę
+ const near=LOOP.map(()=>new Set());loopOf.forEach(a=>{if(a.length>1){near[a[0]].add(a[1]);near[a[1]].add(a[0])}});const been=new Set();for(let k0=0,n0=LOOP.length;k0<n0;k0++){if(been.has(k0))continue;const S=[k0];been.add(k0);for(let i=0;i<S.length;i++)near[S[i]].forEach(j=>{if(!been.has(j)){been.add(j);S.push(j)}});if(S.length<2||S.length>4)continue;
+  const H=new Set(S.flatMap(k=>LOOP[k].h)),R=[...H].filter(h=>!H.has(h^1)),nx=new Map();R.forEach(h=>nx.set(h&1?CO[h>>1].b:CO[h>>1].a,h));if(nx.size<R.length||R.length<2)continue;const g=[];let h=R[0];while(h!==undefined&&!g.includes(h)){g.push(h);h=nx.get(h&1?CO[h>>1].a:CO[h>>1].b)}
+  const L=g.reduce((t,h)=>t+CO[h>>1].len,0);if(g.length!==R.length||L>24*U0)continue;const k=LOOP.length;S.forEach(j=>{LOOP[j].q=.5});LOOP.push({h:g,c:g.map(x=>x>>1),L,w:160*(CLS?.6:1)*Math.min(1,(24-L/U0)/6)});g.forEach(x=>loopOf[x>>1].push(k))}}
+// liczba rogów pętli na mapie (3 albo 4) – czworokąt nie ma się zmienić w trójkąt
+LOOP.forEach(l=>{const P=l.h.flatMap(h=>{const g=CO[h>>1].g;return(h&1?g.slice().reverse():g).slice(0,-1)}),n=P.length;const X=P.reduce((t,p)=>t+p[0],0)/n,Y=P.reduce((t,p)=>t+p[1],0)/n;let b=0,bd=-1;P.forEach((p,i)=>{const d=hyp(p[0]-X,p[1]-Y);if(d>bd){bd=d;b=i}});const Q=[...P.slice(b),...P.slice(0,b+1)],I=dpIdx(Q,l.L*0.07),R=I.slice(0,-1).map(i=>Q[i]),m=R.length;let c=0;R.forEach((p,i)=>{const a=R[(i+m-1)%m],d=R[(i+1)%m];let t=Math.abs(Math.atan2(d[1]-p[1],d[0]-p[0])-Math.atan2(p[1]-a[1],p[0]-a[0]));if(t>Math.PI)t=2*Math.PI-t;if(t>.45)c++});l.n=Math.max(3,Math.min(4,c))});
 let LN=[],PC=[];   // węzły układu {x,y (w odstępach przystanków), v, t:'k'|'x'|'b', p:[odcinki]}, odcinki {a,b,c,f0,f1 (część korytarza), L (pożądana długość), w, ln}
 if(!MAPM){
 // uproszczony przebieg korytarzy (kilka punktów załamania); upraszczanie nie może tworzyć przecięć, których nie ma na mapie
@@ -3988,13 +3994,16 @@ const an=PC.map(p=>Math.atan2(LN[p.b].y-LN[p.a].y,LN[p.b].x-LN[p.a].x)/(Math.PI/
 const cont=new Map(),ck=(p,q)=>p<q?p*100003+q:q*100003+p;   // ile pasów przejeżdża z odcinka p na q
 {const S=new Map(),put=(p,q,g)=>{const k=ck(p,q);let s=S.get(k);if(!s)S.set(k,s=new Set());s.add(g)};CO.forEach(c=>{for(let i=1;i<c.pc.length;i++)c.L.forEach(g=>put(c.pc[i-1],c.pc[i],g))});
  LW.forEach((w,li)=>{if(!w)return;for(let i=1;i<w.e.length;i++){const x=EC.get(w.e[i-1]),y=EC.get(w.e[i]);if(x.c===y.c&&!KEY.has(w.n[i]))continue;const cx=CO[x.c],cy=CO[y.c],v=lnK.get(w.n[i]);const p=cx.pc.find(k=>PC[k].a===v&&cx.a===w.n[i]&&k===cx.pc[0]||PC[k].b===v&&cx.b===w.n[i]&&k===cx.pc[cx.pc.length-1]),q=cy.pc.find(k=>PC[k].a===v&&k===cy.pc[0]&&cy.a===w.n[i]||PC[k].b===v&&k===cy.pc[cy.pc.length-1]&&cy.b===w.n[i]);if(p!==undefined&&q!==undefined&&p!==q)put(p,q,laneOf(li))}});S.forEach((s,k)=>cont.set(k,s.size))}
-const cw=(p,q)=>{const n=cont.get(ck(p,q))||0;return n?1+.3*Math.min(6,n-1):0},BEND=[0,1,2.7,28,40];   // koszt załamania o 0, 45, 90, 135, 180°
+const cw=(p,q)=>{const n=cont.get(ck(p,q))||0;return n?1+.3*Math.min(6,n-1):0},BEND=[0,1.8,2.7,28,40],ROT=.5,COR=14,REF=10,DEAD=.05;   // koszt załamania o 0, 45, 90, 135, 180°
 const out=(p,n)=>PC[p].a===n?0:4,ordN=LN.map((n,i)=>n.p.slice().sort((p,q)=>md8(an[p]+out(p,i))-md8(an[q]+out(q,i))));
 const pairC=(p,q,dp,dq)=>{const d=cd(dp,dq);if(!d)return 60;const w=cw(p,q);return w*BEND[4-d]*1.6+(d===1?.5:0)};
 const nodeC=(i,dir)=>{const o=ordN[i],m=o.length;if(m<2)return 0;let c=0,wind=0;for(let x=0;x<m;x++){const p=o[x],dp=md8(dir(p)+out(p,i));if(m>2){const q=o[(x+1)%m];wind+=md8(md8(dir(q)+out(q,i))-dp)||8}for(let y=x+1;y<m;y++)c+=pairC(p,o[y],dp,md8(dir(o[y])+out(o[y],i)))}
  if(m>2&&wind!==8)c+=45*(wind/8-1);return c};
 const DR=PC.map((p,i)=>md8(Math.round(an[i]))),devC=(p,d)=>{let x=Math.abs(md8(d-an[p]+4)-4);return x*x*(1.6+.7*Math.min(5,PC[p].L))*(CLS?.8:1.1)};
-{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,get=p=>DR[p],N_=PC.length,IT=Math.min(400000,N_*600);let T=6;for(let it=0;it<IT;it++){const p=Math.floor(rnd()*N_),o=DR[p],b=Math.round(an[p]);const d=md8(b+[0,1,-1][Math.floor(rnd()*3)]);if(d===o)continue;const A=PC[p].a,B=PC[p].b,c0=devC(p,o)+nodeC(A,get)+(B!==A?nodeC(B,get):0);DR[p]=d;const c1=devC(p,d)+nodeC(A,get)+(B!==A?nodeC(B,get):0);T=6*Math.pow(.004,it/IT);if(c1>c0&&rnd()>Math.exp((c0-c1)/T))DR[p]=o}}
+// (kierunki odcinków wzdłuż pętli: rogi ponad cztery, rogi wklęsłe i niepełny obrót kosztują już przy wyborze kierunków)
+const seqL=LOOP.map(l=>l.h.flatMap(h=>{const c=CO[h>>1],o=[];let at=lnK.get(c.a);for(const k of c.pc){const b=PC[k].a!==at;at=b?PC[k].a:PC[k].b;o.push([k,b?4:0])}return h&1?o.reverse().map(([k,r])=>[k,r^4]):o})),lpP=PC.map(p=>loopOf[p.c].filter(k=>seqL[k].some(q=>q[0]===p.id))),
+ lpD=k=>{const S=seqL[k],n=S.length;let c=0,w=0,r=0,l=(DR[S[n-1][0]]+S[n-1][1])&7;for(let i=0;i<n;i++){const d=(DR[S[i][0]]+S[i][1])&7,t=(d-l)&7;if(t){c++;if(t>4){r++;w+=t-8}else w+=t}l=d}return(c>4?c-4:c<LOOP[k].n?LOOP[k].n-c:0)*6+r*6+Math.abs(w-8)*3},lpS=p=>{let s=0;for(const k of lpP[p])s+=lpD(k);return s};
+{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,get=p=>DR[p],N_=PC.length,IT=Math.min(400000,N_*600);let T=6;for(let it=0;it<IT;it++){const p=Math.floor(rnd()*N_),o=DR[p],b=Math.round(an[p]);const d=md8(b+[0,1,-1][Math.floor(rnd()*3)]);if(d===o)continue;const A=PC[p].a,B=PC[p].b,c0=devC(p,o)+nodeC(A,get)+(B!==A?nodeC(B,get):0)+lpS(p);DR[p]=d;const c1=devC(p,d)+nodeC(A,get)+(B!==A?nodeC(B,get):0)+lpS(p);T=6*Math.pow(.004,it/IT);if(c1>c0&&rnd()>Math.exp((c0-c1)/T))DR[p]=o}}
 const aA=an.slice(),aB=an.map(a=>md8(a+4)),aAt=(p,n)=>PC[p].a===n?aA[p]:aB[p];
 prog(.26);
 // położenia węzłów: najmniejsze kwadraty – odcinki w swoich kierunkach i nie krótsze niż trzeba, węzły z dala od obcych odcinków po tej stronie co na mapie
@@ -4030,19 +4039,22 @@ prog(.32);
  const CROSS=200,NODE=240,hwM=Math.max(...PC.map(p=>p.w))/2/CELL,CLR=.3,needPQ=(p,q)=>(PC[p].w+PC[q].w)/2/CELL+CLR;
  const share=(p,q)=>{const a=PC[p],b=PC[q];return a.a===b.a||a.a===b.b?a.a:a.b===b.a||a.b===b.b?a.b:-1};
  const wT=PC.map(p=>1+.3*Math.min(6,p.ln-1));
- const cx=c=>c%GW,cy=c=>(c/GW)|0;
+ const CXV=new Int16Array(NC+2*GW+8),CYV=new Int16Array(NC+2*GW+8);for(let i=0;i<CXV.length;i++){CXV[i]=i%GW;CYV[i]=(i/GW)|0}const cx=c=>CXV[c],cy=c=>CYV[c];
  const marksOf=p=>{const R=RT[p],o=new Map();if(!R)return o;const rm=Math.min(3.2,PC[p].w/2/CELL+hwM+CLR),k=Math.ceil(rm)-(rm%1===0?0:0);let i=0;
   const c=R.c,d=R.d;while(i<d.length){let j=i;while(j+1<d.length&&d[j+1]===d[i])j++;const ax=cx(c[i]),ay=cy(c[i]),bx=cx(c[j+1]),by=cy(c[j+1]);
    for(let y=Math.max(0,Math.min(ay,by)-k);y<=Math.min(GH-1,Math.max(ay,by)+k);y++)for(let x=Math.max(0,Math.min(ax,bx)-k);x<=Math.min(GW-1,Math.max(ax,bx)+k);x++){const D_=ptSeg(x,y,ax,ay,bx,by);if(D_<rm){const q=y*GW+x,v=o.get(q);if(v===undefined||D_<v)o.set(q,D_)}}i=j+1}return o};
  const sqK=(c,d)=>d===1?c*2:d===5?(c-1-GW)*2:d===3?(c-1)*2+1:d===7?(c-GW)*2+1:-1;   // przekątna oczka (dla skrzyżowań dwóch ukosów)
  // kształt pętli: różnica między przebiegiem na mapie i na schemacie po dopasowaniu położenia i wielkości (0 – taki sam, 1 – nic wspólnego)
  const accC=c=>{const A=c.pc.filter(k=>!PC[k].off),K=c.zk;if(A.some(k=>!RT[k]))return null;if(K&&K.length===A.length&&A.every((k,i)=>K[i]===RT[k]))return c.z;   // (bez zmian od ostatniego razu)
-  let L=0;A.forEach(k=>RT[k].d.forEach(d=>{L+=d&1?Math.SQRT2:1}));const S=c.sm,m=S.m;let x=0,y=0,q=0,ab=0,j=0,s=0,at=lnK.get(c.a);for(const k of A){const P=PC[k],R=RT[k],b=P.a!==at,n=R.d.length;at=b?P.a:P.b;for(let i=0;i<n;i++){const h=b?n-1-i:i,d=R.d[h],l=d&1?Math.SQRT2:1,c0=b?R.c[h+1]:R.c[h],sg=b?-1:1,x0=cx(c0),y0=cy(c0);while(j<m){const z=L*(j+.5)/m;if(z>s+l)break;const t=(z-s)/l*sg,u=x0+DX[d]*t,v=y0+DY[d]*t,g=S.o[j++];x+=u;y+=v;q+=u*u+v*v;ab+=u*g[0]+v*g[1]}s+=l}}
-  c.zk=A.map(k=>RT[k]);return c.z=[x*S.w,y*S.w,q*S.w,ab*S.w,L]};
+  let L=0;A.forEach(k=>RT[k].d.forEach(d=>{L+=d&1?Math.SQRT2:1}));const S=c.sm,m=S.m;let x=0,y=0,q=0,ab=0,cr=0,j=0,s=0,at=lnK.get(c.a);for(const k of A){const P=PC[k],R=RT[k],b=P.a!==at,n=R.d.length;at=b?P.a:P.b;for(let i=0;i<n;i++){const h=b?n-1-i:i,d=R.d[h],l=d&1?Math.SQRT2:1,c0=b?R.c[h+1]:R.c[h],sg=b?-1:1,x0=cx(c0),y0=cy(c0);while(j<m){const z=L*(j+.5)/m;if(z>s+l)break;const t=(z-s)/l*sg,u=x0+DX[d]*t,v=y0+DY[d]*t,g=S.o[j++];x+=u;y+=v;q+=u*u+v*v;ab+=u*g[0]+v*g[1];cr+=u*g[1]-v*g[0]}s+=l}}
+  c.zk=A.map(k=>RT[k]);return c.z=[x*S.w,y*S.w,q*S.w,ab*S.w,L,cr*S.w]};
  // (do tego: pętla nie większa niż 1,6 obwodu wynikającego z liczby przystanków – sam kształt nie zależy od wielkości i pętla rosłaby kosztem sąsiednich odcinków)
  /* GST: 1 – zwykła sieć, 0 – bardzo gęsta (ponad 1000 odcinków): tam ważniejszy brak nałożeń */
- const GST=Math.max(0,Math.min(1,(1000-PC.length)/700)),loopE=k=>{let N=0,P=0,W=0,ax=0,ay=0,aa=0,bx=0,by=0,bb=0,ab=0;for(const i of LOOP[k].c){const c=CO[i],z=accC(c),S=c.sm;if(!z)return 0;W+=S.W;ax+=S.x;ay+=S.y;aa+=S.q;bx+=z[0];by+=z[1];bb+=z[2];ab+=z[3];P+=z[4];N+=NDC[i]}const big=.25*GST*Math.max(0,P/N-1.6);aa-=(ax*ax+ay*ay)/W;bb-=(bx*bx+by*by)/W;ab-=(ax*bx+ay*by)/W;return big+(ab<=0||bb<1e-9?1:1-ab*ab/(aa*bb))};
- const loopsC=S=>{let s=0;S.forEach(k=>{s+=LOOP[k].w*loopE(k)});return s},loopsP=A=>{const S=new Set();A.forEach(p=>loopOf[PC[p].c].forEach(k=>S.add(k)));return S};
+ const GST=Math.max(0,Math.min(1,(1000-PC.length)/700)),loopE=k=>{let N=0,P=0,W=0,ax=0,ay=0,aa=0,bx=0,by=0,bb=0,ab=0,cr=0;for(const i of LOOP[k].c){const c=CO[i],z=accC(c),S=c.sm;if(!z)return 0;W+=S.W;ax+=S.x;ay+=S.y;aa+=S.q;bx+=z[0];by+=z[1];bb+=z[2];ab+=z[3];cr+=z[5];P+=z[4];N+=NDC[i]}const big=.25*GST*Math.max(0,P/N-1.6);aa-=(ax*ax+ay*ay)/W;bb-=(bx*bx+by*by)/W;ab-=(ax*bx+ay*by)/W;cr-=(bx*ay-by*ax)/W;{const f=Math.max(0,Math.abs(Math.atan2(cr,ab))-ROT);ab=f>1.5?0:hyp(ab,cr)*Math.cos(f)}return big+(ab<=0||bb<1e-9?1:1-ab*ab/(aa*bb))};
+ const seqC=c=>{const A=c.pc.filter(k=>!PC[k].off),K=c.zq;if(A.some(k=>!RT[k]))return null;if(K&&K.length===A.length&&A.every((k,i)=>K[i]===RT[k]))return c.sq;const o=[];let at=lnK.get(c.a);for(const k of A){const P=PC[k],R=RT[k],b=P.a!==at,n=R.d.length;at=b?P.a:P.b;for(let i=0;i<n;i++){const d=b?(R.d[n-1-i]+4)&7:R.d[i];if(!o.length||o[o.length-1]!==d)o.push(d)}}c.zq=A.map(k=>RT[k]);return c.sq=o};
+ // rogi pętli: każdy ponad cztery (albo brakujący względem mapy) i każdy wklęsły; ROT – figura może być przekrzywiona względem mapy o tyle radianów bez kosztu, DEAD – różnica kształtu bez kosztu
+ let CWT=0,DSF=1;const cornE=k=>{if(!CWT)return 0;let c=0,r=0,f=-1,l=-1;const st=d=>{if(l<0){f=l=d;return}const t=(d-l)&7;if(t){c++;if(t>4)r++}l=d};for(const h of LOOP[k].h){const q=seqC(CO[h>>1]);if(!q)return 0;if(h&1)for(let i=q.length-1;i>=0;i--)st((q[i]+4)&7);else for(const d of q)st(d)}st(f);return CWT*(LOOP[k].q||1)*((c>4?c-4:c<LOOP[k].n?LOOP[k].n-c:0)*COR+r*REF)};
+ const loopsC=S=>{let s=0;S.forEach(k=>{s+=LOOP[k].w*Math.max(0,loopE(k)-DEAD)+(LOOP[k].w>0?cornE(k):0)});return s},loopsP=A=>{const S=new Set();A.forEach(p=>loopOf[PC[p].c].forEach(k=>S.add(k)));return S};
  const put=(p,r)=>{RT[p]=r;r.m=marksOf(p);r.m.forEach((v,q)=>{(occ[q]||(occ[q]=[])).push(p,v)});r.d.forEach((d,i)=>{const k=sqK(r.c[i],d);if(k>=0)dgU[k]++})};
  const take=p=>{const r=RT[p];if(!r)return null;r.m.forEach((v,q)=>{const a=occ[q];for(let i=0;i<a.length;i+=2)if(a[i]===p){a.splice(i,2);break}});r.d.forEach((d,i)=>{const k=sqK(r.c[i],d);if(k>=0)dgU[k]--});RT[p]=null;return r};
  // koszt oczka dla odcinka p (bliskość obcych wiązek, przecięcia, cudze węzły)
@@ -4056,32 +4068,32 @@ prog(.32);
   for(let x=0;x<S.length;x++)for(let y=x+1;y<S.length;y++)c+=pairC(S[x][0],S[y][0],S[x][1],S[y][1]);
   if(S.length>2){let w=0;for(let x=0;x<S.length;x++){const y=S[(x+1)%S.length];w+=((y[1]-S[x][1])&7)||8}if(w!==8)c+=17*(w/8-1)}return c};
  // dodatkowy koszt wyjścia odcinka p z węzła n w kierunku d (przy już poprowadzonych sąsiadach)
- const endC=(p,n)=>{const o=ordN[n],m=o.length,S=[];let me=0;for(let i=0;i<m;i++){if(o[i]===p)me=i;else if(RT[o[i]])S.push([o[i],outD(o[i],n),i])}const R=new Float64Array(8);
+ let ORDM=0;const endC=(p,n)=>{ORDM=0;const o=ordN[n],m=o.length,S=[];let me=0;for(let i=0;i<m;i++){if(o[i]===p)me=i;else if(RT[o[i]])S.push([o[i],outD(o[i],n),i])}const R=new Float64Array(8);
   for(let d=0;d<8;d++){let c=0;for(const s of S)c+=pairC(p,s[0],d,s[1]);if(S.length){let pr=null,nx=null;for(const s of S){const f=(s[2]-me+m)%m,b=(me-s[2]+m)%m;if(!nx||f<nx[0])nx=[f,s[1]];if(!pr||b<pr[0])pr=[b,s[1]]}
-    const gn=((nx[1]-d)&7)||8,gp=((d-pr[1])&7)||8;if(gn<nx[0])c+=8*(nx[0]-gn);if(gp<pr[0])c+=8*(pr[0]-gp);if(S.length>1&&(gn+gp)>8)c+=16}
+    const gn=((nx[1]-d)&7)||8,gp=((d-pr[1])&7)||8;let q=0;if(gn<nx[0])q+=8*(nx[0]-gn);if(gp<pr[0])q+=8*(pr[0]-gp);if(S.length>1&&(gn+gp)>8)q+=16;c+=q;if(q>ORDM)ORDM=q}
    R[d]=c+(o.length<2?0:0)}
   const ga=aAt(p,n);for(let d=0;d<8;d++){const x=Math.abs(md8(d-ga+4)-4);R[d]+=x*x*.35}return R};
- const dspW=LN.map(n=>(n.t==='k'?.07:n.t==='x'?.02:.05)*(CLS?.45:1)),dspC=(n,c)=>{const dx=cx(c)+OX-POS[2*n],dy=cy(c)+OY-POS[2*n+1],q=dx*dx+dy*dy;return dspW[n]*(q<9?q:6*Math.sqrt(q)-9)};
+ const dspW=LN.map(n=>(n.t==='k'?.07:n.t==='x'?.02:.05)*(CLS?.45:1)),dspC=(n,c)=>{const dx=cx(c)+OX-POS[2*n],dy=cy(c)+OY-POS[2*n+1],q=dx*dx+dy*dy;return DSF*dspW[n]*(q<9?q:6*Math.sqrt(q)-9)};
  const nd=PC.map(p=>Math.max(1,p.k,Math.round((CO[p.c].need+.15)*(p.s1-p.s0)/CO[p.c].len)));
  const NDC=CO.map(c=>Math.max(1,Math.ceil(c.need-.35))),/* koszt brakującej długości: w gęstej sieci mniejszy, bo wymusza ścisk */LENW=3.2+1.8*GST,lenC=(p,h)=>{const P=PC[p],A=CO[P.c].pc;let s=0;if(A.length>1){let t=h;for(const q of A)if(q!==p&&!PC[q].off)t+=RT[q]?RT[q].d.length:nd[q];if(t<NDC[P.c])s=(NDC[P.c]-t)*LENW;const m=Math.ceil(P.k*.6);if(h<m)s+=(m-h)*2.5;return s}return h<nd[p]?(nd[p]-h)*LENW:0};
  const pathC=p=>{const r=RT[p],w=wT[p]*1.7;let s=lenC(p,r.d.length);if(r.c.length>7&&new Set(r.c).size<r.c.length)s+=CROSS;for(let i=0;i<r.d.length;i++){s+=HOP[r.d[i]]+DEV[p][r.d[i]]+hopC(r.c[i],r.d[i]);if(i){s+=cellC(p,r.c[i]);const t=(r.d[i]-r.d[i-1])&7;s+=BEND[t>4?8-t:t]*w}}
   for(const n of[PC[p].a,PC[p].b]){const x=Math.abs(md8(outD(p,n)-aAt(p,n)+4)-4);s+=x*x*.35}return s+relC(p)};
- const relC=p=>{const A=PC[p].a,B=PC[p].b,vx=POS[2*B]-POS[2*A],vy=POS[2*B+1]-POS[2*A+1],r=RT[p].c,dx=cx(r[r.length-1])-cx(r[0])-vx,dy=cy(r[r.length-1])-cy(r[0])-vy,q=dx*dx+dy*dy,w=(CLS?.05:.1)/(1+.15*hyp(vx,vy));return w*(q<16?q:8*Math.sqrt(q)-16)};
+ const relC=p=>{const A=PC[p].a,B=PC[p].b,vx=POS[2*B]-POS[2*A],vy=POS[2*B+1]-POS[2*A+1],r=RT[p].c,dx=cx(r[r.length-1])-cx(r[0])-vx,dy=cy(r[r.length-1])-cy(r[0])-vy,q=dx*dx+dy*dy,w=(CLS?.05:.1)/(1+.15*hyp(vx,vy));return DSF*w*(q<16?q:8*Math.sqrt(q)-16)};
  const devOf=a=>HOP.map((_,d)=>{const x=Math.abs(md8(d-a+4)-4);return x<=1.6?0:x<=2.4?.4:x<=3.2?1.6:2.6}),DEV=an.map(devOf);
  // najtańsza droga: stan = oczko × kierunek wjazdu; źródła i cele – oczka z kosztem
- let PEN=null;const NS_=NC*8,gS=new Float32Array(NS_),stp=new Int32Array(NS_),prv=new Int32Array(NS_),ccV=new Float64Array(NC),ccS=new Int32Array(NC);let STAMP=0;const hK=[],hV=[];
+ /* QUICK – szybkie poprawki w okolicy próby, KEEP – bez łączenia odcinków (układ można wtedy cofnąć: snap/back), PR – zakres paska postępu */let PEN=null,QUICK=false,KEEP=false,PR=null;const NS_=NC*8,gS=new Float32Array(NS_),stp=new Int32Array(NS_),prv=new Int32Array(NS_),ccV=new Float64Array(NC),ccS=new Int32Array(NC);let STAMP=0;const hK=[],hV=[];
  const hpush=(k,v)=>{let i=hK.length;hK.push(k);hV.push(v);while(i){const p=(i-1)>>1;if(hK[p]<=k)break;hK[i]=hK[p];hV[i]=hV[p];i=p}hK[i]=k;hV[i]=v};
  const hpop=()=>{const v=hV[0],k=hK.pop(),w=hV.pop(),n=hK.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&hK[c+1]<hK[c])c++;if(hK[c]>=k)break;hK[i]=hK[c];hV[i]=hV[c];i=c}hK[i]=k;hV[i]=w}return v};
- const route=(p,src,dst,cap)=>{STAMP++;hK.length=hV.length=0;const A=PC[p].a,B=PC[p].b,eA=endC(p,A),eB=endC(p,B),w=wT[p]*1.7,tg0=dst.length===1?dst[0][0]:-1,tg1=tg0<0?new Map(dst):null,tgV=c=>tg1?tg1.get(c):c===tg0?dst[0][1]:undefined;let bx0=1e9,bx1=-1,by0=1e9,by1=-1,tx0=1e9,tx1=-1,ty0=1e9,ty1=-1,mn=1e9;
+ const route=(p,src,dst,cap)=>{STAMP++;hK.length=hV.length=0;const A=PC[p].a,B=PC[p].b,eA=endC(p,A),oA=ORDM,eB=endC(p,B),w=wT[p]*1.7,tg0=dst.length===1?dst[0][0]:-1,tg1=tg0<0?new Map(dst):null,tgV=c=>tg1?tg1.get(c):c===tg0?dst[0][1]:undefined;let bx0=1e9,bx1=-1,by0=1e9,by1=-1,tx0=1e9,tx1=-1,ty0=1e9,ty1=-1,mn=1e9;
   dst.forEach(([c,k])=>{const x=cx(c),y=cy(c);tx0=Math.min(tx0,x);tx1=Math.max(tx1,x);ty0=Math.min(ty0,y);ty1=Math.max(ty1,y);mn=Math.min(mn,k)});bx0=tx0;bx1=tx1;by0=ty0;by1=ty1;src.forEach(([c])=>{const x=cx(c),y=cy(c);bx0=Math.min(bx0,x);bx1=Math.max(bx1,x);by0=Math.min(by0,y);by1=Math.max(by1,y)});
-  const M=7;bx0=Math.max(0,bx0-M);by0=Math.max(0,by0-M);bx1=Math.min(GW-1,bx1+M);by1=Math.min(GH-1,by1+M);
+  const M=QUICK?4:7;bx0=Math.max(0,bx0-M);by0=Math.max(0,by0-M);bx1=Math.min(GW-1,bx1+M);by1=Math.min(GH-1,by1+M);
   const H=(x,y)=>{const dx=x<tx0?tx0-x:x>tx1?x-tx1:0,dy=y<ty0?ty0-y:y>ty1?y-ty1:0;return dx>dy?dy*.56+(dx-dy)*.42:dx*.56+(dy-dx)*.42};
   const cC=c=>{if(ccS[c]!==STAMP){ccS[c]=STAMP;ccV[c]=cellC(p,c)+(PEN&&PEN.get(c)||0)}return ccV[c]};
   const DV=DEV[p];
   const relax=(c,d,g,from)=>{const x=cx(c),y=cy(c);if(x<bx0||x>bx1||y<by0||y>by1)return;const s=c*8+d;if(stp[s]===STAMP&&gS[s]<=g)return;stp[s]=STAMP;gS[s]=g;prv[s]=from;hpush(g+H(x,y)+mn,s)};
   let best=-1,bg=1e9;const fin=NC*8;
   src.forEach(([c,k])=>{for(let d=0;d<8;d++){const z=c+DI[d];if(cx(z)-cx(c)!==DX[d]||z<0||z>=NC)continue;const t=tgV(z);let g=k+eA[d]+HOP[d]+DV[d]+hopC(c,d);if(t!==undefined){const e=g+t+eB[(d+4)&7]+lenC(p,1);if(e<bg&&z!==c){bg=e;best=z*8+d;stp[best]=STAMP;gS[best]=-1;prv[best]=-2-c}continue}relax(z,d,g+cC(z),-2-c)}});
-  const top=cap===undefined?1e9:cap+Math.max(...eA);while(hK.length){if(hK[0]>=bg)break;if(hK[0]>=top)return null;const s=hpop(),c=s>>3,d=s&7,g=gS[s];if(g<0)continue;const G=g;gS[s]=-1-g;   // (−1−g: rozpatrzony)
+  const top=cap===undefined?1e9:cap+oA;while(hK.length){if(hK[0]>=bg)break;if(hK[0]>=top)return null;const s=hpop(),c=s>>3,d=s&7,g=gS[s];if(g<0)continue;const G=g;gS[s]=-1-g;   // (−1−g: rozpatrzony)
    for(let t=-2;t<=2;t++){const e=(d+t)&7,z=c+DI[e];if(cx(z)-cx(c)!==DX[e]||z<0||z>=NC)continue;const k=G+BEND[t<0?-t:t]*w+HOP[e]+DV[e]+hopC(c,e);const q=tgV(z);if(q!==undefined){const v=k+q+eB[(e+4)&7];if(v<bg){const u=z*8+e;bg=v;best=u;stp[u]=STAMP;prv[u]=s}continue}
     const s2=z*8+e;if(stp[s2]===STAMP&&gS[s2]<0)continue;relax(z,e,k+cC(z),s)}}
   if(best<0)return null;const C=[],Dd=[];let s=best;for(;;){C.push(s>>3);Dd.push(s&7);const q=prv[s];if(q<=-2){C.push(-2-q);break}s=q}C.reverse();Dd.reverse();return{c:C,d:Dd,g:bg}};
@@ -4102,14 +4114,14 @@ prog(.32);
   let now=0,ok=true;U.forEach(n=>now+=dspC(n,cell[n]));const nw0=now,inn=[],bd=[];PS.forEach((p,i)=>{(us.has(PC[p].a)&&us.has(PC[p].b)?inn:bd).push(i)});
   if(now>=old)ok=false;
   if(ok&&U.length)inn.forEach(i=>{const r=sv[i];const c=r.c.map(q=>q+dx+dy*GW);if(r.c.some((q,k)=>cx(q)+dx!==cx(c[k])||c[k]<0||c[k]>=NC)){ok=false;return}put(PS[i],{c,d:r.d})});else if(ok)bd.push(...inn);
-  if(ok){bd.sort((a,b)=>PC[PS[b]].w-PC[PS[a]].w);for(const i of bd){const p=PS[i],r=route(p,[[cell[PC[p].a],0]],[[cell[PC[p].b],0]],old-now);if(!r){ok=false;break}put(p,r);now+=pathC(p);if(now>=old){ok=false;break}}now=nw0}
+  if(ok){inn.forEach(i=>{if(RT[PS[i]])now+=pathC(PS[i])});if(now>=old)ok=false}if(ok){bd.sort((a,b)=>PC[PS[b]].w-PC[PS[a]].w);for(const i of bd){const p=PS[i],r=route(p,[[cell[PC[p].a],0]],[[cell[PC[p].b],0]],old-now);if(!r){ok=false;break}put(p,r);now+=pathC(p);if(now>=old){ok=false;break}}now=nw0}
   if(ok){PS.forEach(p=>now+=pathC(p));now+=loopsC(LS_);NN.forEach(n=>now+=ndC(n));U.forEach(n=>now+=nodeOn(n,cell[n]));if(now<old-1e-3)return old-now}
   PS.forEach(p=>take(p));U.forEach(n=>{nodeAt[cell[n]]=-1});U.forEach((n,i)=>{cell[n]=oc[i];nodeAt[oc[i]]=n});PS.forEach((p,i)=>put(p,sv[i]));return 0};
  const nbN=n=>LN[n].p.map(p=>PC[p].a===n?PC[p].b:PC[p].a);
  // prosty ciąg węzłów w kierunku d
  const runOf=(n,d)=>{const S=new Set([n]),q=[n];while(q.length){const u=q.pop();LN[u].p.forEach(p=>{const r=RT[p];if(!r||r.d.some(z=>(z&3)!==(d&3)))return;const v=PC[p].a===u?PC[p].b:PC[p].a;if(!S.has(v)){S.add(v);q.push(v)}})}return[...S]};
  // część sieci, którą można przesunąć w kierunku e bez nowych załamań: na jej brzegu tylko odcinki mające kawałek równoległy do e
- const clS=new Int32Array(nL);let clT=0;const dirsOf=r=>{let m=0;for(const z of r.d)m|=1<<(z&3);return r.dm=m},closure=(n,e)=>{const S=[n],q=[n],b=1<<(e&3);clS[n]=++clT;while(q.length){const u=q.pop();for(const p of LN[u].p){const r=RT[p];if(!r||(r.dm||dirsOf(r))&b)continue;const v=PC[p].a===u?PC[p].b:PC[p].a;if(clS[v]!==clT){clS[v]=clT;S.push(v);q.push(v);if(S.length>nL*.6)return null}}}return S};
+ const HSH=LN.map((_,i)=>((i+1)*2654435761%4294967296)*64+(i*40503&63));const clS=new Int32Array(nL);let clT=0;const dirsOf=r=>{let m=0;for(const z of r.d)m|=1<<(z&3);return r.dm=m},closure=(n,e)=>{const S=[n],q=[n],b=1<<(e&3);clS[n]=++clT;while(q.length){const u=q.pop();for(const p of LN[u].p){const r=RT[p];if(!r||(r.dm||dirsOf(r))&b)continue;const v=PC[p].a===u?PC[p].b:PC[p].a;if(clS[v]!==clT){clS[v]=clT;S.push(v);q.push(v);if(S.length>(QUICK?40:nL*.6))return null}}}return S};
  // zbędny punkt załamania: dwa odcinki zamieniane w jeden
  const dropB=i=>{const n=LN[i],[p,q]=n.p;if(p===q||!RT[p]||!RT[q])return 0;const P=PC[p],Q=PC[q],o1=P.a===i?P.b:P.a,o2=Q.a===i?Q.b:Q.a;if(o1===o2)return 0;const rev=P.a===i;   // p: o1→o2
   if(PC.some(z=>z.id!==p&&z.id!==q&&!z.off&&(z.a===o1&&z.b===o2||z.a===o2&&z.b===o1)))return 0;
@@ -4125,18 +4137,48 @@ prog(.32);
  const BR0=bridges(),BR=BR0.filter(A=>A.length>1&&A.length<=nL/2),t0=Date.now(),lim=D.budget||45000;let dirty=new Uint8Array(nL).fill(1);const mark=(U,s)=>U.forEach(n=>{s[n]=1;nbN(n).forEach(m=>{s[m]=1})});
  // miejsca z nałożonymi odcinkami: w ich pobliżu kształt pętli na chwilę mniej ważny (do trzech prób), potem znowu pełna waga
  const lw0=LOOP.map(l=>l.w),bad=()=>{const S=new Set();PC.forEach(p=>{const r=RT[p.id];if(p.off||!r)return;r.c.slice(1,-1).forEach(c=>{const a=occ[c];if(a)for(let i=0;i<a.length;i+=2)if(a[i]!==p.id&&a[i+1]<.01){S.add(p.id);S.add(a[i])}})});return S};
- const sweeps=(m0,m1)=>{for(let sw=m0;sw<m1;sw++){let gain=0;const nx=new Uint8Array(nL);const ord=LN.map((_,i)=>i).filter(i=>cell[i]>=0&&dirty[i]).sort((a,b)=>LN[b].p.length-LN[a].p.length);
+ const total=()=>{let s=0;PC.forEach(p=>{if(!p.off&&RT[p.id])s+=pathC(p.id)});LN.forEach((n,i)=>{if(!n.off&&cell[i]>=0)s+=ndC(i)+dspC(i,cell[i])+nodeOn(i,cell[i])});return s+loopsC(LOOP.map((_,k)=>k))};
+const sweeps=(m0,m1)=>{let sum=0;for(let sw=m0;sw<m1;sw++){let gain=0;const nx=new Uint8Array(nL);const ord=LN.map((_,i)=>i).filter(i=>cell[i]>=0&&dirty[i]).sort((a,b)=>LN[b].p.length-LN[a].p.length);
   for(const n of ord){if(Date.now()-t0>lim)break;
    for(const p of LN[n].p)if(RT[p]&&PC[p].a===n){const g=tryMove([],0,0,[p]);if(g){gain+=g;mark([PC[p].a,PC[p].b],nx)}}
    for(let rep=0;rep<4;rep++){let any=0;for(let d=0;d<8;d++){const g=tryMove([n],DX[d],DY[d]);if(g){any+=g;mark([n],nx);break}}if(!any)break;gain+=any}
-   if(sw%2===1||sw<2)for(let d=0;d<4;d++){const R=runOf(n,d);if(R.length<2||R[0]!==n||R.length>60)continue;for(const e of[d+2,d+6,d+1,d+5,d+3,d+7]){const g=tryMove(R,DX[e&7],DY[e&7]);if(g){gain+=g;mark(R,nx);break}}}}
-  if(sw>0&&sw%2===1)for(const A_ of BR){if(Date.now()-t0>lim)break;const A=A_.filter(n=>cell[n]>=0);if(!A.length)continue;for(let rep=0;rep<6;rep++){let any=0;for(let d=0;d<8;d++){const g=tryMove(A,DX[d],DY[d]);if(g){any=g;mark(A,nx);break}}if(!any)break;gain+=any}}
-  {const sn=new Set();for(const n of ord){if(cell[n]<0||Date.now()-t0>lim)continue;for(let e=0;e<8;e++){const S=closure(n,e);if(!S||S.length<2)continue;let h=e;S.sort((a,b)=>a-b).forEach(x=>{h=(h*31+x)%1000000007});if(sn.has(h))continue;sn.add(h);for(let rep=0;rep<5;rep++){const g=tryMove(S,DX[e],DY[e]);if(!g)break;gain+=g;mark(S,nx)}}}}
+   if(!QUICK&&(sw%2===1||sw<2))for(let d=0;d<4;d++){const R=runOf(n,d);if(R.length<2||R[0]!==n||R.length>60)continue;for(const e of[d+2,d+6,d+1,d+5,d+3,d+7]){const g=tryMove(R,DX[e&7],DY[e&7]);if(g){gain+=g;mark(R,nx);break}}}}
+  if(!QUICK&&sw>0&&sw%2===1)for(const A_ of BR){if(Date.now()-t0>lim)break;const A=A_.filter(n=>cell[n]>=0);if(!A.length)continue;for(let rep=0;rep<6;rep++){let any=0;for(let d=0;d<8;d++){const g=tryMove(A,DX[d],DY[d]);if(g){any=g;mark(A,nx);break}}if(!any)break;gain+=any}}
+  {const sn=new Set();for(const n of ord){if(cell[n]<0||Date.now()-t0>lim)continue;for(let e=0;e<8;e++){const S=closure(n,e);if(!S||S.length<2)continue;let h=e+S.length*8;for(const x of S)h+=HSH[x];if(sn.has(h))continue;sn.add(h);for(let rep=0;rep<5;rep++){const g=tryMove(S,DX[e],DY[e]);if(!g)break;gain+=g;mark(S,nx)}}}}
   if(sw>=1)PC.forEach(p=>{if(p.off||!RT[p.id]||(!dirty[p.a]&&!dirty[p.b]))return;const g=stretch(p.id);if(g>1e-3){gain+=g;mark([p.a,p.b],nx)}});
-  if(sw>=1)LN.forEach((n,i)=>{if(n.t!=='b'||n.off||cell[i]<0||n.p.length!==2)return;const nb=nbN(i),g=dropB(i);if(g){gain+=g;nb.forEach(m=>{nx[m]=1})}});
-  dirty=nx;prog(.36+.3*Math.min(1,(sw+1)/10));if(gain<.5&&sw>2)break;if(gain<.5&&!m0){dirty.fill(1)}if(Date.now()-t0>lim)break}};
- sweeps(0,14);
- for(let q=0;q<3;q++){const B=bad();if(!B.size)break;const N=new Set(),near=()=>{dirty=new Uint8Array(nL);N.forEach(n=>mark([n],dirty))};B.forEach(p=>{N.add(PC[p].a);N.add(PC[p].b)});for(let h=0;h<2;h++)[...N].forEach(n=>nbN(n).forEach(m=>N.add(m)));const L_=new Set();N.forEach(n=>LN[n].p.forEach(p=>loopOf[PC[p].c].forEach(k=>L_.add(k))));L_.forEach(k=>{LOOP[k].w=lw0[k]*[.3,.1,0][q]});near();sweeps(3,9);L_.forEach(k=>{LOOP[k].w=lw0[k]});if(bad().size)continue;near();sweeps(3,9)}
+  if(sw>=1&&!KEEP)LN.forEach((n,i)=>{if(n.t!=='b'||n.off||cell[i]<0||n.p.length!==2)return;const nb=nbN(i),g=dropB(i);if(g){gain+=g;nb.forEach(m=>{nx[m]=1})}});
+  dirty=nx;sum+=gain;if(PR)prog(PR[0]+PR[1]*Math.min(1,(sw+1)/8));if(gain<.5&&sw>2)break;if(gain<.5&&!m0){dirty.fill(1)}if(Date.now()-t0>lim)break}return sum};
+ /* najpierw kształt (tanie załamania, bez liczenia rogów pętli), potem prostota: droższe załamania, pętle o jak najmniejszej liczbie rogów, położenie mniej ważne – od razu z drogimi załamaniami układ utykał w gorszym miejscu */
+ PR=[.36,.1];BEND[1]=1;sweeps(0,14);PR=[.46,.08];BEND[1]=1.8;CWT=1;DSF=.5;dirty.fill(1);sweeps(0,14);PR=null;
+ // zapamiętanie i przywrócenie układu
+ const snap=()=>({c:cell.slice(),r:RT.slice()}),back=s=>{PC.forEach(p=>{if(RT[p.id]&&RT[p.id]!==s.r[p.id])take(p.id)});for(let i=0;i<nL;i++)if(cell[i]!==s.c[i]&&cell[i]>=0&&nodeAt[cell[i]]===i)nodeAt[cell[i]]=-1;for(let i=0;i<nL;i++)if(cell[i]!==s.c[i]){cell[i]=s.c[i];if(cell[i]>=0)nodeAt[cell[i]]=i}PC.forEach(p=>{if(!RT[p.id]&&s.r[p.id])put(p.id,s.r[p.id])})};
+ /* próby większych zmian: pętla jako prostokąt (prosty albo przekrzywiony), przesunięcie części sieci o kilka oczek; po każdej – poprawianie w okolicy, zostaje tylko układ tańszy */
+ {KEEP=true;let seed=77,best=total(),done_=0;const T0=Date.now(),TM=GST?12000:4000,NS=30,NU=110,NR=3,rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ri=n=>Math.floor(rnd()*n),late=()=>Date.now()-T0>TM,step=()=>{done_++;prog(.54+.12*Math.min(1,done_/(NS+NU+LOOP.length)))};
+  const apply=M=>{const ps=new Set();M.forEach((c,n)=>LN[n].p.forEach(p=>{if(RT[p])ps.add(p)}));for(const [n,c] of M){const x=cx(c),y=cy(c);if(c<0||x<1||y<1||x>=GW-1||y>=GH-1)return false;const o=nodeAt[c];if(o>=0&&!M.has(o))return false}if(new Set(M.values()).size<M.size)return false;
+   ps.forEach(p=>take(p));M.forEach((c,n)=>{nodeAt[cell[n]]=-1});M.forEach((c,n)=>{cell[n]=c;nodeAt[c]=n});for(const p of [...ps].sort((a,b)=>PC[b].w-PC[a].w)){const r=route(p,[[cell[PC[p].a],0]],[[cell[PC[p].b],0]]);if(!r)return false;put(p,r)}return true};
+  // pętla: węzły po kolei i liczba oczek między nimi
+  const ring=k=>{const N=[],W=[];for(const h of LOOP[k].h){const c=CO[h>>1],o=[];let at=lnK.get(c.a);for(const q of c.pc){if(PC[q].off)continue;const b=PC[q].a!==at,z=b?PC[q].a:PC[q].b;o.push([at,z,nd[q]]);at=z}if(h&1)o.reverse().forEach(([a,b,l])=>{N.push(b);W.push(l)});else o.forEach(([a,b,l])=>{N.push(a);W.push(l)})}return[N,W]};
+  // najlepiej pasujące prostokąty (po NR prostych i przekrzywionych) rozłożone na oczkach siatki
+  const rects=k=>{const [N,W]=ring(k),n=N.length;if(n<2||new Set(N).size<n||N.some(i=>cell[i]<0))return[];const Q=W.reduce((a,b)=>a+b,0),cu=[0];W.forEach((w,i)=>cu.push(cu[i]+w));const G=mapP(k),X=Math.round(N.reduce((t,i)=>t+cx(cell[i]),0)/n*2)/2,Y=Math.round(N.reduce((t,i)=>t+cy(cell[i]),0)/n*2)/2,o=[];
+   for(const P of new Set([Q,Q+1,Q+2,Math.round(Q*1.25)].filter(p=>p%2===0&&p>=4)))for(let a=1;a<P/2;a++)for(const q of[0,1])for(let s=0;s<P;s++){const b=P/2-a,C=[a,a+b,2*a+b,P],D_=[q,q+2,q+4,q+6],at=t=>{t=((t%P)+P)%P;let x=0,y=0,l=0;for(let i=0;i<4;i++){const m=Math.min(t,C[i])-l;if(m>0){x+=DX[D_[i]&7]*m;y+=DY[D_[i]&7]*m}l=C[i];if(t<=C[i])break}return[x,y]};
+     const Z=cu.slice(0,n).map(c=>at(s+Math.round(c/Q*P)));o.push([fit(G,at,s,P)+(P-Q)*.01,Z,q])}
+   o.sort((x,y)=>x[0]-y[0]);const o1=o.filter(z=>!z[2]),o2=o.filter(z=>z[2]),oo=[];for(let i=0;i<NR;i++){if(o1[i])oo.push(o1[i]);if(o2[i])oo.push(o2[i])}return oo.map(([,Z])=>{const zx=Z.reduce((t,p)=>t+p[0],0)/n,zy=Z.reduce((t,p)=>t+p[1],0)/n;return new Map(N.map((v,i)=>[v,Math.round(Z[i][1]-zy+Y+.01)*GW+Math.round(Z[i][0]-zx+X+.01)]))})};
+  // zgodność prostokąta z przebiegiem pętli na mapie (położenia co stałą część obwodu liczonego przystankami)
+  const mapP=k=>{const o=[];for(const h of LOOP[k].h){const c=CO[h>>1],m=c.sm.m,w=Math.max(1,NDC[h>>1])/m;for(let j=0;j<m;j++)o.push([...c.sm.o[h&1?m-1-j:j],w])}let t=0;const W=o.reduce((s,p)=>s+p[2],0);o.forEach(p=>{p.push((t+p[2]/2)/W);t+=p[2]});return o};
+  const fit=(G,at,s,P)=>{let W=0,ax=0,ay=0,bx=0,by=0,aa=0,bb=0,ab=0,cr=0;for(const g of G){const [u,v]=at(s+g[3]*P),w=g[2];W+=w;ax+=g[0]*w;ay+=g[1]*w;aa+=(g[0]*g[0]+g[1]*g[1])*w;bx+=u*w;by+=v*w;bb+=(u*u+v*v)*w;ab+=(u*g[0]+v*g[1])*w;cr+=(u*g[1]-v*g[0])*w}aa-=(ax*ax+ay*ay)/W;bb-=(bx*bx+by*by)/W;ab-=(ax*bx+ay*by)/W;cr-=(bx*ay-by*ax)/W;const f=Math.max(0,Math.abs(Math.atan2(cr,ab))-ROT);ab=f>1.5?0:hyp(ab,cr)*Math.cos(f);return ab<=0||bb<1e-9?1:1-ab*ab/(aa*bb)};
+  // próba: poprawki w okolicy, po każdym przebiegu coraz ostrzejszy próg; układ droższy – cofany
+  const seen_=new Set(),attempt=M=>{const key=[...M].sort((a,b)=>a[0]-b[0]).join(';');if(seen_.has(key))return false;seen_.add(key);return settle(snap(),apply(M),[...M.keys()])},settle=(s,ok,K_)=>{let t=ok?total():1e9;if(t>best+1200){back(s);return false}dirty=new Uint8Array(nL);mark(K_,dirty);K_.forEach(n=>nbN(n).forEach(m=>mark([m],dirty)));QUICK=true;for(let z=1;z<6;z++){const L_=best+(z===1?70:z===2?12:0);t-=sweeps(z,z+1);if(t>L_-30)t=total();if(t>L_||!dirty.some(x=>x))break}QUICK=false;t=total();if(t<best-.5){best=t;seen_.clear();return true}back(s);return false};
+  for(let rd=0;rd<2;rd++){let any=false;LOOP.map((l,k)=>[loopsC([k]),k]).sort((a,b)=>b[0]-a[0]).forEach(([e,k])=>{if(late()||rd&&e<2)return;if(!rd)step();for(const M of rects(k))if(attempt(M))any=true});if(!any)break}
+  // część sieci (kilka sąsiednich węzłów) zdejmowana i układana od nowa
+  const ruin=(n0,sz)=>{const S=[n0],in_=new Set(S);for(let i=0;i<S.length&&S.length<sz;i++)nbN(S[i]).forEach(m=>{if(S.length<sz&&!in_.has(m)&&cell[m]>=0){in_.add(m);S.push(m)}});const s=snap(),ps=new Set(),old=new Map();S.forEach(n=>LN[n].p.forEach(p=>{if(RT[p])ps.add(p)}));ps.forEach(p=>take(p));S.forEach(n=>{old.set(n,cell[n]);nodeAt[cell[n]]=-1;cell[n]=-1});
+   const cand=n=>{if(cell[n]>=0)return[[cell[n],0]];const o=[],X=cx(old.get(n)),Y=cy(old.get(n));for(let y=Y-4;y<=Y+4;y++)for(let x=X-4;x<=X+4;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;const c=y*GW+x;if(nodeAt[c]<0)o.push([c,dspC(n,c)+nodeOn(n,c)+rnd()*3])}return o};let ok=true;const left=new Set(ps);
+   while(left.size){let b=-1,bs=-1;left.forEach(p=>{const u=cell[PC[p].a]>=0,v=cell[PC[p].b]>=0,q=(u&&v?2e3:u||v?1e3:0)+PC[p].w+rnd()*30;if(q>bs){bs=q;b=p}});left.delete(b);const P=PC[b],A=cand(P.a),B=cand(P.b);if(P.a===P.b||!A.length||!B.length){ok=false;break}const r=route(b,A,B);if(!r){ok=false;break}setN(P.a,r.c[0]);setN(P.b,r.c[r.c.length-1]);put(b,r)}
+   if(S.some(n=>cell[n]<0))ok=false;return settle(s,ok,S)};
+  const li=LN.map((_,i)=>i).filter(i=>cell[i]>=0&&LN[i].p.length>1);
+  for(let it=0;it<NS&&li.length&&!late();it++){step();const n=li[ri(li.length)];if(cell[n]<0)continue;const e=ri(8),U=rnd()<.5?closure(n,e):runOf(n,ri(4));if(!U||U.length>nL*.5)continue;const k=1+ri(3),M=new Map();U.forEach(u=>M.set(u,cell[u]+DX[e]*k+DY[e]*k*GW));attempt(M)}
+  /* (miejsca losowane tym częściej, im więcej kosztują) */for(let it=0;it<NU&&li.length&&!late();it++){step();const W=li.map(i=>{let c=ndC(i);LN[i].p.forEach(p=>{if(RT[p])c+=pathC(p)*.5});return c});let n=li[ri(li.length)],z=rnd()*W.reduce((a,b)=>a+b,0);for(let i=0;i<li.length;i++){z-=W[i];if(z<=0){n=li[i];break}}if(cell[n]>=0)ruin(n,2+ri(5))}
+  const s1=snap();dirty.fill(1);sweeps(1,8);if(total()>best)back(s1)}
+ for(let q=0;q<3;q++){const B=bad();if(!B.size)break;const s0=snap(),v0=total();const N=new Set(),near=()=>{dirty=new Uint8Array(nL);N.forEach(n=>mark([n],dirty))};B.forEach(p=>{N.add(PC[p].a);N.add(PC[p].b)});for(let h=0;h<2;h++)[...N].forEach(n=>nbN(n).forEach(m=>N.add(m)));const L_=new Set();N.forEach(n=>LN[n].p.forEach(p=>loopOf[PC[p].c].forEach(k=>L_.add(k))));L_.forEach(k=>{LOOP[k].w=lw0[k]*[.3,.1,0][q]});near();QUICK=true;sweeps(3,9);L_.forEach(k=>{LOOP[k].w=lw0[k]});near();if(!bad().size)sweeps(3,9);QUICK=false;if(bad().size>=B.size&&total()>v0-.5)back(s0)}
  let ovl=0;PC.forEach(p=>{const r=RT[p.id];if(p.off)return;if(!r){ovl+=1000;return}r.c.slice(1,-1).forEach(c=>{const a=occ[c];if(a)for(let i=0;i<a.length;i+=2)if(a[i]!==p.id&&a[i+1]<.01)ovl++})});D.ovl=ovl;
  // korytarz: łamana od węzła do węzła w jednostkach rysunku
  CO.forEach(c=>{const P=[];c.pc=c.pc.filter(k=>!PC[k].off);let at=lnK.get(c.a);c.pc.forEach(k=>{const p_=PC[k],bk=p_.a!==at||(p_.a===p_.b);at=bk&&p_.a!==p_.b?p_.a:p_.b;let r=RT[k];if(r&&bk&&p_.a!==p_.b)r={c:r.c.slice().reverse()};if(!r){P.push([(POS[2*PC[k].a])*CELL,POS[2*PC[k].a+1]*CELL],[(POS[2*PC[k].b])*CELL,POS[2*PC[k].b+1]*CELL]);return}r.c.forEach(q=>{const x=(cx(q)+OX)*CELL,y=(cy(q)+OY)*CELL,z=P[P.length-1];if(!z||z[0]!==x||z[1]!==y)P.push([x,y])})});
@@ -4182,7 +4224,25 @@ const chainPass=()=>{let n=0;CO.forEach(c0=>{for(let i=0;i+1<OR[c0.id].length;i+
   if(ch.length<2)continue;const cost=()=>{let s=0;ch.forEach(c=>{s+=pairCost(c,g,h)+gapC(c,OR[c])});return s},a=cost();
   // coraz dłuższy kawałek ciągu od c0; najlepszy zostaje
   let bs=a-1e-6,bk=0;for(let k=1;k<=ch.length;k++){flip(ch[k-1],g,h);const v=cost();if(v<bs){bs=v;bk=k}}for(let k=ch.length;k>bk;k--)flip(ch[k-1],g,h);if(bk)n++}});return n};
+// jedna linia przełożona naraz na całej trasie (programowanie dynamiczne: miejsce w każdym kolejnym korytarzu) – usuwa uskoki, których nie da się usunąć zamianą sąsiednich pasów
+const unary=(c,g,skip)=>{const o=OR[c].filter(h=>h!==g),n=o.length,S0=Array(n+1).fill(0);   /* S0[p] – koszt linii g w korytarzu c na miejscu p (bez sąsiednich korytarzy ciągu – te liczone parami) */
+ const bef=new Float64Array(n),aft=new Float64Array(n);   /* koszt: g przed h, g za h */
+ for(let e=0;e<2;e++){const A=TR[c][e].get(g);if(!A)continue;o.forEach((h,i)=>{const B=TR[c][e].get(h);if(!B)return;const nn=A.size*B.size;for(const x of A)for(const y of B){let left,w;if(x===y){if(skip.has(e*4e6+x))continue;const d=x>>1,l=PO[d].get(g)<PO[d].get(h);left=(x&1?!l:l)===(e===1);w=2*WL}else{const a=endDir(c,e),l=cwA(a,endDir(x>>1,x&1))<cwA(a,endDir(y>>1,y&1));left=l===(e===1);w=WD/Math.sqrt(nn)}if(left)aft[i]+=w;else bef[i]+=w}})}
+ let s=0;for(let i=0;i<n;i++)s+=bef[i];for(let p=0;p<=n;p++){const q=o.slice();q.splice(p,0,g);S0[p]=s+gapC(c,q);if(p<n)s+=aft[p]-bef[p]}return S0};
+const lanePass=()=>{let n=0;const G=new Map();CO.forEach(c=>c.L.forEach(g=>{let a=G.get(g);if(!a)G.set(g,a=[]);a.push(c.id)}));G.forEach((cs,g)=>{const done=new Set(),nxt=(c,e)=>{const A=TR[c][e].get(g);if(!A||A.size!==1)return-1;const x=[...A][0],B=TR[x>>1][x&1].get(g);return B&&B.size===1&&(x>>1)!==c?x:-1};
+ for(const c0 of cs){if(done.has(c0))continue;let c=c0,e=0;const been=new Set([c]);for(;;){const x=nxt(c,e);if(x<0||been.has(x>>1))break;c=x>>1;been.add(c);e=1-(x&1)}   /* początek ciągu: koniec e korytarza c */
+  const P=[[c,1-e]];done.add(c);for(;;){const [u,f]=P[P.length-1],x=nxt(u,f);if(x<0||done.has(x>>1))break;done.add(x>>1);P.push([x>>1,1-(x&1)])}   /* [korytarz, koniec, którym linia wychodzi] */
+  if(P.every(([c])=>OR[c].length<2))continue;
+  const U=P.map(([c,f],i)=>{const s=new Set();if(i)s.add((1-f)*4e6+P[i-1][0]*2+P[i-1][1]);if(i<P.length-1)s.add(f*4e6+P[i+1][0]*2+1-P[i+1][1]);return unary(c,g,s)}),cur=P.map(([c])=>PO[c].get(g));
+  const W=[];for(let i=1;i<P.length;i++){const [c,f]=P[i-1],[d,k_]=P[i],f2=1-k_,oc=OR[c].filter(h=>h!==g),od=new Map(OR[d].filter(h=>h!==g).map((h,j)=>[h,j])),a=oc.length+1,b=od.size+1,same=f!==f2,T=new Float64Array((a+1)*(b+1));
+   const box=(p0,p1,q0,q1)=>{if(p0>=p1||q0>=q1)return;T[p0*(b+1)+q0]+=2*WL;T[p1*(b+1)+q0]-=2*WL;T[p0*(b+1)+q1]-=2*WL;T[p1*(b+1)+q1]+=2*WL};
+   oc.forEach((h,ic)=>{const A=TR[c][f].get(h);if(!A||!A.has(d*2+f2))return;const id=od.get(h);if(id===undefined)return;/* g przed h: p≤ic, q≤id */if(same){box(0,ic+1,id+1,b);box(ic+1,a,0,id+1)}else{box(0,ic+1,0,id+1);box(ic+1,a,id+1,b)}});
+   for(let p=0;p<=a;p++)for(let q=0;q<=b;q++){const k=p*(b+1)+q;T[k]+=(p?T[k-b-1]:0)+(q?T[k-1]:0)-(p&&q?T[k-b-2]:0)}W.push([T,b+1])}
+  let V_=U[0].slice(),bk=[];for(let i=1;i<P.length;i++){const [T,w]=W[i-1],N=U[i].map(()=>1e18),B=U[i].map(()=>0);for(let q=0;q<N.length;q++){for(let p=0;p<V_.length;p++){const v=V_[p]+T[p*w+q];if(v<N[q]-1e-9||v<N[q]+1e-9&&p===cur[i-1]){N[q]=v;B[q]=p}}N[q]+=U[i][q]}bk.push(B);V_=N}
+  let c1=0;for(let i=0;i<P.length;i++){c1+=U[i][cur[i]];if(i)c1+=W[i-1][0][cur[i-1]*W[i-1][1]+cur[i]]}
+  let q=0;V_.forEach((v,i)=>{if(v<V_[q]-1e-9)q=i});if(V_[q]>c1-.01)continue;const ch=[q];for(let i=bk.length-1;i>=0;i--)ch.unshift(q=bk[i][q]);P.forEach(([c],i)=>{if(ch[i]===cur[i])return;const o=OR[c].filter(h=>h!==g);o.splice(ch[i],0,g);setO(c,o)});n++}});return n};
 for(let it=0;it<6;it++){let ch=0;CO.forEach(c=>{if(c.L.length<2)return;const o=bestOrd(c.id,OR[c.id]);if(o.some((g,i)=>g!==OR[c.id][i])){setO(c.id,o);ch++}});ch+=chainPass();if(!ch)break}
+for(let it=0;it<5;it++){if(!lanePass())break;chainPass()}
 prog(.76);
 // ===== D. rysunek: pasy, łuki, przystanki, nazwy, numery =====
 const DEG=Math.PI/180,laneW=g=>LSW.get(g)*WS,OF=CO.map(()=>null);   // OF[korytarz]: pas → odsunięcie w prawo od osi (patrząc od początku korytarza)
