@@ -1,5 +1,5 @@
 {
- "data": "2026-12-26 10:36",
+ "data": "2026-12-26 14:40",
  "uwagi": [
   [
    "ham",
@@ -24,6 +24,10 @@
   [
    "Kolej",
    "zostają poprzednie dane (70 linii)"
+  ],
+  [
+   "MPGK Krynica-Zdrój",
+   "strona z rozkładami nie została sprawdzona (HTTP Error 403: Forbidden)"
   ]
  ],
  "zmiany": [],
@@ -125,11 +129,11 @@
     "20261226",
     "20270131"
    ],
-   "w pliku": 407619,
-   "na stronie": 407619,
-   "zgodne": 407619,
+   "w pliku": 407379,
+   "na stronie": 407379,
+   "zgodne": 407379,
    "tydzien": {
-    "w pliku": 73417
+    "w pliku": 73357
    },
    "przewidywane": [],
    "tylko_na_stronie": [],

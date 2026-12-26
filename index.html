@@ -2310,7 +2310,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .mapViews [data-mv=osm]{display:none!important}
 /* (menu „⋮”: bez żółtej obwódki fokusu na pozycjach) */
 #topMoreMenu button:focus,#topMoreMenu button:focus-visible,#topMoreMenu .plus:focus-visible{outline:none!important;box-shadow:none!important}
-.noRun{border:1px solid var(--line);padding:16px 20px;color:var(--fg)}.noRun p{margin:0}
+.noRun{border:1px solid var(--line);padding:16px 20px;color:var(--fg)}.noRun p{margin:0}.noRun+.gscroll{margin-top:16px}
 .noRun .noRunGo{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:2px}.noRun .noRunGo:focus-visible{outline:2px solid var(--fg)}
 /* planer: przystanki pośrednie – mała kropka z obwódką w kolorze linii (nie przerwa); linie osi wyśrodkowane na kolumnie symboli */
 .jpDet .jpMid li .ic i{width:8px;height:8px;box-sizing:border-box;border-radius:50%;border:2px solid var(--c,#8a929b);background:var(--bg)}
@@ -2843,7 +2843,14 @@ function wkCols(ds){ds=ds.filter(d=>d&&d.stops);const P=wkSpan(ds);if(!P||!ds.le
       if(plainDay(x)==='h'){const v=dAdd(x,-dOf(x).getDay()||-7),I=y=>ds.map(d=>planId(planAt(d,y,'h'))).join();if(v>=P.a&&I(v)!==I(x)){u=dAdd(x,-1);break}}}g.until=u});
   /* (kolumna z samych dni przewidywanych: ramka z ostatnim dniem opublikowanym przez przewoźnika) */
   if(dtq){const est=x=>ds.some(d=>d._d.est.has(x));G.forEach(g=>{if(!g.dates.every(est))return;let l=null;for(let x=dAdd(g.dates[0],-1);x>=ds[0]._d.a;x=dAdd(x,-1))if(!est(x)){l=x;break}g.est=l||'-'})}
+  if(dtq){const N=wkNext(ds,P,dtq,D);if(N)return N}
   const R={w:0,f:1,p:2,x:3,s:4,h:5};return G.sort((a,b)=>R[a.t]-R[b.t]||(a.dates[0]<b.dates[0]?-1:1))}
+/* (26.12.2026) Linia kursująca tylko w dni robocze, a w tygodniu zostały już same dni wolne: pod „Linia nie kursuje…” kolumna dni roboczych z najbliższego
+   zwykłego dnia roboczego (nw – kolumna spoza wybranego tygodnia). Gdy tego dnia linia nie jeździ (zawieszona na święta, ferie) – zostaje sam komunikat. */
+function wkNext(ds,P,q,D){if(!D.length||D.some(x=>plainDay(x)==='w'))return null;const on=x=>!/^[0,]*$/.test(q.I.get(x)||'');let x=null;
+  for(const [y,v] of q.R){if(plainDay(y)!=='w'){if(on(y))return null}else if(!x&&!v.sp&&y>D[D.length-1]&&y<=P.b)x=y}
+  if(!x||!on(x))return null;const i=P.L.indexOf(monOf(x)),w=WEEK;if(i<0||i===P.i)return null;let G;WEEK=i;try{G=wkCols(ds)}finally{WEEK=w}
+  G=G.filter(g=>g.dates.includes(x)||g.t==='p'&&!/^[0,]*$/.test(g.id));G.forEach(g=>g.nw=true);return G.length?G:null}
 const DK=ds=>wkCols(ds).map(g=>g.k);
 const grpOf=(k,deps)=>deps&&deps._xm&&deps._xm[k]||{t:k[0],dates:[k.slice(1)]};
 /* daty kolumny: „28.12 – 31.12”, „04.01, 05.01” */
@@ -3111,7 +3118,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798250504;
+const APP_BUILD=1798293940;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3553,10 +3560,11 @@ function noteP(ops){const u=[...new Set(ops)].filter(Boolean),seen=new Set(),out
   return out.length?trS('Źródło')+': '+out.join(', '):''}
 // (linia bez kursów w całym wybranym okresie: „Linia nie kursuje w dniu … Najbliższy kurs w dniu …” – data najbliższego kursu przenosi rozkład do jej okresu)
 /* (szukane dopiero po wybranym tygodniu i dla tego przystanku; kierunek kursuje, tylko nie stąd – „Brak odjazdów w tym kierunku”) */
-function noRunMsg(L,d,si){const W=IDX.weeks||[];if(!W.length)return '';const P=wkSpan(L.dirs),from=P.L[P.i]>P.a?P.L[P.i]:P.a,f=ds=>ds.slice(6)+'.'+ds.slice(4,6)+'.'+ds.slice(0,4);
-  let nx=null;for(let x=dOf(from),end=dOf(W[W.length-1].to);x<=end&&!nx;x.setDate(x.getDate()+1)){const ds=x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');if(ds<=dAdd(P.L[P.i],6)||ds>P.b)continue;if(depsTw(d,si,plainDay(ds)+ds).length)nx=ds}
-  const act=wkCols(L.dirs).some(g=>tripsOf(d,g.k).length),to=dAdd(P.L[P.i],6)<P.b?dAdd(P.L[P.i],6):P.b;
-  return `<div class="noRun"><p>${act?esc(trS('Brak odjazdów w tym kierunku w te dni.')):`${esc(trS(from===to?'Linia nie kursuje w dniu':'Linia nie kursuje w dniach'))} ${from===to?f(from):dm(from)+' – '+f(to)}.`}${nx?` ${esc(trS('Najbliższy kurs w dniu'))} <button type="button" class="noRunGo" data-gods="${nx}">${f(nx)}</button>.`:''}</p></div>`}
+/* (cb – odjazdy połączonych linii w danym dniu: tekst w liczbie mnogiej) */
+function noRunMsg(L,d,si,cb){const W=IDX.weeks||[];if(!W.length)return '';const P=wkSpan(L.dirs),from=P.L[P.i]>P.a?P.L[P.i]:P.a,f=ds=>ds.slice(6)+'.'+ds.slice(4,6)+'.'+ds.slice(0,4);
+  let nx=null;for(let x=dOf(from),end=dOf(W[W.length-1].to);x<=end&&!nx;x.setDate(x.getDate()+1)){const ds=x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');if(ds<=dAdd(P.L[P.i],6)||ds>P.b)continue;if((cb?cb(plainDay(ds)+ds):depsTw(d,si,plainDay(ds)+ds)).length)nx=ds}
+  const act=!cb&&wkCols(L.dirs).some(g=>!g.nw&&tripsOf(d,g.k).length),to=dAdd(P.L[P.i],6)<P.b?dAdd(P.L[P.i],6):P.b;
+  return `<div class="noRun"><p>${act?esc(trS('Brak odjazdów w tym kierunku w te dni.')):`${esc(trS(cb?(from===to?'Linie nie kursują w dniu':'Linie nie kursują w dniach'):from===to?'Linia nie kursuje w dniu':'Linia nie kursuje w dniach'))} ${from===to?f(from):dm(from)+' – '+f(to)}.`}${nx?` ${esc(trS('Najbliższy kurs w dniu'))} <button type="button" class="noRunGo" data-gods="${nx}">${f(nx)}</button>.`:''}</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.noRunGo');if(!b)return;const P=wkSpan(PER_LS.flatMap(L=>L&&L.dirs||[])),i=P?P.L.indexOf(monOf(b.dataset.gods)):-1;if(i<0)return;WEEK=i;route().then(()=>moSwap(document.getElementById('grid')||document.getElementById('dirs')))});
 function emptyMsg(day,ops,running,deps){const ds=weekDate(day),nr=running?'Brak odjazdów w tym kierunku':'Linia nie kursuje';
   if(grpOf(day,deps).dates.length>1)return nr+' w te dni.';
@@ -3911,7 +3919,8 @@ async function renderStop(id,di,si){
     colMax0.k=K;colMax0.v=v;return v})();
   requestAnimationFrame(()=>{eqRows();colStab(colMax)});
   const noRun=DAYS.length&&DAYS.every(day=>!DEPS[day].length)&&!DAYS.some(day=>/opublikowany/.test(emptyMsg(day,[r.op],false)))?noRunMsg(L,d,si):'';   /* (linia nie kursuje w żadnym dniu okresu: jeden komunikat z najbliższym dniem kursowania) */
-  document.getElementById('grid').innerHTML=`${noRun||`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>`}
+  const nwMsg=!noRun&&DAYS.some(k=>grpOf(k,DEPS).nw)?noRunMsg(L,d,si):'';   /* (w tygodniu zostały same dni wolne: komunikat, a pod nim rozkład dni roboczych – wkNext) */
+  document.getElementById('grid').innerHTML=`${nwMsg}${noRun||`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>`}
    <div class="notes"><h3>Uwagi</h3>${notes}${twNotes(TM).map(([t,n])=>`<p class="click" data-note="tw${n}" title="Pokaż kursy"><b class="k twk tw${n}"></b>${esc(t)}</p>`).join('')}${twAll(d,si,allD)?'<p>'+esc(twAll(d,si,allD))+'</p>':''}
    ${d.stops[si][2]?'<p><b class="k">'+HAND+'</b>przystanek na żądanie – zgłoś zamiar wysiadania przyciskiem lub daj znak kierowcy</p>':''}
    ${SPLIT_AT[r.id]?`<p>${esc(trS(SPLIT_AT[r.id].note))}</p>`:''}<p>${noteP([r.op,r.op2])}</p></div>`;
@@ -3988,7 +3997,8 @@ async function buildCombo(key){
     return {ids,Ls,rs,dirs}}
   // (każdy przebieg z liczbą kursów: zjazdy i wyjazdy do zajezdni – kilka kursów dziennie – nie wyznaczają wspólnego odcinka,
   // np. 8 przez Strzyżę przy 6; kierunek bez kursów w rozkładzie: wszystkie przebiegi równe)
-  const patW=d=>{const w=d.pats.map(()=>0);(d.plans||[]).forEach(P=>(P||[]).forEach(x=>{if(x&&w[x[1]]!=null)w[x[1]]++}));return w.some(Boolean)?w:d.pats.map(()=>1)};
+  // (x[1] w planie to numer PROFILU, nie przebiegu – przebieg to d.prof[x[1]][0])
+  const patW=d=>{const w=d.pats.map(()=>0);(d.plans||[]).forEach(P=>(P||[]).forEach(x=>{const q=x&&d.prof[x[1]];if(q&&w[q[0]]!=null)w[q[0]]++}));return w.some(Boolean)?w:d.pats.map(()=>1)};
   const seqs=Ls.map(L=>L.dirs.map(d=>{const w=patW(d),mx=Math.max(...w);return d.pats.map((p,pi)=>{const names=p.map(i=>sName(d.stops[i][0]));const o={};names.forEach((n,i)=>{if(!(n in o))o[n]=i});return {names,o,w:w[pi],main:w[pi]>=mx*0.2}})}));
   const clusters=[];
   Ls.forEach((L,bli)=>L.dirs.forEach((bd,bdi)=>{
@@ -4122,10 +4132,10 @@ async function renderComboStop(key,ci,i){
   const letterFor=(r,d,x)=>{const n0=noteOf(d,x);if(!n0)return'';const tx=r.n+': '+n0;if(!(tx in noteKey))noteKey[tx]=letters[Object.keys(noteKey).length]||'*';const l=noteKey[tx];if(!used.includes(l))used.push(l);return l};
   const now=todayType();let nextMarked=false;const anyReq=[];
   const DAYS=DK(C.Ls.flatMap(x=>x.dirs));
-  const DEPS=nightShift(DAYS,day=>{const deps=[];
+  const dayDeps=day=>{const deps=[];
     cd.members.forEach(m=>{const r=C.rs[m.li],d=C.Ls[m.li].dirs[m.di];
       d.stops.forEach((s,k)=>{if(sName(s[0])===name&&s[2])anyReq.push(1)});comboDeps(d,m,name,day).forEach(x=>deps.push({...x,r,d}))});
-    return deps.sort((a,b)=>a.t-b.t)});
+    return deps.sort((a,b)=>a.t-b.t)},DEPS=nightShift(DAYS,dayDeps);
   colInfo(DEPS,C.Ls);dropSameSH(DAYS,DEPS,a=>a.map(x=>x.t+':'+x.r.n+':'+noteOf(x.d,x)).join(','));dropEmptyDays(DAYS,DEPS);
   const HS=hourUnion(Object.values(DEPS));
   const cols=DAYS.map(day=>{
@@ -4145,7 +4155,9 @@ async function renderComboStop(key,ci,i){
   const notes=used.map(l=>{const tx=Object.keys(noteKey).find(k=>noteKey[k]===l);return `<p class="click" data-note="${l}" title="Pokaż kursy"><b class="k">${l}</b>${esc(tx)}</p>`}).join('');
   const cols2=/class="col( xcol)?">/.test(cols)?cols.replace(/<div class="col ecol( xcol)?">.*?<\/div><\/div>/g,''):cols;
   requestAnimationFrame(()=>eqRows());
-  document.getElementById('grid').innerHTML=`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>
+  /* (komunikat „Linie nie kursują…” tylko, gdy KAŻDA z połączonych linii kursuje wyłącznie w dni robocze – każda sprawdzana osobno; wymaganie 26.12.2026) */
+  const nwMsg=DAYS.some(k=>grpOf(k,DEPS).nw)&&C.Ls.every(L=>wkCols(L.dirs).some(g=>g.nw))?noRunMsg({dirs:C.Ls.flatMap(L=>L.dirs)},null,0,dayDeps):'';
+  document.getElementById('grid').innerHTML=`${nwMsg}<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>
    <div class="lpicks"><span class="lpl">Podświetl kursy tylko wybranej linii:</span>${picks}</div>
    <div class="notes"><h3>Uwagi</h3>
    ${notes}
