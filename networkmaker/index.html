@@ -3778,6 +3778,7 @@ function schemaRuntime(){
 // B. układ: ciągi ulic między węzłami (korytarze) prostowane i układane na siatce oczek tylko w kierunkach co 45°, bez nakładania się i bez dodatkowych przecięć;
 // C. kolejność linii w każdym korytarzu – jak najmniej przecięć, zawsze ten sam odstęp między sąsiednimi liniami;
 // D. rysunek: linie z łukami, przystanki na liniach, nazwy i numery bez nachodzenia. Styl „Mapa”: B pominięte, przebieg prawdziwy (wygładzony).
+// (opcje wyglądu: fs, fst – wielkość nazw przystanków i krańców, low – krańce zwykłymi literami, bh – wysokość znaku linii przy krańcu; mapa ZI używa mniejszych)
 // Wejście D: {style:'cur'|'classic'|'map', lines:[{g (pas), g0 (linia główna), w, pts, st:[[zespół,x,y]…], b (POWRÓT), v (wariant), ow (jeden kierunek), tu (zespoły krańcowe), num, color, bw, loop}],
 // units:[{name,x,y}], cw:{r,b} (szerokości liter)}; wynik: {box, msc, lines:[{d,w}], stops, nums}
 function schCore(D,prog){
@@ -3963,11 +3964,11 @@ const gapsAll=[];Ed.forEach(e=>gapsAll.push(e.len));gapsAll.sort((a,b)=>a-b);con
 const LC=LW.map(w=>{if(!w)return null;const o=[];w.e.forEach((e,i)=>{const x=EC.get(e),E_=Ed.get(e),r=(E_.a===w.n[i]?0:1)^(x.r?1:0);const c=CO[x.c],first=r?x.i===c.es.length-1:x.i===0;if(first||!o.length)o.push([x.c,r])});return o});
 const CELL=D.cell||80;   // jednostki rysunku na oczko siatki
 let SPR=null;   // rozsuwanie gotowego układu tam, gdzie brakuje miejsca na nazwy (część D)
-const FSZ=D.fs||17,FST=D.fst||20,TWD=(s,f,b)=>{const C=D.cw&&(b?D.cw.b:D.cw.r);if(!C)return s.length*f*(b?.66:.54);let w=0;for(const ch of s)w+=C[ch]||.6;return w*f};
+const FSZ=D.fs||17,FST=D.fst||20,BHZ=D.bh||26,UPT=t=>D.low?t:t.toUpperCase(),TWD=(s,f,b)=>{const C=D.cw&&(b?D.cw.b:D.cw.r);if(!C)return s.length*f*(b?.66:.54);let w=0;for(const ch of s)w+=C[ch]||.6;return w*f};
 const wrap=(t,m)=>{if(t.length<=m)return[t];const cut=[];for(let i=1;i<t.length-1;i++)if(t[i]==='-'||t[i]===' '||t[i]==='/')cut.push(i);if(!cut.length)return[t];let b=cut[0],bd=1e9;cut.forEach(c=>{const d=Math.abs(c-t.length/2);if(d<bd){bd=d;b=c}});return[(t[b]===' '?t.slice(0,b):t.slice(0,b+1)).trim(),t.slice(b+1).trim()]};
 // szerokość nazwy przystanku (w dwóch wierszach, gdy długa) i miejsce potrzebne między sąsiednimi przystankami na odcinku poziomym, gdy wszystkie nazwy stoją po tej samej stronie
 const TERM=new Set();LW.forEach((w,li)=>{if(!w)return;const t=D.lines[li].tu;w.n.forEach((v,i)=>{const q=V.get(v);if(w.s[i]&&q.s>=0&&(t?t.includes(STN[q.s].u):i===0||i===w.n.length-1))TERM.add(v)})});
-const NW_=new Map(),nameW=v=>{let w=NW_.get(v);if(w===undefined){const q=V.get(v);w=0;if(q&&q.s>=0){const n=STN[q.s].name,T=TERM.has(v);w=T&&(IE.get(v)||[]).length<2?0:Math.max(...wrap(T?n.toUpperCase():n,14).map(z=>TWD(z,T?FST:FSZ,T)))}NW_.set(v,w)}return w},pairW=(u,v)=>(nameW(u)+nameW(v))/2+14;   // (kraniec linii ma nazwę za końcem linii – nie zajmuje miejsca nad nią)
+const NW_=new Map(),nameW=v=>{let w=NW_.get(v);if(w===undefined){const q=V.get(v);w=0;if(q&&q.s>=0){const n=STN[q.s].name,T=TERM.has(v);w=T&&(IE.get(v)||[]).length<2?0:Math.max(...wrap(T?UPT(n):n,14).map(z=>TWD(z,T?FST:FSZ,T)))}NW_.set(v,w)}return w},pairW=(u,v)=>(nameW(u)+nameW(v))/2+14;   // (kraniec linii ma nazwę za końcem linii – nie zajmuje miejsca nad nią)
 const hwN=new Map();CO.forEach(c=>[c.a,c.b].forEach(v=>hwN.set(v,Math.max(hwN.get(v)||0,c.w/2))));
 /* DEN – 1 w zwykłej sieci, 0 w bardzo gęstej (ponad 850 odcinków): tam wymagania co do miejsca na nazwy i zgodności kierunków wymuszałyby nałożenia odcinków */
 const DEN=Math.max(0,Math.min(1,(850-CO.length)/620));
@@ -4501,8 +4502,8 @@ const label=(R)=>{const {ST,PA}=R;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;PA.forEach(P
  const disc=(A,x,y,r,v)=>{const a=Math.max(0,Math.floor((x-r-ox)/Q)),b=Math.min(W-1,Math.floor((x+r-ox)/Q)),c=Math.max(0,Math.floor((y-r-oy)/Q)),d=Math.min(H-1,Math.floor((y+r-oy)/Q));for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const dx=(i+.5)*Q+ox-x,dy=(j+.5)*Q+oy-y;if(dx*dx+dy*dy<=(r+1.5)*(r+1.5))A[j*W+i]=v}};
  PA.forEach((P,li)=>{if(!P)return;const r=laneW(laneOf(li))/2;for(let i=1;i<P.p.length;i++){const a=P.p[i-1],b=P.p[i],l=hyp(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/4));for(let k=0;k<=n;k++)disc(LB,a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,r,1)}});
  ST.forEach((s,i)=>{for(const [a,b] of s.S){const l=hyp(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/4));for(let t=0;t<=n;t++)disc(SB,a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n,s.r+1,i+1)}});
- ST.forEach(s=>{s.T=s.term.length>0;const f=s.T?FST:FSZ,t=s.T?s.name.toUpperCase():s.name;s.fs=f;s.tx=wrap(t,14);s.t1=[t];const mw=a=>Math.max(...a.map(z=>TWD(z,f,s.T)));s.w2=mw(s.tx);s.w1=mw(s.t1);
-  s.bg=[];s.term.slice().sort((a,b)=>D.lines[a].g0-D.lines[b].g0).forEach(li=>{const l=D.lines[li],k=l.num+'|'+l.color,o=s.bg.find(x=>x.k===k);if(o){if(!l.v)o.vo=false}else s.bg.push({k,g:l.g0,vo:!!l.v,w:D.lines[l.g0].bw||26})});
+ ST.forEach(s=>{s.T=s.term.length>0;const f=s.T?FST:FSZ,t=s.T?UPT(s.name):s.name;s.fs=f;s.tx=wrap(t,14);s.t1=[t];const mw=a=>Math.max(...a.map(z=>TWD(z,f,s.T)));s.w2=mw(s.tx);s.w1=mw(s.t1);
+  s.bg=[];s.term.slice().sort((a,b)=>D.lines[a].g0-D.lines[b].g0).forEach(li=>{const l=D.lines[li],k=l.num+'|'+l.color,o=s.bg.find(x=>x.k===k);if(o){if(!l.v)o.vo=false}else s.bg.push({k,g:l.g0,vo:!!l.v,w:D.lines[l.g0].bw||BHZ})});
   s.br=[];if(s.bg.length){const mx=Math.max(s.w2,s.bg.length<=6?90:s.bg.length<=15?145:230);let x=0,r=0;s.bg.forEach(b=>{if(x&&x+b.w>mx){x=0;r++}b.x=x;b.r=r;x+=b.w+3;s.br[r]=x-3})}s.bT=s.br.length?Math.max(...s.br):0});
  // położenia: {ty (rodzaj), rot (stopnie), an ('start'|'end'|'middle'), x, y (punkt zaczepienia tekstu), w, h, pen}; rodzaje: R, L – obok, A, B – nad i pod, AR, BR, AL, BL – na rogach, u, d, v, w – pod kątem 45°
  // koszt rodzaju zależy od kierunku linii: przy pionowej naturalne są R i L, przy poziomej A i B, przy ukośnej dwa rogi z dala od linii; kraniec linii – za jej końcem
@@ -4510,7 +4511,7 @@ const label=(R)=>{const {ST,PA}=R;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;PA.forEach(P
  /* rodzaje miejsc po tej samej stronie linii */
  const famT=s=>{const c=Math.cos(s.ang),n=Math.sin(s.ang),G=Math.abs(n)<.3?[['A','AR','AL'],['B','BR','BL']]:Math.abs(c)<.3?[['R','AR','BR'],['L','AL','BL']]:c*n<0?[['BR','R','B'],['AL','L','A']]:[['AR','R','A'],['BL','L','B']],o={};G.forEach((g,i)=>g.forEach(t=>{o[t]=i+1}));return o};
  const outT=u=>{const x=Math.abs(u[0])<.3?0:Math.sign(u[0]),y=Math.abs(u[1])<.3?0:Math.sign(u[1]);return x&&y?[(y<0?'A':'B')+(x>0?'R':'L'),x>0?'R':'L',y<0?'A':'B']:x?[x>0?'R':'L']:[y<0?'A':'B','R','L']};
- const cands=s=>{const [a,b,c,d]=s.bb,mx=(a+c)/2,my=(b+d)/2,g=5,o=[],nb=s.br.length*29+(s.br.length?1:0),NT=natT(s),OT=s.T&&s.out?outT(s.out):null,HZ=!OT&&Math.abs(Math.sin(s.ang))<.3;let fs=s.fs,p0=0;
+ const cands=s=>{const [a,b,c,d]=s.bb,mx=(a+c)/2,my=(b+d)/2,g=5,o=[],nb=s.br.length*(BHZ+3)+(s.br.length?1:0),NT=natT(s),OT=s.T&&s.out?outT(s.out):null,HZ=!OT&&Math.abs(Math.sin(s.ang))<.3;let fs=s.fs,p0=0;
   const add=(ty,tl,w,an,x,y,rot,pen)=>{const wb=Math.max(w,nb?s.bT:0),h=tl.length*fs*LH+nb;let q=pen;if(OT){const i=OT.indexOf(ty);q=(i<0?1.6:i*.5)+(pen%1)*.1}else if(ty in NT)q=NT[ty]+(pen>3&&!rot?3:0)+(pen%1)*.1;else q=pen+.8;o.push({ty,tl,an,x,y,rot,w:wb,h,pen:q+p0,sm:p0>0,fs,cs:Math.cos(rot*DEG),sn:Math.sin(rot*DEG)})};   // (x,y) – lewy górny / prawy górny / środek górnej krawędzi bloku, w układzie obróconym o rot
   for(const kf of[1,.8]){fs=s.fs*kf;p0=kf<1?5:0;
   [[s.tx,s.w2]].concat(s.tx.length>1?[[s.t1,s.w1]]:[]).forEach(([tl,w0],k)=>{const w=w0*kf,h=tl.length*fs*LH+nb,p=k*.4;
@@ -4686,7 +4687,7 @@ const oneDir=s=>{const by=new Map();for(const li of s.ls){const l=D.lines[li];if
 const RES=(()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const bb=(x,y,m)=>{x0=Math.min(x0,x-m);x1=Math.max(x1,x+m);y0=Math.min(y0,y-m);y1=Math.max(y1,y+m)};OUT.PA.forEach(P=>P&&P.p.forEach(q=>bb(q[0],q[1],20)));
  const stops=OUT.ST.map(s=>{const c=s.L,L=c.an==='start'?0:c.an==='end'?-c.w:-c.w/2;[[L,0],[L+c.w,0],[L,c.h],[L+c.w,c.h]].forEach(([u,v])=>bb(c.x+u*c.cs-v*c.sn,c.y+u*c.sn+v*c.cs,10));
   const th=c.tl.length*c.fs*LH;return{n:s.name,ls:s.ls,od:oneDir(s),S:s.S.map(b=>b.map(p=>[rz(p[0]),rz(p[1])])),r:rz(s.r),cx:rz((s.S[0][0][0]+s.S[0][1][0])/2),cy:rz((s.S[0][0][1]+s.S[0][1][1])/2),T:s.T,
-   L:{tl:c.tl,an:c.an,x:rz(c.x),y:rz(c.y),rot:c.rot,fs:c.fs,lh:LH},bg:s.bg.map(b=>({g:b.g,vo:b.vo,w:b.w,x:rz((c.an==='start'?0:c.an==='end'?-s.br[b.r]:-s.br[b.r]/2)+b.x),y:rz(th+3+b.r*29)})),hard:s.hard}});
+   L:{tl:c.tl,an:c.an,x:rz(c.x),y:rz(c.y),rot:c.rot,fs:c.fs,lh:LH},bg:s.bg.map(b=>({g:b.g,vo:b.vo,w:b.w,x:rz((c.an==='start'?0:c.an==='end'?-s.br[b.r]:-s.br[b.r]/2)+b.x),y:rz(th+3+b.r*(BHZ+3))})),hard:s.hard}});
  return{box:[x0-40,y0-40,x1+40,y1+40].map(rz),ws:WS,msc:MAPM?MSC*OUT.K:0,lines:D.lines.map((l,li)=>OUT.PA[li]?{d:OUT.PA[li].d,w:rz(LSW.get(l.g)*WS)}:null),stops,nums:NUMS.map(n=>n.sq),info:{K:OUT.K,bad:OUT.bad,ovl:D.ovl||0}}})();
 prog(1);
 return RES}

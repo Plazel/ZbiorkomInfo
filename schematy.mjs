@@ -15,6 +15,7 @@ const js=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const TRI=['gda','sop','gdy'],K0=Math.cos(54.45*Math.PI/180)*1000;
 /* przebieg z map*.json (przyrosty, setne jednostki) → metry (rzut lokalny wokół środka miasta, y w dół) */
 const dec=(g,kx)=>{const o=[];let x=0,y=0;for(let i=0;i+1<g.length;i+=2){x+=g[i];y+=g[i+1];o.push([x/100*kx,y/100*111.195])}return o};
+const ZN=20;   /* (wysokość znaku linii przy krańcu; nazwy krańców – pogrubione, tej samej wielkości co pozostałe: większe, wielkimi literami, przytłaczały rysunek) */
 const isRail=r=>r.t==='rail',szyny=r=>['tram','trol','rail'].includes(r.t)&&!r.nt;
 const CROP=new Set(['reg','xb','priv']),daleka=r=>isRail(r)&&r.cat!=='metro'||CROP.has(r.cat);
 const ZEST={szyny:{f:szyny},czeste:{f:r=>r.t!=='night'&&!r.nt&&(szyny(r)||r.f)},dzienne:{f:r=>r.t!=='night'&&!r.nt},nocne:{f:r=>r.t==='night'||r.nt}};
@@ -57,9 +58,9 @@ export function wejscie(I,M,CW,miasto,set){
    /* pas linii: rzadkie autobusy razem (szary), linie nocne razem, linie jednego koloru z pliku przewoźnika razem (jak na mapie), rzadka kolej bez koloru razem; pozostałe – każda swój */
    const wsp=set==='nocne'?'noc':sz?'szary':isRail(r)&&!r.k&&!r.f?'kolej':r.k?'k'+r.k:'';let pas=g0;if(wsp){if(!PAS.has(wsp))PAS.set(wsp,li);pas=PAS.get(wsp)}
    const n=String(r.n).length,okr=r.t==='tram'||isRail(r)||r.nt;
-   lines.push({g:pas,g0,w:sz?7:8,num:String(r.n),color:wsp||'l'+g0,bw:n>3?12+7*n:okr&&n>2?26+7*(n-2):26,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id)});
+   lines.push({g:pas,g0,w:sz?7:8,num:String(r.n),color:wsp||'l'+g0,bw:n>3?10+6*n:okr&&n>2?ZN+5.5*(n-2):n>2?ZN+2:ZN,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id)});
  if(!lines.some(l=>l.st.length>1))return null;
- return{ids,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y})),cw:CW}}}
+ return{ids,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',fst:17,low:1,bh:ZN,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y})),cw:CW}}}
 /* otoczka wypukła i odległość punktu od niej (0 w środku) */
 function otoczka(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const x=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),pol=q=>{const h=[];for(const c of q){while(h.length>1&&x(h[h.length-2],h[h.length-1],c)<=0)h.pop();h.push(c)}h.pop();return h};return[...pol(p),...pol([...p].reverse())]}
 function odH(H,q){let m=1e18,wew=true;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;if(dx*(q[1]-a[1])-dy*(q[0]-a[0])<0)wew=false;const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l));m=Math.min(m,Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy))}return wew?0:m}
