@@ -1,0 +1,9 @@
+// Płynność schematu na mapie (przesuwanie i przybliżanie, procesor CPU× wolniejszy): node t/zoom/zschem.js – C=waw, Z=czeste, CPU=4, V=tel|kom; klatki gestu (ms), długie zadania, czas jednego rysowania
+const {open}=require('./common.js');const tel=(process.env.V||'tel')==='tel',C=process.env.C||'gda',Z=process.env.Z||'';
+(async()=>{const {b,p,errs}=await open({q:'?miasto='+C,tileDelay:0,...(tel?{vp:{width:390,height:844},dpr:3,touch:true}:{})});
+ await p.evaluate(async z=>{await setMapView('schema');if(z)await smShow(z);MAP.vb=smView(SM.D,null,true);applyVB()},Z);await p.waitForTimeout(500);const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:+(process.env.CPU||4)});
+ const r=await p.evaluate(async()=>{const o={},W=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r));const LT=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>LT.push(Math.round(e.duration)))).observe({entryTypes:['longtask']});
+  const seq=async(n,f)=>{LT.length=0;const T=[];let t=performance.now();for(let i=0;i<n;i++){f(i,n);await raf();const u=performance.now();T.push(u-t);t=u}T.sort((a,b)=>a-b);const d=LT.length;await W(700);return {mediana:Math.round(T[n>>1]),najdluzsza:Math.round(T[n-1]),dlugie:LT.slice(0,d),po_gescie:LT.slice(d)}};
+  const mid=()=>[MAP.vb.x+MAP.vb.w/2,MAP.vb.y+MAP.vb.h/2];o.przybliz=await seq(60,()=>zoomMap(.96,...mid()));o.przesun=await seq(60,()=>{const v=MAP.vb;MAP.vb={...v,x:v.x+v.w*.02,y:v.y-v.h*.01};if(!MAP.raf)MAP.raf=requestAnimationFrame(()=>{MAP.raf=0;previewVB()})});o.oddal=await seq(60,()=>zoomMap(1.04,...mid()));
+  const t=performance.now();for(let i=0;i<5;i++){SM.sig='';drawBase()}o.rysunek=Math.round((performance.now()-t)/5);o.co=SM.D.k;return o});
+ console.log(C,tel?'telefon':'komputer',JSON.stringify(r));const e=errs.filter(e=>!/Failed to load|CORS|ERR_/.test(e));if(e.length)console.log('błędy',e.slice(0,3));await b.close()})();

@@ -486,31 +486,7 @@ html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none
 .mlc.mll{flex-direction:column;flex-wrap:nowrap;gap:4px}.mlr{display:flex;align-items:center;gap:10px;font-size:.86rem;line-height:1.25;cursor:pointer}.mlr span{min-width:0}
 .mlc .chip.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
 .mlc .chip.off{opacity:.3}
-#mapSvg.sch path{fill:none;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
-#mapSvg.sch path.dim{opacity:.13}
-#schSt rect,#schSt circle{fill:var(--bg);stroke:var(--fg);stroke-width:var(--schsw,.045)}
-#schLines path,#schOver path{stroke-width:var(--schw,.08)}
-#schVar path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#mapSvg.varmode #schLines path,#mapSvg.varmode #schOver path{opacity:.12}
-#mapSvg.varmode #schSt>*:not(.von){opacity:.3}
-#schLines path.bun{cursor:default}
-#schLines path.bun.seg{stroke-opacity:0;cursor:pointer}
-#schLines path.gm{display:none}
-#schLines path.gm.on{display:inline;stroke-width:calc(var(--schw,.08)*1.7)}
-#schLab .bl{cursor:pointer}
-#schLab .bl text{stroke:none;font-family:var(--font-line);font-weight:600;text-anchor:middle}
-#schBg path{stroke:none!important;pointer-events:none}#schBg text{fill:var(--muted);opacity:.22;font-family:var(--font-body);font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-anchor:middle;pointer-events:none}#schSt path.xl{stroke:var(--fg);fill:none;stroke-linecap:round;pointer-events:none}#schSt path.xl2{stroke:var(--bg);fill:none;stroke-linecap:round;pointer-events:none}#schBg .bg-w{fill:#cde1f1!important}#schBg .bg-f{fill:#dbe9d0!important}#schBg .bg-g{fill:#e4eed8!important}#schBg .bg-b{fill:#f1e6c2!important}:root[data-theme=dark] #schBg .bg-w{fill:#1b3144!important}:root[data-theme=dark] #schBg .bg-f{fill:#1d2f22!important}:root[data-theme=dark] #schBg .bg-g{fill:#223427!important}:root[data-theme=dark] #schBg .bg-b{fill:#40392a!important}
-#schLab .bl tspan.c{stroke:#fff;paint-order:stroke;stroke-linejoin:round}
-#schLab .bl.dim{opacity:.25}
-#schLab text{fill:var(--fg);font-family:var(--font-body);font-weight:500;paint-order:stroke;stroke:var(--panel);stroke-linejoin:round}
-#schSt rect.ic{stroke-width:var(--schsw2,.055)}
-#schLab text.big{font-weight:700}
-#schLab .tb{cursor:pointer}
-#schLab .tb text{fill:#fff;stroke:none;font-family:var(--font-line);font-weight:600;text-anchor:middle}
-#schLab .tb.dim{opacity:.25}
-#schLab text.cut{font-weight:400;fill:var(--muted)}
 .mapArea{position:relative;min-width:0;min-height:0;background:var(--panel);overflow:hidden;contain:layout paint}#mapToast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 16px;background:var(--panel);color:var(--fg,inherit);box-shadow:0 2px 10px #0004;font-size:.92rem;line-height:1.35;cursor:default}#mapToast[hidden]{display:none}#mapToast.err{border-left:4px solid #d32f2f;cursor:pointer}#mapToast .mtSpin{flex:none;width:16px;height:16px;box-sizing:border-box;border:2px solid var(--line);border-top-color:var(--fg);border-radius:50%;animation:mtSp 2.4s linear infinite}@keyframes mtSp{to{transform:rotate(360deg)}}
-#mapSvg.zooming #schLab{visibility:hidden}
 #mapSvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;position:relative;transform-origin:50% 50%;will-change:transform}
 #mapRot{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%) rotate(var(--rot,0deg))}
 #mapMeBtn svg{display:block;margin:auto}#mapMeBtn{color:#1a73e8}#mapMeBtn.follow{background:#1a73e8;color:#fff}
@@ -1411,7 +1387,7 @@ nav.rail [data-nav]{touch-action:none;-webkit-user-select:none;user-select:none;
 .compSw{position:relative;display:inline-flex;cursor:pointer}.compSw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.compSw .track{width:36px;height:20px;border-radius:0;background:var(--line);position:relative;transition:background .15s;flex:none}.compSw .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:0;background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}.compSw input:checked+.track{background:var(--fg)}.compSw input:not(:checked)+.track{box-shadow:inset 0 0 0 1px var(--muted)}.compSw input:checked+.track::after{transform:translateX(16px)}.compSw input:focus-visible+.track{outline:3px solid var(--focus);outline-offset:2px}
 @media (max-width:560px){.compRow{grid-template-columns:minmax(0,1fr) repeat(3,64px)}.compHd{font-size:.7rem}}
 html.co-news nav.rail [data-nav=news],html.co-mk nav.rail [data-nav=mk],html.co-map nav.rail [data-nav=map],html.co-dep nav.rail [data-nav=dep],html.co-jp nav.rail [data-nav=jp],html.co-guide nav.rail [data-nav=guide],html.co-hub nav.rail [data-nav=hub],html.co-dbd nav.rail [data-nav=dbd],html.co-takt nav.rail [data-nav=takt],html.co-bryg nav.rail [data-nav=bryg],
-html.co-map-schema [data-mv=schema],html.co-map-schema [data-mv=schemaN],html.co-map-veh [data-mv=veh],html.co-gd-voice #gdVoice,html.co-exp .expWrap,html.co-combo #coBtn,html.co-pers [data-am=pers],html.co-tools label[for=toolsSw],html.co-tools label[for=mapToolsSw],html.co-alerts .alertBar{display:none!important}
+html.co-map-schema [data-mv=schema],html.co-map-veh [data-mv=veh],html.co-gd-voice #gdVoice,html.co-exp .expWrap,html.co-combo #coBtn,html.co-pers [data-am=pers],html.co-tools label[for=toolsSw],html.co-tools label[for=mapToolsSw],html.co-alerts .alertBar{display:none!important}
 .slist li.zastLi{color:var(--fg);font-weight:500}
 /* (a stop not served: grey, struck through from its name to its pole's number) */
 .slist li.dtSkip .nm,.slist li.dtSkip .num,.side tr.dtSkip .n,.side tr.dtSkip .p,.rpList li.dtSkip .n{color:var(--muted)}
@@ -1436,7 +1412,6 @@ html.co-map-schema [data-mv=schema],html.co-map-schema [data-mv=schemaN],html.co
 .chip,.chip *,.chip.small.inl.inl,.mb,.bl text{font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif!important;font-weight:600!important}
 .aTxt p.aSub strong{font-weight:700}
 .slist li.noDep button,tr.noDep button.sb{cursor:default;pointer-events:none}.slist li.noDep button:disabled,tr.noDep button.sb:disabled{color:inherit;opacity:1}.slist li.noDep button:hover,tr.noDep button.sb:hover{background:none}
-[data-mv=schema],[data-mv=schemaN]{display:none!important}   /* (the diagrams: off for now, see SCHEMA_OFF) */
 /* ---- html.flat: buttons without frames, smaller gaps between them (remove the class to undo) */
 html.flat button:not(.chip):not(.sw-depot):not([role=switch]):not(.mapPop *):not(.ssel):not(.btPick),html.flat .plus,html.flat .btn,html.flat .crumb,html.flat .accBtn,html.flat .seg>button,html.flat a.btn{border-color:transparent!important;box-shadow:none!important}
 html.flat #gsBtn{border-color:var(--line)!important}html.flat header.top .themebar{gap:2px!important}   /* (the search box keeps its frame round the button too) */html.flat .gdBtns,html.flat .seg{gap:2px!important}html.flat .seg>button+button{margin-left:0!important}
@@ -2540,6 +2515,13 @@ html.co-combo #combo>.comboOpt{display:none}
 .fanSelW{margin:8px 0}.fanSelW .ssel{width:100%;height:38px;justify-content:space-between}
 #mapVar .fanSel{max-width:min(320px,60vw);height:32px;font-size:.88rem}
 .fromto2.fanFt .ft{align-items:center}
+/* Schemat w miejscu podkładu mapy */
+.mapArea.schema #mapTiles,.mapArea.schema #mapStops,.mapArea.schema #mapVehC{opacity:0}.mapArea #mapTiles{transition:opacity .16s ease-out}
+.mapArea.schema #mapMeBtn,.mapArea.schema #mapMeA,.mapArea.schema #mapVar,.mapArea.schema #mapNorth{display:none!important}
+.schSets{padding:0;border:0;background:none;box-shadow:none;max-width:none;right:auto!important}.schSets .vlab{display:none}.schSets .vbtns{border:1px solid var(--line);gap:0;background:var(--bg)}
+html.flat .schSets .vbtns>button,.schSets .vbtns>button{width:40px;height:40px;min-width:0;min-height:0;padding:0!important;display:grid;place-items:center;border:0!important;background:none;color:var(--fg)}.schSets .vbtns>button svg{width:22px;height:22px;display:block}
+html.flat .schSets .vbtns>button[aria-pressed=true],.schSets .vbtns>button[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}html.flat .schSets .vbtns>button[aria-pressed=true] svg{color:var(--bg)!important}
+html.tch .schSets .vbtns>button{width:44px;height:44px}
 </style>
 </head>
 <body>
@@ -2606,7 +2588,7 @@ html.co-combo #combo>.comboOpt{display:none}
  var v=H[location.hash.slice(1)];if(!v)return;var b=R.querySelector('[data-nav="'+v+'"]');if(b){R.querySelectorAll('[aria-current]').forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','page')}
  document.documentElement.classList.add('navBoot')})();</script>
 <div class="mapModal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
- <div class="mapHead"><div class="seg mapViews" role="group" aria-label="Widok"><button type="button" data-mv="osm" title="Mapa" aria-label="Mapa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button><button type="button" data-mv="schema" title="Schemat" aria-label="Schemat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7 6h3l2 4M14 12h3l2 4"/></svg></button><button type="button" data-mv="schemaN" class="mvHid" hidden title="Linie nocne" aria-label="Linie nocne"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button type="button" data-mv="veh" title="Wyświetl pojazdy na mapie" aria-label="Wyświetl pojazdy na mapie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 21l1.5-3M16 21l-1.5-3"/><circle cx="8" cy="14.5" r=".8" fill="currentColor"/><circle cx="16" cy="14.5" r=".8" fill="currentColor"/></svg></button></div><h2 id="mapTitle">Schemat sieci</h2><span id="mapStatus" class="hint"></span>
+ <div class="mapHead"><div class="seg mapViews" role="group" aria-label="Widok"><button type="button" data-mv="osm" title="Mapa" aria-label="Mapa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button><button type="button" data-mv="schema" title="Schemat" aria-label="Schemat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7 6h3l2 4M14 12h3l2 4"/></svg></button><button type="button" data-mv="veh" title="Wyświetl pojazdy na mapie" aria-label="Wyświetl pojazdy na mapie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 21l1.5-3M16 21l-1.5-3"/><circle cx="8" cy="14.5" r=".8" fill="currentColor"/><circle cx="16" cy="14.5" r=".8" fill="currentColor"/></svg></button></div><h2 id="mapTitle">Schemat sieci</h2><span id="mapStatus" class="hint"></span>
   <label class="mapNightL" style="display:none"><input type="checkbox" id="mapNight"> linie nocne</label>
   <button class="btn mapErase mapGuideB" type="button" id="mapGuide" hidden title="Otwórz w mSIP" aria-label="Otwórz w mSIP"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18h19"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.5" fill="var(--bg)"/><circle cx="12" cy="18" r="2.3" fill="currentColor"/><path d="M12 13.5c-3-3.3-4.5-5.6-4.5-7.5a4.5 4.5 0 0 1 9 0c0 1.9-1.5 4.2-4.5 7.5z"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></button><button class="btn mapErase" type="button" id="mapClear" disabled title="Wyczyść podświetlenie" aria-label="Wyczyść podświetlenie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10M3 12h7M3 17h10"/><path d="M15.5 10.5l5 5M20.5 10.5l-5 5"/></svg></button><button class="btn mapErase mapRunX" type="button" id="mapRunX" title="Zamknij" aria-label="Zamknij"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button class="btn" type="button" id="mapClose" aria-label="Zamknij schemat" style="display:none">✕ Zamknij</button></div>
@@ -3151,10 +3133,6 @@ let city=store.get('ztm.city','gda');if(!CITIES[city])city='gda';
 function cityUrl(){try{const u=new URL(location.href);if(u.searchParams.get('miasto')===city)return;u.searchParams.set('miasto',city);history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}}
 // Krynica-Zdrój with Muszyna and Bydgoszcz are separate areas: not part of "Trójmiasto"
 const SEP_AREAS=['nm','km','byd','ns','poz','krk','waw','wej','ldz','fl','prg','ber','ham','wro','lub','bts','gzm','ams','haa','osl','brg','brn','ost','ffo','muc','kol','kie','ffm'];
-// the network diagrams (schematy): taken off the page for now – the code that draws them (here and in schemat2.py,
-// schematic.py) is kept, so they can come back by setting SCHEMA_OFF to false
-const SCHEMA_OFF=true;
-const NO_SCHEMA=['nm','ldz','fl','prg','ber','ham','wro','lub','bts','gzm','ams','haa','osl','brg','brn','ost','ffo','muc','kol','kie','ffm'];   // no network diagram (yet)
 const BIG_AREAS=['poz','krk','waw','wej','ldz','fl','prg','ber','ham','wro','lub','bts','gzm','ams','haa','osl','brg','brn','ost','ffo','muc','kol','kie','ffm'];   // their route files come packed (data/rp/) and their network map in a file of its own
 const areaOf=r=>{const c=r.c||[];return SEP_AREAS.find(a=>c.length>0&&c.every(x=>x===a))||'tri'};
 const areaNow=()=>SEP_AREAS.includes(city)?city:'tri';
@@ -4563,24 +4541,17 @@ async function openMap(){
   {const ok=[...(MAP.hl||[])].filter(id=>MAP.byId[id]);if(MAP.hl&&ok.length!==MAP.hl.size){MAP.hl=new Set(ok);MAP.stopHL=null;MAP.combo=null;[MAP.varOf,MAP.dirOf].forEach(o=>o&&Object.keys(o).forEach(id=>{if(!MAP.byId[id])delete o[id]}))}}
   if(document.getElementById('mapPop'))closeStopPop(true);
   renderMapList(secs);
-  // there is a diagram for the Tricity and for Krynica-Zdrój with Muszyna, not for Bydgoszcz
-  const sb=document.querySelector('[data-mv="schema"]');sb.hidden=SCHEMA_OFF||NO_SCHEMA.includes(city);document.querySelector('[data-mv="schemaN"]').hidden=true;   // (the night diagram: a version in the diagram's own choice)
+  const sb=document.querySelector('[data-mv="schema"]');sb.hidden=city==='nm';if(MAP.view==='schema'&&!sb.hidden)smIndex().catch(()=>{});
   {const vb=document.querySelector('[data-mv="veh"]');if(vb)vb.hidden=city==='nm'}   // (no vehicle positions published: no "Pojazdy na mapie")   // with no diagram there is nothing to switch betweennavMark();
-  let vw=store.get('ztm.mapView','osm');if(vw!=='schema'||sb.hidden)vw='osm';   // (the plain "Linie" view is gone: map or diagram)
+  let vw=store.get('ztm.mapView','osm');if(vw!=='schema'||sb.hidden||document.documentElement.classList.contains('co-map-schema'))vw='osm';   // (the plain "Linie" view is gone: map or diagram)
   // (Pojazdy wybrane przed odświeżeniem strony: wracają one, nie zwykła mapa)
   let veh=false;try{veh=localStorage.getItem('zi.mapVeh')==='1'}catch(e){}const vbt=document.querySelector('[data-mv="veh"]');if(!vbt||vbt.hidden)veh=false;
-  MAP.openFit=true;requestAnimationFrame(async()=>{drawMap();await setMapView(veh?'osm':vw);if(veh&&MAP.open&&!VEH.on){vehMode(true);mapViewsMark()}});   // let the window paint first
+  MAP.openFit=true;requestAnimationFrame(async()=>{if(veh||vw!=='schema'){if(MAP.view==='schema'){MAP.view='osm';MAP.vb=null}drawMap()}await setMapView(veh?'osm':vw);if(veh&&MAP.open&&!VEH.on){vehMode(true);mapViewsMark()}});   // let the window paint first
 }
 function closeMap(){srcShow(null);mapEl().hidden=true;MAP.open=false;if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}if(typeof VEH!=='undefined')VEH.back=false;if(typeof RUN!=='undefined'&&RUN.d)closeRun();if(typeof VEH!=='undefined'&&VEH.on)vehMode(false,true);document.body.style.overflow='';navMark()}
 function proj(lat,lon){return [lon*Math.cos(54.45*Math.PI/180)*1000,-lat*1000]}
 function routeCoords(r){const g=MAP.data&&MAP.data.routes[r.id];return g?g.g:[]}
-function visRoutes(){return MAP.routes.filter(r=>(MAP.night||r.t!=='night')&&(!MAP.nOnly||MAP.view!=='schema'||r.t==='night'||(MAP.nRail&&MAP.nRail.has(r.id)))&&MAP.data.routes[r.id])}
-// the trains of the city that run at night (through the night: from 1:00 to 3:00): drawn on the night diagram with the night lines
-async function nightRail(){const C=city;if(MAP.nRailC===C)return;const S=new Set();
-  await Promise.all(MAP.routes.filter(r=>r.t==='rail').map(async r=>{try{const L=await loadRoute(r.id);
-    const T=new Set();(L.dirs||[]).forEach(d=>(d.plans||[]).forEach(P=>P.forEach(([tt,pi])=>{const pr=d.prof[pi];if(pr)pr[1].forEach(o=>{const t=(tt+o)%1440;if(t>=60&&t<180)T.add(Math.round(t))})})));
-    if(T.size>=6)S.add(r.id)}catch(e){}}));
-  if(city===C){MAP.nRail=S;MAP.nRailC=C}}
+function visRoutes(){return MAP.routes.filter(r=>(MAP.night||r.t!=='night')&&MAP.data.routes[r.id])}
 // ---- kolej i linie dalekobieżne/regionalne poza wybranym miastem (12.2026): przy jednym mieście (nie Trójmieście) najwyżej dwie stacje
 //  poza jego granicą (obszar przystanku ≠ miasto), trasa odrobinę za drugą, strzałka i nazwa stacji docelowej; przystanki dalej – ukryte.
 //  Linia zaznaczona na liście albo otwarta „Pokaż na mapie” – w całości. Linie miejskie (także poza granicą administracyjną) bez zmian.
@@ -4636,8 +4607,8 @@ function mapBounds(){const K=lblKey();let c=LBLC.get(K);if(!c||city==='nm')LBLC.
 const PTS=new WeakMap(),ptsStr=c=>{let t=PTS.get(c);if(!t)PTS.set(c,t=c.map(p=>p[0]+','+p[1]).join(' '));return t};   /* (punkty przebiegu jako napis – raz na przebieg) */
 function drawMap(){
   const svg=document.getElementById('mapSvg');mapCropSync();
-  if(MAP.view==='schema'){if(schData()){MAP.drawn='schema';drawSchema()}return}
-  MAP.drawn='geo';svg.classList.remove('sch');document.getElementById('schSets').hidden=true;document.querySelectorAll('#mapList .off').forEach(b=>b.classList.remove('off'));
+  if(MAP.view==='schema'){smShow(null,{auto:1});return}
+  MAP.drawn='geo';document.getElementById('schSets').hidden=true;document.querySelectorAll('#mapList .off').forEach(b=>b.classList.remove('off'));
   const vis=visRoutes();
   const BD=mapBounds();if(!BD){mapMsg('Nie znaleziono tras',{err:true});return}
   MAP.base={...BD.base};if(!MAP.vb)MAP.vb={...MAP.base};
@@ -5329,7 +5300,8 @@ function srcPut(id,o,x,y){const lo=x/PJC,la=-y/1000,k=MAP.orto?(la>48.95&&la<54.
 const BASE_M=.25;   /* (margines płótna podkładu – #mapBase inset:-25%, width:150%) */
 function drawBase(){
   const cv=document.getElementById('mapBase');if(!cv)return;
-  if(MAP.view!=='osm'||!MAP.vb){if(cv.width)cv.width=0;tlClear(TL);return}
+  if(MAP.view==='schema'){if(MAP.drawn!=='schema'||!MAP.vb||!SM.D)return;if(TL.on)TL.on=false;if(MAP.attrK!=='s'){MAP.attrK='s';document.getElementById('mapAttr').innerHTML=srcTx('t')}smDraw(cv);return}
+  if(!MAP.vb||MAP.drawn==='schema'){if(cv.width)cv.width=0;tlClear(TL);return}
   srcPut('mapAttr',MAP,MAP.vb.x+MAP.vb.w/2,MAP.vb.y+MAP.vb.h/2);
   if(tlUpdate(false)){if(cv.width)cv.width=0;if(cv.style.transform)cv.style.transform='';if(cv.style.filter)cv.style.filter='';MAP.vbB={...MAP.vb};return}   // (kafelki jako obrazki – płótno puste)
   /* (płótno podkładu większe od mapy o BASE_M z każdej strony – przesuwanie i oddalanie w trakcie ruchu nie odsłania pustych brzegów, a płótno
@@ -5397,318 +5369,133 @@ function bmLabels(ctx,s,ox,oy,W,H,dpr,cs){
     if(hit(bx))continue;used.push(bx);(seen[L.nm]=seen[L.nm]||[]).push(m);
     ctx.setTransform(Math.cos(ang),Math.sin(ang),-Math.sin(ang),Math.cos(ang),m[0],m[1]);ctx.strokeText(L.nm,0,0);ctx.fillStyle=fg;ctx.fillText(L.nm,0,0);ctx.setTransform(1,0,0,1,0,0)}
   ctx.restore()}
-// ---- schematic diagram: octilinear layout made at build time with LOOM (data/schema.json) ----
-const SCH={data:{},p:{},G:{},sign:{}};
-const SG0={gap:.1,w:.08};   // spacing of parallel lines and line width (in grid cells) in the view of the whole diagram
-const SG={gap:.1,w:.08};    // the same at the present zoom: lines, spacing and stops grow more slowly than the zoom
-// one diagram file per area (data/schema_gda.json …), each with its sets of lines, by day and with night lines
-async function loadSchema(){
-  const a=city;if(SCH.data[a])return SCH.data[a];
-  if(!SCH.p[a]){const E=window.EMBEDDED_DATA&&EMBEDDED_DATA.schema;
-    SCH.p[a]=(E&&E[a]?Promise.resolve(E[a]):fetch(dv('data/schema_'+a+'.json')).then(r=>{if(!r.ok)throw new Error('schema');return r.json()}))
-      .then(d=>{SCH.data[a]=d;return d}).catch(e=>{SCH.p[a]=null;throw e})}
-  return SCH.p[a];
-}
-const schData=()=>SCH.data[city];
-const schR=id=>MAP.byId[id]||IDX.routes.find(r=>r.id===id);
-function schSet(){const D=schData();if(MAP.schSet===undefined)MAP.schSet=store.get('ztm.schSet','');return D.sets.find(s=>s.id===MAP.schSet)||D.sets[0]}
-// edges: [from, to, points, strokes, grey lines, night lines]; the stroke 'G' is all grey lines drawn as one, 'N' the night lines
-function schGraph(set){
-  const night=!!(MAP.night&&set.gn);const nOnly=!!(night&&MAP.nOnly);const key=city+'|'+set.id+'|'+night+(nOnly?'|n'+[...(MAP.nRail||[])].join():'');
-  if(SCH.G[key])return SCH.G[key];
-  // the night diagram: only the night lines (and the trains that run at night)
-  const keep=id=>id==='N'||id==='G'||!nOnly||(MAP.nRail&&MAP.nRail.has(id))||(MAP.byId[id]&&MAP.byId[id].t==='night');
-  const src=night?set.gn:set.g;
-  const n=src.n.map(([x,y,l,c])=>({x,y,l,c:c||[],ends:[]}));
-  const e=src.e.map(([a,b,f,l,gm,nm])=>{const p=[];for(let i=0;i<f.length;i+=2)p.push([f[i],f[i+1]]);
-    const m={G:nOnly?(gm||[]).filter(keep):gm||[],N:MAP.night?(nm||[]):[]};const L=l.filter(x=>(x!=='N'||MAP.night)&&keep(x)&&(x!=='G'||m.G.length));
-    const sl=L.map((id,li)=>[id,li]);L.forEach((id,li)=>{if(m[id])m[id].forEach(x=>sl.push(['m:'+x,li]))});
-    const all=L.filter(id=>!m[id]).concat(m.G,m.N);
-    return {a,b,p,l:L,m,sl,all}}).filter(E=>E.p.length>1&&E.l.length);
-  e.forEach((E,k)=>{n[E.a].ends.push([k,0]);n[E.b].ends.push([k,1])});
-  schOrient({n,e});
-  e.forEach(E=>{E.sl=E.l.map((id,li)=>[id,li]);E.l.forEach((id,li)=>{if(E.m[id])E.m[id].forEach(x=>E.sl.push(['m:'+x,li]))})});
-  e.forEach(E=>{E.p0=E.p});
-  return SCH.G[key]={n,e,bg:src.bg||null,x:src.x||[]};   // (x: interchanges – a train station and the tram stop beside it)   // (bg: the landscape bent onto the diagram – water, woods, parks, beaches)
-}
-const nrm=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return [-dy/L,dx/L]};
-function offPl(p,d){   // polyline offset sideways by d, with mitred corners
-  if(!d)return p.map(q=>[q[0],q[1]]);
-  return p.map((q,i)=>{const n1=i>0?nrm(p[i-1],q):null,n2=i<p.length-1?nrm(q,p[i+1]):null;
-    if(!n1)return [q[0]+n2[0]*d,q[1]+n2[1]*d];if(!n2)return [q[0]+n1[0]*d,q[1]+n1[1]*d];
-    let mx=n1[0]+n2[0],my=n1[1]+n2[1];const L=Math.hypot(mx,my);if(L<1e-6)return [q[0]+n1[0]*d,q[1]+n1[1]*d];
-    mx/=L;my/=L;const k=d/Math.max(.35,mx*n1[0]+my*n1[1]);return [q[0]+mx*k,q[1]+my*k]});
-}
-// the order of lines on some edges comes out mirrored (it depends on the direction the layout gave the edge): turn an
-// edge's order round wherever that lets its lines run on into the neighbouring edges without crossing over
-function schOrient(G){
-  const cost=k=>{const E=G.e[k];let c=0;
-    [[E.a,0],[E.b,1]].forEach(([ni,s])=>G.n[ni].ends.forEach(([k2,s2])=>{if(k2===k)return;const F=G.e[k2];
-      E.l.forEach((id,li)=>{const j=F.l.indexOf(id);if(j<0)return;const A=lineEnd(E,li,s,1),B=lineEnd(F,j,s2,1);c+=Math.hypot(A.x-B.x,A.y-B.y)})}));
-    return c};
-  // whole edges turned round first, then neighbouring lines swapped one pair at a time while that helps
-  for(let pass=0;pass<6;pass++){let ch=0;
-    G.e.forEach((E,k)=>{if(E.l.length<2)return;const c0=cost(k);E.l.reverse();if(cost(k)<c0-1e-6)ch++;else E.l.reverse()});
-    if(!ch)break}
-  for(let pass=0;pass<12;pass++){let ch=0;
-    G.e.forEach((E,k)=>{const L=E.l;if(L.length<2)return;let c=cost(k);
-      for(let i=0;i+1<L.length;i++){[L[i],L[i+1]]=[L[i+1],L[i]];const c1=cost(k);if(c1<c-1e-6){c=c1;ch++}else [L[i],L[i+1]]=[L[i+1],L[i]]}});
-    if(!ch)break}
-  // where a trunk splits into two branches with no line in common (Hucisko: 10 and 12 turn off, the rest go on), the lines
-  // of each branch run side by side on the trunk, those of the branch turning off on its side – never woven in among the others
-  G.n.forEach(N=>{if(N.ends.length!==3)return;
-    N.ends.forEach(([kt],i)=>{const T=G.e[kt],[A,B]=N.ends.filter((_,j)=>j!==i).map(([k])=>G.e[k]);if(!A.l.length||!B.l.length||A===T||B===T)return;
-      if(A.l.some(id=>B.l.includes(id))||A.l.length+B.l.length!==T.l.length||!T.l.every(id=>A.l.includes(id)||B.l.includes(id)))return;
-      const ga=T.l.filter(id=>A.l.includes(id)),gb=T.l.filter(id=>B.l.includes(id));
-      const cands=[[...ga,...gb],[...gb,...ga],[...ga.slice().reverse(),...gb],[...gb,...ga.slice().reverse()],[...ga,...gb.slice().reverse()],[...gb.slice().reverse(),...ga]];
-      let best=null,bc=1e18;cands.forEach(c=>{T.l.splice(0,T.l.length,...c);const v=cost(kt);if(v<bc-1e-9){bc=v;best=c}});T.l.splice(0,T.l.length,...best)})});
-}
-// the lines are cut back a little from every node where they go on, so the links from edge to edge have room to bend
-// (otherwise lines on the inside of a turn overshoot each other and the links loop back); the full geometry stays in p0
-function schTrim(G){
-  const rad=G.n.map(N=>N.ends.length<2?0:Math.max(...N.ends.map(([k])=>(G.e[k].l.length-1)/2*SG.gap))+SG.gap*1.5);
-  G.e.forEach(E=>{let L=0;for(let i=1;i<E.p0.length;i++)L+=Math.hypot(E.p0[i][0]-E.p0[i-1][0],E.p0[i][1]-E.p0[i-1][1]);
-    let a=rad[E.a],b=rad[E.b];if(a+b>L*.8){const f=L*.8/(a+b);a*=f;b*=f}E.ra=a;E.rb=b;E.p=cutPl(E.p0,a,b)});
-}
-// stop name -> the lines that stop there (from the stop lists of the network map)
-function schServe(){
-  if(SCH.serve)return SCH.serve;const m=new Map();
-  Object.entries((MAP.data&&MAP.data.routes)||{}).forEach(([id,M])=>(M.d||[]).forEach(dd=>dd.forEach(sid=>{const S=IDX.stops[sid];if(!S)return;
-    (m.get(S[0])||m.set(S[0],new Set()).get(S[0])).add(id)})));
-  return SCH.serve=m}
-function cutPl(p,a,b){   // polyline p without its first a and last b units (together at most 80 % of its length)
-  const L=[];let tot=0;for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);L.push(d);tot+=d}
-  if(!tot||!(a||b))return p;if(a+b>tot*.8){const f=tot*.8/(a+b);a*=f;b*=f}
-  const at=t=>{let acc=0;for(let i=1;i<p.length;i++){if(acc+L[i-1]>=t&&L[i-1]>0){const u=(t-acc)/L[i-1];return [i,[p[i-1][0]+(p[i][0]-p[i-1][0])*u,p[i-1][1]+(p[i][1]-p[i-1][1])*u]]}acc+=L[i-1]}return [p.length-1,p[p.length-1]]};
-  const [i0,q0]=at(a),[i1,q1]=at(tot-b);
-  const o=[q0,...p.slice(i0,i1),q1];return o.filter((q,i)=>i===0||Math.hypot(q[0]-o[i-1][0],q[1]-o[i-1][1])>1e-6)}
-// where line li of edge E ends at its side s (0 = start, 1 = end), and the direction into the node
-// (by default on the cut-back line; with p = E.p0 at the node itself)
-function lineEnd(E,li,s,sign,p0){const p=p0||E.p,n=E.l.length;const d=(li-(n-1)/2)*SG.gap*sign;
-  const a=s?p[p.length-2]:p[1],b=s?p[p.length-1]:p[0];const nv=s?nrm(a,b):nrm(b,a);
-  // the normal always follows the edge's own direction (start → end), as for the drawn line (offPl)
-  const nn=nv;
-  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
-  return {x:b[0]+nn[0]*d,y:b[1]+nn[1]*d,dx:dx/L,dy:dy/L}}
-function schConnections(G,sign){   // per stroke (and per line inside a bundle): pairs of edge ends meeting at a node
-  const out=[];let cost=0;const joined=new Set();
-  G.n.forEach((N,ni)=>{const by={};
-    // (a line drawn on its own on one edge and inside the grey bundle ("m:<id>") on the next is still one line: joined)
-    N.ends.forEach(([k,s])=>{const E=G.e[k];E.sl.forEach(([id,li])=>{const P=lineEnd(E,li,s,sign);P.key=k+'|'+s+'|'+id;P.raw=id;const base=id.startsWith('m:')?id.slice(2):id;(by[base]=by[base]||[]).push(P)})});
-    Object.entries(by).forEach(([base,ends])=>{if(ends.length>1)ends.forEach(P=>joined.add(P.key));
-      for(let i=1;i<ends.length;i++){const A=ends[0],B=ends[i];const id=A.raw.startsWith('m:')&&B.raw.startsWith('m:')?A.raw:base;if(id[1]!==':')cost+=Math.hypot(A.x-B.x,A.y-B.y);out.push([id,A,B,ni])}})});
-  return {out,cost,joined};
-}
-function schCurve(A,B){   // smooth link from end A to end B: each line keeps its own direction into the node, then bends over
-  const d=Math.hypot(B.x-A.x,B.y-A.y);if(d<1e-5)return '';const k=d*.5;
-  return `M${A.x.toFixed(3)},${A.y.toFixed(3)}C${(A.x+A.dx*k).toFixed(3)},${(A.y+A.dy*k).toFixed(3)} ${(B.x+B.dx*k).toFixed(3)},${(B.y+B.dy*k).toFixed(3)} ${B.x.toFixed(3)},${B.y.toFixed(3)}`;
-}
-const SCH_LOOPS=[['Nowy Port Zajezdnia','Władysława IV']];
-const BUN={G:{c:'var(--chip-grey)',f:'var(--chip-grey-fg)'},N:{c:'var(--night)',f:'var(--night-fg)'}};
-function drawSchema(){
-  const svg=document.getElementById('mapSvg');const set=schSet();const G=schGraph(set);const gk=city+'|'+set.id+'|'+!!(MAP.night&&set.gn)+(MAP.night&&MAP.nOnly?'|n':'');
-  SCH.k=SCH.k||1;SG.gap=SG0.gap*SCH.k;SG.w=SG0.w*SCH.k;
-  svg.style.setProperty('--schsw',(.045*SCH.k).toFixed(4));svg.style.setProperty('--schsw2',(.055*SCH.k).toFixed(4));
-  schTrim(G);
-  // LOOM's ordering of lines on an edge: pick the side convention that joins lines up best at the nodes
-  if(SCH.sign[gk]===undefined){const a=schConnections(G,1).cost,b=schConnections(G,-1).cost;SCH.sign[gk]=a<=b?1:-1}
-  const sign=SCH.sign[gk];SCH.gk=gk;const CN=schConnections(G,sign);const conn=CN.out;
-  const paths={};const add=(id,d)=>{(paths[id]=paths[id]||[]).push(d)};const bseg=[];
-  const pd=q=>'M'+q.map(v=>v[0].toFixed(3)+','+v[1].toFixed(3)).join('L');
-  // a line is cut back only where it goes on into another edge; where it ends, it runs to the node (under the stop)
-  const pl=(E,k,id,li)=>{const a=CN.joined.has(k+'|0|'+id),b=CN.joined.has(k+'|1|'+id);
-    return pd(offPl(a&&b?E.p:cutPl(E.p0,a?E.ra:0,b?E.rb:0),(li-(E.l.length-1)/2)*SG.gap*sign))};
-  G.e.forEach((E,k)=>{E.l.forEach((id,li)=>{const d=pl(E,k,id,li);
-    add(id,d);if(E.m[id]){bseg.push([id,d,E.m[id]]);E.m[id].forEach(x=>add('m:'+x,pl(E,k,'m:'+x,li)))}})});
-  conn.forEach(([id,A,B])=>add(id,schCurve(A,B)));
-  // street loops: lines ending at one stop run on round the block to another (e.g. the trams at Nowy Port Zajezdnia go
-  // round via Władysława IV) – only the lines are drawn there, the stops stay as they are
-  SCH_LOOPS.forEach(([na,nb])=>{const ia=G.n.findIndex(N=>N.l===na);if(ia<0)return;let ib=-1,bd=1e9;G.n.forEach((N,i)=>{if(N.l!==nb)return;const d=Math.hypot(N.x-G.n[ia].x,N.y-G.n[ia].y);if(d<bd){bd=d;ib=i}});if(ib<0||bd>6)return;   // the nearest stop of that name (there is a Władysława IV in Sopot too)
-    // only the lines that end at both stops (one edge each there); lines passing through (e.g. bus 148) are left alone
-    const one=(ni,id)=>G.n[ni].ends.filter(([k])=>G.e[k].l.includes(id)).length===1;
-    G.n[ia].ends.forEach(([k1,s1])=>G.n[ib].ends.forEach(([k2,s2])=>{if(k1===k2)return;const E1=G.e[k1],E2=G.e[k2];
-      E1.l.forEach((id,l1)=>{const l2=E2.l.indexOf(id);if(l2<0||!one(ia,id)||!one(ib,id))return;const A=lineEnd(E1,l1,s1,sign,E1.p0),B=lineEnd(E2,l2,s2,sign,E2.p0);const d=schCurve(A,B);if(!d)return;
-        add(id,d);if(E1.m[id])E1.m[id].forEach(x=>add('m:'+x,d))})}))});
-  const parts=[];
-  if(G.bg){const pth=a=>{let d='M'+a[0]+' '+a[1];for(let i=2;i<a.length;i+=2)d+='L'+a[i]+' '+a[i+1];return d+'Z'};
-    // as on the printed diagrams: the sea, the rivers and the beaches, and the names of the districts in large light letters
-    // (the woods and parks, bent onto the diagram, only blurred it)
-    parts.push('<g id="schBg">'+['b','w'].map(k=>(G.bg[k]||[]).length?`<path class="bg-${k}" d="${G.bg[k].map(pth).join('')}"/>`:'').join('')
-      +'</g>')}   // (no district names: ZTM's diagram has none, and the map's place names do not keep to the city)
-  parts.push('<g id="schLines">');
-  const nm=ids=>ids.map(i=>schR(i)).filter(Boolean).map(r=>r.n).sort(numSort);
-  // grey and night lines: one stroke, its pieces between stops clickable (they pick out the lines running there)
-  ['G','N'].forEach(b=>{if(paths[b])parts.push(`<path class="bun" d="${paths[b].join('')}" style="stroke:${BUN[b].c}"/>`)});
-  bseg.forEach(([b,d,ids])=>parts.push(`<path class="bun seg" data-ids="${ids.join(' ')}" d="${d}" style="stroke:${BUN[b].c}"><title>${esc(nm(ids).join(', '))}</title></path>`));
-  Object.entries(paths).forEach(([id,ds])=>{if(id==='G'||id==='N')return;const own=id.startsWith('m:');const r=schR(own?id.slice(2):id);if(!r)return;
-    parts.push(`<path${own?' class="gm"':''} data-id="${r.id}" d="${ds.join('')}" style="stroke:${own?badgeColor(r):colOf(r)}"><title>${esc(r.n)}: ${esc(r.ends.join(' – '))}</title></path>`)});
-  parts.push('</g><g id="schVar"></g><g id="schSt">');
-  // interchanges: the two stations joined by a white bar with an outline (drawn under their markers)
-  (G.x||[]).forEach(([a,b])=>{const A=G.n[a],B=G.n[b];if(!A||!B||!A.ends.length||!B.ends.length)return;const w=SG.w*1.8;
-    const d=`M${A.x.toFixed(3)},${A.y.toFixed(3)}L${B.x.toFixed(3)},${B.y.toFixed(3)}`;
-    parts.push(`<path class="xl" d="${d}" style="stroke-width:${(w+SG.w*.6).toFixed(3)}"/><path class="xl2" d="${d}" style="stroke-width:${w.toFixed(3)}"/>`)});
-  // stations: a rounded bar across the lines at a plain stop, a box where lines meet or part
-  const occ=[];const st=[];
-  const orient=(dx,dy)=>{let a=Math.atan2(dy,dx);if(a<0)a+=Math.PI;return Math.round(a*4/Math.PI)%4};
-  // lines that only pass a stop (the layout may run a train along a street with tram stops) get no marker there
-  const serve=schServe();
-  G.n.forEach((N,ni)=>{if(!N.l||!N.ends.length)return;
-    const sv=serve.get(N.l);const at=id=>!sv||sv.has(id);
-    const stops=(E,id)=>E.m[id]?E.m[id].some(at):at(id);
-    const pts=[];let maxN=0,dir=null,bar=null;N.pass=new Set();
-    N.ends.forEach(([k,s])=>{const E=G.e[k];const P=[];E.l.forEach((id,li)=>{if(!stops(E,id)){N.pass.add(id);return}const Q=lineEnd(E,li,s,sign,E.p0);pts.push([Q.x,Q.y]);P.push(Q)});
-      if(P.length>maxN){maxN=P.length;dir=[P[0].dx,P[0].dy];bar=[P[0],P[P.length-1]]}});
-    if(!pts.length)return;
-    // a stop beside the trunk (only the lines turning off stop there, the others pass by): the marker on the branch, off the trunk
-    let side=null;if(N.pass.size){const sets=N.ends.map(([k])=>G.e[k].l.filter(id=>stops(G.e[k],id)).sort().join()).filter(Boolean);
-      if(new Set(sets).size===1)side=N.ends.find(([k])=>{const E=G.e[k];return E.l.length&&E.l.every(id=>stops(E,id))})}
-    if(side){const [k,s]=side,E=G.e[k],P=E.l.map((id,li)=>lineEnd(E,li,s,sign));const pad=SG.w*.9;let box;
-      if(P.length===1){const r=pad*1.05;parts.push(`<circle data-n="${ni}" cx="${P[0].x.toFixed(3)}" cy="${P[0].y.toFixed(3)}" r="${r.toFixed(3)}"/>`);box=[P[0].x-r,P[0].y-r,P[0].x+r,P[0].y+r]}
-      else{const a=P[0],b=P[P.length-1],cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,len=Math.hypot(b.x-a.x,b.y-a.y)+pad*2,th=pad*2.1,ang=Math.atan2(a.dy,a.dx)*180/Math.PI;
-        parts.push(`<rect data-n="${ni}" x="${(-th/2).toFixed(3)}" y="${(-len/2).toFixed(3)}" width="${th.toFixed(3)}" height="${len.toFixed(3)}" rx="${(th/2).toFixed(3)}" transform="translate(${cx.toFixed(3)} ${cy.toFixed(3)}) rotate(${ang.toFixed(1)})"/>`);
-        const R=Math.max(len,th)/2;box=[cx-R,cy-R,cx+R,cy+R]}
-      occ.push(box);const lines=new Set(E.l);
-      const fN=x=>fold(String(x||'')).replace(/[^a-z0-9]/g,''),nl=fN(N.l);
-      const term=[...lines].filter(id=>N.ends.filter(([k2])=>G.e[k2].all.includes(id)).length===1).map(schR).filter(Boolean).filter(r=>!r.ends||!nl||r.ends.some(e=>{const x=fN(e);return x&&(x===nl||x.startsWith(nl)||nl.startsWith(x))}));
-      st.push({N,term,box,lines,pri:(term.length?4:0)+Math.min(lines.size,6)/10});N.pass=new Set();return}
-    const dirs=new Set(N.ends.filter(([k])=>G.e[k].l.some(id=>stops(G.e[k],id))).map(([k,s])=>{const P=lineEnd(G.e[k],0,s,sign,G.e[k].p0);return orient(P.dx,P.dy)}));
-    const lines=new Set();N.ends.forEach(([k])=>G.e[k].all.forEach(id=>{if(at(id))lines.add(id)}));
-    // a stop where lines turn off is an interchange even on a straight run
-    const sets=N.ends.map(([k])=>G.e[k].all.filter(at).sort().join()).filter(Boolean);const inter=dirs.size>1||new Set(sets).size>1&&sets.length>2;
-    const pad=SG.w*.9;let box;
-    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-    if(!inter&&maxN<=1){   // a stop of one line: a small circle (on that line's own track)
-      const r=pad*1.05,cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
-      parts.push(`<circle data-n="${ni}" cx="${cx.toFixed(3)}" cy="${cy.toFixed(3)}" r="${r.toFixed(3)}"/>`);box=[cx-r,cy-r,cx+r,cy+r];
-    }else if(!inter&&dir){   // a bar across the lines that stop
-      const cx=(bar[0].x+bar[1].x)/2,cy=(bar[0].y+bar[1].y)/2;
-      const len=Math.hypot(bar[1].x-bar[0].x,bar[1].y-bar[0].y)+pad*2,th=pad*2.1,ang=Math.atan2(dir[1],dir[0])*180/Math.PI;
-      parts.push(`<rect data-n="${ni}" x="${(-th/2).toFixed(3)}" y="${(-len/2).toFixed(3)}" width="${th.toFixed(3)}" height="${len.toFixed(3)}" rx="${(th/2).toFixed(3)}" transform="translate(${cx.toFixed(3)} ${cy.toFixed(3)}) rotate(${ang.toFixed(1)})"/>`);
-      const R=Math.max(len,th)/2;box=[cx-R,cy-R,cx+R,cy+R];
-    }else{
-      const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
-      parts.push(`<rect data-n="${ni}" class="ic" x="${x0.toFixed(3)}" y="${y0.toFixed(3)}" width="${(x1-x0).toFixed(3)}" height="${(y1-y0).toFixed(3)}" rx="${Math.min(pad*1.4,(x1-x0)/2,(y1-y0)/2).toFixed(3)}"/>`);
-      box=[x0,y0,x1,y1];
-    }
-    occ.push(box);
-    // (a line's number only at its first and last stop: a dead end of its course on the way – a loop into a side street and back, Uranowa for N1 – is no terminus)
-    const fN=x=>fold(String(x||'')).replace(/[^a-z0-9]/g,''),nl=fN(N.l);
-    const term=[...lines].filter(id=>N.ends.filter(([k])=>G.e[k].all.includes(id)).length===1).map(schR).filter(Boolean).filter(r=>!r.ends||!nl||r.ends.some(e=>{const x=fN(e);return x&&(x===nl||x.startsWith(nl)||nl.startsWith(x))}));
-    st.push({N,term,box,lines,pri:(term.length?4:0)+(inter?2:0)+Math.min(lines.size,6)/10});
-  });
-  // a line that only passes a stop is drawn over its marker
-  parts.push('</g><g id="schOver">');
-  conn.forEach(([id,A,B,ni])=>{const N=G.n[ni];if(!N.pass||!N.pass.has(id))return;const d=schCurve(A,B);if(!d)return;
-    if(BUN[id])parts.push(`<path class="bun" d="${d}" style="stroke:${BUN[id].c}"/>`);
-    else{const r=schR(id);if(r)parts.push(`<path data-id="${r.id}" d="${d}" style="stroke:${colOf(r)}"/>`)}});
-  parts.push('</g><g id="schLab"></g>');
-  svg.innerHTML=parts.join('');svg.classList.add('sch');
-  // (the versions of the diagram, the night lines one of them – the night diagram: only the night lines, whatever the set)
-  const nAv=MAP.routes.some(r=>r.t==='night'||r.nt),nOn=!!(MAP.night&&MAP.nOnly);
-  const sb=document.getElementById('schSets');sb.hidden=schData().sets.length+(nAv?1:0)<2;
-  document.getElementById('schSetBtns').innerHTML=schData().sets.map(x=>`<button type="button" data-set="${x.id}" aria-pressed="${!nOn&&x.id===set.id}">${esc(x.name)}</button>`).join('')+(nAv?`<button type="button" data-set="night" aria-pressed="${nOn}">${esc(trS('Linie nocne'))}</button>`:'');
-  // obstacles for names: station markers and line segments, in a coarse grid
-  const segs=[];G.e.forEach(E=>{const w=(E.l.length-1)/2*SG.gap+SG.w;for(let i=1;i<E.p.length;i++)segs.push([E.p[i-1],E.p[i],w])});
-  const sg=new Map();segs.forEach(q=>{const [a,b,w]=q;for(let x=Math.floor(Math.min(a[0],b[0])-w);x<=Math.floor(Math.max(a[0],b[0])+w);x++)for(let y=Math.floor(Math.min(a[1],b[1])-w);y<=Math.floor(Math.max(a[1],b[1])+w);y++){const k=x+','+y;(sg.get(k)||sg.set(k,[]).get(k)).push(q)}});
-  st.sort((a,b)=>b.pri-a.pri);
-  // numbers of the grey (and night) lines along the bundle: one label per run of edges with the same lines
-  const runs=[];
-  ['G','N'].forEach(b=>{const es=[];G.e.forEach((E,k)=>{if(E.m[b]&&E.m[b].length&&E.l.includes(b))es.push(k)});
-    const key=k=>G.e[k].m[b].slice().sort().join(' ');const at=new Map();
-    es.forEach(k=>[G.e[k].a,G.e[k].b].forEach(ni=>(at.get(ni)||at.set(ni,[]).get(ni)).push(k)));
-    const seen=new Set();
-    es.forEach(k0=>{if(seen.has(k0))return;const K=key(k0);const run=[];const stack=[k0];seen.add(k0);
-      while(stack.length){const k=stack.pop();run.push(k);[G.e[k].a,G.e[k].b].forEach(ni=>{const L=at.get(ni);if(L.length!==2)return;
-        L.forEach(j=>{if(!seen.has(j)&&key(j)===K){seen.add(j);stack.push(j)}})})}
-      const cands=[];let tot=0;
-      run.forEach(k=>{const E=G.e[k];const n=E.l.length,li=E.l.indexOf(b);const q=offPl(E.p,(li-(n-1)/2)*SG.gap*sign);
-        for(let i=1;i<q.length;i++){const L=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);tot+=L;cands.push([(q[i][0]+q[i-1][0])/2,(q[i][1]+q[i-1][1])/2,L,E.l.filter(id=>!E.m[id])])}});
-      cands.sort((x,y)=>y[2]-x[2]);
-      runs.push({b,ids:G.e[k0].m[b],txt:nm(G.e[k0].m[b]).join(' '),cands:cands.slice(0,8),tot})})});
-  runs.sort((x,y)=>y.tot-x.tot);
-  SCH.cur={set:set.id,st,occ,sg,runs};
-  const xs=[],ys=[];G.n.forEach(N=>{if(N.ends.length){xs.push(N.x);ys.push(N.y)}});
-  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const pad=Math.max(x1-x0,y1-y0)*.03+1;
-  MAP.base={x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad};if(!MAP.vb)MAP.vb={...MAP.base};
-  applyVB();applyHL();schVariant();schLabels();
-  // lines not on this diagram are greyed out in the list
-  const on=new Set();G.e.forEach(E=>E.all.forEach(id=>on.add(id)));document.querySelectorAll('#mapList [data-hl]').forEach(b=>b.classList.toggle('off',!on.has(b.dataset.hl)));
-}
-// station names keep a steady size on screen; on every zoom they are placed again, and a name that has no free
-// place is left out until there is room (stops where lines end or meet go first)
-function schLabels(){
-  const C=SCH.cur;const g=document.getElementById('schLab');if(!C||!g||!MAP.vb)return;
-  const svg=document.getElementById('mapSvg');const rc=svg.getBoundingClientRect();const v=MAP.vb;
-  const s=Math.max(v.w/rc.width,v.h/rc.height);   // map units per screen pixel
-  // zoom against the view of the whole diagram: lines and stops grow as zoom^0.78, names as zoom^0.22 (up to 2×)
-  const B=MAP.base;const z=B?Math.max(1,Math.max(B.w/rc.width,B.h/rc.height)/s):1;
-  const k=Math.max(.2,Math.pow(z,-.22));
-  if(!SCH.redraw&&Math.abs(Math.log(k/(SCH.k||1)))>Math.log(1.2)){SCH.k=k;SCH.redraw=true;try{drawSchema()}finally{SCH.redraw=false}return}
-  const fz=Math.min(2,Math.pow(z,.22));
-  const vx0=v.x-(rc.width*s-v.w)/2,vy0=v.y-(rc.height*s-v.h)/2,vx1=vx0+rc.width*s,vy1=vy0+rc.height*s;
-  const F=12.5*s*fz,FB=13.5*s*fz,BS=16*s*fz,cs=11.5*s*fz,gapPx=4*s;
-  svg.style.setProperty('--schw',Math.max(SG.w,1.3*s).toFixed(4));   // lines never thinner than about 1.3 px
-  const taken=[];const tg=new Map();const cell=Math.max(1,40*s);
-  const keys=b=>{const o=[];for(let x=Math.floor(b[0]/cell);x<=Math.floor(b[2]/cell);x++)for(let y=Math.floor(b[1]/cell);y<=Math.floor(b[3]/cell);y++)o.push(x+','+y);return o};
-  const free=b=>{
-    for(const k of keys(b)){const L=tg.get(k);if(L&&L.some(o=>o[0]<b[2]&&o[2]>b[0]&&o[1]<b[3]&&o[3]>b[1]))return false}
-    for(const o of C.occ)if(o[0]<b[2]&&o[2]>b[0]&&o[1]<b[3]&&o[3]>b[1])return false;
-    for(let x=Math.floor(b[0]-1);x<=Math.floor(b[2]+1);x++)for(let y=Math.floor(b[1]-1);y<=Math.floor(b[3]+1);y++){const L=C.sg.get(x+','+y);if(!L)continue;
-      for(const [a,c,w] of L){const n=Math.max(2,Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1])/(SG.gap)));
-        for(let i=0;i<=n;i++){const px=a[0]+(c[0]-a[0])*i/n,py=a[1]+(c[1]-a[1])*i/n;
-          const dx=Math.max(b[0]-px,0,px-b[2]),dy=Math.max(b[1]-py,0,py-b[3]);if(dx*dx+dy*dy<w*w)return false}}}
-    return true};
-  const put=b=>{taken.push(b);keys(b).forEach(k=>(tg.get(k)||tg.set(k,[]).get(k)).push(b))};
-  const out=[];
-  // names shown before keep their place while zooming and panning
-  const prevS=SCH.shown||new Set();SCH.shown=new Set();const order=[...C.st].sort((a,b)=>(prevS.has(b.N)?1:0)-(prevS.has(a.N)?1:0));
-  for(const {N,term,box,lines} of order){
-    // with lines picked out, only the names of their stops are shown (with a variant chosen: the variant's stations)
-    if(MAP.hl.size&&![...lines].some(id=>MAP.hl.has(id)))continue;
-    if(SCH.varNodes&&!SCH.varNodes.has(N))continue;
-    if(N.x<vx0-2||N.x>vx1+2||N.y<vy0-2||N.y>vy1+2)continue;
-    const big=term.length>0;const fs=big?FB:F;const w=TW(N.l,big)/(big?16:14)*fs;
-    const cutTo=id=>{const c=N.c.find(x=>x[0]===id);return c?'→ '+c[1]:''};
-    // badges as on the page: squares (circles for trams and trains) with the number fitted in, in ascending order
-    term.sort((a,b)=>numSort(a.n,b.n));
-    const bfs=term.map(r=>Math.min(BS*.62,BS*.84/(TWL(r.n)/16)));
-    const bws=term.map((r,i)=>Math.max(BS,TWL(r.n)/16*bfs[i]+BS*.24));
-    const bw=term.reduce((a,r,i)=>a+bws[i]+3*s+(cutTo(r.id)?TW(cutTo(r.id),false)/14*cs+5*s:0),0);
-    const W=Math.max(w,bw),H=fs*1.2+(term.length?BS+3*s:0);
-    const hx=(box[2]-box[0])/2+gapPx,hy=(box[3]-box[1])/2+gapPx;
-    // beside, above/below, then diagonally; a second ring a little further out for crowded places
-    const ring=k=>[[N.x+hx*k,N.y-fs*.62],[N.x-hx*k-W,N.y-fs*.62],[N.x-W/2,N.y-hy*k-H],[N.x-W/2,N.y+hy*k],
-      [N.x+hx*.8*k,N.y-hy*k-H+fs*.3],[N.x-hx*.8*k-W,N.y-hy*k-H+fs*.3],[N.x+hx*.8*k,N.y+hy*k-fs*.3],[N.x-hx*.8*k-W,N.y+hy*k-fs*.3]];
-    let at=null;for(const [x,y] of [...ring(1),...ring(1.7)]){const b=[x,y,x+W,y+H];if(free(b)){at=b;break}}
-    if(!at)continue;
-    put(at);SCH.shown.add(N);const [x0,y0]=at;
-    out.push(`<text x="${x0.toFixed(3)}" y="${(y0+fs*.95).toFixed(3)}" font-size="${fs.toFixed(3)}"${big?' class="big"':''} style="stroke-width:${(3*s).toFixed(3)}">${esc(N.l)}</text>`);
-    let bx=x0;const by=y0+fs*1.25;
-    term.forEach((rt,i)=>{const bw1=bws[i];const round=rt.t==='tram'||rt.t==='rail'||rt.nt;
-      out.push(`<g class="tb" data-id="${rt.id}"><rect x="${bx.toFixed(3)}" y="${by.toFixed(3)}" width="${bw1.toFixed(3)}" height="${BS.toFixed(3)}" rx="${(round?BS/2:0).toFixed(3)}" style="fill:${badgeColor(rt)}"/><text x="${(bx+bw1/2).toFixed(3)}" y="${(by+BS/2+bfs[i]*.36).toFixed(3)}" font-size="${bfs[i].toFixed(3)}" style="fill:${txtOf(rt)}">${esc(rt.n)}</text></g>`);
-      bx+=bw1+3*s;const ct=cutTo(rt.id);
-      if(ct){out.push(`<text class="cut" x="${bx.toFixed(3)}" y="${(by+BS*.74).toFixed(3)}" font-size="${cs.toFixed(3)}" style="stroke-width:${(3*s).toFixed(3)}">${esc(ct)}</text>`);bx+=TW(ct,false)/14*cs+5*s}});
-  }
-  // then the numbers of the grey and night lines on their bundle, where there is room, followed by the lines in colour
-  // running alongside; with a line picked out they are left out
-  const LS=10.5*s*fz,LH=LS*1.5;
-  if(!MAP.hl.size)for(const R of C.runs||[]){
-    for(const [x,y,,col] of R.cands){if(x<vx0||x>vx1||y<vy0||y>vy1)continue;
-      // one bar, numbers in ascending order: grey (or night) lines in white, lines with a colour of their own in that colour
-      const items=R.ids.map(schR).filter(Boolean).map(r=>({n:r.n,f:BUN[R.b].f})).concat(col.map(schR).filter(Boolean).map(r=>({n:r.n,f:colOf(r),c:1})))
-        .sort((a,b)=>numSort(a.n,b.n));
-      const txt=items.map(q=>q.n).join(' ');const w=TW(txt,true)/16*LS+9*s;
-      const b=[x-w/2,y-LH/2,x+w/2,y+LH/2];
-      let ok=true;for(const k of keys(b)){const L=tg.get(k);if(L&&L.some(o=>o[0]<b[2]&&o[2]>b[0]&&o[1]<b[3]&&o[3]>b[1])){ok=false;break}}
-      if(ok)for(const o of C.occ)if(o[0]<b[2]&&o[2]>b[0]&&o[1]<b[3]&&o[3]>b[1]){ok=false;break}
-      if(!ok)continue;put(b);
-      const spans=items.map(q=>`<tspan style="fill:${q.f}"${q.c?` class="c" stroke-width="${(2.4*s).toFixed(3)}"`:''}>${esc(q.n)}</tspan>`).join(' ');   // a colour number gets a light outline, to read on grey
-      out.push(`<g class="bl" data-ids="${R.ids.concat(col).join(' ')}"><title>${esc(items.map(q=>q.n).join(', '))}</title><rect x="${b[0].toFixed(3)}" y="${b[1].toFixed(3)}" width="${w.toFixed(3)}" height="${LH.toFixed(3)}" style="fill:${BUN[R.b].c};stroke:var(--panel);stroke-width:${(1.2*s).toFixed(3)}"/><text x="${x.toFixed(3)}" y="${(y+LS*.36).toFixed(3)}" font-size="${LS.toFixed(3)}" xml:space="preserve">${spans}</text></g>`);break}}
-  g.innerHTML=out.join('');
-  if(MAP.hl.size)g.querySelectorAll('.tb').forEach(t=>t.classList.toggle('dim',!MAP.hl.has(t.dataset.id)));
-  if(MAP.hl.size)g.querySelectorAll('.bl').forEach(t=>t.classList.toggle('dim',!t.dataset.ids.split(' ').some(i=>MAP.hl.has(i))));
-}
-
+// ---- Schemat sieci w miejscu podkładu mapy (data/schemat/<miasto>_<zestaw>.json; układ liczy schematy.mjs rdzeniem schematów z NetworkMakera) ----
+/* Rysowany na płótnie podkładu (#mapBase, drawBase → smDraw), więc przesuwanie, przybliżanie i przeloty są te same, co na mapie: MAP.vb w jednostkach schematu,
+   MAP.base – cały schemat. Nazwy: z bliska wszystkie w wielkości ze schematu, z daleka tyle, ile się mieści, w stałej czytelnej wielkości – najpierw węzły i krańce.
+   Zestawy linii (spis.json): szyny · dzienne albo częste (największe miasta) · nocne; zaznaczona linia spoza zestawu włącza zestaw, który ją ma. */
+const SM={idx:null,p:new Map(),D:null,sig:'',FPX:10.5};
+const SM_SET={szyny:['Tramwaje, trolejbusy i kolej','tram'],dzienne:['Wszystkie linie dzienne','bus'],czeste:['Linie częste','bus'],nocne:['Linie nocne','night']};
+const smRail=r=>['tram','trol','rail'].includes(r.t)&&!r.nt,smNight=r=>r.t==='night'||!!r.nt;
+const smIn=(r,z)=>!r?false:z==='nocne'?smNight(r):!smNight(r)&&(z==='dzienne'||smRail(r)||z==='czeste'&&!!r.f);
+const smSets=()=>SM.idx&&SM.idx.m[city]||[];
+async function smIndex(){if(!SM.idx)SM.idx=await fetch(dv('data/schemat/spis.json')).then(r=>{if(!r.ok)throw new Error('spis');return r.json()});return SM.idx}
+function smWant(){const S=smSets();let z=MAP.schSet===undefined?MAP.schSet=store.get('ztm.schSet',''):MAP.schSet;if(z==='dzienne'||z==='czeste')z=S.includes(z)?z:S.find(x=>x==='dzienne'||x==='czeste');return S.includes(z)?z:S[0]}
+/* zestaw, w którym jest najwięcej z podanych linii (bieżący – gdy ma choć jedną) */
+function smSetFor(ids,cur){const R=ids.map(i=>MAP.byId[i]).filter(Boolean),n=z=>R.filter(r=>smIn(r,z)).length;if(cur&&n(cur))return cur;let b=null,m=0;smSets().forEach(z=>{const k=n(z);if(k>m){m=k;b=z}});return b}
+function smLoad(z){const k=city+'_'+z;if(!SM.p.has(k)){if(SM.p.size>8)SM.p.delete(SM.p.keys().next().value);SM.p.set(k,fetch('data/schemat/'+k+'.json?w='+(SM.idx.w[k]||'')).then(r=>{if(!r.ok)throw new Error(k);return r.json()}).then(o=>smPrep(o,k,z)).catch(e=>{SM.p.delete(k);throw e}))}return SM.p.get(k)}
+/* schemat, który zostanie pokazany po włączeniu (pobierany, zanim zniknie mapa) */
+async function smPre(){await smIndex();const z=smWant();if(!z)throw new Error('brak');return smLoad(z)}
+/* przebieg „M..l..a..” → punkty (łuki: środek i koniec) i kawałki do rysowania */
+function smPath(d){const t=d.match(/[Mla]|-?\d+/g)||[],P=[],K=[];let x=0,y=0,i=0,c='';while(i<t.length){if(/[Mla]/.test(t[i]))c=t[i++];if(c==='M'){x=+t[i++];y=+t[i++];P.push(x,y);continue}
+    let r=0,s=0;if(c==='a'){r=+t[i];s=+t[i+4];i+=5}const X=x+ +t[i++],Y=y+ +t[i++];if(c==='a'){const dx=X-x,dy=Y-y,l=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,r*r-l*l/4)),f=(r-h)*(s?1:-1);P.push((x+X)/2+dy/l*f,(y+Y)/2-dx/l*f)}
+    P.push(X,Y);const a=x+','+y,b=X+','+Y;K.push([a<b?a+'|'+b+'|'+r+(r?s:''):b+'|'+a+'|'+r+(r?1-s:''),x,y,X,Y,r,s]);x=X;y=Y}return {P,K}}
+function smPrep(o,k,z){const D={k,z,box:{x:o.box[0]-40,y:o.box[1]-40,w:o.box[2]-o.box[0]+80,h:o.box[3]-o.box[1]+80},L:[],S:[],N:o.N,by:new Map()};
+  o.L.forEach(([id,w,d])=>{const q=smPath(d),l={id,w,P:q.P,K:q.K,b:[1e9,1e9,-1e9,-1e9]};for(let i=0;i<q.P.length;i+=2){const x=q.P[i]/10,y=q.P[i+1]/10;if(x<l.b[0])l.b[0]=x;if(y<l.b[1])l.b[1]=y;if(x>l.b[2])l.b[2]=x;if(y>l.b[3])l.b[3]=y}
+    D.L.push(l);if(q.P.length){if(!D.by.has(id))D.by.set(id,[]);D.by.get(id).push(l)}});
+  D.S=o.S.map(s=>{const f=s.b.flat();let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<f.length;i+=2){a=Math.min(a,f[i]);c=Math.max(c,f[i]);b=Math.min(b,f[i+1]);d=Math.max(d,f[i+1])}
+    const q=s.b[0],o2=Object.assign({ids:[...new Set(s.l.map(i=>o.L[i][0]))],cx:(q[0]+q[2])/2,cy:(q[1]+q[3])/2,bb:[a,b,c,d]},s);
+    if(s.d){/* (dalszy ciąg kolei poza miastem: kierunek strzałki z ostatniego odcinka linii) */const P=D.L[s.l[0]].P,n=P.length,e0=Math.hypot(P[0]/10-o2.cx,P[1]/10-o2.cy)<Math.hypot(P[n-2]/10-o2.cx,P[n-1]/10-o2.cy);o2.ang=e0?Math.atan2(P[1]-P[3],P[0]-P[2]):Math.atan2(P[n-1]-P[n-3],P[n-2]-P[n-4])}
+    /* (punkt symbolu najbliżej nazwy – względem niego nazwa jest powiększana z daleka) */const cl=(v,p,q)=>Math.max(p,Math.min(q,v));o2.ax=cl(s.t[1],a,c);o2.ay=cl(s.t[2]+(s.t[3]?0:s.t[5].length*s.t[4]*.58),b,d);
+    o2.pr=o2.ids.length+(s.T?2.5:0)+(s.d?2:0);return o2});
+  D.ord=[...D.S].sort((a,b)=>b.pr-a.pr||(a.n<b.n?-1:1));return D}
+/* kolory jak na mapie: kolej i częste linie w swoim kolorze, rzadkie szare, nocne czarne; pas = linie rysowane w jednym miejscu (schematy.mjs) */
+function smCss(){const th=document.documentElement.dataset.theme||'';if(SM.css&&SM.css.th===th)return SM.css;const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim(),C={th,v:new Map(),bg:v('--panel')||'#fff',fg:v('--fg')||'#000',fl:v('--font-line')||'sans-serif',fb:cs.getPropertyValue('--font-body').trim()||'Roboto,sans-serif'};
+  C.of=c=>{const m=/^var\((--[\w-]+)/.exec(c);if(!m)return c;if(!C.v.has(c))C.v.set(c,v(m[1])||'#888');return C.v.get(c)};return SM.css=C}
+const smLane=(r,z)=>z==='nocne'?'noc':!smRail(r)&&!r.f?'szary':r.t==='rail'&&!r.k&&!r.f?'kolej':r.k?'k'+r.k:'l'+r.id;
+/* kreski do rysowania: linie jednego pasa razem, każdy kawałek raz (kilkadziesiąt szarych autobusów jedną ulicą to jedna kreska) */
+function smStrokes(D,ids,C){const G=new Map();D.L.forEach(l=>{const r=MAP.byId[l.id];if(!r||!l.K.length||ids&&!ids.has(l.id))return;const k=smLane(r,D.z);let g=G.get(k);if(!g)G.set(k,g={c:C.of(lineColor(r)),w:l.w,s:new Set(),p:new Path2D(),x:null,y:null});
+    for(const [q,x,y,X,Y,rr,s] of l.K){if(g.s.has(q))continue;g.s.add(q);/* (kolejne kawałki jednym ciągiem – każdy osobno miałby własne zaokrąglone końce, a to podwaja czas rysowania) */if(g.x!==x||g.y!==y)g.p.moveTo(x,y);g.x=X;g.y=Y;
+      if(rr){const dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,rr*rr-L*L/4))*(s?1:-1),cx=(x+X)/2-dy/L*h,cy=(y+Y)/2+dx/L*h;g.p.arc(cx,cy,rr,Math.atan2(y-cy,x-cx),Math.atan2(Y-cy,X-cx),!s)}
+      else g.p.lineTo(X,Y)}});return [...G.values()]}
+const smTx=(cx,t,f,o)=>{const k=f+'|'+t;let w=o.get(k);if(w===undefined){cx.font=f;o.set(k,w=cx.measureText(t).width)}return w};
+/* podpis przystanku w skali q względem kropki: prostokąt [x0,y0,x1,y1] w px okna */
+function smLabBox(cx,s,q,k,V,C){const [an,x,y,rot,fs,tl]=s.t,f=`${s.T?700:400} 20px ${C.fb}`,w=Math.max(...tl.map(t=>smTx(cx,t,f,SM.wd)))*fs/20,h=tl.length*fs*1.16;let bw=0,bh=0;(s.g||[]).forEach(b=>{bw=Math.max(bw,b[2]+b[1]);bh=Math.max(bh,b[3]+26)});
+  const X0=an===0?0:an===2?-w:-w/2,ox=(s.ax-V.x)/k+(x-s.ax)/k*q,oy=(s.ay-V.y)/k+(y-s.ay)/k*q,m=q/k;let a=X0,b=0,c=X0+w,d=h;if(s.g){a=Math.min(a,...s.g.map(g=>g[2]));c=Math.max(c,...s.g.map(g=>g[2]+g[1]));d=Math.max(d,bh)}
+  if(!rot)return [ox+a*m,oy+b*m,ox+c*m,oy+d*m];const cr=Math.cos(rot*Math.PI/180),sr=Math.sin(rot*Math.PI/180),P=[[a,b],[c,b],[c,d],[a,d]].map(p=>[ox+(p[0]*cr-p[1]*sr)*m,oy+(p[0]*sr+p[1]*cr)*m]);
+  return [Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))]}
+/* układ podpisów dla skali k (jednostek na px): z bliska wszystkie, z daleka – od najważniejszych, dopóki jest miejsce */
+function smPlace(cx,D,k,V,W,H,C,hl,cur){const Z=[],F=SM.FPX,gr=new Map(),CE=80,cell=(b,f)=>{for(let i=Math.floor(b[0]/CE);i<=Math.floor(b[2]/CE);i++)for(let j=Math.floor(b[1]/CE);j<=Math.floor(b[3]/CE);j++)f(i*4096+j)};
+  const hit=(b,p)=>{let h=false;cell(b,c=>{if(!h&&gr.has(c))for(const q of gr.get(c))if(b[0]-p<q[2]&&b[2]+p>q[0]&&b[1]-p<q[3]&&b[3]+p>q[1]){h=true;break}});return h},add=b=>cell(b,c=>{const a=gr.get(c);if(a)a.push(b);else gr.set(c,[b])});
+  for(const s of cur?[cur,...D.ord.filter(s=>s!==cur)]:D.ord){if(hl&&!s.ids.some(i=>hl.has(i)))continue;const nat=s.t[4]/k,q=nat>=F?1:F*(s.T?1.06:1)/nat;const sx=(s.cx-V.x)/k,sy=(s.cy-V.y)/k;if(sx<-300||sy<-300||sx>W+300||sy>H+300)continue;
+    const b=smLabBox(cx,s,q,k,V,C);if(b[2]<-20||b[3]<-20||b[0]>W+20||b[1]>H+20)continue;if(q>1.02||nat<F*1.3){if(hit(b,q>1.02?s.T||s.d?5:9:-2))continue;add(b)}Z.push({s,q,b})}
+  return {Z,hit,add}}
+function smDraw(cv){const D=SM.D,v=MAP.vb;if(!D||!v)return;const C=smCss(),r={width:cv.offsetWidth||1,height:cv.offsetHeight||1},vw=r.width/(1+2*BASE_M),vh=r.height/(1+2*BASE_M),dpr=Math.min(MAP.cmt&&SC.slow?1:2,window.devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);   /* (urządzenie, które nie nadąża: w trakcie gestu mniejsza gęstość, po zatrzymaniu pełna) */
+  const sel=MAP.hl.size?MAP.hl:null,f=SM.find,cur=MAP.stopHL&&D.S.includes(SM.cur)?SM.cur:null,sig=[D.k,cur?cur.n+cur.cx:'',v.x,v.y,v.w,v.h,W,H,C.th,sel?[...sel].join():'',f?f.x+','+f.y:'',SM.fv||0,LANG].join('|');MAP.vbB={...v};if(cv.style.transform)cv.style.transform='';if(sig===SM.sig&&cv.width===W)return;SM.sig=sig;
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext('2d'),k=Math.max(v.w/vw,v.h/vh),ox=v.x-(r.width*k-v.w)/2,oy=v.y-(r.height*k-v.h)/2,V={x:ox,y:oy},m=1/k;
+  if(!SM.wd)SM.wd=new Map();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,W,H);x.lineJoin='round';x.lineCap='round';
+  const lin=()=>x.setTransform(dpr*m/10,0,0,dpr*m/10,-ox*dpr*m,-oy*dpr*m),px=()=>x.setTransform(dpr,0,0,dpr,0,0);
+  /* linie: pod każdym pasem obwódka w kolorze tła (przy skrzyżowaniach linia wierzchnia jest wyraźna) */
+  const key=D.k+'|'+C.th;if(SM.sk!==key){SM.sk=key;SM.G=smStrokes(D,null,C)}lin();
+  if(sel){x.globalAlpha=.16;for(const g of SM.G){x.strokeStyle=g.c;x.lineWidth=g.w*10;x.stroke(g.p)}x.globalAlpha=1}
+  for(const g of sel?smStrokes(D,sel,C):SM.G){if(k<3.2){x.strokeStyle=C.bg;x.lineWidth=(g.w+2.6)*10;x.stroke(g.p)}/* (z daleka obwódka ma < 0,4 px – niewidoczna, a podwaja czas rysowania) */x.strokeStyle=g.c;x.lineWidth=g.w*10;x.stroke(g.p)}
+  const PL=smPlace(x,D,k,V,r.width,r.height,C,sel,cur),far=new Map(PL.Z.filter(z=>z.q>1.02).map(z=>[z.s,z.q]));SM.lab=PL.Z;SM.vk={k,ox,oy,mx:(r.width-vw)/2,my:(r.height-vh)/2};
+  /* przystanki: belka w poprzek linii, które na nich stają; w jedną stronę – strzałka; koniec pokazanego odcinka kolei – grot w stronę dalszej trasy */
+  px();const pt=(a,b)=>[(a-ox)*m,(b-oy)*m];
+  for(const s of D.S){const on=!sel||s.ids.some(i=>sel.has(i)),q=far.get(s)||1;if(!on&&m<.3)continue;const [cx,cy]=pt(s.cx,s.cy);if(cx<-200||cy<-200||cx>r.width+200||cy>r.height+200)continue;let R=s.r*m;if(R<1.3&&q===1&&!sel)continue;R=Math.max(R,q>1?2.4:sel&&on?1.9:0);x.globalAlpha=on?1:.22;
+    if(s.d){const w=Math.max(s.bb[2]-s.bb[0],s.bb[3]-s.bb[1])*m/2+Math.max(7*m,4),h=Math.max(12*m,7),ca=Math.cos(s.ang),sa=Math.sin(s.ang),P=(a,b)=>[cx+a*ca-b*sa,cy+a*sa+b*ca];x.beginPath();x.moveTo(...P(-1,-w));x.lineTo(...P(h,0));x.lineTo(...P(-1,w));x.closePath();x.fillStyle=C.fg;x.strokeStyle=C.bg;x.lineWidth=1.5;x.stroke();x.fill();continue}
+    const one=s.b.length===1&&Math.hypot(s.bb[2]-s.bb[0],s.bb[3]-s.bb[1])<2,lw=Math.max(.8,Math.min(2,1.9*m));const tri=(a,b,rr)=>{x.beginPath();[0,2.0944,-2.0944].forEach((t,i)=>x[i?'lineTo':'moveTo'](a+rr*Math.cos(s.od+t),b+rr*Math.sin(s.od+t)));x.closePath()};
+    if(s.od!=null&&one){tri(cx,cy,R+4*m);x.fillStyle=C.bg;x.strokeStyle=C.fg;x.lineWidth=2*lw;x.lineWidth=lw;x.fill();x.stroke();continue}
+    x.beginPath();for(const b of s.b){for(let i=0;i<b.length;i+=2){const [a,c]=pt(b[i],b[i+1]);i?x.lineTo(a+.01,c):x.moveTo(a,c)}}/* (dotknięty przystanek: wyraźniejsza ramka) */const G=s===cur?Math.max(2.5,R*.5):0;if(G){x.strokeStyle=C.bg;x.lineWidth=2*(R+G)+4;x.stroke()}x.strokeStyle=C.fg;x.lineWidth=2*(R+G);x.stroke();x.strokeStyle=C.bg;x.lineWidth=2*R-2*lw;x.stroke();
+    if(s.od!=null){tri(cx,cy,Math.max(1,R-2*m));x.fillStyle=C.fg;x.fill()}}
+  x.globalAlpha=1;x.textBaseline='alphabetic';
+  /* znak linii: tramwaj i kolej w kółku, autobus w kwadracie – jak w całej stronie */
+  const badge=(li,cx,cy,w,h,sc)=>{const l=D.L[li],R0=l&&MAP.byId[l.id];if(!R0)return;const on=!sel||sel.has(l.id),n=String(R0.n);x.globalAlpha=on?1:.25;x.fillStyle=C.of(badgeColor(R0));x.beginPath();if(h>23&&(R0.t==='tram'||R0.t==='rail'||R0.nt)&&x.roundRect)x.roundRect(cx-w*sc/2,cy-h*sc/2,w*sc,h*sc,h*sc/2);else x.rect(cx-w*sc/2,cy-h*sc/2,w*sc,h*sc);
+    if(h<23){x.strokeStyle=C.bg;x.lineWidth=1.2*Math.min(1,sc);x.stroke()}x.fill();x.fillStyle=txtOf(R0);let fs=(h<23?(n.length<=2?14.5:12.5):(n.length<=2?15:n.length===3?12.5:11))*sc;x.font=`600 ${fs}px ${C.fl}`;x.textAlign='center';let tw=x.measureText(n).width;if(tw>w*sc-3*sc){fs*=(w*sc-3*sc)/tw;x.font=`600 ${fs}px ${C.fl}`}x.fillText(n,cx,cy+fs*.355);x.globalAlpha=1};
+  /* numery na liniach (za małe – co kilka, w stałej wielkości, tam gdzie jest miejsce) */
+  {const nq=Math.max(1,12.5/(22*m)),sep=new Map();for(const e0 of D.N){const e=sel?e0.filter(b=>D.L[b[0]]&&sel.has(D.L[b[0]].id)):e0;if(!e.length)continue;let X=0,Y=0;e.forEach(b=>{X+=b[2];Y+=b[3]});X/=e.length;Y/=e.length;const [cx,cy]=pt(X,Y);if(cx<-60||cy<-60||cx>r.width+60||cy>r.height+60)continue;
+     if(nq>1.02){const Q=e.map(b=>[cx+(b[2]-X)*m*nq,cy+(b[3]-Y)*m*nq,b[1]*m*nq/2,11*m*nq]),b=[Math.min(...Q.map(q=>q[0]-q[2])),Math.min(...Q.map(q=>q[1]-q[3])),Math.max(...Q.map(q=>q[0]+q[2])),Math.max(...Q.map(q=>q[1]+q[3]))];if(PL.hit(b,7))continue;PL.add([b[0]-26,b[1]-26,b[2]+26,b[3]+26])}
+     e.forEach(b=>badge(b[0],cx+(b[2]-X)*m*nq,cy+(b[3]-Y)*m*nq,b[1],22,m*nq))}}
+  /* nazwy */
+  const draw=(s,q,al)=>{const [an,lx,ly,rot,fs,tl]=s.t,z=m*q,F=fs*z;x.setTransform(dpr,0,0,dpr,0,0);const X=(s.ax-ox)*m+(lx-s.ax)*z,Y=(s.ay-oy)*m+(ly-s.ay)*z;x.translate(X,Y);if(rot)x.rotate(rot*Math.PI/180);x.globalAlpha=al;x.font=`${s.T?700:400} ${F}px ${C.fb}`;x.textAlign=an===0?'left':an===2?'right':'center';x.strokeStyle=C.bg;x.lineWidth=Math.max(2,3.5*z);x.fillStyle=C.fg;
+    tl.forEach((t,i)=>{const y=(fs*.92+i*fs*1.16)*z;x.strokeText(t,0,y);x.fillText(t,0,y)});(s.g||[]).forEach(b=>badge(b[0],(b[2]+b[1]/2)*z,(b[3]+13)*z,b[1],26,z));x.globalAlpha=1};
+  if(sel&&m*13>=SM.FPX*.8){const seen=new Set(PL.Z.map(z=>z.s));for(const s of D.S)if(!seen.has(s)&&!s.ids.some(i=>sel.has(i)))draw(s,1,.2)}
+  for(const z of PL.Z)draw(z.s,z.q,1);px();
+  if(f){const [a,b]=pt(f.x,f.y);x.beginPath();x.arc(a,b,22,0,7);x.strokeStyle='#e0282e';x.lineWidth=4;x.stroke()}}
+/* punkt ekranu → jednostki schematu; przystanek (symbol albo nazwa) lub linie pod kursorem */
+function smAt(e){const A=mapAreaRect(),v=MAP.vb,k=unitsPerPx();return [v.x+v.w/2+(e.clientX-A.left-A.width/2)*k,v.y+v.h/2+(e.clientY-A.top-A.height/2)*k,k]}
+function smHit(e){const D=SM.D;if(!D||!MAP.vb||MAP.drawn!=='schema')return null;const [X,Y,k]=smAt(e),t=e.pointerType==='mouse'||e.type==='pointermove'?6:13;let b=null,bd=t;
+  for(const s of D.S){if(s.d||MAP.hl.size&&!MAP.stopHL&&!s.ids.some(i=>MAP.hl.has(i)))continue;const m=(bd+20)*k;if(X<s.bb[0]-m||X>s.bb[2]+m||Y<s.bb[1]-m||Y>s.bb[3]+m)continue;for(const q of s.b)for(let i=0;i+3<q.length;i+=2){const d=smSeg(X,Y,q[i],q[i+1],q[i+2],q[i+3])/k-s.r/k;if(d<bd){bd=d;b=s}}}
+  if(b)return b;const K=SM.vk;if(!K||!SM.lab)return null;const px=(X-K.ox)/K.k,py=(Y-K.oy)/K.k;for(const z of SM.lab)if(!z.s.d&&px>=z.b[0]&&px<=z.b[2]&&py>=z.b[1]&&py<=z.b[3])return z.s;return null}
+const smSeg=(x,y,a,b,c,d)=>{const dx=c-a,dy=d-b,l=dx*dx+dy*dy;let t=l?((x-a)*dx+(y-b)*dy)/l:0;t=t<0?0:t>1?1:t;return Math.hypot(x-a-t*dx,y-b-t*dy)};
+function smLinesAt(e){const D=SM.D,[X,Y,k]=smAt(e),T=8*k;let best=T,o=new Map();D.L.forEach(l=>{if(X<l.b[0]-T-9||X>l.b[2]+T+9||Y<l.b[1]-T-9||Y>l.b[3]+T+9)return;let d=1e9;for(let i=0;i+3<l.P.length;i+=2)d=Math.min(d,smSeg(X,Y,l.P[i]/10,l.P[i+1]/10,l.P[i+2]/10,l.P[i+3]/10));d=Math.max(0,d-l.w/2);if(d<=T){o.set(l.id,Math.min(d,o.get(l.id)??1e9));best=Math.min(best,d)}});return [...o].filter(q=>q[1]<=best+Math.max(1,1.5*k)&&MAP.byId[q[0]]).map(q=>q[0])}   /* (z daleka pasy mają po 1–2 px: także sąsiednie, w które nie da się trafić osobno) */
+function smStopGi(s){if(!MAP.stopG)buildLabels('g');const G=MAP.stopG||[],nn=new Set(s.n.split(' / '));let i=G.findIndex(g=>g.ps.some(p=>p.id===s.id));if(i<0)i=G.findIndex(g=>g.ps.some(p=>nn.has(p.name)));return i}
+function smOpenStop(s,e){SM.cur=s;const gi=smStopGi(s),G=MAP.stopG[gi],nm=G?(G.ps.find(p=>p.id===s.id)||G.ps[0]).name:s.n;openStopPop(nm,'',e,gi,!!(G&&G.subs&&G.subs.length>1))}
+/* położenie: przystanek najbliżej środka widoku i skala – ten sam przy przejściu mapa → schemat i między zestawami */
+function smView(D,near,over){const [W,H]=mapSvgWH(),B=D.box,fit=Math.max(B.w/W,B.h/H)*1.03,far=Math.min(fit,W<700?9:7.5);
+  /* (kraniec sieci: widok przesunięty do środka, żeby nie pokazywać pustego miejsca za ostatnim przystankiem) */
+  const cl=(p,a,l,h)=>l<=2*h?a+l/2:Math.max(a+h,Math.min(a+l-h,p));if(near&&!over){const k=Math.min(near.k||1.9,far),w=W*k,h=H*k;return{x:cl(near.x,B.x,B.w,w/2*.8)-w/2,y:cl(near.y,B.y,B.h,h/2*.8)-h/2,w,h}}
+  let cx=B.x+B.w/2,cy=B.y+B.h/2;if(far<fit){/* (bardzo rozległa sieć: środek miasta, nie całość – inaczej kreski cieńsze niż piksel) */const o=[...D.S].sort((a,b)=>b.pr-a.pr).slice(0,12),md=a=>a.sort((p,q)=>p-q)[a.length>>1];cx=md(o.map(s=>s.cx));cy=md(o.map(s=>s.cy));cx=cl(cx,B.x,B.w,W*far/2);cy=cl(cy,B.y,B.h,H*far/2)}
+  return{x:cx-W*far/2,y:cy-H*far/2,w:W*far,h:H*far}}
+/* fragment sieci widoczny na mapie → miejsce i skala na schemacie (środek przystanków z kadru mapy – przy zaznaczonych liniach tylko ich; pusty kadr – najbliższy przystanek) */
+function smNearGeo(D,g){if(!g||!g.vb)return null;const v=g.vb,x=v.x+v.w/2,y=v.y+v.h/2,h=MAP.hl.size?MAP.hl:null,In=[];let b=null,bd=1e18;D.S.forEach(s=>{const S=s.id&&!s.d&&IDX.stops[s.id];if(!S||h&&!s.ids.some(i=>h.has(i)))return;const p=proj(S[2],S[3]),d=(p[0]-x)**2+(p[1]-y)**2;if(Math.abs(p[0]-x)<v.w/2&&Math.abs(p[1]-y)<v.h/2)In.push(s);if(d<bd){bd=d;b=s}});
+  if(In.length<3)return b&&{x:b.cx,y:b.cy};const q=k=>{const a=In.map(s=>s[k]).sort((m,n)=>m-n);return [a[Math.floor(a.length*.12)],a[Math.ceil(a.length*.88)-1]]},X=q('cx'),Y=q('cy'),[W,H]=mapSvgWH();return{x:(X[0]+X[1])/2,y:(Y[0]+Y[1])/2,k:Math.max(1.3,Math.min(3.6,Math.max((X[1]-X[0])/W,(Y[1]-Y[0])/H)*1.25))}}
+/* wczytanie zestawu i pokazanie schematu; ids – linie, które mają być widoczne */
+async function smShow(z,o){o=o||{};const C0=city;mapMsg('Wczytywanie schematu…',{spin:true,delay:350});let D;try{await smIndex();z=z&&smSets().includes(z)?z:smWant();if(!z)throw new Error('brak');D=await smLoad(z)}catch(e){if(C0===city){mapMsg('Schemat nie jest jeszcze dostępny.',{err:true});if(!SM.D||!SM.D.k.startsWith(city+'_'))await setMapView('osm')}return false}
+  if(C0!==city||MAP.view!=='schema')return false;mapMsg('');const old=SM.D&&SM.D!==D&&SM.D.k.startsWith(city+'_')&&MAP.drawn==='schema'?SM.D:null,first=MAP.drawn!=='schema'||!MAP.vb;SM.D=D;SM.sig='';MAP.schSet=z;if(!o.auto)store.set('ztm.schSet',z);
+  let vb=MAP.vb;if(old&&vb){/* (inny zestaw: ten sam przystanek w środku) */const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,k=unitsPerPx(),ov=vb.w>old.box.w*.75||vb.h>old.box.h*.75;let b=null,bd=1e18;const nm=new Map(D.S.map(s=>[s.n,s]));old.S.forEach(s=>{const d=(s.cx-cx)**2+(s.cy-cy)**2;if(d<bd&&nm.has(s.n)){bd=d;b=nm.get(s.n)}});vb=smView(D,b&&{x:b.cx,y:b.cy,k},ov||!b)}
+  else if(!vb||o.fresh){const g=MAP.vbs&&MAP.vbs.g,B=g&&g.base;vb=smView(D,smNearGeo(D,g),!g||!B||g.vb.w>B.w*.55&&g.vb.h>B.h*.55)}
+  MAP.vb=vb;MAP.base={...D.box};MAP.baseAll=null;MAP.drawn='schema';const svg=document.getElementById('mapSvg');svg.innerHTML='<g id="schLines"></g>';MAP.par=null;MAP.openFit=false;smBtns();
+  const cv=document.getElementById('mapBase');if((first||old)&&cv.animate&&!vehRM())cv.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});applyVB();applyHL();return true}
+function smBtns(){const S=smSets(),b=document.getElementById('schSets'),on=SM.D&&SM.D.z;b.hidden=S.length<2;
+  document.getElementById('schSetBtns').innerHTML=S.map(z=>{const t=trS(SM_SET[z][0]);return `<button type="button" data-set="${z}" aria-pressed="${z===on}" title="${esc(t)}" aria-label="${esc(t)}">${ICONS[SM_SET[z][1]]}</button>`}).join('');
+  /* linie, których nie ma na żadnym schemacie miasta (rzadkie autobusy w największych miastach) */
+  document.querySelectorAll('#mapList [data-hl]').forEach(c=>c.classList.toggle('off',!S.some(z=>smIn(MAP.byId[c.dataset.hl],z))))}
+/* zaznaczenie na schemacie: zestaw z tą linią; linia spoza widoku – widok na nią */
+function smHL(){if(!SM.D)return;const ids=[...MAP.hl];if(ids.length&&!MAP.stopHL&&!ids.some(i=>SM.D.by.has(i))){const z=smSetFor(ids,null);if(z&&z!==SM.D.z&&!SM.busy){SM.busy=1;smShow(z,{auto:1}).finally(()=>{SM.busy=0;if(MAP.view==='schema'&&ids[0])mapFitIfOut(ids[ids.length-1])});return}}drawBase()}
+function smFit(id){const q=SM.D&&SM.D.by.get(id),v=MAP.vb;if(!q||!v)return;const b=[Math.min(...q.map(l=>l.b[0])),Math.min(...q.map(l=>l.b[1])),Math.max(...q.map(l=>l.b[2])),Math.max(...q.map(l=>l.b[3]))];
+  if(q.some(l=>{for(let i=0;i<l.P.length;i+=2){const x=l.P[i]/10,y=l.P[i+1]/10;if(x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h)return true}return false}))return;
+  const [W,H]=mapSvgWH(),k=Math.max((b[2]-b[0]+260)/W,(b[3]-b[1]+200)/H,.8);mapGo({x:(b[0]+b[2])/2-W*k/2,y:(b[1]+b[3])/2-H*k/2,w:W*k,h:H*k})}
+/* przystanek z wyszukiwarki: na schemacie, jeśli któryś zestaw go ma (najpierw bieżący) */
+async function smFocus(name){for(const z of [SM.D&&SM.D.z,...smSets()].filter((z,i,a)=>z&&a.indexOf(z)===i)){let D;try{D=await smLoad(z)}catch(e){continue}const s=D.S.find(s=>s.n===name||s.n.split(' / ').includes(name));if(!s)continue;if(MAP.view!=='schema')return false;if(D!==SM.D&&!await smShow(z,{auto:1}))return false;
+    if(MAP.stopHL){MAP.stopHL=null;MAP.hl.clear();closeStopPop(true)}if(MAP.hl.size&&!s.ids.some(i=>MAP.hl.has(i)))MAP.hl.clear();SM.find=null;applyHL();const [W,H]=mapSvgWH(),k=Math.min(unitsPerPx(),1);mapGo({x:s.cx-W*k/2,y:s.cy-H*k/2,w:W*k,h:H*k},true,()=>{SM.find={x:s.cx,y:s.cy};drawBase()});return true}return false}
+/* przełącznik „Schemat”: włączenie chowa pojazdy i podkład; wyłączenie wraca do poprzedniego widoku mapy i – jeśli były włączone – do pojazdów
+   ('zi.mapVehS' – także po odświeżeniu strony w trakcie oglądania schematu) */
+const smVeh={get(){try{return localStorage.getItem('zi.mapVehS')==='1'}catch(e){return false}},set(on){try{on?localStorage.setItem('zi.mapVehS','1'):localStorage.removeItem('zi.mapVehS')}catch(e){}}};
+async function smToggle(){if(smToggle.b)return;smToggle.b=1;try{
+  if(MAP.view!=='schema'){const veh=VEH.on;if(veh){vehMode(false);try{localStorage.setItem('zi.mapVeh','0')}catch(e){}}document.querySelector('[data-mv=schema]').setAttribute('aria-pressed','true');await setMapView('schema');smVeh.set(veh&&MAP.view==='schema');if(veh&&MAP.view!=='schema'&&!RUN.d){if(MAP.open)vehMode(true);try{localStorage.setItem('zi.mapVeh','1')}catch(e){}}}
+  else{const veh=smVeh.get();smVeh.set(false);closeStopPop();await setMapView('osm');if(veh&&MAP.open&&!VEH.on){vehMode(true);try{localStorage.setItem('zi.mapVeh','1')}catch(e){}}}
+  mapViewsMark()}finally{smToggle.b=0}}
+try{document.fonts.addEventListener('loadingdone',()=>{SM.wd=null;SM.fv=(SM.fv||0)+1;if(MAP.open&&MAP.view==='schema')drawBase()})}catch(e){}
 // komunikaty mapy (wczytywanie, błędy) w okienku na środku mapy, nie w pasku nad nią: wczytywanie z kręcącym się kółkiem
 // i dopiero gdy trwa dłużej (delay), błąd znika sam po kilku sekundach albo po kliknięciu
 function mapMsg(t,o){o=o||{};let el=document.getElementById('mapToast');clearTimeout(mapMsg.t);clearTimeout(mapMsg.d);
@@ -5717,36 +5504,31 @@ function mapMsg(t,o){o=o||{};let el=document.getElementById('mapToast');clearTim
     el.className=o.err?'err':'';el.innerHTML=(o.spin?'<span class="mtSpin" aria-hidden="true"></span>':'')+'<span>'+esc(trS(t))+'</span>';el.hidden=false;
     if(o.err)mapMsg.t=setTimeout(()=>{el.hidden=true},6000)};
   if(o.delay){if(el)el.hidden=true;mapMsg.d=setTimeout(show,o.delay)}else show()}
-async function showSchema(){
-  try{await loadSchema()}catch(e){mapMsg('Schemat nie jest jeszcze dostępny.',{err:true});return}
-  if(MAP.view!=='schema')return;
-  mapMsg('');drawMap();
-}
-function hideSchema(){if(MAP.drawn==='schema')drawMap()}
 // the map's views in its top bar: the lines on the map, the lines on the diagram, the vehicles on the map
-function mapViewsMark(){const cur=typeof VEH!=='undefined'&&VEH.on?'veh':MAP.view==='schema'?'schema':'osm';   // (the night diagram: a version of the diagram)
- document.querySelectorAll('[data-mv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mv===cur)))}
-async function setMapView(vw){if(SCHEMA_OFF&&vw==='schema')vw='osm';
+function mapViewsMark(){const V=typeof VEH!=='undefined'&&VEH.on;document.querySelectorAll('[data-mv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mv==='veh'?V:b.dataset.mv===MAP.view&&!V)))}
+/* podkład (osm) albo schemat w jego miejscu; położenie na mapie i na schemacie pamiętane osobno (MAP.vbs) */
+async function setMapView(vw){
+  /* (do wczytania schematu zostaje mapa – bez pustego obrazu i bez widoku bez położenia; brak schematu – mapa bez zmian) */
+  if(vw==='schema'&&MAP.view!=='schema'){const c=city;mapMsg('Wczytywanie schematu…',{spin:true,delay:350});let ok=true;try{await smPre()}catch(e){ok=false}
+    if(c!==city||!MAP.open||RUN.d)return;mapMsg('');if(!ok){mapMsg('Schemat nie jest jeszcze dostępny.',{err:true});if(MAP.vb&&MAP.drawn==='geo')return;vw='osm'}}
   if(vw==='schema'&&MAP.rot)setMapRot(0);
-  const was=MAP.view==='schema'?'s':'g',now=vw==='schema'?'s':'g';
-  if(was!==now&&MAP.vb){MAP.vbs=MAP.vbs||{};MAP.vbs[was]={vb:MAP.vb,base:MAP.base};const o=MAP.vbs[now];MAP.vb=o?o.vb:null;MAP.base=o?o.base:null}
-  MAP.view=vw;store.set('ztm.mapView',vw);navMark();
-  mapViewsMark();
+  const was=MAP.view==='schema'?'s':'g',now=vw==='schema'?'s':'g';let fresh=false;cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;
+  if(was!==now){MAP.vbs=MAP.vbs||{};if(MAP.vb)MAP.vbs[was]={vb:{...MAP.vb},base:MAP.base,c:city};const o=MAP.vbs[now],g=MAP.vbs.g;
+    /* (powrót na schemat: ten sam widok, jeśli mapa nie była w tym czasie przesuwana) */
+    if(now==='s'){const gk=g?[g.vb.x,g.vb.y,g.vb.w].map(q=>q.toFixed(3)).join():'';fresh=!o||o.c!==city||SM.gk!==gk;SM.gk=gk}
+    MAP.vb=o&&o.c===city&&!fresh?{...o.vb}:null;MAP.base=o&&o.c===city?o.base:null;SM.find=null;if(now==='g'){if(smVeh.get()){smVeh.set(false);try{localStorage.setItem('zi.mapVeh','1')}catch(e){}}}}
+  MAP.view=vw;store.set('ztm.mapView',vw);navMark();mapViewsMark();
   const area=document.querySelector('.mapArea');area.classList.toggle('osm',vw==='osm');area.classList.toggle('schema',vw==='schema');
-  document.getElementById('mapSrcB').hidden=vw!=='osm';if(vw!=='osm')srcShow(null);MAP.attrK='';
+  document.getElementById('mapSrcB').hidden=false;srcShow(null);MAP.attrK='';
   if(vw==='osm'&&baseOwn()){try{await loadBase()}catch(e){mapMsg('Nie udało się wczytać podkładu mapy',{err:true})}}
-  if(vw==='schema'){await showSchema();return}
-  hideSchema();drawBase();
+  if(vw==='schema'){if(MAP.drawn==='schema'&&was==='s'&&SM.D&&SM.D.k.startsWith(city+'_')){drawBase();return}await smShow(null,{auto:1,fresh});return}
+  if(MAP.drawn==='schema'||!MAP.vb){SM.sig='';drawMap()}drawBase();
 }
 /* (kliknięcie na liście linii: zaznaczenie widać od razu, przeliczenie mapy – przy całej kategorii kilkaset linii – zaraz po narysowaniu tej klatki) */
 let _hlR=0;function hlSoon(){document.querySelectorAll('#mapList [data-hl]').forEach(b=>b.classList.toggle('on',MAP.hl.has(b.dataset.hl)));cancelAnimationFrame(_hlR);clearTimeout(hlSoon.t);
   const go=()=>{cancelAnimationFrame(_hlR);clearTimeout(hlSoon.t);if(MAP.data&&MAP.vb)applyHL()};_hlR=requestAnimationFrame(()=>{_hlR=requestAnimationFrame(go)});hlSoon.t=setTimeout(go,250)}
 function applyHL(){if(MAP.drawn==='geo'&&!applyHL.in&&mapCropSync()){applyHL.in=true;try{drawMap()}finally{applyHL.in=false}return}if(typeof VEH!=='undefined'&&VEH.on)setTimeout(drawVehs,0);
-  const svg=document.getElementById('mapSvg');const any=MAP.hl.size>0;updateVarPanel();if(MAP.view==='schema')schVariant();
-  svg.querySelectorAll('#schLines path[data-id],#schOver path[data-id],#schLab .tb').forEach(pl=>{const on=MAP.hl.has(pl.dataset.id);pl.classList.toggle('dim',any&&!on);pl.classList.toggle('on',on)});
-  svg.querySelectorAll('#schLines path.bun,#schOver path.bun').forEach(pl=>pl.classList.toggle('dim',any));
-  svg.querySelectorAll('#schLab .bl').forEach(t=>t.classList.toggle('dim',any&&!t.dataset.ids.split(' ').some(i=>MAP.hl.has(i))));
-  const sg=svg.querySelector('#schLines');if(sg)svg.querySelectorAll('#schLines path.on').forEach(pl=>sg.appendChild(pl));
+  const svg=document.getElementById('mapSvg');const any=MAP.hl.size>0;updateVarPanel();if(MAP.view==='schema'){if(MAP.drawn==='schema')smHL()}
   renderLabels();
   document.querySelectorAll('#mapList [data-hl]').forEach(b=>b.classList.toggle('on',MAP.hl.has(b.dataset.hl)));
   document.getElementById('mapClear').disabled=!any;
@@ -5764,7 +5546,7 @@ function unitsPerPx(){const v=MAP.vb,[w,h]=mapSvgWH();return Math.max(v.w/w,v.h/
 /* (nazwy i symbole przystanków zależą tylko od miasta, widocznych linii i przycięcia pociągów – liczone raz i pamiętane; mapWarm liczy je w wolnej chwili,
    zanim mapa zostanie otwarta) */
 const LBLC=new Map();
-function lblKey(){return [city,hideDepot?1:0,MAP.night?1:0,MAP.nOnly?1:0,MAP.view==='schema'?1:0,MAP.nRailC||'',IDX.generated,IDX.routes.length,MAP.routes.length,Object.keys(MAP.areas||{}).join(),MAP.routes.filter(r=>cropOk(r)&&MAP.data.routes[r.id]&&MAP.data.routes[r.id]._cropC).map(r=>r.id).join()].join('|')}
+function lblKey(){return [city,hideDepot?1:0,MAP.night?1:0,IDX.generated,IDX.routes.length,MAP.routes.length,Object.keys(MAP.areas||{}).join(),MAP.routes.filter(r=>cropOk(r)&&MAP.data.routes[r.id]&&MAP.data.routes[r.id]._cropC).map(r=>r.id).join()].join('|')}
 function buildLabels(part){if(city==='nm'){buildLabels0();buildStopSyms();return}const k=lblKey();let c=LBLC.get(k);if(!c){LBLC.set(k,c={});if(LBLC.size>6)LBLC.delete(LBLC.keys().next().value)}
   if(part!=='g'){if(!c.l){buildLabels0();c.l=MAP.labels}MAP.labels=c.l}if(part!=='l'){if(!c.g){buildStopSyms();c.g=MAP.stopG}MAP.stopG=c.g}}
 function buildLabels0(){
@@ -6113,54 +5895,6 @@ function layoutHL(){
       return `<polyline points="${pts.join(' ')}" style="stroke:${lineColor(vs.r)}"/>`}).join('')});
   g.innerHTML=vh;
 }
-// ---- a chosen route variant on the diagram: the stations it serves, joined along the diagram's edges (dashed where the
-// line itself does not run there on the diagram, i.e. on the variant's own streets) ----
-function schVariant(){
-  const g=document.getElementById('schVar');const svg=document.getElementById('mapSvg');SCH.varNodes=null;
-  if(!g)return;g.innerHTML='';const vs=MAP.view==='schema'?curVariant():null;
-  svg.classList.toggle('varmode',!!(vs&&!vs.main));svg.querySelectorAll('#schSt .von').forEach(x=>x.classList.remove('von'));
-  if(!vs||vs.main)return;
-  const G=schGraph(schSet());const id=vs.id,r=vs.r,sign=SCH.sign[SCH.gk]||1;
-  const byName={};G.n.forEach((N,i)=>{if(N.l&&N.ends.length)(byName[N.l]=byName[N.l]||[]).push(i)});
-  const elen=E=>{let L=0;for(let i=1;i<E.p0.length;i++)L+=Math.hypot(E.p0[i][0]-E.p0[i-1][0],E.p0[i][1]-E.p0[i-1][1]);return L};
-  const adj=G.n.map(()=>[]);G.e.forEach((E,k)=>{const w=elen(E)*(E.all.includes(id)?1:3);adj[E.a].push([E.b,k,w]);adj[E.b].push([E.a,k,w])});
-  const route=(s,t)=>{const dist=new Map([[s,0]]),prev=new Map(),done=new Set();
-    for(let guard=0;guard<5000;guard++){let u=null,du=1e18;dist.forEach((d,n)=>{if(!done.has(n)&&d<du){du=d;u=n}});
-      if(u==null||u===t)break;done.add(u);if(du>60)break;
-      adj[u].forEach(([v,k,w])=>{const nd=du+w;if(nd<(dist.has(v)?dist.get(v):1e18)){dist.set(v,nd);prev.set(v,[u,k])}})}
-    if(!prev.has(t))return null;const ks=[];let n=t;while(n!==s){const [u,k]=prev.get(n);ks.push(k);n=u}return ks};
-  const used=new Set(),jumps=[],nodes=new Set();
-  // which station of the diagram each stop is: a stop name may stand for stations far apart (another street of that
-  // name), and a stop of the variant's own streets may be missing from the diagram altogether – the shortest chain of
-  // stations wins, a stop left out costs as much as 6 grid cells
-  const SKIP=6,dst=(a,b)=>Math.hypot(G.n[a].x-G.n[b].x,G.n[a].y-G.n[b].y);
-  vs.es.forEach(e=>{let st=new Map([[-1,{c:0,seq:[]}]]);   // last station kept -> cheapest chain
-    e.s.forEach(sid=>{const S=IDX.stops[sid];const c=(S&&byName[S[0]])||[];const nx=new Map();
-      const put=(k,v)=>{const o=nx.get(k);if(!o||v.c<o.c)nx.set(k,v)};
-      st.forEach((v,u)=>{put(u,{c:v.c+SKIP,seq:v.seq});
-        c.forEach(n=>{if(n===u){put(u,v);return}put(n,{c:v.c+(u<0?0:dst(u,n)),seq:[...v.seq,n]})})});
-      st=nx});
-    let best=null;st.forEach(v=>{if(!best||v.c<best.c)best=v});const seq=best?best.seq:[];
-    seq.forEach(n=>nodes.add(n));
-    for(let i=1;i<seq.length;i++){const ks=route(seq[i-1],seq[i]);if(ks)ks.forEach(k=>used.add(k));else if(dst(seq[i-1],seq[i])<10)jumps.push([seq[i-1],seq[i]])}});
-  const col=badgeColor(r),wd=(SG.w*2.3).toFixed(3),dash=`${(SG.w*2.6).toFixed(3)} ${(SG.w*2).toFixed(3)}`;
-  const out=[];
-  // each edge on the line's own track, cut back where the variant goes on into another edge, and joined to it there by a
-  // curve (as the lines themselves are drawn), so the variant has no breaks or kinks where its track moves across a bundle
-  const offOf=k=>{const E=G.e[k];if(!E.all.includes(id))return 0;let li=E.l.indexOf(id);if(li<0)li=E.l.findIndex(x=>E.m[x]&&E.m[x].includes(id));return li>=0?(li-(E.l.length-1)/2)*SG.gap*sign:0};
-  const at={};used.forEach(k=>{const E=G.e[k];(at[E.a]=at[E.a]||[]).push([k,0]);(at[E.b]=at[E.b]||[]).push([k,1])});
-  const endAt=(E,s,off)=>{const p=E.p;const a=s?p[p.length-2]:p[1],b=s?p[p.length-1]:p[0];const nv=s?nrm(a,b):nrm(b,a);const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
-    return {x:b[0]+nv[0]*off,y:b[1]+nv[1]*off,dx:dx/L,dy:dy/L}};
-  used.forEach(k=>{const E=G.e[k];const own=E.all.includes(id);const off=offOf(k);
-    const ja=(at[E.a]||[]).length>1,jb=(at[E.b]||[]).length>1;const geo=ja&&jb?E.p:cutPl(E.p0,ja?E.ra:0,jb?E.rb:0);
-    out.push(`<path d="M${offPl(geo,off).map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join('L')}" style="stroke:${col};stroke-width:${wd}"${own?'':` stroke-dasharray="${dash}"`}/>`)});
-  Object.values(at).forEach(L=>{for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const [k1,s1]=L[i],[k2,s2]=L[j];
-    const A=endAt(G.e[k1],s1,offOf(k1)),B=endAt(G.e[k2],s2,offOf(k2));const d=schCurve(A,B);if(d)out.push(`<path d="${d}" style="stroke:${col};stroke-width:${wd}"/>`)}});
-  jumps.forEach(([a,b])=>out.push(`<path d="M${G.n[a].x},${G.n[a].y}L${G.n[b].x},${G.n[b].y}" style="stroke:${col};stroke-width:${wd}" stroke-dasharray="${dash}"/>`));
-  g.innerHTML=out.join('');
-  nodes.forEach(n=>svg.querySelectorAll(`#schSt [data-n="${n}"]`).forEach(x=>x.classList.add('von')));
-  SCH.varNodes=new Set([...nodes].map(n=>G.n[n]));
-}
 // ---- route variants of a single highlighted line: letters as in the timetable notes ----
 const VLET='abcdefghijklmnoprstuwxyz';
 // one line shown on the map: one direction at a time (the button over it changes it) – both directions drawn as one line
@@ -6262,7 +5996,7 @@ function variantItems(vs,k,v,m){
 }
 function scheduleLabels(){if(MAP.lt)clearTimeout(MAP.lt);MAP.lt=setTimeout(()=>{MAP.lt=0;renderLabels()},90)}
 function renderLabels(){if(!MAP.vb)return;
-  if(MAP.drawn==='schema'){SC.on=false;scSoon();schLabels();return}
+  if(MAP.drawn==='schema'){SC.on=false;scSoon();drawBase();return}
   const svg=document.getElementById('mapSvg');const g=svg.querySelector('#mapLabels');if(!g||!MAP.labels)return;MAP.lblVB={...MAP.vb};
   layoutHL();if(MAP.par&&!MAP.par.G&&PAR_WK&&PAR_WK.busy)return;   /* (układ linii liczy się w tle – przystanki i nazwy razem z liniami, parAsk) */
   const k=unitsPerPx(),baseK=baseUPP();const zoomed=k<baseK/2.5;
@@ -6353,7 +6087,6 @@ function renderLabels(){if(!MAP.vb)return;
   g.innerHTML=out.reverse().join('')+mapCropMarks(k);
 }
 function renderMapList(secs){
-  if(MAP.nOnly)secs=secs.map(s=>Object.assign({},s,{lines:s.lines.filter(r=>r.t==='night'||(MAP.nRail&&MAP.nRail.has(r.id)))})).filter(s=>s.lines.length);   // the night diagram: its lines only
   const box=document.getElementById('mapList');const clr=document.getElementById('mapClear');box.innerHTML='';
   // two ways to list the lines: tiles (numbers only) or a list with each line's main route
   const mode=store.get('ztm.mapListMode','tiles');
@@ -6377,11 +6110,12 @@ function renderMapList(secs){
     box.appendChild(c)});
 }
 function zoomMap(f,cx,cy){const v=MAP.vb;if(cx===undefined){cx=v.x+v.w/2;cy=v.y+v.h/2}
-  const s=unitsPerPx(),sb=baseUPP();const k=Math.min(Math.max(s*f,sb/MAP_ZMAX),sb*1.5)/s;   /* (najdalej jak clampVB – bez odskoku po zatrzymaniu) */
+  const s=unitsPerPx(),sb=baseUPP();const k=Math.min(Math.max(s*f,mapZmin(sb)),sb*1.5)/s;   /* (najdalej jak clampVB – bez odskoku po zatrzymaniu) */
   MAP.vb={x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k,w:v.w*k,h:v.h*k};
   if(!MAP.raf)MAP.raf=requestAnimationFrame(()=>{MAP.raf=0;previewVB()})}
 // map units per screen pixel of the whole view (MAP.base) in the map area
 const MAP_ZMAX=240;   // closest zoom: 1/240 of the whole view (dense stop clusters can be picked apart)
+const mapZmin=sb=>MAP.view==='schema'?.3:sb/MAP_ZMAX;
 function baseUPP(){const B=MAP.base,wh=elWH(document.querySelector('.mapArea'));return Math.max(B.w/wh[0],B.h/wh[1])}
 // turning the map: the canvas and the svg sit in #mapRot, which turns about the middle of the map area; while turned it is a
 // square as large as the area's diagonal, so no corner is left empty (the view keeps its middle and scale)
@@ -6412,7 +6146,8 @@ function setMapRot(deg,keep){const R=document.getElementById('mapRot'),A=documen
 // ---- a stop chosen on the map: a small window with the next departures and the way to the stop's page ----
 // (tablica przystanku w panelu na telefonie: wiersze, które nie mieszczą się nad przyciskiem „Przejdź do przystanku”, ukryte – po każdej zmianie wysokości panelu)
 function mpFit(el){const bx=el&&el.querySelector('.mpB');if(!bx)return;const R=[...bx.querySelectorAll('.mr')];if(!R.length)return;R.forEach(r=>r.style.display='');
-  const lim=Math.min(el.getBoundingClientRect().bottom,(el.closest('.mapArea')||document.body).getBoundingClientRect().bottom);let cut=false;R.forEach((r,i)=>{if(i>0&&(cut||r.getBoundingClientRect().top>=lim)){r.style.display='none';cut=true}})}   /* (odjazdy widoczne także w zwiniętym panelu – ostatni może być ucięty; ukrywane tylko całe poza panelem) */
+  /* (położenia względem panelu, nie ekranu: w trakcie wsuwania się panelu wiersze są jeszcze poniżej mapy i zostawał tylko pierwszy odjazd) */
+  const et=el.getBoundingClientRect().top,Ar=el.closest('.mapArea'),lim=et+Math.min(el.offsetHeight,Ar?Ar.clientHeight-el.offsetTop:1e9);let cut=false;R.forEach((r,i)=>{if(i>0&&(cut||r.getBoundingClientRect().top>=lim)){r.style.display='none';cut=true}})}   /* (odjazdy widoczne także w zwiniętym panelu – ostatni może być ucięty; ukrywane tylko całe poza panelem) */
 function closeStopPop(keep,sw){const p=document.getElementById('mapPop');if(p){if(sw&&p.classList.contains('shSheet')&&innerWidth<=760)p.remove();else if(p.classList.contains('shSheet')&&innerWidth<=760)moLeave(p,{transform:'translateY(calc(100% + 24px))'},220);else moLeave(p);document.getElementById('mapModal').classList.remove('popOn')}clearInterval(MAP.popT);
   if(MAP.stopHL&&!keep){MAP.stopHL=null;MAP.hl.clear();applyHL()}}
 async function openStopPop(name,pole,e,gi,merged){/* (telefon, inny przystanek przy otwartej tablicy: panel zostaje na miejscu, zmienia się sama treść) */const old=innerWidth<=760&&document.getElementById('mapPop'),oh=old&&old._sh?old.style.height:null;closeStopPop(true,1);MAP.popAt={name,pole,gi,merged};
@@ -6443,7 +6178,7 @@ async function openStopPop(name,pole,e,gi,merged){/* (telefon, inny przystanek p
       const tm=brdTime(d,now,city);
       return `<div class="mr${wp?' wpl':''}" data-rid="${esc(d.r.id)}" data-i="${a.indexOf(d)}" role="button" tabindex="0" title="Pokaż kurs na mapie"><div class="mb ${s.shape}${sqCls(d.r)}" style="background:${s.bg};color:${s.fg}">${esc(d.r.n)}</div><div>${esc(d.head)}</div>${wp?`<div class="mpl" title="Peron">${d.pole?POLE+esc(d.pole):''}</div>`:''}<div class="mt${d.live?' live':''}">${tm}</div></div>`}).join(''):'<p>Brak odjazdów w najbliższym czasie.</p>';
     if(phone){mpFit(el);if(!el._ro&&window.ResizeObserver){el._ro=new ResizeObserver(()=>mpFit(el));el._ro.observe(el)}}
-    bx.querySelectorAll('.mr[data-rid]').forEach(row=>{const go=async()=>{const id=row.dataset.rid;if(!MAP.data.routes[id])return;const dep=a[+row.dataset.i];const back={pop:MAP.popAt&&{...MAP.popAt},vb:{...MAP.vb}};closeStopPop(true);MAP.stopHL=null;
+    bx.querySelectorAll('.mr[data-rid]').forEach(row=>{const go=async()=>{const id=row.dataset.rid;if(!MAP.data.routes[id])return;const dep=a[+row.dataset.i];const back={pop:MAP.popAt&&{...MAP.popAt},vb:{...MAP.vb},sm:MAP.view==='schema'};closeStopPop(true);MAP.stopHL=null;
         // the run itself, as from the guide: its own course, its stops and times, and the vehicle on it
         let list=a;if((!dep.ps||!dep.off)&&back.pop){const s2=[];try{for(const [k,sh] of depDayKeys())s2.push(...await depFor({n:back.pop.name,c:city,poles:[]},k,sh))}catch(_){}list=[...a,...s2]}   // (a live departure: its run looked up in the timetable)
         RUN.fromMap=back;await openRunOnMap(dep,list);if(RUN.d){RUN.fromMap=back;runHistPush();return}RUN.fromMap=false;
@@ -7779,7 +7514,7 @@ function runVehHtml(d){const a=[];if(d.vlabel)a.push(`${esc(trS('Pojazd'))} <b>$
 /* powrót do mapy = odwrotność otwarcia kursu: panel trasy zsuwa się, a widok płynnie wraca (mapFly) tam, gdzie był przed dotknięciem pojazdu.
    keep – panel ściągnięty palcem: mapa zostaje w miejscu */
 function runExit(fromPop,keep){if(!fromPop&&runVehBack()&&history.state&&history.state.runV){RUNV.skip++;history.back()}
-  const back=b=>{cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;const r0=document.getElementById('mapSvg').getBoundingClientRect();runPanelOut();closeRun();return ()=>{mapKeepView(r0);const end=()=>{if(b.pop&&MAP.open&&!RUN.d)reopenStopPop(b.pop)};
+  const back=b=>{cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;const r0=document.getElementById('mapSvg').getBoundingClientRect();runPanelOut();closeRun();if(b.sm)return async()=>{mapKeepView(r0);await setMapView('schema');if(MAP.view!=='schema')return;MAP.vb=b.vb;applyVB();renderLabels();if(b.pop&&MAP.open&&!RUN.d)reopenStopPop(b.pop)};return ()=>{mapKeepView(r0);const end=()=>{if(b.pop&&MAP.open&&!RUN.d)reopenStopPop(b.pop)};
     if(b.vb&&!keep&&!vehRM())mapFly(b.vb,0,end);else{if(b.vb&&!keep)MAP.vb=b.vb;applyVB();renderLabels();setTimeout(end,60)}}};
   if(RUN.fromMap){back(RUN.fromMap)();return}   // back to the stop and its board, where the run was chosen
   if(VEH.back){const b=VEH.back,d=RUN.d,ps=RUN.pos;VEH.back=false;const go=back(b);   // back to the live vehicles as they were: the lines chosen before (none: no line marked), the same place
@@ -8040,7 +7775,7 @@ function setupMap(){
     if(pinch&&pts.size>=2){const t=two();let dA=(t.ang-pinch.ang)*180/Math.PI;dA=((dA+540)%360)-180;
       if(!pinch.turn&&Math.abs(dA)>12&&MAP.view!=='schema'){pinch.turn=true;pinch.ang=t.ang;pinch.rot0=MAP.rot||0;dA=0;setMapRot(pinch.rot0,true)}
       if(pinch.turn)setMapRot(pinch.rot0+dA,true);
-      const sb=baseUPP(),s=Math.min(Math.max(pinch.s*pinch.d/t.d,sb/MAP_ZMAX),sb*1.5);
+      const sb=baseUPP(),s=Math.min(Math.max(pinch.s*pinch.d/t.d,mapZmin(sb)),sb*1.5);
       const [lx,ly,bw,bh]=loc(t.mx,t.my);MAP.vb={x:pinch.P[0]-lx*s,y:pinch.P[1]-ly*s,w:bw*s,h:bh*s};prev();return}
     if(!drag)return;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4){if(!MAP.moved){try{svg.setPointerCapture(e.pointerId)}catch(_){}if(typeof RUN!=='undefined'&&RUN.follow){RUN.follow=false;meBtnMode()}}MAP.moved=true}if(!MAP.moved)return;
     const l=loc(e.clientX,e.clientY);
@@ -8051,12 +7786,14 @@ function setupMap(){
     if(!pts.size)drag=null};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   /* (kursor i podpowiedź z nazwą nad przystankiem – symbole są na płótnie, nie w SVG) */
-  let hv=0;svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||hv)return;hv=requestAnimationFrame(()=>{hv=0;const h=MAP.vb?scHit(e):null,c=h?'pointer':'',x=h?h.name+(h.pole?' '+h.pole:''):'';if(svg.style.cursor!==c)svg.style.cursor=c;
+  let hv=0;svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||hv)return;hv=requestAnimationFrame(()=>{hv=0;const sm=MAP.view==='schema',h=MAP.vb?sm?smHit(e):scHit(e):null,c=h||sm&&SM.D&&MAP.drawn==='schema'&&smLinesAt(e).length?'pointer':'',x=h?sm?h.n:h.name+(h.pole?' '+h.pole:''):'';if(svg.style.cursor!==c)svg.style.cursor=c;
     let t=svg.querySelector(':scope>title');if(!x){if(t)t.remove();return}if(!t){t=document.createElementNS('http://www.w3.org/2000/svg','title');svg.prepend(t)}if(t.textContent!==x)t.textContent=x})});
   document.getElementById('mapNorth').onclick=()=>mapUnrot();
   document.getElementById('mapMeBtn').onclick=()=>{meCompass(true);meGo()};
   svg.addEventListener('click',e=>{if(MAP.moved)return;
     if(VEH.on){const H=vehHits(e);closeStopPop(true);vehPickClose();if(H.length>1){vehPick(H,e);return}if(H[0]){vehOpen(H[0],e);return}}
+    if(MAP.view==='schema'){if(MAP.drawn!=='schema')return;const s=smHit(e);if(SM.find){SM.find=null;drawBase()}if(s){smOpenStop(s,e);return}if(document.getElementById('mapPop')||MAP.stopHL){closeStopPop();return}
+      const L=smLinesAt(e);if(!L.length)return;const all=L.every(i=>MAP.hl.has(i));L.forEach(i=>all?MAP.hl.delete(i):MAP.hl.add(i));applyHL();return}
     const ms=scHit(e);if(ms){openStopPop(ms.name,ms.pole,e,ms.gi,ms.m);return}
     if(MAP.find){MAP.find=null;drawFind()}
     if(document.getElementById('mapPop')||MAP.stopHL){closeStopPop();return}
@@ -8083,21 +7820,18 @@ function setupMap(){
     if(b.classList.contains('vdir')){MAP.dirOf=MAP.dirOf||{};MAP.dirOf[b.dataset.id]=b.dataset.dir==='both'?'both':+b.dataset.dir;const cv=MAP.varOf[b.dataset.id];
       if(b.dataset.dir!=='both'&&cv!=null&&cv!=='main'&&typeof cv==='number'&&!(MAP.data.routes[b.dataset.id].vr||[]).some(e=>e.l===cv&&e.d===+b.dataset.dir))MAP.varOf[b.dataset.id]='main';updateVarPanel();renderLabels();return}
     const id=b.dataset.id,v=b.dataset.v;if(!id)return;MAP.varOf[id]=v===''?null:v==='main'?'main':+v;updateVarPanel();
-    if(MAP.view==='schema'){schVariant();renderLabels();return}   // the diagram shows it over its own edges
     renderLabels();
     varView(id)};
-  document.getElementById('mapNight').onchange=e=>{MAP.night=e.target.checked;renderMapList(sections());if(MAP.view==='schema')MAP.vb=null;drawMap()};   // the diagram with night lines has its own layout
+  document.getElementById('mapNight').onchange=e=>{MAP.night=e.target.checked;renderMapList(sections());drawMap()};
   // night lines: always on the map (lines and vehicles); the diagram comes in two, the day's lines and the night's
-  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{const v=b.dataset.mv;const night=v!=='schema';const nOnly=v==='schemaN';if(nOnly)await nightRail();const ch=MAP.night!==night||!!MAP.nOnly!==nOnly;MAP.nOnly=nOnly;
-    if(ch){MAP.night=night;document.getElementById('mapNight').checked=night;renderMapList(sections())}
+  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{const v=b.dataset.mv;if(v==='schema'){smToggle();return}
     if(v==='veh'&&VEH.on){vehMode(false);try{localStorage.setItem('zi.mapVeh','0')}catch(e){}mapViewsMark();return}   /* (jeden przycisk „Pojazdy” – przełącznik: pojazdy na mapie z przystankami, ponowne kliknięcie je chowa) */
-    if(v==='veh'){if(MAP.view!=='osm')await setMapView('osm');else if(ch)drawMap();vehMode(true)}
-    else{if(VEH.on)vehMode(false);const vw=v==='osm'?'osm':'schema';if(MAP.view!==vw)await setMapView(vw);else if(ch){if(vw==='schema')MAP.vb=null;drawMap()}}
+    smVeh.set(false);if(MAP.view!=='osm')await setMapView('osm');if(v==='veh')vehMode(true);else if(VEH.on)vehMode(false);
     try{localStorage.setItem('zi.mapVeh',v==='veh'?'1':'0')}catch(e){}mapViewsMark()});
-  document.getElementById('schSetBtns').onclick=e=>{const b=e.target.closest('[data-set]');if(!b)return;
-    if(b.dataset.set==='night'){if(!MAP.nOnly)document.querySelector('[data-mv="schemaN"]').click();return}
-    if(MAP.nOnly){MAP.schSet=b.dataset.set;store.set('ztm.schSet',MAP.schSet);document.querySelector('[data-mv="schema"]').click();return}
-    if(b.dataset.set===MAP.schSet)return;MAP.schSet=b.dataset.set;store.set('ztm.schSet',MAP.schSet);MAP.vb=null;drawMap()};
+  document.querySelector('[data-mv=schema]').addEventListener('pointerdown',()=>{if(MAP.view!=='schema')smPre().catch(()=>{})},{passive:true});
+  document.getElementById('schSetBtns').onclick=e=>{const b=e.target.closest('[data-set]');if(!b||SM.D&&b.dataset.set===SM.D.z)return;const z=b.dataset.set;
+    /* (zaznaczone linie, których nie ma w wybranym zestawie, przestają być zaznaczone) */
+    if(MAP.stopHL)closeStopPop();[...MAP.hl].forEach(i=>{if(!smIn(MAP.byId[i],z))MAP.hl.delete(i)});smShow(z)};
   new MutationObserver(()=>{mapDarkCol.c=null;if(MAP.open){drawBase();renderLabels()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(MAP.open)drawBase()})}catch(e){}
   // the black bar on the left: timetables, or the network map as lines, on the map background, or as a diagram
@@ -9648,12 +9382,12 @@ async function showLineOnMap(rids){const vis=MAP.open,ids=String(rids).split(','
   if(x0>x1)return;const svg=document.getElementById('mapSvg');const ar=(svg.clientHeight||1)/(svg.clientWidth||1);
   let w=Math.max(x1-x0,(y1-y0)/ar)*1.12+2;const h=w*ar;mapGo({x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h},vis)}
 // linia zaznaczona spoza widocznego obszaru: widok dopasowany do całej linii
-function mapFitIfOut(id){const M=MAP.data&&MAP.data.routes[id],v=MAP.vb;if(!M||!v)return;let a=1e9,b=1e9,c=-1e9,d=-1e9,vis=false;
+function mapFitIfOut(id){if(MAP.view==='schema'){if(MAP.drawn==='schema')smFit(id);return}const M=MAP.data&&MAP.data.routes[id],v=MAP.vb;if(!M||!v)return;let a=1e9,b=1e9,c=-1e9,d=-1e9,vis=false;
   M.g.forEach(q=>q.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);if(x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h)vis=true}));
   if(vis||c<=a)return;const svg=document.getElementById('mapSvg'),ar=(svg.clientHeight||1)/(svg.clientWidth||1);let w=(c-a)*1.15,h=(d-b)*1.15;if(h>w*ar)w=h/ar;else h=w*ar;
   mapGo({x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h})}
 // a stop (or one platform) brought into view close up and marked with a ring, until the map is clicked
-async function focusStop(name,pole){const vis=MAP.open;if(!MAP.open)navLink();
+async function focusStop(name,pole){if(MAP.open&&MAP.view==='schema'&&MAP.drawn==='schema'&&await smFocus(name))return;const vis=MAP.open;if(!MAP.open)navLink();
   if(!MAP.open){await openMap();await new Promise(r=>setTimeout(r,80))}if(MAP.view!=='osm')await setMapView('osm');
   const L=Object.values(IDX.stops).filter(S=>S[0]===name&&(!pole||(S[1]||'')===pole));if(!L.length)return;
   const pts=L.map(S=>proj(S[2],S[3]));const x=pts.reduce((a,p)=>a+p[0],0)/pts.length,y=pts.reduce((a,p)=>a+p[1],0)/pts.length;
@@ -10919,6 +10653,7 @@ function compApply(){const h=document.documentElement;[...h.classList].filter(c=
       odświeżeniu, zanim konto (z innymi uprawnieniami) się wczytało; po zalogowaniu compApply wołane ponownie) */
   const pend=!ACC.user&&!!(ACC.token||store.get('ztm.token',''))&&!['bad','out','nosrv','net','susp'].includes(ACC.state);
   const v=typeof NAV_CUR!=='undefined'?NAV_CUR:'';if(v&&compOff(v)&&!pend){const t=document.querySelector('nav.rail [data-nav=tt]');if(t)t.click()}
+  /* (schemat wyłączony dla tej roli, a otwarty: z powrotem mapa) */if(MAP.view==='schema'&&!pend&&compOff('map.schema'))smToggle();
   if(typeof navApply==='function')navApply()}
 // the settings for every visitor (logged in or not), read once at the start: the components, the approved proposals
 async function cfgLoad(){if(!RT_PROXY)return;try{const r=await fetch(RT_PROXY+'konto/konfig',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(r.ok){const j=await r.json();CFG.comp=j.comp||null;CFG.ok=Array.isArray(j.ok)?j.ok:[];CFG.ann=Array.isArray(j.ann)&&(j.ann.length||j.annSet)?j.ann:null;   /* (pusta lista bez znacznika zapisu: jeszcze nic nie zapisano – domyślne) */self.ANN_LIST=CFG.ann;annRefresh()}}catch(e){}compApply();if(typeof propApplyAll==='function')propApplyAll()}

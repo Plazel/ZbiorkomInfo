@@ -1,0 +1,111 @@
+// Schematy sieci miast do widoku „Schemat” na mapie (data/schemat/<miasto>.json). Układ liczy ten sam rdzeń co schematy w NetworkMakerze –
+// funkcja schCore wycinana z networkmaker/index.html (jedno źródło algorytmu), wejście z data/map*.json i data/ix/*.json.
+// node schematy.mjs [data] [miasta po przecinku] [--wszystko] [--limit=sekundy] [--watki=3] [--wyjscie=katalog]
+// Liczone są tylko schematy, których sieć się zmieniła (odcisk w data/schemat/odcisk.json); po limicie czasu reszta w następnym budowaniu.
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
+import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';import {fileURLToPath} from 'node:url';
+const TU=path.dirname(fileURLToPath(import.meta.url));
+export function rdzen(){const s=fs.readFileSync(path.join(TU,'networkmaker/index.html'),'utf8'),a=s.indexOf('function schCore(D,prog){'),b=s.indexOf('\nconst SCHC=new Map();');
+ if(a<0||b<a)throw new Error('nie znaleziono schCore w networkmaker/index.html');let k=s.slice(a,b);k=k.slice(0,k.lastIndexOf('}')+1);return {kod:k,schCore:new Function(k+';return schCore')()}}
+if(!isMainThread){const {schCore}=rdzen();parentPort.on('message',({i,D})=>{const t=Date.now();try{const R=schCore(D,()=>{});parentPort.postMessage({i,R,ms:Date.now()-t})}catch(e){parentPort.postMessage({i,err:String(e&&e.stack||e)})}})}
+
+const ARG=process.argv.slice(2),OPT=Object.fromEntries(ARG.filter(a=>a.startsWith('--')).map(a=>{const [k,v]=a.slice(2).split('=');return[k,v??'1']})),POZ=ARG.filter(a=>!a.startsWith('--'));
+const DATA=path.resolve(POZ[0]||'data'),OUT=path.resolve(OPT.wyjscie||path.join(DATA,'schemat'));
+const js=f=>JSON.parse(fs.readFileSync(f,'utf8'));
+const TRI=['gda','sop','gdy'],K0=Math.cos(54.45*Math.PI/180)*1000;
+/* przebieg z map*.json (przyrosty, setne jednostki) → metry (rzut lokalny wokół środka miasta, y w dół) */
+const dec=(g,kx)=>{const o=[];let x=0,y=0;for(let i=0;i+1<g.length;i+=2){x+=g[i];y+=g[i+1];o.push([x/100*kx,y/100*111.195])}return o};
+const isRail=r=>r.t==='rail',szyny=r=>['tram','trol','rail'].includes(r.t)&&!r.nt;
+const CROP=new Set(['reg','xb','priv']),daleka=r=>isRail(r)&&r.cat!=='metro'||CROP.has(r.cat);
+const ZEST={szyny:{f:szyny},czeste:{f:r=>r.t!=='night'&&!r.nt&&(szyny(r)||r.f)},dzienne:{f:r=>r.t!=='night'&&!r.nt},nocne:{f:r=>r.t==='night'||r.nt}};
+
+/* linie miasta → wejście rdzenia; szare (rzadkie) autobusy jednym wspólnym pasem */
+export function wejscie(I,M,CW,miasto,set){
+ const inC=r=>miasto==='all'?(r.c||[]).some(c=>TRI.includes(c)||c==='oth')&&!(r.c||[]).includes('nm'):(r.c||[]).includes(miasto),aIn=a=>miasto==='all'?TRI.includes(a):a===miasto;
+ const L=I.routes.filter(r=>inC(r)&&ZEST[set].f(r)&&M[r.id]&&r.cat!=='cable').sort((a,b)=>a.id<b.id?-1:1);
+ let la=0,ln=0;L.forEach(r=>M[r.id].vr.forEach(v=>v.m&&v.s.forEach(s=>{const S=I.stops[s];if(S&&aIn(S[4])){la+=S[2];ln++}})));if(!ln)return null;la/=ln;
+ const kx=111.195*Math.cos(la*Math.PI/180)/(K0/1000),P=s=>{const S=I.stops[s];return[S[3]*K0*kx,-S[2]*1000*111.195]};
+ /* zasięg sieci miejskiej: otoczka przystanków linii miejskich; kolej i linie regionalne pokazywane do niej (i odrobinę dalej), dalszy ciąg – strzałka
+    z nazwami stacji końcowych. Bez tego kilkadziesiąt stacji w promieniu 60 km zmniejszało miasto do małej plamy */
+ const BP=[],seen=new Set();L.forEach(r=>{if(!daleka(r))M[r.id].vr.forEach(v=>v.m&&v.s.forEach(x=>{if(I.stops[x]&&!seen.has(x)){seen.add(x);BP.push(P(x))}}))});
+ let H=null,RR=0;if(BP.length>=25){H=otoczka(BP);let a=0;H.forEach((p,i)=>{const q=H[(i+1)%H.length];a+=p[0]*q[1]-q[0]*p[1]});RR=Math.sqrt(Math.abs(a)/2/Math.PI);if(!(RR>800))H=null}
+ const blisko=(x,q)=>{const d=odH(H,q);return d<=Math.max(1500,.2*RR)||aIn(I.stops[x][4])&&d<=.7*RR};
+ /* zespoły przystanków: ta sama nazwa, słupki do 300 m od siebie */
+ const uz=new Set(),RUN=[],CEL=new Map();
+ L.forEach(r=>{const V=[0,1].map(d=>M[r.id].vr.find(v=>v.m&&v.d===d)).filter(Boolean);V.forEach((v,k)=>{let s=v.s.filter(x=>I.stops[x]),g=dec(v.g,kx),e0=null,e1=null;
+   if(daleka(r)){const Q=s.map(P);let c=H?s.map((x,i)=>blisko(x,Q[i])):[];if(!c.includes(true)){c=s.map(x=>aIn(I.stops[x][4]));if(!c.includes(true))return}
+     const N=s.length;let a=c.indexOf(true)-1,b=c.lastIndexOf(true)+1;if(a<=2)a=0;if(b>=N-3)b=N-1;   /* (jedna stacja dalej; do krańca, gdy zostały najwyżej dwie) */
+     /* (dalszy ciąg: punkt tuż za ostatnią pokazaną stacją, w stronę następnej; wspólny dla linii jadących dalej tą samą drogą) */
+     const cel=(i,j,kon)=>{const n=I.stops[s[i]][0]+'|'+I.stops[s[j]][0],dx=Q[j][0]-Q[i][0],dy=Q[j][1]-Q[i][1],d=Math.hypot(dx,dy)||1,t=Math.min(d,Math.max(900,.12*(RR||d)));
+       const o=CEL.get(n)||CEL.set(n,{n:new Map(),x:Q[i][0]+dx/d*t,y:Q[i][1]+dy/d*t}).get(n),m=I.stops[s[kon]][0];o.n.set(m,(o.n.get(m)||0)+1);return o};
+     if(a>0)e0=cel(a,a-1,0);if(b<N-1)e1=cel(b,b+1,N-1);
+     if(e0||e1){const near=(q,f)=>{let bi=f,bd=1e18;for(let i=f;i<g.length;i++){const d=Math.hypot(g[i][0]-q[0],g[i][1]-q[1]);if(d<bd){bd=d;bi=i}}return bi};const i0=e0?near(Q[a],0):0,i1=e1?near(Q[b],i0):g.length-1;
+       g=[...(e0?[[e0.x,e0.y]]:[]),...g.slice(i0,i1+1),...(e1?[[e1.x,e1.y]]:[])];s=s.slice(a,b+1)}}
+   if(s.length<2||g.length<2)return;s.forEach(x=>uz.add(x));RUN.push({r,k,s,g,e0,e1})})});
+ const gr=new Map();[...uz].sort().forEach(s=>{const n=I.stops[s][0];(gr.get(n)||gr.set(n,[]).get(n)).push(s)});
+ const UN=[],UX=new Map();[...gr].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([n,g])=>{const od=new Set(),p=g.map(P);g.forEach((_,i)=>{if(od.has(i))return;const c=[i];od.add(i);for(let k=0;k<c.length;k++)g.forEach((_,j)=>{if(!od.has(j)&&Math.hypot(p[j][0]-p[c[k]][0],p[j][1]-p[c[k]][1])<300){od.add(j);c.push(j)}});
+   c.forEach(j=>UX.set(g[j],UN.length));UN.push({name:n,x:c.reduce((t,j)=>t+p[j][0],0)/c.length,y:c.reduce((t,j)=>t+p[j][1],0)/c.length})})});
+ CEL.forEach(o=>{o.u=UN.length;UN.push({name:[...o.n].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,2).map(q=>q[0]).join(', '),x:o.x,y:o.y,dal:1})});
+ /* im dalej za miastem, tym mocniej ściśnięte odległości (promieniście od środka – kolejność i połączenia ulic bez zmian): kilka stacji kolei 30–60 km dalej
+    zmniejszało całe miasto do małej plamy w środku rysunku */
+ const med=a=>a.sort((x,y)=>x-y)[a.length>>1],mx=med(UN.map(u=>u.x)),my=med(UN.map(u=>u.y)),od=UN.map(u=>Math.hypot(u.x-mx,u.y-my)).sort((x,y)=>x-y),R0=od[Math.floor((od.length-1)*.85)]||1,FR=.22*R0;
+ const rm=v=>Math.round(v*10)/10,sh=p=>{const x=p[0]-mx,y=p[1]-my,d=Math.hypot(x,y),k=d>R0?(R0+FR*Math.log(1+(d-R0)/FR))/d:1;return[rm(x*k),rm(y*k)]};UN.forEach(u=>{[u.x,u.y]=sh([u.x,u.y])});
+ const lines=[],ids=[],gl=new Map(),PAS=new Map();
+ RUN.forEach(({r,k,s,g,e0,e1})=>{const st=[];if(e0)st.push([e0.u,UN[e0.u].x,UN[e0.u].y]);s.forEach(x=>{const u=UX.get(x);if(!st.length||st[st.length-1][0]!==u)st.push([u,...sh(P(x))])});if(e1)st.push([e1.u,UN[e1.u].x,UN[e1.u].y]);if(st.length<2)return;
+   const b=gl.has(r.id);if(b){const A=gl.get(r.id);if(!st.some(q=>!A.u.has(q[0])))return}   /* (drugi kierunek tylko, gdy obsługuje przystanki spoza pierwszego) */
+   const li=lines.length,g0=b?gl.get(r.id).li:li,sz=set!=='nocne'&&!szyny(r)&&!r.f;if(!b)gl.set(r.id,{li,u:new Set(st.map(q=>q[0]))});
+   /* pas linii: rzadkie autobusy razem (szary), linie nocne razem, linie jednego koloru z pliku przewoźnika razem (jak na mapie), rzadka kolej bez koloru razem; pozostałe – każda swój */
+   const wsp=set==='nocne'?'noc':sz?'szary':isRail(r)&&!r.k&&!r.f?'kolej':r.k?'k'+r.k:'';let pas=g0;if(wsp){if(!PAS.has(wsp))PAS.set(wsp,li);pas=PAS.get(wsp)}
+   const n=String(r.n).length,okr=r.t==='tram'||isRail(r)||r.nt;
+   lines.push({g:pas,g0,w:sz?7:8,num:String(r.n),color:wsp||'l'+g0,bw:n>3?12+7*n:okr&&n>2?26+7*(n-2):26,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id)});
+ if(!lines.some(l=>l.st.length>1))return null;
+ return{ids,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y})),cw:CW}}}
+/* otoczka wypukła i odległość punktu od niej (0 w środku) */
+function otoczka(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const x=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),pol=q=>{const h=[];for(const c of q){while(h.length>1&&x(h[h.length-2],h[h.length-1],c)<=0)h.pop();h.push(c)}h.pop();return h};return[...pol(p),...pol([...p].reverse())]}
+function odH(H,q){let m=1e18,wew=true;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;if(dx*(q[1]-a[1])-dy*(q[0]-a[0])<0)wew=false;const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l));m=Math.min(m,Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy))}return wew?0:m}
+
+/* wynik rdzenia → zwarty zapis: box, L – linie [id, grubość, przebieg w dziesiątych jednostki, przyrosty], S – przystanki, N – numery na liniach */
+export function zapis(R,w){const f1=v=>Math.round(v*10)/10,lu=w.D.lines.map(l=>new Set(l.st.map(q=>q[0]))),un=new Map();w.D.units.forEach((u,i)=>(un.get(u.name)||un.set(u.name,[]).get(u.name)).push(i));
+ const L=R.lines.map((p,i)=>p?[w.ids[i],p.w,sciezka(p.d)]:[w.ids[i],0,'']);
+ const S=R.stops.map(q=>{let u=-1;for(const n of [q.n,...q.n.split(' / ')]){const c=(un.get(n)||[]).filter(i=>q.ls.some(l=>lu[l].has(i)));if(c.length){u=c[0];break}}
+   const z=w.uz[u]||{},o={n:q.n,l:q.ls,b:q.S.map(b=>b.flat().map(f1)),r:f1(q.r),t:[q.L.an==='start'?0:q.L.an==='end'?2:1,f1(q.L.x),f1(q.L.y),q.L.rot,q.L.fs,q.L.tl]};
+   if(z.id)o.id=z.id;if(z.dal)o.d=1;if(q.T)o.T=1;if(q.od!=null)o.od=Math.round(q.od*100)/100;if(q.bg.length)o.g=q.bg.map(b=>[b.g,b.w,f1(b.x),f1(b.y)]);return o});
+ return{box:R.box.map(Math.round),L,S,N:R.nums.map(e=>e.map(b=>[b.g,b.w,f1(b.x),f1(b.y)]))}}
+/* „M x yL x yA r r 0 0 s x y” → „M..l..a..” z przyrostami w dziesiątych (bez narastania zaokrągleń) – plik o ok. 40 % mniejszy */
+function sciezka(d){const t=d.match(/[MLA]|-?[\d.]+/g)||[];let o='',px=0,py=0,i=0,c='';const j=(a,b)=>o&&!/[a-zA-Z]$/.test(o)&&b>=0?' '+b:''+b;
+ while(i<t.length){if(/[MLA]/.test(t[i]))c=t[i++];let r=0,s=0;if(c==='A'){r=Math.round(+t[i]*10);s=+t[i+4];i+=5}const x=Math.round(+t[i]*10),y=Math.round(+t[i+1]*10);i+=2;
+  if(c==='M')o+='M'+x+' '+y;else if(x!==px||y!==py)o+=c==='A'?'a'+r+' '+r+' 0 0 '+s+' '+(x-px)+' '+(y-py):'l'+(x-px)+(y-py<0?'':' ')+(y-py);px=x;py=y}return o}
+
+/* zestawy miasta: kolej, tramwaje, trolejbusy (gdy są przynajmniej 3 linie) · wszystkie linie dzienne (w największych miastach – linie częste) · linie nocne */
+const DUZE=2100;
+export function zestawy(I,miasto){const L=I.routes.filter(r=>(r.c||[]).includes(miasto)||miasto==='all'&&(r.c||[]).some(c=>TRI.includes(c))),o=[];
+ const nd=new Set();L.forEach(r=>{if(ZEST.dzienne.f(r))(r.sn||[]).forEach(n=>nd.add(n))});
+ if(L.filter(ZEST.szyny.f).length>=3&&L.some(r=>ZEST.szyny.f(r)&&!daleka(r)))o.push('szyny');if(L.some(ZEST.dzienne.f))o.push(nd.size>DUZE?'czeste':'dzienne');if(L.some(ZEST.nocne.f))o.push('nocne');return o}
+
+if(isMainThread&&process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){await glowny()}
+async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M={};fs.readdirSync(DATA).filter(f=>/^map(_\w+)?\.json$/.test(f)).forEach(f=>Object.assign(M,js(path.join(DATA,f)).routes));
+ const CW=js(path.join(TU,'reczne/schemat_litery.json')),RD=crypto.createHash('sha1').update(rdzen().kod+zapis+sciezka).digest('hex').slice(0,10);
+ const mia=[...new Set(I.routes.flatMap(r=>r.c||[]))].filter(c=>c!=='nm'&&c!=='oth').sort();mia.push('all');const wyb=POZ[1]?new Set(POZ[1].split(',')):null;
+ fs.mkdirSync(OUT,{recursive:true});const FO=path.join(OUT,'odcisk.json');let OD={};try{OD=js(FO)}catch(e){}
+ const JOB=[],SP={};
+ for(const c of mia){SP[c]=[];for(const z of zestawy(I,c)){let w=null;try{w=wejscie(I,M,CW,c,z)}catch(e){console.log(`schemat ${c} ${z}: ${e&&e.stack||e}`)}if(!w)continue;SP[c].push(z);const k=c+'_'+z;
+   /* odcisk: sama sieć (linie, przystanki, przebiegi co ok. 50 m) – drobna różnica położeń nie liczy schematu od nowa */
+   const hs=crypto.createHash('sha1').update(JSON.stringify([w.ids,w.D.lines.map(l=>[l.g,l.g0,l.num,l.w,l.st.map(q=>q[0]),l.pts.length>1?przeb(l.pts):0]),w.D.units.map(u=>[u.name,Math.round(u.x/50),Math.round(u.y/50)])])).digest('hex').slice(0,16);
+   if(wyb&&!wyb.has(c)&&!wyb.has(k))continue;const old=OD[k];if(!OPT.wszystko&&old&&old.h===hs&&old.r===RD&&fs.existsSync(path.join(OUT,k+'.json')))continue;
+   JOB.push({k,w,hs,nowy:!old||!fs.existsSync(path.join(OUT,k+'.json')),n:w.D.units.length})}}
+ const spisz=()=>{
+  /* spis dla strony: które zestawy ma miasto (tylko istniejące pliki); pliki po usuniętych miastach znikają */
+   const spis={};for(const c of mia){const z=SP[c].filter(z=>fs.existsSync(path.join(OUT,c+'_'+z+'.json')));if(z.length)spis[c]=z}
+   const wer={};for(const f of fs.readdirSync(OUT)){const k=f.replace(/\.json$/,'');if(k==='odcisk'||k==='spis')continue;const j=k.lastIndexOf('_');if(!(spis[k.slice(0,j)]||[]).includes(k.slice(j+1))){fs.unlinkSync(path.join(OUT,f));delete OD[k]}else wer[k]=crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT,f))).digest('hex').slice(0,8)}
+   fs.writeFileSync(FO,JSON.stringify(Object.fromEntries(Object.entries(OD).sort()),null,0).replace(/\},/g,'},\n'));fs.writeFileSync(path.join(OUT,'spis.json'),JSON.stringify({m:spis,w:wer}));};   /* (po każdym schemacie – przerwane budowanie nie liczy gotowych od nowa) */
+ /* najpierw brakujące, potem zmienione; małe przed dużymi */
+ JOB.sort((a,b)=>b.nowy-a.nowy||a.n-b.n);const lim=(+OPT.limit||0)*1000,nW=Math.max(1,Math.min(+OPT.watki||3,os.cpus().length));let i=0,zr=0,bl=0;
+ await Promise.all(Array.from({length:Math.min(nW,JOB.length)},()=>new Promise(done=>{let W=null,cur=null,tm=0;
+  const start=()=>{W=new Worker(fileURLToPath(import.meta.url));W.on('message',m=>{clearTimeout(tm);const J=cur;if(m.err||!m.R){bl++;console.log(`schemat ${J.k}: ${m.err||'pusty'}`)}
+     else{const o=zapis(m.R,J.w),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}`)}next()});
+    W.on('error',e=>{clearTimeout(tm);bl++;console.log(`schemat ${cur&&cur.k}: ${e}`);start();next()})};
+  const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];tm=setTimeout(()=>{bl++;console.log(`schemat ${cur.k}: przerwany po 5 min`);W.removeAllListeners();W.terminate();start();next()},300000);W.postMessage({i:cur.k,D:cur.w.D})};
+  start();next()})));
+ spisz();
+ console.log(`schematy: policzone ${zr}, błędy ${bl}, na następne budowanie ${JOB.length-i}, razem ${Math.round((Date.now()-t0)/1000)} s`)}
+function przeb(p){const o=[];let a=null;p.forEach((q,i)=>{if(!a||i===p.length-1||Math.hypot(q[0]-a[0],q[1]-a[1])>150){o.push(Math.round(q[0]/50),Math.round(q[1]/50));a=q}});return o}

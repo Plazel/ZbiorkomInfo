@@ -3177,35 +3177,6 @@ try:
 except Exception as e:
     print('Sieć piesza: nie udało się (%s), zostaje poprzednia' % e)
 
-# ---------------- schematic diagram (needs the LOOM tools, see schematic.py) ----------------
-# only the areas whose routes changed are drawn again (a full diagram takes long); the routes each diagram was drawn from
-# are remembered as a fingerprint in data/schema_sig.json
-try:
-    import schematic, hashlib
-    _ix = json.load(open(OUT + '/index.json', encoding='utf-8'))
-    _sig_path = OUT + '/schema_sig.json'
-    _old = json.load(open(_sig_path, encoding='utf-8')) if os.path.exists(_sig_path) else {}
-    _new = {}
-    for _a, _pred, _ in schematic.AREAS:
-        h = hashlib.sha1()
-        for r in sorted((r for r in _ix['routes'] if _pred(r)), key=lambda r: r['id']):
-            fp = OUT + '/r/' + r['id'] + '.json'
-            if not os.path.exists(fp): continue
-            d = json.load(open(fp, encoding='utf-8'))
-            # the streets a line takes (pairs of consecutive stops), not its trips: a new timetable alone draws nothing again
-            edges = sorted({(_ix['stops'][dd['stops'][a][0]][0], _ix['stops'][dd['stops'][b][0]][0]) for dd in d['dirs'] for p in dd['pats'] for a, b in zip(p, p[1:])})
-            h.update(json.dumps([r['id'], r['n'], r['t'], bool(r.get('f')), bool(r.get('nt')), edges], ensure_ascii=False).encode())
-        _new[_a] = h.hexdigest()
-    _todo = [a for a in _new if _old.get(a) != _new[a] or not os.path.exists(OUT + '/schema_' + a + '.json')]
-    if '--schematy' in sys.argv: _todo = list(_new)   # force all
-    if not _todo: print('Schemat oktylinearny: trasy bez zmian, zostają poprzednie schematy')
-    else:
-        print('Schemat oktylinearny: do przeliczenia', ', '.join(_todo))
-        _done = schematic.build_all(OUT, log=print, areas=_todo) or []
-        _old.update({a: _new[a] for a in _done}); json.dump(_old, open(_sig_path, 'w'))
-except Exception as e:
-    print('Schemat oktylinearny: pominięty (%s)' % e)
-
 # ---------------- the route files of the big cities: several routes to a file (data/rp/<area>_<n>.json) ----------------
 # (kursy wczorajszego dnia rozkładowego, które po północy jeszcze jadą – w plikach przewoźników już ich nie ma; linie z poprzednich danych bez zmian)
 print('Kursy po północy z poprzedniego dnia: linie %d, kursy %d, bez miejsca w liście przystanków %d' % zapas.wczoraj(PREV, OUT + '/r', (TODAY - datetime.timedelta(days=1)).strftime('%Y%m%d')))
@@ -3268,6 +3239,19 @@ try:
     import objazdy_dane; objazdy_dane.build(OUT)
 except Exception as e: print('Objazdy: pominięto (%s)' % e)
 
+# ---------------- schematy sieci na mapę (przycisk „Schemat”): schematy.mjs liczy je rdzeniem schematów z NetworkMakera ----------------
+# (na końcu – po ostatecznych nazwach przystanków; liczone od nowa tylko te, w których zmieniła się sieć – data/schemat/odcisk.json; czas ograniczony, reszta przy następnym budowaniu, do tego czasu poprzednie)
+def schematy(limit=600):
+    import subprocess
+    r = subprocess.run(['node', os.path.join(HERE, 'schematy.mjs'), OUT, '--limit=%d' % limit, '--watki=%d' % max(1, min(4, os.cpu_count() or 1))] + (['--wszystko'] if '--schematy' in sys.argv else []),
+                       capture_output=True, text=True, timeout=limit + 600)
+    print(r.stdout.strip() or 'Schematy: brak wyniku')
+    if r.returncode: raise RuntimeError(r.stderr.strip()[-600:] or 'kod %d' % r.returncode)
+try:
+    schematy()
+except Exception as e:
+    print('Schematy: nie udało się (%s), zostają poprzednie' % e)
+
 # ---------------- optional: single-file page with the data built in ----------------
 if EMBED:
     page = open(os.path.join(HERE, 'index.html'), encoding='utf-8').read()
@@ -3281,7 +3265,6 @@ if EMBED:
                # Poznań, Kraków, Warszawa: network maps and packed route files
                'maps': {a: json.load(open(OUT + '/map_' + a + '.json', encoding='utf-8')) for a in ('poz', 'krk', 'waw', 'wej', 'ldz', 'fl', 'prg', 'ber', 'ham', 'wro', 'lub', 'bts', 'gzm') + XAREAS if os.path.exists(OUT + '/map_' + a + '.json')},
                'rp': {f[:-5]: json.load(open(OUT + '/rp/' + f, encoding='utf-8')) for f in os.listdir(OUT + '/rp')} if os.path.isdir(OUT + '/rp') else {},
-               'schema': {f[7:-5]: json.load(open(OUT + '/' + f, encoding='utf-8')) for f in sorted(os.listdir(OUT)) if f.startswith('schema_') and f.endswith('.json')} or None,
                'r': {f[:-5]: json.load(open(OUT + '/r/' + f, encoding='utf-8')) for f in os.listdir(OUT + '/r')},
                # brigade timetables (Rozkłady brygad)
                'bg': {f[:-5]: json.load(open(OUT + '/bg/' + f, encoding='utf-8')) for f in os.listdir(OUT + '/bg')} if os.path.isdir(OUT + '/bg') else {}}

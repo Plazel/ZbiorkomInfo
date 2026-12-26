@@ -674,7 +674,7 @@
 - **Kolej i linie regionalne/prywatne poza miastem** (`mapCropSync`/`cropRoute`/`mapCropMarks`, kategorie: `t==='rail'`, cat reg/xb/priv): przy jednym
   mieście (nie Trójmiasto, nie NM) przystanki i przebieg do 2 stacji poza obszarem miasta (`IDX.stops[id][4]`), przebieg ~25 % odcinka dalej (1–4 j.),
   strzałka + nazwa stacji końcowej. Dane pełne w `M._full`, przycięte w `M._cc[miasto]`; linia zaznaczona jawnie (w `MAP.hl` bez `MAP.stopHL`) –
-  w całości (applyHL → drawMap przy zmianie). Schemat wyłączony (SCHEMA_OFF) – przycinanie go nie obejmuje. Krynica: część przystanków Nowego Sącza
+  w całości (applyHL → drawMap przy zmianie). Schemat (przełącznik na mapie) ma własne przycinanie (schematy.mjs, wpis 26.12.2026). Krynica: część przystanków Nowego Sącza
   linii RX1 ma w danych obszar `km` (zostają widoczne) – błąd oznaczenia obszaru w danych. Linie R3/R5/R31/RE31 Trójmiasta mają w danych przystanki
   z całej Polski (Modlin, Opole, Rawa Ruska) – błąd scalania plików kolejowych.
 - **NetworkMaker – zaznaczona linia**: przyciski w karcie `.card.sel` (ikony, kierunki, warianty) z tłem karty, nie białe.
@@ -1282,3 +1282,13 @@
   liczenie dłuższe tylko przy 80 i 158 liniach (o ok. 7 i 18 s). Znane ograniczenie: zostają krótkie styki w największych węzłach (Galeria Bałtycka przy 158 liniach naraz) – wynikają z samego przebiegu linii.
   Test: t/nm/nalozenia.js (V=8 – miejsca, HTML=stara wersja; do ok. 60 w sieci 10 linii, ok. 250 przy 30), potem napisy.js (`niespójne` ≤ ok. 14 %), schmiar.js, schbrzeg.js i obejrzeć rysunek. edycja.js i dzial.js wymagają dużego projektu (t/nm/projekt.py) – na małym zgłaszają błędy także
   w starej wersji.
+- **Mapa – przełącznik „Schemat” (wymaganie 26.12.2026; `smToggle`, moduł `SM`/`sm…` w index.html, schematy.mjs)**: przycisk `[data-mv=schema]` tuż przed „Pojazdy”. Włączenie chowa pojazdy i podkład, a w ich miejscu rysuje schemat sieci; wyłączenie wraca do tego samego
+  widoku mapy i włącza pojazdy tylko, gdy były włączone (`zi.mapVehS`, także po odświeżeniu strony); „Pojazdy” dotknięte na schemacie = mapa z pojazdami. Mapa zostaje na ekranie do wczytania schematu, a gdy pliku nie ma – zostaje razem z pojazdami i jest komunikat.
+  - Dane: `node schematy.mjs data [miasto|miasto_zestaw,…] [--limit=s] [--watki=n] [--wszystko]` liczy układ rdzeniem `schCore` wyciętym z NetworkMakera (jeden algorytm dla obu miejsc – poprawka w `schCore` przelicza schematy sama) → data/schemat/<miasto>_<zestaw>.json
+    i spis.json. Zestawy: `szyny` · `dzienne` albo `czeste` (ponad 2100 nazw przystanków: Warszawa, Berlin, Praga, Hamburg, GZM) · `nocne`. Woła go build.py na końcu, po ostatecznych nazwach przystanków; liczone tylko schematy, w których zmieniła się sieć (odcisk.json),
+    najwyżej 10 min, reszta przy następnym budowaniu. Dawne schematy (LOOM, schematic.py, schemat2.py, data/schema_*.json) nieużywane. Pełne liczenie: 81 schematów, ok. 13 min na 3 wątkach.
+  - PUŁAPKI: (1) dalekie stacje kolei ściskały miasto do plamki – kolej i linie regionalne kończą się za obrysem linii miejskich strzałką z nazwą krańca (`dal`), a odległości od środka są ściskane; (2) szerokość wiązki: rzadkie autobusy i linie nocne to jeden wspólny pas,
+    inaczej 30 szarych linii obok siebie; podział na pasy jest w DWÓCH miejscach (`wejscie` w schematy.mjs i `smLane` w index.html); (3) rysowany na `#mapBase` w jednostkach schematu – `MAP.vb`/`MAP.base` należą wtedy do schematu, więc wszystko, co liczy położenie geograficzne
+    (pojazdy, przystanki, „moje położenie”), musi sprawdzić `MAP.view`; położenia obu widoków w `MAP.vbs`; (4) każdy kawałek linii jako osobna podścieżka (`moveTo`) miał własne zaokrąglone końce – rysowanie 2× wolniejsze; (5) `MAP.vb=null` do wczytania pliku = wyjątki w gestach.
+  - Okienko przystanku na telefonie pokazywało jeden odjazd, gdy dane były już w pamięci (`mpFit` mierzył wiersze w trakcie wsuwania się panelu) – położenia liczyć względem panelu, nie ekranu. Dotyczyło też zwykłej mapy.
+  Test: t/schematmapa.js (V=kom|tel, C=, TH=dark, LANG_=, SZ=360; „niezaliczone: 0”), t/zoom/zschem.js (płynność, CPU=4), po zmianie schCore także obejrzeć kilka miast.
