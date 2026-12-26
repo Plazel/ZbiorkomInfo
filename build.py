@@ -1552,7 +1552,9 @@ KR_LINES = {   # route_id (z kolej_zb.py) -> line id, number, operator, colour
     # (oznaczenia linii z rozkładu od 13.12.2026, jak w plikach przewoźników: K7, K7P, K71; PKP Intercity – P30;
     #  wahadło Nowy Sącz – Marcinkowice w pliku Polregio bez oznaczenia („REG”) – K46, jak w obecnym rozkładzie (Koleo);
     #  wcześniej wszystkie pociągi Polregio były jedną linią K7, a Koleje Małopolskie (K7P, K71) pomijane)
-    'IC_IC': ('kIC', 'P30', 'PKP Intercity', '#f28c00'), 'IC_TLK': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),
+    'IC_IC': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),
+    # (TLK z numerem linii w nazwie pociągu – „Wit Stwosz (P30)” – to P30, patrz kr_line; „Karpaty” numeru nie ma – osobna linia TLK)
+    'IC_TLK': ('kTLK', 'TLK', 'PKP Intercity', '#8505a3'),
     'IC': ('kIC', 'P30', 'PKP Intercity', '#f28c00'),   # (od 13.12.2026 część pociągów IC do Krynicy w pliku przewoźnika bez kategorii – trasa „IC”)
     'PR_K7': ('kPR', 'K7', 'POLREGIO', '#d7141a'),
     'PR_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#d7141a'), 'KML_K7P': ('kK7P', 'K7P', 'POLREGIO, Koleje Małopolskie', '#d7141a'),
@@ -1562,7 +1564,7 @@ KR_LINES = {   # route_id (z kolej_zb.py) -> line id, number, operator, colour
     # (Muszyna – Plaveč – Poprad-Tatry, z ZSSK; sezonowo w soboty i niedziele – kursy i dni z pliku Kolei Małopolskich, linia M7; poza sezonem jej w pliku nie ma)
     'KML_M7': ('kBE', 'Beliansky Expres', 'Koleje Małopolskie', '#436915'),
 }
-kr_line = lambda t: KR_LINES.get(t['route_id'])
+kr_line = lambda t: KR_LINES['IC_IC' if t['route_id'] == 'IC_TLK' and '(P30)' in (t.get('trip_short_name') or '') else t['route_id']] if t['route_id'] in KR_LINES else None
 NS_BOX = (49.3, 50.1, 20.2, 21.6)   # (pociągi przez Nowy Sącz poza korytarzem Krynica – Kraków: Jasło, Marcinkowice – w tym obszarze)
 try:
     kr_station = next(s for s, r in rstops.items() if r['stop_name'] == 'Krynica-Zdrój')
