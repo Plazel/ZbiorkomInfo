@@ -1,4 +1,4 @@
-// Przycisk „Opcje łączeń”: pod nagłówkiem „Łączenia linii”, przy lewej krawędzi strony (= tytuł „Rozkłady jazdy”), szara ramka, okno się otwiera.
+// Przycisk „Opcje łączeń”: pod nagłówkiem „Łączenia linii”, przy lewej krawędzi strony (= lista linii), szara ramka, okno się otwiera.
 const {chromium}=require('playwright');const OUT=process.env.OUT||'/tmp/t';
 (async()=>{const b=await chromium.launch();let bad=0;const J=[];
 for(const [w,h] of [[1440,900],[820,1100],[360,740],[390,844]])for(const th of ['light','dark'])for(const lg of (th=='light'?['pl','de','nl','no']:['pl']))J.push(async()=>{
@@ -9,7 +9,7 @@ for(const [w,h] of [[1440,900],[820,1100],[360,740],[390,844]])for(const th of [
  await p.waitForSelector('#coBtn',{state:'attached',timeout:60000});await p.waitForFunction(()=>!document.documentElement.classList.contains('booting'));await p.waitForTimeout(1500);
  await p.$eval('#combo',e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(300);
  const r=await p.evaluate(()=>{const R=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(x=>+x.toFixed(1))};const s=getComputedStyle(coBtn);
-  return {btn:R('#coBtn'),h2:R('#combo .shead h2'),shead:R('#combo .shead'),sec:R('#combo'),gr:R('#groups'),h1:R('.boardH'),chips:R('#board .chips'),fl:(()=>{const g=document.createRange();g.selectNodeContents(document.querySelector('#combo .shead h2'));const q=g.getClientRects()[0];return (q.top+q.bottom)/2})(),bw:s.borderTopWidth,bc:s.borderTopColor,rad:s.borderRadius,txt:coBtn.textContent,over:document.documentElement.scrollWidth-innerWidth}});
+  return {btn:R('#coBtn'),h2:R('#combo .shead h2'),shead:R('#combo .shead'),sec:R('#combo'),gr:R('#groups'),h1:R('#board'),chips:R('#board .chips'),fl:(()=>{const g=document.createRange();g.selectNodeContents(document.querySelector('#combo .shead h2'));const q=g.getClientRects()[0];return (q.top+q.bottom)/2})(),bw:s.borderTopWidth,bc:s.borderTopColor,rad:s.borderRadius,txt:coBtn.textContent,over:document.documentElement.scrollWidth-innerWidth}});
  await (await p.$('#combo')).screenshot({path:`${OUT}/cobtn_${w}_${th}_${lg}.png`});
  await p.click('#coBtn');const dl=await p.evaluate(()=>!!document.querySelector('.coBox'));
  const hid=await p.evaluate(()=>{document.documentElement.classList.add('co-combo');const a=groups.getBoundingClientRect().top-combo.getBoundingClientRect().top;return [a,coBtn.offsetWidth]});const ok=hid[1]===0&&(w<761||Math.abs(hid[0]-15)<=1)&&r.btn[0]===r.h1[0]&&r.btn[1]>=r.h2[3]&&r.gr[0]===r.chips[0]&&(w>760?r.btn[2]<=r.gr[0]-10&&Math.abs(r.gr[1]-r.sec[1]-15)<=1:r.gr[1]>=r.btn[3])&&!/, 0\)/.test(r.bc)&&r.btn[2]<=w&&dl&&!err.length&&r.over<=0;if(!ok)bad++;

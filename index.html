@@ -186,7 +186,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
 
 .section{display:grid;grid-template-columns:150px 1fr;gap:6px 18px;padding-block:14px;border-top:1px solid var(--line)}@media (min-width:761px){.section{grid-template-columns:128px 1fr;column-gap:14px}.section>.shead{padding-left:16px}}
-.section.first{border-top:0}
+.section.first{border-top:0}#board:first-child>.section.first{padding-top:0}
 .shead{display:flex;flex-direction:column;gap:8px}
 .shead h2{font-family:var(--font-display);font-weight:500;font-size:1rem;margin:0}
 .shead svg{width:54px;height:54px;color:var(--fg);opacity:.85}
@@ -3302,8 +3302,7 @@ function comboEx(){let g=null;try{const A=autoGroups();const all=[...(A.tr||[]),
   return g&&g.length>1?g.join('+'):'3+6+7'}
 function renderBoard(){
   document.title='ZbiorkomInfo – '+CITIES[city][0];if(typeof setBrand==='function')setBrand();
-  app.innerHTML=`${annBoxes(city)}<h1 class="boardH">Rozkłady jazdy ${esc(CITIES[city][1])}</h1>
-  <div id="board"></div>
+  app.innerHTML=`${annBoxes(city)}<div id="board" role="region" aria-label="Rozkłady jazdy ${esc(CITIES[city][1])}"></div>
   <section class="section" id="combo"><div class="shead">${comboHeadIcon()}<div><h2>Łączenia linii</h2></div></div>
   <div class="comboOpt"><button class="btn" id="coBtn" type="button">Opcje łączeń</button></div>
   <div class="groups" id="groups"></div></section>`;
@@ -9528,7 +9527,7 @@ async function cityPick(c){if(!CITIES[c]||!IDX)return;const err=()=>!!document.q
     if(ok)return setCity(c);
     /* (dane miasta dopiero się pobierają – nazwa i strona od razu, zamiast czekania bez żadnej zmiany na ekranie) */
     cityClear();if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);document.getElementById('cityName').textContent=CITIES[c][0];
-    app.innerHTML=`<h1 class="boardH">Rozkłady jazdy ${esc(CITIES[c][1])}</h1><p class="loading">${esc(trS('Trwa wczytywanie rozkładów'))}</p>`;TT_SC=[0,0];ttShow();scrollTo(0,0);document.body.scrollTop=0;navReset()},{cap:320});
+    app.innerHTML=`<p class="loading">${esc(trS('Trwa wczytywanie rozkładów'))}</p>`;TT_SC=[0,0];ttShow();scrollTo(0,0);document.body.scrollTop=0;navReset()},{cap:320});
   if(ok)return;await idxArea(a);if(n!==cityPick.n)return;cityPick.w=false;
   if(idxHas(a))setCity(c);else{markCity();if(NAV_CUR==='tt'&&!location.hash)app.innerHTML=`<p class="loading err">${esc(trS('Nie udało się wczytać danych'))}</p>`}}
 function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(cityArea(c)).then(()=>{if(idxHas(cityArea(c)))setCity(c)});return}city=c;store.set('ztm.city',city);try{alertBar();if(alertCity(c))ztmAlerts().then(alertBar);gdSrcLabel()}catch(e){}if(IDX)setByName();cityClear();markCity();navReset();

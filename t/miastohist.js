@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),fs=require('fs');
 const [w,h]=(process.env.VP||'390x844').split('x').map(Number),PG=process.env.PG||'',S=new RegExp(process.env.S||'.'),png=fs.readFileSync(__dirname+'/zoom/tile.png');
 (async()=>{const b=await chromium.launch();let bad=0;
- const st=p=>p.evaluate(()=>({m:city,sek:NAV_CUR,hash:location.hash,i:history.state&&history.state._i||0,strz:!document.getElementById('gdBackTop').disabled,okna:OVL.stack.length,h1:(document.querySelector('#app h1')||{}).textContent||'',ukr:document.body.classList.contains('ovl'),url:new URL(location.href).searchParams.get('miasto'),kurs:!!RUN.d||!!GUIDE.run,zazn:MAP.hl?MAP.hl.size:0,panel:['mapModal','toolsDr','guideModal','jpModal'].filter(i=>!document.getElementById(i).hidden)}));
+ const st=p=>p.evaluate(()=>({m:city,sek:NAV_CUR,hash:location.hash,i:history.state&&history.state._i||0,strz:!document.getElementById('gdBackTop').disabled,okna:OVL.stack.length,h1:(document.querySelector('#app #board')||document.createElement('i')).getAttribute('aria-label')||'',nazwa:cityName.textContent,ukr:document.body.classList.contains('ovl'),url:new URL(location.href).searchParams.get('miasto'),kurs:!!RUN.d||!!GUIDE.run,zazn:MAP.hl?MAP.hl.size:0,panel:['mapModal','toolsDr','guideModal','jpModal'].filter(i=>!document.getElementById(i).hidden)}));
  const nav=(p,n)=>p.evaluate(n=>document.querySelector(`[data-nav=${n}]`).click(),n);
  const pick=async(p,c)=>{await p.evaluate(()=>document.getElementById('cityBtn').click());await p.waitForTimeout(350);await p.evaluate(c=>document.querySelector(`#cityMenu [data-city=${c}]`).click(),c)};
  const run=async(name,prep,o={})=>{if(!S.test(name))return;const c=await b.newContext({viewport:{width:w,height:h},hasTouch:w<700,isMobile:w<700,timezoneId:'Europe/Warsaw',geolocation:o.geo,permissions:o.geo?['geolocation']:[]});
@@ -35,6 +35,6 @@ const [w,h]=(process.env.VP||'390x844').split('x').map(Number),PG=process.env.PG
  await run('msip',async p=>{await nav(p,'guide');await p.waitForTimeout(900)});
  await run('odjazdy-menu',async p=>{await nav(p,'dep');await p.waitForTimeout(700)});
  await run('odjazdy-komunikat',async p=>{await p.evaluate(()=>{location.hash='#l2'});await p.waitForTimeout(600);await nav(p,'dep');await p.waitForFunction(()=>DEP.st&&(DEP.st.k||DEP.st)==='ask'||/innym mieście/.test(depEl().textContent),null,{timeout:12000})},{geo:{latitude:53.1235,longitude:18.0084},sek:'dep',wait:3000,self:async p=>{await p.evaluate(()=>[...depEl().querySelectorAll('button')].find(b=>b.textContent.trim()==='Tak').click())}});
- await run('powolne-dane',async p=>{await p.evaluate(()=>{location.hash='#l2'});await p.waitForTimeout(600)},{slow:1500,mid:400,wait:2600,check:async(p,m)=>/Bydgoszcz/.test(m.h1)&&m.sek==='tt'&&!m.strz?[]:['w trakcie wczytywania: '+JSON.stringify(m)]});
+ await run('powolne-dane',async p=>{await p.evaluate(()=>{location.hash='#l2'});await p.waitForTimeout(600)},{slow:1500,mid:400,wait:2600,check:async(p,m)=>/Bydgoszcz/.test(m.nazwa)&&m.sek==='tt'&&!m.strz?[]:['w trakcie wczytywania: '+JSON.stringify(m)]});
  await run('brak-danych',async p=>{await p.evaluate(()=>{location.hash='#l2'});await p.waitForTimeout(600)},{fail:true,to:'byd',wait:1500,check:async p=>[]});
  await b.close();console.log('bad',bad)})();
