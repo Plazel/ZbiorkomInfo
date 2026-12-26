@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,timezoneId:'Europe/Warsaw',serviceWorkers:'block'});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  for(const h of (process.env.H||'#mapa,#odjazdy,').split(',')){
- await p.goto('http://localhost:8765/?miasto=gda'+h);await p.waitForTimeout(4000);
+ await p.goto('about:blank');await p.goto('http://localhost:8765/?miasto=gda'+h);await p.waitForTimeout(4000);
  await p.tap('#topMore');await p.waitForTimeout(400);
  const st=await p.evaluate(()=>{const b=document.getElementById('setBtn'),r=b.getBoundingClientRect();return {vis:!!b.offsetParent,r:[r.x,r.y,r.width,r.height].map(Math.round),menu:!document.getElementById('topMoreMenu').hidden}});
  await p.tap('#setBtn').catch(e=>console.log('tap err',e.message.split('\n')[0]));await p.waitForTimeout(600);
