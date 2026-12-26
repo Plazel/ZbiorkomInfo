@@ -518,8 +518,6 @@ html.flat .mlMode.vbtns,.mlMode.vbtns{border:0!important;gap:2px;background:none
 #mapStops,#mapVehC{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;will-change:transform}
 #mapBase{position:absolute;inset:-25%;width:150%;height:150%;pointer-events:none;transform-origin:50% 50%;will-change:transform}
 .mapArea.osm{background:var(--bm-land)}
-.mapAttr{position:absolute;right:max(8px, env(safe-area-inset-right, 0px));bottom:8px;margin:0;font-size:.72rem;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:4px;opacity:.9}
-.mapAttr a{color:inherit}
 .mapViews button{padding:6px 12px}
 #mapSvg:active{cursor:grabbing}
 #mapSvg polyline{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:1;cursor:pointer}
@@ -1102,7 +1100,7 @@ svg .fl{fill:transparent}svg .fd{fill:currentColor}:root[data-theme="dark"] svg 
 @media (max-width:760px){.depModal{left:0;bottom:60px}.depGrid{grid-template-columns:1fr}.depPanels{grid-template-columns:1fr}}
 /* square corners on every field, button and panel (line badges keep their shapes) */
 .btn,.plus,.seg,.vbtns,#cityBtn,.cityMenu,.cmg button,.setPanel,.ac,.ac button,
-.mapZoom button,.mapVar,.mapAttr,.glink,.draft,.notes p.click,.sw-depot .track,.sw-depot .track::after,.group .x,select,input,textarea,.wksel,.crumb,
+.mapZoom button,.mapVar,.glink,.draft,.notes p.click,.sw-depot .track,.sw-depot .track::after,.group .x,select,input,textarea,.wksel,.crumb,
 .expPanel,.ps .psr,.mins span.hl,.mins .nx,.mins span.sel,.sw,
 .jpPt,.jpDot,.jpIcon,.jpSwap,.jpGo,.jpOpt,.jpSum,.jpBadge,.jpPick,.jpZoom,.jpZoom button,.jpAc,.jpWhen select,.jpWhen input,.tdLines,.tdStat,.tdMsg,.tdIn,.tdF select,.tdF input,.bgItem,.bgSum,.gsList{border-radius:0!important}
 .expFmt input[type=radio]{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1.5px solid var(--fg);border-radius:0;background:var(--bg);display:inline-grid;place-items:center;cursor:pointer;flex:none}
@@ -1564,7 +1562,6 @@ button.gnRow{cursor:default}button.gnRow.pick{cursor:pointer}
 .jpMap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;transform-origin:50% 50%;will-change:transform}
 .jpPick{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:.82rem;box-shadow:0 2px 10px rgba(0,0,0,.1)}
 .jpZoom{z-index:2}
-.mapAttr.jpAttr2{bottom:8px!important;z-index:2}
 .jpSet{display:flex;flex-direction:column;gap:6px;font-size:.88rem}.jpSet b{font-size:.78rem;color:var(--muted);font-weight:500;margin-top:4px}
 .jpSet label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .jpSet input[type=radio]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:2px solid var(--muted);border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;background:var(--bg)}
@@ -1620,7 +1617,6 @@ button.gnRow{cursor:default}button.gnRow.pick{cursor:pointer}
   .mapModal.mlOpen #mlTog{left:0;right:0;bottom:auto;top:auto;box-shadow:none;border:0;border-bottom:1px solid var(--line);justify-content:space-between}
   .mapModal.mlOpen #mlTog{bottom:calc(58% - 44px)}
   
-  .mapAttr{bottom:12px;left:auto;max-width:calc(100% - 200px);font-size:.6rem;line-height:1.3;padding:2px 5px;text-align:right}
   .mapZoom button{width:44px;height:44px}
   .mapVar{left:8px;right:8px;top:8px;max-width:none}
   /* journey planner: a smaller map, the form right under it */
@@ -1771,12 +1767,14 @@ html:not(.secGuide) #gdFull{display:none!important}
 @keyframes rvIn{from{opacity:0;transform:scale(.72)}}
 
 /* (źródła danych mapy: jeden mały szary przycisk w prawym dolnym rogu – pod nim skąd są położenia pojazdów i czyj jest podkład; zamiast niebieskiego paska nad mapą i podpisu na mapie) */
-#mapSrcB{position:absolute;z-index:4;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;width:28px;height:28px;box-sizing:border-box;padding:0;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--muted);cursor:pointer}
-#mapSrcB[hidden],#mapSrc[hidden]{display:none}#mapSrcB::after{content:'';position:absolute;inset:-8px}#mapSrcB:hover,#mapSrcB[aria-expanded=true]{background:var(--bg)}
-#mapSrc{position:absolute;z-index:5;right:max(16px,env(safe-area-inset-right,0px));bottom:52px;width:max-content;max-width:min(320px,calc(100% - 24px));box-sizing:border-box;padding:10px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:.85rem;line-height:1.45;transition:opacity .11s ease-in,display .11s allow-discrete}#mapSrc[hidden]{opacity:0;pointer-events:none}
-#mapSrc p{margin:0}#mapSrc p[hidden]{display:none}#mapSrc p:not([hidden])+p{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}#mapSrc a{color:inherit}
+/* „Źródła danych” – każda mapa na stronie ma autorów i źródła pod szarym „i” w prawym dolnym rogu (srcBtn/srcTx), nigdy jako napis na mapie; :is(#_,…) – tyle samo ważne co reguła z id (html.flat) */
+:is(#_,.srcB){position:absolute;z-index:4;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;width:28px;height:28px;min-width:0;min-height:0;margin:0;box-sizing:border-box;padding:0;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--muted);cursor:pointer}
+:is(#_,.srcB)[hidden],:is(#_,.srcP)[hidden]{display:none}:is(#_,.srcB)::after{content:'';position:absolute;inset:-8px}:is(#_,.srcB):hover,:is(#_,.srcB)[aria-expanded=true]{background:var(--bg)}
+:is(#_,.srcP){position:absolute;z-index:5;right:max(16px,env(safe-area-inset-right,0px));bottom:52px;width:max-content;max-width:min(320px,calc(100% - 24px));max-height:calc(100% - 60px);overflow:auto;box-sizing:border-box;padding:10px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:.85rem;font-weight:400;line-height:1.45;text-align:left;transition:opacity .11s ease-in,display .11s allow-discrete}:is(#_,.srcP)[hidden]{opacity:0;pointer-events:none}
+:is(#_,.srcP) p{margin:0}:is(#_,.srcP) p[hidden]{display:none}:is(#_,.srcP) p:not([hidden])+p{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}:is(#_,.srcP) a{color:inherit}
+:is(#_,.mkMap,.admMap)>.srcB{right:8px;bottom:8px}:is(#_,.mkMap,.admMap)>.srcP{right:8px;bottom:42px;max-width:min(320px,calc(100% - 16px));max-height:calc(100% - 50px)}
 /* (telefon: nad paskiem „Linie”, a w widoku kursu nad panelem trasy) */
-@media (max-width:760px){#mapSrcB{right:max(12px,env(safe-area-inset-right,0px));bottom:52px}#mapSrc{right:max(12px,env(safe-area-inset-right,0px));bottom:88px}.mapModal.run #mapSrcB{bottom:calc(var(--rpB,42%) + 12px)}.mapModal.run #mapSrc{bottom:calc(var(--rpB,42%) + 48px)}}
+@media (max-width:760px){#jpSrcB{right:max(12px,env(safe-area-inset-right,0px));bottom:12px}#jpSrc{right:max(12px,env(safe-area-inset-right,0px));bottom:48px;max-height:calc(100% - 56px)}#mapSrcB{right:max(12px,env(safe-area-inset-right,0px));bottom:52px}#mapSrc{right:max(12px,env(safe-area-inset-right,0px));bottom:88px}.mapModal.run #mapSrcB{bottom:calc(var(--rpB,42%) + 12px)}.mapModal.run #mapSrc{bottom:calc(var(--rpB,42%) + 48px)}}
 .infoBox{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border-left:4px solid var(--fg);padding:14px 16px;margin:4px 0 18px;max-width:none}
 .infoBox svg{flex:none;margin-top:1px}.lineWarn{display:flex;gap:8px;align-items:center;flex:1 1 320px;background:#fff4c2;color:#3a2f00;border-left:4px solid #e0b100;padding:8px 12px;font-size:.88rem;line-height:1.4;align-self:center}.lineWarn a.lwItem{text-decoration:none}.lineWarn a.lwItem:hover{text-decoration:underline}.lineWarn .lwItem{display:block;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}.lineWarn .lwItem+.lwItem{margin-top:4px}.lineWarn .lwItem:hover b{text-decoration:underline}.lwItem>b{display:block}.lwTx{display:block;margin-top:2px}.aItem p{white-space:pre-line}.lineWarn .lwItem{display:block;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}.lineWarn .lwItem+.lwItem{margin-top:4px}.lineWarn .lwItem:hover b{text-decoration:underline}.aItem p{white-space:pre-line}.lineWarn svg{flex:none;margin-top:1px}
 .infoBox.warn{background:#fff4c2;border-left-color:#e0b100;color:#3a2f00}.infoBox.warn p{color:#3a2f00}
@@ -1968,7 +1966,6 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .mkWrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--gap);min-height:0}
 .mkMap{position:relative;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:0;overflow:hidden;background:var(--panel)}
 .mkMap canvas{flex:1;min-height:0;width:100%;display:block}
-.mkAttr{position:absolute;left:4px;top:4px;font-size:9px;line-height:1.5;color:var(--muted);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:0 4px;border-radius:0;pointer-events:none}
 /* the stops: the four after the next one, the next / present one (larger), the one before (grey) */
 .mkStops{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr)) minmax(0,1.45fr) minmax(0,1fr);gap:var(--gap);min-height:0;min-width:0}
 .mkStops li{min-height:0;min-width:0;display:flex}.mkStops li.none{visibility:hidden}
@@ -2029,7 +2026,6 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .dbdKb .dbdKc:hover{background:var(--hover,var(--line))}.dbdKb .dbdKs svg{width:18px;height:18px;display:block;margin:auto}.dbdKb .dbdKs[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}.dbdKb .dbdKs[aria-pressed=true] svg{color:var(--bg)!important}.dbdGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;align-items:start;border-top:1px solid var(--line);padding-top:14px}.dbdF{display:flex;flex-direction:column;gap:5px;min-width:0}.dbdF>span:first-child{font-size:.8rem;color:var(--muted)}.dbdFw{grid-column:1/-1}.dbdFl .dbdIn{width:100%}.dbdC .dbdSw{display:flex;flex-wrap:wrap;gap:4px}.dbdC .dbdSw .krSw{width:22px;height:22px;min-width:0;padding:0;font-size:.8rem}.dbdC .dbdMul{display:flex;flex-direction:column;gap:6px}.dbdRow1{display:flex;gap:18px;align-items:flex-start}.dbdRow1 .dbdFl{flex:0 0 90px}.dbdPicS .dbdNo{font-size:1rem;line-height:1;width:32px!important;height:32px!important;display:grid!important;place-items:center;box-sizing:border-box;margin:0!important}.dbdC .dbdMl{display:flex;gap:4px}.dbdC .dbdMl .dbdIn{flex:1;min-width:0;height:34px}.dbdC .dbdPl{min-width:34px;height:34px;padding:0}.dbdPicS{display:flex;flex-wrap:wrap;gap:4px}.dbdPicS button{width:40px;height:40px;padding:3px;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg);cursor:pointer}.dbdPicS button[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:-2px}.dbdPicS canvas{width:34px!important;height:auto!important}@media (min-width:1280px){#tdDbd{max-width:1400px!important;margin:0 auto}.dbdC.dbdMain{grid-template-columns:minmax(0,800px) minmax(280px,1fr);justify-content:start}}.dbdSym>button{min-width:44px;display:inline-flex;align-items:center;justify-content:center}.dbdTx{font-weight:700;font-size:.95rem;letter-spacing:.02em}@media (max-width:960px){.dbdPics{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (max-width:640px){.dbdOpen{grid-template-columns:minmax(0,1fr)}.dbdOpen canvas{grid-row:auto;width:100%}.dbdPics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-.krAttr{position:absolute;left:4px;bottom:4px;font-size:10px;color:var(--muted);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:0 4px}
 
 
 
@@ -2616,8 +2612,8 @@ html.co-combo #combo>.comboOpt{display:none}
   <button class="btn" type="button" id="mapClose" aria-label="Zamknij schemat" style="display:none">✕ Zamknij</button></div>
  <div class="mapBody"><button type="button" id="mlTog" aria-expanded="false" aria-controls="mapList"><span>Linie</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><aside id="mapList" aria-label="Linie do podświetlenia"></aside><div id="mlRes" role="separator" aria-orientation="vertical" aria-label="Szerokość listy linii" ></div>
   <div class="mapArea"><div id="mapRot"><canvas id="mapBase" aria-hidden="true"></canvas><canvas id="mapStops" aria-hidden="true"></canvas><svg id="mapSvg" preserveAspectRatio="xMidYMid meet"></svg><canvas id="mapVehC" aria-hidden="true" style="display:none"></canvas><div id="mapMeA" aria-hidden="true" hidden><i><svg viewBox="-30 -30 60 60" width="60" height="60"><path d="M0-27.5 10-9A13.5 13.5 0 0 0-10-9Z" fill="#1a73e8" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></i></div></div>
-   <button type="button" id="mapSrcB" hidden aria-expanded="false" aria-controls="mapSrc" title="Źródła danych" aria-label="Źródła danych"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.6M12 7.6v.01" stroke-width="2.2"/></svg></button>
-   <div id="mapSrc" hidden role="dialog" aria-label="Źródła danych"><p id="vehEst" hidden></p><p id="mapAttr">Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">autorzy OpenStreetMap</a><span id="cartoAttr">, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></span><span id="ortoAttr"></span></p></div>
+   <button type="button" class="srcB" id="mapSrcB" hidden aria-expanded="false" aria-controls="mapSrc" title="Źródła danych" aria-label="Źródła danych"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.6M12 7.6v.01" stroke-width="2.2"/></svg></button>
+   <div class="srcP" id="mapSrc" hidden role="dialog" aria-label="Źródła danych"><p id="vehEst" hidden></p><p id="mapAttr"></p></div>
    <div class="mapVar schSets" id="schSets" hidden><span class="vlab">Pokaż</span><div class="vbtns" id="schSetBtns" role="group" aria-label="Zakres schematu"></div></div>
    <div class="mapVar" id="mapVar" hidden><span id="varLine"></span><span class="vlab">Wariant</span><div class="vbtns" id="varBtns" role="group" aria-label="Wariant trasy"></div><div class="vdesc" id="varDesc"></div></div>
    <div class="mapZoom"><button type="button" id="mapReset" aria-label="Pokaż całość" title="Pokaż całość"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5 9 9M9 4.5V9H4.5M20.5 3.5 15 9M15 4.5V9h4.5M3.5 20.5 9 15M9 19.5V15H4.5M20.5 20.5 15 15M15 19.5V15h4.5"/></svg></button><button type="button" id="mapOrto" aria-label="Ortofotomapa" title="Ortofotomapa" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button><button type="button" id="mapMeBtn" aria-label="Pokaż moją aktualną lokalizację" title="Pokaż moją aktualną lokalizację"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button><button type="button" id="mapNorth" aria-label="Północ u góry" title="Północ u góry" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.5l4.2 8.5H5.8z" fill="var(--brand,#d71920)"/><path d="M10 18.5l4.2-8.5H5.8z" fill="currentColor"/></svg></button></div>
@@ -2679,7 +2675,7 @@ html.co-combo #combo>.comboOpt{display:none}
  </div>
  <div class="jpMap" id="jpMap"><canvas id="jpCv"></canvas>
   <div class="jpZoom mapZoom"><button type="button" id="jpIn" aria-label="Przybliż"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" id="jpOut" aria-label="Oddal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
-  <p class="mapAttr jpAttr2">Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">autorzy OpenStreetMap</a>, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></p></div>
+  <button type="button" class="srcB" id="jpSrcB" aria-expanded="false" aria-controls="jpSrc" title="Źródła danych" aria-label="Źródła danych"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.6M12 7.6v.01" stroke-width="2.2"/></svg></button><div class="srcP" id="jpSrc" hidden role="dialog" aria-label="Źródła danych"><p id="jpAttr"></p></div></div>
 </div>
 <div class="alertDlg depDlg accDlg" id="persDlg" hidden role="dialog" aria-modal="true" aria-labelledby="persDlgT"><div class="depBox alertBox"><div class="depHead"><h2 id="persDlgT">Personalizacja</h2><button type="button" class="depX" id="persClose" aria-label="Zamknij">×</button></div><div class="depBody" id="persBody"></div><div hidden id="persKeep"></div></div></div><div class="alertDlg depDlg accDlg" id="accDlg" hidden role="dialog" aria-modal="true" aria-labelledby="accDlgT"><div class="depBox alertBox"><div class="depHead"><h2 id="accDlgT">Konto</h2><button type="button" class="depX" id="accClose" aria-label="Zamknij">×</button></div><div class="depBody" id="accBody"></div></div></div><div class="alertWrap" id="alertBar" hidden></div><div class="alertDlg depDlg" id="alertDlg" hidden role="dialog" aria-modal="true" aria-labelledby="alertDlgT"><div class="depBox alertBox"><div class="depHead"><h2 id="alertDlgT">Zmiany w ruchu</h2><button type="button" class="depX" id="alertClose" aria-label="Zamknij">×</button></div><div class="depBody" id="alertBody"></div></div></div>
 <div class="wrap" id="app"><p class="loading">Trwa wczytywanie rozkładów</p></div>
@@ -3115,7 +3111,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798249710;
+const APP_BUILD=1798250504;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -4563,7 +4559,7 @@ async function openMap(){
   let veh=false;try{veh=localStorage.getItem('zi.mapVeh')==='1'}catch(e){}const vbt=document.querySelector('[data-mv="veh"]');if(!vbt||vbt.hidden)veh=false;
   MAP.openFit=true;requestAnimationFrame(async()=>{drawMap();await setMapView(veh?'osm':vw);if(veh&&MAP.open&&!VEH.on){vehMode(true);mapViewsMark()}});   // let the window paint first
 }
-function closeMap(){mapSrcShow(false);mapEl().hidden=true;MAP.open=false;if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}if(typeof VEH!=='undefined')VEH.back=false;if(typeof RUN!=='undefined'&&RUN.d)closeRun();if(typeof VEH!=='undefined'&&VEH.on)vehMode(false,true);document.body.style.overflow='';navMark()}
+function closeMap(){srcShow(null);mapEl().hidden=true;MAP.open=false;if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}if(typeof VEH!=='undefined')VEH.back=false;if(typeof RUN!=='undefined'&&RUN.d)closeRun();if(typeof VEH!=='undefined'&&VEH.on)vehMode(false,true);document.body.style.overflow='';navMark()}
 function proj(lat,lon){return [lon*Math.cos(54.45*Math.PI/180)*1000,-lat*1000]}
 function routeCoords(r){const g=MAP.data&&MAP.data.routes[r.id];return g?g.g:[]}
 function visRoutes(){return MAP.routes.filter(r=>(MAP.night||r.t!=='night')&&(!MAP.nOnly||MAP.view!=='schema'||r.t==='night'||(MAP.nRail&&MAP.nRail.has(r.id)))&&MAP.data.routes[r.id])}
@@ -5315,12 +5311,14 @@ function tlLayer(T,moving,bw,bh,s,ox,oy,again){const host=tlHost(T);if(!host)ret
 /* Mapa: widok z MAP.vbS – ten sam co w viewBox linii (zoomMap zmienia MAP.vb przed rysowaniem klatki; z MAP.vb kafelki były w pojedynczych klatkach przesunięte) */
 function tlUpdate(moving){if(!MAP.vb)return false;const [bw,bh]=elWH(document.getElementById('mapRot')),v=MAP.vbS||MAP.vb,s=Math.max(v.w/bw,v.h/bh);
   return tlLayer(TL,moving,bw,bh,s,v.x-(bw*s-v.w)/2,v.y-(bh*s-v.h)/2,()=>{if(MAP.vb)tlUpdate(true)})}
+/* podpis podkładu (© autorzy) dla rodzaju k: c – CARTO, t – własny podkład (tOSM), g – ortofotomapa GUGiK (Polska), e – zdjęcia Esri (poza Polską); srcPut – wpisuje go do okienka mapy tylko przy zmianie */
+function srcTx(k){const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;return 'Mapa: © '+a('https://www.openstreetmap.org/copyright','autorzy OpenStreetMap')+(k==='c'&&CARTO_KEY?'<span>, © '+a('https://carto.com/attributions','CARTO')+'</span>':k==='g'?'<span>, ortofotomapa: © '+a('https://www.geoportal.gov.pl','GUGiK')+'</span>':k==='e'?'<span>, zdjęcia: © '+a('https://www.esri.com','Esri')+', Maxar, Earthstar Geographics</span>':'')}
+function srcPut(id,o,x,y){const lo=x/PJC,la=-y/1000,k=MAP.orto?(la>48.95&&la<54.95&&lo>14.05&&lo<24.2?'g':'e'):(MAP.bgK||mapBaseGet())==='tosm'?'t':'c';if(k===o.attrK)return;o.attrK=k;const e=document.getElementById(id);if(e)e.innerHTML=srcTx(k)}
 const BASE_M=.25;   /* (margines płótna podkładu – #mapBase inset:-25%, width:150%) */
 function drawBase(){
   const cv=document.getElementById('mapBase');if(!cv)return;
   if(MAP.view!=='osm'||!MAP.vb){if(cv.width)cv.width=0;tlClear(TL);return}
-  {const v=MAP.vb,lo=(v.x+v.w/2)/PJC,la=-(v.y+v.h/2)/1000,k=MAP.orto?(la>48.95&&la<54.95&&lo>14.05&&lo<24.2?'g':'e'):MAP.bgK==='tosm'?'t':'c';   /* (podpis źródła podkładu – ortofotomapa: GUGiK w Polsce, Esri poza nią; zmieniany tylko przy zmianie) */
-   if(k!==MAP.attrK){MAP.attrK=k;const oa=document.getElementById('ortoAttr'),ca=document.getElementById('cartoAttr');if(ca)ca.hidden=k!=='c'||!CARTO_KEY;if(oa)oa.innerHTML=k==='g'?', ortofotomapa: © <a href="https://www.geoportal.gov.pl" target="_blank" rel="noopener">GUGiK</a>':k==='e'?', zdjęcia: © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics':''}}
+  srcPut('mapAttr',MAP,MAP.vb.x+MAP.vb.w/2,MAP.vb.y+MAP.vb.h/2);
   if(tlUpdate(false)){if(cv.width)cv.width=0;if(cv.style.transform)cv.style.transform='';if(cv.style.filter)cv.style.filter='';MAP.vbB={...MAP.vb};return}   // (kafelki jako obrazki – płótno puste)
   /* (płótno podkładu większe od mapy o BASE_M z każdej strony – przesuwanie i oddalanie w trakcie ruchu nie odsłania pustych brzegów, a płótno
      nie musi być rysowane w klatkach ruchu; rozdzielczość najwyżej 2× – płótno 2,25× większe od mapy) */
@@ -5723,7 +5721,7 @@ async function setMapView(vw){if(SCHEMA_OFF&&vw==='schema')vw='osm';
   MAP.view=vw;store.set('ztm.mapView',vw);navMark();
   mapViewsMark();
   const area=document.querySelector('.mapArea');area.classList.toggle('osm',vw==='osm');area.classList.toggle('schema',vw==='schema');
-  document.getElementById('mapSrcB').hidden=vw!=='osm';if(vw!=='osm')mapSrcShow(false);document.getElementById('cartoAttr').hidden=!CARTO_KEY||!!MAP.orto||MAP.bgK==='tosm';MAP.attrK='';
+  document.getElementById('mapSrcB').hidden=vw!=='osm';if(vw!=='osm')srcShow(null);MAP.attrK='';
   if(vw==='osm'&&baseOwn()){try{await loadBase()}catch(e){mapMsg('Nie udało się wczytać podkładu mapy',{err:true})}}
   if(vw==='schema'){await showSchema();return}
   hideSchema();drawBase();
@@ -7574,12 +7572,15 @@ const VEH={on:false,tm:0,list:[],t:0};
 // (położenie pojazdów nie na żywo: niebieska ramka obok przycisku „Pojazdy”; na telefonie sama ikona, tekst w okienku po dotknięciu)
 const VEH_EST_TX={tt:'Pozycje pojazdów estymowane są na podstawie rozkładów',dl:'Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach'};
 function vehEstNote(src){const p=document.getElementById('vehEst'),tx=VEH_EST_TX[src];if(!p)return;p.hidden=!tx;if(tx&&p.dataset.k!==src+LANG){p.dataset.k=src+LANG;p.textContent=trS(tx)}}
-/* okienko „Źródła danych” (#mapSrcB, prawy dolny róg mapy): zamyka je drugie dotknięcie przycisku, dotknięcie obok i Esc */
-function mapSrcShow(on){const b=document.getElementById('mapSrcB'),p=document.getElementById('mapSrc');if(!p||p.hidden===!on)return;p.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');
-  const f=on?'addEventListener':'removeEventListener';document[f]('pointerdown',mapSrcOut,true);document[f]('keydown',mapSrcKey,true)}
-function mapSrcOut(e){if(!e.target.closest||!e.target.closest('#mapSrc,#mapSrcB'))mapSrcShow(false)}
-function mapSrcKey(e){if(e.key!=='Escape')return;e.stopPropagation();e.preventDefault();if(document.getElementById('mapSrc').contains(document.activeElement))document.getElementById('mapSrcB').focus();mapSrcShow(false)}
-document.getElementById('mapSrcB').onclick=()=>mapSrcShow(document.getElementById('mapSrc').hidden);
+/* „Źródła danych” – przycisk .srcB i okienko .srcP tuż za nim, na KAŻDEJ mapie (Mapa, Połączenia, mKomputer, okienko kursu w Zarządzaniu); srcShow(przycisk) otwiera jego
+   okienko, srcShow(null) zamyka otwarte; zamyka też drugie dotknięcie, dotknięcie obok i Esc. Nowa mapa: srcBtn() w jej pojemniku (position:relative) */
+var SRC_O=null;
+function srcBtn(k){const t=esc(trS('Źródła danych'));return `<button type="button" class="srcB" aria-expanded="false" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.6M12 7.6v.01" stroke-width="2.2"/></svg></button><div class="srcP" hidden role="dialog" aria-label="${t}"><p>${srcTx(k||'c')}</p></div>`}
+function srcShow(b){if(SRC_O===b)return;const set=(x,on)=>{x.nextElementSibling.hidden=!on;x.setAttribute('aria-expanded',String(on))},f=b?'addEventListener':'removeEventListener';
+  if(SRC_O)set(SRC_O,false);SRC_O=b;if(b)set(b,true);document[f]('pointerdown',srcOut,true);window[f]('keydown',srcKey,true)}
+function srcOut(e){if(!e.target.closest||!e.target.closest('.srcP,.srcB'))srcShow(null)}
+function srcKey(e){if(e.key!=='Escape')return;e.stopPropagation();e.preventDefault();if(SRC_O.nextElementSibling.contains(document.activeElement))SRC_O.focus();srcShow(null)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.srcB');if(b)srcShow(SRC_O===b?null:b)},true);
 function vehMode(on,closing){VEH.on=on;const mm=document.getElementById('mapModal');mm.classList.toggle('vehs',on);clearInterval(VEH.tm);
   let info=document.getElementById('vehInfo');
   if(!on){vehEstNote(null);VEH.list=[];VEH.sel=null;{const gi=document.getElementById('gsIn');if(gi&&!closing){gi.placeholder=trS('Wyszukaj przystanek na mapie');gi.setAttribute('aria-label',gi.placeholder)}}vhSoon();if(info)info.remove();
@@ -11392,12 +11393,13 @@ function admMsgDlg(a){const B=admDlg(trS('Wiadomość do')+' '+(admFull(a)||a.na
 function admStatusDlg(a,again){const s=admSt(a.id);if(s.s!=='run'){if(again&&ADM.dlg)ADM.dlg.D.querySelector('.depBody').innerHTML=`<p class="hint">${esc(trS(ADM_ST[s.s]))}</p>`;else if(!again)admDlg(trS('Szczegółowe informacje'),`<p class="hint">${esc(trS(ADM_ST[s.s]))}</p>`,'st',a);return}
   const age=Math.max(0,Math.round((Date.now()-Date.parse(s.at))/1000)),R=s.rid&&IDX?IDX.routes.find(r=>r.id===s.rid):null;
   const html=`<div class="admRun"><div class="admRunH">${AVATAR}<div><b></b><small>${esc(trS('Nr służbowy'))} ${esc(a.emp||'–')}</small><span class="admRunL"><span class="admChip"></span><span class="admDest"></span></span></div></div>
-    <div class="admMap">${s.lat!=null?'<canvas></canvas><small class="krAttr">© OpenStreetMap · © CARTO</small>':`<p class="hint">${esc(trS('Brak położenia pojazdu.'))}</p>`}</div>
+    <div class="admMap">${s.lat!=null?'<canvas></canvas>'+srcBtn():`<p class="hint">${esc(trS('Brak położenia pojazdu.'))}</p>`}</div>
     <div class="admRunG"><div><h3>${esc(trS('Kolejne przystanki'))}</h3><ol class="admStops">${(s.st||[]).map(x=>`<li class="${x[2]===1?'cur':x[2]===-1?'prev':''}"><span></span><b></b></li>`).join('')}</ol></div>
     <div><h3>${esc(trS('Brygada'))} ${esc(s.duty||'–')}</h3>${s.trips&&s.trips.length?`<ol class="admTrips">${s.trips.map(()=>'<li></li>').join('')}</ol>`:`<p class="hint">${esc(trS(s.duty?'Brak rozkładu brygady.':'Kurs bez brygady.'))}</p>`}
       <h3>${esc(trS('Pojazd'))}</h3><p>${esc(s.veh||trS('nie podano numeru'))} · ${esc(trS(s.t==='tram'?'Tramwaj':s.t==='trolley'?'Trolejbus':'Autobus'))}</p>
       <p class="hint">${esc(trS(s.gps?'Położenie z GPS':'Położenie według rozkładu'))}${s.late?' · '+esc(s.late):''} · ${esc(trS('aktualizacja'))} ${age<60?age+' s':Math.round(age/60)+' min'} ${esc(trS('temu'))}</p></div></div></div>`;
-  const B=again&&ADM.dlg&&ADM.dlg.k==='st'?(ADM.dlg.D.querySelector('.depBody').innerHTML=html,ADM.dlg.D.querySelector('.depBody')):admDlg(trS('Szczegółowe informacje'),html,'st',a);
+  const so=!!SRC_O&&!!ADM.dlg&&ADM.dlg.D.contains(SRC_O);   /* (odświeżenie nie zamyka okienka źródeł mapy) */
+  const B=again&&ADM.dlg&&ADM.dlg.k==='st'?(ADM.dlg.D.querySelector('.depBody').innerHTML=html,ADM.dlg.D.querySelector('.depBody')):admDlg(trS('Szczegółowe informacje'),html,'st',a);if(so)srcShow(B.querySelector('.srcB'));
   B.querySelector('.admRunH b').textContent=admFull(a)||a.name;B.querySelector('.admDest').textContent=s.dest?'→ '+s.dest:'';
   const ch=B.querySelector('.admChip');if(R)ch.append(chip(R,'small',true));else{ch.textContent=s.l||'';ch.style.background=s.c||'#2e7d32';ch.classList.add('admChipT')}
   B.querySelectorAll('.admStops li').forEach((li,i)=>{li.firstChild.textContent=s.st[i][0];li.lastChild.textContent=s.st[i][1]});
@@ -11591,7 +11593,7 @@ function mkRender(){if(!MK.stD)MK.stD=setTimeout(()=>{MK.stD=0;mkStatusTick()},1
     <div class="mkTop"><span class="mkLn"></span><b class="mkHead"></b><span class="mkRcB" hidden title="${esc(trS('Zmiana trasy'))}" aria-label="${esc(trS('Zmiana trasy'))}">${I(MK_RC_IC)}</span><span class="mkPos"></span><span class="mkClock"><b></b><small></small></span></div>
     <div class="mkMidB"><div class="mkTrack"><i class="mkFill"></i></div><button type="button" class="mkPBack" hidden>‹ ${esc(trS('Powrót'))}</button></div>
     <div class="mkWrap">
-      <div class="mkMap"><canvas aria-hidden="true"></canvas><small class="mkAttr">© OpenStreetMap · © CARTO</small></div>
+      <div class="mkMap"><canvas aria-hidden="true"></canvas>${srcBtn()}</div>
       <ol class="mkStops">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<li><button type="button" data-row="${i}"><span class="sym" aria-hidden="true"></span><span class="t"></span><b></b><i></i><span class="pf"><svg viewBox="0 0 14 24" aria-hidden="true"><rect x="1" y="1" width="12" height="9" rx="1"/><path d="M7 10v13M4 23h6"/></svg><span></span></span></button></li>`).join('')}</ol>
       <div class="mkMsgs mkPane" data-pane="spec" hidden><div class="mkMH"><h3>${esc(trS('Komunikaty specjalne'))}</h3></div><div class="mkSL">${mkMsgs().map((m,i)=>`<button type="button" class="mkSB" data-msg="${i}"><b>${i+1}</b><span>${esc(m[MK_L.indexOf(mkCityL())]||m.find(Boolean)||'')}</span></button>`).join('')}</div></div>
       <div class="mkMsgs mkPane" data-pane="inbox" hidden></div><div class="mkMsgs mkPane" data-pane="menu" hidden></div><div class="mkMsgs mkPane" data-pane="rc" hidden></div><div class="mkMsgs mkPane mkKb" data-pane="rcend" hidden></div>
@@ -14959,7 +14961,7 @@ function jpPreview(){jpClamp();const C=JP.vbC,v=JP.vb,cv=document.getElementById
 function jpDraw(live){const cv=document.getElementById('jpCv');if(!JP.open||!cv)return;if(!live){clearTimeout(JP.cmt);JP.cmt=0;if(JP.praf){cancelAnimationFrame(JP.praf);JP.praf=0}}cv.style.transform='';const {W,H}=jpView();const dpr=window.devicePixelRatio||1;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   if(!JP.vb)jpFit();jpClamp();const v=JP.vb,s=v.s;JP.vbC={...v};const ox=v.cx-W*s/2,oy=v.cy-H*s/2;
-  const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  if(!live)srcPut('jpAttr',JP,v.cx,v.cy);const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   /* (12.2026: kafelki jak na Mapie – obrazki w warstwach pod płótnem (jpTiles), w ruchu tylko transform; płótno tylko trasa, punkty i – bez kafelków – własny podkład) */
   const cs=getComputedStyle(document.documentElement),tiled=jpTiles(!!live);if(!tiled){ctx.fillStyle=cs.getPropertyValue('--bm-land').trim();ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.setTransform(dpr/s,0,0,dpr/s,-ox*dpr/s,-oy*dpr/s);ctx.lineJoin='round';ctx.lineCap='round';
@@ -15090,7 +15092,7 @@ async function openJP(){if(!IDX)return;if(MAP.open)closeMap();if(DEP.open)closeD
   if(baseOwn())try{await loadBase()}catch(e){}try{await loadMapData()}catch(e){}jpDraw();
   // the timetables of the city load in the background, so the first search is quicker
   setTimeout(()=>{if(JP.open)jpNet(document.getElementById('jpDate').value).catch(()=>{})},450)}   /* (budowa sieci po przejściu między sekcjami – w trakcie blokowała obraz) */
-function closeJP(){const m=document.getElementById('jpModal');if(m.hidden)return;m.hidden=true;JP.open=false;jpAcShow([]);navMark()}
+function closeJP(){const m=document.getElementById('jpModal');if(m.hidden)return;m.hidden=true;JP.open=false;srcShow(null);jpAcShow([]);navMark()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&JP.open&&!e.target.closest('input,select')&&document.getElementById('setPanel').hidden)closeJP()});
 
 /* mobile: search behind a button, folding stop list, map line sheet */

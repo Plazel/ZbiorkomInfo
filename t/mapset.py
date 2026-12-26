@@ -13,7 +13,7 @@ with sync_playwright() as p:
     out=[]
     for k in ('tosm','orto','carto'):
         pg.evaluate(f"()=>document.querySelector('[data-mbase={k}]').click()");pg.wait_for_timeout(2500)
-        out.append(pg.evaluate("()=>[MAP.bgK,MAP.orto,localStorage.getItem('zi.mapBase'),getComputedStyle(document.getElementById('mapBase')).filter,!document.getElementById('cartoAttr').hidden,document.querySelector('[data-mbase][aria-pressed=true]').dataset.mbase]"))
+        out.append(pg.evaluate("()=>[MAP.bgK,MAP.orto,localStorage.getItem('zi.mapBase'),getComputedStyle(document.getElementById('mapBase')).filter,document.getElementById('mapAttr').innerText,document.querySelector('[data-mbase][aria-pressed=true]').dataset.mbase]"))
         pg.screenshot(path=f'/tmp/t/mb_{k}.png')
     print(out)
     pg.evaluate("()=>document.querySelector('[data-mbase=tosm]').click()");pg.reload();pg.wait_for_timeout(5000)

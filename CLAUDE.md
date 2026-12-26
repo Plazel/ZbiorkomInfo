@@ -31,6 +31,7 @@
 - Styl ZbiorkomInfo w każdym nowym elemencie, bez przypominania: szarości, bez zaokrąglonych rogów, minimalizm.
 - Przyciski jak najmniejsze, same ikony bez widocznych podpisów; podpis tylko po najechaniu kursorem (także w NetworkMakerze).
 - Żadnych szarych dopisków-instrukcji w interfejsie („kliknij X, aby…”).
+- Mapy (każda obecna i przyszła, także w NetworkMakerze): autorzy i źródła ZAWSZE pod szarym „i” w prawym dolnym rogu, nigdy jako napis na mapie (`srcBtn()`; wymaganie 26.12.2026).
 - Podpisy przycisków: nie pytać w trakcie pracy – dobrać zgodnie z dotychczasowymi zasadami i wypisać wybrane podpisy na końcu raportu.
 - Okienka postępu (ładowanie, tworzenie) w ZbiorkomInfo i NetworkMakerze: kręcące się kółko w osobnej kolumnie z lewej, na środku
   wysokości całej treści okienka (tytuł, pasek, liczby), nie obok tytułu – dotyczy też przyszłych okienek.
@@ -1170,8 +1171,11 @@
   zflick z VE=1. PUŁAPKA testu: nagranie ekranu oddaje czasem klatki w złej kolejności – pozorne mignięcia A→B→A; układać po czasie.
 - **Źródła danych na mapie pod jednym szarym przyciskiem (wymaganie 26.12.2026)**: `#mapSrcB` w prawym dolnym rogu mapy (telefon: nad paskiem „Linie”, w widoku kursu nad panelem trasy – `--rpB` z `sheet`), okienko `#mapSrc`: skąd są położenia pojazdów
   (`#vehEst`, tylko gdy są szacowane) i czyj jest podkład (`#mapAttr`). Zastępuje niebieski pasek nad mapą i podpis na mapie – nie przywracać; przycisk ma pozostać szary, mały, na wpół przezroczysty. Przycisku nie usuwać ani nie ukrywać: OpenStreetMap
-  i CARTO wymagają podania autorów, a wytyczne OSM dopuszczają zwinięcie podpisu właśnie pod „(i)” w rogu mapy. Mapa w Połączeniach ma dalej zwykły podpis (`.jpAttr2`). Przyczyna przy okazji: w widoku kursu na komputerze trzy kropki nachodziły na
+  i CARTO wymagają podania autorów, a wytyczne OSM dopuszczają zwinięcie podpisu właśnie pod „(i)” w rogu mapy. Przyczyna przy okazji: w widoku kursu na komputerze trzy kropki nachodziły na
   pole wyszukiwania – `.themebar{margin-left:0}` liczy na widoki mapy obok, a te są wtedy ukryte (`html.mapRun` → `auto`). Test: t/zrodla.js (V=tel|kom, C=, TH=dark, LANG_=de SZ=360).
+- **To samo „i” na każdej mapie (26.12.2026)**: jeden przycisk `.srcB` z okienkiem `.srcP` tuż za nim (`srcBtn`, `srcShow`, `srcTx`/`srcPut` – treść podpisu tylko tam): Mapa, Połączenia (`#jpSrcB`), mKomputer (`.mkMap`), okienko kursu w Zarządzaniu (`.admMap`);
+  NetworkMaker – pole podpisu Leafleta przeniesione do okienka (`.srcW`), schemat w stylu „Mapa” – `#siw`, narzędzie przystanków Krynicy. Napis zostaje tylko na pobranym SVG i wydruku schematu (`.attr`) – tam nie ma czego rozwinąć, a licencja wymaga podania autorów.
+  Przyczyny przy okazji: Połączenia przy ortofotomapie i tOSM podpisywały podkład jako CARTO (stały tekst); `${…}` wstawione w zwykły napis `'…'` wewnątrz szablonu nie jest wykonywane, a `node --check` tego nie widzi. Test: t/zrodla2.js (VP=, TH=, LANG_=), t/nm/zrodla.js.
 - **Wydruk rozkładu – „NaN” zamiast minut** (drugi z dwóch słupków pod rząd, np. N1, N6, 124 – Grudziądzka): przystanek bez odjazdów w wybranym tygodniu dostawał trasę podstawową, na której go nie ma. Teraz `lineSheet` bierze pierwszy przebieg z tym przystankiem.
 - **Przebudowa 25.12.2026 policzyła dane dobrze, ale nic nie opublikowała**: `reczne/dopasowanie_cache.json` (przebiegi dopasowane do ulic) przekroczył 100 MB – GitHub odrzuca wtedy cały zapis, także rozkłady. Plik rósł od dawna
   (99 MB przed liniami podmiejskimi Pragi). Teraz przebiegi zapisane różnicowo (`pack`/`unpack` w dopasuj.py, bez strat, 99 → 24 MB, jeden wpis w wierszu), powyżej `CACHE_MAX` zostają tylko używane, a w update.yml plik > 95 MB
