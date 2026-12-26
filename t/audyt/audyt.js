@@ -36,6 +36,7 @@ const CHECK=()=>{const R=[];const W=innerWidth,H=innerHeight;const sel=e=>{let s
  return R};
 module.exports={CHECK,ACCS};
 async function ctxOf(b,vp,th,lang,adm){const [w,h]=vp.split('x').map(Number),m=w<700;const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:m,hasTouch:m,timezoneId:'Europe/Warsaw',locale:'pl-PL',serviceWorkers:'block'});
+ if(process.env.PG)await ctx.route(/localhost:8765\/(\?.*)?$/,r=>r.fulfill({body:require('fs').readFileSync(process.env.PG),contentType:'text/html'}));   /* PG=plik – inna wersja strony (porównanie) */
  await ctx.route(u=>!/localhost/.test(u.host),async r=>{const u=r.request().url();
   if(/cartocdn|tile\.openstreetmap|geoportal|arcgisonline/.test(u))return r.fulfill({status:200,contentType:'image/png',body:TILE,headers:{'access-control-allow-origin':'*'}});
   if(/workers\.dev\/(konto|admin)/.test(u)){const p=new URL(u).pathname;const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:H});

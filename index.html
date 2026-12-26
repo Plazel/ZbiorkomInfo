@@ -56,8 +56,8 @@ zi-s style,zi-s defs{display:none}</style>
  window.snapOff=()=>{const x=window.SNAP;if(!x)return;window.SNAP=null;const B=x.B;if((x.y||x.yb)&&own&&x.hs===location.hash){scrollTo(0,x.y);if(x.yb)document.body.scrollTop=x.yb}
   B.classList.add('off');setTimeout(()=>{B.remove();d.classList.remove('snapOn')},200);
   if(x.tap&&performance.now()-x.tap[2]<2500){const t=document.elementFromPoint(x.tap[0],x.tap[1]),b=t&&t.closest('button,a[href],[role=button]');if(b)b.click()}}})();</script>
-<style>html.booting body{visibility:hidden!important}html.booting{background:var(--bg,#fff)}html.navBoot #app{visibility:hidden!important}html.navBoot #alertBar{display:none!important}html.abHide #alertBar{display:none!important}
-html.vtNav::view-transition-group(root),html.vtNav::view-transition-old(root),html.vtNav::view-transition-new(root){animation-duration:.07s;animation-timing-function:linear}/* (grupa też – domyślne 0,25 s grupy wydłużało całe przejście do ~0,3 s mimo krótkiego przenikania) */html.navGo #app{visibility:hidden}#appTip{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
+<style>html.booting body{visibility:hidden!important}html.booting{background:var(--bg,#fff)}html.navBoot #app{visibility:hidden!important}html.navBoot #alertBar{display:none!important}html.abHide:not(.toMap) #alertBar{display:none!important}
+html.vtNav::view-transition-group(root),html.vtNav::view-transition-old(root),html.vtNav::view-transition-new(root){animation-duration:.1s;animation-timing-function:ease-out}/* (grupa też – domyślne 0,25 s grupy wydłużało całe przejście do ~0,3 s mimo krótkiego przenikania) */html.navGo #app{visibility:hidden}#appTip{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
 html.gsOff .gsWrap{opacity:.55;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}html.gsOff #gsMob{opacity:.38;pointer-events:none}body.gsOpen .gsWrap{opacity:1!important;filter:none!important}html.gsOff #gsIn{background:var(--stripe,#f1f3f5)}
 html.navBoot #app{visibility:hidden}   /* (odświeżenie w sekcji: bez migania listy linii pod spodem) */
 </style>
@@ -586,7 +586,7 @@ html .vehPick button{display:flex;align-items:center;gap:10px;width:100%;min-hei
 #mapTitle .mb{height:28px;min-width:28px;display:grid;place-items:center;font:600 .95rem "Roboto Condensed",sans-serif;padding:0 4px;flex:none}#mapTitle .mb.circle{border-radius:50%;width:28px;padding:0}#mapTitle .mb.sq{width:28px;padding:0}
 .runPanel .rpAge{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.runPanel .rpAge:not(:empty)::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#1f9a3e;margin-right:5px;vertical-align:1px}.runPanel .rpAge.old::before{background:#b26a00}
 .runPanel .rpV{flex:1;min-width:0;font-weight:400;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.runPanel .rpV b{font-weight:700}.runPanel .rpM{display:block;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis}.runPanel .rpV small{font-weight:400;color:var(--muted)}.mapModal.runInit .mapArea{visibility:hidden}
-.rpList li{cursor:pointer}
+.rpList li{cursor:pointer}.rpList li[hidden]{display:none}
 @media (min-width:761px){.mapModal.run .runPanel{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-height:none;min-height:0;border:0;border-right:1px solid var(--line);box-shadow:none;z-index:1}}.rpList .t{font-weight:700;font-variant-numeric:tabular-nums}
 #mapVeh{pointer-events:none}
 .mapPop .mr[data-rid]{cursor:pointer}.mapPop .mr[data-rid]:hover{background:#262b31}
@@ -837,7 +837,7 @@ html.tch{height:100%;overflow:hidden}html.tch body{height:calc(100% - 1px);box-s
 @media (max-width:430px){header.top .logo span{font-size:0!important;letter-spacing:0}header.top .logo span::before{content:'Z';font-size:1.1rem}header.top .logo span i{font-size:0!important}header.top .logo span i::before{content:'I';font-size:1.1rem}}
 /* okno wyboru miasta (zamiast listy rozwijanej) */
 header.top #cityBtn>svg:last-child{display:none!important}
-#cityMenu.cityMenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;width:min(680px,calc(100vw - 24px));min-width:0;max-width:none;max-height:min(640px,calc(100dvh - 40px));display:flex;flex-direction:column;padding:0;border-radius:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.35),0 12px 40px rgba(0,0,0,.25);overflow:hidden;animation:none}
+#cityMenu.cityMenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;width:min(680px,calc(100vw - 24px));min-width:0;max-width:none;max-height:min(640px,calc(100dvh - 40px));display:flex;flex-direction:column;padding:0;border-radius:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.35),0 12px 40px rgba(0,0,0,.25);overflow:hidden}
 #cityMenu[hidden]{display:none}
 /* Hub: na całą szerokość; przyciski usuwania i wybór peronów tylko w trybie personalizacji; ulubione jako symbole linii; pełny ekran i osobna karta bez pasków strony */
 #tdHub.tdBody{max-width:none;padding-left:24px;padding-right:24px}#tdHub:not(.hubEdit) .hubEd{display:none!important}
@@ -1377,8 +1377,35 @@ html.flat button.plus.hubTop[aria-pressed=true] svg,html.flat button.plus.hubTop
 /* ---- smooth changes: pages slide in, menus, panels and windows fade in when they open */
 @keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes fdIn{from{opacity:0}to{opacity:1}}
 #app.pgIn{animation:pgIn .22s ease-out}
-.setPanel:not([hidden]),.cityMenu:not([hidden]),.accMenu:not([hidden]),.langMenu:not([hidden]),.moreMenu:not([hidden]),#navMore:not([hidden]),.wkList:not([hidden]),.mapModal:not([hidden]),.guideModal:not([hidden]),.jpModal:not([hidden]),.toolsDr:not([hidden]),.tdBody:not([hidden]),.persDlg:not([hidden]),[role=dialog]:not([hidden]),.gdSip:not([hidden]){animation:fdIn .18s ease-out}
-@media (prefers-reduced-motion:reduce){#app.pgIn,.setPanel,.cityMenu,.accMenu,.langMenu,.moreMenu,#navMore,.wkList,.mapModal,.guideModal,.jpModal,.toolsDr,.tdBody,.persDlg,[role=dialog],.gdSip{animation:none!important}}
+/* RUCH – jedne zasady dla całej strony (12.2026):
+   – animowane tylko opacity i przesunięcie (kompozytor), nigdy wymiary ani układ; wejście .16–.2 s, wyjście krótsze (.11 s);
+   – znikanie przez `hidden`: `transition: display … allow-discrete` (kod strony bez zmian; starsza przeglądarka – od razu, jak dawniej);
+     okna i listy usuwane z dokumentu – moOut (JS); przesunięcie właściwością `translate`, bo `transform` bywa zajęty (okno wyboru miasta);
+   – sekcje i strony – przenikanie widoków (vtRun): poprzedni obraz zostaje, aż nowy jest gotowy; sama sekcja bez własnej animacji */
+@keyframes moSoft{from{opacity:.4}}@keyframes moDn{from{opacity:0;translate:0 -6px}}@keyframes moUp{from{opacity:0;translate:0 8px}}@keyframes moBox{from{translate:0 -10px}}@keyframes moSh{from{transform:translateY(calc(100% + 24px))}}
+@keyframes pgFw{from{transform:translateX(14px)}}@keyframes pgBk{from{transform:translateX(-14px)}}
+#app.pgFw{animation:pgFw .2s cubic-bezier(.2,.8,.2,1)}#app.pgBk{animation:pgBk .2s cubic-bezier(.2,.8,.2,1)}
+:is(.setPanel,.cityMenu,.accMenu,.langMenu,.moreMenu,.wkList,.expPanel,.mselList,.gsList,.gdAc,.lnAc,.dbdExpM):not([hidden]){animation:moDn .16s cubic-bezier(.2,.8,.2,1)}#navMore:not([hidden]){animation:moUp .16s cubic-bezier(.2,.8,.2,1)}
+.sselList,.hubPop,.vehPick{animation:fdIn .12s ease-out}
+:is(.setPanel,.cityMenu,.accMenu,.langMenu,.moreMenu,.wkList,.expPanel,.mselList,#navMore){transition:opacity .11s ease-in,translate .11s ease-in,display .11s allow-discrete}
+:is(.setPanel,.cityMenu,.accMenu,.langMenu,.moreMenu,.wkList,.expPanel,.mselList)[hidden]{opacity:0;translate:0 -4px;pointer-events:none}#navMore[hidden]{opacity:0;translate:0 6px;pointer-events:none}
+/* (menu ⋮ znika bez przesunięcia: `translate` zmienia układ odniesienia panelu ustawień, który jest w nim `fixed` – panel kurczył się i wracał pod menu) */.moreMenu[hidden],.moreMenu .setPanel[hidden],.moreMenu .accMenu[hidden],.moreMenu .langMenu[hidden]{translate:none}
+.pdfPvSide .expPanel,.pdfPvSide .expPanel[hidden]{opacity:1;translate:none;pointer-events:auto;animation:none}
+:is([role=dialog],[role=alertdialog],.progDlg,.updDlg):not([hidden]){animation:fdIn .15s ease-out}:is(.depDlg,.alertDlg,.progDlg,.updDlg):not([hidden])>*{animation:moBox .2s cubic-bezier(.2,.8,.2,1)}
+:is(.depDlg,.alertDlg){transition:opacity .11s ease-in,display .11s allow-discrete}:is(.depDlg,.alertDlg)[hidden]{opacity:0;pointer-events:none}
+#moOut{display:contents}#moOut>*{pointer-events:none!important;animation:moOutK .11s ease-in forwards!important}#moOut>*>*{animation:none!important}@keyframes moOutK{to{opacity:0}}.moLv{pointer-events:none!important}
+.moHold{animation:none!important}
+/* (tablica przystanku na telefonie – panel wysuwany od dołu; inny przystanek przy otwartym panelu – sama treść) */
+@media (max-width:760px){.mapPop.shSheet{animation:moSh .28s cubic-bezier(.2,.8,.2,1)}.mapPop.shSheet.mpSame{animation:none}.mapPop.mpSame>.mpH>span,.mapPop.mpSame .miniBoard{animation:moSoft .16s ease-out}}
+/* (na mapę: pojawia się nad poprzednią sekcją, która zostaje pod spodem do końca przenikania – klasa toMap, openMap) */
+html.toMap .mapModal:not([hidden]){animation:fdIn .17s ease-out}html.toMap body #app{visibility:visible!important}html.toMap :is(#depModal,.jpModal,.guideModal,.toolsDr){transition:display .2s allow-discrete}html.toMap :is(#depModal,.jpModal,.guideModal,.toolsDr)[hidden]{pointer-events:none}
+/* (rozwijane komunikaty – wysokość; przeglądarka bez obsługi: od razu) */
+@supports (interpolate-size:allow-keywords) and selector(::details-content){details{interpolate-size:allow-keywords}details::details-content{height:0;overflow:clip;transition:height .2s cubic-bezier(.2,.8,.2,1),content-visibility .2s allow-discrete}details[open]::details-content{height:auto}}
+/* (reakcja na dotyk od razu – na wszystkim, co się naciska; szybkie dotknięcia bez powiększania strony) */
+:where(button,a[href],summary,label,[role=button],[role=option],[role=menuitem]){touch-action:manipulation}
+@media (hover:none){:is(button,a[href],[role=button],[role=option],[role=menuitem],summary):active:not(:disabled){opacity:.55;-webkit-tap-highlight-color:transparent}:where(button,a[href],[role=button],[role=option],[role=menuitem],summary){-webkit-tap-highlight-color:transparent}}
+html::view-transition{pointer-events:none}
+@media (prefers-reduced-motion:reduce){#app:is(.pgIn,.pgFw,.pgBk),:is(.setPanel,.cityMenu,.accMenu,.langMenu,.moreMenu,.wkList,.expPanel,.mselList,.gsList,.gdAc,.lnAc,.dbdExpM,.sselList,.hubPop,.vehPick,#navMore,.mapModal,.mapPop,[role=dialog],[role=alertdialog],.progDlg,.updDlg),:is(.depDlg,.alertDlg,.progDlg,.updDlg)>*,#moOut>*{animation:none!important;transition:none!important}details::details-content{transition:none!important}}
 nav.rail [data-nav]{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}[data-nav]:focus:not(:focus-visible){outline:none}#navMore button{touch-action:none;-webkit-touch-callout:none;user-select:none}
 /* the administrator's "Dostępne komponenty": a table of switches – a row for each section or option, a column for each group */
 .admH{margin:18px 0 8px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.admCnt{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;padding:0 .3em;margin-left:.3em;border-radius:999px;background:var(--brand);color:#fff;font-size:.8em}
@@ -3052,7 +3079,7 @@ function setTheme(t){if(!THEMES[t])t='light';const r=document.documentElement;{c
   try{const dm=document.getElementById('depModal');if(dm&&depCfg.theme==='page')dm.classList.toggle('light',pageLight())}catch(e){}
   // (mapa w mSIP: podkład i minitablice w nowym motywie od razu, nie przy następnym odświeżeniu)
   try{if(typeof GUIDE!=='undefined'&&GUIDE.open&&GUIDE.redraw)requestAnimationFrame(()=>GUIDE.redraw.f())}catch(e){}}
-document.getElementById('themeBtn').onclick=e=>setTheme(THEME_NEXT[e.currentTarget.dataset.th]||'light');
+document.getElementById('themeBtn').onclick=e=>{const t=THEME_NEXT[e.currentTarget.dataset.th]||'light';if(MAP.open)setTheme(t);else vtRun(()=>setTheme(t))};
 let hideDepot=store.get('ztm.hideDepot',false);
 const depotSw=document.getElementById('depotSw');depotSw.checked=hideDepot;
 depotSw.addEventListener('change',()=>{hideDepot=depotSw.checked;store.set('ztm.hideDepot',hideDepot);const m=document.getElementById('mapDepotSw');if(m)m.checked=hideDepot;
@@ -3091,7 +3118,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798247166;
+const APP_BUILD=1798247194;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3131,7 +3158,7 @@ const NO_SCHEMA=['nm','ldz','fl','prg','ber','ham','wro','lub','bts','gzm','ams'
 const BIG_AREAS=['poz','krk','waw','wej','ldz','fl','prg','ber','ham','wro','lub','bts','gzm','ams','haa','osl','brg','brn','ost','ffo','muc','kol','kie','ffm'];   // their route files come packed (data/rp/) and their network map in a file of its own
 const areaOf=r=>{const c=r.c||[];return SEP_AREAS.find(a=>c.length>0&&c.every(x=>x===a))||'tri'};
 const areaNow=()=>SEP_AREAS.includes(city)?city:'tri';
-var NAV_BACK=0;addEventListener('popstate',()=>{NAV_BACK=performance.now()},true);   /* (chwila ostatniego cofnięcia/przejścia w historii – patrz renderStopPage) */
+var NAV_BACK=0,NAV_UAV=-1e9;addEventListener('popstate',e=>{NAV_BACK=performance.now();if(e.hasUAVisualTransition)NAV_UAV=NAV_BACK},true);   /* (chwila ostatniego cofnięcia/przejścia w historii – patrz renderStopPage) */
 const inCity=r=>city==='all'?areaOf(r)==='tri':(r.c||[]).includes(city);
 // line names repeat between areas (e.g. tram 6 in Gdańsk and bus 6 in Muszyna): names point to the lines of the area shown
 function setByName(){for(const k in BYNAME)delete BYNAME[k];const here=r=>areaOf(r)===areaNow();
@@ -3504,7 +3531,7 @@ function weekPicker(){const P=wkSpan(PER_LS.flatMap(L=>L&&L.dirs||[]));if(!P||P.
 function withWeek(extra,r){const wp=weekPicker()+(r?`<button class="btn ibtn" type="button" data-showmap="${esc(r.id)}" title="Pokaż linię na mapie" aria-label="Pokaż linię na mapie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>`:'');if(!wp)return extra||'';
   if(extra&&extra.includes('<div class="tools">')){const i=extra.lastIndexOf('</div>');return extra.slice(0,i)+wp+extra.slice(i)}
   return (extra||'')+`<div class="tools">${wp}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkgo]');if(!b||b.disabled)return;const n=b.dataset.wkgo>WEEK?1:-1;WEEK=+b.dataset.wkgo;Promise.resolve(route()).then(()=>{let i=0;const f=()=>{const G=document.querySelector('.wkGrp');if(!G){if(i++<20)setTimeout(f,50);return}const q=G.querySelectorAll('.wkAr'),t=q[n>0?1:0];(t.disabled?q[n>0?0:1]:t).focus({preventScroll:true})};f()})});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkgo]');if(!b||b.disabled)return;const n=b.dataset.wkgo>WEEK?1:-1;WEEK=+b.dataset.wkgo;Promise.resolve(route()).then(()=>{moSwap(document.getElementById('grid')||document.getElementById('dirs'));let i=0;const f=()=>{const G=document.querySelector('.wkGrp');if(!G){if(i++<20)setTimeout(f,50);return}const q=G.querySelectorAll('.wkAr'),t=q[n>0?1:0];(t.disabled?q[n>0?0:1]:t).focus({preventScroll:true})};f()})});
 // kursy kierunku w dniu kolumny (klucz: rodzaj dnia + data)
 function tripsOf(d,day){return isDK(day)?planAt(d,day.slice(1),day[0]):(d.trips&&d.trips[day])||[]}
 const weekDate=day=>isDK(day)?day.slice(1):'';
@@ -3538,7 +3565,7 @@ function noRunMsg(L,d,si){const W=IDX.weeks||[];if(!W.length)return '';const P=w
   let nx=null;for(let x=dOf(from),end=dOf(W[W.length-1].to);x<=end&&!nx;x.setDate(x.getDate()+1)){const ds=x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');if(ds<=dAdd(P.L[P.i],6)||ds>P.b)continue;if(depsTw(d,si,plainDay(ds)+ds).length)nx=ds}
   const act=wkCols(L.dirs).some(g=>tripsOf(d,g.k).length),to=dAdd(P.L[P.i],6)<P.b?dAdd(P.L[P.i],6):P.b;
   return `<div class="noRun"><p>${act?esc(trS('Brak odjazdów w tym kierunku w te dni.')):`${esc(trS(from===to?'Linia nie kursuje w dniu':'Linia nie kursuje w dniach'))} ${from===to?f(from):dm(from)+' – '+f(to)}.`}${nx?` ${esc(trS('Najbliższy kurs w dniu'))} <button type="button" class="noRunGo" data-gods="${nx}">${f(nx)}</button>.`:''}</p></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.noRunGo');if(!b)return;const P=wkSpan(PER_LS.flatMap(L=>L&&L.dirs||[])),i=P?P.L.indexOf(monOf(b.dataset.gods)):-1;if(i<0)return;WEEK=i;route()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.noRunGo');if(!b)return;const P=wkSpan(PER_LS.flatMap(L=>L&&L.dirs||[])),i=P?P.L.indexOf(monOf(b.dataset.gods)):-1;if(i<0)return;WEEK=i;route().then(()=>moSwap(document.getElementById('grid')||document.getElementById('dirs')))});
 function emptyMsg(day,ops,running,deps){const ds=weekDate(day),nr=running?'Brak odjazdów w tym kierunku':'Linia nie kursuje';
   if(grpOf(day,deps).dates.length>1)return nr+' w te dni.';
   if(ds&&IDX.opEnd&&ops.length&&ops.every(op=>IDX.opEnd[op]&&ds>IDX.opEnd[op]))return `Rozkład ${dayLabel(ds)} nie został jeszcze opublikowany.`;
@@ -4518,7 +4545,8 @@ async function loadMapData0(){
 }
 async function openMap(){
   if(!IDX)return;if(typeof JP!=='undefined'&&JP.open)closeJP();if(typeof TD!=='undefined')closeTool();
-  const m=mapEl();m.hidden=false;MAP.open=true;document.body.style.overflow='hidden';setTimeout(()=>meWatch(false),0);
+  const m=mapEl();if(m.hidden&&NAV_READY&&!vehRM()&&!document.documentElement.classList.contains('vtNav')){const H=document.documentElement;H.classList.add('toMap');clearTimeout(openMap.t);openMap.t=setTimeout(()=>H.classList.remove('toMap'),230)}
+  m.hidden=false;MAP.open=true;document.body.style.overflow='hidden';setTimeout(()=>meWatch(false),0);
   // back to the map of the same city: it stays as it was left (view, lines, open stop)
   if(MAP.city===city&&MAP.vb&&MAP.data&&document.querySelector('#mapSvg #mapLines,#mapSvg #schLines')){navMark();requestAnimationFrame(()=>{applyVB();if(!MAP.lblVB||['x','y','w','h'].some(k=>Math.abs(MAP.lblVB[k]-MAP.vb[k])>1e-9))renderLabels()});return}   /* (powrót do mapy: etykiety rysowane od nowa tylko przy zmianie widoku) */
   MAP.city=city;
@@ -6367,7 +6395,7 @@ addEventListener('resize',()=>{mapAreaRect.r=null},{passive:true});addEventListe
 function setMapRot(deg,keep){const R=document.getElementById('mapRot'),A=document.querySelector('.mapArea');if(!R||!A)return;
   deg=((deg%360)+360)%360;const on=keep||deg!==0;
   const [W,H]=elWH(A).map(Math.round),D=Math.ceil(Math.hypot(W,H));const bw=on?D:W,bh=on?D:H,[bw0,bh0]=R._wh||elWH(R).map(Math.round);
-  if(bw!==bw0||bh!==bh0){R.style.width=on?D+'px':'';R.style.height=on?D+'px':'';R._wh=on?[bw,bh]:null;
+  if(bw!==bw0||bh!==bh0){R.style.width=on?D+'px':'';R.style.height=on?D+'px':'';R._wh=on?[bw,bh]:null;_whG++;   /* (zapamiętany rozmiar mapy jest jeszcze dawny – po wyprostowaniu widok wychodził szerszy niż cały obszar) */
     if(MAP.vb){const v=MAP.vb,sc=Math.max(v.w/(bw0||1),v.h/(bh0||1)),cx=v.x+v.w/2,cy=v.y+v.h/2;MAP.vb={x:cx-bw*sc/2,y:cy-bh*sc/2,w:bw*sc,h:bh*sc};applyVB();renderLabels()}}
   MAP.rot=deg;R.style.transform=`translate(-50%,-50%) rotate(${deg}deg)`;mapRotUpright();
   const n=document.getElementById('mapNorth');if(n){n.hidden=!on;n.style.setProperty('--rot',deg+'deg')}
@@ -6376,9 +6404,9 @@ function setMapRot(deg,keep){const R=document.getElementById('mapRot'),A=documen
 // (tablica przystanku w panelu na telefonie: wiersze, które nie mieszczą się nad przyciskiem „Przejdź do przystanku”, ukryte – po każdej zmianie wysokości panelu)
 function mpFit(el){const bx=el&&el.querySelector('.mpB');if(!bx)return;const R=[...bx.querySelectorAll('.mr')];if(!R.length)return;R.forEach(r=>r.style.display='');
   const lim=Math.min(el.getBoundingClientRect().bottom,(el.closest('.mapArea')||document.body).getBoundingClientRect().bottom);let cut=false;R.forEach((r,i)=>{if(i>0&&(cut||r.getBoundingClientRect().top>=lim)){r.style.display='none';cut=true}})}   /* (odjazdy widoczne także w zwiniętym panelu – ostatni może być ucięty; ukrywane tylko całe poza panelem) */
-function closeStopPop(keep){const p=document.getElementById('mapPop');if(p){p.remove();document.getElementById('mapModal').classList.remove('popOn')}clearInterval(MAP.popT);
+function closeStopPop(keep,sw){const p=document.getElementById('mapPop');if(p){if(sw&&p.classList.contains('shSheet')&&innerWidth<=760)p.remove();else if(p.classList.contains('shSheet')&&innerWidth<=760)moLeave(p,{transform:'translateY(calc(100% + 24px))'},220);else moLeave(p);document.getElementById('mapModal').classList.remove('popOn')}clearInterval(MAP.popT);
   if(MAP.stopHL&&!keep){MAP.stopHL=null;MAP.hl.clear();applyHL()}}
-async function openStopPop(name,pole,e,gi,merged){closeStopPop(true);MAP.popAt={name,pole,gi,merged};
+async function openStopPop(name,pole,e,gi,merged){/* (telefon, inny przystanek przy otwartej tablicy: panel zostaje na miejscu, zmienia się sama treść) */const old=innerWidth<=760&&document.getElementById('mapPop'),oh=old&&old._sh?old.style.height:null;closeStopPop(true,1);MAP.popAt={name,pole,gi,merged};
   // the routes of all lines leaving this stop (or platform), with their termini only (can be turned off in the settings)
   const G=MAP.stopG&&MAP.stopG[gi];const names=merged&&G?[...new Set(G.subs.map(x=>x.name))]:[name];
   if(G){const ids=new Set();G.ps.filter(p=>(merged||p.name===name||(G.subs.find(x=>x.ps.includes(p))||{}).name===name)&&(!pole||p.pole===pole)).forEach(p=>p.rs.forEach(r=>ids.add(r.id)));
@@ -6386,14 +6414,14 @@ async function openStopPop(name,pole,e,gi,merged){closeStopPop(true);MAP.popAt={
   const el=document.createElement('div');el.className='mapPop';el.id='mapPop';el.setAttribute('role','dialog');el.setAttribute('aria-label',name);
   el.innerHTML=`<div class="mpH"><span>${esc(name)}${pole?'<span class="spPole">'+POLE+esc(pole)+'</span>':''}</span><button type="button" class="mpGo mpGoI" title="Przejdź do przystanku" aria-label="Przejdź do przystanku">${POLE}</button><button type="button" class="mpX" aria-label="Zamknij">×</button></div>
     <div class="miniBoard"><div class="mpB"><p class="ldSm">Wczytywanie…</p></div></div>`;   /* (przejście do przystanku: ikona słupka w nagłówku, w miejscu X – na telefonie X nie ma) */
-  A.appendChild(el);document.getElementById('mapModal').classList.add('popOn');
+  if(oh!==null){el.classList.add('mpSame');el.style.height=oh}A.appendChild(el);document.getElementById('mapModal').classList.add('popOn');
   // beside the sign, inside the map area
   const W=el.offsetWidth,H=el.offsetHeight;let x=e.clientX-ar.left+14,y=e.clientY-ar.top-H/2;
   if(x+W>ar.width-8)x=e.clientX-ar.left-14-W;if(x<8)x=Math.max(8,(ar.width-W)/2);y=Math.max(8,Math.min(ar.height-H-8,y));
   el.style.left=x+'px';el.style.top=y+'px';
   el.querySelector('.mpX').onclick=closeStopPop;
   el.querySelector('.mpGo').onclick=()=>{try{history.replaceState({ov:'map',pop:MAP.popAt},'',location.href)}catch(_){}
-    NAV_SILENT=true;try{closeMap()}finally{NAV_SILENT=false}clearTimeout(NAV_T);NAV_LAST=NAV_CUR='tt';abSync();const tw=(()=>{const q=G&&G.ps.find(p=>p.name===name);const S=q&&IDX.stops[q.id];return S&&city==='all'&&['gda','sop','gdy'].includes(S[4])?S[4]:''})();location.hash='#s'+encodeURIComponent(name)+(pole||tw?'|'+encodeURIComponent(pole||''):'')+(tw?'|'+tw:'')};
+    const tw=(()=>{const q=G&&G.ps.find(p=>p.name===name);const S=q&&IDX.stops[q.id];return S&&city==='all'&&['gda','sop','gdy'].includes(S[4])?S[4]:''})();ttGo('#s'+encodeURIComponent(name)+(pole||tw?'|'+encodeURIComponent(pole||''):'')+(tw?'|'+tw:''),closeMap)};
   const sts=names.map(n=>({n,c:city,poles:pole?[pole]:[]}));const showPl=true;
   const draw=(sch,live)=>{const bx=el.querySelector('.mpB');if(!bx||!el.isConnected){clearInterval(MAP.popT);return}const now=todayType().min;let a=sch;
     if(live&&live.length){liveHead(sch,live);if(live[0].st!==undefined)a=[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
@@ -7475,10 +7503,12 @@ document.getElementById('gdBack').onclick=()=>{if(history.state&&history.state.g
 //  nową sekcją – strzałka przy logo i cofanie przeglądarki/telefonu nie wychodzą z sekcji. Wyjątek: przejścia „z treści” do innej
 //  sekcji (navLink() – kurs z tablicy na mapie, „Pokaż na mapie”, mSIP z mapy, Konta z Zarządzania, przystanek z Aktualności):
 //  zwykły nowy wpis, cofanie wraca tam, skąd przyszło)
-let NAV_LINK=0,NAV_UNW=null,NAV_UNW_H=false,navHistSync=()=>{};const navLink=()=>{NAV_LINK=Date.now()};
+let NAV_LINK=0,NAV_UNW=null,NAV_UNW_H=null,navHistSync=()=>{};const navLink=()=>{NAV_LINK=Date.now()};
 window.addEventListener('popstate',e=>{if(!NAV_UNW)return;e.stopImmediatePropagation();const u=NAV_UNW;NAV_UNW=null;
-  NAV_UNW_H=location.hash!==u.h0;try{history.replaceState(Object.assign({},u.st,{_i:0}),'',u.url)}catch(_){}navHistSync();setTimeout(backTopUpd,0)},true);
-window.addEventListener('hashchange',e=>{if(NAV_UNW||NAV_UNW_H){NAV_UNW_H=false;e.stopImmediatePropagation()}},true);
+  NAV_UNW_H=location.hash!==u.h0?[location.hash,performance.now()]:null;try{history.replaceState(Object.assign({},u.st,{_i:0}),'',u.url)}catch(_){}navHistSync();setTimeout(backTopUpd,0)},true);
+/* (pomijana tylko zmiana adresu z samego zwijania historii – dokładnie ten adres; przeglądarka nie zawsze ją zgłasza, a sam znacznik „pomiń następną”
+   zostawał wtedy i połykał pierwsze prawdziwe przejście: adres linii się zmieniał, a strona nie) */
+window.addEventListener('hashchange',e=>{const q=NAV_UNW_H;NAV_UNW_H=null;let h='';try{h=new URL(e.newURL).hash}catch(_){}if(NAV_UNW||q&&q[0]===h&&performance.now()-q[1]<1000)e.stopImmediatePropagation()},true);
 function navStep(st,url){const lk=Date.now()-NAV_LINK<4000;NAV_LINK=0;const n=(history.state&&history.state._i)||0;
   if(lk||n<=0){if(lk)history.pushState(Object.assign({},st,{lk:1}),'',url);else history.replaceState(st,'',url);return}
   if(OVL.stack.length||OVL.skip){setTimeout(()=>{if(NAV_CUR===st.ov)navStep(st,url)},150);return}
@@ -7492,6 +7522,15 @@ function navStep(st,url){const lk=Date.now()-NAV_LINK<4000;NAV_LINK=0;const n=(h
   window.addEventListener('popstate',()=>{if(history.state&&'_i' in history.state)last=history.state._i});navHistSync=()=>{last=ix()};
   window.addEventListener('hashchange',()=>{if(!(history.state&&'_i' in history.state))Rp(Object.assign({},history.state||{},{_i:last+1}),'');last=ix();backTopUpd()});
   const P2=history.pushState;history.pushState=(st,t,u)=>{const r=P2(st,t,u);last=ix();return r}}
+/* historia otwieranych elementów wyzerowana (zmiana miasta): zostaje jeden wpis – bieżący widok; strzałka przy logo od razu nieaktywna.
+   Czeka na kroki cofane właśnie przez zamykane okna; otwarte okno (ustawienia Odjazdów) – dopiero po jego zamknięciu */
+var NAV_RST=0;
+function navReset(){const id=NAV_RST=(navReset.n=(navReset.n||0)+1);backTopUpd();let i=0;
+  const go=()=>{if(id!==NAV_RST)return;const st=history.state||{};
+    if(OVL.stack.length||(OVL.skip||RUNV.skip||NAV_UNW||AL_BACK)&&i++<25){setTimeout(go,40);return}
+    NAV_RST=0;const n=st._i||0,q={ov:NAV_CUR,md:navMd()},url=navUrl(NAV_CUR);clearTimeout(NAV_T);NAV_LAST=NAV_CUR;
+    if(n>0){NAV_UNW={st:q,url,h0:location.hash};history.go(-n)}else{history.replaceState(q,'',url);navHistSync()}setTimeout(backTopUpd,0)};
+  setTimeout(go,20)}
 setTimeout(()=>backTopUpd(),0);
 // (śledzony pojazd otwarty z pojazdów na żywo: strzałka wraca do pojazdów na żywo, w to samo miejsce mapy)
 const runVehBack=()=>{try{return MAP.open&&!!RUN.d&&!!(VEH.back||RUN.fromMap)}catch(e){return false}};
@@ -7499,7 +7538,7 @@ const runVehBack=()=>{try{return MAP.open&&!!RUN.d&&!!(VEH.back||RUN.fromMap)}ca
 var RUNV={skip:0};function runHistPush(){try{if(runVehBack()&&!(history.state&&history.state.runV))history.pushState(Object.assign({},history.state||{},{runV:1}),'',location.href)}catch(e){}}   /* (try: wołane też przed deklaracją RUN/VEH – TDZ) */
 function ovlN(){try{return OVL.stack.length}catch(e){return 0}}   /* (OVL zadeklarowane dalej – TDZ) */
 function backTopUpd(){const t=document.getElementById('gdBackTop');if(!t)return;const gd=typeof GUIDE!=='undefined'&&GUIDE.open&&(GUIDE.run||GUIDE.stopSel);
-  const can=ovlN()>0||gd||runVehBack()||((history.state&&history.state._i)||0)>0;t.hidden=false;t.disabled=!can;t.classList.toggle('off',!can)}
+  const can=ovlN()>0||!NAV_RST&&(gd||runVehBack()||((history.state&&history.state._i)||0)>0);t.hidden=false;t.disabled=!can;t.classList.toggle('off',!can)}
 document.getElementById('gdBackTop').onclick=()=>{if(ovlN()){history.back();return}   /* (otwarte okno/menu: ta sama droga co cofanie przeglądarki – popstate zamyka je) */if(runVehBack()){if(history.state&&history.state.runV)history.back();else runExit();setTimeout(backTopUpd,0);return}if(!(GUIDE.open&&(GUIDE.run||GUIDE.stopSel))){if(((history.state&&history.state._i)||0)>0)history.back();return}if(GUIDE.run){document.getElementById('gdBack').click();return}if(GUIDE.stopSel&&history.state&&history.state.gdStop){history.back();return}if(GUIDE.stopSel){const l=document.getElementById('gdLoc');if(l)l.click()}gdBackBtn()};
 // the run's buttons (the map, the announcements) in the top bar while mSIP is open; full screen and the account under "⋯"
 function gdTopBtns(on){const bar=document.querySelector('header.top .themebar'),home=document.querySelector('#guideModal .gdBtns');if(!bar||!home)return;
@@ -7640,7 +7679,7 @@ function vehHits(e){const svg=document.getElementById('mapSvg');const pt=svg.cre
   const P=VEH.xy.filter((a,i,A)=>A.findIndex(b=>String(b[2].v.id)===String(a[2].v.id))===i),inC=new Set([o[0][1]]),Q=[P.find(a=>a[2]===o[0][1])];o.forEach(([,it])=>{if(!inC.has(it)){inC.add(it);Q.push(P.find(a=>a[2]===it))}});
   const C2=(30*k)**2;for(let i=0;i<Q.length&&inC.size<12;i++){const [qx,qy]=Q[i];P.forEach(a=>{if(inC.size<12&&!inC.has(a[2])&&(a[0]-qx)**2+(a[1]-qy)**2<C2){inC.add(a[2]);Q.push(a)}})}
   return [...inC]}
-function vehPickClose(){const p=document.getElementById('vehPick');if(p){p.remove();document.removeEventListener('pointerdown',vehPickOut,true);document.removeEventListener('keydown',vehPickKey,true)}}
+function vehPickClose(){const p=document.getElementById('vehPick');if(p){moLeave(p);document.removeEventListener('pointerdown',vehPickOut,true);document.removeEventListener('keydown',vehPickKey,true)}}
 function vehPickOut(e){if(!e.target.closest('#vehPick'))vehPickClose()}
 function vehPickKey(e){if(e.key==='Escape'){e.stopPropagation();vehPickClose()}}
 function vehPick(L,e){vehPickClose();const svg=document.getElementById('mapSvg'),host=svg.parentElement;const P=document.createElement('div');P.id='vehPick';P.className='vehPick';P.setAttribute('role','menu');
@@ -7767,31 +7806,34 @@ async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);r
     if(best){sxy=[best[0],best[1]];let a2=Math.atan2(best[3],best[2])*180/Math.PI;if(ang!=null&&Math.cos((a2-ang)*Math.PI/180)<0)a2+=180;if(ang!=null)ang=a2}}
   const old=RUN.pos;RUN.pos={xy:sxy,gps:!!gps,dl,ang};if(!gps)RUN.fixT=null;
   if(old&&old.xy&&!RUN.first){const from=old.xy.slice(),to=sxy.slice(),dd=Math.hypot(to[0]-from[0],to[1]-from[1]);if(dd>0&&dd<3){cancelAnimationFrame(RUN.raf);const t0=performance.now();RUN.pos.xy=from;
-    const step=now=>{if(!RUN.pos)return;const f=Math.min(1,(now-t0)/1200),e=f<.5?2*f*f:1-2*(1-f)*(1-f);RUN.pos.xy=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e];drawVeh();if(f<1)RUN.raf=requestAnimationFrame(step)};RUN.raf=requestAnimationFrame(step)}}
+    const step=now=>{if(!RUN.pos)return;const f=Math.min(1,(now-t0)/1200),e=f<.5?2*f*f:1-2*(1-f)*(1-f);RUN.pos.xy=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e];const fo=RUN.follow&&!MAP.flyRaf&&!mapEl().hidden;if(fo){const v=MAP.vb;MAP.vb={x:RUN.pos.xy[0]-v.w/2,y:RUN.pos.xy[1]-v.h/2,w:v.w,h:v.h};if(f<1)previewVB();else{applyVB();renderLabels()}}drawVeh();if(f<1)RUN.raf=requestAnimationFrame(step);else RUN.anT=0};if(!vehRM()){RUN.anT=t0;RUN.raf=requestAnimationFrame(step)}else RUN.pos.xy=to}}   /* (śledzony pojazd: mapa sunie razem z nim – wcześniej co 5 s przeskakiwała) */
   if(RUN.first&&d.noVeh){RUN.first=false;let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;P.forEach(X=>{if(!X)return;const [x,y]=proj(X[2],X[3]);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});   /* (kurs bez pojazdu: widok na całą trasę) */
     const v=MAP.vb,pw=(x1-x0)*.12+.002,ph=(y1-y0)*.12+.002,w=x1-x0+2*pw,h=y1-y0+2*ph,k=Math.max(w/v.w,h/v.h),T2={w:v.w*k,h:v.h*k};T2.x=(x0+x1)/2-T2.w/2;T2.y=(y0+y1)/2-T2.h/2;if(RUN.fly){RUN.fly=false;mapFly(T2)}else{MAP.vb=T2;applyVB()}}
   if(RUN.first){RUN.first=false;const [x,y]=RUN.pos.xy;const v=MAP.vb,f=Math.min(1,.02/unitsPerPx()),T={x:x-v.w*f/2,y:y-v.h*f/2,w:v.w*f,h:v.h*f};if(RUN.fly){RUN.fly=false;mapFly(T)}else{MAP.vb=T;applyVB()}}
-  else if(RUN.follow){cancelAnimationFrame(RUN.raf);RUN.pos.xy=sxy.slice();runCenter()}
+  else if(RUN.follow&&!MAP.flyRaf&&!(RUN.anT&&performance.now()-RUN.anT<60)){cancelAnimationFrame(RUN.raf);RUN.pos.xy=sxy.slice();runCenter()}
   drawVeh();renderLabels();
   // the stops still ahead, with their times
   let pn=document.getElementById('runPanel');if(!pn){pn=document.createElement('div');pn.id='runPanel';pn.className='runPanel';const mb=document.querySelector('.mapBody');mb.insertBefore(pn,mb.querySelector('.mapArea'))}
   mapRunCls(true);
   const s0=depStyle(d.r);let m=Math.round(dl);const live=!!tuD||(d.live||gps||bydLive)&&(!rtOnly||rtDelay)&&(!tri||!gps||gdLive);   // (ZTM Gdańsk's vehicle seen but no delay worked out: "na żywo", not a guess)
   // as on the guide's display: the line of the route, the stops passed dimmed, the next one marked; times with the delay
-  const nx=d.noVeh?-1:gps&&segJ!=null?segJ:Math.max(0,T.findIndex(t=>t>=nowM-.25));const last=d.ps.length-1;   // (the vehicle seen: the next stop by its position)
+  const last=d.ps.length-1;let nx=d.noVeh?-1:gps&&segJ!=null?segJ:T.findIndex(t=>t>=nowM-.25);if(nx<0&&!d.noVeh)nx=last;   /* (kurs po czasie: ostatni przystanek, nie cała trasa od początku) */   // (the vehicle seen: the next stop by its position)
   if(tuD){const v=tuD[Math.min(nx,last)];if(v!=null)m=Math.round(v/60)}   // (the delay shown: at the next stop, as on its board)
   // (the stops on request marked with the hand, as everywhere)
   const RQ=(()=>{try{const L=CACHE[d.r.id],D=L&&L.dirs[d.di];return new Set(D?D.stops.filter(x=>x[2]).map(x=>x[0]):[])}catch(e){return new Set()}})();
   const rows=d.ps.map((id,j)=>{const X=IDX.stops[sidT(d.ps,j)]||IDX.stops[id]||['',''];const pl=d.t0+d.off[j];const ch=Math.round(T[j])!==Math.round(pl);
-    return `<li data-sid="${esc(id)}" class="${j<nx?'past':j===nx?'nx':''}${j===0?' first':''}${j===last?' last':''}"><span class="t${ch&&j>=nx?(T[j]<pl?' early':' late'):''}">${fmtT(T[j])}${ch?`<s>${fmtT(pl)}</s>`:''}</span><span class="rl"><i></i></span><span class="n">${townName(X[0])}${X[1]?' <span class="spPole">'+POLE+esc(X[1])+'</span>':''}${RQ.has(id)?HAND:''}</span></li>`}).join('');
+    /* (wymaganie 26.12.2026: najwyżej jeden miniony przystanek; wcześniejsze zostają ukryte – potrzebne do miejsca przystanków objazdu) */return `<li data-sid="${esc(id)}" data-j="${j}"${j<nx-1?' hidden':''} class="${j<nx?'past':j===nx?'nx':''}${j===0?' first':''}${j===last?' last':''}"><span class="t${ch&&j>=nx?(T[j]<pl?' early':' late'):''}">${fmtT(T[j])}${ch?`<s>${fmtT(pl)}</s>`:''}</span><span class="rl"><i></i></span><span class="n">${townName(X[0])}${X[1]?' <span class="spPole">'+POLE+esc(X[1])+'</span>':''}${RQ.has(id)?HAND:''}</span></li>`}).join('');
   runTitle(d,live?(m===0?trS('na czas'):(m>0?'+':'−')+Math.abs(m)+' min'):rtOnly?trS('na żywo'):trS('wg rozkładu'),live?(m>0?'late':m<0?'early':'ok'):'');
-  const sc0=pn.querySelector('.rpList');const keep=sc0?sc0.scrollTop:null;
+  /* (lista zaczyna się od ostatniego minionego przystanku, rozwinięcie panelu odsłania kolejne; przewinięta przez użytkownika – ten sam przystanek zostaje w tym
+     samym miejscu, także gdy pojazd minie następny i wiersz u góry znika) */
+  const ul0=pn.querySelector('.rpList'),vis0=ul0?[...ul0.querySelectorAll('li[data-j]:not([hidden])')]:[],top0=vis0.length?+vis0[0].dataset.j:null,sc0=ul0?ul0.scrollTop:0,an0=sc0>4?vis0.find(e=>e.offsetTop+e.offsetHeight>sc0+ul0.offsetTop):null,an=an0?[an0.dataset.j,an0.offsetTop-ul0.offsetTop-sc0]:null;
   pn.innerHTML=`<div class="rpH">${runVehHtml(d)}<span class="rpAge" id="rpAge"></span><button type="button" class="mpX" aria-label="Zamknij">×</button></div><ol class="rpList" style="--lc:${lineColor(d.r)}">${rows}</ol>`;
-  if(keep!=null)pn.querySelector('.rpList').scrollTop=keep;runAge();dtRun(pn,d);
+  runAge();dtRun(pn,d);
+  {const ul=pn.querySelector('.rpList'),L=[...ul.querySelectorAll('li:not([hidden])')],e=an&&ul.querySelector(`li[data-j="${an[0]}"]:not([hidden])`);if(e)ul.scrollTop=e.offsetTop-ul.offsetTop-an[1];
+    else if(!an&&top0!=null&&L[0]&&+L[0].dataset.j===top0+1&&!vehRM()){const h=L[0].offsetHeight;L.slice(0,30).forEach(x=>x.animate([{translate:`0 ${h}px`},{translate:'0 0'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}))}}   /* (minięty przystanek: wiersze wjeżdżają na swoje miejsce) */
   pn.querySelector('.mpX').onclick=runExit;
   pn.querySelectorAll('li[data-sid]').forEach(li=>li.onclick=()=>{const X=IDX.stops[li.dataset.sid];if(!X)return;const [x,y]=proj(X[2],X[3]);const v=MAP.vb;
-    const f=Math.min(1,SYM_K1*.5/unitsPerPx());MAP.vb={x:x-v.w*f/2,y:y-v.h*f/2,w:v.w*f,h:v.h*f};applyVB();renderLabels();drawVeh()});
-  if(!RUN.scrolled){RUN.scrolled=true;const e=pn.querySelector('li.nx');if(e)e.scrollIntoView({block:'center'})}}
+    const f=Math.min(1,SYM_K1*.5/unitsPerPx());RUN.follow=false;meBtnMode();mapGo({x:x-v.w*f/2,y:y-v.h*f/2,w:v.w*f,h:v.h*f},true,drawVeh)})}   /* (przelot do przystanku; bez wyłączenia śledzenia mapa po chwili wracała do pojazdu) */
 // where the vehicle is on the run's drawn course: each stop's place on it in order (the first close pass, so a line coming back
 // along the same streets keeps its two passes apart), then the nearest point between the stop behind and the stop ahead
 function runCut(d,xy,segJ){const e=RUN.e;if(!e||!e.g||e.g.length<2||segJ==null)return null;const g=e.g;
@@ -7831,7 +7873,7 @@ function mapZoomTo(lat,lon,n,only){if(MAP.view==='schema')return;if(!MAP.vb||!do
   // (the nearest stop of the city: in view with room around it; never farther out than about 1.2 km across, nor closer than 500 m)
   let dm=1e9;for(const S of Object.values(IDX.stops)){const [sx,sy]=proj(S[2],S[3]);const d=Math.hypot(sx-x,sy-y);if(d<dm)dm=d}
   const half=Math.max(2.3,Math.min(6,dm*1.6)),v=MAP.vb,ar=v.w/v.h,w=ar>=1?half*2*ar:half*2,hh=ar>=1?half*2:half*2/ar;
-  MAP.vb={x:x-w/2,y:y-hh/2,w,h:hh};closeStopPop();applyVB();renderLabels();drawMe()}
+  closeStopPop();drawMe();mapGo({x:x-w/2,y:y-hh/2,w,h:hh},!only,drawMe)}
 // ---- the user's own position on the map (a blue dot with the accuracy circle), followed while it is on ----
 // the position: always shown while the map is open (followed); the button takes the map to it
 function meWatch(zoom){meCompass(false);if(MAP.meW!=null||!navigator.geolocation)return;let first=!!zoom;
@@ -7859,15 +7901,29 @@ function mapKeepView(r0){const svg=document.getElementById('mapSvg'),r1=svg.getB
 // drawn like a zoom with the fingers (previewVB), the full drawing at the end; a touch or the wheel stops it
 function mapFly(T,ms,done){cancelAnimationFrame(MAP.flyRaf);const S={...MAP.vb},k=T.w/S.w,t0=performance.now();ms=ms||Math.min(1000,450+110*Math.abs(Math.log2(k||1)));
   const lin=Math.abs(1-k)<1e-3,P=lin?null:{x:(T.x-S.x*k)/(1-k),y:(T.y-S.y*k)/(1-k)};
+  /* (cel daleko poza widokiem: lot z oddaleniem i ponownym zbliżeniem – van Wijk i Nuij – zamiast przesuwania z bliska przez pół miasta) */
+  const Sx=S.x+S.w/2,Sy=S.y+S.h/2,Dx=T.x+T.w/2-Sx,Dy=T.y+T.h/2-Sy,D=Math.hypot(Dx,Dy);let W=null;
+  if(D>1.1*Math.max(S.w,T.w)){const w0=S.w,w1=T.w,r=1.3,r2=r*r,b=(a,q,g)=>(w1*w1-w0*w0+g*r2*r2*D*D)/(2*q*r2*D),l=x=>Math.log(-x+Math.sqrt(x*x+1)),r0=l(b(0,w0,1)),r1=l(b(0,w1,-1)),L=(r1-r0)/r;
+    if(isFinite(L)&&L>0){W=e=>{const s=e*L,w=w0*Math.cosh(r0)/Math.cosh(r*s+r0),u=w0/r2*(Math.cosh(r0)*Math.tanh(r*s+r0)-Math.sinh(r0))/D,h=w*S.h/S.w;return {x:Sx+Dx*u-w/2,y:Sy+Dy*u-h/2,w,h}};ms=Math.max(ms,Math.min(1300,500+150*L))}}
   const ease=f=>f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2,stop=()=>{if(MAP.flyRaf){cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;applyVB();renderLabels();if(done)done()}};
   const A=document.querySelector('.mapArea');if(A&&!A._flyStop){A._flyStop=1;['pointerdown','wheel'].forEach(ev=>A.addEventListener(ev,()=>{if(MAP.flyRaf)stop()},{passive:true,capture:true}))}
   const step=now=>{const f=Math.min(1,(now-t0)/ms),e=ease(f);
-    if(lin)MAP.vb={x:S.x+(T.x-S.x)*e,y:S.y+(T.y-S.y)*e,w:S.w+(T.w-S.w)*e,h:S.h+(T.h-S.h)*e};
+    if(W)MAP.vb=f<1?W(e):{...T};else if(lin)MAP.vb={x:S.x+(T.x-S.x)*e,y:S.y+(T.y-S.y)*e,w:S.w+(T.w-S.w)*e,h:S.h+(T.h-S.h)*e};
     else{const q=Math.pow(k,e);MAP.vb={x:P.x-(P.x-S.x)*q,y:P.y-(P.y-S.y)*q,w:S.w*q,h:S.h*q}}
     if(f<1){previewVB();if(typeof RUN!=='undefined'&&RUN.d)drawVeh();MAP.flyRaf=requestAnimationFrame(step)}else{MAP.flyRaf=0;applyVB();renderLabels();if(done)done()}};
   MAP.flyRaf=requestAnimationFrame(step)}
+/* zmiana widoku przyciskiem, wyborem linii albo przystanku: przelot do T; od razu – gdy mapy jeszcze nie widać (`vis` = false: dopiero się otwiera),
+   gdy widok prawie się nie zmienia i przy ograniczeniu ruchu */
+function mapGo(T,vis,done){const S=MAP.vb;if(!S||vis===false||vehRM()||document.hidden||mapEl().hidden){MAP.vb=T;applyVB();renderLabels();if(done)done();return}
+  const ar=S.w/S.h,w=Math.max(T.w,T.h*ar),h=w/ar;T={x:T.x+T.w/2-w/2,y:T.y+T.h/2-h/2,w,h};
+  if(Math.hypot(T.x-S.x,T.y-S.y)<S.w*.004&&Math.abs(w/S.w-1)<.004){MAP.vb=T;applyVB();renderLabels();if(done)done();return}
+  mapFly(T,0,done)}
+/* obrócona mapa wraca do północy obrotem, nie skokiem (dotknięcie mapy przerywa) */
+function mapUnrot(done){const a=MAP.rot||0,A=document.querySelector('.mapArea');cancelAnimationFrame(MAP.rotRaf);if(!a||vehRM()||document.hidden){setMapRot(0);if(done)done();return}
+  const d=a>180?a-360:a,t0=performance.now(),off=()=>cancelAnimationFrame(MAP.rotRaf);A.addEventListener('pointerdown',off,{once:true,capture:true});
+  const st=now=>{const f=Math.min(1,(now-t0)/260),e=1-Math.pow(1-f,3);if(f<1){setMapRot(d*(1-e),true);MAP.rotRaf=requestAnimationFrame(st)}else{A.removeEventListener('pointerdown',off,true);setMapRot(0);if(done)done()}};MAP.rotRaf=requestAnimationFrame(st)}
 function runCenter(){if(!RUN.pos||!RUN.pos.xy||!MAP.vb)return;const [x,y]=RUN.pos.xy,v=MAP.vb;MAP.vb={x:x-v.w/2,y:y-v.h/2,w:v.w,h:v.h};applyVB()}
-function meGo(){if(typeof RUN!=='undefined'&&RUN.d){RUN.follow=true;cancelAnimationFrame(RUN.raf);runCenter();meBtnMode();return}if(MAP.view==='schema')return;if(MAP.me)mapZoomTo(MAP.me.lat,MAP.me.lon);else{if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}MAP.meZoom=false;meWatch(true)}}
+function meGo(){if(typeof RUN!=='undefined'&&RUN.d){RUN.follow=true;if(RUN.pos&&RUN.pos.xy&&MAP.vb){const [x,y]=RUN.pos.xy,v=MAP.vb;mapGo({x:x-v.w/2,y:y-v.h/2,w:v.w,h:v.h})}meBtnMode();return}if(MAP.view==='schema')return;if(MAP.me)mapZoomTo(MAP.me.lat,MAP.me.lon);else{if(MAP.meW!=null){navigator.geolocation.clearWatch(MAP.meW);MAP.meW=null}MAP.meZoom=false;meWatch(true)}}
 /* strzałka kierunku, w którym zwrócony jest użytkownik (jak w mapach Google): osobny element nad mapą w #mapRot – obraca się z mapą, a zmiana
    kierunku to tylko `transform` (bez rysowania mapy od nowa). Kierunek z kompasu (iOS – webkitCompassHeading, za zgodą; Android – orientacja
    względem północy), a bez kompasu z GPS w ruchu. Bez kierunku – sama kropka */
@@ -7900,6 +7956,9 @@ function drawMe(){meArrow();const svg=document.getElementById('mapSvg');if(!svg)
      przybliżania (promień w jednostkach mapy był przeliczany dopiero po geście: kropka rosła, malała i się zniekształcała) */
   const [x,y]=proj(MAP.me.lat,MAP.me.lon),d=`M${x} ${y}h0`;
   if(g.dataset.d!==d){g.dataset.d=d;g.innerHTML=`<path d="${d}" stroke="#fff" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#1a73e8" stroke-width="16" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`}}
+/* pojawienie się sekcji otwartej z treści (albo bez przenikania widoków) */
+function secIn(){if(vehRM())return;let el=null;if(typeof TD!=='undefined'&&TD.view)el=document.getElementById('toolsDr');else if(DEP.open)el=depEl();else if(JP.open)el=document.getElementById('jpModal');else if(GUIDE.open)el=document.getElementById('guideModal');
+  if(el&&el.animate)el.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-out'})}
 function setupMap(){
   const svg=document.getElementById('mapSvg'),rotBox=document.getElementById('mapRot');
   // a screen point in the (turned) box of the map: [x, y, box width, box height]
@@ -7939,7 +7998,7 @@ function setupMap(){
   /* (kursor i podpowiedź z nazwą nad przystankiem – symbole są na płótnie, nie w SVG) */
   let hv=0;svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||hv)return;hv=requestAnimationFrame(()=>{hv=0;const h=MAP.vb?scHit(e):null,c=h?'pointer':'',x=h?h.name+(h.pole?' '+h.pole:''):'';if(svg.style.cursor!==c)svg.style.cursor=c;
     let t=svg.querySelector(':scope>title');if(!x){if(t)t.remove();return}if(!t){t=document.createElementNS('http://www.w3.org/2000/svg','title');svg.prepend(t)}if(t.textContent!==x)t.textContent=x})});
-  document.getElementById('mapNorth').onclick=()=>setMapRot(0);
+  document.getElementById('mapNorth').onclick=()=>mapUnrot();
   document.getElementById('mapMeBtn').onclick=()=>{meCompass(true);meGo()};
   svg.addEventListener('click',e=>{if(MAP.moved)return;
     if(VEH.on){const H=vehHits(e);closeStopPop(true);vehPickClose();if(H.length>1){vehPick(H,e);return}const v=H[0]||vehHit(e);if(v){vehOpen(v,e);return}}
@@ -7956,13 +8015,13 @@ function setupMap(){
   /* (przyciski +/− usunięte na życzenie 12.2026 – przybliżanie kółkiem i gestem) */
   // (podkład: domyślnie zawsze mapa CARTO; ortofotomapa tylko do odświeżenia strony)
   {const ob=document.getElementById('mapOrto');if(ob)ob.onclick=()=>mapSetBase(MAP.orto?'carto':'orto')}
-  document.getElementById('mapReset').onclick=()=>{setMapRot(0);MAP.vb={...MAP.base};applyVB();renderLabels()};
+  document.getElementById('mapReset').onclick=()=>mapUnrot(()=>{if(MAP.base)mapGo({...MAP.base})});
   document.getElementById('mapRunX').onclick=()=>{const x=document.querySelector('#runPanel .rpH .mpX');if(x)x.click()};
   document.getElementById('mapClear').onclick=()=>{MAP.stopHL=null;closeStopPop(true);MAP.hl.clear();applyHL()};
   document.getElementById('mapClose').onclick=closeMap;
   const varView=id=>{const vs=varOfLine(id,MAP.varOf[id]);const pts=vs&&!vs.main?vs.es.flatMap(x=>x.g):[];if(pts.length>1){   // bring the chosen variant into view
       const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),v=MAP.vb;
-      if(x0<v.x||x1>v.x+v.w||y0<v.y||y1>v.y+v.h){const w=Math.max(x1-x0,(y1-y0)*v.w/v.h)*1.25;const h=w*v.h/v.w;MAP.vb={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};applyVB();renderLabels()}}};
+      if(x0<v.x||x1>v.x+v.w||y0<v.y||y1>v.y+v.h){const w=Math.max(x1-x0,(y1-y0)*v.w/v.h)*1.25;const h=w*v.h/v.w;mapGo({x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h})}}};
   document.getElementById('mapVar').onchange=e=>{const s=e.target.closest('select.fanSel');if(!s)return;const id=s.dataset.id;MAP.varOf[id]=s.value;updateVarPanel();renderLabels();varView(id)};
   document.getElementById('mapVar').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('ssel'))return;
     if(b.classList.contains('varFold')){MAP.varFold=!MAP.varFold;updateVarPanel();return}
@@ -7987,15 +8046,7 @@ function setupMap(){
   new MutationObserver(()=>{mapDarkCol.c=null;if(MAP.open){drawBase();renderLabels()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(MAP.open)drawBase()})}catch(e){}
   // the black bar on the left: timetables, or the network map as lines, on the map background, or as a diagram
-  // every change of section from the side bar ends with the same short fade-in of whatever section is now shown (the timetables,
-  // the departures board, the map, a tool…) – whether it was opened, closed back to or swapped in place
-  const secIn=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let el=null,move=true;
-    if(typeof TD!=='undefined'&&TD.view)el=[...document.querySelectorAll('#toolsDr .tdBody')].find(x=>!x.hidden)||document.getElementById('toolsDr');
-    else if(DEP.open)el=depEl();else if(JP.open)el=document.querySelector('.jpModal:not([hidden])');else if(GUIDE.open)el=document.querySelector('.guideModal:not([hidden])');
-    else if(MAP.open){el=document.querySelector('.mapModal:not([hidden])');move=false}else el=document.getElementById('app');
-    if(!el||!el.animate)return;el.getAnimations&&el.getAnimations().forEach(a=>a.cancel());
-    el.animate(move?[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}]:[{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'})};
-  const railGo=async(b,vt)=>{const v=b.dataset.nav;if(!vt&&v!=='more'&&b.getAttribute('aria-current')!=='page')requestAnimationFrame(()=>requestAnimationFrame(secIn));
+  const railGo=async b=>{const v=b.dataset.nav;
     if(v!=='more'){NAV_GOING={v,t:Date.now()};abSync();setTimeout(abSync,2100)}
     if(v==='more'){navMoreOpen();return}
     // (mSIP i mSIP (TEST): to samo okno, tryb testowy włączany lub wyłączany)
@@ -8005,17 +8056,19 @@ function setupMap(){
     closeTool();
     if(v==='jp'){if(!JP.open)openJP();return}
     if(JP.open)closeJP();
-    if(v==='tt'){if(DEP.open){closeDep();return}if(MAP.open)closeMap();else if(location.hash)location.hash='';return}
+    if(v==='tt'){if(DEP.open){closeDep();return}if(MAP.open)closeMap();else if(location.hash&&!Object.values(NAV_HASH).includes(location.hash.slice(1)))location.hash='';return}   /* (adres zamykanej właśnie sekcji to nie strona Rozkładów – dopisywał krok w historii i strzałka cofania robiła się aktywna) */
     if(v==='dep'){if(!DEP.open)openDep();return}
     if(DEP.open)closeDep();
     if(v==='map'&&MAP.open&&typeof RUN!=='undefined'&&RUN.d){closeRun();return}   // the reduced view of a run: the ordinary map, at the same place
     if(!MAP.open){const fresh=MAP.city!==city||!MAP.vb;if(MAP.city!==city){MAP.vb=null;MAP.vbs=null}await openMap();if(fresh)mapAutoMe()}};   // the views (lines, map, diagram) are chosen in the map window
   // (przejście między sekcjami: View Transitions – do chwili otwarcia sekcji docelowej widać nieruchomy obraz poprzedniej, potem krótkie
   //  przenikanie; żadnych stanów pośrednich (Rozkłady między sekcjami). Bez wsparcia przeglądarki albo przy ograniczeniu ruchu – jak dawniej)
-  const railVT=b=>{const v=b.dataset.nav,want={tt:'tt',map:'map',dep:'dep',jp:'jp'}[v]||v;
-    const H=document.documentElement;if(v==='more'||!NAV_READY||H.classList.contains('booting')||H.classList.contains('navBoot')||b.getAttribute('aria-current')==='page'||want==='map'||NAV_CUR==='map'||/* (mapa bez przenikania: zrzut i ponowne rysowanie dużej mapy w przejściu dawało przycięcie) */!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){railGo(b);return}
-    try{document.documentElement.classList.add('vtNav');const t=document.startViewTransition(()=>{railGo(b,true);return new Promise(res=>{const t0=performance.now();const ck=()=>{if(NAV_CUR===want&&!document.documentElement.classList.contains('navGo')||performance.now()-t0>320)setTimeout(res,8);else setTimeout(ck,8)};setTimeout(ck,0)})});   /* (zamrożony obraz najwyżej 0,32 s – dłużej wczytująca się sekcja kończy się już po przejściu, z własnym wskaźnikiem) */   /* (setTimeout, nie requestAnimationFrame – w czasie przejścia przeglądarka nie rysuje klatek, rAF by nie przyszedł) */
-      t.finished.finally(()=>document.documentElement.classList.remove('vtNav'))}catch(e){document.documentElement.classList.remove('vtNav');railGo(b)}};
+  const railVT=b=>{const v=b.dataset.nav,H=document.documentElement;if(v==='more'||!NAV_READY||H.classList.contains('booting')||H.classList.contains('navBoot')||b.getAttribute('aria-current')==='page'){railGo(b);return}
+    /* (dotknięty przycisk zaznaczony od razu – jeszcze na obrazie poprzedniej sekcji) */
+    document.querySelectorAll('[data-nav]').forEach(x=>{if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});setTimeout(()=>{if(NAV_CUR!==v)navMark()},900);
+    /* (na mapę: bez zrzutu dużej mapy – pojawia się nad poprzednią sekcją, która zostaje pod spodem do końca przenikania (klasa toMap w openMap)) */
+    if(v==='map'){railGo(b);return}
+    vtRun(()=>{railGo(b)},{ok:()=>NAV_CUR===v&&!H.classList.contains('navGo')&&(v!=='tt'||!document.body.classList.contains('ovl'))})};   /* (zamrożony obraz najwyżej 0,32 s – dłużej wczytująca się sekcja kończy się już po przejściu, z własnym wskaźnikiem) */
   document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>railVT(b));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MAP.open&&document.getElementById('cityMenu').hidden)closeMap()});
   window.addEventListener('resize',()=>{if(MAP.open&&MAP.vb){if(MAP.rot)setMapRot(MAP.rot,true);scheduleLabels();drawBase()}});
@@ -8929,7 +8982,8 @@ function dtRun(pn,d){if(!DT.on||!d||!d.r)return;const c=DT.res[d.r.id];
   ul.querySelectorAll('li[data-sid]').forEach(li=>{if(ids.has(li.dataset.sid))li.classList.add('dtSkip')});
   // the stops served only on the detour: put in after the stop it leaves the route at (no times: the timetable has none)
   if(x.add.length){const after=(st[x.afterSi]||[])[0];let at=null;ul.querySelectorAll('li[data-sid]').forEach(li=>{if(li.dataset.sid===after)at=li});
-    if(at)at.after(...x.add.map(a=>{const X=IDX.stops[a.id]||['',''],li=document.createElement('li');li.className='dtAdd'+(a.st==='pass'?' dtPass':'')+(at.classList.contains('past')?' past':'');
+    if(at)at.after(...x.add.map(a=>{const X=IDX.stops[a.id]||['',''],li=document.createElement('li');li.className='dtAdd'+(a.st==='pass'?' dtPass':'')+(at.hidden?' past':'');li.hidden=at.hidden;   /* (za ostatnim minionym przystankiem – jeszcze przed pojazdem) */
+     
       li.innerHTML=`<span class="t"></span><span class="rl"><i></i></span><span class="n">${townName(X[0])}${X[1]?' <span class="spPole">'+POLE+esc(X[1])+'</span>':''}${a.st==='pass'?' <small>'+esc(trS('bez zatrzymania'))+'</small>':''}</span>`;return li}))}}
 // ---- the notices in the language chosen: the browser's own translator (Translator API, on the device: Chrome), sentence by
 // sentence from the original (BVG: German, ZTM/ZTP: Polish); without it the phrases the page knows (BVG) or the original
@@ -9005,7 +9059,7 @@ function newsRender(){const A=document.getElementById('tdNews');if(!A||TD.view!=
   if(g==='waw'){A.innerHTML=naBox(null,null,'newsNone');return}   /* (bez aktualności przewoźnika – symbol informacji, nie gazety) */
   A.innerHTML=ks.length?`<h2 class="newsH">${esc(trS('Aktualności'))}</h2><div class="alertBox newsBox">${ks.map((k,o)=>alertItem(L,k,was.length===ks.length?was[o]:false,pg)).join('')}</div>`
     :!g?naBox(null,null,'newsNone'):ALERT_BY[g]?naBox('Brak aktualności','Przewoźnik nie opublikował teraz żadnych aktualności.','newsNone').replace(NA_ICO,INFO_ICO):`<p class="loading">${esc(trS('Wczytywanie…'))}</p>`;
-  A.querySelectorAll('a.aStop').forEach(a=>a.onclick=e=>{e.preventDefault();NAV_SILENT=true;try{closeTool()}finally{NAV_SILENT=false}clearTimeout(NAV_T);NAV_LAST=NAV_CUR='tt';abSync();location.hash=a.getAttribute('href')});   /* (przystanek z Aktualności: nowy wpis adresu – cofanie wraca do Aktualności) */
+  A.querySelectorAll('a.aStop').forEach(a=>a.onclick=e=>{e.preventDefault();ttGo(a.getAttribute('href'),closeTool)});   /* (przystanek z Aktualności: nowy wpis adresu – cofanie wraca do Aktualności) */
   A.querySelector('.newsBox')&&A.querySelector('.newsBox').addEventListener('click',e=>{const b=e.target.closest('.alTr');if(!b)return;e.preventDefault();e.stopPropagation();const a=alertsOf(g)[+b.dataset.k];if(!a)return;a.mt=!a.mt;a.mtBusy=true;newsRender();mtAlerts(g,true).finally(()=>{a.mtBusy=false;newsRender()})})}
 const INFO_IC='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.6" stroke-width="2.6"/><path d="M12 7.6v.01" stroke-width="2.6"/></svg>';
 function alertBar(){const el=document.getElementById('alertBar');if(!el)return;const L0=alertsOf(alertGrp(city));newsNav();
@@ -9331,7 +9385,11 @@ function navMark(){if(typeof tmTabBtn==="function")tmTabBtn();railSave();if(type
     if(!NAV_POP&&(NAV_CUR!==NAV_LAST||NAV_HASH[NAV_CUR]&&location.hash!=='#'+NAV_HASH[NAV_CUR])){try{navStep({ov:NAV_CUR,md:navMd()},navUrl(NAV_CUR))}catch(e){}NAV_LAST=NAV_CUR}},0)}else if(NAV_POP||NAV_SILENT){NAV_LAST=v}else NAV_LAST=v;
   {const gi=document.getElementById('gsIn');if(gi){const GS_OFF={tm:'Funkcja niedostępna w NetworkMaker',takt:'Funkcja niedostępna w Taktach',hub:'Funkcja niedostępna w Hubie',news:'Funkcja niedostępna w Aktualnościach',jp:'Funkcja niedostępna w Połączeniach',dbd:'Funkcja niedostępna w Tablicy Kierunkowej',mk:'Funkcja niedostępna w mKomputerze',mkt:'Funkcja niedostępna w mKomputerze'};const off=!!GS_OFF[v];gi.disabled=off;document.documentElement.classList.toggle('gsOff',off);if(off){gi.value='';gi.blur();if(window.gsMobClose)gsMobClose()}const ph=off?GS_OFF[v]:v==='mkadm'?'Wyszukaj ustawienie':v==='map'?'Wyszukaj przystanek na mapie':v==='dep'?'Wyszukaj przystanek':v==='guide'?(GUIDE.tmode?'Nazwa przystanku lub numer linii':'Nazwa przystanku lub numer pojazdu'):'Wyszukaj linię, łączenie linii lub przystanek';gi.placeholder=trS(ph);gi.setAttribute('aria-label',trS(ph))}}if(!(v==='tt'&&document.documentElement.classList.contains('navBoot')))document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===(v==='adm'||v==='msgadm'?'mkadm':v==='gdt'?'guide':v==='mkt'?'mk':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // (przejście między sekcjami nakładanymi – np. Mapa → mSIP – na moment przechodzi przez Rozkłady: ich strona, z paskiem komunikatów, odsłaniana dopiero, gdy to naprawdę one)
-  if(v!=='tt'){clearTimeout(navMark.ovT);document.body.classList.add('ovl');document.documentElement.classList.add('ovl')}else{clearTimeout(navMark.ovT);navMark.ovT=setTimeout(()=>{if(NAV_CUR==='tt'){document.body.classList.remove('ovl');document.documentElement.classList.remove('ovl')}},180)}
+  /* (powrót do Rozkładów z paska – strona gotowa, odsłaniana od razu: dawne stałe 180 ms to był biały ekran; przy przejściu z treści (NAV_SILENT)
+     strona dopiero się rysuje – odsłania ją route(), najpóźniej po 180 ms) */
+  clearTimeout(navMark.ovT);if(v!=='tt'){if(!document.body.classList.contains('ovl')){TT_SC=pgSc();document.body.classList.add('ovl');document.documentElement.classList.add('ovl')}}else navMark.ovT=setTimeout(ttShow,NAV_SILENT||NAV_GOING&&NAV_GOING.v!=='tt'?180:0)
+  /* (sekcja otwarta z treści – nie paskiem: krótkie pojawienie się; paskiem – przenikanie w railVT) */
+  if(NAV_READY&&v!==navMark.last&&v!=='tt'&&v!=='map'&&!document.documentElement.classList.contains('vtNav')&&typeof secIn==='function')secIn();navMark.last=v;
   clearTimeout(navMark.wd);if(v==='tt')navMark.wd=setTimeout(navTtFix,650);
   // "+" (own combination) only with the timetables, full screen only with the departure board
   if(document.documentElement.classList.contains('navBoot')&&NAV_HASH[v]===document.documentElement.dataset.navBoot)setTimeout(()=>bootEnd(),60);
@@ -9450,7 +9508,27 @@ function autoCityStart(){if(store.get('ztm.autoCity',false)!==true)return;
   const hs=location.hash.slice(1);if(hs&&!Object.values(NAV_HASH).includes(hs))return;autoCity()}
 {const w=document.getElementById('autoCitySw');w.checked=store.get('ztm.autoCity',false)===true;
   w.onchange=async()=>{store.set('ztm.autoCity',w.checked);if(!w.checked){AUTO_CITY.wait=false;return}if(!navigator.geolocation||await autoCity()==='deny'){w.checked=false;store.set('ztm.autoCity',false)}}}
-function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(cityArea(c)).then(()=>{if(idxHas(cityArea(c)))setCity(c)});return}city=c;store.set('ztm.city',city);try{alertBar();if(alertCity(c))ztmAlerts().then(alertBar);gdSrcLabel()}catch(e){}if(IDX)setByName();markCity();
+/* wszystko, co dotyczyło poprzedniego miasta: adres linii pod sekcją, tydzień, miejsca przewinięcia, linie i tablica na mapie, kurs w mSIP */
+function cityClear(){TT_HASH='';PG_LAST='';PG_SC.clear();TT_SC=null;WEEK=0;
+  try{closeStopPop(true)}catch(e){}if(MAP.hl)MAP.hl.clear();MAP.varOf={};MAP.dirOf={};MAP.stopHL=null;MAP.combo=null;MAP.vbs=null;VEH.back=false;VEH.sel=null;
+  const v=document.getElementById('mapVar');if(v){v.innerHTML='';v.hidden=true}}
+/* wybór miasta przez użytkownika (okno wyboru miasta): otwarte okna i sekcje zamknięte, Rozkłady nowego miasta, historia od nowa.
+   Zmiana z komunikatu i z ustawień Odjazdów oraz automatyczna – setCity: sekcja zostaje, historia też od nowa */
+async function cityPick(c){if(!CITIES[c]||!IDX)return;const err=()=>!!document.querySelector('#app>.loading.err');if(c===city&&!cityPick.w&&!err())return;
+  const n=cityPick.n=(cityPick.n||0)+1,a=cityArea(c),ok=idxHas(a);cityPick.w=!ok;
+  /* (kroki historii otwartych okien – także okna wyboru miasta – zostają do wspólnego wyzerowania w navReset: cofane osobno wracały do adresu
+     linii poprzedniego miasta, gdy strona już się zmieniała) */
+  OVL.quiet=true;setTimeout(()=>{OVL.quiet=false},0);{const L=OVL.stack.splice(0).reverse();L.forEach(id=>{const e=document.getElementById(id);if(e&&id!=='cityMenu')ovlClose(e)});document.getElementById('alertDlg').hidden=true}
+  vtRun(()=>{GUIDE.run=null;GUIDE.stopSel=null;GUIDE.choice=null;GUIDE.runStack=null;
+    NAV_SILENT=true;try{if(GUIDE.open)closeGuide();if(MAP.open)closeMap();if(DEP.open)closeDep();if(JP.open)closeJP();closeTool()}finally{NAV_SILENT=false}
+    clearTimeout(NAV_T);NAV_LAST=NAV_CUR='tt';NAV_GOING=null;abSync();
+    if(ok)return setCity(c);
+    /* (dane miasta dopiero się pobierają – nazwa i strona od razu, zamiast czekania bez żadnej zmiany na ekranie) */
+    cityClear();if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);document.getElementById('cityName').textContent=CITIES[c][0];
+    app.innerHTML=`<h1 class="boardH">Rozkłady jazdy ${esc(CITIES[c][1])}</h1><p class="loading">${esc(trS('Trwa wczytywanie rozkładów'))}</p>`;TT_SC=[0,0];ttShow();scrollTo(0,0);document.body.scrollTop=0;navReset()},{cap:320});
+  if(ok)return;await idxArea(a);if(n!==cityPick.n)return;cityPick.w=false;
+  if(idxHas(a))setCity(c);else{markCity();if(NAV_CUR==='tt'&&!location.hash)app.innerHTML=`<p class="loading err">${esc(trS('Nie udało się wczytać danych'))}</p>`}}
+function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(cityArea(c)).then(()=>{if(idxHas(cityArea(c)))setCity(c)});return}city=c;store.set('ztm.city',city);try{alertBar();if(alertCity(c))ztmAlerts().then(alertBar);gdSrcLabel()}catch(e){}if(IDX)setByName();cityClear();markCity();navReset();
   if(typeof DEP!=='undefined'&&DEP.open){if(DEP.loc){DEP.loc=false;document.getElementById('topLoc').setAttribute('aria-pressed','false')}DEP.srch++;DEP.st=null;depLoad();if(depCfg.stops.length)DEP.okC.add(city);if(!document.getElementById('depDlg').hidden)depFill();depLoadData();if(IDX)renderBoard();return}
   // mSIP stays open: the nearest stop and its departures are looked for again among the new city's stops
   if(typeof GUIDE!=='undefined'&&GUIDE.open){if(IDX)renderBoard();if(GUIDE.run&&!GUIDE.run.tst&&GUIDE.run.r&&!inCityOf(GUIDE.run.r,c))GUIDE.run=null;
@@ -9461,7 +9539,7 @@ function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(c
     // (śledzony kurs innego miasta: śledzenie przerwane, otwiera się mapa z pojazdami wybranego miasta)
     if(RUN.d){closeRun();try{localStorage.setItem('zi.mapVeh','1')}catch(e){}}if(VEH.on)vehMode(false,true);
     MAP.vb=null;MAP.vbs=null;openMap();return}
-  if(location.hash)location.hash='';else if(IDX)renderBoard();try{packsPrefetch();mapPrefetch()}catch(e){}}
+  if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);const p=IDX?route():null;TT_SC=null;try{packsPrefetch();mapPrefetch()}catch(e){}return p}
 (()=>{const btn=document.getElementById('cityBtn'),menu=document.getElementById('cityMenu');
   // okno wyboru miasta: zakładki krajów, w nich miasta według województw / krajów związkowych / regionów
   const tabs=[...menu.querySelectorAll('.cmTabs [data-cty]')],grp=[...menu.querySelectorAll('.cmBody .cmg')];
@@ -9489,7 +9567,7 @@ function setCity(c){if(!CITIES[c])return;if(IDX&&!idxHas(cityArea(c))){idxArea(c
   tabs.forEach(b=>b.addEventListener('click',cmUnfreeze));window.addEventListener('resize',cmUnfreeze);
   ex.onclick=e=>{e.stopPropagation();cmFreeze();sub.hidden=!sub.hidden;ex.setAttribute('aria-expanded',String(!sub.hidden));ex.textContent=sub.hidden?'▾':'▴'};
   if(['gda','sop','gdy'].includes(city)){sub.hidden=false;ex.textContent='▴';ex.setAttribute('aria-expanded','true')}
-  menu.onclick=e=>{const b=e.target.closest('[data-city]');if(!b)return;if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();show(false);btn.focus();AUTO_CITY.wait=false;setCity(b.dataset.city)};   // (Ctrl/middle click: the city's address in a new tab)
+  menu.onclick=e=>{const b=e.target.closest('[data-city]');if(!b)return;if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();AUTO_CITY.wait=false;cityPick(b.dataset.city);show(false);btn.focus()};   // (Ctrl/middle click: the city's address in a new tab)
   document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#cityMenu')&&!e.target.closest('#cityBtn'))show(false)});
   document.addEventListener('keydown',e=>{if(menu.hidden)return;if(e.key==='Escape'){show(false);btn.focus()}
     const items=[...menu.querySelectorAll('.cmBody button,.cmBody a[data-city]:not([hidden])')].filter(x=>!x.closest('[hidden]')&&!x.closest('.cmOff')),i=items.indexOf(document.activeElement);
@@ -9502,7 +9580,7 @@ document.querySelector('.logo')?.addEventListener('click',()=>{if(MAP.open)close
 // "Pokaż linię na mapie": the map with only this line, fitted to its course
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-showmap]');if(b)showLineOnMap(b.dataset.showmap)});
 // one line, or the lines of a combination (ids joined by commas) – each shown whole
-async function showLineOnMap(rids){const ids=String(rids).split(',').filter(id=>IDX.routes.some(x=>x.id===id));if(!ids.length)return;if(!MAP.open)navLink();
+async function showLineOnMap(rids){const vis=MAP.open,ids=String(rids).split(',').filter(id=>IDX.routes.some(x=>x.id===id));if(!ids.length)return;if(!MAP.open)navLink();
   await openMap();await new Promise(ok=>setTimeout(ok,80));
   if(ids.some(id=>IDX.routes.find(x=>x.id===id).t==='night')&&!MAP.night){const cb=document.getElementById('mapNight');cb.checked=true;cb.dispatchEvent(new Event('change'))}
   await setMapView('osm');const ok=ids.filter(id=>MAP.byId[id]&&MAP.data.routes[id]);if(!ok.length)return;
@@ -9510,29 +9588,28 @@ async function showLineOnMap(rids){const ids=String(rids).split(',').filter(id=>
   MAP.hl=new Set(ok);applyHL();
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ok.flatMap(id=>MAP.data.routes[id].g).forEach(c=>c.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}));
   if(x0>x1)return;const svg=document.getElementById('mapSvg');const ar=(svg.clientHeight||1)/(svg.clientWidth||1);
-  let w=Math.max(x1-x0,(y1-y0)/ar)*1.12+2;const h=w*ar;MAP.vb={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};applyVB();renderLabels()}
+  let w=Math.max(x1-x0,(y1-y0)/ar)*1.12+2;const h=w*ar;mapGo({x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h},vis)}
 // linia zaznaczona spoza widocznego obszaru: widok dopasowany do całej linii
 function mapFitIfOut(id){const M=MAP.data&&MAP.data.routes[id],v=MAP.vb;if(!M||!v)return;let a=1e9,b=1e9,c=-1e9,d=-1e9,vis=false;
   M.g.forEach(q=>q.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);if(x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h)vis=true}));
   if(vis||c<=a)return;const svg=document.getElementById('mapSvg'),ar=(svg.clientHeight||1)/(svg.clientWidth||1);let w=(c-a)*1.15,h=(d-b)*1.15;if(h>w*ar)w=h/ar;else h=w*ar;
-  MAP.vb={x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h};applyVB();renderLabels()}
+  mapGo({x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h})}
 // a stop (or one platform) brought into view close up and marked with a ring, until the map is clicked
-async function focusStop(name,pole){if(!MAP.open)navLink();
+async function focusStop(name,pole){const vis=MAP.open;if(!MAP.open)navLink();
   if(!MAP.open){await openMap();await new Promise(r=>setTimeout(r,80))}if(MAP.view!=='osm')await setMapView('osm');
   const L=Object.values(IDX.stops).filter(S=>S[0]===name&&(!pole||(S[1]||'')===pole));if(!L.length)return;
   const pts=L.map(S=>proj(S[2],S[3]));const x=pts.reduce((a,p)=>a+p[0],0)/pts.length,y=pts.reduce((a,p)=>a+p[1],0)/pts.length;
   if(MAP.stopHL){MAP.stopHL=null;MAP.hl.clear();closeStopPop(true);applyHL()}
-  const v=MAP.vb,f=Math.min(1,.005/unitsPerPx());MAP.vb={x:x-v.w*f/2,y:y-v.h*f/2,w:v.w*f,h:v.h*f};applyVB();
-  MAP.find={x,y};renderLabels()}
+  const v=MAP.vb,f=Math.min(1,.005/unitsPerPx());MAP.find=null;drawFind();mapGo({x:x-v.w*f/2,y:y-v.h*f/2,w:v.w*f,h:v.h*f},vis,()=>{MAP.find={x,y};drawFind()})}   /* (kółko dopiero na miejscu – w trakcie przelotu rosło razem z mapą) */
 function drawFind(){const svg=document.getElementById('mapSvg');if(!svg)return;let g=svg.querySelector('#mapFind');
   if(!MAP.find||MAP.view==='schema'){if(g)g.remove();return}
   if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mapFind'}svg.appendChild(g);const k=unitsPerPx();
   g.innerHTML=`<circle cx="${MAP.find.x}" cy="${MAP.find.y}" r="${(30*k).toFixed(4)}" class="findRing" style="stroke-width:${(4*k).toFixed(4)}"/>`}
-async function showStopOnMap(sid,rid){const S=IDX.stops[sid];if(!S)return;if(!MAP.open)navLink();
+async function showStopOnMap(sid,rid){const S=IDX.stops[sid],vis=MAP.open;if(!S)return;if(!MAP.open)navLink();
   await openMap();await new Promise(r=>setTimeout(r,80));await setMapView('osm');
   if(rid&&MAP.byId[rid]){MAP.hl=new Set([rid]);applyHL()}
   const [x,y]=proj(S[2],S[3]);const w=24,svg=document.getElementById('mapSvg');const h=w*(svg.clientHeight||1)/(svg.clientWidth||1);
-  MAP.vb={x:x-w/2,y:y-h/2,w,h};applyVB();renderLabels();
+  mapGo({x:x-w/2,y:y-h/2,w,h},vis);
   let g=svg.querySelector('#stopPin');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='stopPin';}svg.appendChild(g);
   g.innerHTML=`<circle cx="${x}" cy="${y}" r=".5" style="fill:var(--brand,#d71920);stroke:var(--brand,#d71920)" fill-opacity=".25" stroke-width=".12"/><circle cx="${x}" cy="${y}" r=".18" style="fill:var(--brand,#d71920)"/>`}
 app.addEventListener('click',e=>{const fm=e.target.closest('[data-focusn]');if(fm){focusStop(fm.dataset.focusn,fm.dataset.focusp);return}
@@ -9596,21 +9673,22 @@ function vehFind(raw){const f=fold(raw.trim()),out=[];if(!f)return out;const bm=
   return out}
 // a vehicle looked for: ringed on the map (sel) and brought into view (go)
 function vehSel(v,go){VEH.sel=v?v.id:null;if(v&&MAP.hl.size&&![...VEH.list].some(it=>it.v===v&&MAP.hl.has(it.r.id))){MAP.hl.clear();applyHL()}
-  if(v&&go){const svg=document.getElementById('mapSvg'),[x,y]=proj(v.lat,v.lon),w=Math.min(MAP.vb.w,.022*(svg.clientWidth||800)),h=w*(svg.clientHeight||1)/(svg.clientWidth||1);MAP.vb={x:x-w/2,y:y-h/2,w,h};applyVB();renderLabels()}else drawVehs()}
+  if(v&&go){const svg=document.getElementById('mapSvg'),[x,y]=proj(v.lat,v.lon),w=Math.min(MAP.vb.w,.022*(svg.clientWidth||800)),h=w*(svg.clientHeight||1)/(svg.clientWidth||1);mapGo({x:x-w/2,y:y-h/2,w,h})}else drawVehs()}
 function gsGo(it){const i=document.getElementById('gsIn');i.value='';gsShow([]);if(window.gsMobClose)gsMobClose();if(it.k==='set'){mkaGo(it);return}
   if(typeof GUIDE!=='undefined'&&GUIDE.open){if(it.k==='l'){GUIDE.run=null;GUIDE.stopSel=null;gdShowLine(it.r);return}if(it.k==='v')GUIDE.pickV(it.v);else if(it.k==='s')GUIDE.pickS(it.a?{n:it.n,a:it.a}:it.n);return}   // the guide: the ride from that stop or of that vehicle
   if(MAP.open&&typeof VEH!=='undefined'&&VEH.on){if(it.k==='v'||it.k==='b'){vehSel(it.v,true);return}
     // a line: chosen in the list of lines – its route and only its vehicles, fitted in view
     if(it.k==='l'){if(MAP.stopHL){MAP.stopHL=null;closeStopPop(true)}MAP.hl.clear();MAP.hl.add(it.r.id);VEH.sel=null;applyHL();const M=MAP.data&&MAP.data.routes[it.r.id];
       if(M){let a=1e9,b=1e9,c=-1e9,d=-1e9;M.g.forEach(q=>q.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}));
-        if(c>a){const svg=document.getElementById('mapSvg'),ar=(svg.clientHeight||1)/(svg.clientWidth||1);let w=(c-a)*1.15,h=(d-b)*1.15;if(h>w*ar)w=h/ar;else h=w*ar;MAP.vb={x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h};applyVB();renderLabels()}}return}}
+        if(c>a){const svg=document.getElementById('mapSvg'),ar=(svg.clientHeight||1)/(svg.clientWidth||1);let w=(c-a)*1.15,h=(d-b)*1.15;if(h>w*ar)w=h/ar;else h=w*ar;mapGo({x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h})}}return}}
   if(MAP.open){if(it.k==='s')focusStop(it.n,it.p||'');return}   // the map: the stop is brought into view and marked
   // (Tablica/Odjazdy: wybrany przystanek – jego odjazdy na tablicy; lokalizacja wyłączona, żeby tablica nie wróciła do najbliższego)
   if(typeof DEP!=='undefined'&&DEP.open&&it.k==='s'){const sc=it.a&&CITIES[it.a]&&it.a!=='all'?it.a:city;DEP.loc=false;store.set('ztm.depNearAlways',false);{const tl=document.getElementById('topLoc');if(tl)tl.setAttribute('aria-pressed','false')}
     (it.p?(depCfg=Object.assign(depDefaults(),depCfg,{stops:[{n:it.n,c:sc,poles:[it.p]}],stops2:[],split:false,title:'',title2:''}),store.set(depKey(),depCfg),depOk(),Promise.resolve()):depStopBoard(it.n,sc)).then(()=>{depCloseDlg();depFill&&depFill();depLoadData()});return}
   if(it.k==='g'&&!BG_INLINE){bgPop(it.r,it.num);return}   /* (rozkład tej brygady w okienku – niezależnie od tego, czy narzędzie Brygady jest włączone) */
-  if(MAP.open)closeMap();if(typeof DEP!=='undefined'&&DEP.open)closeDep();if(typeof JP!=='undefined'&&JP.open)closeJP();if(typeof TD!=='undefined')closeTool();
-  location.hash=it.k==='g'?'#l'+it.r.id+'-b'+it.num:it.k==='l'?'#l'+it.r.id:it.k==='c'?'#c'+it.lines.map(n=>BYNAME[n].id).join('_'):stopHash(it.n,it.p,city==='all'?it.a:'')}
+  const h=it.k==='g'?'#l'+it.r.id+'-b'+it.num:it.k==='l'?'#l'+it.r.id:it.k==='c'?'#c'+it.lines.map(n=>BYNAME[n].id).join('_'):stopHash(it.n,it.p,city==='all'?it.a:'');
+  const go=()=>{if(MAP.open)closeMap();if(typeof DEP!=='undefined'&&DEP.open)closeDep();if(typeof JP!=='undefined'&&JP.open)closeJP();if(typeof TD!=='undefined')closeTool();location.hash=h};
+  if(NAV_CUR==='tt')go();else vtRun(go,{ok:()=>PG_LAST===location.hash&&!document.body.classList.contains('ovl')})}
 let GS=[],GSi=-1;
 function gsShow(items,q){GS=items;GSi=items.length?0:-1;const ul=document.getElementById('gsList'),inp=document.getElementById('gsIn');
   ul.replaceChildren();ul.hidden=!items.length;inp.setAttribute('aria-expanded',String(!!items.length));
@@ -9760,11 +9838,49 @@ async function renderStopPage(name,pole,town){
   draw();SP_TIMER=setInterval(draw,30000)}
 // moving to another page or section: the new one fades and slides in (a short animation; not when the same page is drawn again)
 let PG_LAST=null;
-async function route(){const h0=location.hash;const r=await route0();
+/* ---- ruch: przejścia widoków, zamykanie okien i paneli – jedno miejsce dla całej strony ----
+   vtRun(fn): fn zmienia widok, a obraz poprzedniego zostaje na ekranie, aż nowy jest gotowy (najdłużej `cap` ms), potem krótkie przenikanie;
+   bez wsparcia przeglądarki, przy ograniczeniu ruchu i w tle – zmiana od razu */
+const VT={n:0};
+function vtRun(fn,o){o=o||{};const H=document.documentElement;
+  if(!document.startViewTransition||vehRM()||document.hidden||H.classList.contains('booting')||H.classList.contains('navBoot')){fn();return null}
+  const n=++VT.n,off=()=>{if(n===VT.n)H.classList.remove('vtNav')};H.classList.add('vtNav');
+  /* (setTimeout, nie requestAnimationFrame – w czasie przejścia przeglądarka nie rysuje klatek, rAF by nie przyszedł) */
+  try{const t=document.startViewTransition(()=>{let r;try{r=fn()}catch(e){console.error(e)}const T=new Promise(z=>setTimeout(z,o.cap||320));
+      if(!o.ok)return Promise.race([Promise.resolve(r).catch(()=>{}),T]);
+      return new Promise(z=>{const t0=performance.now(),ck=()=>{if(o.ok()||performance.now()-t0>(o.cap||320))setTimeout(z,8);else setTimeout(ck,8)};setTimeout(ck,0)})});
+    [t.ready,t.updateCallbackDone].forEach(q=>q&&q.catch(()=>{}));t.finished.then(off,off);VT.t=t;return t}
+  catch(e){off();fn();return null}}
+/* w trakcie przejścia przeglądarka kieruje dotknięcia w pustą warstwę (cel = <html>) i drugi szybko dotknięty przycisk paska nie działał:
+   przejście kończy się od razu, a dotknięcie trafia do przycisku paska pod palcem. Tylko paski – treść pod palcem jest już inna niż ta, którą było widać */
+addEventListener('click',e=>{const H=document.documentElement;if(e.target!==H||!e.isTrusted||!H.classList.contains('vtNav')||!VT.t)return;const x=e.clientX,y=e.clientY;
+  const L=[...document.querySelectorAll('nav.rail button,nav.rail a,header.top button,header.top a')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom&&!b.disabled&&!b.closest('[hidden],.moreMenu,.langMenu,.setPanel,.accMenu,.cityMenu')});
+  if(!L.length)return;e.stopPropagation();const b=L[L.length-1],go=()=>{if(b.isConnected)b.click()};try{VT.t.skipTransition();VT.t.finished.then(()=>setTimeout(go,0),()=>setTimeout(go,0))}catch(_){go()}},true);
+/* element usuwany z dokumentu: chwilę zostaje (bez identyfikatorów, niedostępny) i schodzi z ekranu – kod strony widzi go już jako usunięty */
+function moLeave(el,kf,ms){if(!el||!el.isConnected)return;if(vehRM()||document.hidden||!el.animate||!el.getClientRects().length){el.remove();return}
+  el.removeAttribute('id');el.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));el.classList.add('moLv');el.inert=true;el.setAttribute('aria-hidden','true');
+  let d=0;const end=()=>{if(!d){d=1;el.remove()}},a=el.animate(kf||{opacity:0},{duration:ms||120,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});a.onfinish=a.oncancel=end;setTimeout(end,(ms||120)+120)}
+/* treść podmieniona w miejscu (godziny po zmianie tygodnia, przystanku): krótkie pojawienie się samej treści, bez ruchu strony */
+function moSwap(...L){if(vehRM())return;L.forEach(q=>{const e=typeof q==='string'?document.querySelector(q):q;if(e&&e.animate)e.animate([{opacity:.4},{opacity:1}],{duration:150,easing:'ease-out'})})}
+/* Rozkłady odsłaniane po powrocie z innej sekcji – w tym samym miejscu listy, w którym zostały */
+let TT_SC=null;const PG_SC=new Map();
+function ttShow(){if(NAV_CUR!=='tt')return;const o=x=>{try{return x()}catch(e){return false}};if(o(()=>MAP.open)||o(()=>DEP.open)||o(()=>JP.open)||o(()=>GUIDE.open)||o(()=>TD.view)){clearTimeout(navMark.ovT);navMark.ovT=setTimeout(ttShow,180);return}
+  clearTimeout(navMark.ovT);if(!document.body.classList.contains('ovl'))return;document.body.classList.remove('ovl');document.documentElement.classList.remove('ovl');
+  if(TT_SC){const q=TT_SC;TT_SC=null;scrollTo(0,q[0]);document.body.scrollTop=q[1]}}
+const pgSc=()=>[scrollY,document.body.scrollTop];
+async function route(){const h0=location.hash;const back=performance.now()-NAV_BACK<2000&&h0!==PG_LAST&&PG_SC.has(h0);if(PG_LAST!==null&&h0!==PG_LAST&&!document.body.classList.contains('ovl')&&!route.busy)PG_SC.set(PG_LAST,pgSc());route.busy=true;let r;try{r=await route0()}finally{route.busy=false}
   // (inny przystanek tej samej linii i kierunku: bez animacji wejścia strony – zmieniają się tylko godziny i zaznaczony przystanek)
   const sk=x=>{const m=/^#([tk]\w+-\d+)-\d+$/.exec(x||'');return m?m[1]:null},lk=x=>{const m=/^#l(\w+?)(?:-b\d*)?$/.exec(x||'');return m?m[1]:null},same=!!sk(h0)&&sk(h0)===sk(PG_LAST)||!!lk(h0)&&lk(h0)===lk(PG_LAST);
-  if(h0!==PG_LAST){const first=PG_LAST===null;PG_LAST=h0;const a=document.getElementById('app');if(a&&!first&&!same){a.classList.remove('pgIn');void a.offsetWidth;a.classList.add('pgIn')}}
-  return r}
+  if(h0!==PG_LAST){const first=PG_LAST===null,PG0=PG_LAST;PG_LAST=h0;const a=document.getElementById('app');
+    if(a&&!first){if(same){if(sk(h0))moSwap('#grid')}else{/* (w przejściu z przenikaniem – sam ruch, bez drugiego wygaszania) */const ln=x=>{const m=/^#[tlkc]([A-Za-z0-9_]+)/.exec(x||'');return m?m[1]:null},c=document.documentElement.classList.contains('vtNav')?ln(h0)&&ln(h0)===ln(PG0)&&/^#t/.test(h0)&&/^#t/.test(PG0)?'pgNo':(performance.now()-NAV_BACK<2000?'pgBk':'pgFw'):'pgIn';a.classList.remove('pgIn','pgFw','pgBk');void a.offsetWidth;a.classList.add(c)}}
+    if(back&&location.hash===h0){const q=PG_SC.get(h0);if(document.body.classList.contains('ovl'))TT_SC=q;else{scrollTo(0,q[0]);document.body.scrollTop=q[1]}}}
+  ttShow();return r}
+/* z innej sekcji do strony w Rozkładach (przystanek z mapy albo z Aktualności, wynik wyszukiwania): obraz sekcji zostaje, aż strona jest gotowa */
+function ttGo(h,close){vtRun(()=>{NAV_SILENT=true;try{close()}finally{NAV_SILENT=false}clearTimeout(NAV_T);NAV_LAST=NAV_CUR='tt';abSync();location.hash=h},{cap:320,ok:()=>PG_LAST===location.hash&&!document.body.classList.contains('ovl')})}
+/* zmiana adresu w Rozkładach (linia, przystanek, powrót): poprzednia strona widoczna, aż nowa jest gotowa – wcześniej biały ekran i dopiero treść.
+   Inny przystanek tej samej linii i kierunku – od razu, zmieniają się same godziny. Gest cofania przeglądarki ma własną animację (NAV_UAV) */
+function routeGo(){const k=x=>{const m=/^#([tk]\w+-\d+)-\d+$/.exec(x||'');return m?m[1]:null},h=location.hash;
+  if(NAV_CUR!=='tt'||PG_LAST===null||k(h)&&k(h)===k(PG_LAST)||performance.now()-NAV_UAV<600||document.documentElement.classList.contains('vtNav')){route();return}vtRun(route,{cap:280})}
 async function route0(){
   // (dawne linie kolejowe Trójmiasta – stare adresy prowadzą do nowych: S22 → R11, R → R3)
   {const m=/^#([lt])k(S22|R)(?=$|-)/.exec(location.hash);if(m&&IDX&&!IDX.routes.some(r=>r.id==='k'+m[2])){const to=m[2]==='S22'?'R11':'R3';if(IDX.routes.some(r=>r.id==='k'+to)){history.replaceState(history.state,'',location.pathname+location.search+location.hash.replace('k'+m[2],'k'+to))}}}
@@ -9793,9 +9909,9 @@ async function route0(){
       try{const ks=await caches.keys();for(const k of ks){const c=await caches.open(k);for(const q of await c.keys())if(/\/data\//.test(q.url))await c.delete(q)}}catch(e){}
       location.reload();return}
     app.innerHTML=`<p class="loading err">Nie udało się wczytać danych</p>`}
-  if(keep){window.scrollTo(0,sy0);document.body.scrollTop=sb0}else{window.scrollTo(0,0);document.body.scrollTop=0}
+  if(keep){window.scrollTo(0,sy0);document.body.scrollTop=sb0}else{window.scrollTo(0,0);document.body.scrollTop=0;if(document.body.classList.contains('ovl'))TT_SC=[0,0]}
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',routeGo);
 // back and forward between the sections (and to the stop window the map was left from)
 // ---- the back button (the mouse's, the phone's, the browser's) as the X: every menu, panel and window that opens gets its own
 // step in the history, so "back" closes it first and leaves the page where it was; closed with its X or by a tap beside it,
@@ -9828,6 +9944,13 @@ new MutationObserver(ms=>{if(OVL.quiet)return;const add=[],rem=[];
     for(const el of add){if(!el.id)el.id='ovlD'+(++DLG_N);el.dataset.ovlDyn='1';if(OVL.stack.includes(el.id))continue;OVL.stack.push(el.id);
       try{const st=Object.assign({},history.state||{},{ovl:el.id});if(repl){history.replaceState(st,'',location.href);repl=false}else history.pushState(st,'',location.href)}catch(e){}}})
   .observe(document.body,{childList:true});
+/* okno albo lista usunięte z dokumentu: treść na chwilę przechodzi do warstwy #moOut i znika przenikaniem, potem wraca do usuniętego elementu
+   (kod strony widzi okno już jako usunięte; okno zastąpione od razu innym – bez tego, tło nie mruga) */
+{const Q='.depDlg,.alertDlg,.progDlg,.updDlg,.sselList,.hubPop',box=document.createElement('div');box.id='moOut';box.inert=true;box.setAttribute('aria-hidden','true');document.body.append(box);
+ new MutationObserver(ms=>{const rem=[],add=[];ms.forEach(m=>{m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.isConnected&&n.matches(Q))add.push(n)});m.removedNodes.forEach(n=>{if(n.nodeType===1&&!n.isConnected&&n.matches(Q)&&!n.hidden)rem.push(n)})});
+   add.forEach(n=>{if(n._mo)n._mo()});if(!rem.length||vehRM()||document.hidden)return;
+   rem.forEach(n=>{if(add.some(a=>a.matches('.sselList')===n.matches('.sselList'))||n.querySelector('iframe'))return;const g=n.cloneNode(false);g.removeAttribute('id');const T=[...n.querySelectorAll('*')].filter(e=>e.scrollTop).map(e=>[e,e.scrollTop]);
+     g.append(...n.childNodes);box.append(g);T.forEach(([e,t])=>{e.scrollTop=t});let d=0;n._mo=()=>{if(d)return;d=1;n._mo=null;if(!n.childNodes.length)n.append(...g.childNodes);g.remove()};setTimeout(()=>n._mo&&n._mo(),130)})}).observe(document.body,{childList:true})}
 window.addEventListener('popstate',e=>{if(OVL.skip){OVL.skip--;if(OVL.fix&&location.href!==OVL.fix)try{history.replaceState(history.state,'',OVL.fix)}catch(_){}OVL.fix=null;e.stopImmediatePropagation();return}
   const st=e.state||{};if(OVL.stack.length&&st.ovl!==OVL.stack[OVL.stack.length-1]){const id=OVL.stack.pop(),el=document.getElementById(id);OVL.quiet=true;try{if(el)ovlClose(el)}finally{setTimeout(()=>OVL.quiet=false,0)}e.stopImmediatePropagation();return}
   // (mSIP: a stop picked by hand – back: mSIP's own nearest stop again)
@@ -9869,11 +9992,11 @@ window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.
   /* (układ paska zależy tylko od szerokości okna, miasta, języka, sekcji i widocznych przycisków – policzony raz dla danego zestawu; wcześniej każda zmiana
      sekcji i każde odświeżenie widoku przestawiały przyciski i mierzyły pasek od nowa, do 80 ms na słabszym telefonie) */
   const FC=new Map(),TBI=[...H.querySelectorAll('.themebar>*')],FID=['gdFull','topFull','themeBtn','langBtn','accTop','setBtn','lineMapTop','tmNewTab','hubEdB','hubNtB','hubFsB','gdLocTop','gdTTop','topLoc'];
-  const fitSig=()=>[innerWidth,innerHeight,city,LANG,document.documentElement.className,document.body.className,document.querySelector('#mapModal').className,H.querySelectorAll('*').length-M.querySelectorAll('.mlbl').length,TBI.concat(FID.map(i=>document.getElementById(i))).map(e=>e?(e.hidden?1:0)+(e.style.display||''):'-').join()].join('|');
+  const fitSig=()=>[innerWidth,innerHeight,city,LANG,document.documentElement.className.replace(/\b(vtNav|toMap|navGo|ovl)\b/g,'').replace(/\s+/g,' ').trim(),document.body.className,document.querySelector('#mapModal').className,H.querySelectorAll('*').length-M.querySelectorAll('.mlbl').length,TBI.concat(FID.map(i=>document.getElementById(i))).map(e=>e?(e.hidden?1:0)+(e.style.display||''):'-').join()].join('|');
   const fitState=()=>moved.map(([el])=>TBI.indexOf(el)).join()+'|'+(cnEl?cnEl.textContent:'')+'|'+W.hidden;
   try{document.fonts.ready.then(()=>FC.clear())}catch(e){}
   const fit=()=>{if(busy)return;const sig=fitSig();if(FC.has(sig)&&FC.get(sig)===fitState())return;fit0();if(FC.size>60)FC.clear();FC.set(fitSig(),fitState())};
-  const fit0=()=>{busy=true;const wasOpen=!M.hidden;try{M.hidden=true;B.setAttribute('aria-expanded','false');
+  const fit0=()=>{busy=true;const wasOpen=!M.hidden;M.classList.toggle('moHold',wasOpen);if(wasOpen)M.style.transition='none';try{M.hidden=true;B.setAttribute('aria-expanded','false');
       while(moved.length){const [el,ph]=moved.pop();el.querySelectorAll('.mlbl').forEach(x=>x.remove());ph.replaceWith(el)}W.hidden=true;
       {const full=typeof CITIES!=='undefined'&&CITIES[city]?CITIES[city][0]:cnEl&&cnEl.textContent;if(cnEl&&full){cnEl.textContent=full;cnEl.removeAttribute('title');if(CN_SHORT[full]&&cnCut()){cnEl.textContent=CN_SHORT[full];cnEl.title=full}}}
       // (mSIP: konto i pełny ekran pod „⋯” tylko, gdy brak miejsca – jak reszta)
@@ -9886,7 +10009,7 @@ window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.
       mv('themeBtn');mv('langBtn');mv('accTop');mv('setBtn');
       const ids=['gdFull','topFull','themeBtn','langBtn','accTop','setBtn','lineMapTop','tmNewTab','hubEdB','hubNtB','hubFsB','gdLocTop','gdTTop','topLoc'];
       for(const id of ids){if(!over())break;if(!moved.some(([el])=>el.contains(document.getElementById(id))))mv(id)}
-      if(!moved.length)W.hidden=true;else if(wasOpen){M.hidden=false;B.setAttribute('aria-expanded','true')}   /* (przeliczenie paska przy otwartym menu – np. co kilka sekund w mSIP – menu i panel ustawień zostają otwarte) */
+      if(!moved.length)W.hidden=true;else if(wasOpen){M.hidden=false;B.setAttribute('aria-expanded','true');void M.offsetWidth}M.style.transition='';   /* (przeliczenie paska przy otwartym menu – np. co kilka sekund w mSIP – menu i panel ustawień zostają otwarte) */
       gsCenter()}finally{busy=false}};
   // (telefon: lupa zawsze dokładnie na środku paska – niezależnie od sekcji; nazwa miasta przycinana przed nią, a gdy przyciski z prawej
   //  sięgałyby środka – zwykłe położenie między logo a przyciskami)
@@ -9898,7 +10021,7 @@ window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.
     if(rs.length&&Math.min(...rs)<gr.right+4){H.classList.remove('gsMid');H.classList.add('gsFree');return}
     if(cb){const c=cb.getBoundingClientRect();if(c.right>gr.left-6)cb.style.maxWidth=Math.max(40,gr.left-6-c.left)+'px'}};
   const close=()=>{M.hidden=true;B.setAttribute('aria-expanded','false');M.querySelectorAll('.langMenu,.setPanel').forEach(x=>{x.hidden=true});M.querySelectorAll('[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'))};
-  B.onclick=e=>{e.stopPropagation();if(M.hidden){M.hidden=false;B.setAttribute('aria-expanded','true')}else close()};
+  B.onclick=e=>{e.stopPropagation();if(M.hidden){M.classList.remove('moHold');M.hidden=false;B.setAttribute('aria-expanded','true')}else close()};
   /* (opcja zmieniana w miejscu – motyw, język – i panel obok menu (ustawienia, konto) – menu zostaje otwarte; opcja otwierająca
       okno (np. ustawienia odjazdów, logowanie): menu znika) */
   const DLG='.alertDlg:not([hidden]),#accDlg:not([hidden]),#persDlg:not([hidden]),#depDlg:not([hidden])';
@@ -9999,8 +10122,7 @@ let TOOL_PEND=null;   // (sekcja otwierana, zanim konto się wczytało – otwar
 function openTool(v){if(!IDX)return;if(!toolAllowed(v)){if(ACC.token&&!ACC.user&&ACC.state!=='bad'){TOOL_PEND=v;return}if(TD.view)closeTool();return}if(MAP.open)closeMap();if(DEP.open)closeDep();if(JP.open)closeJP();
   TD.view=v;document.getElementById('toolsDr').hidden=false;document.getElementById('tdTakt').hidden=v!=='takt';document.getElementById('tdBryg').hidden=v!=='bryg';document.getElementById('tdHub').hidden=v!=='hub';document.getElementById('tdAdm').hidden=v!=='adm';document.getElementById('tdMkAdm').hidden=v!=='mkadm';document.getElementById('tdMsgAdm').hidden=v!=='msgadm';document.getElementById('tdTm').hidden=v!=='tm';document.getElementById('tdDbd').hidden=v!=='dbd';document.getElementById('tdMk').hidden=v!=='mk';document.getElementById('tdNews').hidden=v!=='news';document.getElementById('toolsDr').classList.toggle('mkOn',v==='mk');
   clearInterval(HUB.timer);clearInterval(MSA.timer);navMark();if(v==='takt')tkRender();else if(v==='hub'){hubRender();HUB.timer=setInterval(hubFill,30000)}else if(v==='adm')accAdminRender();else if(v==='mkadm'){mkAdmRender()}else if(v==='msgadm'){msgAdmRender();msgAdmLoad();MSA.timer=setInterval(()=>{if(TD.view==='msgadm')msgAdmLoad()},30000)}else if(v==='mk')mkOpen();else if(v==='tm')tmOpen();else if(v==='dbd')dbdRender();else if(v==='news')newsRender();else bgRender()}
-function closeTool(){if(!TD.view)return;if(TD.view==='mk'){if(GUIDE.run&&GUIDE.run===MK.run)GUIDE.run=null;mkGps(false);mkMic(false);if(MK.fs)mkFull(false);mkOvr(false);clearInterval(MK.ibT)}if(TD.view==='adm'){admPoll(false);admDlgClose();const g=document.getElementById('gsIn');if(g){g.value='';g.placeholder=trS('Wyszukaj linię, łączenie linii lub przystanek');g.setAttribute('aria-label',g.placeholder)}}TD.view=null;clearInterval(HUB.timer);clearInterval(MSA.timer);document.getElementById('toolsDr').hidden=true;navMark();
-  {const a=document.getElementById('app');if(a){a.classList.remove('pgIn');void a.offsetWidth;a.classList.add('pgIn')}}}   // (back to the timetables: the same short fade-in as between their pages)
+function closeTool(){if(!TD.view)return;if(TD.view==='mk'){if(GUIDE.run&&GUIDE.run===MK.run)GUIDE.run=null;mkGps(false);mkMic(false);if(MK.fs)mkFull(false);mkOvr(false);clearInterval(MK.ibT)}if(TD.view==='adm'){admPoll(false);admDlgClose();const g=document.getElementById('gsIn');if(g){g.value='';g.placeholder=trS('Wyszukaj linię, łączenie linii lub przystanek');g.setAttribute('aria-label',g.placeholder)}}TD.view=null;clearInterval(HUB.timer);clearInterval(MSA.timer);document.getElementById('toolsDr').hidden=true;navMark()}
 document.getElementById('toolsSw').onchange=ev=>{tdRail(ev.target.checked);setTimeout(()=>{if(typeof persRender==='function')persRender()},60)};
 tdRail(store.get('ztm.tools',false));
 
@@ -14945,13 +15067,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&JP.open&&!e.target.
     ensure();new MutationObserver(ensure).observe(el,{childList:true});
     let st=null;
     el.addEventListener('pointerdown',e=>{if(!mob()||e.button>0)return;const t=e.target,hit=t.closest('.shGrab')||(o.head&&t.closest(o.head)&&!t.closest('button,a,input,select,[role=button]'));if(!hit)return;
-      e.stopPropagation();const H=el.parentElement.getBoundingClientRect().height;st={y:e.clientY,h:el.getBoundingClientRect().height,H,id:e.pointerId,moved:false,grab:!!t.closest('.shGrab')};try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('shDrag')});
-    el.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dy=e.clientY-st.y;if(Math.abs(dy)>4)st.moved=true;if(!st.moved)return;
+      e.stopPropagation();const H=el.parentElement.getBoundingClientRect().height;st={y:e.clientY,h:el.getBoundingClientRect().height,H,id:e.pointerId,moved:false,grab:!!t.closest('.shGrab'),ly:e.clientY,lt:e.timeStamp,v:0};try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('shDrag')});
+    el.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;{const dt=e.timeStamp-st.lt;if(dt>0){st.v=.4*st.v+.6*(e.clientY-st.ly)/dt;st.ly=e.clientY;st.lt=e.timeStamp}}const dy=e.clientY-st.y;if(Math.abs(dy)>4)st.moved=true;if(!st.moved)return;
       el.style.height=Math.max(o.peek||40,Math.min(st.H*.94,st.h-dy))+'px';if(o.onH)o.onH(el.getBoundingClientRect().height>(o.peek||0)+8)});
     const set=(v,H)=>{el.classList.add('shSnap');el.style.height=v;setTimeout(()=>el.classList.remove('shSnap'),280);if(o.onH)o.onH(typeof v==='string'&&v.endsWith('%'))};
-    const up=e=>{if(!st||e.pointerId!==st.id)return;el.classList.remove('shDrag');const moved=st.moved,grab=st.grab,H=st.H,f=el.getBoundingClientRect().height/H;st=null;
-      if(!moved){if(o.peek&&grab)set(f*H<=o.peek+8?(o.snaps[0]*100)+'%':o.peek+'px',H);return}
-      if(o.close&&f<o.snaps[0]*.65){el.style.height='';o.close();return}
+    const up=e=>{if(!st||e.pointerId!==st.id)return;el.classList.remove('shDrag');const moved=st.moved,grab=st.grab,H=st.H,f0=el.getBoundingClientRect().height/H,v=e.timeStamp-st.lt>90?0:Math.max(-3,Math.min(3,st.v)),f=Math.max(0,f0-v*170/H);st=null;   /* (szybkie machnięcie: próg wybierany tam, dokąd panel dojechałby z tą prędkością – nie tam, gdzie palec się oderwał) */
+      if(!moved){if(o.peek&&grab)set(f0*H<=o.peek+8?(o.snaps[0]*100)+'%':o.peek+'px',H);return}
+      if(o.close&&f<o.snaps[0]*.65){o.close();return}   /* (bez powrotu do pełnej wysokości – zsuwa się z miejsca, w którym puścił palec) */
       if(o.peek&&f*H<(o.peek+o.snaps[0]*H)/2){set(o.peek+'px',H);return}
       const s=o.snaps.reduce((a,b)=>Math.abs(b-f)<Math.abs(a-f)?b:a);set((s*100)+'%',H)};
     sheet.collapse=sheet.collapse||new Map();if(o.peek)sheet.collapse.set(el,()=>set(o.peek+'px'));
