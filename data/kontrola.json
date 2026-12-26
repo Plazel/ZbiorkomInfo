@@ -1,5 +1,5 @@
 {
- "data": "2026-12-26 05:51",
+ "data": "2026-12-26 10:36",
  "uwagi": [
   [
    "ham",
@@ -24,16 +24,9 @@
   [
    "Kolej",
    "zostają poprzednie dane (70 linii)"
-  ],
-  [
-   "MPGK Krynica-Zdrój",
-   "strona z rozkładami nie została sprawdzona (HTTP Error 403: Forbidden)"
   ]
  ],
- "zmiany": [
-  "KVB Köln: nie ma linii, które były w poprzednich danych: 18",
-  "ZKM Gdynia: nie ma linii, które były w poprzednich danych: N73, N86"
- ],
+ "zmiany": [],
  "z_poprzednich": {
   "Kolej": "niezgodne z plikiem przewoźnika (11.3 % kursów, poprzednie dane 0.0 %)"
  },
@@ -1062,24 +1055,6 @@
    "rozne": {},
    "przyklady": []
   },
-  "KVG Kiel": {
-   "linie": 40,
-   "dni": [
-    "20261226",
-    "20270131"
-   ],
-   "w pliku": 79122,
-   "na stronie": 79122,
-   "zgodne": 79122,
-   "tydzien": {
-    "w pliku": 11156
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
   "ZKM Gdynia": {
    "linie": 86,
    "dni": [
@@ -1097,6 +1072,24 @@
    "pominiete_linie": {
     "171": 862
    },
+   "rozne": {},
+   "przyklady": []
+  },
+  "KVG Kiel": {
+   "linie": 40,
+   "dni": [
+    "20261226",
+    "20270131"
+   ],
+   "w pliku": 79122,
+   "na stronie": 79122,
+   "zgodne": 79122,
+   "tydzien": {
+    "w pliku": 11156
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
    "rozne": {},
    "przyklady": []
   },
