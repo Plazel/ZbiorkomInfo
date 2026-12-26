@@ -1144,9 +1144,9 @@
   mapa miasta ma dawny zasięg; każde miejsce porównujące obszar przystanku z `city` ma brać `gdCityAreas`/`dtAreasOut`. Dwie różne linie S2, S9, S10 (np. Praga – Kolín i Tábor – Č. Budějovice) były zlane w jedną – druga ma własne id (`PRG_DUP`).
   Łódź: `R…` (R11, R16, R22, R24, R26) to zwykłe kursy z wsiadaniem i kierunkiem – pokazywane w „Linie zastępcze i specjalne”; pomijane tylko kursy z kierunkiem „PRZEWÓZ PRACOWNIKÓW” (P1, P2, P4, P7, oP6). ZASADA: o pominięciu decyduje treść
   pliku (kierunek, wsiadanie), nie wzór numeru. Test: t/podmiejskie.js, `W=1 python3 t/miasto_build.py prg|ldz plik.zip`.
-- **„Opcje łączeń” (`#combo`, wymaganie 26.12.2026)**: przycisk w TYM SAMYM wierszu co nagłówek „Łączenia linii”, po lewej – na telefonie zaraz za nagłówkiem, na komputerze przy lewej krawędzi łączeń; łączenia pod nim.
-  NIE przenosić do osobnego wiersza (tak było 25.12 – odrzucone). Szara ramka selektorem z id (`html.flat` zeruje ramki `.btn`). Na 360 px dłuższy napis (de, nl) łamie się w przycisku (kolumna `minmax(0,1fr)`, miękki dywiz
-  w i18n_src.py). Test: t/cobtn.js (4 szerokości, motywy, pl/de/nl/no, przycisk wyłączony w komponentach).
+- **„Opcje łączeń” (`#combo`, wymaganie 26.12.2026)**: przycisk w TYM SAMYM wierszu co nagłówek „Łączenia linii”, przy PRAWEJ krawędzi sekcji (wcześniejsze „lewa” było pomyłką użytkownika) – na telefonie na wysokości nagłówka,
+  na komputerze w prawym górnym rogu sekcji, łączenia obok od góry. NIE przenosić do osobnego wiersza. Szara ramka selektorem z id (`html.flat` zeruje ramki `.btn`). Na 360 px dłuższy napis (de, nl) łamie się w przycisku
+  (kolumna `minmax(0,1fr)`, miękki dywiz w i18n_src.py). Test: t/cobtn.js (4 szerokości, motywy, pl/de/nl/no, przycisk wyłączony w komponentach).
 - **Mapa – kropki przystanków przeskakiwały w kwadraty (25.12.2026, przyczyna)**: kropki i symbole to były dwa osobne rysunki zamieniane jednym progiem (`SYM_K1`) dopiero w renderLabels, czyli po zatrzymaniu gestu (w drugą stronę kwadraty zostawały
   pełnej wielkości do końca oddalania). Teraz wygląd zależy wprost od skali w każdej klatce (`farT`, od `SYM_K0` do `SYM_K1`): kropka rośnie, rogi się wyostrzają, wchodzi ikona, znaki kilku
   rodzajów rozchodzą się z jednego punktu. Rysuje `scDraw` (niżej).
@@ -1208,3 +1208,6 @@
   przystanku ten sam wiersz zostaje w tym samym miejscu – położenia liczyć względem listy (`offsetTop` względem `ul`), bo uchwyt panelu (`.shGrab`) wraca do panelu dopiero po chwili. Kurs po czasie = ostatni przystanek, nie cała trasa od początku. Dotknięty przystanek – przelot i koniec śledzenia. Test: t/trasa.js (VP=).
 - **Rozkłady – bez nagłówka „Rozkłady jazdy w …”** (wymaganie 26.12.2026): lista linii zaczyna się od pierwszej sekcji (`#board:first-child>.section.first` bez górnego odstępu), nazwa miasta tylko przy logo; dla czytników ekranu `aria-label` na `#board`
   (z niego korzysta też t/miastohist.js). Nie przywracać tytułu. Test: t/cobtn.js, t/miastohist.js.
+- **Strzałka kierunku przy położeniu działała wolno (26.12.2026, przyczyny)**: (1) `transition:transform .15s` zaczynana od nowa przy każdym odczycie kompasu (60/s) – strzałka stale ~170 ms za telefonem; (2) zmiany < 2° pomijane – ruch skokami;
+  (3) dwa wzory na kierunek z granicą 60° pochylenia – skok o ponad 20°, gdy telefon był też przechylony w bok. Teraz `meTurn` (klatki, wygładzanie zależne od wielkości ruchu: 25–160 ms) i jeden wzór w `meOri` z płynnym przejściem płasko → pionowo.
+  ZASADA: wartości przychodzącej z czujnika nie animować przez `transition` w CSS. Test: t/kompas.js (`opozn_ms` ≲ 40, `ustal_ms` < 100, `drzenie` < 1, `przechyl` < 2; CPU=4), t/heading.js.
