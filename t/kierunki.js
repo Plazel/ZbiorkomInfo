@@ -1,0 +1,15 @@
+/* Odjazdy: kierunki, które się nie mieszczą, przewijają się w jednym rytmie (P=port). W wielu chwilach każdy jest w tej samej części swojej drogi („rozjazd” ≈ 0),
+   odświeżenie tablicy, zmiana odjazdów i rozmiaru nie cofają ruchu („skok” ≈ 0), a na końcu widać cały tekst */
+const {chromium}=require('playwright');const P=process.env.P||8765;(async()=>{const b=await chromium.launch();let bad=0;
+await Promise.all([[1400,1,'dwa panele'],[390,0,'telefon'],[1000,0,'okno']].map(async([w,split,n])=>{const x=await b.newContext({viewport:{width:w,height:850},hasTouch:w<500,timezoneId:'Europe/Warsaw',serviceWorkers:'block'});const p=await x.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));p.setDefaultTimeout(60000);
+await p.clock.setFixedTime(new Date('2026-12-28T15:00:00+01:00'));await p.goto(`http://localhost:${P}/?miasto=gda#odjazdy`);await p.waitForTimeout(3500);
+await p.evaluate(async split=>{depCfg.stops=[{n:'Dworzec Główny',c:'gda',poles:[]}];depCfg.stops2=split?[{n:'Wrzeszcz PKP',c:'gda',poles:[]}]:[];depCfg.split=!!split;depOk();depCfg.title=depCfg.title2='';await depLoadData()},split);await p.waitForTimeout(1500);
+await p.evaluate(()=>{const N=['Gdańsk Lotnisko im. Lecha Wałęsy – Terminal Pasażerski i Dworzec Autobusowy','Orunia Górna-Gdańsk Południe – Pętla Tramwajowa przy Alei Havla i Świętokrzyskiej','Nowy Port Zajezdnia przez Brzeźno i Letnicę oraz Stadion','Jelitkowo'];
+ self.__N=N;clearInterval(DEP.timer);clearTimeout(DEP.timer);DEP.run++;for(const L of DEP.data||[])(L||[]).forEach((d,i)=>{d.head=N[i%4]});depRender()});
+const st=()=>p.evaluate(()=>[...document.querySelectorAll('#depPanels .mq')].map(s=>{const o=s.offsetWidth-s.parentElement.clientWidth+4,m=new DOMMatrix(getComputedStyle(s).transform).m41;return +(-m/o).toFixed(4)}));
+let R=0;const S=new Set();for(let i=0;i<14;i++){const f=await st();if(f.length)R=Math.max(R,Math.max(...f)-Math.min(...f));S.add(Math.round((f[0]||0)*50));if(process.env.V)console.log(n,i,await p.evaluate(()=>[document.timeline.currentTime|0,DEP.mq&&DEP.mq.t|0]),JSON.stringify(f));await p.waitForTimeout(700)}
+/* zdjęcie fazy tuż przed i po odświeżeniu w tym samym zadaniu */
+const sk=await p.evaluate(()=>{const f=()=>{const s=document.querySelector('#depPanels .mq');return s?s.getAnimations()[0].effect.getComputedTiming():null};const ph=c=>(c.currentIteration%2?1-c.progress:c.progress,c.currentIteration%2+c.progress*(c.currentIteration%2?-1:1));const o={};const a=f();depRender();const b=f();o.odsw=Math.abs(ph(a)-ph(b));DEP.data[0].forEach((d,i)=>{d.head=__N[(i+1)%4].slice(0,-3)});depRender();const c=f();o.zmiana=Math.abs(ph(b)-ph(c));depLayout();o.rozmiar=Math.abs(ph(c)-ph(f()));return o});
+const N=await p.evaluate(()=>[document.querySelectorAll('#depPanels .dRow').length,document.querySelectorAll('#depPanels .mq').length,DEP.mq&&DEP.mq.d]);await p.screenshot({path:`/tmp/t/kier_${w}.png`});
+const zle=!N[1]||R>.005||S.size<4||Object.values(sk).some(v=>v>.01)||er.length;if(zle)bad++;console.log(n,'wiersze/przewijane/czas',N.join('/'),'rozjazd',R.toFixed(4),'położeń',S.size,JSON.stringify(sk),er.slice(0,2));await x.close()}));
+console.log('bad',bad);await b.close()})()

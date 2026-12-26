@@ -1030,7 +1030,7 @@ svg .fl{fill:transparent}svg .fd{fill:currentColor}:root[data-theme="dark"] svg 
 .depModal.kiosk .depExit{display:none}
 .depModal.kiosk #depFull{display:none}
 .dDest{font-size:calc(var(--rowh)*.46);white-space:nowrap;overflow:hidden;min-width:0;padding-top:.06em}
-.dRow.tap{cursor:pointer}.dDest .mq{display:inline-block;animation:mqS var(--mqd,8s) linear infinite alternate}@keyframes mqS{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mq))}}
+.dRow.tap{cursor:pointer}.dDest .mq{display:inline-block}
 .dTime{font-size:calc(var(--rowh)*.46);text-align:right;white-space:nowrap;padding-top:.06em}
 .dTime.now{font-weight:700}
 .dCode{font-size:calc(var(--rowh)*.28);font-weight:400;color:var(--d-dim);text-align:left;white-space:nowrap}.dHead .c{text-align:left}.dTime{font-weight:700}.dCode svg.pole{height:.95em;width:auto;vertical-align:-.12em;margin-right:.18em}
@@ -3091,7 +3091,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798244080;
+const APP_BUILD=1798247166;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -8400,7 +8400,17 @@ function depLayout(){const m=depEl();if(m.hidden)return;
   // gdy wszystkie wiersze się nie mieszczą)
   const rowh=!m.classList.contains('kiosk')?gsz*1.95:pe.clientWidth<760?Math.max(40,Math.min(64,pe.clientWidth/7)):Math.max(26,Math.min(h*.082,h/(depCfg.rows+1.6),w/7.5));
   m.style.setProperty('--rowh',rowh+'px');m.style.setProperty('--nrows',depCfg.rows);
-  m.style.setProperty('--c-badge',(rowh*1.15)+'px');m.style.setProperty('--c-time',(rowh*2.3)+'px');m.style.setProperty('--c-code',Math.max(rowh*.9,codeW(rowh))+'px')}
+  m.style.setProperty('--c-badge',(rowh*1.15)+'px');m.style.setProperty('--c-time',(rowh*2.3)+'px');m.style.setProperty('--c-code',Math.max(rowh*.9,codeW(rowh))+'px');depSlide()}
+/* Kierunki, które się nie mieszczą, przesuwają się do końca i z powrotem – wszystkie w JEDNYM rytmie (oba panele): ten sam czas (z najdłuższego), ten sam
+   początek; odświeżenie tablicy, zmiana odjazdów i rozmiaru nie zaczynają ruchu od nowa (faza w DEP.mq), nowy przystanek – tak */
+function depSlide(){const D=[...document.querySelectorAll('#depPanels .dDest')],V=[];
+  D.forEach(de=>{let sp=de.querySelector('.mq');const o=(sp?sp.offsetWidth:de.scrollWidth)-de.clientWidth;V.push([de,sp,o])});
+  const mx=Math.max(0,...V.map(v=>v[2])),now=document.timeline.currentTime||0,k=JSON.stringify([depCfg.stops,depCfg.split?depCfg.stops2:0]);
+  V.forEach(v=>{if(v[1]){v[1].getAnimations().forEach(a=>a.cancel());if(v[2]<=2)v[0].textContent=v[1].textContent}});
+  if(mx<=2){DEP.mq=null;return}
+  const dur=Math.max(4,mx/22+2)*1000,q=DEP.mq,f=q&&q.k===k?((now-q.t)/(2*q.d))%1:0;DEP.mq={k,d:dur,t:q&&q.k===k&&q.d===dur?q.t:now-f*2*dur};
+  V.forEach(([de,sp,o])=>{if(o<=2)return;if(!sp){sp=document.createElement('span');sp.className='mq';sp.textContent=de.textContent;de.replaceChildren(sp)}
+    const x='translateX('+(-o-4)+'px)';sp.animate([{transform:'translateX(0)'},{transform:'translateX(0)',offset:.18},{transform:x,offset:.82},{transform:x}],{duration:dur,iterations:Infinity,direction:'alternate'}).startTime=DEP.mq.t})}
 // the platform column is as wide as its heading in the chosen language (e.g. "Nástupište")
 function codeW(rowh){const c=codeW.c||(codeW.c=document.createElement('canvas').getContext('2d'));c.font='700 '+(rowh*.34)+'px Roboto,"Segoe UI",Arial,sans-serif';
   return c.measureText(T_('Peron')).width+rowh*.12}
@@ -9158,9 +9168,7 @@ function depRender(){const m=depEl();if(m.hidden)return;
     box.append(P);
     if(pc.show&&pc.multi){let w=0;P.querySelectorAll('.dCode').forEach(c=>{w=Math.max(w,c.scrollWidth)});const hc=P.querySelector('.dHead .c');w=Math.max(w,hc?hc.scrollWidth:0);
       P.style.setProperty('--c-code',Math.min(w+8,P.clientWidth*.42)+'px')}
-    // a destination too long for its place slides slowly to its end and back (instead of being cut off)
-    P.querySelectorAll('.dDest').forEach(de=>{const over=de.scrollWidth-de.clientWidth;if(over<=2)return;const t=de.textContent;de.textContent='';
-      const sp=document.createElement('span');sp.className='mq';sp.textContent=t;sp.style.setProperty('--mq',(-over-4)+'px');sp.style.setProperty('--mqd',Math.max(4,over/22+2)+'s');de.append(sp)})}
+  }
   // (two boards side by side: one bar of notices under both, across the page)
   if(DEP.wideAl){const a=depAlertRow(DEP.wideAl);a.classList.add('dAlertWide');const f=document.createElement('div');f.className='dFill';box.append(a,f);box.style.gridTemplateRows='auto auto 1fr';box.querySelectorAll('.dP .dRows').forEach(r=>r.style.setProperty('--nrows',Math.max(1,depCfg.rows-1)))}   // (the row each board kept for the notices: given to the shared bar)
   m.classList.toggle('empty',!depCfg.stops.length);

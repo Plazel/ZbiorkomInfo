@@ -1190,3 +1190,5 @@
   cofanie): `runPanelOut` (panel bez id zsuwa się, `.rpOut`), `mapKeepView` + `mapFly` do dawnego widoku, tablica przystanku po dojechaniu; pojazdy od razu z listy zapamiętanej w `VEH.back.list` (wcześniej mapa była pusta do pobrania położeń).
   Panel ściągnięty palcem – `runExit(false,true)`, mapa zostaje w miejscu. PUŁAPKA: tuż po zmianie układu `mapSvgWH` pamięta dawny rozmiar mapy i applyVB dopasowuje widok do niego (skok skali 7 %) – `mapKeepView` unieważnia pamięć (`_whG++`).
   Test: t/runzam.js (VP=, S=) – `zmiana1` [1,0], `powrot` 0, `powrot_sk` 1, `zostal` 0.
+- **Odjazdy – za długie kierunki przewijały się każdy w innym momencie (26.12.2026)**: każdy miał własny czas animacji (z długości), a odświeżenie tablicy zaczynało ruch od początku. Teraz `depSlide` (na końcu depLayout): wspólny czas z najdłuższego
+  i wspólny początek (`startTime`) dla wszystkich kierunków obu paneli, faza zachowana w `DEP.mq` przy odświeżeniu i zmianie rozmiaru, od nowa tylko przy innym przystanku. Test: t/kierunki.js („rozjazd” i „skok” ≈ 0; V=1 – położenia w kolejnych chwilach).
