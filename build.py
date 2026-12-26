@@ -2292,6 +2292,7 @@ def city_pole(area, r):
     return m.group(1) if m else ''
 def city_kind(area, short, rtype):
     if area == 'muc' and re.fullmatch(r'S\d+', short): return 'rail'   # (S-Bahn – w pliku MVV jako typ 0; na początku, bo ogólna reguła typu 0 dawała tramwaj)
+    if area == 'kol' and rtype in ('1', '400', '401', '402'): return 'tram'   # (Kolonia nie ma metra: gtfs.de zapisuje część kursów Stadtbahn 16 i 18 jako metro; na początku – jak wyżej)
     if area == 'prg' and rtype == '0' and re.fullmatch(r'9\d', short): return 'night'   # Prague night trams 91–99
     if area == 'ost' and rtype in ('11', '800'): return 'trol'   # Ostrava: trolejbusy 101–113 (typ trolejbusu w danych)
     if area == 'ost' and rtype == '704':   # Ostrava (CIS JŘ: wszystkie linie jako autobusowe): tramwaje 1–20, trolejbusy 101–199
@@ -2594,7 +2595,9 @@ for area, A in NEW_AREAS.items():
 _dz = TODAY.strftime('%Y%m%d'); _rf = lambda r: OUT + '/r/' + r['id'] + '.json'
 _src = [('ZTM Gdańsk', lambda r: r['op'] == 'ZTM Gdańsk', [('gtfs/x', '')]), ('ZKM Gdynia', lambda r: r['op'] == 'ZKM Gdynia', [('gdy', 'y')]), ('ZDMiKP Bydgoszcz', lambda r: r['op'] == 'ZDMiKP Bydgoszcz', [('byd', 'b')])]
 _src += [(A['op'], lambda r, a=a, k=A['rk']: r['id'].startswith(k) and a in (r.get('c') or ()), A['feeds']) for a, A in NEW_AREAS.items()]
-_rail = [('Kolej', lambda r: r['t'] == 'rail' and r['id'][0] == 'k' and r['id'] != 'kWKD', 'tr', 'kq'), ('WKD', lambda r: r['id'] == 'kWKD', 'wkd', 'w'), ('SKM Warszawa', lambda r: r['id'].startswith('wS'), 'skmw', 'w')]
+# (polska kolej ma id od „k”, ale linie Kolonii, Kilonii i Krakowa też – „kl”, „ki”, „kr” – i mają własną kontrolę wyżej)
+_kolej_pl = lambda r: r['t'] == 'rail' and r['id'][0] == 'k' and r['id'] != 'kWKD' and not r['id'].startswith(tuple(A['rk'] for A in NEW_AREAS.values()))
+_rail = [('Kolej', _kolej_pl, 'tr', 'kq'), ('WKD', lambda r: r['id'] == 'kWKD', 'wkd', 'w'), ('SKM Warszawa', lambda r: r['id'].startswith('wS'), 'skmw', 'w')]
 KONTROLA = kontrola.wszystkie([(n, [(r, _rf(r)) for r in ROUTES_OUT if p(r) and os.path.exists(_rf(r))], [(os.path.join(SCR, f), pre) for f, pre in fd], None) for n, p, fd in _src]
                               + [(n, [(r, _rf(r)) for r in ROUTES_OUT if p(r) and os.path.exists(_rf(r))], [(os.path.join(SCR, f), '')], pre) for n, p, f, pre in _rail], _dz)
 for n, p, fd, *_x in _src + _rail:

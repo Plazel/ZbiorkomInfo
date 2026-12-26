@@ -241,7 +241,7 @@ if __name__ == '__main__':
     for a in sys.argv[3:]:
         m, _, fs = a.partition('=')
         if m == 'kolej':   # kolej=rail:kq
-            p, _, l = fs.partition(':'); W = kolej('Kolej', [(r, LD(r)) for r in IX['routes'] if r['t'] == 'rail' and r['id'][0] == 'k' and r['id'] != 'kWKD'], X + '/' + p, l); print(opis(W), W.get('tydzien'), '%d s' % W['s'])
+            p, _, l = fs.partition(':'); W = kolej('Kolej', [(r, LD(r)) for r in IX['routes'] if r['t'] == 'rail' and r['id'][0] == 'k' and r['id'] != 'kWKD' and r['id'][:2] not in ('kl', 'ki', 'kr')], X + '/' + p, l); print(opis(W), W.get('tydzien'), '%d s' % W['s'])
             for e in W['przyklady'][:6]: print('    ', *e)
             continue
         W = miasto(OPS[m], [(r, LD(r)) for r in IX['routes'] if r['op'] == OPS[m]], [(X + '/' + f.partition(':')[0], f.partition(':')[2]) for f in fs.split(',')], min(L['d0'] for L in [LD(r) for r in IX['routes'] if r['op'] == OPS[m]]) if '--od-poczatku' in sys.argv else None)
