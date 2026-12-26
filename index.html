@@ -2310,7 +2310,7 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .mapViews [data-mv=osm]{display:none!important}
 /* (menu „⋮”: bez żółtej obwódki fokusu na pozycjach) */
 #topMoreMenu button:focus,#topMoreMenu button:focus-visible,#topMoreMenu .plus:focus-visible{outline:none!important;box-shadow:none!important}
-.noRun{border:1px solid var(--line);padding:16px 20px;color:var(--fg)}.noRun p{margin:0}
+.noRun{border:1px solid var(--line);padding:16px 20px;color:var(--fg)}.noRun p{margin:0}.noRun+.gscroll{margin-top:16px}
 .noRun .noRunGo{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:2px}.noRun .noRunGo:focus-visible{outline:2px solid var(--fg)}
 /* planer: przystanki pośrednie – mała kropka z obwódką w kolorze linii (nie przerwa); linie osi wyśrodkowane na kolumnie symboli */
 .jpDet .jpMid li .ic i{width:8px;height:8px;box-sizing:border-box;border-radius:50%;border:2px solid var(--c,#8a929b);background:var(--bg)}
@@ -2845,8 +2845,8 @@ function wkCols(ds){ds=ds.filter(d=>d&&d.stops);const P=wkSpan(ds);if(!P||!ds.le
   if(dtq){const est=x=>ds.some(d=>d._d.est.has(x));G.forEach(g=>{if(!g.dates.every(est))return;let l=null;for(let x=dAdd(g.dates[0],-1);x>=ds[0]._d.a;x=dAdd(x,-1))if(!est(x)){l=x;break}g.est=l||'-'})}
   if(dtq){const N=wkNext(ds,P,dtq,D);if(N)return N}
   const R={w:0,f:1,p:2,x:3,s:4,h:5};return G.sort((a,b)=>R[a.t]-R[b.t]||(a.dates[0]<b.dates[0]?-1:1))}
-/* (26.12.2026) Linia kursująca tylko w dni robocze, a w tygodniu zostały już same dni wolne: zamiast „Linia nie kursuje…” kolumna dni roboczych z najbliższego
-   zwykłego dnia roboczego (nw – kolumna spoza wybranego tygodnia). Gdy tego dnia linia nie jeździ (zawieszona na święta, ferie) – zostaje komunikat. */
+/* (26.12.2026) Linia kursująca tylko w dni robocze, a w tygodniu zostały już same dni wolne: pod „Linia nie kursuje…” kolumna dni roboczych z najbliższego
+   zwykłego dnia roboczego (nw – kolumna spoza wybranego tygodnia). Gdy tego dnia linia nie jeździ (zawieszona na święta, ferie) – zostaje sam komunikat. */
 function wkNext(ds,P,q,D){if(!D.length||D.some(x=>plainDay(x)==='w'))return null;const on=x=>!/^[0,]*$/.test(q.I.get(x)||'');let x=null;
   for(const [y,v] of q.R){if(plainDay(y)!=='w'){if(on(y))return null}else if(!x&&!v.sp&&y>D[D.length-1]&&y<=P.b)x=y}
   if(!x||!on(x))return null;const i=P.L.indexOf(monOf(x)),w=WEEK;if(i<0||i===P.i)return null;let G;WEEK=i;try{G=wkCols(ds)}finally{WEEK=w}
@@ -3118,7 +3118,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798293368;
+const APP_BUILD=1798293639;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3918,7 +3918,8 @@ async function renderStop(id,di,si){
     colMax0.k=K;colMax0.v=v;return v})();
   requestAnimationFrame(()=>{eqRows();colStab(colMax)});
   const noRun=DAYS.length&&DAYS.every(day=>!DEPS[day].length)&&!DAYS.some(day=>/opublikowany/.test(emptyMsg(day,[r.op],false)))?noRunMsg(L,d,si):'';   /* (linia nie kursuje w żadnym dniu okresu: jeden komunikat z najbliższym dniem kursowania) */
-  document.getElementById('grid').innerHTML=`${noRun||`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>`}
+  const nwMsg=!noRun&&DAYS.some(k=>grpOf(k,DEPS).nw)?noRunMsg(L,d,si):'';   /* (w tygodniu zostały same dni wolne: komunikat, a pod nim rozkład dni roboczych – wkNext) */
+  document.getElementById('grid').innerHTML=`${nwMsg}${noRun||`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>`}
    <div class="notes"><h3>Uwagi</h3>${notes}${twNotes(TM).map(([t,n])=>`<p class="click" data-note="tw${n}" title="Pokaż kursy"><b class="k twk tw${n}"></b>${esc(t)}</p>`).join('')}${twAll(d,si,allD)?'<p>'+esc(twAll(d,si,allD))+'</p>':''}
    ${d.stops[si][2]?'<p><b class="k">'+HAND+'</b>przystanek na żądanie – zgłoś zamiar wysiadania przyciskiem lub daj znak kierowcy</p>':''}
    ${SPLIT_AT[r.id]?`<p>${esc(trS(SPLIT_AT[r.id].note))}</p>`:''}<p>${noteP([r.op,r.op2])}</p></div>`;
