@@ -3996,7 +3996,8 @@ async function buildCombo(key){
     return {ids,Ls,rs,dirs}}
   // (każdy przebieg z liczbą kursów: zjazdy i wyjazdy do zajezdni – kilka kursów dziennie – nie wyznaczają wspólnego odcinka,
   // np. 8 przez Strzyżę przy 6; kierunek bez kursów w rozkładzie: wszystkie przebiegi równe)
-  const patW=d=>{const w=d.pats.map(()=>0);(d.plans||[]).forEach(P=>(P||[]).forEach(x=>{if(x&&w[x[1]]!=null)w[x[1]]++}));return w.some(Boolean)?w:d.pats.map(()=>1)};
+  // (x[1] w planie to numer PROFILU, nie przebiegu – przebieg to d.prof[x[1]][0])
+  const patW=d=>{const w=d.pats.map(()=>0);(d.plans||[]).forEach(P=>(P||[]).forEach(x=>{const q=x&&d.prof[x[1]];if(q&&w[q[0]]!=null)w[q[0]]++}));return w.some(Boolean)?w:d.pats.map(()=>1)};
   const seqs=Ls.map(L=>L.dirs.map(d=>{const w=patW(d),mx=Math.max(...w);return d.pats.map((p,pi)=>{const names=p.map(i=>sName(d.stops[i][0]));const o={};names.forEach((n,i)=>{if(!(n in o))o[n]=i});return {names,o,w:w[pi],main:w[pi]>=mx*0.2}})}));
   const clusters=[];
   Ls.forEach((L,bli)=>L.dirs.forEach((bd,bdi)=>{
