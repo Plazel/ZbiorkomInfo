@@ -462,7 +462,7 @@ setTimeout(()=>document.documentElement.classList.add('nmReady'),15000)</script>
   <button class="b" data-m="infra" data-t="t3" title="Dorysowanie toru lub drogi, których nie ma na mapie"><i data-ic="pencil"></i>Dorysuj tor/drogę</button>
   <button class="b" id="infraEdit" data-t="t3" title="Korekta przebiegu torów i dróg: przeciągaj punkty, aby zmienić ich przebieg"><i data-ic="move"></i>Edytuj trasę</button>
  </div>
- <div class="bar2 row" id="routebar"><span class="lab"><i data-ic="route"></i>Trasa</span><select id="amode" class="grow" title="Rodzaj linii – decyduje, po czym prowadzona jest trasa (rysowanie i wybór przystanków)"><option value="tram">Linia tramwajowa</option><option value="street">Linia autobusowa</option><option value="rail">Linia kolejowa</option></select><button class="b ico" id="strictTr" title="Przyciąganie: gdy włączone, linie są przyciągane i dopasowywane do torów/drogi (zależnie od rodzaju linii). Po wyłączeniu można rysować linię w dowolnym miejscu mapy."><i data-ic="magnet"></i></button><button class="b ico" id="closedTr" title="Zamknięte drogi: gdy włączone, trasy po ulicach (linie autobusowe) mogą prowadzić także po odcinkach zamkniętych dla ruchu – budowa, zakaz wjazdu, drogi prywatne. Takie odcinki rysowane są czerwoną linią przerywaną. Pierwsze użycie pobiera dane dróg z Overpass."><i data-ic="closed"></i></button><button class="b ico" id="owTr" title="Ignoruj jednokierunkowość: gdy włączone, trasy po ulicach (linie autobusowe) mogą prowadzić także pod prąd po ulicach jednokierunkowych (ronda pozostają jednokierunkowe). Trasę liczy wtedy lokalny routing na danych dróg z Overpass (tak jak przy „Zamknięte drogi”) – pierwsze użycie pobiera dane. Zwykły routing (OSRM) nie pozwala wyłączyć jednokierunkowości."><i data-ic="noentry"></i></button></div>
+ <div class="bar2 row" id="routebar"><span class="lab"><i data-ic="route"></i>Trasa</span><select id="amode" class="grow" title="Rodzaj linii – decyduje, po czym prowadzona jest trasa (rysowanie i wybór przystanków)"><option value="tram">Linia tramwajowa</option><option value="street">Linia autobusowa</option><option value="rail">Linia kolejowa</option></select><button class="b ico" id="strictTr" title="Przyciąganie: gdy włączone, linie są przyciągane i dopasowywane do torów/drogi (zależnie od rodzaju linii). Po wyłączeniu można rysować linię w dowolnym miejscu mapy."><i data-ic="magnet"></i></button><button class="b ico" id="owTr" title="Ignorowanie obostrzeń"><i data-ic="noentry"></i></button></div>
  <div class="bar2 row" id="stopbar" style="display:none" hidden><span class="lab"><i data-ic="pole"></i>Rodzaj</span><select id="stopKind" class="grow" title="Rodzaj dodawanego przystanku"><option value="bus" data-sym="a">Przystanek autobusowy i trolejbusowy</option><option value="tram" data-sym="t">Przystanek tramwajowy</option><option value="both" data-sym="ta">Przystanek autobusowo-tramwajowy</option><option value="rail" data-sym="r">Przystanek kolejowy</option></select><span hidden style="display:none"><input type="checkbox" id="stopDbl"></span></div>
  <div class="pane on" id="p1">
   <div id="lines"></div>
@@ -1105,16 +1105,16 @@ async function osrm(a,b){let last;for(const base of OSRMS){const h=new URL(base)
  try{const r=await fetch(`${base}${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,{signal:ac.signal});const j=await r.json();
   if(j.routes&&j.routes[0])return j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);last=new Error((j.code||'brak trasy')+' @'+h)}
  catch(e){last=new Error((e.name==='AbortError'?'przekroczono czas':e.message)+' @'+h)}finally{clearTimeout(to)}}throw last}
-async function route(a,b,m,maxd,draw){
+async function route(a,b,m,maxd,draw,ca,cb){
  if(m==='rail'){const r=tramRoute(a,b,maxd||MAXD,RG,draw);if(!r.pts)throw new Error(r.err);return r.pts}
  if(m==='tram'){const r=tramRoute(a,b,maxd,G,draw);if(!r.pts)throw new Error(r.err);return r.pts}
  if(GS){const r=tramRoute(a,b,60,GS);if(r.pts&&r.pts.length>1)return r.pts}
  let fb=null,nf=null;
- if(UI.closed||UI.ow){try{return await closedRoute(a,b)}catch(e){if(e.cwFetch)fb={kind:e.cwTimeout?'timeout':'error',msg:e.message};else nf=e.message;const nm=UI.closed?'zamknięte drogi':'ignorowanie jednokierunkowości';CLNOTE=nm+' niedostępne ('+e.message+') – użyto zwykłego trasowania.';dbg('Routing lokalny ('+nm+'): '+e.message+' – zwykłe trasowanie')}}
+ if(UI.closed||UI.ow){try{return await roadRoute(a,b,1,ca,cb)}catch(e){if(e.cwFetch)fb={kind:e.cwTimeout?'timeout':'error',msg:e.message};else nf=e.message;const nm=UI.closed?'zamknięte drogi':'ignorowanie jednokierunkowości';CLNOTE=nm+' niedostępne ('+e.message+') – użyto zwykłego trasowania.';dbg('Routing lokalny ('+nm+'): '+e.message+' – zwykłe trasowanie')}}
  const r=await osrm(a,b);
  // (serwer tras dla samochodów omija drogi tylko dla autobusów – busy, perony autobusowe jak na Śródmieściu SKM: punkt
  // trasy daleko od wyniku – trasa po sieci dróg miasta, w której drogi dla autobusów są dostępne)
- if(!nf&&!fb&&r&&r.length>1&&(mdist(a,r[0])>25||mdist(b,r[r.length-1])>25)){try{const c=await closedRoute(a,b);if(c&&c.length>1)return c}catch(e){dbg('Drogi dla autobusów: '+e.message)}}
+ if(!nf&&!fb&&r&&r.length>1&&(mdist(a,r[0])>25||mdist(b,r[r.length-1])>25)){try{const c=await roadRoute(a,b,0,ca,cb);if(c&&c.length>1)return c}catch(e){dbg('Drogi dla autobusów: '+e.message)}}
  if(nf)r._nf=nf;if(fb)r._fb=fb; // wynik awaryjny (brak danych o drogach) – segRoute nie zapisuje go w pamięci podręcznej
  return r}
 const selLine=()=>S.lines.find(l=>l.id===S.sel);
@@ -1148,6 +1148,8 @@ async function roadMate(ll){
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);let j;try{const r=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+ll[1]+','+ll[0]+'?number=4',{signal:ac.signal});j=await r.json()}finally{clearTimeout(to)}
   const W=(j.waypoints||[]).map(w=>[w.location[1],w.location[0]]);if(!W.length||mdist(W[0],ll)>25)return null;
   return mirror(W[0],W.slice(1).find(q=>{const w=M(W[0],q),v=M(W[0],ll);return mdist(q,W[0])>=6&&v[0]*w[0]+v[1]*w[1]<0}))}catch(e){dbg('Przystanek po drugiej stronie jezdni: '+e.message);return null}}
+// kliknięcia w trakcie wyznaczania poprzedniego odcinka czekają w kolejce (wcześniej przepadały)
+const DQ=[];function dqNext(){const q=DQ.shift();if(!q)return;if(mode!=='draw'||S.sel!==q.id){DQ.length=0;return}clickAt(q.ll)}
 async function clickAt(ll){
  if((mode==='edit'||mode==='draw')&&lkSay(selLine()))return;
  if(mode==='edit'){editAdd(ll);return}
@@ -1167,21 +1169,22 @@ async function clickAt(ll){
  if(mode==='infra'){if(infraEditId||FH.swallow)return;draft.push(snapInfra(ll,$('#infraKind').value,null,draft.length===0));drawDraft();return}
  if(mode!=='draw')return;
  const l=selLine();if(!l){say('Najpierw dodaj i zaznacz linię.');return}l.hidden=false;l.auto=false;
- if(busy){if(Date.now()-(window._busyT||0)<30000){say('Trwa wyznaczanie poprzedniego odcinka…');return}busy=false}const am=curAm(),mm=am==='auto'?'tramfirst':am;   // (zawieszone wyznaczanie – np. serwer tras nie odpowiada – nie blokuje rysowania na zawsze)
+ if(busy){if(Date.now()-(window._busyT||0)<30000){if(DQ.length<30)DQ.push({ll,id:l.id});return}busy=false}const am=curAm(),mm=am==='auto'?'tramfirst':am;   // (zawieszone wyznaczanie – np. serwer tras nie odpowiada – nie blokuje rysowania na zawsze)
  if(l.segs.length&&l.wp.length!==l.segs.length+1)l.wp=[l.segs[0].pts[0],...l.segs.map(sg=>sg.pts[sg.pts.length-1])];
  if(!l.wp.length){let p=ll;const g=mm==='rail'?RG:(mm==='tram'||mm==='tramfirst')?G:null;
   if(g){let bn=null;for(const [n,d] of bestPerComp(ll,g).values())if(!bn||d<bn[1])bn=[n,d];
    if(bn&&bn[1]<(mm==='tramfirst'?40:120))p=g.pos.get(bn[0]);
    else if(mm==='tram'||mm==='rail'){say('W pobliżu nie ma '+(mm==='rail'?'torów kolejowych':'torów tramwajowych')+' – zmień rodzaj linii na liście „Trasa” albo kliknij bliżej toru.');return}}
-  l.wp.push(p);redraw();return}
+  if(mm==='street'&&roadLive()){busy=true;window._busyT=Date.now();if(!RN.ok)say('Wczytywanie sieci dróg…');p=await roadSnap(ll)||ll;busy=false;if(!RN.ok)say('');if(mode!=='draw'||S.sel!==l.id){DQ.length=0;return}}
+  l.wp.push(p);redraw();dqNext();return}
  busy=true;window._busyT=Date.now();CLNOTE='';say('Wyznaczanie trasy…');
  try{const A={id:'m'+Date.now()+'a',name:'punkt',ll:l.wp[l.wp.length-1],tram:false},B={id:'m'+Date.now()+'b',name:'punkt',ll,tram:false};
   const r=await Promise.race([segRoute(A,B,mm),new Promise((_,rj)=>setTimeout(()=>rj(new Error('wyznaczanie trasy trwa zbyt długo – serwer tras lub dane torów/dróg nie odpowiadają (Diagnostyka na dole panelu)')),45000))]);
-  if(r.bad&&mm!=='free'){say('Brak trasy po '+(mm==='rail'?'torach kolejowych':mm==='street'?'drogach':'torach tramwajowych')+' ('+String(r.err).replace(/^przystanek/,'kliknięty punkt')+') – w trybie przyciągania nie rysuję linii prostej. Kliknij bliżej '+(mm==='street'?'drogi':'toru')+' albo przełącz na rysowanie swobodne.');busy=false;return}
+  if(r.bad&&mm!=='free'){say('Brak trasy po '+(mm==='rail'?'torach kolejowych':mm==='street'?'drogach':'torach tramwajowych')+' ('+String(r.err).replace(/^przystanek/,'kliknięty punkt')+') – w trybie przyciągania nie rysuję linii prostej. Kliknij bliżej '+(mm==='street'?'drogi':'toru')+' albo przełącz na rysowanie swobodne.');busy=false;DQ.length=0;return}
   l.segs.push({mode:r.mode,pts:r.pts});l.wp.push(r.pts[r.pts.length-1]);l.stops=routeStops(l);
-  say((r.bad?'Brak trasy dla tego odcinka ('+r.err+') – narysowano linię prostą.':'Dodano odcinek ('+({tram:'torowisko',rail:'tory kolejowe',street:'ulice',free:'swobodnie'}[r.mode]||r.mode)+').')+(CLNOTE?' Uwaga: '+CLNOTE:''));CLNOTE=''}
+  say((r.bad?'Brak trasy dla tego odcinka ('+r.err+') – narysowano linię prostą.':'Dodano odcinek ('+({tram:'torowisko',rail:'tory kolejowe',street:'ulice',free:'swobodnie'}[r.mode]||r.mode)+(r.cl>=10?', w tym '+r.cl+' m po zamkniętych':'')+').')+(CLNOTE?' Uwaga: '+CLNOTE:''));CLNOTE=''}
  catch(err){say('Błąd: '+err.message)}
- busy=false;save();redraw();renderLines()}
+ busy=false;save();redraw();renderLines();dqNext()}
 
 const R0=111000,RX=65000;
 const curAm=()=>UI.strict?$('#amode').value:'free';
@@ -1217,8 +1220,8 @@ async function reMode(l){const am=curAm();if(!['tram','rail','street'].includes(
 async function editMove(l,i,ll,insert){
  if(busy)return;busy=true;say('Wyznaczanie trasy…');
  try{const wp=l.wp.slice(),segs=l.segs.slice();let idxs,modes;
-  if(insert){const m=modeOfSeg(l.segs[i]),P=snapWp(ll,m);if(!P){say('W pobliżu nie ma toru – punkt nie został przesunięty.');return}wp.splice(i+1,0,P);segs.splice(i,1,null,null);idxs=[i,i+1];modes=[m,m]}
-  else{const mm=[i>0?modeOfSeg(l.segs[i-1]):null,i<l.segs.length?modeOfSeg(l.segs[i]):null],P=snapWp(ll,mm[1]||mm[0]);if(!P){say('W pobliżu nie ma toru – punkt nie został przesunięty.');return}wp[i]=P;idxs=[];modes=[];if(i>0){idxs.push(i-1);modes.push(mm[0])}if(i<l.segs.length){idxs.push(i);modes.push(mm[1])}}
+  if(insert){const m=modeOfSeg(l.segs[i]),P=m==='street'&&roadLive()?await roadSnap(ll)||ll:snapWp(ll,m);if(!P){say('W pobliżu nie ma toru – punkt nie został przesunięty.');return}wp.splice(i+1,0,P);segs.splice(i,1,null,null);idxs=[i,i+1];modes=[m,m]}
+  else{const mm=[i>0?modeOfSeg(l.segs[i-1]):null,i<l.segs.length?modeOfSeg(l.segs[i]):null],P=(mm[1]||mm[0])==='street'&&roadLive()?await roadSnap(ll)||ll:snapWp(ll,mm[1]||mm[0]);if(!P){say('W pobliżu nie ma toru – punkt nie został przesunięty.');return}wp[i]=P;idxs=[];modes=[];if(i>0){idxs.push(i-1);modes.push(mm[0])}if(i<l.segs.length){idxs.push(i);modes.push(mm[1])}}
   for(let q=0;q<idxs.length;q++){const k=idxs[q],t=Date.now()+'_'+k,A={id:'e'+t+'a',name:'punkt',ll:wp[k],tram:false},B={id:'e'+t+'b',name:'punkt',ll:wp[k+1],tram:false},m=modes[q];
    const res=await segRoute(A,B,m);
    if(res.bad&&(m==='tram'||m==='rail')){say('Brak trasy po '+(m==='rail'?'torach kolejowych':'torach tramwajowych')+' ('+res.err+') – punkt nie został przesunięty.');return}
@@ -1244,13 +1247,14 @@ function editAdd(ll){ // kliknięcie na linii w miejscu bez punktu dodaje punkt
  for(const w of l.wp){const q=map.latLngToContainerPoint(w);if(Math.hypot(q.x-c.x,q.y-c.y)<12)return false}
  editMove(l,best.k,best.p,true);return true}
 function drawEdit(){
+ rpAsk();if(mode==='draw'||mode==='edit'||mode==='pick')if(curAm()==='street'&&!RN.p)roadsWarm(600);
  editL.clearLayers();if(mode!=='edit')return;
  const l=selLine();if(!l||l.hidden||!l.segs.length)return;
  if(l.wp.length!==l.segs.length+1)l.wp=[l.segs[0].pts[0],...l.segs.map(x=>x.pts[x.pts.length-1])];
  let prev=null;const kill=()=>{if(prev){map.removeLayer(prev);prev=null}};
  const mk=(ll,cls,onEnd,nb,del)=>{const m=L.marker(ll,{draggable:true,icon:L.divIcon({className:'',html:`<div class="eh${cls}"></div>`,iconSize:cls?[16,16]:[16,16],iconAnchor:[8,8]}),zIndexOffset:900,bubblingMouseEvents:false});
-  m.on('drag',e=>{const c=e.target.getLatLng(),pts=[...nb.map(x=>x&&x.slice?x:null)].filter(Boolean);const a=nb[0],b=nb[1];const pl=[a,[c.lat,c.lng],b].filter(Boolean);if(!prev)prev=L.polyline(pl,{color:'#2456d6',weight:3,dashArray:'6 6',interactive:false}).addTo(map);else prev.setLatLngs(pl)});
-  m.on('dragend',e=>{kill();const c=e.target.getLatLng();onEnd([c.lat,c.lng])});
+  m.on('drag',e=>{const c=e.target.getLatLng();if(RN.ok&&roadLive()){RP.ed=true;rpGo(nb[0]?[nb[0]]:[],nb[1]?[nb[1]]:[],[c.lat,c.lng],l);return}const pts=[...nb.map(x=>x&&x.slice?x:null)].filter(Boolean);const a=nb[0],b=nb[1];const pl=[a,[c.lat,c.lng],b].filter(Boolean);if(!prev)prev=L.polyline(pl,{color:'#2456d6',weight:3,dashArray:'6 6',interactive:false}).addTo(map);else prev.setLatLngs(pl)});
+  m.on('dragend',e=>{kill();const c=e.target.getLatLng();Promise.resolve(onEnd([c.lat,c.lng])).finally(()=>{RP.ed=false;rpOff()})});
   if(del)m.on('contextmenu',e=>{L.DomEvent.stop(e);if(e.originalEvent)e.originalEvent.preventDefault();kill();del()});
   m.addTo(editL)};
  l.wp.forEach((p,i)=>mk(p,'',ll=>editMove(l,i,ll,false),[i>0?l.wp[i-1]:null,i<l.wp.length-1?l.wp[i+1]:null],()=>editRemove(l,i)));
@@ -2361,9 +2365,8 @@ async function loadPT(){
 const segPd=(p,a,b)=>{const px=p[1]*RX,py=p[0]*R0,x0=a[1]*RX,y0=a[0]*R0,dx=b[1]*RX-x0,dy=b[0]*R0-y0,L=dx*dx+dy*dy;let t=L?((px-x0)*dx+(py-y0)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-x0-t*dx,py-y0-t*dy)};
 const ptDist=(p,w)=>{let m=1e9;for(let i=1;i<w.geometry.length;i++){const d=segPd(p,[w.geometry[i-1].lat,w.geometry[i-1].lon],[w.geometry[i].lat,w.geometry[i].lon]);if(d<m)m=d}return m};
 // ---- trasy po zamkniętych odcinkach dróg ----
-// OSRM (profil samochodowy) nie prowadzi przez odcinki zamknięte (budowa, zakaz wjazdu, drogi prywatne). Przy włączonej opcji dla każdego rysowanego
-// odcinka pobieramy z Overpass TYLKO wąski korytarz wokół niego (razem z odcinkami zamkniętymi) i liczymy trasę lokalnie. Odcinki zamknięte są
-// preferowane (koszt ×0,5), jazda pod prąd po drogach otwartych kosztuje ×8, a ścieżki/chodniki/drogi rowerowe to ostateczność (×3).
+// OSRM (profil samochodowy) nie prowadzi przez odcinki zamknięte (budowa, zakaz wjazdu, drogi prywatne). W mieście trasę liczy roadCore (niżej).
+// Zapas – odcinki poza miastem albo brak pliku sieci: z Overpass pobierany jest wąski korytarz wokół odcinka i trasa liczona jest lokalnie.
 // Pobieranie ma limit czasu – po jego przekroczeniu użyty jest zwykły routing, a dane dopełniają się w tle i są gotowe przy następnej próbie.
 const closedL=L.layerGroup(),CW=[];let CWQ=Promise.resolve(),CLNOTE='',CWOFF=0;
 const HWR='^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|busway|road|construction)(_link)?$',HWX='^(pedestrian|track|cycleway|path|footway)$';
@@ -2385,27 +2388,101 @@ function cwFetch(b){ // b = [s,w,n,e]; zwraca wpis {b,ways,g,p,t0} – p to obie
    dbg(`Drogi w korytarzu: ${ent.ways.length}, w tym zamkniętych ${cl.length}`);return ent}
   catch(e){e.cwFetch=true;if(!e.cwOff)CWOFF=Date.now()+30000;throw e}});
  CW.push(ent);ent.p.catch(()=>{const i=CW.indexOf(ent);if(i>=0)CW.splice(i,1)});if(CW.length>30)CW.shift();return ent}
-// cała sieć dróg miasta pobierana raz (a nie korytarz wokół każdego odcinka osobno – to spowalniało rysowanie przy ignorowaniu obostrzeń);
-// zapamiętywana w IndexedDB na 7 dni; tagi okrojone do potrzebnych przy trasowaniu
-let CWCITY=null;const CWTAGS=['highway','service','oneway','junction','oneway:bus','oneway:psv','access','motor_vehicle','vehicle','motorcar','bus','psv','construction:highway','disused:highway'];
-function cwCity(){const k=cityKey();if(CWCITY&&CWCITY.k===k)return CWCITY;
- const b=String(CITIES[k].bb).split(',').map(Number),ent={b,ways:null,p:null,t0:Date.now(),k,city:1};CWCITY=ent;
- const draw=()=>{const cl=ent.ways.filter(x=>isClosedWay(x.t)).map(x=>x.g);closedL.clearLayers();if(cl.length)L.polyline(cl,{color:'#d33',weight:3,opacity:.8,dashArray:'6 5',interactive:false}).addTo(closedL);return cl.length};
- ent.p=(async()=>{
-  try{const c=await idbGet('cw2-'+k);if(c&&c.w&&c.w.length&&Date.now()-c.t<7*864e5){ent.ways=c.w;dbg(`Sieć dróg miasta z pamięci: ${ent.ways.length} dróg, zamkniętych ${draw()}`);cwPrebuild(ent);return ent}}catch(e){}
-  // (kopia sieci dróg z budowania rozkładów – data/nm/roads_<miasto>.json, osm_nm.py: bez czekania na Overpass)
-  try{const r=await fetch('data/nm/roads_'+nmSnapKey()+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.w)&&j.w.length>100){
-    ent.ways=j.w.map(([id,t,c])=>{const g=[];let la=0,lo=0;for(let i=0;i<c.length;i+=2){la+=c[i];lo+=c[i+1];g.push([la/1e6,lo/1e6])}return{id,g,t}}).filter(w=>w.g.some(p=>inBx(b,p)));
-    dbg(`Sieć dróg miasta z kopii: ${ent.ways.length} dróg, zamkniętych ${draw()}`);idbSet('cw2-'+k,{t:Date.now(),w:ent.ways}).catch(()=>{});cwPrebuild(ent);return ent}}}catch(e){}
-  say('Pobieranie sieci dróg miasta (jednorazowo – potem z pamięci)…');
-  const bx=b.join(','),r=await ov(`[out:json][timeout:180];(way["highway"~"${HWR}"]["service"!~"^(parking_aisle|driveway|drive-through)$"](${bx});way["construction:highway"~"${HWR}"](${bx});way["disused:highway"~"${HWR}"](${bx}););out tags geom qt;`,200000);
-  ent.ways=r.elements.filter(x=>x.geometry&&x.geometry.length>1).map(x=>{const t={},T=x.tags||{};CWTAGS.forEach(q=>{if(T[q]!=null)t[q]=T[q]});return{id:x.id,g:x.geometry.map(c=>[+c.lat.toFixed(6),+c.lon.toFixed(6)]),t}});
-  dbg(`Sieć dróg miasta: ${ent.ways.length} dróg, zamkniętych ${draw()}`);idbSet('cw2-'+k,{t:Date.now(),w:ent.ways}).catch(()=>{});say('Sieć dróg miasta wczytana.');cwPrebuild(ent);return ent})();
- ent.p.catch(e=>{dbg('Sieć dróg miasta: '+(e&&e.message||e));if(CWCITY===ent)CWCITY=null;CWOFF=Date.now()+30000});
- return ent}
-// graf dróg budowany zawczasu, w wolnej chwili po wczytaniu sieci (pierwsze rysowanie nie czeka na budowę grafu)
-function cwPrebuild(ent){if(!(UI.ow||UI.closed))return;const gk=(UI.closed?1:0)+(UI.ow?2:0),run=()=>{if(!ent.ways||(ent.gs&&ent.gs[gk]))return;(ent.gs||(ent.gs={}))[gk]=cwBuild(ent.ways,!!UI.closed,!!UI.ow)};
- (window.requestIdleCallback||(f=>setTimeout(f,300)))(run,{timeout:3000})}
+// ---- sieć dróg miasta i trasy liczone na miejscu (26.12.2026) ----
+// Cała sieć (data/nm/roads_<miasto>.json) wczytywana i trzymana w wątku roboczym: strona się nie zacina, a trasa liczy się w kilka milisekund,
+// więc widać ją pod kursorem jeszcze przed kliknięciem. Punkt trafia w miejsce NA drodze (nie w najbliższy węzeł), także na drodze zamkniętej.
+// roadCore działa w wątku z roadCore.toString() – musi być samowystarczalna, bez komentarzy „//” w wierszach z dalszym kodem.
+function roadCore(){let n=0,X,Y,LA,LO,m=0,EA,EB,EL,EC,EF,AH,AN,GH,GN,gx0=0,gy0=0,gw=0,gh=0,KX=65000,BX=null,dist,prev,stamp,cur=0;const KY=111000,CS=60,CL=[];
+ const busOk=t=>/^(yes|designated)$/.test(t.bus||'')||/^(yes|designated)$/.test(t.psv||''),
+  build=t=>t.highway==='construction'||!!t['construction:highway']||(!t.highway&&!!t['disused:highway']),
+  closed=t=>build(t)||(!busOk(t)&&(t.highway==='pedestrian'||/^(no|private)$/.test(t.access||'')||/^(no|private)$/.test(t.motor_vehicle||'')||t.vehicle==='no'||t.motorcar==='no')),
+  cost=t=>{const h=t.highway||'';return /^(motorway|trunk|primary|secondary|tertiary)/.test(h)?1:h==='busway'?.9:/^(unclassified|residential|road)/.test(h)?1.15:h==='living_street'?1.4:h==='service'?1.7:h==='pedestrian'?2:1};
+ /* znaczniki odcinka: 1 zamknięty, 2 tylko od A do B, 4 rondo, 8 droga boczna (dojazd, deptak) */
+ function load(j){const W=j.w,id=new Map(),la=[],lo=[],ea=[],eb=[],ec=[],ef=[],deg=[],ends=[];CL.length=0;BX=String(j.bb).split(',').map(Number);KX=KY*Math.cos((BX[0]+BX[2])/2*Math.PI/180);const a0=Math.floor(BX[0]*1e6)-2e6,o0=Math.floor(BX[1]*1e6)-2e6;
+  const node=(a,o)=>{const k=(a-a0)*1e7+(o-o0);let v=id.get(k);if(v===undefined){v=la.length;id.set(k,v);la.push(a/1e6);lo.push(o/1e6);deg.push(0)}return v};
+  const edge=(a,b,c,f)=>{ea.push(a);eb.push(b);ec.push(c);ef.push(f);deg[a]++;deg[b]++};
+  for(const [,t,c] of W){const cl=closed(t),bl=build(t),rnd=/^(roundabout|circular)$/.test(t.junction||'');let ow=bl?0:/^(-1|reverse)$/.test(t.oneway||'')?-1:/^(yes|true|1)$/.test(t.oneway||'')||rnd?1:0;
+   if(/^(no|false|0)$/.test(t['oneway:bus']||'')||t['oneway:psv']==='no')ow=0;
+   const k=cl&&!bl?Math.max(1.3,cost(t)):cost(t),f=(cl?1:0)|(ow?2:0)|(rnd?4:0)|(!bl&&/^(service|pedestrian)$/.test(t.highway||'')?8:0);let a=c[0],o=c[1],p=node(a,o);const g=cl?[a/1e6,o/1e6]:null,s=p;
+   for(let i=2;i<c.length;i+=2){a+=c[i];o+=c[i+1];if(g)g.push(a/1e6,o/1e6);const q=node(a,o);if(q===p)continue;if(ow<0)edge(q,p,k,f);else edge(p,q,k,f);p=q}
+   if(g)CL.push([g,bl?0:f&8?2:1]);if(bl)ends.push(s,p)}
+  const X_=la.map((v,i)=>lo[i]*KX),Y_=la.map(v=>v*KY);X=Float64Array.from(X_);Y=Float64Array.from(Y_);LA=Float64Array.from(la);LO=Float64Array.from(lo);n=la.length;
+  const fin=()=>{m=ea.length;EA=Int32Array.from(ea);EB=Int32Array.from(eb);EC=Float32Array.from(ec);EF=Uint8Array.from(ef);EL=new Float64Array(m);for(let e=0;e<m;e++)EL[e]=Math.hypot(X[EA[e]]-X[EB[e]],Y[EA[e]]-Y[EB[e]])};fin();grid();
+  /* budowana droga urwana tuż przed inną (w OSM jeszcze niepołączona): krótki łącznik do najbliższej drogi, najwyżej 20 m */
+  for(const v of new Set(ends)){if(deg[v]!==1)continue;const c=near(X[v],Y[v],20,1,q=>EA[q]!==v&&EB[q]!==v).sort((a,b)=>a.d-b.d)[0];if(!c)continue;edge(v,c.t<.5?EA[c.e]:EB[c.e],1.5,1)}
+  fin();adj();grid();dist=new Float64Array(n);prev=new Int32Array(n);stamp=new Int32Array(n);cur=0;return{n,m,bb:BX,cl:CL,t:j.t||0}}
+ function adj(){AH=new Int32Array(n+1);for(let e=0;e<m;e++){AH[EA[e]+1]++;AH[EB[e]+1]++}for(let i=0;i<n;i++)AH[i+1]+=AH[i];const p=AH.slice();AN=new Int32Array(2*m);for(let e=0;e<m;e++){AN[p[EA[e]]++]=e;AN[p[EB[e]]++]=e}}
+ function grid(){let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(let i=0;i<n;i++){if(X[i]<x0)x0=X[i];if(X[i]>x1)x1=X[i];if(Y[i]<y0)y0=Y[i];if(Y[i]>y1)y1=Y[i]}gx0=x0;gy0=y0;gw=Math.floor((x1-x0)/CS)+1;gh=Math.floor((y1-y0)/CS)+1;
+  const cells=(e,f)=>{const a=EA[e],b=EB[e],k=Math.max(1,Math.ceil(EL[e]/(CS/4)));let l=-1;for(let i=0;i<=k;i++){const c=Math.floor((X[a]+(X[b]-X[a])*i/k-x0)/CS)+Math.floor((Y[a]+(Y[b]-Y[a])*i/k-y0)/CS)*gw;if(c!==l){l=c;f(c)}}};
+  GH=new Int32Array(gw*gh+1);for(let e=0;e<m;e++)cells(e,c=>GH[c+1]++);for(let i=0;i<gw*gh;i++)GH[i+1]+=GH[i];const p=GH.slice();GN=new Int32Array(GH[gw*gh]);for(let e=0;e<m;e++)cells(e,c=>{GN[p[c]++]=e})}
+ const okE=(e,md)=>md||!(EF[e]&1);
+ /* odcinki do R metrów od punktu (md 1 – także zamknięte), z rzutem punktu na odcinek */
+ function near(x,y,R,md,flt){const o=[],seen=new Set(),q=Math.ceil(R/CS)+1,cx=Math.floor((x-gx0)/CS),cy=Math.floor((y-gy0)/CS);
+  for(let j=Math.max(0,cy-q);j<=Math.min(gh-1,cy+q);j++)for(let i=Math.max(0,cx-q);i<=Math.min(gw-1,cx+q);i++){const c=j*gw+i;for(let k=GH[c];k<GH[c+1];k++){const e=GN[k];if(seen.has(e))continue;seen.add(e);if(!okE(e,md)||(flt&&!flt(e)))continue;
+    const a=EA[e],b=EB[e],dx=X[b]-X[a],dy=Y[b]-Y[a],L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,((x-X[a])*dx+(y-Y[a])*dy)/L2)):0,d=Math.hypot(x-X[a]-t*dx,y-Y[a]-t*dy);if(d<=R)o.push({e,t,d,s:d})}}
+  return o}
+ /* punkt wskazany (px>0 – ile metrów ma piksel mapy): dokładnie najbliższa droga, a dojazdy i deptaki tylko, gdy wskazano je wyraźnie (o 4 piksele bliżej niż ulicę);
+    przystanek (px=0): kilka dróg w pobliżu, z dopłatą za odległość */
+ function cands(p,md,px,wide){const x=p[1]*KX,y=p[0]*KY;let c=[];for(const R of [60,300]){c=near(x,y,R,md);if(c.length)break}if(!c.length)return c;let d0=1e9;for(const q of c)if(q.d<d0)d0=q.d;
+  if(px&&!wide){if(d0<.7)c=c.filter(q=>q.d<.7);else{let b=1e9;for(const q of c){q.s=q.d+(EF[q.e]&8?Math.min(25,4*px):0);if(q.s<b)b=q.s}const z=c.find(q=>q.s===b);c=c.filter(q=>q.d<=z.d+.5&&q.s<=b+.5)}for(const q of c)q.c=0;return c}
+  c=c.filter(q=>q.d<=Math.min(300,d0+(wide?90:40))).sort((a,b)=>a.d-b.d).slice(0,wide?60:14);for(const q of c)q.c=(q.d-(px?d0:0))*1.6;return c}
+ /* koszt metra odcinka w danym kierunku; przy ignorowaniu obostrzeń pod prąd nieco drożej – na drodze dwujezdniowej trasa zostaje na swojej jezdni */
+ const cf=(e,fw,md)=>EC[e]*(!fw&&EF[e]&2?(EF[e]&4?8:md?1.25:8):1);
+ function path(A,B,md,b){cur++;const HX=b[1]*KX,HY=b[0]*KY;let slack=0;for(const q of B)if(q.d>slack)slack=q.d;const h=v=>Math.max(0,Math.hypot(X[v]-HX,Y[v]-HY)-slack)*.9;
+  const hf=[],hv=[],push=(f,v)=>{let i=hf.length;hf.push(f);hv.push(v);while(i){const p=(i-1)>>1;if(hf[p]<=f)break;hf[i]=hf[p];hv[i]=hv[p];i=p}hf[i]=f;hv[i]=v},
+   pop=()=>{const v=hv[0],f=hf.pop(),w=hv.pop(),N=hf.length;if(N){let i=0;for(;;){let c=2*i+1;if(c>=N)break;if(c+1<N&&hf[c+1]<hf[c])c++;if(hf[c]>=f)break;hf[i]=hf[c];hv[i]=hv[c];i=c}hf[i]=f;hv[i]=w}return v};
+  const src=new Map(),T=new Map();let best=1e18,bs=null,bt=null,bn=-1;
+  const seed=(v,c,q)=>{if(stamp[v]===cur&&dist[v]<=c)return;stamp[v]=cur;dist[v]=c;prev[v]=-1;src.set(v,q);push(c+h(v),v)},goal=(v,c,q)=>{const o=T.get(v);if(!o||c<o.c)T.set(v,{c,q})};
+  for(const q of A){seed(EB[q.e],q.c+(1-q.t)*EL[q.e]*cf(q.e,true,md),q);seed(EA[q.e],q.c+q.t*EL[q.e]*cf(q.e,false,md),q)}
+  for(const q of B){goal(EA[q.e],q.c+q.t*EL[q.e]*cf(q.e,true,md),q);goal(EB[q.e],q.c+(1-q.t)*EL[q.e]*cf(q.e,false,md),q);
+   for(const p of A)if(p.e===q.e){const c=p.c+q.c+Math.abs(q.t-p.t)*EL[q.e]*cf(q.e,q.t>=p.t,md);if(c<best){best=c;bs=p;bt=q;bn=-1}}}
+  const done=new Set();while(hf.length){if(hf[0]>=best)break;const u=pop();if(done.has(u))continue;done.add(u);const gu=dist[u],g=T.get(u);if(g&&gu+g.c<best){best=gu+g.c;bt=g.q;bn=u;bs=null}
+   for(let k=AH[u];k<AH[u+1];k++){const e=AN[k];if(!okE(e,md))continue;const fw=EA[e]===u,v=fw?EB[e]:EA[e],nd=gu+EL[e]*cf(e,fw,md);if(stamp[v]!==cur||nd<dist[v]){stamp[v]=cur;dist[v]=nd;prev[v]=e;src.delete(v);push(nd+h(v),v)}}}
+  if(best>=1e18)return null;const at=q=>[LA[EA[q.e]]+(LA[EB[q.e]]-LA[EA[q.e]])*q.t,LO[EA[q.e]]+(LO[EB[q.e]]-LO[EA[q.e]])*q.t];let L=0,z=0;const o=[],R=[],add=(e,l)=>{L+=l;if(EF[e]&1)z+=l};
+  if(bn<0){add(bt.e,Math.abs(bt.t-bs.t)*EL[bt.e]);return{pts:[at(bs),at(bt)],len:L,cl:z}}
+  let v=bn;add(bt.e,(EA[bt.e]===bn?bt.t:1-bt.t)*EL[bt.e]);while(prev[v]>=0){R.push([LA[v],LO[v]]);const e=prev[v];add(e,EL[e]);v=EA[e]===v?EB[e]:EA[e]}R.push([LA[v],LO[v]]);bs=src.get(v);add(bs.e,(EA[bs.e]===v?bs.t:1-bs.t)*EL[bs.e]);
+  R.push(at(bs));R.reverse();R.push(at(bt));for(const q of R){const w=o[o.length-1];if(!w||Math.abs(w[0]-q[0])>1e-7||Math.abs(w[1]-q[1])>1e-7)o.push(q)}return{pts:o,len:L,cl:z}}
+ const inB=p=>p[0]>=BX[0]&&p[0]<=BX[2]&&p[1]>=BX[1]&&p[1]<=BX[3];
+ function route(d){if(!inB(d.a)||!inB(d.b))return{out:1};const md=d.md?1:0,A=cands(d.a,md,d.pa),B=cands(d.b,md,d.pb);if(!A.length||!B.length)return{err:'w pobliżu punktu nie ma drogi w danych OSM'};
+  /* (wskazana droga bez połączenia z resztą, np. za płotem – wtedy najbliższe inne) */
+  const r=path(A,B,md,d.b)||path(A,cands(d.b,md,d.pb,1),md,d.b)||path(cands(d.a,md,d.pa,1),cands(d.b,md,d.pb,1),md,d.b);return r||{err:'brak połączenia drogami'}}
+ function snap(d){if(!inB(d.a))return{out:1};const q=cands(d.a,d.md?1:0,d.pa||1)[0];return q?{p:[LA[EA[q.e]]+(LA[EB[q.e]]-LA[EA[q.e]])*q.t,LO[EA[q.e]]+(LO[EB[q.e]]-LO[EA[q.e]])*q.t]}:{p:null}}
+ return{load,route,snap}}
+const RN={k:null,p:null,w:null,api:null,ok:false,cb:new Map(),id:0,bb:null,cl:[],off:0};
+function roadCall(op,d){return new Promise((res,rej)=>{if(RN.api){try{res(RN.api[op](d))}catch(e){rej(e)}return}if(!RN.w){rej(new Error('brak wątku'));return}const id=++RN.id;RN.cb.set(id,{res,rej});RN.w.postMessage({id,op,d})})}
+// sieć dróg bieżącego miasta – jedno wczytywanie naraz; po błędzie następna próba najwcześniej za 15 s
+function roadsLoad(){const k=nmSnapKey();if(RN.k===k&&RN.p)return RN.p;if(RN.k===k&&Date.now()<RN.off)return Promise.reject(cwErr('nie udało się wczytać sieci dróg',{cwOff:true}));
+ if(RN.w)RN.w.terminate();RN.cb.forEach(c=>c.rej(cwErr('zmieniono miasto')));RN.cb.clear();RN.w=RN.api=null;RN.ok=false;RN.k=k;RN.bb=null;RN.cl=[];roadsDraw();const url=new URL('data/nm/roads_'+k+'.json',document.baseURI).href;
+ const p=RN.p=(async()=>{const t0=performance.now();let r=null;
+  try{const src='const A=('+roadCore.toString()+')();onmessage=async e=>{const {id,op,d}=e.data;try{let v=d;if(op==="load"){const r=await fetch(d);if(!r.ok)throw Error("HTTP "+r.status);v=await r.json()}postMessage({id,r:A[op](v)})}catch(x){postMessage({id,err:String(x&&x.message||x)})}}';
+   const w=RN.w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=e=>{const c=RN.cb.get(e.data.id);if(!c)return;RN.cb.delete(e.data.id);e.data.err?c.rej(new Error(e.data.err)):c.res(e.data.r)};w.onerror=e=>{RN.cb.forEach(c=>c.rej(new Error(e.message||'wątek')));RN.cb.clear()};
+   r=await roadCall('load',url)}
+  catch(e){if(RN.p!==p)throw cwErr('zmieniono miasto');dbg('Sieć dróg (wątek): '+e.message);if(RN.w)RN.w.terminate();RN.w=null;const a=roadCore(),q=await fetch(url);if(!q.ok)throw new Error('HTTP '+q.status);r=a.load(await q.json());if(RN.p!==p)throw cwErr('zmieniono miasto');RN.api=a}
+  if(RN.p!==p)throw cwErr('zmieniono miasto');RN.ok=true;RN.bb=r.bb;RN.cl=r.cl.map(([g,l])=>{const q=[];let a=90,b=180,c=-90,d=-180;for(let i=0;i<g.length;i+=2){const y=g[i],x=g[i+1];q.push([y,x]);if(y<a)a=y;if(y>c)c=y;if(x<b)b=x;if(x>d)d=x}return{q,l,b:[a,b,c,d]}});
+  dbg(`Sieć dróg miasta: ${r.m} odcinków, zamkniętych dróg ${RN.cl.length}, ${Math.round(performance.now()-t0)} ms`);roadsDraw();rpAsk();return true})();
+ p.catch(e=>{if(RN.p!==p)return;RN.p=null;RN.off=Date.now()+15000;dbg('Sieć dróg miasta: '+(e&&e.message||e))});return p}
+const roadsWarm=ms=>{clearTimeout(roadsWarm.t);roadsWarm.t=setTimeout(()=>roadsLoad().catch(()=>{}),ms||0)};
+// zamknięte drogi na mapie: tylko te w kadrze (budowane od z. 11, zakaz wjazdu od 13, dojazdy prywatne od 15), w osobnym rysunku pod liniami – nic innego się nie przerysowuje
+map.createPane('roadClPane').style.zIndex=395;map.getPane('roadClPane').style.pointerEvents='none';map.createPane('roadPvPane').style.zIndex=455;map.getPane('roadPvPane').style.pointerEvents='none';
+const RNL=L.polyline([],{color:'#d33',weight:3,opacity:.8,dashArray:'6 5',interactive:false,pane:'roadClPane',renderer:L.svg({pane:'roadClPane',padding:.3})});closedL.addLayer(RNL);
+function roadsDraw(){if(!UI.ow){return}if(RN.k!==nmSnapKey()){roadsWarm();return}const b=map.getBounds().pad(.3),s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast(),z=map.getZoom(),mx=z>=15?2:z>=13?1:z>=11?0:-1;RNL.setLatLngs(RN.cl.filter(c=>c.l<=mx&&c.b[0]<=n&&c.b[2]>=s&&c.b[1]<=e&&c.b[3]>=w).map(c=>c.q))}
+map.on('moveend',roadsDraw);
+const mPx=()=>40075016.686*Math.cos(map.getCenter().lat*Math.PI/180)/256/Math.pow(2,map.getZoom());
+// trasa po sieci dróg miasta; md 1 – bez obostrzeń; ca, cb – koniec wskazany na mapie (dokładnie w tym miejscu), a nie przystanek. Poza miastem albo bez pliku sieci – korytarz z Overpass
+async function roadRoute(a,b,md,ca,cb){let ok=RN.ok&&RN.k===nmSnapKey();if(!ok){if(ca||cb)say('Wczytywanie sieci dróg…');try{ok=await roadsLoad()}catch(e){ok=false}}
+ if(ok){const px=mPx(),r=await roadCall('route',{a,b,md,pa:ca?px:0,pb:cb?px:0});if(!r.out){if(r.err)throw new Error(r.err);if(r.pts.length<2)throw new Error('punkty zbyt blisko siebie');r.pts._loc=1;r.pts._cl=Math.round(r.cl);return r.pts}}
+ return closedRoute(a,b)}
+const roadLive=()=>!!UI.ow&&curAm()==='street'&&!GS;
+async function roadSnap(ll){try{await roadsLoad();const r=await roadCall('snap',{a:ll,md:1,pa:mPx()});return r.p||null}catch(e){return null}}
+// podgląd trasy pod kursorem: dokładnie ta trasa, którą doda kliknięcie (albo puszczenie przeciąganego punktu); liczy się tylko najnowsze położenie kursora
+const RP={l:L.layerGroup().addTo(map),r:L.svg({pane:'roadPvPane',padding:.3}),ll:null,run:false,next:null,tok:0};
+const rpOff=()=>{RP.tok++;RP.next=null;RP.l.clearLayers()};
+function rpAsk(ll){if(ll!==undefined)RP.ll=ll;if(mode==='edit'&&RP.ed)return;const l=selLine();if(!RP.ll||mode!=='draw'||!roadLive()||!l||isLk(l)){if(mode!=='edit'||!RP.ed)rpOff();return}if(busy)return;const wp=l.wp||[];rpGo(wp.length?[wp[wp.length-1]]:[],[],RP.ll,l)}
+function rpGo(from,to,ll,l){RP.next={from,to,ll,l};if(RP.run||!RN.ok)return;RP.run=true;(async()=>{try{while(RP.next){const q=RP.next,t=RP.tok,px=mPx();RP.next=null;
+  const S0=await roadCall('snap',{a:q.ll,md:1,pa:px}),R=S0.p?await Promise.all([...q.from.map(e=>[e,S0.p]),...q.to.map(e=>[S0.p,e])].map(([a,b])=>roadCall('route',{a,b,md:1,pa:px,pb:px}))):[];if(t!==RP.tok)continue;rpDraw(S0.p,R.filter(r=>r&&r.pts).map(r=>r.pts),q.l)}}catch(e){RP.l.clearLayers()}RP.run=false;if(RP.next)rpGo(RP.next.from,RP.next.to,RP.next.ll,RP.next.l)})()}
+function rpDraw(p,R,l){const c=l.color||'#2456d6',o={renderer:RP.r,pane:'roadPvPane',interactive:false};RP.l.clearLayers();if(!p)return;if(R.length)L.polyline(R,{...o,color:c,weight:6,opacity:.55,lineCap:'round',lineJoin:'round'}).addTo(RP.l);L.circleMarker(p,{...o,radius:5,color:c,weight:3,fillColor:'#fff',fillOpacity:1}).addTo(RP.l)}
+// (zdarzenie wprost z dokumentu: „mousemove” mapy Leafleta gubi nad płótnem ostatni ruch – podgląd zostawał krok za kursorem)
+map.getContainer().addEventListener('mousemove',e=>{if(mode!=='draw'||!UI.ow||e.buttons)return;const c=map.mouseEventToLatLng(e);rpAsk([c.lat,c.lng])});map.getContainer().addEventListener('mouseleave',()=>{RP.ll=null;if(!RP.ed)rpOff()});
 const inBx=(b,p)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3];
 // A*: jak dijkstra, z oszacowaniem odległości do celu (najtańszy metr kosztuje 0,5 – odcinki zamknięte), więc przeszukuje tylko okolicę odcinka
 function astar(s,t,adj,hf){const g=new Map([[s,0]]),prev=new Map(),h=[[hf(s),s]];
@@ -2424,7 +2501,7 @@ function cwBuild(ways,cOk,iOw){ // cOk – dopuszczaj odcinki zamknięte i ście
  const nid=p=>{const k=p[0].toFixed(7)+','+p[1].toFixed(7);let v=kid.get(k);if(v===undefined){v=++nc;kid.set(k,v);pos.set(v,p);adj.set(v,[]);const c=Math.floor(p[0]*R0/40)+','+Math.floor(p[1]*RX/40);let a=cell.get(c);if(!a)cell.set(c,a=[]);a.push(v)}return v};
  ways.forEach(w=>{const t=w.t,cl=isClosedWay(t);
   if(!cOk&&(cl||HWXRE.test(t.highway||'')))return; // bez opcji zamkniętych dróg: pomijamy odcinki zamknięte oraz ścieżki, chodniki i drogi rowerowe
-  const m=cl?Math.max(1.6,hwCost(t)):hwCost(t);
+  const m=cl&&t.highway!=='construction'?Math.max(1.3,hwCost(t)):hwCost(t);
   let ow=cl?0:/^(-1|reverse)$/.test(t.oneway||'')?-1:(/^(yes|true|1)$/.test(t.oneway||'')||/^(roundabout|circular)$/.test(t.junction||''))?1:0;
   if(/^(no|false|0)$/.test(t['oneway:bus']||'')||t['oneway:psv']==='no')ow=0;
   if(iOw&&!/^(roundabout|circular)$/.test(t.junction||''))ow=0; // ignorowanie jednokierunkowości (ronda zostają jednokierunkowe)
@@ -2447,10 +2524,8 @@ async function closedRoute(a,b){
   const mg=Math.min(2400,Math.max(150,Math.min(800,d*.35))*mult),K=Math.max(1,Math.ceil(d/2500)),boxes=[];
   for(let i=0;i<K;i++){const t0=i/K,t1=(i+1)/K,p0=[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0],p1=[a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1];
    boxes.push([Math.min(p0[0],p1[0])-mg/R0,Math.min(p0[1],p1[1])-mg/RX,Math.max(p0[0],p1[0])+mg/R0,Math.max(p0[1],p1[1])+mg/RX])}
-  const cb=String(CITIES[cityKey()].bb).split(',').map(Number),inCity=mult===1&&inBx(cb,a)&&inBx(cb,b);
-  if(!inCity&&Date.now()<CWOFF&&!boxes.every(bx=>CW.some(x=>x.b[0]<=bx[0]&&x.b[1]<=bx[1]&&x.b[2]>=bx[2]&&x.b[3]>=bx[3])))throw cwErr('pobieranie dróg wstrzymane po niedawnym błędzie – spróbuj za chwilę',{cwOff:true});
-  if(inCity&&Date.now()<CWOFF&&!(CWCITY&&CWCITY.ways))throw cwErr('pobieranie dróg wstrzymane po niedawnym błędzie – spróbuj za chwilę',{cwOff:true});
-  let ents;try{ents=inCity?[await cwWait(cwCity(),170000)]:[...new Set(await Promise.all(boxes.map(bx=>cwWait(cwFetch(bx),55000))))]}catch(e){e.cwFetch=true;if(e.cwTimeout)CWOFF=Date.now()+30000;throw e}
+  if(Date.now()<CWOFF&&!boxes.every(bx=>CW.some(x=>x.b[0]<=bx[0]&&x.b[1]<=bx[1]&&x.b[2]>=bx[2]&&x.b[3]>=bx[3])))throw cwErr('pobieranie dróg wstrzymane po niedawnym błędzie – spróbuj za chwilę',{cwOff:true});
+  let ents;try{ents=[...new Set(await Promise.all(boxes.map(bx=>cwWait(cwFetch(bx),55000))))]}catch(e){e.cwFetch=true;if(e.cwTimeout)CWOFF=Date.now()+30000;throw e}
   let g;
   if(ents.length===1)g=(ents[0].gs||(ents[0].gs={}))[gk]||(ents[0].gs[gk]=cwBuild(ents[0].ways,!!UI.closed,!!UI.ow));
   else{const key=gk+'|'+ents.map(e=>e.sid||(e.sid=++CWSID)).sort((x,y)=>x-y).join(',');g=CWM.get(key);
@@ -2507,7 +2582,7 @@ async function segRoute(A,B,am){
  if(wantRail){try{pts=await route(A.ll,B.ll,'rail',undefined,drw);m='rail'}catch(e){errs.push(e.message)}}
  if(wantTram){try{pts=await route(A.ll,B.ll,'tram',undefined,drw);m='tram'}catch(e){errs.push(e.message)}}
  const strictT=UI.strict&&(wantTram||wantRail);
- if(!pts&&am!=='tram'&&am!=='rail'&&!strictT){try{pts=await route(A.ll,B.ll,'street');m='street';fb=pts._fb||null;nf=pts._nf||null}catch(e){errs.push('ulice: '+e.message)}}
+ if(!pts&&am!=='tram'&&am!=='rail'&&!strictT){try{pts=await route(A.ll,B.ll,'street',undefined,drw,A.name==='punkt',B.name==='punkt');m='street';fb=pts._fb||null;nf=pts._nf||null}catch(e){errs.push('ulice: '+e.message)}}
  // (ołówek: bez awaryjnego szukania toru w promieniu 600 m – dokładało ono prosty odcinek od toru do klikniętego punktu)
  if(!pts&&wantTram&&G&&!drw){try{pts=await route(A.ll,B.ll,'tram',600);m='tram'}catch(e){}}
  if(!pts&&wantRail&&RG&&!drw){try{pts=await route(A.ll,B.ll,'rail',600);m='rail'}catch(e){}}
@@ -2520,7 +2595,7 @@ async function segRoute(A,B,am){
  if(!pts||pts.length<2){dbg(`BRAK TRASY ${A.name} → ${B.name} [${am}]: ${errs.join('; ')}`);return{mode:'straight',pts:[A.ll,B.ll],bad:1,err:errs.join('; ')||'punkty zbyt blisko'}}
  if(UI.dt&&(m==='tram'||m==='rail')){try{pts=mergeTracks(pts,m)}catch(e){dbg('mergeTracks: '+e.message)}}
  dbg(`${A.name} → ${B.name}: ${m}, ${pts.length} pkt`);
- const r={mode:m,pts};if(nf)r.nf=nf;if(fb){r.fb=fb.kind;r.fbMsg=fb.msg;return r} // awaryjny wynik (brak danych zamkniętych dróg) nie jest zapamiętywany – kolejna próba policzy trasę od nowa
+ const r={mode:m,pts};if(pts._cl)r.cl=pts._cl;if(nf)r.nf=nf;if(fb){r.fb=fb.kind;r.fbMsg=fb.msg;return r} // awaryjny wynik (brak danych zamkniętych dróg) nie jest zapamiętywany – kolejna próba policzy trasę od nowa
  rcache.set(key,r);return r}
 async function rebuild(l,verbose,quiet){
  const tok=(tokens.get(l.id)||0)+1;tokens.set(l.id,tok);
@@ -2892,14 +2967,12 @@ $('#mergeNames').onchange=async e=>{UI.mg=e.target.checked;applyUI();const ch=[]
 document.querySelectorAll('[name=base]').forEach(r=>r.onchange=()=>{UI.base=r.value;applyUI()});
 document.querySelectorAll('.dd>button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const p=b.nextElementSibling,o=p.classList.contains('open');document.querySelectorAll('.pop').forEach(x=>x.classList.remove('open'));if(!o)p.classList.add('open')}));
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.querySelectorAll('.pop').forEach(p=>p.classList.remove('open'))});
-{const cb=$('#closedTr'),sy=()=>cb.classList.toggle('on',!!UI.closed);sy();if(UI.closed)closedL.addTo(map);
- cb.onclick=()=>{UI.closed=!UI.closed;rcache.clear();sy();if(UI.closed)closedL.addTo(map);else map.removeLayer(closedL);applyUI();
-  say(UI.closed?'Zamknięte drogi włączone: trasy po ulicach (linie autobusowe) mogą prowadzić także po odcinkach zamkniętych – dane dróg pobierane są z Overpass dla rysowanego odcinka.'+(UI.strict?'':' Uwaga: przyciąganie (magnes) jest wyłączone, więc linie są rysowane swobodnie.')+($('#amode').value!=='street'?' Opcja działa dla linii autobusowych – wybierz na liście „Trasa” pozycję „Linia autobusowa”.':''):'Zamknięte drogi wyłączone: trasy po ulicach liczy zwykły routing (OSRM).')}}
-{const ob=$('#owTr'),sy=()=>ob.classList.toggle('on',!!UI.ow);if(!!UI.ow!==!!UI.closed){UI.closed=!!UI.ow;$('#closedTr').classList.toggle('on',UI.closed);if(UI.closed)closedL.addTo(map);else map.removeLayer(closedL)}sy();
- if(UI.ow)setTimeout(()=>{try{cwCity()}catch(e){}},4000);   // (sieć dróg miasta wczytywana zawczasu, gdy obostrzenia są ignorowane)
- ob.onclick=()=>{UI.ow=!UI.ow;UI.closed=UI.ow;if(UI.ow)try{const e=cwCity();e.p.then(()=>cwPrebuild(e)).catch(()=>{})}catch(e){}$('#closedTr').classList.toggle('on',UI.closed);if(UI.closed)closedL.addTo(map);else map.removeLayer(closedL);rcache.clear();sy();applyUI();say(UI.ow?'Ignorowanie obostrzeń włączone: linie autobusowe mogą jechać pod prąd ulicami jednokierunkowymi i po zamkniętych odcinkach.':'Ignorowanie obostrzeń wyłączone.');return;
-  say(UI.ow?'Jednokierunkowość ignorowana: trasy po ulicach (linie autobusowe) mogą prowadzić pod prąd po ulicach jednokierunkowych (ronda pozostają jednokierunkowe) – dane dróg pobierane są z Overpass dla rysowanego odcinka. Dotyczy nowo wyznaczanych tras.'+(UI.strict?'':' Uwaga: przyciąganie (magnes) jest wyłączone, więc linie są rysowane swobodnie.')+($('#amode').value!=='street'?' Opcja działa dla linii autobusowych – wybierz na liście „Trasa” pozycję „Linia autobusowa”.':''):'Jednokierunkowość uwzględniana: trasy po ulicach liczy zwykły routing (OSRM), o ile nie jest włączona opcja „Zamknięte drogi”.')}}
-{const sb=$('#strictTr'),sy=()=>sb.classList.toggle('on',!!UI.strict);sy();sb.onclick=()=>{UI.strict=!UI.strict;rcache.clear();sy();applyUI();say(UI.strict?'Przyciąganie włączone: linie są prowadzone po torach/drogach.':'Przyciąganie wyłączone: linię można rysować w dowolnym miejscu mapy.')}}
+// jeden przełącznik obostrzeń (owTr): drogi jednokierunkowe i zamknięte razem; sieć dróg wczytywana już po najechaniu na przycisk
+{const ob=$('#owTr'),sy=()=>{UI.closed=!!UI.ow;ob.classList.toggle('on',!!UI.ow);ob.setAttribute('aria-pressed',String(!!UI.ow));if(UI.ow){closedL.addTo(map);roadsDraw()}else map.removeLayer(closedL)};sy();if(UI.ow)roadsWarm(1500);
+ ['pointerenter','focus'].forEach(t=>ob.addEventListener(t,()=>roadsWarm()));
+ ob.onclick=()=>{UI.ow=!UI.ow;if(UI.ow){roadsWarm();if(!UI.strict){UI.strict=true;$('#strictTr').classList.add('on')}}rcache.clear();sy();applyUI();rpAsk();   /* (bez przyciągania trasa nie idzie po drogach – włączane razem) */
+  say(UI.ow?'Ignorowanie obostrzeń włączone: linie autobusowe mogą jechać pod prąd ulicami jednokierunkowymi i po zamkniętych odcinkach.':'Ignorowanie obostrzeń wyłączone.')}}
+{const sb=$('#strictTr'),sy=()=>sb.classList.toggle('on',!!UI.strict);sy();sb.onclick=()=>{UI.strict=!UI.strict;rcache.clear();sy();applyUI();rpAsk();say(UI.strict?'Przyciąganie włączone: linie są prowadzone po torach/drogach.':'Przyciąganie wyłączone: linię można rysować w dowolnym miejscu mapy.')}}
 $('#hideUnused').onchange=e=>{UI.hu=e.target.checked;applyUI();drawStops()};
 $('#hideAllSt').onchange=e=>{UI.hs=e.target.checked;$('#hideUnused').disabled=UI.hs;applyUI();redraw()};
 $('#uiMc').onchange=e=>{UI.mc=e.target.checked;applyUI();redraw()};
@@ -4541,7 +4614,7 @@ function pickOk(st){const k=pickKind();return k==='rail'?!!st.rail:k==='tram'?!!
  amB.style.display='none';g.append(amB);T.appendChild(g);rb.style.display='none';rb.dataset.moved='1';
  // the ways a route may be led (snapping, one-way streets, closed roads): a small box over the panel on the right, its switches named
  const RO=document.createElement('div');RO.id='routeOpts';RO.innerHTML='<div class="roH">Prowadzenie trasy</div><div class="roG"></div>';const ROG=RO.lastChild;
- ['strictTr','owTr','closedTr'].forEach(id=>{const b=$('#'+id);if(!b)return;b.classList.remove('ico');b.classList.add('roB');if(id==='closedTr')b.dataset.tab='none';ROG.appendChild(b)});   // (the closed sections go with the one-way streets: one switch)
+ ['strictTr','owTr'].forEach(id=>{const b=$('#'+id);if(!b)return;b.classList.remove('ico');b.classList.add('roB');ROG.appendChild(b)});   // (the closed sections go with the one-way streets: one switch)
  {const b=document.createElement('button');b.type='button';b.id='stopPairB';b.className='b roB';b.dataset.tab='t2';b.title='Dwa przystanki';b.innerHTML=ic('stoppair');const cb=$('#stopDbl'),sync=()=>{b.classList.toggle('on',cb.checked);b.setAttribute('aria-pressed',String(cb.checked))};b.onclick=()=>{cb.checked=!cb.checked;cb.dispatchEvent(new Event('change'));sync()};cb.addEventListener('change',sync);ROG.appendChild(b);setTimeout(sync,0)}
  {const b=document.createElement('button');b.type='button';b.id='dblTr';b.className='b roB';b.dataset.tab='t3';b.title='Jednotor';b.innerHTML=ic('sgltrack');const cb=$('#infraDbl'),sync=()=>{cb.checked=S.infraDbl!==false;b.classList.toggle('on',!cb.checked);b.setAttribute('aria-pressed',String(!cb.checked));b.disabled=$('#infraKind').value==='street'};b.onclick=()=>{cb.checked=!cb.checked;cb.dispatchEvent(new Event('change'));sync()};$('#infraKind').addEventListener('change',sync);ROG.appendChild(b);window.dblSync=sync;sync()}
  {const b=document.createElement('button');b.type='button';b.id='owInf';b.className='b roB';b.dataset.tab='t3';b.title='Jednokierunkowy odcinek';b.innerHTML=ic('oneway');const sync=()=>{const dis=$('#infraKind').value!=='street'&&$('#infraDbl').checked;b.disabled=dis;b.classList.toggle('on',!!S.infraOw&&!dis);b.setAttribute('aria-pressed',String(!!S.infraOw))};b.onclick=()=>{S.infraOw=!S.infraOw;save();sync();say(S.infraOw?'Nowe odcinki będą jednokierunkowe – w kierunku rysowania.':'Nowe odcinki będą dwukierunkowe.')};$('#infraKind').addEventListener('change',sync);$('#infraDbl').addEventListener('change',sync);ROG.appendChild(b);setTimeout(sync,0)}
@@ -4558,7 +4631,7 @@ function pickOk(st){const k=pickKind();return k==='rail'?!!st.rail:k==='tram'?!!
  const D={nav:['Wybór','Umożliwia przeglądanie mapy oraz wyświetlanie informacji o przystankach po najechaniu na nie.'],draw:['Rysowanie','Umożliwia wytyczenie trasy linii poprzez wyznaczanie punktów, które aplikacja ze sobą łączy w jedną linię.'],edit:['Edytuj linię','Umożliwia korektę przebiegu linii poprzez przeciąganie wyświetlonych na niej punktów.'],
   pick:['Wybieraj przystanki','Umożliwia wytyczenie trasy linii poprzez zaznaczanie przystanków, które linia ma obsługiwać.'],stop:['Dodaj przystanek','Umożliwia dodanie dodatkowego przystanku na mapie.'],move:['Przenieś przystanek','Umożliwia zmianę lokalizacji przystanku bez utraty połączenia z obsługującymi go liniami.'],infra:['Dorysuj tor lub drogę','Dorysowanie toru lub drogi, których nie ma na mapie.'],
   loopBtn:['Pętla uliczna','W przypadku tras zakończonych pętlą uliczną umożliwia automatyczne połączenie ostatniego przystanku z resztą linii.'],amBtn:['Typ linii','Tramwajowa, autobusowa, trolejbusowa lub kolejowa – decyduje, po czym prowadzona jest trasa.'],stopPairB:['Dwa przystanki','Dodaje dwa przystanki – po jednym na każdy kierunek: na torze dwunitkowym oraz po obu stronach jezdni (przystanek autobusowy – kliknij obok jezdni, po stronie pierwszego przystanku).'],dblTr:['Jednotor','Umożliwia przełączenie między rysowaniem jednego oraz dwóch torów.'],infraEdit:['Korekta przebiegu ścieżki','Umożliwia łatwą korektę przebiegu utworzonej już drogi lub torów.'],infraDone:['Zakończ rysowanie','Zapisuje rysowany tor lub drogę (także Enter lub prawy przycisk myszy).'],infraCancel:['Anuluj rysowanie','Porzuca rysowany odcinek (także Esc).'],
-  owInf:['Jednokierunkowy odcinek','Umożliwia utworzenie jednokierunkowego odcinka drogi lub torów. Kierunek determinuje kierunek, w którym linia jest prowadzona.'],strictTr:['Przyciąganie','Tworzone linie automatycznie dopasowywane są do torów i dróg.'],owTr:['Ignorowanie obostrzeń','Umożliwia wytyczanie linii na odcinkach jednokierunkowych „pod prąd” i po zamkniętych odcinkach dróg i torów.'],closedTr:['Ignorowanie obostrzeń','Umożliwia wytyczanie linii na odcinkach jednokierunkowych „pod prąd” i po zamkniętych odcinkach dróg i torów.']};
+  owInf:['Jednokierunkowy odcinek','Umożliwia utworzenie jednokierunkowego odcinka drogi lub torów. Kierunek determinuje kierunek, w którym linia jest prowadzona.'],strictTr:['Przyciąganie','Tworzone linie automatycznie dopasowywane są do torów i dróg.'],owTr:['Ignorowanie obostrzeń','Umożliwia wytyczanie linii na odcinkach jednokierunkowych „pod prąd” i po zamkniętych odcinkach dróg i torów.']};
  amShow();
  T.querySelectorAll('.b').forEach(b=>{const k=b.dataset.m||b.id,d=D[k];const txt=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
   [...b.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});const tl=b.getAttribute('title')||'';b.removeAttribute('title');
