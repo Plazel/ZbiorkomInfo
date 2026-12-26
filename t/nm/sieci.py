@@ -38,7 +38,7 @@ for li,r in enumerate(R):
 stops=[]
 for k,s in st.items():
     if k not in kinds:continue
-    t=kinds[k];o={'id':sid(k),'name':s[0]+(' '+s[1] if s[1] else ''),'num':s[1] or '','ll':[s[2],s[3]]}
+    t=kinds[k];o={'id':sid(k),'name':s[0]+(' '+s[1] if s[1] and len(s[1])<3 else ''),'num':s[1] or '','ll':[s[2],s[3]]}
     if 'tram' in t:o['tram']=True
     if t&{'bus','trol','night','reg','repl'}:o['bus']=True
     if 'rail' in t:o['rail']=True
