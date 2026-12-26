@@ -88,7 +88,7 @@ def build(out, log=print):
 
 # sieć dróg miasta dla trasowania z ignorowaniem obostrzeń (jak cwCity w tm.html): tylko potrzebne tagi, współrzędne jako liczby
 # całkowite (1e-6°) zapisane różnicowo – plik kilka razy mniejszy niż odpowiedź Overpass
-HWR = '^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|busway|road|construction)(_link)?$'
+HWR = '^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|service|busway|road|construction)(_link)?$'
 CWTAGS = ['highway', 'service', 'oneway', 'junction', 'oneway:bus', 'oneway:psv', 'access', 'motor_vehicle', 'vehicle', 'motorcar', 'bus', 'psv', 'construction:highway', 'disused:highway']
 
 
