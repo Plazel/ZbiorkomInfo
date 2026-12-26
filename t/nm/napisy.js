@@ -1,0 +1,23 @@
+// Nazwy przystanków i wzajemne położenie miejsc na schematach NetworkMakera (style standardowy i klasyczny).
+//  niespójne – % sąsiednich przystanków na jednym prostym odcinku, których nazwy są ułożone inaczej (druga strona linii, inny skos; po dwóch stronach skrzyżowania bywa to konieczne)
+//  zasłonięte / małe / na ukos – % nazw zachodzących na linię, znak albo inną nazwę / zmniejszonych / pochylonych;  ciasno – sąsiednie przystanki bliżej niż 42 jednostki
+//  kierunek – średnia różnica kierunku między ważnymi miejscami na mapie i na schemacie (stopnie), dalej % par z różnicą ponad 45° i ponad 70° (Brzeźno ma leżeć na północny zachód od Nowego Portu)
+//  powiększenie – rozciągnięcie całego rysunku (ma być 1 – miejsca ma przybywać tylko tam, gdzie go brakuje);  pole – powierzchnia rysunku;  numery – ile znaczków z numerami linii
+// PROJ=katalog [N=a,b] [STYL=cur|classic] [HTML=inna wersja] [V=1 – wypisz miejsca] node t/nm/napisy.js   (projekty: t/nm/sieci.py)
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const W=require('./wsp.js');
+const HT=fs.readFileSync(process.env.HTML||__dirname+'/../../networkmaker/index.html','utf8'),style=process.env.STYL||'cur';
+const M=`;D.__N=(()=>{const ST=OUT.ST,SV=new Map(ST.map((s,i)=>[s.v,i])),P=new Set();let par=0,nk=0,sm=0,nd_=0,rot=0;const L=[],CI=[];
+ const sd=s=>{const c=s.L,q=c.an==='start'?c.w/2:c.an==='end'?-c.w/2:0,x=c.x+q*c.cs-c.h/2*c.sn,y=c.y+q*c.sn+c.h/2*c.cs,d=(x-s.cx)*-Math.sin(s.ang)+(y-s.cy)*Math.cos(s.ang);return Math.abs(d)<6?0:d>0?1:-1};
+ LW.forEach(w=>{if(!w)return;let p=-1;w.n.forEach((v,i)=>{if(!w.s[i])return;const k=SV.get(v);if(k===undefined)return;if(p>=0&&p!==k){const a=Math.min(p,k),b=Math.max(p,k),q=a+'_'+b;if(!P.has(q)){P.add(q);const A=ST[a],B=ST[b];{const e=hyp(A.cx-B.cx,A.cy-B.cy);if(e<42)CI.push(A.name+'–'+B.name+' '+Math.round(e))}const dx=B.cx-A.cx,dy=B.cy-A.cy,dir=Math.atan2(dy,dx),al=x=>Math.abs(Math.sin(x-dir))<.12;if(al(A.ang)&&al(B.ang)&&!(A.T&&(IE.get(A.v)||[]).length<2)&&!(B.T&&(IE.get(B.v)||[]).length<2)){par++;let bad=0;if(A.L.rot!==B.L.rot)bad=1;else{const fl=Math.cos(A.ang-B.ang)<0?-1:1,x=sd(A),y=sd(B)*fl;if(x&&y&&x!==y)bad=1}if(bad){nk++;L.push(A.name+'–'+B.name)}}}}p=k})});
+ ST.forEach(s=>{if(s.hard>2){nd_++}if(s.L.fs<(s.T?FST:FSZ)-.1)sm++;if(s.L.rot)rot++});
+ // kierunki między węzłami: na mapie i na rysunku
+ const K=[...V.values()].filter(v=>KEY.has(v.id)&&v.X!==undefined);let n=0,e45=0,sum=0,inv=0;const B=[];for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=K[i],b=K[j],gx=b.x-a.x,gy=b.y-a.y,d=hyp(gx,gy);if(d<2*U0)continue;const x=b.X-a.X,y=b.Y-a.Y;let t=Math.abs(Math.atan2(gx*y-gy*x,gx*x+gy*y))*180/Math.PI;n++;sum+=t;if(t>45)e45++;if(t>70){inv++;if(d<12*U0&&a.s>=0&&b.s>=0)B.push([t,STN[a.s].name+' / '+STN[b.s].name])}}
+ B.sort((x,y)=>y[0]-x[0]);const O=RES.box;return{par,nk:100*nk/(par||1),nd:100*nd_/ST.length,sm:100*sm/ST.length,rot:100*rot/ST.length,K:OUT.K,geo:sum/(n||1),e45:100*e45/(n||1),e70:100*inv/(n||1),B:B.slice(0,6).map(z=>Math.round(z[0])+' '+z[1]),L:L.slice(0,40),CI,H:ST.filter(s=>s.hard>2).map(s=>s.name+' '+Math.round(s.hard)),SM:ST.filter(s=>s.L.sm).map(s=>s.name),RO:ST.filter(s=>s.L.rot).map(s=>s.name),pole:(O[2]-O[0])*(O[3]-O[1])/1e6,num:NUMS.length}})();`;
+const load=()=>{const s=HT.slice(HT.indexOf('function schCore(D,prog){'),HT.indexOf('function schRun('));const b='prog(1);\nreturn RES}';if(s.split(b).length!==2)throw new Error('nie znaleziono miejsca pomiaru (prog(1))');return new Function('return '+s.replace(b,()=>M+b))()};
+(async()=>{const D0=process.env.PROJ,names=process.env.N?process.env.N.split(','):fs.readdirSync(D0).filter(f=>/\.json$/.test(f)).map(f=>f.replace('.json',''));const core=load(),b=await chromium.launch();
+ for(const n of names){process.env.P=path.join(D0,n+'.json');const {c,p}=await W.nmPage(b,{wait:300});
+  const d=await p.evaluate(async()=>{UI.schStyle='';UI.schMc=false;let k=null;const o=schRun;schRun=function(D){k=JSON.stringify(D);throw 1};try{await buildSchema(()=>{})}catch(e){}schRun=o;return k});await c.close();if(!d){console.log(n,'brak danych');continue}
+  const D=JSON.parse(d);D.style=style;const t=Date.now();core(D,()=>{});const q=D.__N,f=x=>x.toFixed(1);
+  console.log(n,style,'niespójne',f(q.nk),'% zasłonięte',f(q.nd),'% małe',f(q.sm),'% na ukos',f(q.rot),'% ciasno',q.CI.length,'| kierunek',f(q.geo)+'°','>45°',f(q.e45),'% >70°',f(q.e70),'% | powiększenie',+q.K.toFixed(2),'pole',f(q.pole),'numery',q.num,Date.now()-t,'ms');
+  if(process.env.V)[['kierunek',q.B],['niespójne',q.L],['ciasno',q.CI],['zasłonięte',q.H],['małe',q.SM],['na ukos',q.RO]].forEach(([k,a])=>{if(a.length)console.log('   '+k+':',a.join('; '))})}
+ await b.close()})()
