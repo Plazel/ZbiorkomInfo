@@ -1144,9 +1144,9 @@
   mapa miasta ma dawny zasięg; każde miejsce porównujące obszar przystanku z `city` ma brać `gdCityAreas`/`dtAreasOut`. Dwie różne linie S2, S9, S10 (np. Praga – Kolín i Tábor – Č. Budějovice) były zlane w jedną – druga ma własne id (`PRG_DUP`).
   Łódź: `R…` (R11, R16, R22, R24, R26) to zwykłe kursy z wsiadaniem i kierunkiem – pokazywane w „Linie zastępcze i specjalne”; pomijane tylko kursy z kierunkiem „PRZEWÓZ PRACOWNIKÓW” (P1, P2, P4, P7, oP6). ZASADA: o pominięciu decyduje treść
   pliku (kierunek, wsiadanie), nie wzór numeru. Test: t/podmiejskie.js, `W=1 python3 t/miasto_build.py prg|ldz plik.zip`.
-- **„Opcje łączeń” (`#combo`, 25.12.2026)**: przycisk pod nagłówkiem „Łączenia linii”, przy lewej krawędzi STRONY (jak tytuł „Rozkłady jazdy” i kreski sekcji), nie przy wciętym nagłówku ani przy znakach linii (wymaganie użytkownika);
-  łączenia w swojej kolumnie od góry sekcji, na telefonie pod przyciskiem. Szara ramka selektorem z id (`html.flat` zeruje ramki `.btn`). Kolumna ma 128 px – dłuższy napis (de, nl) łamie się w dwa wiersze (miękki dywiz w i18n_src.py).
-  Test: t/cobtn.js (4 szerokości, motywy, pl/de/nl/no, przycisk wyłączony w komponentach).
+- **„Opcje łączeń” (`#combo`, wymaganie 26.12.2026)**: przycisk w TYM SAMYM wierszu co nagłówek „Łączenia linii”, po lewej – na telefonie zaraz za nagłówkiem, na komputerze przy lewej krawędzi łączeń; łączenia pod nim.
+  NIE przenosić do osobnego wiersza (tak było 25.12 – odrzucone). Szara ramka selektorem z id (`html.flat` zeruje ramki `.btn`). Na 360 px dłuższy napis (de, nl) łamie się w przycisku (kolumna `minmax(0,1fr)`, miękki dywiz
+  w i18n_src.py). Test: t/cobtn.js (4 szerokości, motywy, pl/de/nl/no, przycisk wyłączony w komponentach).
 - **Mapa – kropki przystanków przeskakiwały w kwadraty (25.12.2026, przyczyna)**: kropki i symbole to były dwa osobne rysunki zamieniane jednym progiem (`SYM_K1`) dopiero w renderLabels, czyli po zatrzymaniu gestu (w drugą stronę kwadraty zostawały
   pełnej wielkości do końca oddalania). Teraz wygląd zależy wprost od skali w każdej klatce (`farT`, od `SYM_K0` do `SYM_K1`): kropka rośnie, rogi się wyostrzają, wchodzi ikona, znaki kilku
   rodzajów rozchodzą się z jednego punktu. Rysuje `scDraw` (niżej).
