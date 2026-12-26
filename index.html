@@ -8454,16 +8454,19 @@ function depLayout(){const m=depEl();if(m.hidden)return;
   const rowh=!m.classList.contains('kiosk')?gsz*1.95:pe.clientWidth<760?Math.max(40,Math.min(64,pe.clientWidth/7)):Math.max(26,Math.min(h*.082,h/(depCfg.rows+1.6),w/7.5));
   m.style.setProperty('--rowh',rowh+'px');m.style.setProperty('--nrows',depCfg.rows);
   m.style.setProperty('--c-badge',(rowh*1.15)+'px');m.style.setProperty('--c-time',(rowh*2.3)+'px');m.style.setProperty('--c-code',Math.max(rowh*.9,codeW(rowh))+'px');depSlide()}
-/* Kierunki, które się nie mieszczą, przesuwają się do końca i z powrotem – wszystkie w JEDNYM rytmie (oba panele): ten sam czas (z najdłuższego), ten sam
-   początek; odświeżenie tablicy, zmiana odjazdów i rozmiaru nie zaczynają ruchu od nowa (faza w DEP.mq), nowy przystanek – tak */
-function depSlide(){const D=[...document.querySelectorAll('#depPanels .dDest')],V=[];
-  D.forEach(de=>{let sp=de.querySelector('.mq');const o=(sp?sp.offsetWidth:de.scrollWidth)-de.clientWidth;V.push([de,sp,o])});
-  const mx=Math.max(0,...V.map(v=>v[2])),now=document.timeline.currentTime||0,k=JSON.stringify([depCfg.stops,depCfg.split?depCfg.stops2:0]);
-  V.forEach(v=>{if(v[1]){v[1].getAnimations().forEach(a=>a.cancel());if(v[2]<=2)v[0].textContent=v[1].textContent}});
-  if(mx<=2){DEP.mq=null;return}
-  const dur=Math.max(4,mx/22+2)*1000,q=DEP.mq,f=q&&q.k===k?((now-q.t)/(2*q.d))%1:0;DEP.mq={k,d:dur,t:q&&q.k===k&&q.d===dur?q.t:now-f*2*dur};
-  V.forEach(([de,sp,o])=>{if(o<=2)return;if(!sp){sp=document.createElement('span');sp.className='mq';sp.textContent=de.textContent;de.replaceChildren(sp)}
-    const x='translateX('+(-o-4)+'px)';sp.animate([{transform:'translateX(0)'},{transform:'translateX(0)',offset:.18},{transform:x,offset:.82},{transform:x}],{duration:dur,iterations:Infinity,direction:'alternate'}).startTime=DEP.mq.t})}
+/* Kierunki, które się nie mieszczą, przesuwają się wszystkie w JEDNYM tempie (px/s, oba panele): przesunięcie = min(przesunięcie najdłuższego, własny koniec) – krótszy
+   czeka na swoim końcu, aż najdłuższy cofnie się do tego samego miejsca, i dalej wracają razem. Odświeżenie tablicy nie przerywa ruchu (DEP.mq: miejsce i strona ruchu) */
+function depSlide(){const V_=.032,H=1600,D=[...document.querySelectorAll('#depPanels .dDest')],V=[];   // (V_ – px/ms, H – postój na początku i na końcu, ms)
+  D.forEach(de=>{const sp=de.querySelector('.mq'),o=(sp?sp.offsetWidth:de.scrollWidth)-de.clientWidth;V.push([de,sp,o>2?o+4:0])});
+  const M=Math.max(0,...V.map(v=>v[2]))/V_,C=2*(H+M),now=document.timeline.currentTime||0,k=JSON.stringify([depCfg.stops,depCfg.split?depCfg.stops2:0]),q=DEP.mq;
+  V.forEach(([de,sp,o])=>{if(sp){sp.getAnimations().forEach(a=>a.cancel());if(!o)de.textContent=sp.textContent}});
+  if(!M){DEP.mq=null;return}
+  let u=0;if(q&&q.k===k){const c=2*(H+q.M);u=(now-q.t)%c;   // (inny najdłuższy: to samo przesunięcie i ta sama strona ruchu)
+    if(q.M!==M)u=u<H+q.M?Math.min(u,H+M):u<2*H+q.M?(M>q.M?H+q.M:u-q.M+M):C-Math.min(c-u,M)}
+  DEP.mq={k,M,t:now-u};
+  V.forEach(([de,sp,o])=>{if(!o)return;if(!sp){sp=document.createElement('span');sp.className='mq';sp.textContent=de.textContent;de.replaceChildren(sp)}
+    const z='translateX(0)',x='translateX('+(-o)+'px)',m=o/V_;
+    sp.animate([{transform:z},{transform:z,offset:H/C},{transform:x,offset:(H+m)/C},{transform:x,offset:(C-m)/C},{transform:z}],{duration:C,iterations:Infinity}).startTime=DEP.mq.t})}
 // the platform column is as wide as its heading in the chosen language (e.g. "Nástupište")
 function codeW(rowh){const c=codeW.c||(codeW.c=document.createElement('canvas').getContext('2d'));c.font='700 '+(rowh*.34)+'px Roboto,"Segoe UI",Arial,sans-serif';
   return c.measureText(T_('Peron')).width+rowh*.12}
