@@ -1,0 +1,25 @@
+// Klatki przejść i animacji: nagranie ekranu (screencast) od dotknięcia, arkusz klatek na każdy krok – do obejrzenia, czy nic nie mignie ani nie przeskoczy.
+// NODE_PATH=$(npm root -g) [VP=390x844|1440x900] [S=wzorzec nazwy kroku] [PG=kopia.html] [OUT=/tmp/t/kl] [TH=dark] node t/klatki.js ; python3 t/klatki.py [OUT]
+const {chromium}=require('playwright');const fs=require('fs');const TILE=fs.readFileSync(__dirname+'/zoom/tile.png');
+const OUT=process.env.OUT||'/tmp/t/kl',[W,H]=(process.env.VP||'390x844').split('x').map(Number),PG=process.env.PG||'';
+const nav=n=>`document.querySelector('nav.rail [data-nav=${n}]').click()`,clk=s=>`document.querySelector(${JSON.stringify(s)}).click()`;
+const Q=(p,s)=>p.evaluate(s);
+// [nazwa, przygotowanie, akcja, czekanie po przygotowaniu]
+const A=[['tt-odj',`1`,nav('dep')],['odj-pol',`1`,nav('jp')],['pol-akt',`1`,nav('news')],['akt-tt',`1`,nav('tt')],['tt-mapa',`1`,nav('map')],['mapa-odj',`1`,nav('dep')],['odj-mapa',`1`,nav('map')],['mapa-tt',`1`,nav('tt')],
+ ['linia',`1`,`location.hash='#l2'`],['przystanek',`1`,`location.hash='#t2-0-3'`],['kierunek',`1`,clk('#swap')],['wstecz',`1`,`history.back()`],['tydzien',`1`,`(document.querySelector('.wkNx,[data-wk="1"],.wkGrp button:last-child')||{click(){}}).click()`],['tablica',`location.hash='#l2'`,`location.hash=''`],
+ ['miasto-okno',`1`,clk('#cityBtn')],['miasto-zamk',`1`,`document.body.click()`],['menu',`1`,clk('#topMore')],['ustaw',`1`,clk('#setBtn')],['menu-zamk',`1`,`document.getElementById('app').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));document.getElementById('app').click()`],
+ ['pers',`persOpen()`,`document.getElementById('persDlg').hidden=true`],['pytanie',`1`,`void uiAsk('Usunąć konto?','Tej operacji nie można cofnąć.','Usuń')`],['pytanie-zamk',`1`,`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`],
+ ['m-przyst',nav('map'),`(()=>{const G=MAP.stopG.find(g=>g.name==='Brama Wyżynna');MAP.vb={x:G.ps[0].xy[0]-4,y:G.ps[0].xy[1]-7,w:8,h:14};applyVB();renderLabels();setTimeout(()=>reopenStopPop({name:'Brama Wyżynna'}),400)})()`],['m-przyst2',`1`,`reopenStopPop({name:'Hucisko'})`],['m-przyst-zamk',`1`,`closeStopPop()`],
+ ['m-lista',`1`,`(()=>{const g=document.querySelector('#mapList>.shGrab');if(!g||innerWidth>760)return;const r=g.getBoundingClientRect(),o={bubbles:true,pointerId:1,clientX:r.left+50,clientY:r.top+5,button:0};g.dispatchEvent(new PointerEvent('pointerdown',o));g.dispatchEvent(new PointerEvent('pointerup',o))})()`],
+ ['m-lista-zamk',`1`,`(()=>{const g=document.querySelector('#mapList>.shGrab');if(!g||innerWidth>760)return;const r=g.getBoundingClientRect(),o={bubbles:true,pointerId:1,clientX:r.left+50,clientY:r.top+5,button:0};g.dispatchEvent(new PointerEvent('pointerdown',o));g.dispatchEvent(new PointerEvent('pointerup',o))})()`],
+ ['m-calosc',`1`,clk('#mapReset')],['m-linia',`1`,`MAP.hl=new Set(['2']);applyHL()`],['m-szukaj',`1`,`focusStop('Oliwa')`],['m-miasto',`1`,`setCity('waw')`],['tt-miasto',nav('tt'),`setCity('gda')`]];
+(async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await chromium.launch();const c=await b.newContext({viewport:{width:W,height:H},hasTouch:W<800,isMobile:W<800,timezoneId:'Europe/Warsaw',colorScheme:process.env.TH==='dark'?'dark':'light'});
+ await c.route(/basemaps\.cartocdn\.com/,r=>r.fulfill({body:TILE,contentType:'image/png'}));await c.route(/workers\.dev|tristar|zbiorkom\.live|open-meteo/,r=>r.abort());
+ await c.addInitScript(t=>{try{localStorage.setItem('ztm.theme',JSON.stringify(t))}catch(e){}},process.env.TH==='dark'?'dark':'light');
+ const p=await c.newPage();p.on('pageerror',e=>console.log('BŁĄD',e.message));if(PG)await c.route(/localhost:8765\/(\?.*)?$/,r=>r.fulfill({body:fs.readFileSync(PG),contentType:'text/html'}));
+ await p.goto('http://localhost:8765/?miasto=gda');await p.waitForFunction(()=>!document.documentElement.classList.contains('booting'));await p.waitForTimeout(3500);const s=await c.newCDPSession(p);let F=null;
+ s.on('Page.screencastFrame',f=>{s.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>{});if(F)F.push([f.metadata.timestamp,f.data])});
+ for(const [n,prep,act] of A){await Q(p,`try{${prep}}catch(e){console.log(e)}`);if(prep!=='1')await p.waitForTimeout(2500);const on=!process.env.S||RegExp(process.env.S).test(n);if(on){F=[];await s.send('Page.startScreencast',{format:'jpeg',quality:60,maxWidth:W>800?720:390,maxHeight:900,everyNthFrame:1});await p.waitForTimeout(150)}
+  const t0=await p.evaluate(a=>{const t=Date.now();try{(0,eval)(a)}catch(e){console.error(e)}return t},act);await p.waitForTimeout(on?1300:700);
+  if(on){await s.send('Page.stopScreencast');const L=F;F=null;const d=OUT+'/'+n;fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d,{recursive:true});L.forEach(([t,b64],i)=>fs.writeFileSync(`${d}/${String(i).padStart(3,'0')}_${Math.round(t*1000-t0)}.jpg`,Buffer.from(b64,'base64')));console.log(n.padEnd(14),'klatek',L.length,'od',L.length?Math.round(L[0][0]*1000-t0):'-','ostatnia',L.length?Math.round(L[L.length-1][0]*1000-t0):'-')}}
+ await b.close()})();

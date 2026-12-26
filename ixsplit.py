@@ -4,6 +4,7 @@ Each file: the index's header fields, 'cities' (every city code the whole data h
 stops of the area – those with its code and every stop its lines call at.
     python ixsplit.py [data]"""
 import collections, json, os, sys
+import zapas
 
 import re
 # (obszary odczytywane z SEP_AREAS w index.html – wcześniej lista przepisana ręcznie nie miała nowych miast: ich linie trafiały do
@@ -29,7 +30,7 @@ def city_grid(stops, out):
     bez wczytywania rozkładów wszystkich miast: {q, c: {miasto: {szerokość*q: "długość*q kolejne różnice"}}}"""
     C = collections.defaultdict(lambda: collections.defaultdict(set))
     for v in stops.values():
-        if len(v) > 4 and v[4] and not (len(v) > 5 and v[5] == 'rail'): C[v[4]][round(v[2] * GRID)].add(round(v[3] * GRID))
+        if len(v) > 4 and v[4] and v[4] not in ('krkx', 'prgx') and not (len(v) > 5 and v[5] == 'rail'): C[v[4]][round(v[2] * GRID)].add(round(v[3] * GRID))
     enc = lambda xs: ' '.join(str(b - a) for a, b in zip([0] + xs, xs))
     json.dump({'q': GRID, 'c': {c: {str(la): enc(sorted(x)) for la, x in sorted(r.items())} for c, r in sorted(C.items())}},
               open(os.path.join(out, 'miasta.json'), 'w', encoding='utf-8'), separators=(',', ':'))
@@ -55,14 +56,14 @@ def build(out):
             try: L = json.load(open(os.path.join(out, 'r', r['id'] + '.json'), encoding='utf-8'))
             except Exception: L = None
         for d in (L or {}).get('dirs', []):
-            for s in d.get('stops', []):
-                for a in A: used[a].add(s[0])
+            for s in zapas.slupki(d) if d.get('stops') else ():   # (także perony poszczególnych pociągów)
+                for a in A: used[a].add(s)
     cities = sorted({v[4] for v in stops.values() if len(v) > 4 and v[4]})
     head = {k: v for k, v in idx.items() if k not in ('stops', 'routes')}
     dest = os.path.join(out, 'ix'); os.makedirs(dest, exist_ok=True)
     for f in os.listdir(dest): os.remove(os.path.join(dest, f))
     for a, rs in by.items():
-        st = {k: v for k, v in stops.items() if k in used[a] or ((v[4] if len(v) > 4 else '') == a if a != 'tri' else (v[4] if len(v) > 4 else '') not in SEP and v[4:5] != ['krkx'])}   # (krkx – dalekie stacje linii regionalnych Krakowa)
+        st = {k: v for k, v in stops.items() if k in used[a] or ((v[4] if len(v) > 4 else '') == a if a != 'tri' else (v[4] if len(v) > 4 else '') not in SEP and v[4:5] not in (['krkx'], ['prgx']))}   # (krkx – dalekie stacje linii regionalnych Krakowa)
         json.dump({**head, 'area': a, 'cities': cities, 'stops': st, 'routes': rs},
                   open(os.path.join(dest, a + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     city_grid(stops, out)

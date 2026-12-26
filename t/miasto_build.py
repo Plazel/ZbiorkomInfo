@@ -26,7 +26,7 @@ elif area in ('zkm', 'byd'):
 else:
     exec(cut('def fix_dirs', '\nfor rk in list(groups)'), g); os.chdir(H)
     if area == 'ham' and len(zips) > 1: shutil.copytree(zips[1], SCR + '/hamS')   # (S-Bahn z gtfs.de – osobny katalog)
-    b = cut('NEW_AREAS = {', "\nused = {s[0] for f in os.listdir(OUT + '/r')"); i = b.index('\nfor area, A in NEW_AREAS.items()'); _want = area; exec(b[:i], g); A_ = NEW_AREAS[_want]; NEW_AREAS = {_want: A_}
+    b = cut('NEW_AREAS = {', "\n# ---------------- kontrola przed zapisem"); i = b.index('\nfor area, A in NEW_AREAS.items()'); _want = area; exec(b[:i], g); A_ = NEW_AREAS[_want]; NEW_AREAS = {_want: A_}
     for (fd, _), z in zip(A_['feeds'], zips):
         if os.path.exists(SCR + '/' + fd): continue
         if os.path.isdir(z): shutil.copytree(z, SCR + '/' + fd)
@@ -69,7 +69,7 @@ if os.environ.get('W'):
             memo[key_] = 1; mine = collections.defaultdict(list)
             for d in L['dirs']:
                 for t in (d['plans'][d['dt'][i]] if d['dt'][i] >= 0 else []):
-                    pat, off = d['prof'][t[1]]; q = tuple((d['stops'][k][0], t[0] + o) for k, o in zip(d['pats'][pat], off)); mine[q[-1][1], len(q)].append((q, d['d']))
+                    pat, off = d['prof'][t[1]][:2]; q = tuple((d['stops'][k][0], t[0] + o) for k, o in zip(d['pats'][pat], off)); mine[q[-1][1], len(q)].append((q, d['d']))
             pool = [x for v in mine.values() for x in v]; byl = collections.defaultdict(list)
             for x in pool: byl[x[0][-1][1]].append(x)
             for t in src_:

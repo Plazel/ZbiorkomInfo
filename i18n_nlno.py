@@ -1,6 +1,8 @@
 # Dutch and Norwegian (Bokmål) translations of the interface: Polish (as in i18n_src.py) -> (Dutch, Norwegian).
 # Read by build_i18n.py; a phrase missing here falls back to English on the page.
 NLNO = {
+    'Początek trasy': ('Beginpunt', 'Startpunkt'),
+    'Wszystkie trasy': ('Alle routes', 'Alle ruter'),
     'Opcje łączeń': ('Combinatie-opties', 'Kombinasjonsvalg'),
     'Dodaj łączenie linii': ('Lijncombinatie toevoegen', 'Legg til linjekombinasjon'),
     'Dodaj': ('Toevoegen', 'Legg til'),
@@ -1078,6 +1080,9 @@ NLNO = {
     'Pasek komunikatów': ('Meldingenbalk', 'Meldingslinje'),
     'Ramka nad rozkładami': ('Kader boven de dienstregelingen', 'Ramme over rutetabellene'),
     'Frankfurt nad Menem': ('Frankfurt am Main', 'Frankfurt am Main'),
+    ', ortofotomapa: ©': (', luchtfoto: ©', ', ortofoto: ©'),
+    ', zdjęcia: ©': (', luchtfoto\'s: ©', ', flyfoto: ©'),
+    'Źródła danych': ('Gegevensbronnen', 'Datakilder'),
     'Pozycje pojazdów estymowane są na podstawie rozkładów': ('Voertuigposities worden geschat op basis van dienstregelingen', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller'),
     'Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach': ('Voertuigposities worden geschat op basis van dienstregelingen en vertragingsgegevens', 'Kjøretøyposisjoner er beregnet ut fra rutetabeller og forsinkelsesdata'),
     'w Bergen': ('in Bergen', 'i Bergen'),

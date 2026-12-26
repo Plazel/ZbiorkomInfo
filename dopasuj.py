@@ -204,16 +204,56 @@ def is_coarse(latlon):
     return seg[len(seg) // 2] > COARSE_SEG
 
 
+CACHE_MAX = 80_000_000                   # bajtów: GitHub odrzuca pliki > 100 MB (a z nimi cały zapis nowych rozkładów)
+
+
+def pack(pts):
+    """przebieg jako krótki napis: różnice między kolejnymi punktami (zapis „polyline”, 6 miejsc po przecinku) – bez strat"""
+    out = []; py = px = 0
+    for lat, lon in pts:
+        y, x = round(lat * 1e6), round(lon * 1e6)
+        for v in (y - py, x - px):
+            v = ~(v << 1) if v < 0 else v << 1
+            while v >= 32: out.append(chr((32 | (v & 31)) + 63)); v >>= 5
+            out.append(chr(v + 63))
+        py, px = y, x
+    return ''.join(out)
+
+
+def unpack(s):
+    if not isinstance(s, str): return s          # (dawny zapis: lista punktów)
+    vals = []; r = sh = 0
+    for ch in s:
+        b = ord(ch) - 63; r |= (b & 31) << sh; sh += 5
+        if b < 32: vals.append(~(r >> 1) if r & 1 else r >> 1); r = sh = 0
+    out = []; y = x = 0
+    for i in range(0, len(vals), 2):
+        y += vals[i]; x += vals[i + 1]; out.append([y / 1e6, x / 1e6])
+    return out
+
+
+def save_cache(cache, path, used=(), limit=None, log=print):
+    """jeden przebieg w wierszu (mała różnica w repozytorium); plik za duży – zostają tylko przebiegi z tego budowania"""
+    limit = limit or CACHE_MAX
+    enc = lambda c: '{\n' + ',\n'.join('%s:%s' % (json.dumps(k), json.dumps(v if isinstance(v, str) else pack(v))) for k, v in c.items()) + '\n}\n'
+    s = enc(cache)
+    if len(s) > limit:
+        n = len(cache); s = enc({k: v for k, v in cache.items() if k in used})
+        log('Pamięć dopasowania: %d wpisów to za dużo, zostają używane teraz' % n)
+    with open(path + '.tmp', 'w', encoding='utf-8') as f: f.write(s)
+    os.replace(path + '.tmp', path)
+
+
 def match_all(shapes, keys, area_of, cache_path, log=print):
     """shapes: {key: [[lat, lon], …]}; matches those in keys, one road graph per area (area_of(key)); in place"""
     cache = json.load(open(cache_path, encoding='utf-8')) if os.path.exists(cache_path) else {}
     h = lambda pts: hashlib.md5((json.dumps(pts) + ('|v%d' % VERSION if VERSION > 1 else '') + ('|c2' if is_coarse(pts) else '')).encode()).hexdigest()[:16]
-    todo = collections.defaultdict(list); done = 0
+    todo = collections.defaultdict(list); done = 0; used = set()
     for k in keys:
         pts = shapes.get(k)
         if not pts or len(pts) < 2: continue
-        c = cache.get(h(pts))
-        if c: shapes[k] = c; done += 1
+        hk = h(pts); used.add(hk); c = cache.get(hk)
+        if c: shapes[k] = unpack(c); done += 1
         else: todo[area_of(k)].append(k)
     for area, ks in todo.items():
         lats = [p[0] for k in ks for p in shapes[k]]; lons = [p[1] for k in ks for p in shapes[k]]
@@ -223,8 +263,8 @@ def match_all(shapes, keys, area_of, cache_path, log=print):
             src = shapes[k]
             try: res = M.match(src)
             except Exception as e: log('  %s: %s' % (k, e)); res = src
-            cache[h(src)] = res; shapes[k] = res
+            cache[h(src)] = pack(res); shapes[k] = res
             if j % 200 == 199: log('%s: %d / %d kształtów' % (area, j + 1, len(ks)))
-        json.dump(cache, open(cache_path, 'w', encoding='utf-8'), separators=(',', ':'))
+        save_cache(cache, cache_path, used, log=log)
         log('%s: dopasowano %d kształtów do dróg' % (area, len(ks)))
     log('Dopasowanie do dróg: %d z pamięci, %d nowych' % (done, sum(len(v) for v in todo.values())))

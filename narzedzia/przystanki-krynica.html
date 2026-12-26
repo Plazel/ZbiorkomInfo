@@ -32,6 +32,9 @@ li .n{flex:1;min-width:0}li .m{font-size:.75rem;color:var(--muted)}
 .pm{background:none;border:0}.pm span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #2f63ad;font:700 11px Roboto,sans-serif;color:#2f63ad;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pm.sel span{border-color:var(--brand);color:var(--brand);transform:scale(1.25)}.pm.done span{border-color:#1f9a3e;color:#1f9a3e}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--fg);color:#fff;padding:8px 14px;z-index:9999;font-size:.9rem}
+/* autorzy i źródła podkładu pod szarym „i” (jak na mapach ZbiorkomInfo) */
+.srcW{position:relative}.srcB{position:relative;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:rgba(255,255,255,.7);color:var(--muted);cursor:pointer}.srcB:hover,.srcB[aria-expanded=true]{background:var(--bg)}.srcP{position:absolute;right:0;bottom:36px;width:max-content;max-width:260px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);font:13px/1.45 Roboto,sans-serif}.srcP[hidden]{display:none}
+#map .srcP a{color:inherit;text-decoration:underline}#map .srcP .leaflet-control-attribution{float:none;margin:0;padding:0;background:none;color:inherit;font:inherit}
 #eDirs .hint{margin:6px 0 0;font-size:.85em;color:#666}#eDirs .pp{white-space:nowrap}
 </style>
 </head>
@@ -64,6 +67,9 @@ const photo=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Wo
 const CK='cb1_4vdw_1_23a15f607749c4261b38e021';
 const labels=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png?key='+CK,{maxZoom:21,maxNativeZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap, © CARTO'});
 const plain=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+CK,{maxZoom:21,maxNativeZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap, © CARTO'});
+{const AC=map.attributionControl,sc=L.control({position:'bottomright'});sc.onAdd=()=>{const w=L.DomUtil.create('div','srcW');w.innerHTML='<button type="button" class="srcB" id="mapSrcB" aria-expanded="false" title="Źródła danych" aria-label="Źródła danych"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.6M12 7.6v.01" stroke-width="2.2"/></svg></button><div class="srcP" id="mapSrc" hidden></div>';
+ const b=w.firstChild,q=w.lastChild,show=on=>{q.hidden=!on;b.setAttribute('aria-expanded',String(on))};b.onclick=()=>show(q.hidden);document.addEventListener('pointerdown',e=>{if(!w.contains(e.target))show(false)},true);addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
+ q.appendChild(AC.getContainer());L.DomEvent.disableClickPropagation(w);return w};sc.addTo(map)}
 photo.addTo(map);labels.addTo(map);let isPhoto=true;
 document.getElementById('layer').onclick=()=>{if(isPhoto){map.removeLayer(photo);map.removeLayer(labels);plain.addTo(map)}else{map.removeLayer(plain);photo.addTo(map);labels.addTo(map)}isPhoto=!isPhoto};
 // the platform of a direction when a stop has two: the one on the right of the way the buses go (traffic keeps right),

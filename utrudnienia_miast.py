@@ -140,7 +140,9 @@ def lines_in(title, text, data, area):
     try: names = {r['n'] for r in json.load(open(os.path.join(data, 'index.json'), encoding='utf-8'))['routes'] if area in r.get('c', [])}
     except Exception: names = set()
     out = []
-    for m in re.finditer(r'(?i)\blini(?:a|i|e|ach|om|ami)\b\W*(?:nr\.?|numer)?\W*((?:[A-Z]?\d{1,3}[A-Z]?(?:\s*(?:,|i|oraz|\*\*)\s*)*)+)', (title or '') + '\n' + (text or '')):
+    # („linie komunikacyjne nr 19, 33, 39 i 49”; „l **inia 42**” – pogrubienie rozcinające wyraz w komunikacie MPK Nowy Sącz)
+    tx = re.sub(r'\b([Ll])\s*\*\*\s*(ini(?:a|i|e|ach|om|ami)\b)', r'\1\2', (title or '') + '\n' + (text or ''))
+    for m in re.finditer(r'(?i)\blini(?:a|i|e|ach|om|ami)\b\W*(?:(?:komunikacyjn|autobusow|tramwajow)\w+\W*)?(?:nr\.?|numer(?:ach|y)?\b)?\W*((?:[A-Z]?\d{1,3}[A-Z]?(?:\s*(?:,|i|oraz|\*\*)\s*)*)+)', tx):
         for n in re.findall(r'\b[A-Z]?\d{1,3}[A-Z]?\b', m.group(1)):
             if (not names or n in names) and n not in out: out.append(n)
     return out

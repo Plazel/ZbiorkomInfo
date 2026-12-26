@@ -1,0 +1,11 @@
+{
+ "opis": "MPK Nowy Sącz: zapowiedziane zmiany, których przewoźnik nie ma jeszcze w serwisie rozkładów. „koniec” – linie zlikwidowane od podanego dnia; „przewidywane” – linie, których nowych godzin jeszcze nie opublikowano (stary rozkład z ramką „Rozkład przewidywany”). Działa tylko, dopóki w pobranym rozkładzie jest którakolwiek ze zlikwidowanych linii; potem build.py zgłasza, że wpis można usunąć.",
+ "zmiany": [
+  {
+   "od": "20270101",
+   "koniec": ["19", "33", "39", "49"],
+   "przewidywane": ["24", "34", "42", "46"],
+   "zrodlo": "https://www.mpk.nowysacz.pl/news/zmiany-w-komunikacji-miejskiej-od-1-stycznia-2027-roku/"
+  }
+ ]
+}

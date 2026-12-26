@@ -1,8 +1,10 @@
 # Translations of the page's interface (used by build_i18n -> inlined into index.html as I18N).
 # Each row: Polish (exactly as on the page), English, German, Slovak, Czech.
 ROWS = [
+    ('Początek trasy', 'Route start', 'Startpunkt', 'Začiatok trasy', 'Začátek trasy'),
+    ('Wszystkie trasy', 'All routes', 'Alle Strecken', 'Všetky trasy', 'Všechny trasy'),
     ('Wybrany punkt', 'Selected point', 'Gewählter Punkt', 'Vybraný bod', 'Vybraný bod'),
-    ('Opcje łączeń', 'Combination options', 'Kombinationsoptionen', 'Možnosti kombinácií', 'Možnosti kombinací'),
+    ('Opcje łączeń', 'Combination options', 'Kombinations­optionen', 'Možnosti kombinácií', 'Možnosti kombinací'),
     ('Dodaj łączenie linii', 'Add a line combination', 'Linienkombination hinzufügen', 'Pridať kombináciu liniek', 'Přidat kombinaci linek'),
     ('Dodaj', 'Add', 'Hinzufügen', 'Pridať', 'Přidat'),
     ('Wpisz co najmniej dwie linie oddzielone plusem.', 'Enter at least two lines separated by a plus.', 'Mindestens zwei Linien mit Plus getrennt eingeben.', 'Zadajte aspoň dve linky oddelené plusom.', 'Zadejte alespoň dvě linky oddělené plusem.'),
@@ -1086,6 +1088,9 @@ ROWS = [
     ("Pasek komunikatów", "Notice bar", "Meldungsleiste", "Lišta oznámení", "Lišta oznámení"),
     ("Ramka nad rozkładami", "Box above the timetables", "Kasten über den Fahrplänen", "Rámček nad cestovnými poriadkami", "Rámeček nad jízdními řády"),
     ("Frankfurt nad Menem", "Frankfurt am Main", "Frankfurt am Main", "Frankfurt nad Mohanom", "Frankfurt nad Mohanem"),
+    (', ortofotomapa: ©', ', orthophoto: ©', ', Orthofoto: ©', ', ortofotomapa: ©', ', ortofotomapa: ©'),
+    (', zdjęcia: ©', ', imagery: ©', ', Luftbilder: ©', ', snímky: ©', ', snímky: ©'),
+    ('Źródła danych', 'Data sources', 'Datenquellen', 'Zdroje údajov', 'Zdroje dat'),
     ('Pozycje pojazdów estymowane są na podstawie rozkładów', 'Vehicle positions are estimated from timetables', 'Fahrzeugpositionen werden anhand der Fahrpläne geschätzt', 'Polohy vozidiel sú odhadované na základe cestovných poriadkov', 'Polohy vozidel jsou odhadovány na základě jízdních řádů'),
     ('Pozycje pojazdów estymowane są na podstawie rozkładów i danych o opóźnieniach', 'Vehicle positions are estimated from timetables and delay data', 'Fahrzeugpositionen werden anhand der Fahrpläne und Verspätungsdaten geschätzt', 'Polohy vozidiel sú odhadované na základe cestovných poriadkov a údajov o meškaní', 'Polohy vozidel jsou odhadovány na základě jízdních řádů a údajů o zpoždění'),
     ('w Bergen', 'in Bergen', 'in Bergen', 'v Bergene', 'v Bergenu'),

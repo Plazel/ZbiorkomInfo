@@ -24,12 +24,14 @@
 - Dozwolone (i tylko te): wiersze bez wsiadania i wysiadania (zajezdnia, postój techniczny), ten sam słupek zapisany dwa razy pod rząd, kierunek z kolejności przystanków, gdy `direction_id` jest błędne,
   podział kursu „tam i z powrotem” (Gdynia, SPLIT_AT), dni przewidywane po końcu pliku (oznaczone),
   podwójny wpis „granica …” MPK Nowy Sącz (granica stref biletowych – dwa numery w jednym punkcie i o tej samej minucie).
+- Kontrola działa też w samym budowaniu (`kontrola.py`, niżej) – nie osłabiać progów, żeby „przeszło”; najpierw znaleźć przyczynę różnicy.
 - Po każdej zmianie w build.py: `W=1 python3 t/miasto_build.py <miasto> <plik>` – „identyczne” = „kursy” (każdy przystanek, słupek i minuta każdego kursu); wyjątki: Gdynia (podział), warszawskie M1/M2 (częstotliwości).
 
 ## Wymagania użytkownika dotyczące wyglądu (stałe)
 - Styl ZbiorkomInfo w każdym nowym elemencie, bez przypominania: szarości, bez zaokrąglonych rogów, minimalizm.
 - Przyciski jak najmniejsze, same ikony bez widocznych podpisów; podpis tylko po najechaniu kursorem (także w NetworkMakerze).
 - Żadnych szarych dopisków-instrukcji w interfejsie („kliknij X, aby…”).
+- Mapy (każda obecna i przyszła, także w NetworkMakerze): autorzy i źródła ZAWSZE pod szarym „i” w prawym dolnym rogu, nigdy jako napis na mapie (`srcBtn()`; wymaganie 26.12.2026).
 - Podpisy przycisków: nie pytać w trakcie pracy – dobrać zgodnie z dotychczasowymi zasadami i wypisać wybrane podpisy na końcu raportu.
 - Okienka postępu (ładowanie, tworzenie) w ZbiorkomInfo i NetworkMakerze: kręcące się kółko w osobnej kolumnie z lewej, na środku
   wysokości całej treści okienka (tytuł, pasek, liczby), nie obok tytułu – dotyczy też przyszłych okienek.
@@ -71,7 +73,7 @@
 - **GTFS-RT bez `vehicle.id`** (OVapi – Amsterdam, Haga): wszystkie pojazdy miały ten sam klucz i rysował się jeden. Klucz: vehicle.id → id encji → numer+kurs.
 - **Entur (Oslo) podaje w trip updates tylko opóźnienia, bez czasów** – pozycje z rozkładu przesuniętego o opóźnienie (estVehicles + rtRunDelays).
 - **Testy Playwright z czasem rozkładowym: ustawić `timezoneId`** (Europe/Warsaw / Europe/Oslo) – domyślnie UTC i kursy się „nie zgadzają”.
-- **Przesunięcie linii równoległych (updatePar)** zmieniane skokowo dawało uskok linii i przystanek obok niej – wygładzane na kilku szerokościach.
+- **Przesunięcie linii równoległych (updatePar)** (ZASTĄPIONE 25.12.2026 – „Linie równoległe – nowy układ”) zmieniane skokowo dawało uskok linii i przystanek obok niej – wygładzane na kilku szerokościach.
 - **Podkład CARTO przy przybliżaniu**: rysowanie w każdej klatce zamawiało kafelki wszystkich pośrednich powiększeń (~150 na jedno
   przybliżenie) i bieżące czekały w kolejce. W klatkach ruchu tylko kafelki z pamięci, kafelki opuszczonych widoków przerywane.
 - **Zmiana algorytmu tras po ulicach nie działa na stare wpisy `drogi_cache.json`** – klucz z wersją (`r2|`), stare liczone na nowo.
@@ -150,7 +152,7 @@
 - **dBoard – grubość**: pogrubianie `dx=1`, `dy` tylko dla krojów ≥15 wierszy; Z ze środkiem jednokolumnowym (dwukolumnowy wyglądał jak Ż).
 - **Luka w kursach w środku dnia**: `hourUnion` zwracał tylko godziny z odjazdami – teraz ciągły zakres (`o.real` = godziny z kursami,
   do `roundClock`), puste godziny luki mają klasę `gp` i nie są ukrywane jak zwykłe `eh` w widoku zakładek/zawijania.
-- **Linie na mapie przy rondach (wiązka linii)**: przesunięta linia po wewnętrznej stronie ostrego zakrętu cofała się (ząbki). updatePar pomija
+- **Linie na mapie przy rondach (wiązka linii)** (ZASTĄPIONE 25.12.2026 – „Linie równoległe – nowy układ”): przesunięta linia po wewnętrznej stronie ostrego zakrętu cofała się (ząbki). updatePar pomija
   punkt, do którego przesunięty odcinek biegnie wstecz. Wygładzanie samych przebiegów (Chaikin w build.py) sprawdzone i odrzucone –
   parLayout rozjeżdżał wiązkę (strzałki przy rondzie). Test: t/krmap1.js (wszystkie linie Krynicy przy Kraszewskiego – Szpital).
 - **Ulice, dzielnice, miejscowości przystanków (koraliki)**: ulice.py z kafelków OpenFreeMap (transportation_name, place) → data/ulice/<obszar>.json,
@@ -261,7 +263,7 @@
   spychała cel spod kursora i para „mrugała”); `hubUnpair` przywraca pełną szerokość samotnej tablicy. Tryb edycji: treść kafelków
   `pointer-events:none` (wybór przystanku `.hubSE` i perony – wyższa specyficzność), przyciski kafelka nad treścią. Tablicę dodaje się z menu
   „Dodaj widżet” (pusta, przystanek wybierany w tablicy). Test: t/hubg2.js (menu, pusta tablica, wybór, klik w edycji, para, przywrócenie), t/hubg3.js.
-- **Mapa – linie w wiązce różnej szerokości i nieprzylegające**: (1) kreska zaznaczonych linii 6 px przy miejscu 4,4 px – linie rysowane później
+- **Mapa – linie w wiązce różnej szerokości i nieprzylegające** (ZASTĄPIONE 25.12.2026 – „Linie równoległe – nowy układ”): (1) kreska zaznaczonych linii 6 px przy miejscu 4,4 px – linie rysowane później
   zasłaniały sąsiednie (widoczne 2–10 px); (2) punkty linii zapisywane `toFixed(2)` w jednostkach mapy – przy dużym przybliżeniu 0,01 j. ≈ 1,7 px,
   więc sąsiednie linie rozjeżdżały się i nachodziły o ±0,8 px. Teraz miejsce = kreska = `PAR_W` (5 px), dokładność punktów zależna od skali
   (`DP`, błąd < 0,05 px), a pod wiązką kopie linii o 0,8 px szersze (`#mapLinesU`, `parUnder`, widoczność z obliczonego stylu linii,
@@ -314,14 +316,14 @@
   `.shGrab` dokładany MutationObserverem (treść paneli jest przepisywana `innerHTML`). Wysokość w stylu elementu, progi w ułamkach wysokości mapy.
 - **Start**: zarys strony `#bootSk` widoczny tylko z `html.booting`; konto i jego dane pobierane równolegle (`dP` w accLogin0), limit czekania na konto 1,8 s.
 - **Widoki mapy w górnym pasku**: `.mapViews` przenoszone przy starcie do `header.top` (klasa `topViews`), widoczne tylko z `html.secMap`
-  (navMark) i poza śledzeniem (`#mapModal.run`); pusty `.mapHead` ukryty (`:has(.vehEst:not([hidden]))`). Motyw/język/konto/ustawienia
+  (navMark) i poza śledzeniem (`#mapModal.run`); `.mapHead` widoczny tylko w widoku kursu. Motyw/język/konto/ustawienia
   zawsze w „⋯” – przyciski wstawiane do paska ustawiać przed `#topMoreW`, NIE przed `.langWrap` (ta jest już w menu – gdFull lądował w menu).
 - **Lista linii na telefonie = stały panel** (`sheet(L,{peek:52,label:'Linie'})`): zwinięty pasek u dołu, przeciąganie/dotknięcie uchwytu.
   Przy `setPointerCapture` cel `pointerup` to panel, nie uchwyt – „dotknięcie uchwytu” zapamiętywać w pointerdown (`st.grab`).
   Etykieta uchwytu tworzona w `ensure()` (treść panelu przepisywana `innerHTML`). Test: t/mlist.js.
 - **Mapa – rozmiar SVG z ResizeObservera** (`elWH`, unitsPerPx/baseUPP): `clientWidth` czytany w klatce po zmianie atrybutów wymuszał
   przeliczenie układu (najdroższa funkcja JS w profilu przybliżania). Przy `resize` okna pamięć unieważniana (`_whG`). Pojazdy: indeks tras
-  `VEH.rix` (zamiast `IDX.routes.find` na każdy pojazd) i płynne przejście położenia (`vehLL`, `VEH_AN`, rAF tylko w trakcie przejść,
+  `VEH.rix` (zamiast `IDX.routes.find` na każdy pojazd) i płynne przejście położenia (`vehXY`, `VEH_AN`, rAF tylko w trakcie przejść,
   skok >2 km bez animacji, prefers-reduced-motion – bez). Test: t/vanim.js, profil t/mprof.js.
 - **Odjazdy – lokalizacja**: najpierw ostatnie położenie (≤90 s, `ztm.here`), w tle odczyt (koniec ≤25 m albo 4 s, maximumAge 15 s);
   tablica zmieniana tylko przy przesunięciu >30 m. Testy geolokalizacji: zi.test to http – Chromium odmawia; podmieniać `navigator.geolocation`
@@ -344,7 +346,7 @@
 - **Lupa na środku paska (telefon)**: `gsCenter()` po każdym topFit – `header.top.gsMid>#gsMob` absolutnie na środku, nazwa miasta przycinana
   przed lupą, a gdy przyciski z prawej sięgają środka – `gsFree` (dawne położenie). Reguła `html.secMap header.top:has(>.mapViews) .themebar
   {margin-left:0}` działa też w widoku kursu (widoki ukryte) – osobne `margin-left:auto` dla `#mapModal.run`. Test: t/gsc.js (środek lupy = W/2 we wszystkich sekcjach).
-- **Obrócona mapa – pojazdy prosto**: grupa pojazdu z `rotate(-MAP.rot)`, strzałka i strona numeru z kąta `ang+MAP.rot`; setMapRot rysuje pojazdy
+- **Obrócona mapa – pojazdy prosto**: płótno pojazdów obrócone z powrotem o `-MAP.rot`, strzałka i strona numeru z kąta `ang+MAP.rot`; setMapRot rysuje pojazdy
   od nowa. Widok kursu: bez X (`#mapRunX`), bez „Pokaż całość” (`#mapReset`, ikona SVG zamiast znaku ⤢), bez „→” przed kierunkiem. Trzy kropki pionowo.
 - **Menu „⋯”**: etykiety bez bieżącej wartości (txt obcina po „: ”), kropka trybu konta przy ikonie (`#topMoreMenu #accTop.on::after`).
 - **mSIP – przesiadki**: kierunek (`.dh`) i przystanek przesiadki (`.ds`) jedną wielkością (`--gs*.74*.85`). Test: t/gtr.js.
@@ -700,7 +702,7 @@
   kompozytora), rysowane na nowo najwyżej co 150 ms przy oddalaniu (puste brzegi) i co 450 ms przy przybliżaniu. Wynik: Commit 1640 → 280 ms na 80 klatek,
   mediana klatki 27 → 16,6 ms (z pojazdami i bez, 1440×900 i 390×844 DPR 3). NIE wracać do rysowania płótna w każdej klatce. Test: t/zp4.py, trace.py.
 - **Śledzony pojazd – kółko z ciągłą obwódką** (dawniej przerywana przy położeniu z rozkładu – na życzenie usunięta). Przełącznik pojazdów zapamiętany
-  na urządzeniu (`localStorage` 'zi.mapVeh', wcześniej sessionStorage – ginął z kartą). Dotknięty pojazd przenoszony do `#mapVehKeep` (bez wygaszania
+  na urządzeniu (`localStorage` 'zi.mapVeh', wcześniej sessionStorage – ginął z kartą). Dotknięty pojazd zostaje na płótnie jako `VH.keep` (bez wygaszania
   warstwy .3 s – był półprzezroczysty, „podświetlony” do czasu wczytania kursu), usuwany przez drawVeh. Test: t/vtap.py, t/vpers.py.
 - **Cofanie zamyka okna** (podgląd PDF, potwierdzenia uiAsk, okna w `<body>` z klasą `.alertDlg/.depDlg`, bez `.progDlg/.updDlg`): MutationObserver na
   dzieciach `<body>` daje każdemu oknu krok w historii (`OVL.stack`, id `ovlD<n>`, `dataset.ovlDyn`); popstate → `dlgClose` (X `.depX`, inaczej Esc,
@@ -722,8 +724,8 @@
 - **PRZYCZYNA wolnego przesuwania po dotknięciu przystanku (ślad: RasterTask ~170 ms/klatkę)**: przy każdej zmianie viewBox przeglądarka rysuje
   od nowa całe polilinie zaznaczonych linii (32 linie przez miasto, ~50 tys. punktów; linie nocne przerywane – kreski liczone na całej długości
   w px przy przybliżeniu; kopie pod wiązką `#mapLinesU` też przerywane; `opacity` na każdej polilinii = osobna warstwa). Teraz: `clipLines`
-  (fragment polilinii w oknie 2,2× widoku, pełne punkty w `CLIP.src`, obserwator `points`, `stroke-dashoffset` = pominięta długość), brak kopii
-  pod liniami przerywanymi (parUnder), `.dim`/`.pale` przez `stroke-opacity`. 1440×900: 183 → 50 ms (programowe rysowanie w teście), 390×844 DPR 3:
+  (fragment polilinii w oknie 2,2× widoku, pełne punkty w `CLIP.src`, obserwator `points`, `stroke-dashoffset` = pominięta długość; od 25.12.2026 tylko dla `#mapHL` – wiązkę przycina
+  parCore), brak kopii pod liniami przerywanymi, `.dim`/`.pale` przez `stroke-opacity`. 1440×900: 183 → 50 ms (programowe rysowanie w teście), 390×844 DPR 3:
   67 → 17 ms. Test: t/pan.py [stop] [--trace], t/clipt.py (linie po dalekim przesunięciu).
 - **Glitche podkładu przy przesuwaniu (pas bez podkładu)**: po zmianie na przesuwanie płótna bez rysowania w klatkach przesunięcie odsłaniało
   pusty pas do następnego rysowania (450 ms). Płótno `#mapBase` większe od mapy (`inset:-25%`, `BASE_M`, rozdzielczość ≤ 2×), rysowane w ruchu
@@ -854,7 +856,7 @@
   przeliczać `xl` i `SR`). Nazwy przystanków: z paskiem miast (`TB` – ten sam warunek co `bands.push('town')`) bez miejscowości, bez paska –
   `labF` (miejscowość ze źródła: „Kowale Szkoła Metropolitalna”, „Krynica Zdrojowa - Bank” → „Krynica Bank”). Wybór wariantu schowany
   (`KOR_PAT_UI=false`, kod zostaje; nagłówek grupy „Opcje”). Test: t/korsym.py, t/korpan.py. PDF w piaskownicy nie do sprawdzenia (cdnjs zablokowany).
-- **Klatkowanie przybliżania i obrotu mapy – symbole i nazwy przystanków (22.12, przyczyny, ślad t/zoom/zframe.js)**: (1) obrót dwoma palcami: obsługa
+- **Klatkowanie przybliżania i obrotu mapy – symbole i nazwy przystanków (22.12; część o obrazkach `SPR` ZASTĄPIONA 25.12.2026 – „Mapa klatkowała”; przyczyny, ślad t/zoom/zframe.js)**: (1) obrót dwoma palcami: obsługa
   gestu czytała `getBoundingClientRect`/`offsetWidth`/`clientWidth` po zmianie stylu w każdym ruchu (przeliczenie stylu i układu całej mapy), a kąt
   był zmienną CSS `--rot` na `#mapRot`, dziedziczoną przez wszystkie elementy SVG – teraz `mapAreaRect()` (pamięć, odświeżana przy dotknięciu,
   resize, scroll), wymiary z `elWH`/`R._wh`, kąt wprost w `transform`; (2) ~90 % rastrowania warstwy mapy to nazwy (tekst z obwódką 5 px) i ikony
@@ -863,7 +865,7 @@
   obrazka (czcionka niewczytana, nieznany element) – zwykłe SVG. Telefon DPR 3, gest obrotu: JS 1852 → ~600 ms, raster 1547 → ~400 ms; średnie
   przybliżenie: JS 5228 → 730 ms, długie zadania 47 → 1. Nowy element w `#mapLabels` z tekstem/ikonami – też przez SPR. t/rotsym.py nieaktualny
   (ikony nie są już w SVG) – obrót sprawdzać zrzutem. Przyciski +/− mapy usunięte (na życzenie); w Połączeniach były już ukryte.
-- **Miganie nazw i symboli po każdym geście (22.12, przyczyna)**: po zatrzymaniu przybliżania renderLabels rysuje nazwy od nowa; sprLabels chował
+- **Miganie nazw i symboli po każdym geście (22.12, przyczyna; ZASTĄPIONE 25.12.2026 – nic nie jest już podmieniane)**: po zatrzymaniu przybliżania renderLabels rysuje nazwy od nowa; sprLabels chował
   tekst od razu po wstawieniu obrazka, a obrazek (adres blob) na telefonie pojawia się dopiero w następnej klatce – przez klatkę mapa bez nazw;
   symbol podmieniany `innerHTML` – to samo. Teraz tekst / dawna treść symbolu znika dopiero po zdarzeniu `load` obrazka (`sprSymSet`).
   W Chromium bez karty graficznej obrazek jest od razu – mignięcia nie widać w teście; t/zoom/zflick.js (klatki nagrania: piksele nazw
@@ -972,7 +974,7 @@
   WYŁĄCZNIE na ekranie wyboru linii (`#app>#board`) – na stronie linii, przystanku i łączenia gestu nie ma (wymaganie 24.12.2026); odświeżanie wbudowane
   w przeglądarkę wyłączone (`html{overscroll-behavior-y:none}` w gestTest). Odjazdy i Aktualności – jak dotąd odświeżana tylko treść. Test: t/ptrupd.js; sam gest: t/dfind.js (G=1).
 - **Kolumna dnia szczególnego (24.12…) tylko na części przystanków**: `dropSameX` porównywał odjazdy z jednego przystanku – tam, gdzie godziny były jak w niedzielę, kolumna znikała.
-  Rozkład szczególny obowiązuje na całej trasie (wymaganie 24.12.2026): o kolumnie i łączeniu takich samych dni decyduje rozkład całej linii w obu kierunkach (`lineSig`).
+  Rozkład szczególny obowiązuje na całej trasie (wymaganie 24.12.2026): o kolumnie i łączeniu takich samych dni decyduje rozkład całej trasy (`lineSig`; od 25.12.2026 tylko pokazywanego kierunku – „Tygodnie i kolumny” niżej).
   Test: t/slupki4.js (A=miasto, CZ=k/n) – „rozne” puste.
 - **„Zniknął wybór okresu” (24.12.2026) – to nie błąd**: wybór jest tylko, gdy w danych są co najmniej 2 różne zwykłe rozkłady (`periodsOf`). Do 22.12 były (nowy rozkład od 23.12, a święto 26.12 udawało
   zwykłą sobotę); plik ZTM Gdańsk obejmuje 23.12–6.01 i zwykły rozkład zmieniają w nim tylko 127, 199, 269, 512 (od 4.01) – te linie wybór mają. Sprawdzać na pliku źródłowym, dzień po dniu.
@@ -1065,6 +1067,56 @@
 - **Przyciski okna poza widoczną częścią na niskim ekranie**: stopka okna (`.accRow.pwB`, ostatni `.accRow` z `.accBtn.pri` w `.admDlg`) jest przyklejona do dołu. PUŁAPKA: element `sticky` zatrzymuje się NAD dolnym `padding` przewijanego okna i zasłania
   treść – dolny odstęp musi być w samym wierszu przycisków, a `.depBody` ma `padding-bottom:0`. t/oknaciete.js sprawdza teraz także przewijanie w bok, ucięte napisy przycisków, równą krawędź tytułu i treści oraz widoczność przycisków stopki.
 - **Tabela kont na tablecie (768–1100 px) bez statusu**: suma stałych szerokości kolumn większa niż tabela (`table-layout:fixed`) → kolumna bez szerokości dostaje 0 px. Do 1240 px konto i rola są pod imieniem i nazwiskiem. Nowa kolumna = przeliczyć sumę dla 768 i 1000 px.
+- **Linie równoległe – nowy układ (25.12.2026; `parCore`, `parSync`, `updatePar`, `parAsk`, `parDraw`, `parNear`)** – linie jednej ulicy przylegają dokładnie (miejsce = kreska = `PAR_W` 5 px). Przyczyny nachodzenia
+  w dawnym sposobie: (1) każda linia przesuwana i wygładzana osobno (inny narożnik i inne przejście na skrzyżowaniu niż u sąsiadki); (2) środek wiązki przeskakiwał przy każdym dołączeniu/odejściu linii; (3) punkty w jednostkach mapy
+  (SVG liczy w float32) i zaokrąglane; (4) po geście zostawała geometria dla skali o 4 % innej; (5) odnogi w `#mapHL` 6 px na miejscu 5 px; (6) sąsiednie równoległe wiązki (dwie jezdnie, bliskie ulice) nic o sobie nie wiedziały;
+  (7) kolejność w wiązce z `Array.sort` z porównaniem, które bywa cykliczne – inny wynik przy tych samych danych. Teraz: wspólny szkielet ulic → odcinki o stałym zestawie linii → kolejność (liczba wygranych porównań, `ordOf`) →
+  przesuwana jest CAŁA wiązka, gładko i z odstępem od sąsiednich → dokładne równoległe ze wspólnymi narożnikami. Zasady:
+  - Punkty w pikselach względem środka okna, `#mapLines`/`#mapLinesU` mają `transform` ze skalą; w trakcie gestu skalują się razem z kreskami (przyleganie w każdej klatce), po zatrzymaniu geometria dokładnie dla skali. NIE wracać do
+    `vector-effect` i punktów w jednostkach mapy dla wiązki.
+  - Duże zestawy (> `PAR_BIG` punktów – już od pierwszego rysowania; do wyniku zostają poprzednie linie i nazwy) i układ nowego poziomu powiększenia (`KL` w parCore) liczy wątek roboczy tworzony z `parCore.toString()` – funkcja musi być samowystarczalna. Test po geście musi poczekać na dokładną geometrię (`MAP.par.G.k` = unitsPerPx()).
+  - Linie tego samego koloru w tym samym miejscu rysowane RAZ i tylko w oknie 2,2× widoku (`parStr`) – bez tego rastrowanie było 2,7× droższe niż dawniej. Dlatego element `<path data-id>` nie istnieje dla każdej linii – zaznaczone
+    linie brać z `MAP.hl`/`MAP.par.C`, położenie narysowanej linii z `parNear`. Jedna zaznaczona linia – jak dotąd `#mapHL`.
+  - Gdy tylko część kursów linii skręca, o jej miejscu decyduje dalszy wspólny przebieg (`side`) – inaczej linie przeplatały się wzdłuż całej ulicy (Krynica, kmZ6/kmZ3 173 px jedna na drugiej).
+  - **Gęste węzły (20–30 linii: Rondo Kaponiera, centrum Krynicy) – przyczyny nachodzenia, które zostało:** ulice leżące bliżej siebie niż szerokość wiązki i skrzyżowania mniejsze niż wiązka nie mają jak się zmieścić, a kolejność linii liczona osobno
+    dla każdego odcinka kazała im się krzyżować w każdym węźle. Teraz `simp` w parLayout składa na danym powiększeniu takie ulice w jedną (pętelka → punkt, krótki odcinek → węzeł, ulica równoległa → wspólna), a kolejność rozchodzi się od najgęstszego odcinka
+    na sąsiednie. PUŁAPKI przy zmianach w `simp`: (1) składanie robi pozorne zawrotki, ale prawdziwe też istnieją (linia 11 na Źródlaną) – ciąć tylko, gdy prawdziwa trasa nie dochodzi do końca zawrotki (`real`), nigdy „wszystkie krótkie”; (2) przesunięcia
+    kolejnych kroków się sumują i linia odjeżdża od swojej ulicy (Poznań 18 – ząb 80 px w bok przy rondzie) – granica `LM` liczona od PIERWOTNYCH położeń (`BX`), z bliska ścisła, z daleka luźniejsza; (3) kroki potrafią się zapętlić – limit kroków i punktów.
+    Sama liczba nachodzących pikseli tych błędów nie pokazuje: patrzeć też na „brak” w t/rown.js i na zrzut telefonu (390 px) obu miejsc.
+  - **Krótkie styki w środku skrzyżowania (Rondo Kaponiera) – przyczyny:** (1) końce kawałków linii pełnych wypadały kilka px obok skrzyżowania i dzieliły ulicę na odcinki po 3–9 px, na których linie nie mają gdzie zmienić miejsca – teraz końce bliżej niż
+    8 miejsc dociągane do skrzyżowania (dotąd tylko odnogi wariantów), jeszcze raz po ostatnim złożeniu (`fin`); (2) odcinek dużo krótszy niż szerokość spotykających się na nim wiązek nie był składany przez granicę `LM` – dla takich (`ti`, `l<.4*th`) granica 1,6×;
+    (3) zmiana miejsca łagodną krzywą = linie mijały się pod kilkoma stopniami i kilkanaście px leżały na sobie – teraz stały kąt 25°, początek przesunięty zależnie od miejsca linii (`LC`, `lane`); (4) linie, które muszą się przeciąć, przecinały się raz na jednym, raz
+    na drugim końcu odcinka – teraz wszystkie na tym samym (`ordOf`, `pr`), a przy dużym węźle (> 30 par) tam, gdzie ulice odchodzą prostopadle; (5) kawałek linii kończący się na wprost dalszego ciągu tej samej linii zna go (`tk`) i trzyma to samo miejsce.
+    Sprawdzone i odrzucone: węzły złożone z kilku skrzyżowań, rozsuwanie linii po narysowaniu (~450 ms na układ), kąt przecięcia jako reguła dla wszystkich węzłów (Gdańsk Brama Wyżynna 0 → 50 px). PUŁAPKA: czysty środek ronda potrafi oznaczać, że przecięcia
+    przeniosły się na sąsiednie skrzyżowanie – patrzeć na „krzyzowanie” i na zrzut szerszy niż samo rondo.
+  Wynik (10 zestawów × 4 przybliżenia): nachodzenie > 0,5 px 3,74 % → 1,2 % długości równoległej, przybliżanie z 33 liniami przy 4× wolniejszym procesorze 7,4 → 2,4 s pracy, długie zadania 52 → 2.
+  Po składaniu węzłów: razem 1,4 % → 0,3 %; Krynica 982 → 130 px, Rondo Kaponiera 1300 → ok. 320 px (4 przybliżenia razem); zaznaczenie ronda przy 4× wolniejszym procesorze – najdłuższe przycięcie 530 → ok. 70 ms.
+  Po poprawce krótkich styków: razem 0,32 % → 0,16 % (701 → 361 px), Rondo Kaponiera z bliska 85 → 10 px, płytkie przecięcia 1679 → 1137 px, „brak” 0, czas liczenia bez zmian.
+  Test: t/rown.js (nachodzenie, szczeliny i „brak” – zgubione kawałki trasy, musi być 0; ONLY=, DPR=), t/zoom/zsel.js (zaznaczanie dużych zestawów, bez pustej klatki, bez wątku), t/linie.js (przystanek, klik linii, kurs, objazdy, kolej, motyw), t/zoom/zpar.js (klatki gestu, CPU=4), t/zoom/zflick.js (LN=2,6,11 – mignięcia z liniami), t/audyt/zazn.js, t/smoke.js.
+- **Zmienna `W` ustawiona w powłoce** psuje testy, które biorą z niej szerokość okna (zcover, miasto_build) – nie eksportować.
+- **PRZEGLĄD WIARYGODNOŚCI ROZKŁADÓW (25.12.2026) – zabezpieczenia, żeby błędne dane nie trafiały na stronę:**
+  - `kontrola.py` – NIEZALEŻNE porównanie gotowych plików linii z plikami przewoźników (każda linia, data, przystanek i minuta; własny odczyt GTFS, nie funkcje z build.py), wołane w build.py przed zapisem („kontrola przed zapisem”).
+    Miasto z > 2 % niezgodnych kursów w najbliższych 7 dniach zostaje z poprzednimi danymi, o ile są wyraźnie lepsze. Ręcznie: `python3 -I kontrola.py data KATALOG_GTFS gda=ztm: zkm=zkm:y byd=byd:b krk=krkA:KA,krkT:KT kolej=rail:kq`.
+    PUŁAPKA: ten sam numer mogą mieć dwie linie (praski prom P2 i pociąg P2 koło Pilzna) – kursy bez żadnego wspólnego słupka to osobna linia, nie brak.
+  - `zapas.py` – linie miasta, którego nie udało się ułożyć (wyjątek w bloku, brak pliku, odrzucone przez kontrolę: `padl(kto, warunek, e)`), przenoszone w całości z poprzedniego budowania. Każdy nowy blok miasta: `except Exception as e: padl(...)`,
+    nigdy sam `print`. Bez pliku budowanie wstrzymują tylko ztm, zkm, rail, byd, ztrips.
+  - `data/kontrola.json` + „Uwagi kontroli” w podsumowaniu przebiegu na GitHubie: różnice, miasta z poprzednich danych, linie, które zniknęły, zmiany na stronach przewoźników przepisywanych ręcznie (`zrodla_reczne.py`; po poprawieniu
+    reczne/*.json: `python3 zrodla_reczne.py --zapisz`), koniec listy SCH_OFF i jej rozjazd między build.py a index.html.
+  - `czy_budowac.py` – cogodzinna bramka: budowanie, gdy dane nie są z dzisiaj (po 5:00), brakowało źródła (co 3 h), jest nowy plik kolejowy albo MPK Nowy Sącz uruchomiło inny rozkład. Test: t/bramka.py.
+  - Testy: `t/budowa.py ŹRÓDŁA KATALOG [--dzis=RRRRMMDDGGMM] [--miasta=…] [--bez=…] [--stare] [--zepsuj=…]` – całe budowanie bez sieci w kopii repozytorium (udawana data, brakujące/uszkodzone/przyszłe pliki, celowo zepsute miasto),
+    t/tablica.js (tablica Odjazdów = pliki linii, wszystkie miasta), t/dst.js (dni zmiany czasu), t/wiaryg.js (ekrany, dymny). PUŁAPKA: nieznany kod miasta w `?miasto=` otwiera Gdańsk – test musi sprawdzić `city` (Haga to `haa`, Poznań `poz`).
+- **Znalezione wtedy przyczyny (nie powtarzać)**:
+  - MPK Nowy Sącz: opisy kursów w API („kursuje w piątki”, „od 1.09 do 30.06”, „nie kursuje 24.12”) były pomijane – linia 3 o 23:50 codziennie, 48 do Majdanu zimą. Teraz `ns_dni.py` na konkretnych datach; nierozpoznany opis = uwaga.
+  - RAFATEX: 31.12 jak sobota, 4–5.01.2027 bez kursów szkolnych (reczne/km_dni.json).
+  - Godzina na tablicach liczona od prawdziwej północy (`setHours(0,0,0,0)`) – w dniu zmiany czasu wszystko o 60 minut obok. Zawsze `mid0()`; dni dodawać `dAdd`, nie `+86400000`.
+  - Budowanie po północy gubiło kursy poprzedniego dnia rozkładowego po 24:00 (nocne do ~5:00) – `zapas.wczoraj`; dzień budowania liczony w UTC – w update.yml `TZ: Europe/Warsaw`.
+  - Linia okrężna wracająca na ten sam przystanek (122, 181, 21, 31, 111 w Krakowie…; 58 linii): `break` po pierwszym przejeździe – drugi odjazd nie istniał. Wspólna funkcja `depVisits` (tablice, strona przystanku) – nie pisać nowej pętli.
+  - Przystanek „tylko dla wysiadających” (`pickup_type=1`) pokazywany jako odjazd (Flensburg RE7, 191–194, Brno N89, 64): `prof[pi][2]` = miejsca bez wsiadania; każde nowe miejsce liczące odjazdy musi je pominąć (także Połączenia: `nob`).
+  - Połączenia tuż przed północą bez kursów zapisanych jako 0:xx następnego dnia – `jpNet` bierze też `[next,1440]`.
+  - Wybór daty sięgał poza dane przewoźnika („nic nie jeździ”) – `IDX.dtEnd` i `winDays()`.
+  - Brygady układane z osobno pobranych, innych plików niż rozkłady (Poznań 1 dzień, Warszawa do 1.01, numer „6/6/014”) – `brygady.py --gtfs` bierze pliki przygotowane przez build.py; gdy źródło zawiedzie, zostają poprzednie.
+  - Nowy plik obowiązujący dopiero od przyszłej daty uzupełniany tylko dla trzech miast – `merge_prev` działa dla każdego źródła.
+  - Pusta godzina w stop_times, archiwum uszkodzone w środku, strona błędu zamiast pliku – zatrzymywały całe budowanie; teraz `godziny()` i sprawdzenie archiwum w `fetch_src` (źródło zapasowe albo zachowana kopia).
 - **NetworkMaker – schematy sieci, algorytm napisany od nowa (25.12.2026; `schCore` w networkmaker/index.html)**. Przyczyny dawnych błędów: każda linia rysowana z własnego przebiegu i dopiero potem dosuwana do sąsiednich, więc linie
   jednej ulicy rozjeżdżały się; „wyprostowanie” dotyczyło pojedynczych punktów (95 % długości linii tramwajowych Gdańska poza kierunkami co 45°, zygzaki w Śródmieściu); przystanki i nazwy bez związku z gotowym rysunkiem. Teraz kolejno:
   A – jedna sieć ulic z przebiegów wszystkich linii (wspólna ulica = jeden odcinek, linia = ciąg odcinków); B – korytarze między węzłami na siatce, tylko kierunki co 45°, poprawianie małymi przesunięciami; C – kolejność linii w korytarzu
@@ -1076,3 +1128,102 @@
   Testy (serwer :8765, NODE_PATH, LIBS): `t/nm/sieci.py` (projekty z prawdziwych sieci), t/nm/schmiar.js (poprawność: `skos`, `brak`, `obce`, `wstecz` = 0; `obok` – pary linii tej samej ulicy rozdzielone pustym miejscem, pojedyncze to zwykle
   dwie jezdnie; HTML=stara wersja do porównania, MC=1), t/nm/schbrzeg.js (przypadki brzegowe, bez przeglądarki), t/nm/schokno.js (okno: postęp, style, przełączniki, zaznaczanie, pobieranie), t/nm/schemat.js + t/nm/schwyc.js (zrzuty).
   t/nm/projekt.py nadaje się tylko do pomiaru szybkości – kolejność przystanków jest tam złożona z kilku wariantów.
+- **MPK Nowy Sącz – zapowiedziane zmiany, których serwis przewoźnika jeszcze nie ma** (`reczne/ns_zmiany.json`, `ns_dni.zmiany`; decyzja użytkownika 25.12.2026): od 1.01.2027 linie 19, 33, 39, 49 zlikwidowane (bez kursów),
+  24, 34, 42, 46 ze starym rozkładem w ramce „Rozkład przewidywany – opublikowano do…” (`LINE_END`). Wpis działa tylko, dopóki w pobranym rozkładzie jest którakolwiek ze zlikwidowanych linii – po uruchomieniu nowego rozkładu wyłącza się sam,
+  a uwagi kontroli przypominają, żeby go usunąć. Numery linii w komunikatach (`lines_in`): „linie komunikacyjne nr 19, 33…” i „l**inia 42**” (pogrubienie w środku wyrazu) były pomijane – komunikat nie trafiał do 4 z 8 linii. Test: t/nszm.js.
+- **Kursy zajezdniowe – Gdańsk i Gdynia inaczej** (nie „ujednolicać” bez pytania użytkownika): Gdańsk – tramwaje z/do zajezdni mają numer zwykłej linii i są w pliku (pokazywane, przełącznik ukrywania), przejazdy autobusów z/do bazy ZTM oznacza
+  `NON_PASSENGER` i nie ma ich w GTFS. Gdynia – kursy autobusów i trolejbusów do zajezdni jako osobne linie 700, 710, 740, 760, 770 („... – Grabówek SKM”), z normalnym wsiadaniem.
+- **Gdynia – linie 700–770 pomijane od początku (25.12.2026)**: build.py odrzucał linie o nazwie „...” z dopiskiem „depot runs”, choć można do nich wsiąść (205 kursów w dzień roboczy); porównania sprawdzały tylko linie obecne na stronie.
+  Teraz zwykłe linie (`ZKM_ZJ`; kategoria i widok trasy – „linie zbiorcze” niżej; jeden kierunek – wspólny kraniec, kilkanaście początków, więc bez `fix_dirs`). ZASADA: linię z pliku pomijać tylko, gdy nie można do niej wsiąść; po budowaniu
+  przejrzeć `pominiete_linie` w data/kontrola.json. Test: t/l700.js.
+- **Beliansky Expres (Muszyna – Poprad-Tatry, 25.12.2026)**: linia M7 w pliku Kolei Małopolskich (`KML_M7` w KR_LINES, id `kBE`, tylko obszar `km`) – pociąg był w pliku, ale pomijany, bo `KR_LINES` to lista wpisana ręcznie; nowa linia Krynicy/Nowego Sącza
+  = wpis w `KR_LINES` + `kml_line` + stacje spoza `NS_BOX` w `kr_allowed`. Sezonowy (soboty i niedziele): poza sezonem nie ma go w pliku i znika ze strony – to prawidłowe. Przebieg: `is_coarse` (mediana odcinka > 120 m) uznaje za szkic także prawdziwe przebiegi
+  kolei poza miastem; gdy `kolej_tory.snap` nie policzy torów, zostawały proste między stacjami – teraz zostaje przebieg przewoźnika (`krok` w `_rail`). Nazwa słowna kolei (> 5 znaków) = klasa `wide` (`.chip.rail.wide`, `badge`) – małe znaki kolei mają stałą
+  szerokość i nazwa była ucięta. Test: t/beliansky.js (`ucięte` = 0), t/budowa.py + t/tablica.js A=km.
+- **Praga i Łódź – linie pomijane przez regułę „po numerze” (25.12.2026)**: Praga odrzucała wszystkie linie podmiejskie (300–730, 951–963) i pociągi R/T, także zatrzymujące się w mieście. Teraz `prg_linie`: każda linia PID, która staje w Pradze
+  (`zone_region_type` = 1) – autobusy w sekcji „Linie regionalne”, 95x/96x w nocnych, pociągi w kolei; bez linii regionu, które do Pragi nie wjeżdżają (ok. 400: Benešov, Kolín, Klatovy…). Przystanki poza miastem mają obszar `prgx` (jak `krkx`) –
+  mapa miasta ma dawny zasięg; każde miejsce porównujące obszar przystanku z `city` ma brać `gdCityAreas`/`dtAreasOut`. Dwie różne linie S2, S9, S10 (np. Praga – Kolín i Tábor – Č. Budějovice) były zlane w jedną – druga ma własne id (`PRG_DUP`).
+  Łódź: `R…` (R11, R16, R22, R24, R26) to zwykłe kursy z wsiadaniem i kierunkiem – pokazywane w „Linie zastępcze i specjalne”; pomijane tylko kursy z kierunkiem „PRZEWÓZ PRACOWNIKÓW” (P1, P2, P4, P7, oP6). ZASADA: o pominięciu decyduje treść
+  pliku (kierunek, wsiadanie), nie wzór numeru. Test: t/podmiejskie.js, `W=1 python3 t/miasto_build.py prg|ldz plik.zip`.
+- **„Opcje łączeń” (`#combo`, wymaganie 26.12.2026)**: przycisk w TYM SAMYM wierszu co nagłówek „Łączenia linii”, przy PRAWEJ krawędzi sekcji (wcześniejsze „lewa” było pomyłką użytkownika) – na telefonie na wysokości nagłówka,
+  na komputerze w prawym górnym rogu sekcji, łączenia obok od góry. NIE przenosić do osobnego wiersza. Szara ramka selektorem z id (`html.flat` zeruje ramki `.btn`). Na 360 px dłuższy napis (de, nl) łamie się w przycisku
+  (kolumna `minmax(0,1fr)`, miękki dywiz w i18n_src.py). Test: t/cobtn.js (4 szerokości, motywy, pl/de/nl/no, przycisk wyłączony w komponentach).
+- **Mapa – kropki przystanków przeskakiwały w kwadraty (25.12.2026, przyczyna)**: kropki i symbole to były dwa osobne rysunki zamieniane jednym progiem (`SYM_K1`) dopiero w renderLabels, czyli po zatrzymaniu gestu (w drugą stronę kwadraty zostawały
+  pełnej wielkości do końca oddalania). Teraz wygląd zależy wprost od skali w każdej klatce (`farT`, od `SYM_K0` do `SYM_K1`): kropka rośnie, rogi się wyostrzają, wchodzi ikona, znaki kilku
+  rodzajów rozchodzą się z jednego punktu. Rysuje `scDraw` (niżej).
+  Test: t/zoom/zkw.js [mobile] (C=miasto, ROT=kąt; PNGJS=ścieżka) – `skok_px` < 1, `puste` 0, różnica przy zamianie ≈ 0, dotknięcie kwadratu w połowie przejścia.
+- **Mapa klatkowała przy przybliżaniu i oddalaniu (25.12.2026) – przyczyny** (telefon, procesor 4× wolniejszy: 75–145 → 17–20 ms na klatkę, najdłuższa klatka 250–550 → 50–100 ms):
+  - Reguły CSS z `:has()` na przodkach mapy (`html:has(#mapModal.run)`, `#mapModal:has(#mapPop)`): KAŻDY dodany albo usunięty element mapy (kafelek, symbol, linia) przeliczał styl całej strony (765 elementów). Teraz klasy ustawiane w JS: `html.mapRun`
+    (`mapRunCls`), `#mapModal.popOn`. NIE pisać `:has()` na `html`, `body`, `#mapModal`, `.mapArea`. Test: t/zoom/zhas.js (każda zmiana w mapie ≤ 40 elementów).
+  - Każdy przystanek i nazwa jako elementy SVG (tworzenie setek elementów i obrazków PNG po geście, rastrowanie w trakcie) i kropki jako `<marker>` (malowanie ~60 ms na klatkę w Warszawie). Teraz jedno płótno `#mapStops` między kafelkami a SVG
+    (`SC`, `scDraw`): symbol każdego rodzaju to jeden obrazek kopiowany w miejsca przystanków, nazwa – obrazek z pamięci; rysowane w każdej klatce, także w spoczynku – nic nie jest podmieniane, więc nic nie miga. Kliknięcie i kursor: `scHit`;
+    testy i inne miejsca pytające „co widać”: `scList()` (elementów `.mss`, `.symL` już nie ma). Przy zaznaczonych liniach przystanki i nazwy dalej w `#mapLabels`, płótno puste. Zakaz rysowania na płótnie co klatkę dotyczy podkładu i kafelków.
+  - Bez karty graficznej całe płótno jest kopiowane do kompozytora co klatkę („Commit” 20–36 ms przy gęstości 3): gdy klatki gestu są wolniejsze niż 24 ms (`SC.slow`), w trakcie ruchu płótno ma gęstość 1,5 (`SC.q`), po zatrzymaniu pełną.
+  - Nazwy rysowane drugi raz w środku gestu przez kontrolę z applyVB (`MAP.lvt`) – kasowana w previewVB; bez zaznaczonych linii pełne rysowanie przy zmianie skali > 4× niepotrzebne.
+  Test: t/zoom/zfps.js (CPU=4, S=nic,przystanek,linia,tramwaje,pojazdy, V=tel|kom, C=miasto; mierzyć OSOBNO, nie obok innych testów – wyniki potrafią się podwoić), t/zoom/zstops.js (działanie), zkw, zflick, zalign.
+- **Mapa z pojazdami klatkowała, a symbole pojazdów przeskakiwały (25.12.2026) – przyczyny** (telefon, 258 pojazdów, procesor 4× wolniejszy: najdłuższa klatka 133–167 → 50–67 ms, praca na klatkę 37 → 26–30 ms):
+  - Każdy pojazd był grupą kilkunastu elementów SVG z tekstem składanym i skalowanym w każdej klatce (układ + styl + malowanie). Teraz moduł `VH`: pojazdy rysowane na płótnie przystanków (`scDraw` → `vhPaint`); własne płótno `#mapVehC` tylko
+    przy zaznaczonych liniach (`VH.in1` = false) – drugie płótno to drugie kopiowanie całego ekranu w każdej klatce („Commit” 12 → 18 ms). Elementów `#mapVehs`, `VEH.dom`, `#mapVehKeep` nie ma; „co widać” i klik – `vhList()`, `vehHits`.
+  - Skalowanie gotowych obrazków (`drawImage` w innym rozmiarze) jest przy rysowaniu bez karty graficznej wielokrotnie droższe niż kopiowanie w całe piksele (260 pojazdów: 44 a 17 ms na klatkę). Obrazki wspólne dla koloru i rodzaju (strzałki co 5°) zawsze
+    w całych pikselach; w ruchu rysowane od nowa dopiero, gdy symbol urośnie o ponad pół piksela (`VH.GS`).
+  - Skoki wyglądu na dwóch progach (kropka → symbol, przy .03 numer nagle mniejszy i odsunięty): wszystkie wymiary z jednej ciągłej funkcji skali `vhGeo` (`VK0…VKC`). Nowy element symbolu – tylko przez `vhGeo`, bez progów. Stany końcowe jak dotąd.
+  Test: t/zoom/zpoj.js (V=tel|kom: ciągłość wymiarów i obrazu, położenie, obrót, klik, skupisko, kurs, zaznaczona linia, opóźnienia, wygaszanie), t/zoom/ztick.js (włączenie i odświeżanie co 10 s), zfps (S=pojazdy; starą i nową wersję mierzyć na przemian),
+  zflick z VE=1. PUŁAPKA testu: nagranie ekranu oddaje czasem klatki w złej kolejności – pozorne mignięcia A→B→A; układać po czasie.
+- **Źródła danych na mapie pod jednym szarym przyciskiem (wymaganie 26.12.2026)**: `#mapSrcB` w prawym dolnym rogu mapy (telefon: nad paskiem „Linie”, w widoku kursu nad panelem trasy – `--rpB` z `sheet`), okienko `#mapSrc`: skąd są położenia pojazdów
+  (`#vehEst`, tylko gdy są szacowane) i czyj jest podkład (`#mapAttr`). Zastępuje niebieski pasek nad mapą i podpis na mapie – nie przywracać; przycisk ma pozostać szary, mały, na wpół przezroczysty. Przycisku nie usuwać ani nie ukrywać: OpenStreetMap
+  i CARTO wymagają podania autorów, a wytyczne OSM dopuszczają zwinięcie podpisu właśnie pod „(i)” w rogu mapy. Przyczyna przy okazji: w widoku kursu na komputerze trzy kropki nachodziły na
+  pole wyszukiwania – `.themebar{margin-left:0}` liczy na widoki mapy obok, a te są wtedy ukryte (`html.mapRun` → `auto`). Test: t/zrodla.js (V=tel|kom, C=, TH=dark, LANG_=de SZ=360).
+- **To samo „i” na każdej mapie (26.12.2026)**: jeden przycisk `.srcB` z okienkiem `.srcP` tuż za nim (`srcBtn`, `srcShow`, `srcTx`/`srcPut` – treść podpisu tylko tam): Mapa, Połączenia (`#jpSrcB`), mKomputer (`.mkMap`), okienko kursu w Zarządzaniu (`.admMap`);
+  NetworkMaker – pole podpisu Leafleta przeniesione do okienka (`.srcW`), schemat w stylu „Mapa” – `#siw`, narzędzie przystanków Krynicy. Napis zostaje tylko na pobranym SVG i wydruku schematu (`.attr`) – tam nie ma czego rozwinąć, a licencja wymaga podania autorów.
+  Przyczyny przy okazji: Połączenia przy ortofotomapie i tOSM podpisywały podkład jako CARTO (stały tekst); `${…}` wstawione w zwykły napis `'…'` wewnątrz szablonu nie jest wykonywane, a `node --check` tego nie widzi. Test: t/zrodla2.js (VP=, TH=, LANG_=), t/nm/zrodla.js.
+- **Wydruk rozkładu – „NaN” zamiast minut** (drugi z dwóch słupków pod rząd, np. N1, N6, 124 – Grudziądzka): przystanek bez odjazdów w wybranym tygodniu dostawał trasę podstawową, na której go nie ma. Teraz `lineSheet` bierze pierwszy przebieg z tym przystankiem.
+- **Przebudowa 25.12.2026 policzyła dane dobrze, ale nic nie opublikowała**: `reczne/dopasowanie_cache.json` (przebiegi dopasowane do ulic) przekroczył 100 MB – GitHub odrzuca wtedy cały zapis, także rozkłady. Plik rósł od dawna
+  (99 MB przed liniami podmiejskimi Pragi). Teraz przebiegi zapisane różnicowo (`pack`/`unpack` w dopasuj.py, bez strat, 99 → 24 MB, jeden wpis w wierszu), powyżej `CACHE_MAX` zostają tylko używane, a w update.yml plik > 95 MB
+  zostaje w poprzedniej wersji i nie blokuje reszty. Po przebudowie sprawdzać wynik całego przebiegu (krok „Zapisz zmiany”), nie tylko log budowania. Test: t/dopas.py.
+- **Dwie przebudowy z tych samych plików dawały różne dane (25.12.2026)**: kolejność zbiorów (`set`) w Pythonie jest losowa przy każdym uruchomieniu – przy remisie zmieniał się peron stacji (11 linii kolejowych), kolejność przebiegów i częstotliwość (`pk`, `fh`, `avg`)
+  ok. 300 linii. Teraz `PYTHONHASHSEED: '0'` w update.yml i jawny remis w wyborze peronu. Test: dwa razy `PYTHONHASHSEED=0 t/budowa.py` na osobnych kopiach – pliki data/ identyczne.
+- **Pociągi z numerem peronu innego pociągu (25.12.2026)**: rozkład linii ma jeden wiersz na stację, a jego słupek to NAJCZĘSTSZY peron linii w tym kierunku – tablice i strona przystanku pokazywały go przy każdym pociągu (2233 z 71 921 postojów
+  źle, Poznań Główny 347 z 465). `kontrola.py` porównywała same stacje, więc tego nie widziała. Teraz `prof[pi][3]` = {miejsce w kursie: numer peronu}, gdy pociąg staje na innym peronie niż w wierszu; strona: `pidAt(d,pi,j)` (słupek tego
+  kursu), `tids`/`sidT` (kurs z peronami do wyświetlania), `railNum` („peron 4 / 6” na trasie linii – wszystkie perony z wybranego tygodnia). NIE brać peronu z `d.stops[ps[j]]` ani zakładać, że `prof` ma 3 pola; sam inny peron to nie inny
+  rozkład (`planId` go pomija – inaczej powstawałyby dodatkowe kolumny dni). Kontrola porównuje także perony. Test: t/peron.py (dane = plik, „inny peron” 0), t/perony.js (strona).
+- **Linia wspólna dwóch przewoźników (171: ZTM Gdańsk + ZKM Gdynia, 25.12.2026)**: każdy podaje w swoim pliku tylko SWOJE kursy, a build.py pomijał linię w pliku ZKM, bo „jest już u ZTM” – brakowało 27 z 77 kursów w dzień roboczy. Teraz `wspolne.py`
+  dopisuje kursy drugiego przewoźnika do pliku pierwszego (te same słupki po nazwie i numerze, kierunek z kolejności przystanków, tylko dni z pliku pierwszego). ZASADA: linii obecnej w dwóch plikach nie pomijać bez porównania kursów; `pominiete_linie`
+  w data/kontrola.json pokazuje 171 przy ZKM nadal (kontrola liczy ją przy ZTM). Test: `python3 -I t/wspolne.py ztm.zip zkm.zip data` („bad 0”).
+- **Gdynia 700–770: linie zbiorcze – trasa osobno z każdego początku (25.12.2026)**: kursy z 2–21 krańców do jednego celu złożone w jedną listę dawały do 104 wierszy z wcięciami i litery a–s bez znaczenia. Teraz `isFan`/`fanSplit`/`fanOf`: widok linii = lista
+  początków rozwijana do samej trasy (`fanList`), rozkład przystanku = kolumna „Trasa” z wyborem początku (`fanAt`, wybór w `FAN`), mapa = lista początków zamiast liter (`fanMap`, warianty 'fa' i 'f<n>' w `varOfLine`), wydruk – trasa z wybranego początku.
+  Godziny i dane bez zmian (rozkład przystanku dalej ma wszystkie odjazdy). Linie 7xx NIGDY kolorowe (wymaganie użytkownika 26.12.2026; kursy z wielu początków dawały razem częstotliwość ≤ 15 min i kolor 710 i 770) – `f=False` w build.py i w nightTrams na stronie; test: t/kolor7xx.js. Dwa słupki początku pod rząd to ta sama trasa; ten sam początek, inna droga = „(przez …)”. Kategoria (Autobusy / Trolejbusy) z `route_type` pliku ZKM: trolejbusowe 710 i 723, reszta autobusy. Test: t/zbiorcze.js (także LANG_=de), t/mapboth.js (musi mieć `n` > 0).
+- **Ostrawa – gorszy rozkład ze źródła zapasowego (25.12.2026, 22:37)**: serwer DPO chwilowo nie odpowiadał, a `fetch_src` brał plik zapasowy (CIS JŘ) przed zachowaną kopią pliku DPO – na stronę trafił rozkład bez dni świątecznych 28–31.12
+  i z podwójnymi kursami (linia 107: 148 zamiast 75). Teraz `KOPIA_NAJPIERW`: kopia pliku przewoźnika (do 14 dni) przed zapasem. Kontrola pokazywała „0 z 0”, bo w zapasie linia 1 ma numer 915001 (`numer` w kontrola.py) – zgodność z plikiem
+  zapasowym NIE znaczy, że plik jest dobry: nowe źródło zapasowe porównać z plikiem przewoźnika dzień po dniu. 
+  Druga część (22:23): przy kolejnym budowaniu w pamięci była już tylko kopia zapasu, a sam brak znacznika „.zapas” uznawał starą kopię za dobrą. Teraz kopia z pliku przewoźnika ma znacznik `.wlasny`, a gdy takiej nie ma, zostają
+  linie już opublikowane, jeśli pochodzą z pliku przewoźnika i obejmują tydzień (`opublikowane_dobre`); zapas tylko w ostateczności. Przyczyna błędu głównego źródła jest wypisywana w dzienniku także wtedy, gdy zadziała zapas.
+  Test: t/kopia_zrodla.py, t/budowa.py z `--miasta=ost --bez=ost` i dowolnym ost_alt.zip (linie Ostrawy bez zmian).
+- **Tygodnie i kolumny (25.12.2026, wymagania użytkownika)**: (1) każde wejście w linię = bieżący tydzień (`route.wk` w route0) – `WEEK` było wspólne dla wszystkich linii i zostawało z poprzedniej; zostaje tylko przy zmianie przystanku i kierunku tej samej linii;
+  (2) tydzień, którego przewoźnik nie opublikował w całości, nie jest pokazywany (`est` w wkSpan; Gdańsk 4–10.01: plik do piątku) – dni przewidywane widać tylko w bieżącym tygodniu i na liniach 24, 34, 42, 46 MPK Nowy Sącz (decyzja użytkownika);
+  (3) kolumny (dni szczególne) z rozkładu całej trasy POKAZYWANEGO kierunku, nie obu: K7 z Krynicy miała żółtą kolumnę 25–26.12 z tymi samymi godzinami, bo w przeciwną stronę nie jechał jeden pociąg (30657 Tarnów – Muszyna).
+  Test: t/tydzien.js, t/slupki4.js (napisany od nowa – wołał usuniętą funkcję), t/tygdt.js (oba kierunki razem i osobno, „przewidywany” po bieżącym tygodniu = błąd).
+- **Zamknięcie kursu na mapie bez animacji (26.12.2026)**: `runExit` ustawiał dawny widok od razu (`MAP.vb=b.vb`) i usuwał panel, choć otwarcie było animowane (`mapFly`, `.rpIn`). Teraz odwrotność otwarcia dla każdej drogi zamknięcia (puste miejsce, strzałka,
+  cofanie): `runPanelOut` (panel bez id zsuwa się, `.rpOut`), `mapKeepView` + `mapFly` do dawnego widoku, tablica przystanku po dojechaniu; pojazdy od razu z listy zapamiętanej w `VEH.back.list` (wcześniej mapa była pusta do pobrania położeń).
+  Panel ściągnięty palcem – `runExit(false,true)`, mapa zostaje w miejscu. PUŁAPKA: tuż po zmianie układu `mapSvgWH` pamięta dawny rozmiar mapy i applyVB dopasowuje widok do niego (skok skali 7 %) – `mapKeepView` unieważnia pamięć (`_whG++`).
+  Test: t/runzam.js (VP=, S=) – `zmiana1` [1,0], `powrot` 0, `powrot_sk` 1, `zostal` 0.
+- **Odjazdy – za długie kierunki przewijały się każdy w innym momencie (26.12.2026)**: każdy miał własny czas animacji (z długości), a odświeżenie tablicy zaczynało ruch od początku. Teraz `depSlide` (na końcu depLayout), wymaganie użytkownika:
+  jedno tempo (px/s) dla wszystkich, przesunięcie = min(przesunięcie najdłuższego, własny koniec) – krótszy czeka na końcu, aż najdłuższy cofnie się do tego samego miejsca, dalej wracają razem. NIE wspólny czas z różnym tempem (pierwsza wersja –
+  odrzucona). Miejsce ruchu zachowane w `DEP.mq` przy odświeżeniu, zmianie odjazdów i rozmiaru; od nowa tylko przy innym przystanku. Test: t/kierunki.js (`odchył`, `tempo`, `skok` ≈ 0; V=1 – położenia w px).
+- **Ruch na stronie – jedne zasady (26.12.2026)** (blok CSS „RUCH – jedne zasady dla całej strony”, funkcje przed `route()`; zastępuje wcześniejsze uwagi o `pgIn`, `fdIn` i czasach przejść): wejście 0,16–0,28 s, wyjście 0,11–0,13 s, tylko `opacity`/`translate`/
+  `transform`; element znikający nie przyjmuje dotknięć (`pointer-events:none`). Nowe elementy tylko tymi drogami: zmiana sekcji albo strony – `vtRun(fn,{ok,cap})` (poprzedni obraz stoi, aż nowy widok jest gotowy; z innej sekcji do Rozkładów – `ttGo`), widok mapy –
+  `mapGo` (nigdy `MAP.vb=…;applyVB()` po dotknięciu), element usuwany – `moLeave`, okno dodane do `<body>` – samo schodzi przez `#moOut`, element z `hidden` – `transition:display … allow-discrete`, treść podmieniona w miejscu – `moSwap`.
+  Przyczyny usterek, które z tego wynikły: (1) biały ekran ~180 ms przy powrocie do Rozkładów (`ovl` zdejmowane z opóźnieniem) i zgubione przewinięcie listy – `ttShow`, `TT_SC`, `PG_SC`; (2) dwa przenikania naraz (sekcja + strona); (3) okna i menu znikały bez animacji;
+  (4) w trakcie przejścia przeglądarka kieruje dotknięcia w `<html>` – drugi szybko dotknięty przycisk paska nie działał (nasłuch `click` przy `vtRun`); (5) menu ⋮ z `translate` przy zamykaniu zmieniało układ odniesienia panelu ustawień (`fixed` w środku) i panel się kurczył;
+  (6) po wyprostowaniu obróconej mapy zapamiętany rozmiar był jeszcze dawny – „cały widok” o 24 % za szeroki (`_whG++` w setMapRot); (7) śledzony pojazd – mapa co 5 s przeskakiwała, teraz sunie z nim.
+  `fitSig` (pasek górny) nie może zależeć od klas ruchu (`vtNav`, `toMap`, `navGo`, `ovl`). NetworkMaker: te same czasy, `nmOut` (kopia zamykanego okna `.nmGone`; dla kodu okno znika od razu).
+  Test: t/klatki.js + t/klatki.py (klatki ~30 przejść na arkuszach – OBEJRZEĆ), t/ruch.js (VP=, RM=1 – ograniczenie ruchu), t/nm/ruch.js, t/audyt/plynnosc.js (osobno).
+- **Zmiana miasta = strona od początku (wymaganie 26.12.2026)**: wybór w menu miast (`cityPick`) zamyka okna i sekcje, otwiera Rozkłady i zwija całą historię (`navReset`; strzałka przy logo nieaktywna). Wyjątek – „Tak” w komunikacie Odjazdów o innym mieście: zostają Odjazdy, historia też wyzerowana
+  (`setCity`; tak samo ustawienia Odjazdów i automatyczne dopasowanie). To samo miasto wybrane jeszcze raz – tylko zamknięcie okna. PUŁAPKI: okno wyboru miasta ma własny krok historii – cofnięty osobno wracał do adresu linii poprzedniego miasta (`OVL.quiet`, jedno wspólne zwinięcie);
+  `NAV_UNW_H` pomija tylko zmianę adresu z tego zwijania (jako zwykły znacznik połykał pierwsze przejście do linii); `railGo('tt')` nie dopisuje kroku dla adresu sekcji. Test: t/miastohist.js (S=, VP=) – `bad 0`.
+- **Lista przystanków śledzonego pojazdu (wymaganie 26.12.2026)**: najwyżej JEDEN miniony przystanek, lista zaczyna się od niego, a rozwinięcie panelu odsłania kolejne. Wcześniejsze wiersze są w liście ukryte (`hidden`) – nie usuwać, od nich zależy miejsce przystanków objazdu (`dtRun`). Przewinięta lista: po minięciu
+  przystanku ten sam wiersz zostaje w tym samym miejscu – położenia liczyć względem listy (`offsetTop` względem `ul`), bo uchwyt panelu (`.shGrab`) wraca do panelu dopiero po chwili. Kurs po czasie = ostatni przystanek, nie cała trasa od początku. Dotknięty przystanek – przelot i koniec śledzenia. Test: t/trasa.js (VP=).
+- **Rozkłady – bez nagłówka „Rozkłady jazdy w …”** (wymaganie 26.12.2026): lista linii zaczyna się od pierwszej sekcji (`#board:first-child>.section.first` bez górnego odstępu), nazwa miasta tylko przy logo; dla czytników ekranu `aria-label` na `#board`
+  (z niego korzysta też t/miastohist.js). Nie przywracać tytułu. Test: t/cobtn.js, t/miastohist.js.
+- **Strzałka kierunku przy położeniu działała wolno (26.12.2026, przyczyny)**: (1) `transition:transform .15s` zaczynana od nowa przy każdym odczycie kompasu (60/s) – strzałka stale ~170 ms za telefonem; (2) zmiany < 2° pomijane – ruch skokami;
+  (3) dwa wzory na kierunek z granicą 60° pochylenia – skok o ponad 20°, gdy telefon był też przechylony w bok. Teraz `meTurn` (klatki, wygładzanie zależne od wielkości ruchu: 25–160 ms) i jeden wzór w `meOri` z płynnym przejściem płasko → pionowo.
+  ZASADA: wartości przychodzącej z czujnika nie animować przez `transition` w CSS. Test: t/kompas.js (`opozn_ms` ≲ 40, `ustal_ms` < 100, `drzenie` < 1, `przechyl` < 2; CPU=4), t/heading.js.
