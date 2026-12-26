@@ -16,4 +16,8 @@ for(const w of [1300,390]){const p=await pg('gda','2026-12-26T14:50',w),i=await 
  chk(w+' błędy',!p.er.length,p.er);await p.context().close()}
 {const p=await pg('gda','2026-12-28T10:00'),i=await id(p,'11'),s=await go(p,`#t${i}-0-0`);chk('linia 11 w poniedziałek',!s.kom&&s.kol.includes('Dni robocze')&&s.nx===1,s);chk('błędy',!p.er.length,p.er)}
 {const p=await pg('gda','2026-12-26T14:50');const s=await p.evaluate(async()=>{const o={},f=n=>IDX.routes.find(r=>r.n===n&&inCity(r)).id;const A=await loadRoute(f('11')),B=await loadRoute(f('6'));o.oba=DK([A.dirs[0],B.dirs[0]]);return o});chk('łączenie 11+6 – kolumny weekendu',s.oba.every(k=>!/^w/.test(k)),s)}
+/* połączone linie: komunikat tylko, gdy wszystkie spełniają kryterium */
+for(const w of [1300,390]){const p=await pg('gda','2026-12-26T14:50',w);for(const [k,want] of [['4_11',1],['4_7_11',1],['6_11',0],['4_6_11',0],['113_11',0],['166_4',0]]){const n=await p.evaluate(k=>buildCombo(k).then(C=>C.dirs.length&&C.dirs[0].common.length).catch(()=>0),k);if(!n){console.log('  ',k,'brak wspólnych');continue}
+  const s=await go(p,`#k${k}-0-1`);chk(w+' łączenie '+k,want?/^Linie nie kursują w dniach 26\.12 – 27\.12\.2026\. Najbliższy kurs w dniu 28\.12\.2026\.$/.test(s.kom)&&s.kol.join()==='Dni robocze'&&s.n>20:!s.kom,s);if(k==='4_11'){await p.screenshot({path:`/tmp/t/robk_${w}.png`});await p.click('.noRunGo');await p.waitForTimeout(900);const q=await st(p);chk(w+' klik daty',q.tyg==='28.12 – 03.01'&&!q.kom&&q.n>20,q);await go(p,'#')}}
+ chk(w+' błędy',!p.er.length,p.er);await p.context().close()}
 console.log('bad',bad);await b.close()})()
