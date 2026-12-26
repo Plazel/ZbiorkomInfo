@@ -1255,3 +1255,6 @@
   koniec linii musi trafić w belkę także tuż za zakrętem, inaczej zostaje poprzedni znak (`zle`). Sprawdzone i odrzucone: droższe zakręty (nie zmniejszają falowania), kilka układów od nowa i wybór najlepszego (zysk w granicach przypadku).
   Średnio w 9 sieciach: przecięcia obok wspólnego przystanku 4,2 → 0,4, fale na linię 4,6 → 3,6, skręt 13,0 → 10,9; nałożeń nie przybyło, liczenie dłuższe o ok. 2–4 s. Znane ograniczenie: przy ok. 20 liniach w jednym węźle znak bywa trójramienny.
   Test: t/nm/fale.js (`obok` ≤ 1 w zwykłej sieci, `końce` 0; HTML=stara wersja), potem petle.js, schmiar.js (gdy `wstecz` > 0 – porównać ze starą wersją i obejrzeć miejsce: V=1), schbrzeg.js.
+- **Linia tylko na dni robocze otwarta w weekend (wymaganie 26.12.2026)**: zamiast „Linia nie kursuje w dniach…” sama kolumna „Dni robocze”. W tygodniu zostają tylko dni od dziś, a minione nie są już w danych, więc kolumna pochodzi z najbliższego
+  zwykłego dnia roboczego (`wkNext` w wkCols, znacznik `nw`; klucz ma datę spoza wybranego tygodnia). Komunikat zostaje, gdy linia jeździ też w zwykłe soboty albo niedziele (166, 113 – nie jeżdżą tylko 26–27.12) albo w najbliższy dzień roboczy
+  nie kursuje (zawieszona). Test: t/robocze.js, t/tygdt.js w sobotę (T=2026-12-26T14:20, wypis `robocze`, `bad` 0).

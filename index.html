@@ -2843,7 +2843,14 @@ function wkCols(ds){ds=ds.filter(d=>d&&d.stops);const P=wkSpan(ds);if(!P||!ds.le
       if(plainDay(x)==='h'){const v=dAdd(x,-dOf(x).getDay()||-7),I=y=>ds.map(d=>planId(planAt(d,y,'h'))).join();if(v>=P.a&&I(v)!==I(x)){u=dAdd(x,-1);break}}}g.until=u});
   /* (kolumna z samych dni przewidywanych: ramka z ostatnim dniem opublikowanym przez przewoźnika) */
   if(dtq){const est=x=>ds.some(d=>d._d.est.has(x));G.forEach(g=>{if(!g.dates.every(est))return;let l=null;for(let x=dAdd(g.dates[0],-1);x>=ds[0]._d.a;x=dAdd(x,-1))if(!est(x)){l=x;break}g.est=l||'-'})}
+  if(dtq){const N=wkNext(ds,P,dtq,D);if(N)return N}
   const R={w:0,f:1,p:2,x:3,s:4,h:5};return G.sort((a,b)=>R[a.t]-R[b.t]||(a.dates[0]<b.dates[0]?-1:1))}
+/* (26.12.2026) Linia kursująca tylko w dni robocze, a w tygodniu zostały już same dni wolne: zamiast „Linia nie kursuje…” kolumna dni roboczych z najbliższego
+   zwykłego dnia roboczego (nw – kolumna spoza wybranego tygodnia). Gdy tego dnia linia nie jeździ (zawieszona na święta, ferie) – zostaje komunikat. */
+function wkNext(ds,P,q,D){if(!D.length||D.some(x=>plainDay(x)==='w'))return null;const on=x=>!/^[0,]*$/.test(q.I.get(x)||'');let x=null;
+  for(const [y,v] of q.R){if(plainDay(y)!=='w'){if(on(y))return null}else if(!x&&!v.sp&&y>D[D.length-1]&&y<=P.b)x=y}
+  if(!x||!on(x))return null;const i=P.L.indexOf(monOf(x)),w=WEEK;if(i<0||i===P.i)return null;let G;WEEK=i;try{G=wkCols(ds)}finally{WEEK=w}
+  G=G.filter(g=>g.dates.includes(x)||g.t==='p'&&!/^[0,]*$/.test(g.id));G.forEach(g=>g.nw=true);return G.length?G:null}
 const DK=ds=>wkCols(ds).map(g=>g.k);
 const grpOf=(k,deps)=>deps&&deps._xm&&deps._xm[k]||{t:k[0],dates:[k.slice(1)]};
 /* daty kolumny: „28.12 – 31.12”, „04.01, 05.01” */
@@ -3111,7 +3118,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798250504;
+const APP_BUILD=1798293368;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3555,7 +3562,7 @@ function noteP(ops){const u=[...new Set(ops)].filter(Boolean),seen=new Set(),out
 /* (szukane dopiero po wybranym tygodniu i dla tego przystanku; kierunek kursuje, tylko nie stąd – „Brak odjazdów w tym kierunku”) */
 function noRunMsg(L,d,si){const W=IDX.weeks||[];if(!W.length)return '';const P=wkSpan(L.dirs),from=P.L[P.i]>P.a?P.L[P.i]:P.a,f=ds=>ds.slice(6)+'.'+ds.slice(4,6)+'.'+ds.slice(0,4);
   let nx=null;for(let x=dOf(from),end=dOf(W[W.length-1].to);x<=end&&!nx;x.setDate(x.getDate()+1)){const ds=x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');if(ds<=dAdd(P.L[P.i],6)||ds>P.b)continue;if(depsTw(d,si,plainDay(ds)+ds).length)nx=ds}
-  const act=wkCols(L.dirs).some(g=>tripsOf(d,g.k).length),to=dAdd(P.L[P.i],6)<P.b?dAdd(P.L[P.i],6):P.b;
+  const act=wkCols(L.dirs).some(g=>!g.nw&&tripsOf(d,g.k).length),to=dAdd(P.L[P.i],6)<P.b?dAdd(P.L[P.i],6):P.b;
   return `<div class="noRun"><p>${act?esc(trS('Brak odjazdów w tym kierunku w te dni.')):`${esc(trS(from===to?'Linia nie kursuje w dniu':'Linia nie kursuje w dniach'))} ${from===to?f(from):dm(from)+' – '+f(to)}.`}${nx?` ${esc(trS('Najbliższy kurs w dniu'))} <button type="button" class="noRunGo" data-gods="${nx}">${f(nx)}</button>.`:''}</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.noRunGo');if(!b)return;const P=wkSpan(PER_LS.flatMap(L=>L&&L.dirs||[])),i=P?P.L.indexOf(monOf(b.dataset.gods)):-1;if(i<0)return;WEEK=i;route().then(()=>moSwap(document.getElementById('grid')||document.getElementById('dirs')))});
 function emptyMsg(day,ops,running,deps){const ds=weekDate(day),nr=running?'Brak odjazdów w tym kierunku':'Linia nie kursuje';
