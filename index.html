@@ -1857,6 +1857,11 @@ html.gdOn header.top #gdLocTop:not([hidden]){display:inline-grid}.gdTop #gdLoc{d
 /* (wsuwanie panelu śledzenia, gdy pojazd dotknięto na mapie) */
 @keyframes rpInM{from{transform:translateY(calc(100% + 16px))}}@keyframes rpInD{from{opacity:0;transform:translateX(-24px)}}
 .runPanel.rpIn{animation:rpInD .35s cubic-bezier(.2,.8,.2,1)}
+/* (zamknięcie kursu – ten sam ruch w drugą stronę; miejsce i wielkość w stylu elementu, runPanelOut) */
+@keyframes rpOutM{to{transform:translateY(calc(100% + 16px))}}@keyframes rpOutD{to{opacity:0;transform:translateX(-24px)}}
+.runPanel.rpOut{position:absolute;right:auto;bottom:auto;max-height:none;box-sizing:border-box;box-shadow:none;border-width:0 1px 0 0;z-index:8;pointer-events:none;animation:rpOutD .32s cubic-bezier(.4,0,.6,1) forwards}
+.runPanel.rpOut .mpX{display:none}
+@media (max-width:760px){.runPanel.rpOut{border-width:1px 0 0;animation-name:rpOutM}}
 @media (prefers-reduced-motion:reduce){.runPanel.rpIn{animation:none}}
 @media (max-width:760px){
   .runPanel.rpIn{animation-name:rpInM}.mapModal.run .runPanel{height:42%}.runPanel .rpNone{flex:1;justify-content:center}
@@ -3086,7 +3091,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798240425;
+const APP_BUILD=1798244080;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -7676,7 +7681,7 @@ async function vehOpen(it,e){let d=await vehRun(it);
   /* (dotknięty pojazd nie znika razem z warstwą pojazdów – przy wygaszaniu warstwy (.3 s) i wczytywaniu kursu był półprzezroczysty, „podświetlony”
      jak pod kursorem; zostaje w pełni widoczny, dopóki nie pojawi się pojazd śledzony) */
   {const e=VEH.dom&&VEH.dom.get(String(it.v.id)),svg=document.getElementById('mapSvg');if(e&&svg){document.getElementById('mapVehKeep')?.remove();const kg=document.createElementNS('http://www.w3.org/2000/svg','g');kg.id='mapVehKeep';kg.style.pointerEvents='none';kg.appendChild(e.g);svg.appendChild(kg);VEH.dom.delete(String(it.v.id));setTimeout(()=>kg.remove(),4000)}}
-  VEH.back={hl:[...MAP.hl],vb:Object.assign({},MAP.vb)};vehMode(false,true);document.getElementById('mapModal').classList.remove('vehs');await openRunOnMap(d,[]);runHistPush();{const g=document.getElementById('mapGuide');if(g)g.hidden=!RUN.d||!!RUN.d.noRoute}backTopUpd()}
+  VEH.back={hl:[...MAP.hl],vb:Object.assign({},MAP.vb),list:VEH.list,t:Date.now(),id:String(it.v.id)};vehMode(false,true);document.getElementById('mapModal').classList.remove('vehs');await openRunOnMap(d,[]);runHistPush();{const g=document.getElementById('mapGuide');if(g)g.hidden=!RUN.d||!!RUN.d.noRoute}backTopUpd()}
 // how old the vehicle's position is (from the time the vehicle sent it)
 function runAge(){const el=document.getElementById('rpAge');if(!el)return;if(!RUN.fixT){el.textContent='';return}
   const s=Math.max(0,Math.round((Date.now()-RUN.fixT)/1000));el.textContent=s<60?s+' s':Math.floor(s/60)+' min';el.title=trS('Czas od ostatniej pozycji pojazdu');el.classList.toggle('old',s>=60)}
@@ -7685,9 +7690,21 @@ function runTitle(d,lab,cls){const h=document.getElementById('mapTitle');if(!h)r
 function runVehHtml(d){const a=[];if(d.vlabel)a.push(`${esc(trS('Pojazd'))} <b>${esc(d.vlabel)}</b>`);if(d.brig)a.push(`${esc(trS('Brygada'))} <b>${esc(d.brig)}</b>`);
   if(d.dayLab)a.push(esc(d.dayLab));return `<span class="rpV">${a.length?a.join(' · ')+(d.vmodel?'<small class="rpM">'+esc(d.vmodel)+'</small>':''):`<small>${esc(trS('Brak danych o pojeździe'))}</small>`}</span>`}
 // the run window's ×: back to the page the run was opened from (the guide, the departures, a stop), not to the full map
-function runExit(fromPop){if(!fromPop&&runVehBack()&&history.state&&history.state.runV){RUNV.skip++;history.back()}if(RUN.fromMap){const b=RUN.fromMap;closeRun();   // back to the stop and its board, where the run was chosen
-    if(b&&b.vb){MAP.vb=b.vb;applyVB();renderLabels()}if(b&&b.pop)setTimeout(()=>reopenStopPop(b.pop),60);return}if(VEH.back){const b=VEH.back;VEH.back=false;closeRun();   // back to the live vehicles as they were: the lines chosen before (none: no line marked), the same place
-    MAP.hl=new Set(b.hl||[]);Object.keys(MAP.varOf).forEach(id=>{if(!MAP.hl.has(id))delete MAP.varOf[id]});if(b.vb){MAP.vb=b.vb;applyVB()}applyHL();vehMode(true);return}const st=history.state||{};if(st.ov==='map'&&history.length>1){history.back();return}closeRun();closeMap()}
+/* powrót do mapy = odwrotność otwarcia kursu: panel trasy zsuwa się, a widok płynnie wraca (mapFly) tam, gdzie był przed dotknięciem pojazdu.
+   keep – panel ściągnięty palcem: mapa zostaje w miejscu */
+function runExit(fromPop,keep){if(!fromPop&&runVehBack()&&history.state&&history.state.runV){RUNV.skip++;history.back()}
+  const back=b=>{cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;const r0=document.getElementById('mapSvg').getBoundingClientRect();runPanelOut();closeRun();return ()=>{mapKeepView(r0);const end=()=>{if(b.pop&&MAP.open&&!RUN.d)reopenStopPop(b.pop)};
+    if(b.vb&&!keep&&!vehRM())mapFly(b.vb,0,end);else{if(b.vb&&!keep)MAP.vb=b.vb;applyVB();renderLabels();setTimeout(end,60)}}};
+  if(RUN.fromMap){back(RUN.fromMap)();return}   // back to the stop and its board, where the run was chosen
+  if(VEH.back){const b=VEH.back,d=RUN.d,ps=RUN.pos;VEH.back=false;const go=back(b);   // back to the live vehicles as they were: the lines chosen before (none: no line marked), the same place
+    /* (pojazdy widoczne od pierwszej klatki, nie dopiero po pobraniu nowych położeń; dotknięty pojazd – tam, gdzie był śledzony) */
+    if(b.list&&Date.now()-b.t<18e4){VEH.list=b.list;const it=d&&b.list.find(x=>String(x.v.id)===b.id);if(it&&ps&&ps.xy){it.v.lat=-ps.xy[1]/1000;it.v.lon=ps.xy[0]/(Math.cos(54.45*Math.PI/180)*1000);it.an=null;if(ps.ang!=null)it.ang=ps.ang}}
+    MAP.hl=new Set(b.hl||[]);Object.keys(MAP.varOf).forEach(id=>{if(!MAP.hl.has(id))delete MAP.varOf[id]});applyHL();vehMode(true);go();return}
+  const st=history.state||{};if(st.ov==='map'&&history.length>1){history.back();return}closeRun();closeMap()}
+/* (panel trasy zostaje na czas zsuwania jako sam obraz – bez id, więc reszta strony już go nie widzi) */
+function runPanelOut(){const p=document.getElementById('runPanel');if(!p||vehRM())return;const a=p.getBoundingClientRect(),m=p.parentElement.getBoundingClientRect(),l=p.querySelector('.rpList'),t=l?l.scrollTop:0;
+  p.removeAttribute('id');p.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));p.classList.remove('rpIn');p.classList.add('rpOut');p.setAttribute('aria-hidden','true');
+  p.style.cssText=`left:${a.left-m.left}px;top:${a.top-m.top}px;width:${a.width}px;height:${a.height}px`;if(l)l.scrollTop=t;setTimeout(()=>p.remove(),340)}
 /* (klasy zamiast reguł `html:has(#mapModal.run)` i `#mapModal:has(#mapPop)` – przez nie przeglądarka przeliczała styl całej strony po każdym
    kafelku, symbolu i nazwie dodanych do mapy, także w trakcie przybliżania) */
 function mapRunCls(on){document.getElementById('mapModal').classList.toggle('run',on);document.documentElement.classList.toggle('mapRun',on)}
@@ -7835,13 +7852,14 @@ function meBtnMode(){const b=document.getElementById('mapMeBtn');if(!b)return;co
   if(b.dataset.m!==(run?'v':'me')){b.dataset.m=run?'v':'me';b.innerHTML=run?VEH_IC:ME_IC}b.title=t;b.setAttribute('aria-label',t);b.classList.toggle('follow',run&&!!RUN.follow);if(run)b.setAttribute('aria-pressed',RUN.follow?'true':'false');else b.removeAttribute('aria-pressed')}
 // the map area changed its size or place (a panel appeared, the list hid): the view moved so that the map stays where it was on screen
 function mapKeepView(r0){const svg=document.getElementById('mapSvg'),r1=svg.getBoundingClientRect(),v=MAP.vb;if(!r0||!r0.width||!r1.width||!v)return;
+  _whG++;   /* (rozmiar mapy zmienił się przed chwilą – zapamiętany jest jeszcze dawny i applyVB dopasowałby do niego widok: szarpnięcie w pierwszej klatce) */
   const k=Math.max(v.w/r0.width,v.h/r0.height),ox=(r0.width-v.w/k)/2,oy=(r0.height-v.h/k)/2;
   MAP.vb={x:v.x+(r1.left-r0.left-ox)*k,y:v.y+(r1.top-r0.top-oy)*k,w:r1.width*k,h:r1.height*k};applyVB()}
 // a smooth move of the view to T: a scale about the one point that stays in place (so nothing slides out of the picture on the way),
 // drawn like a zoom with the fingers (previewVB), the full drawing at the end; a touch or the wheel stops it
 function mapFly(T,ms,done){cancelAnimationFrame(MAP.flyRaf);const S={...MAP.vb},k=T.w/S.w,t0=performance.now();ms=ms||Math.min(1000,450+110*Math.abs(Math.log2(k||1)));
   const lin=Math.abs(1-k)<1e-3,P=lin?null:{x:(T.x-S.x*k)/(1-k),y:(T.y-S.y*k)/(1-k)};
-  const ease=f=>f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2,stop=()=>{if(MAP.flyRaf){cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;applyVB();renderLabels()}};
+  const ease=f=>f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2,stop=()=>{if(MAP.flyRaf){cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;applyVB();renderLabels();if(done)done()}};
   const A=document.querySelector('.mapArea');if(A&&!A._flyStop){A._flyStop=1;['pointerdown','wheel'].forEach(ev=>A.addEventListener(ev,()=>{if(MAP.flyRaf)stop()},{passive:true,capture:true}))}
   const step=now=>{const f=Math.min(1,(now-t0)/ms),e=ease(f);
     if(lin)MAP.vb={x:S.x+(T.x-S.x)*e,y:S.y+(T.y-S.y)*e,w:S.w+(T.w-S.w)*e,h:S.h+(T.h-S.h)*e};
@@ -14934,7 +14952,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&JP.open&&!e.target.
     // (lista linii: zawsze u dołu, zwinięta do paska „Linie”; rozwijana przeciągnięciem albo dotknięciem paska)
     sheet(L,{snaps:[.45,.92],peek:40,label:'Linie',onH:up=>{mm.classList.toggle('mlOpen',up);mm.classList.toggle('mlUp',up)}});
 
-    const look=()=>{const rp=document.getElementById('runPanel');if(rp)sheet(rp,{snaps:[.25,.42,.92],head:'.rpH',close:()=>{rp.style.height='';const vb=MAP.vb&&{...MAP.vb};try{if(typeof runExit==='function')runExit();else closeRun()}catch(e){closeRun()}setTimeout(()=>{if(vb&&MAP.open&&!RUN.d){MAP.vb=vb;applyVB();renderLabels()}},80)}   /* (powrót jak strzałką – do pojazdów albo tablicy przystanku – ale mapa zostaje w miejscu) */});   /* (panel pojazdu ściągnięty na dół: pojazd odznaczony, jak tablica przystanku) */
+    const look=()=>{const rp=document.getElementById('runPanel');if(rp)sheet(rp,{snaps:[.25,.42,.92],head:'.rpH',close:()=>{try{runExit(false,true)}catch(e){closeRun()}}   /* (powrót jak strzałką – do pojazdów albo tablicy przystanku – ale mapa zostaje w miejscu) */});   /* (panel pojazdu ściągnięty na dół: pojazd odznaczony, jak tablica przystanku) */
       const mp=document.getElementById('mapPop');if(mp)sheet(mp,{snaps:[.3,.45,.92],head:'.mpH',close:()=>closeStopPop()})};
     const mb=mm.querySelector('.mapBody'),ma=mm.querySelector('.mapArea');[mb,ma].forEach(x=>x&&new MutationObserver(look).observe(x,{childList:true}))};
   if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init)})();

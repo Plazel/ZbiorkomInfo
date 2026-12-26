@@ -1186,3 +1186,7 @@
   (2) tydzień, którego przewoźnik nie opublikował w całości, nie jest pokazywany (`est` w wkSpan; Gdańsk 4–10.01: plik do piątku) – dni przewidywane widać tylko w bieżącym tygodniu i na liniach 24, 34, 42, 46 MPK Nowy Sącz (decyzja użytkownika);
   (3) kolumny (dni szczególne) z rozkładu całej trasy POKAZYWANEGO kierunku, nie obu: K7 z Krynicy miała żółtą kolumnę 25–26.12 z tymi samymi godzinami, bo w przeciwną stronę nie jechał jeden pociąg (30657 Tarnów – Muszyna).
   Test: t/tydzien.js, t/slupki4.js (napisany od nowa – wołał usuniętą funkcję), t/tygdt.js (oba kierunki razem i osobno, „przewidywany” po bieżącym tygodniu = błąd).
+- **Zamknięcie kursu na mapie bez animacji (26.12.2026)**: `runExit` ustawiał dawny widok od razu (`MAP.vb=b.vb`) i usuwał panel, choć otwarcie było animowane (`mapFly`, `.rpIn`). Teraz odwrotność otwarcia dla każdej drogi zamknięcia (puste miejsce, strzałka,
+  cofanie): `runPanelOut` (panel bez id zsuwa się, `.rpOut`), `mapKeepView` + `mapFly` do dawnego widoku, tablica przystanku po dojechaniu; pojazdy od razu z listy zapamiętanej w `VEH.back.list` (wcześniej mapa była pusta do pobrania położeń).
+  Panel ściągnięty palcem – `runExit(false,true)`, mapa zostaje w miejscu. PUŁAPKA: tuż po zmianie układu `mapSvgWH` pamięta dawny rozmiar mapy i applyVB dopasowuje widok do niego (skok skali 7 %) – `mapKeepView` unieważnia pamięć (`_whG++`).
+  Test: t/runzam.js (VP=, S=) – `zmiana1` [1,0], `powrot` 0, `powrot_sk` 1, `zostal` 0.
