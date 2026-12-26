@@ -246,7 +246,7 @@ def merge_waw(folder, zp, after):
         w = csv.DictWriter(f, hdr); w.writeheader(); w.writerows(r for r in cd if r['date'] <= after)
     nz = lambda t: re.sub(r'[^0-9a-ząćęłńóśźż]', '', t.lower())
     for r in csv.DictReader(open(os.path.join(folder, 'stops.txt'), encoding='utf-8-sig')):
-        if (r.get('location_type') or '0') == '0': old.setdefault(nz(r['stop_name']), r['stop_id'])
+        if (r.get('location_type') or '0') == '0': old.setdefault(nz(r['stop_name']), []).append((r['stop_id'], float(r['stop_lat'] or 0), float(r['stop_lon'] or 0)))
     keep_r = {r['route_id']: r for r in rows('routes.txt') if r['route_type'] in ('0', '1', '3', '11')}
     have = {r['route_short_name']: r['route_id'] for r in csv.DictReader(open(os.path.join(folder, 'routes.txt'), encoding='utf-8-sig'))}
     rid = {k: have.get(r['route_short_name'], 'm_' + k) for k, r in keep_r.items()}
@@ -258,7 +258,11 @@ def merge_waw(folder, zp, after):
     st = {r['stop_id']: r for r in rows('stops.txt')}; sid = {}; new = []
     def stop(i):
         if i not in sid:
-            r = st[i]; full = (r['stop_name'] + ' ' + (r.get('stop_code') or '')).strip(); sid[i] = old.get(nz(full)) or 'm_' + i
+            # (ta sama nazwa i numer bywają w dwóch miejscowościach – „Wspólna 01”, „Marysin 01”, „Solec 01”… – słupek najbliższy, nie pierwszy z brzegu:
+            #  linie 115, 173, L28 jechały od 2.01.2027 przez przystanki 11–27 km dalej; bez słupka do 1 km – osobny przystanek)
+            r = st[i]; full = (r['stop_name'] + ' ' + (r.get('stop_code') or '')).strip(); la, lo = float(r['stop_lat'] or 0), float(r['stop_lon'] or 0)
+            q = min(((math.hypot((a - la) * 111320, (b - lo) * 68200), k) for k, a, b in old.get(nz(full), ())), default=(9e9, ''))
+            sid[i] = q[1] if q[0] < 1000 else 'm_' + i
             if sid[i] == 'm_' + i: new.append(dict(r, stop_id=sid[i], stop_name=full, parent_station='', location_type='0'))
         return sid[i]
     # kierunki: drugi plik numeruje je inaczej (M1, M2, 126 – odwrotnie), a metra (kolej) orient_dirs nie poprawia – kierunek z par kolejnych przystanków
@@ -649,34 +653,120 @@ def rail_city(name):
 
 # ---------------- street courses for lines whose feed has no shapes ----------------
 KM_SHAPES, KM_KEY = {}, {}
-def street_shapes(groups, label, trams=()):
+_POL = None; ZLE_POL = []   # (błędne położenia bez wpisu w reczne/polozenia.json – do uwag kontroli)
+def popraw_polozenia(groups):
+    """Przystanek, którego położenie w pliku jest niemożliwe (Ostrawa 5: Horní Lhota i Dolní Lhota 75 km dalej, we wsiach o tej samej nazwie – trasa jechała
+    tam i z powrotem): kursy musiałyby tam jechać ponad 130 km/h. Położenie z reczne/polozenia.json, a bez wpisu – między sąsiednimi przystankami według czasu
+    jazdy. Tylko przystanki, które w żadnym kursie nie pasują do sąsiadów; godziny i kolejność bez zmian."""
+    global _POL
+    ok, bad = set(), {}; seen = set()
+    for tl in groups.values():
+        for it in tl:
+            rows = [x for x in it[3] if x[0] in STOPS]; ids = tuple(x[0] for x in rows)
+            if len(ids) < 3 or ids in seen: continue
+            def far(i, j):   # (i < j – przejazd między nimi niemożliwy w czasie z rozkładu)
+                a, b = STOPS[ids[i]], STOPS[ids[j]]; km = math.hypot((a[2] - b[2]) * 111.32, (a[3] - b[3]) * 111.32 * math.cos(math.radians(a[2])))
+                return km > 5 and a[2] and b[2] and km / (max(0, rows[j][1] - rows[i][1]) + 1) * 60 > 130
+            seen.add(ids); bl = [[0]]
+            for i in range(1, len(ids)):
+                if far(i - 1, i): bl.append([i])
+                else: bl[-1].append(i)
+            # (najdłuższy ciąg i wszystkie, które do niego pasują – przystanek z dobrym położeniem między dwoma błędnymi)
+            m = list(max(bl, key=len)); z = bl.index(m)
+            for q in bl[z + 1:]:
+                if not far(m[-1], q[0]): m += q
+            for q in bl[:z][::-1]:
+                if not far(q[-1], m[0]): m = q + m
+            ok |= {ids[i] for i in m}
+            for q in bl:
+                if q[0] in m: continue
+                p, n = max((i for i in m if i < q[0]), default=None), min((i for i in m if i > q[-1]), default=None)
+                for i in q:
+                    if p is not None and n is not None and ids[i] not in bad: bad[ids[i]] = (ids[p], ids[n], (rows[i][1] - rows[p][1]) / max(1, rows[n][1] - rows[p][1]))
+    out = []
+    for x, (p, n, t) in bad.items():
+        if x in ok: continue
+        if _POL is None: _POL = json.load(open(os.path.join(HERE, 'reczne', 'polozenia.json'), encoding='utf-8')) if os.path.exists(os.path.join(HERE, 'reczne', 'polozenia.json')) else {}
+        a, b, v = STOPS[p], STOPS[n], STOPS[x]; q = (_POL.get(v[4]) or {}).get(v[0])
+        if not q: q = [a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t]; ZLE_POL.append('%s (%s)' % (v[0], v[4]))
+        out.append('%s (%.0f km)' % (v[0], math.hypot((v[2] - q[0]) * 111.32, (v[3] - q[1]) * 111.32 * math.cos(math.radians(q[0]))))); v[2], v[3] = round(q[0], 5), round(q[1], 5)
+    if out: print('błędne położenia przystanków w pliku – poprawione:', ', '.join(sorted(out)))
+
+
+def bez_zjazdu(P, N, stop, lim):
+    """dwa kolejne odcinki trasy liczone są osobno: przystanek stojący przy trasie bywał celem na ślepej albo równoległej drodze – kurs „zjeżdżał” do niego i wracał
+    tą samą drogą. Zjazd obcięty, gdy przystanek jest najwyżej `lim` metrów od trasy bez zjazdu; dalszy to prawdziwy podjazd (szpital, pętla) – zostaje."""
+    k = math.cos(math.radians(stop[0])) * 111320; X = lambda p: (p[1] * k, p[0] * 111320)
+    A, B = [X(p) for p in P][::-1], [X(p) for p in N]
+    def cum(Q):
+        c = [0.0]
+        for a, b in zip(Q, Q[1:]): c.append(c[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        return c
+    ca, cb = cum(A), cum(B)
+    def at(Q, c, d):
+        i = 1
+        while i < len(Q) - 1 and c[i] < d: i += 1
+        t = (d - c[i - 1]) / ((c[i] - c[i - 1]) or 1); t = max(0, min(1, t))
+        return (Q[i - 1][0] + (Q[i][0] - Q[i - 1][0]) * t, Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * t), i
+    end = min(ca[-1], cb[-1]) - 30; d = 0
+    while d + 5 <= end:
+        (u, _), (w, _) = at(A, ca, d + 5), at(B, cb, d + 5)
+        if math.hypot(u[0] - w[0], u[1] - w[1]) > 10: break
+        d += 5
+    if d < 20: return P, N
+    (u, i), (w, j) = at(A, ca, d), at(B, cb, d); A2, B2 = [u] + A[i:], [w] + B[j:]; q = X(stop)
+    def seg(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]; l = dx * dx + dy * dy; t = max(0, min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l)) if l else 0
+        return math.hypot(a[0] + t * dx - q[0], a[1] + t * dy - q[1])
+    if min(seg(a, b) for Q in (A2, B2) for a, b in zip(Q, Q[1:])) > lim: return P, N
+    L = lambda p: [round(p[1] / 111320, 5), round(p[0] / k, 5)]
+    return [list(x) for x in P[:len(P) - i]] + [L(u)], [L(w)] + [list(x) for x in N[j:]]
+
+
+# tramwaje i metro: tory (także kolejowe – Kolonia 7 do Frechen), ulice tylko tam, gdzie torów na mapie brakuje – kilka razy droższe (dotąd niewiele droższe:
+# tramwaj zjeżdżał na sąsiednią ulicę albo jechał drogą równoległą do torów)
+TOR = 5
+def street_shapes(groups, label, trams=(), metro=()):
     """routes between consecutive stops on the OpenStreetMap roads (drogi.py; trams also along tram tracks), kept in
     reczne/drogi_cache.json so only new or moved stop pairs are routed again; gives each run of stops its course"""
-    pairs = {}
+    popraw_polozenia(groups); pairs = {}
     for rk, tl in groups.items():
         for *_x, rows in tl:
             if (rk, tuple(x[0] for x in rows)) in SHAPE_OF: continue   # (a run with its course from the feed or matched already)
             for a, b in zip(rows, rows[1:]):
-                if a[0] != b[0]: pairs.setdefault((a[0], b[0]), rk in trams)
+                if a[0] != b[0]: pairs[a[0], b[0]] = max(pairs.get((a[0], b[0]), 0), 2 if rk in metro else 1 if rk in trams else 0)
     try:
         import drogi
         _cp = os.path.join(HERE, 'reczne', 'drogi_cache.json')
         _cache = json.load(open(_cp, encoding='utf-8')) if os.path.exists(_cp) else {}
         # (r2|: przeliczone po wykryciu rond i uproszczeniu do 1,5 m – stare wpisy bez znacznika liczone na nowo i usuwane)
         _old = lambda a, b, t: ('t|' if t else '') + '%s|%s|%s|%s' % (a, b, STOPS[a][2:4], STOPS[b][2:4])
-        _key = lambda a, b, t: 'r2|' + _old(a, b, t)
-        legs = {pr: _cache[_key(*pr, t)] for pr, t in pairs.items() if _key(*pr, t) in _cache}
-        for tram in (False, True):
-            miss = {pr for pr, t in pairs.items() if t == tram and _key(*pr, t) not in _cache}
-            if not miss: continue
-            pos = {sid: STOPS[sid][2:4] for pr in miss for sid in pr}
-            router = None
+        # (r3|: tramwaje tylko torami, poprawione łączenie dróg na granicach kafelków i przystanki na jednym odcinku; wpisy „r2|” ulic zostają, gdy nie są
+        #  podejrzanie długie – pozostałe i wszystkie „r2|t|” liczone na nowo i usuwane; gdy serwer mapy nie odpowie, jeszcze raz dawny przebieg)
+        _key = lambda a, b, t: 'r3|' + _old(a, b, t)
+        def _dobry(pr, t):
+            v = _cache.get('r2|' + _old(*pr, 0))
+            return None if t or not v or sum(drogi.dist(u, w) for u, w in zip(v, v[1:])) > 1.3 * drogi.dist(STOPS[pr[0]][2:4], STOPS[pr[1]][2:4]) + 100 else v
+        legs = {pr: v for pr, v in ((pr, _cache.get(_key(*pr, t)) or _dobry(pr, t)) for pr, t in pairs.items()) if v}
+        def _tory(miss, tram):
+            pos = {sid: STOPS[sid][2:4] for pr in miss for sid in pr}; router = None; _log = lambda m: print(label + ',', m)
             if tram:
                 lats = [q[0] for q in pos.values()]; lons = [q[1] for q in pos.values()]
-                router = drogi.TileRouter((min(lats) - .01, max(lats) + .01, min(lons) - .015, max(lons) + .015), log=lambda m: print(label + ',', m), costs=dict(drogi.COST, transit=.9))
-            new, odd = drogi.road_legs(miss, pos, log=lambda m: print(label + ',', m), router=router)
-            legs.update(new); _cache.update({_key(*pr, tram): v for pr, v in new.items()})
-            for pr in new: _cache.pop(_old(*pr, tram), None)
+                router = drogi.TileRouter((min(lats) - .01, max(lats) + .01, min(lons) - .015, max(lons) + .015), log=_log,
+                                          costs=dict({k: v * TOR for k, v in drogi.COST.items()}, transit=.9, rail=2, **({'transit:subway': 2.5} if tram == 1 else {})))
+            return drogi.road_legs(miss, pos, log=_log, router=router, relaxed=dict(drogi.COST_RELAXED, transit=.9, rail=1.5) if tram else drogi.COST_RELAXED, tory=bool(tram))[0]
+        for tram in (0, 1, 2):   # (ulice, tramwaje, metro – tramwaj tunelem metra tylko tam, gdzie nie ma innych torów)
+            miss = {pr for pr, t in pairs.items() if t == tram and pr not in legs}
+            if not miss: continue
+            try: _new = _tory(miss, tram)
+            except Exception as e:
+                print('%s: %d odcinków nie policzono (%s) – dawne przebiegi' % (label, len(miss), e))
+                legs.update({pr: v for pr, v in ((pr, _cache.get('r2|' + _old(*pr, tram))) for pr in miss) if v}); continue
+            for pr in miss - set(_new):   # (bez dobrej trasy teraz, a dawniej była – zostaje dawna, nie prosta kreska)
+                if 'r2|' + _old(*pr, tram) in _cache: _new[pr] = _cache['r2|' + _old(*pr, tram)]
+            legs.update(_new); _cache.update({_key(*pr, tram): v for pr, v in _new.items()})
+            for pr in _new:
+                for k in (_old(*pr, tram), 'r2|' + _old(*pr, tram)): _cache.pop(k, None)
         json.dump(_cache, open(_cp, 'w', encoding='utf-8'), separators=(',', ':'))
         print('%s: przebieg po ulicach dla %d z %d odcinków' % (label, len(legs), len(pairs)))
     except Exception as e:
@@ -685,11 +775,13 @@ def street_shapes(groups, label, trams=()):
         for *_x, rows in tl:
             ids = tuple(x[0] for x in rows)
             if (rk, ids) in SHAPE_OF: continue
-            pts = []
+            pts = []; segs = []; at_ = []
             for a, b in zip(ids, ids[1:]):
                 if a == b: continue
-                seg = legs.get((a, b)) or [STOPS[a][2:4], STOPS[b][2:4]]
-                pts += seg if not pts else seg[1:]
+                segs.append(legs.get((a, b)) or [STOPS[a][2:4], STOPS[b][2:4]]); at_.append((a, b) in legs and STOPS[b][2:4])
+            for i in range(1, len(segs)):
+                if at_[i - 1] and at_[i]: segs[i - 1], segs[i] = bez_zjazdu(segs[i - 1], segs[i], at_[i - 1], 90 if rk in trams else 60)
+            for seg in segs: pts += seg if not pts else seg[1:]
             k = KM_KEY.setdefault(json.dumps(pts), 'k%d' % len(KM_KEY)); KM_SHAPES[k] = pts; SHAPE_OF[(rk, ids)] = k
 
 
@@ -806,12 +898,14 @@ def build_routes(groups, meta_of):
                     nb = [STOPS[q] for q in (next((x for x in reversed(ids[:i]) if x in STOPS and not _zero(STOPS[x])), None),
                                              next((x for x in ids[i + 1:] if x in STOPS and not _zero(STOPS[x])), None)) if q]
                     if nb: STOPS[sid][2] = round(sum(v[2] for v in nb) / len(nb), 5); STOPS[sid][3] = round(sum(v[3] for v in nb) / len(nb), 5)
+    popraw_polozenia({rk: tl for rk, tl in groups.items() if (meta_of.get(rk) or {}).get('t') not in ('rail', 'ferry', 'cable')})
     # every run without a course of its own (no shape in its feed, none matched) along the streets – trams along their
     # tracks – never stop to stop in straight lines; in every city, the ones added later too (trains keep the feed's)
     _road = {rk: tl for rk, tl in groups.items() if (meta_of.get(rk) or {}).get('t') != 'rail'}
     if any((rk, tuple(x[0] for x in rows)) not in SHAPE_OF for rk, tl in _road.items() for *_x, rows in tl):
         _ops = sorted({(meta_of.get(rk) or {}).get('op') or '?' for rk in _road})
-        street_shapes(_road, ', '.join(_ops[:2]) + (' …' if len(_ops) > 2 else ''), trams={rk for rk in _road if (meta_of.get(rk) or {}).get('t') in ('tram', 'metro') or (meta_of.get(rk) or {}).get('cat') == 'metro'})
+        street_shapes(_road, ', '.join(_ops[:2]) + (' …' if len(_ops) > 2 else ''), trams={rk for rk in _road if (meta_of.get(rk) or {}).get('t') in ('tram', 'metro') or (meta_of.get(rk) or {}).get('cat') == 'metro'},
+                      metro={rk for rk in _road if (meta_of.get(rk) or {}).get('t') == 'metro' or (meta_of.get(rk) or {}).get('cat') == 'metro'})
     for key, tl_all in groups.items():
         m = meta_of[key]; rid_key = key
         # special days: of the candidate weekdays of a week (keys X<week>:<date>) the first whose departures differ from
@@ -2153,37 +2247,7 @@ if NSA:
             _od = ns_est[L['name']]; _w = [(TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS)]
             LINE_END[rk] = ((datetime.datetime.strptime(_od, '%Y%m%d') - datetime.timedelta(days=1)).strftime('%Y%m%d'), WEEKS[-1]['to'], {d for d in _w if d >= _od})
         meta[rk] = {'id': rk, 'n': L['name'], 't': 'night' if L.get('type') == 2 else 'bus', 'op': 'MPK Nowy Sącz', 'dates': {**DAYS, **{'D' + d: d for d in SPEC_WIN}, '!c': {'C' + d: [d] for d in ((TODAY + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(WINDOW_DAYS))}}}
-    # streets between stops
-    pairs = {(a[0], b[0]) for tl in groups.values() for *_x, rows in tl for a, b in zip(rows, rows[1:]) if a[0] != b[0]}
-    try:
-        import drogi
-        # street routes are kept between updates (reczne/drogi_cache.json): only new or moved stop pairs are routed again,
-        # so the road tiles are fetched only when something changed
-        _cp = os.path.join(HERE, 'reczne', 'drogi_cache.json')
-        _cache = json.load(open(_cp, encoding='utf-8')) if os.path.exists(_cp) else {}
-        _old = lambda a, b: '%s|%s|%s|%s' % (a, b, STOPS[a][2:4], STOPS[b][2:4])
-        _key = lambda a, b: 'r2|' + _old(a, b)
-        legs = {pr: _cache[_key(*pr)] for pr in pairs if _key(*pr) in _cache}
-        _miss = {pr for pr in pairs if _key(*pr) not in _cache}
-        if _miss:
-            _new, odd = drogi.road_legs(_miss, {sid: STOPS[sid][2:4] for pr in _miss for sid in pr}, log=lambda m: print('Nowy Sącz,', m))
-            legs.update(_new); _cache.update({_key(*pr): v for pr, v in _new.items()})
-            for pr in _new: _cache.pop(_old(*pr), None)
-            json.dump(_cache, open(_cp, 'w', encoding='utf-8'), separators=(',', ':'))
-        print('Nowy Sącz: przebieg po ulicach dla %d z %d odcinków' % (len(legs), len(pairs)))
-    except Exception as e:
-        legs = {}; print('Nowy Sącz: bez przebiegu po ulicach (%s)' % e)
-    if legs:
-        for rk, tl in groups.items():
-            for *_x, rows in tl:
-                ids = tuple(x[0] for x in rows)
-                if (rk, ids) in SHAPE_OF: continue
-                pts = []
-                for a, b in zip(ids, ids[1:]):
-                    if a == b: continue
-                    seg = legs.get((a, b)) or [STOPS[a][2:4], STOPS[b][2:4]]
-                    pts += seg if not pts else seg[1:]
-                k = KM_KEY.setdefault(json.dumps(pts), 'k%d' % len(KM_KEY)); KM_SHAPES[k] = pts; SHAPE_OF[(rk, ids)] = k
+    street_shapes(groups, 'Nowy Sącz')   # (osobna kopia tego samego wyznaczania tras usunięta – poprawki działają też tutaj)
     n0 = len(ROUTES_OUT); build_routes(groups, meta)
     for r in ROUTES_OUT[n0:]: r['g'] = {0: 'p', 1: 'm', 2: 'n'}.get(ns_kind.get(r['id']), 'p')   # suburban, city, night (sections of the board)
     print('MPK Nowy Sącz (rozkład %s – %s):' % (NSA.get('valid_from'), NSA.get('valid_to')), len(ROUTES_OUT) - n0, 'linii')
@@ -3308,6 +3372,7 @@ try:
     import osm_nm
     osm_nm.build(OUT)
 except Exception as e: print('NetworkMaker OSM: pominięty (%s)' % e)
+if ZLE_POL: uwaga('Położenia przystanków', 'niemożliwe w pliku przewoźnika, przyjęte miejsce między sąsiednimi przystankami – dopisać do reczne/polozenia.json: ' + ', '.join(sorted(set(ZLE_POL))[:12]))
 if SCH_OFF[-1][1] < (TODAY + datetime.timedelta(days=60)).strftime('%Y%m%d'): uwaga('Dni wolne od szkoły', 'lista SCH_OFF kończy się %s – dopisać następny rok szkolny (build.py i index.html)' % SCH_OFF[-1][1])
 try:   # (te same daty są wpisane w index.html – rozjazd dałby na ekranie inne dni szkolne niż w danych)
     _so = re.search(r"SCH_OFF=(\[\[.*?\]\])", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html'), encoding='utf-8').read())
