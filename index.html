@@ -3103,7 +3103,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798336921;
+const APP_BUILD=1798353898;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -5405,7 +5405,7 @@ const smIn=(r,z)=>!r?false:z==='nocne'?smNight(r):!smNight(r)&&(z==='dzienne'||s
 const smSets=()=>SM.idx&&SM.idx.m[city]||[];
 async function smIndex(){if(!SM.idx)SM.idx=await fetch(dv('data/schemat/spis.json')).then(r=>{if(!r.ok)throw new Error('spis');return r.json()});return SM.idx}
 /* zestaw do pokazania: ten, który ma najwięcej z zaznaczonych linii (przy remisie najprostszy); nic nie zaznaczone – przystanek z wyszukiwarki (SM.keep) albo pierwszy zestaw */
-function smWant(){const S=smSets(),ids=MAP.stopHL?[]:[...MAP.hl];if(MAP.stopHL&&SM.D&&SM.D.k.startsWith(city+'_'))return SM.D.z;return smSetFor(ids)||(S.includes(SM.keep)?SM.keep:S[0])}
+function smWant(){const S=smSets();if(SM.ret&&S.includes(SM.ret))return SM.ret;const ids=MAP.stopHL?[]:[...MAP.hl];if(MAP.stopHL&&SM.D&&SM.D.k.startsWith(city+'_'))return SM.D.z;return smSetFor(ids)||(S.includes(SM.keep)?SM.keep:S[0])}
 function smSetFor(ids){const R=ids.map(i=>MAP.byId[i]).filter(Boolean);let b=null,m=0;smSets().forEach(z=>{const k=R.filter(r=>smIn(r,z)).length;if(k>m){m=k;b=z}});return b}
 /* „Scalaj kierunki” wyłączone: układ, w którym każda linia ma własny pas (plik „-o”; nie ma go, gdy w zestawie nie ma linii jednego koloru), włączone: linie jednego koloru razem */
 const smKey=z=>{const k=city+'_'+z;return store.get('ztm.mapMgDir',false)!==true&&SM.idx.w[k+'-o']?k+'-o':k};
@@ -6276,7 +6276,7 @@ async function openStopPop(name,pole,e,gi,merged){/* (telefon, inny przystanek p
       const tm=brdTime(d,now,city);
       return `<div class="mr${wp?' wpl':''}" data-rid="${esc(d.r.id)}" data-i="${a.indexOf(d)}" role="button" tabindex="0" title="Pokaż kurs na mapie"><div class="mb ${s.shape}${sqCls(d.r)}" style="background:${s.bg};color:${s.fg}">${esc(d.r.n)}</div><div>${esc(d.head)}</div>${wp?`<div class="mpl" title="Peron">${d.pole?POLE+esc(d.pole):''}</div>`:''}<div class="mt${d.live?' live':''}">${tm}</div></div>`}).join(''):'<p>Brak odjazdów w najbliższym czasie.</p>';
     if(phone){mpFit(el);if(!el._ro&&window.ResizeObserver){el._ro=new ResizeObserver(()=>mpFit(el));el._ro.observe(el)}}
-    bx.querySelectorAll('.mr[data-rid]').forEach(row=>{const go=async()=>{const id=row.dataset.rid;if(!MAP.data.routes[id])return;const dep=a[+row.dataset.i];const back={pop:MAP.popAt&&{...MAP.popAt},vb:{...MAP.vb},sm:MAP.view==='schema'};closeStopPop(true);MAP.stopHL=null;
+    bx.querySelectorAll('.mr[data-rid]').forEach(row=>{const go=async()=>{const id=row.dataset.rid;if(!MAP.data.routes[id])return;const dep=a[+row.dataset.i];const back={pop:MAP.popAt&&{...MAP.popAt},vb:{...MAP.vb},sm:MAP.view==='schema'&&SM.D?SM.D.z:false};closeStopPop(true);MAP.stopHL=null;
         // the run itself, as from the guide: its own course, its stops and times, and the vehicle on it
         let list=a;if((!dep.ps||!dep.off)&&back.pop){const s2=[];try{for(const [k,sh] of depDayKeys())s2.push(...await depFor({n:back.pop.name,c:city,poles:[]},k,sh))}catch(_){}list=[...a,...s2]}   // (a live departure: its run looked up in the timetable)
         RUN.fromMap=back;const n0=RUN.n;await openRunOnMap(dep,list);if(RUN.d===dep){RUN.fromMap=back;runHistPush();return}if(RUN.n!==n0||!MAP.open)return;RUN.fromMap=false;
@@ -7620,7 +7620,8 @@ function runVehHtml(d){const a=[];if(d.vlabel)a.push(`${esc(trS('Pojazd'))} <b>$
 /* powrót do mapy = odwrotność otwarcia kursu: panel trasy zsuwa się, a widok płynnie wraca (mapFly) tam, gdzie był przed dotknięciem pojazdu.
    keep – panel ściągnięty palcem: mapa zostaje w miejscu */
 function runExit(fromPop,keep){if(!fromPop&&runVehBack()&&history.state&&history.state.runV){RUNV.skip++;history.back()}
-  const back=b=>{cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;const r0=document.getElementById('mapSvg').getBoundingClientRect();runPanelOut();closeRun();if(b.sm)return async()=>{mapKeepView(r0);await setMapView('schema');if(MAP.view!=='schema')return;MAP.vb=b.vb;applyVB();renderLabels();if(b.pop&&MAP.open&&!RUN.d)reopenStopPop(b.pop)};return ()=>{mapKeepView(r0);const end=()=>{if(b.pop&&MAP.open&&!RUN.d)reopenStopPop(b.pop)};
+  const back=b=>{cancelAnimationFrame(MAP.flyRaf);MAP.flyRaf=0;const r0=document.getElementById('mapSvg').getBoundingClientRect();runPanelOut();closeRun();if(b.sm)return async()=>{mapKeepView(r0);SM.ret=b.sm;   /* (ten sam zestaw co przed kursem – położenie b.vb jest w jego jednostkach) */
+    try{await setMapView('schema');if(MAP.view!=='schema')return;MAP.vb=b.vb;applyVB();renderLabels();if(b.pop&&MAP.open&&!RUN.d){SM.keep=b.sm;reopenStopPop(b.pop)}}finally{SM.ret=null}};return ()=>{mapKeepView(r0);const end=()=>{if(b.pop&&MAP.open&&!RUN.d)reopenStopPop(b.pop)};
     if(b.vb&&!keep&&!vehRM())mapFly(b.vb,0,end);else{if(b.vb&&!keep)MAP.vb=b.vb;applyVB();renderLabels();setTimeout(end,60)}}};
   if(RUN.fromMap){back(RUN.fromMap)();return}   // back to the stop and its board, where the run was chosen
   if(VEH.back){const b=VEH.back,d=RUN.d,ps=RUN.pos;VEH.back=false;const go=back(b);   // back to the live vehicles as they were: the lines chosen before (none: no line marked), the same place
