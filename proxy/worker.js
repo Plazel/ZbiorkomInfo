@@ -182,6 +182,11 @@ async function sessNew(env, id) { const sid = newTok(40), sh = await sha(sid);
   const L = ((await env.KONTA.get('ss:' + id, 'json')) || []).filter(Boolean); L.unshift(sh); for (const x of L.splice(30)) await env.KONTA.delete('s:' + x);
   await env.KONTA.put('ss:' + id, JSON.stringify(L)); return sid; }
 async function sessEndAll(env, id) { const L = (await env.KONTA.get('ss:' + id, 'json')) || []; await Promise.all([...L.map(x => env.KONTA.delete('s:' + x)), env.KONTA.delete('ss:' + id)]); }
+// konto usuwane w całości: sesje, login, kod dostępu, dane, pliki, stan i ostatnia aktywność (login pominięty przy usuwaniu administratora
+// z jego kontami zostawał zajęty na zawsze)
+async function accDel(env, a) { await sessEndAll(env, a.id);
+  const lk = a.lk && await env.KONTA.get(a.lk) === a.id ? a.lk : null;
+  await Promise.all([lk ? env.KONTA.delete(lk) : null, a.th ? env.KONTA.delete('t:' + a.th) : null, ...['u:', 'd:', 'st:', 'la:'].map(k => env.KONTA.delete(k + a.id)), tmDelAll(env, a.id)]); }
 async function who(req, env, viaCode) {
   const m = (req.headers.get('Authorization') || '').match(/^Bearer\s+([A-Za-z0-9_\-+/=]{8,200})$/);
   if (!m) return null;
@@ -377,8 +382,10 @@ async function konta(req, env, cors) {
         if (await env.KONTA.get('u:' + a.id)) { skip.push(a.id); continue; }
         if (!ids.has(a.own) || a.id === X.root) a.own = u.id;   // (najwyższe konto eksportu – i każde bez opiekuna w pliku – trafia do importującego)
         if (a.th && await env.KONTA.get('t:' + a.th)) { delete a.th; delete a.tk; }   // (kod zajęty przez inne konto: trzeba nadać nowy)
+        if (a.lk && (a.lk !== loginKey(a.name) || await env.KONTA.get(a.lk))) { delete a.lk; delete a.pw; delete a.pwTmp; }   // (login zajęty: hasło bez loginu nic nie daje – nowe nadaje administrator)
         await env.KONTA.put('u:' + a.id, JSON.stringify(a), { metadata: { name: a.name, role: a.role, created: a.created, emp: a.emp || null, fn: (a.fn || '').slice(0, 60), ln: (a.ln || '').slice(0, 60), own: a.own } });
         if (a.th) await env.KONTA.put('t:' + a.th, a.id);
+        if (a.lk) await env.KONTA.put(a.lk, a.id);   // (login wraca razem z kontem – bez tego hasło po wczytaniu eksportu nie działało)
         const D = (X.data || {})[a.id] || {}; if (typeof D.d === 'string') await env.KONTA.put('d:' + a.id, D.d); if (typeof D.tm === 'string') await env.KONTA.put('tm:' + a.id, D.tm);
         if (D.tmx && typeof D.tmx === 'object' && Array.isArray(D.tmf)) { for (const [f, v] of Object.entries(D.tmx)) if (/^[a-z0-9]{1,16}$/.test(f) && typeof v === 'string') await env.KONTA.put(tmKey(a.id, f), v); await env.KONTA.put('tmf:' + a.id, JSON.stringify(D.tmf)); }
         done.push(a.id);
@@ -506,10 +513,10 @@ async function konta(req, env, cors) {
       // (?wszystko=1: razem ze wszystkimi kontami pod nim i ich danymi; bez tego administrator z kontami nie jest usuwany)
       if (a.role === 'admin' && (await ownIds(env, a.id)).size) {
         if (new URL(req.url).searchParams.get('wszystko') !== '1') return J({ error: 'has accounts' }, 409);
-        for (const x of await tree(a.id)) { await sessEndAll(env, x.id); await Promise.all([x.th ? env.KONTA.delete('t:' + x.th) : null, env.KONTA.delete('u:' + x.id), env.KONTA.delete('d:' + x.id), tmDelAll(env, x.id), env.KONTA.delete('st:' + x.id)]); }
+        for (const x of await tree(a.id)) await accDel(env, x);
         const L = (await env.KONTA.get('msg:list', 'json')) || []; await env.KONTA.put('msg:list', JSON.stringify(L.filter(x => x.fid !== a.id)));
       }
-      await sessEndAll(env, a.id); await Promise.all([a.lk ? env.KONTA.delete(a.lk) : null, a.th ? env.KONTA.delete('t:' + a.th) : null, env.KONTA.delete('u:' + a.id), env.KONTA.delete('d:' + a.id), tmDelAll(env, a.id), env.KONTA.delete('st:' + a.id)]); return J({ ok: true }); }
+      await accDel(env, a); return J({ ok: true }); }
   }
   return J({ error: 'not found' }, 404);
 }
