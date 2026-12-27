@@ -4625,6 +4625,14 @@ const drawAll=(K)=>{   // K – powiększenie odstępów
    mkSt(v,[G.map(g=>{if(!z)return lanePt(ci,P[j],g);const o=OF[ci].get(g)*z[4];return[z[2][0]+z[3][0]*o,z[2][1]+z[3][1]*o,g]})],S,z?Math.atan2(-z[3][0],z[3][1]):Math.atan2(at(ci,P[j]).u[1],at(ci,P[j]).u[0]),{c:ci,s:P[j]})})});
  const SV=new Map(ST.map(s=>[s.v,s]));
  // przebiegi linii
+ /* oczko (linia mija skrzyżowanie, zakręca i przecina własny ślad) i ślepy zjazd (kawałek dalej i z powrotem tą samą drogą) bez przystanku tej linii: droga na skróty */
+ const bezOczek=(q,li,g)=>{const H=[];ST.forEach(s=>{if(s.ls.includes(li))s.bars.forEach(b=>b.forEach(z=>{if(z[2]===g)H.push(z)}))});const od=(h,a,b)=>ptSeg(h[0],h[1],a.x,a.y,b.x,b.y);
+  for(let it=0;it<20;it++){let b=null;for(let i=0;i<q.length-2;i++){const a=q[i],e=q[i+1];
+    {const d=q[i+2],l1=hyp(e.x-a.x,e.y-a.y),l2=hyp(d.x-e.x,d.y-e.y);if((e.x-a.x)*(d.x-e.x)+(e.y-a.y)*(d.y-e.y)<-.995*l1*l2){let m=Math.min(l1,l2);H.forEach(h=>{if(Math.min(od(h,a,e),od(h,e,d))<9)m=Math.min(m,hyp(h[0]-e.x,h[1]-e.y))});if(m>4&&m<360){b=()=>{if(m>l1-.5||m>l2-.5)q.splice(i+1,1);else{e.x+=(a.x-e.x)*m/l1;e.y+=(a.y-e.y)*m/l1}};break}}}
+    let L=0;for(let j=i+1;j<q.length-1&&L<340;j++){const c=q[j],d=q[j+1];if(j>i+1){const ax=e.x-a.x,ay=e.y-a.y,cx=d.x-c.x,cy=d.y-c.y,k=ax*cy-ay*cx;if(Math.abs(k)>1e-6){const t=((c.x-a.x)*cy-(c.y-a.y)*cx)/k,u=((c.x-a.x)*ay-(c.y-a.y)*ax)/k;
+       if(t>-1e-6&&t<1+1e-6&&u>-1e-6&&u<1+1e-6){const X={x:a.x+ax*t,y:a.y+ay*t,r:Math.min(20,Math.max(e.r,c.r))},n=L+hyp(e.x-X.x,e.y-X.y)+hyp(c.x-X.x,c.y-X.y);if(n>6&&n<360&&H.every(h=>{let m=Math.min(od(h,X,e),od(h,c,X));for(let y=i+1;y<j;y++)m=Math.min(m,od(h,q[y],q[y+1]));return m>9||Math.min(od(h,a,X),od(h,X,d))<1.5})){b=()=>q.splice(i+1,j-i,X);break}}}}
+     L+=hyp(d.x-c.x,d.y-c.y)}if(b)break}
+   if(!b)break;b();if(q.length<3)break}return q};
  let curl=0;const PT=LC.map((o,li)=>{if(!o||!o.length)return null;const g=laneOf(li),v=[],w=LW[li];
   const cap=(c,e,node)=>{const h=HALT.get(node)&&(HALT.get(node).get(li)||[]).find(x=>x.at&&x.at.k===c*2+e);if(h){const p=lanePt(c,h.at.s,g);return{x:p[0],y:p[1],r:0}}const p=endP(c,e,g);return{x:p[0],y:p[1],r:0}};
   if(MAPM){/* miejsce na osi, od którego (do którego) linia biegnie pasem korytarza */const lk=i=>{const [pc,pr]=o[i-1],[c,r]=o[i],e=pr?0:1,f=r?1:0;if(pc===c&&e===f)return null;const l=lkOf.get(lkKey(pc*2+e,c*2+f));return l?{l,k:l.c===pc&&l.e===e?0:1}:null},hs=(c,e,node)=>{const h=HALT.get(node)&&(HALT.get(node).get(li)||[]).find(x=>x.at&&x.at.k===c*2+e);return h?h.at.s:e?LEN[c]:0};
@@ -4650,7 +4658,7 @@ const drawAll=(K)=>{   // K – powiększenie odstępów
    const e=[Math.floor(k),Math.floor(k)+1].map(z=>[Math.cos(z*Math.PI/4),Math.sin(z*Math.PI/4)]),D_=e[0][0]*e[1][1]-e[0][1]*e[1][0],al=(dx*e[1][1]-dy*e[1][0])/D_,be=(e[0][0]*dy-e[0][1]*dx)/D_,p=q[i-2],n=q[i+1],tr=(u,w)=>Math.acos(Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1])/((hyp(...u)||1)*(hyp(...w)||1))))),co=(f,g)=>{let c=0;if(p){const t=tr([a.x-p.x,a.y-p.y],f);c+=t*t}if(n){const t=tr(g,[n.x-b.x,n.y-b.y]);c+=t*t}return c};
    const f=co(e[0],e[1])<=co(e[1],e[0])?[al,e[0]]:[be,e[1]];q.splice(i,0,{x:a.x+f[1][0]*f[0],y:a.y+f[1][1]*f[0],r:12});i++}
   for(let i=1;i<q.length-1;i++){const a=q[i-1],b=q[i],d=q[i+1],l1=hyp(b.x-a.x,b.y-a.y),l2=hyp(d.x-b.x,d.y-b.y);if(!b.t&&((b.x-a.x)*(d.x-b.x)+(b.y-a.y)*(d.y-b.y))>.9998*l1*l2){q.splice(i,1);i--}}
-  return q});
+  return MAPM?q:bezOczek(q,li,g)});
  // łamana z łukami → opis ścieżki i punkty
  const pathOf=q=>{q=q.filter((p,i)=>!i||p.x!==q[i-1].x||p.y!==q[i-1].y);/* (dwa razy ten sam punkt = NaN w rysunku) */const n=q.length;if(n<2)return{d:'',p:[]};const T=new Float64Array(n),K_=new Float64Array(n),U=[];for(let i=1;i<n;i++)U.push([q[i].x-q[i-1].x,q[i].y-q[i-1].y,hyp(q[i].x-q[i-1].x,q[i].y-q[i-1].y)]);
   for(let i=1;i<n-1;i++){const a=U[i-1],b=U[i],cs=Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1])/(a[2]*b[2]))),th=Math.acos(cs);K_[i]=Math.tan(Math.min(th,3)/2);T[i]=q[i].r*K_[i]}
@@ -4719,6 +4727,8 @@ const drawAll=(K)=>{   // K – powiększenie odstępów
   // linia, której belka nie dosięga (ostry zakręt przy samym przystanku): własny punkt, połączony z resztą
   const ends=s.bars.filter(b=>b.length).map(b=>{let A=b[0],B=b[0],w=-1;for(let i=0;i<b.length;i++)for(let j=i;j<b.length;j++){const d=hyp(b[i][0]-b[j][0],b[i][1]-b[j][1]);if(d>w){w=d;A=b[i];B=b[j]}}return[A,B,Math.max(1,Math.ceil(w/6))]});
   P.forEach(li=>{const g=NG.get(li),wl=D.lines[li].w/2;if(!g.length)return;let m=null;ends.forEach(([A,B,n])=>{for(let k=0;k<=n;k++){const z=nearP(g,[A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n,laneOf(li)]);if(!m||z.d<m.d)m=z}});if(m&&m.d>wl&&m.d<DAL)s.bars.push([[m.q[0],m.q[1],laneOf(li)]])})});
+ /* gotowe znaki stoją czasem bliżej skrzyżowania niż dotychczasowe belki – kawałek za znakiem i z powrotem jest wtedy zbędny */
+ if(!MAPM)PT.forEach((w,li)=>{if(!w||w.length<3)return;const o=JSON.stringify(w),z=bezOczek(JSON.parse(o),li,laneOf(li));if(JSON.stringify(z)!==o){PT[li]=z;PA[li]=pathOf(z)}});
  /* styl „Mapa”: linia zawracająca na przystanku (dojazd i powrót tą samą ulicą) kończy się na jego belce, a nie kawałek za nią */
  if(MAPM)ST.forEach(s=>s.bars.forEach(b=>b.forEach(q=>s.ls.forEach(li=>{const w=PT[li];if(!w||laneOf(li)!==q[2])return;for(let i=1;i<w.length-1;i++){const a=w[i-1],p=w[i],d=w[i+1];if(!p.t||hyp(p.x-q[0],p.y-q[1])>70||hyp(p.x-q[0],p.y-q[1])<2||(a.x-p.x)*(d.x-p.x)+(a.y-p.y)*(d.y-p.y)<=0||ptSeg(q[0],q[1],a.x,a.y,p.x,p.y)>4)continue;PT[li]=w.map((z,j)=>j===i?{...z,x:q[0],y:q[1]}:z);PA[li]=pathOf(PT[li]);break}}))));
  // obrysy przystanków
