@@ -19,6 +19,14 @@
   Część testów wymienionych niżej (zwłaszcza `t/*.js` z wcześniejszych sesji) nie zachowała się – gdy pliku nie ma, napisać test od nowa
   według opisu i dodać go do `t/`. `t/css.py` dopisuje reguły CSS (ze standardowego wejścia) na koniec bloku `<style id="fx2612">`.
 
+## Worker na Cloudflare (`proxy/worker.js` → `divine-limit-0a3b`; zgoda użytkownika 27.12.2026)
+- Po każdej zmianie `proxy/worker.js`, po udanych testach (`python3 t/wdroz.py`, `node t/hasla.js`, test zmienionej funkcji) i po zapisaniu na `main`: `python3 proxy/wdroz.py` – bez pytania użytkownika; w raporcie napisać, że wgrano.
+  Skrypt podmienia sam kod, porównuje konfigurację i odpowiedzi przed i po, a przy błędzie przywraca poprzednią wersję. `--sprawdz` – samo porównanie.
+- Zgoda dotyczy tylko kodu tego workera. Sekretów, zmiennych, bazy KONTA i innych ustawień Cloudflare nie zmieniać bez pytania.
+- „Nie wgrano: ktoś zmienił kod w panelu…” – nie używać `--mimo`, dopóki tamta zmiana nie jest przeniesiona do `proxy/worker.js`.
+- Token jest w „Network secrets” środowiska „Default” (`api.cloudflare.com`; Workers Scripts: Edit, Account Settings: Read), dokłada go proxy sesji. Bez tokenu (401/403) – powiedzieć użytkownikowi, że worker czeka na wgranie; tokenu nigdy nie prosić na czacie ani nie zapisywać w plikach.
+- Po wgraniu nowej wersji zapowiedzi (`/tts`) sprawdzić osobno: 27.12.2026 Azure odrzucał klucz `AZURE_KEY` (401) także w poprzedniej wersji workera – to klucz w Azure, nie kod.
+
 ## Wierność danych GTFS (wymaganie użytkownika 24.12.2026, stałe)
 - Dane przewoźnika obrabiać w jak najmniejszym stopniu: przystanki, słupki, godziny i dni kursu dokładnie jak w pliku. Uproszczenia tylko w wyglądzie strony, nigdy przez usuwanie danych w build.py.
 - Dozwolone (i tylko te): wiersze bez wsiadania i wysiadania (zajezdnia, postój techniczny), ten sam słupek zapisany dwa razy pod rząd, kierunek z kolejności przystanków, gdy `direction_id` jest błędne,
