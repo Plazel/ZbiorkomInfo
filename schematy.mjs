@@ -62,7 +62,7 @@ export function wejscie(I,M,CW,miasto,set,osobno=false){
    const n=String(r.n).length,okr=r.t==='tram'||isRail(r)||r.nt;
    lines.push({g:pas,g0,w:sz?7:8,num:String(r.n),color:wsp||'l'+g0,bw:n>3?10+6*n:okr&&n>2?ZN+5.5*(n-2):n>2?ZN+2:ZN,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id)});
  if(!lines.some(l=>l.st.length>1))return null;
- return{ids,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',fst:17,low:1,bh:ZN,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y})),cw:CW}}}
+ return{ids,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',fst:17,low:1,bh:ZN,tm:6,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y})),cw:CW}}}
 /* otoczka wypukła i odległość punktu od niej (0 w środku) */
 function otoczka(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const x=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),pol=q=>{const h=[];for(const c of q){while(h.length>1&&x(h[h.length-2],h[h.length-1],c)<=0)h.pop();h.push(c)}h.pop();return h};return[...pol(p),...pol([...p].reverse())]}
 function odH(H,q){let m=1e18,wew=true;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;if(dx*(q[1]-a[1])-dy*(q[0]-a[0])<0)wew=false;const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l));m=Math.min(m,Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy))}return wew?0:m}
@@ -109,7 +109,7 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
   const start=()=>{W=new Worker(fileURLToPath(import.meta.url));W.on('message',m=>{clearTimeout(tm);const J=cur;if(m.err||!m.R){bl++;console.log(`schemat ${J.k}: ${m.err||'pusty'}`)}
      else{const o=zapis(m.R,J.w),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}`)}next()});
     W.on('error',e=>{clearTimeout(tm);bl++;console.log(`schemat ${cur&&cur.k}: ${e}`);start();next()})};
-  const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];tm=setTimeout(()=>{bl++;console.log(`schemat ${cur.k}: przerwany po 5 min`);W.removeAllListeners();W.terminate();start();next()},300000);W.postMessage({i:cur.k,D:cur.w.D})};
+  const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];tm=setTimeout(()=>{bl++;console.log(`schemat ${cur.k}: przerwany po 10 min`);W.removeAllListeners();W.terminate();start();next()},600000);W.postMessage({i:cur.k,D:cur.w.D})};
   start();next()})));
  spisz();
  console.log(`schematy: policzone ${zr}, błędy ${bl}, na następne budowanie ${JOB.length-i}, razem ${Math.round((Date.now()-t0)/1000)} s`)}
