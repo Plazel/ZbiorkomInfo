@@ -1,0 +1,38 @@
+// NetworkMaker: Widok → Podkład mapy → „Motyw mapy” (okienko obok menu): najechanie, kliknięcie, dotyk, klawiatura, zamykanie; Automatyczny = motyw ZbiorkomInfo,
+// Ciemny i Jasny – tylko mapa (podkład, nazwy przystanków), reszta programu bez zmian; wybór zostaje po odświeżeniu.
+// P=projekt.json LIBS=…/node_modules OUT=katalog [VP=…] [LANG_=de] node t/nm/motyw.js
+const {chromium}=require('playwright');const fs=require('fs');const N=require('./wsp.js');
+(async()=>{const O=process.env.OUT;fs.mkdirSync(O,{recursive:true});const b=await chromium.launch();let bad=0;const T=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'OK  ':'BŁĄD',n,ok?'':JSON.stringify(x))};
+ const KAF=async c=>c.route(/basemaps\.cartocdn\.com/,r=>{const d=/dark_all/.test(r.request().url());return r.fulfill({status:200,contentType:'image/svg+xml',headers:{'access-control-allow-origin':'*'},body:`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="${d?'#262626':'#f2efe9'}"/><path d="M0 90H256M130 0V256" stroke="${d?'#3a3a3a':'#fff'}" stroke-width="7"/></svg>`})});
+ const {c,p,E}=await N.nmPage(b,{wait:600});const W=ms=>p.waitForTimeout(ms);await KAF(c);
+ if(process.env.LANG_)await p.evaluate(l=>localStorage.setItem('ztm.lang',JSON.stringify(l)),process.env.LANG_);
+ const od=async()=>{await p.reload();await p.waitForFunction(()=>typeof S!=='undefined'&&typeof redraw==='function'&&document.querySelectorAll('.card').length>0);await p.evaluate(()=>{document.getElementById('nmGate')?.remove();document.documentElement.classList.remove('nmGate');document.documentElement.classList.add('nmReady');window.dispatchEvent(new Event('resize'))});await p.waitForFunction(()=>map.getSize().x>0);await W(700)};
+ const G=()=>p.evaluate(()=>{const M=document.getElementById('mtFly'),B=document.getElementById('mtB'),P=document.getElementById('pLay'),q=M.getBoundingClientRect(),r=B.getBoundingClientRect(),w=P.getBoundingClientRect();
+  return {widac:!M.hidden&&q.height>0,menu:P.classList.contains('open'),exp:B.getAttribute('aria-expanded'),wybor:(M.querySelector('[aria-checked=true]')||{dataset:{}}).dataset.v,ile:M.querySelectorAll('[aria-checked=true]').length,obok:q.left>=w.right||q.right<=w.left,ekran:q.left>=0&&q.top>=0&&q.right<=innerWidth&&q.bottom<=innerHeight,wys:Math.round(q.top-r.top),
+   mapa:document.body.classList.contains('mapDk'),app:document.body.classList.contains('dark'),kaf:[...new Set([...document.querySelectorAll('.leaflet-tile-pane img')].map(i=>/dark_all/.test(i.src)?'c':/voyager/.test(i.src)?'j':'?'))].join(),f:getComputedStyle(document.documentElement).getPropertyValue('--mapf').trim(),ls:JSON.parse(localStorage.getItem('gdn-ui')).mt,teksty:[B.innerText.trim(),...[...M.children].map(x=>x.innerText.trim())],uciete:[B,...M.children].filter(x=>x.scrollWidth>x.clientWidth+1).length}});
+ const zi=async t=>{await p.evaluate(t=>{localStorage.setItem('ztm.theme',JSON.stringify(t));dispatchEvent(new MessageEvent('message',{origin:location.origin,data:{zi:'theme'}}))},t);await W(250)},poz=v=>p.locator(`#mtFly [data-v=${v}]`),srodek=async s=>{const r=await p.locator(s).boundingBox();return [r.x+r.width/2,r.y+r.height/2]};
+ await od();let g=await G();T('na początku automatyczny, okienko zamknięte',!g.widac&&!g.menu&&g.mapa===g.app,g);
+ await p.click('#bLay');await W(250);await p.screenshot({path:O+'/menu.png'});
+ /* najechanie */
+ await p.mouse.move(...await srodek('#mtB'),{steps:4});await W(350);g=await G();T('najechanie otwiera obok menu',g.widac&&g.obok&&g.ekran&&g.exp==='true'&&g.wybor==='auto'&&g.ile===1,g);T('napisy nieucięte',!g.uciete,g);console.log('    ',g.teksty.join(' | '),'| przesunięcie w pionie',g.wys);await p.screenshot({path:O+'/najechanie.png'});
+ await p.mouse.move(...await srodek('#mtFly [data-v=dark]'),{steps:12});await W(500);T('przejście do okienka go nie zamyka',(await G()).widac);
+ await p.mouse.move(...await srodek('#uiFade'),{steps:6});await W(500);g=await G();T('inna pozycja menu zamyka okienko',!g.widac&&g.menu,g);
+ await p.mouse.move(...await srodek('#mtB'),{steps:4});await W(300);await p.mouse.click(...await srodek('#mtB'));await W(200);T('kliknięcie po najechaniu zostawia otwarte',(await G()).widac);await p.mouse.click(...await srodek('#mtB'));await W(400);T('drugie kliknięcie zamyka',!(await G()).widac);
+ /* wybór */
+ for(const [t,ap] of [['light',false],['dark',true]]){await zi(t);g=await G();T(`automatyczny = ZbiorkomInfo (${t})`,g.app===ap&&g.mapa===ap&&g.kaf===(ap?'c':'j')&&g.f==='none',g)}   /* (podkład jeszcze niewybrany: kafelki CARTO nieodwracane) */
+ await p.mouse.move(5,400);await p.mouse.move(...await srodek('#mtB'),{steps:3});await W(350);
+ await poz('light').click();await W(700);g=await G();T('Jasny przy ciemnym ZbiorkomInfo: mapa jasna, program ciemny',g.widac&&g.menu&&g.app&&!g.mapa&&g.kaf==='j'&&g.wybor==='light'&&g.ile===1&&g.ls==='light',g);await p.screenshot({path:O+'/jasna_w_ciemnym.png'});
+ await zi('light');g=await G();T('zmiana ZbiorkomInfo nie rusza wybranej mapy',!g.app&&!g.mapa,g);await poz('dark').click();await W(700);g=await G();T('Ciemny przy jasnym ZbiorkomInfo',!g.app&&g.mapa&&g.kaf==='c'&&g.f==='none'&&g.wybor==='dark',g);await p.screenshot({path:O+'/ciemna_w_jasnym.png'});
+ for(const [k,re] of [['osm',/invert/],['orto',/brightness\(62%\)/]]){await p.evaluate(k=>{UI.base=k;applyUI()},k);await W(150);T('Ciemny na podkładzie '+k,re.test((await G()).f),await G())}
+ await poz('light').click();await W(200);T('Jasny na ortofotomapie',/brightness\(85%\)/.test((await G()).f),await G());await p.evaluate(()=>{UI.base='osm';applyUI()});T('Jasny na OSM',(await G()).f==='none',await G());await p.evaluate(()=>{UI.base='carto';applyUI()});
+ await poz('dark').click();await od();g=await G();T('wybór zostaje po odświeżeniu',g.mapa&&!g.app&&g.kaf==='c',g);
+ /* zamykanie i klawiatura */
+ await p.click('#bLay');await p.click('#mtB');await W(200);T('kliknięcie otwiera',(await G()).widac);await p.mouse.click(900,600);await W(300);g=await G();T('kliknięcie w mapę zamyka menu i okienko',!g.widac&&!g.menu,g);
+ await p.click('#bLay');await p.click('#mtB');await W(150);await p.click('#bFile');await W(250);g=await G();T('inne menu zamyka okienko',!g.widac&&!g.menu,g);
+ await p.click('#bLay');await p.mouse.move(5,500);await p.focus('#mtB');await p.keyboard.press('Enter');await W(150);const F=()=>p.evaluate(()=>document.activeElement.dataset.v||document.activeElement.id);T('Enter otwiera i zaznacza wybrany',await F()==='dark',await F());await p.keyboard.press('ArrowUp');await p.keyboard.press('Enter');await W(300);g=await G();T('strzałki i Enter wybierają',g.wybor==='auto'&&g.ls==='auto'&&g.mapa===g.app,g);
+ await p.keyboard.press('Escape');await W(200);g=await G();T('Esc zamyka okienko, menu zostaje',!g.widac&&g.menu&&await F()==='mtB',[g,await F()]);
+ /* niskie okno: okienko za przewijanym menu */
+ await p.setViewportSize({width:1100,height:480});await W(300);if(!(await G()).menu)await p.click('#bLay');await p.evaluate(()=>{document.getElementById('pLay').scrollTop=0});await W(100);await p.click('#mtB');await W(200);const w0=(await G()).wys;await p.evaluate(()=>{document.getElementById('pLay').scrollTop=20});await W(150);g=await G();T('przewinięcie menu przesuwa okienko z wierszem',g.widac&&g.ekran&&g.wys===w0,[w0,g]);
+ await p.evaluate(()=>{document.getElementById('pLay').scrollTop=300});await W(250);g=await G();T('wiersz poza widokiem – okienka nie ma',!g.widac&&g.menu,g);
+ /* mapa bez zmian poza wyglądem */
+ T('projekt bez zmian',await p.evaluate(()=>S.lines.length>0&&S.stops.length>0));T('błędy strony',!E.length,E.slice(0,3));console.log('niezaliczone:',bad);await b.close()})();
