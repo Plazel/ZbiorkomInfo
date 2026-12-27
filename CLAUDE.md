@@ -19,6 +19,14 @@
   Część testów wymienionych niżej (zwłaszcza `t/*.js` z wcześniejszych sesji) nie zachowała się – gdy pliku nie ma, napisać test od nowa
   według opisu i dodać go do `t/`. `t/css.py` dopisuje reguły CSS (ze standardowego wejścia) na koniec bloku `<style id="fx2612">`.
 
+## Worker na Cloudflare (`proxy/worker.js` → `divine-limit-0a3b`; zgoda użytkownika 27.12.2026)
+- Po każdej zmianie `proxy/worker.js`, po udanych testach (`python3 t/wdroz.py`, `node t/hasla.js`, test zmienionej funkcji) i po zapisaniu na `main`: `python3 proxy/wdroz.py` – bez pytania użytkownika; w raporcie napisać, że wgrano.
+  Skrypt podmienia sam kod, porównuje konfigurację i odpowiedzi przed i po, a przy błędzie przywraca poprzednią wersję. `--sprawdz` – samo porównanie.
+- Zgoda dotyczy tylko kodu tego workera. Sekretów, zmiennych, bazy KONTA i innych ustawień Cloudflare nie zmieniać bez pytania.
+- „Nie wgrano: ktoś zmienił kod w panelu…” – nie używać `--mimo`, dopóki tamta zmiana nie jest przeniesiona do `proxy/worker.js`.
+- Token jest w „Network secrets” środowiska „Default” (`api.cloudflare.com`; Workers Scripts: Edit, Account Settings: Read), dokłada go proxy sesji. Bez tokenu (401/403) – powiedzieć użytkownikowi, że worker czeka na wgranie; tokenu nigdy nie prosić na czacie ani nie zapisywać w plikach.
+- Po wgraniu nowej wersji zapowiedzi (`/tts`) sprawdzić osobno: 27.12.2026 Azure odrzucał klucz `AZURE_KEY` (401) także w poprzedniej wersji workera – to klucz w Azure, nie kod.
+
 ## Wierność danych GTFS (wymaganie użytkownika 24.12.2026, stałe)
 - Dane przewoźnika obrabiać w jak najmniejszym stopniu: przystanki, słupki, godziny i dni kursu dokładnie jak w pliku. Uproszczenia tylko w wyglądzie strony, nigdy przez usuwanie danych w build.py.
 - Dozwolone (i tylko te): wiersze bez wsiadania i wysiadania (zajezdnia, postój techniczny), ten sam słupek zapisany dwa razy pod rząd, kierunek z kolejności przystanków, gdy `direction_id` jest błędne,
@@ -1316,6 +1324,8 @@
     (uwaga kontroli „Położenia przystanków” – dopisać do pliku). Warszawa: `merge_waw` łączył słupki obu plików po samej nazwie, a „Wspólna 01”, „Marysin 01”, „Solec 01” są w dwóch miejscowościach – linie 115, 173, L28 od 2.01 jechały przez przystanki 11–27 km dalej;
     teraz słupek najbliższy (do 1 km). ZASADA: nazwa i numer słupka nie identyfikują przystanku – zawsze porównać także położenie.
   Test: t/zjazdy.mjs („do poprawy: 0”), t/tory.py miasto (kafelki mapy: tiles.openfreemap.org; tramwaje poza torami, zjazdy przed i po), t/polozenia.py [zjazdy|mapa] (po przebudowie „poprawionych przystanków 0”), potem testy schematów NetworkMakera (schbrzeg, schmiar, petle, fale, napisy, nalozenia).
+- **GZM – zamiast numeru taborowego cały identyfikator („Pojazd 125_12500700_trip_7_7289366”, 27.12.2026)**: ZTM GZM nie podaje `label`, a `vehicle.id` to `<przewoźnik>_<przewoźnik>00<numer taborowy>_trip_<kurs>` (`108_108001233_…` = 1233; numer NIE ma
+  stałej liczby cyfr). Numer wyjmuje `gzVehNum` w gdVehicles; identyfikator (`v.id`) bez zmian – jest kluczem pojazdu. Nowe miasto z GTFS-RT: obejrzeć `label` i `id` kilku pojazdów, autobusów i tramwajów. Test: t/gzmnr.js (numery = zbiorkom.live).
 - **PRZEGLĄD CAŁEJ APLIKACJI (27.12.2026) – przyczyny znalezione i poprawione** (testy w t/audyt; porównanie ze starą stroną: `PG=stara.html`):
   - **Wolne łącze – na ekranie nie ta strona, którą otwarto**: rozkład, którego dane przyszły po przejściu gdzie indziej, rysował się na wierzchu. ZASADA: funkcja rysująca stronę Rozkładów bierze na początku `onPg=routeCur()` i sprawdza go po KAŻDYM `await`;
     kurs na mapie – `RUN.d===d` / `RUN.n` (closeRun podnosi numer), miasto – `c0===city`. Zamknięty kurs potrafił otworzyć się z powrotem, a położenia pojazdów poprzedniego miasta trafiały na nową mapę. Test: t/audyt/wyscigi.js (LAT=800, 19 scenariuszy; stara strona – 7 błędów).
@@ -1329,6 +1339,5 @@
   - **Kolory linii (`autoColors`)**: po każdym połączeniu grup wszystkie odległości liczone od nowa; teraz zmienia się tylko wiersz połączonej grupy (Warszawa 72 → 12 ms, kolory identyczne w 20 obszarach). Okno eksportu pokazuje się od razu z kółkiem, arkusz liczony potem.
     Sprawdzone i odrzucone: pominięcie drugiego układania arkusza w `buildSheet` – bez zysku.
   - **Wąskie ekrany**: rozkład brygad na tablecie (nazwy krańców ściśnięte do zera przy 761–940 px – przyciski w drugim wierszu), „Gdańsk” na mapie przy ≤ 374 px („G…”), „FlipDot” w Tablicy Kierunkowej przy ≤ 380 px.
-  - **NetworkMaker w poziomie na telefonie i tablecie**: pasek górny (1028 px) wychodził poza ekran i zabierał przycisk konta – `fitTop` zwęża go stopniowo (`.nar` – same ikony, `.nar2` – bez nazwy programu; nowy przycisk paska mieści się sam). Do 700 px w poziomie obowiązywał układ pionowy, w którym na listę
-    linii nie było miejsca – o układzie decyduje `wideUI()` i te same warunki w CSS (`(min-width:701px),(orientation:landscape)`). Menu „⋯” linii przy dole listy otwierało się poza jej widoczną częścią (mierzone względem `#lines`, a przewija się `#p1`). Test: t/nm/menu.js.
-  - **Serwer kont (proxy/worker.js – działa dopiero po wklejeniu do Cloudflare)**: usunięcie administratora razem z kontami zostawiało ich loginy zajęte na zawsze, a po wczytaniu eksportu logowanie hasłem nie działało (brak klucza loginu). Konto usuwać tylko przez `accDel`. Test: t/worker.mjs.
+  - **NetworkMaker**: menu „⋯” linii przy dole listy otwierało się poza jej widoczną częścią (mierzone względem `#lines`, a przewija się `#p1`). Test: t/nm/menu.js. Małymi ekranami w NetworkMakerze się nie zajmować – jest na nich niedostępny (wymaganie użytkownika 27.12.2026).
+  - **Serwer kont (proxy/worker.js – działa dopiero po wgraniu, wyżej „Worker na Cloudflare”)**: usunięcie administratora razem z kontami zostawiało ich loginy zajęte na zawsze, a po wczytaniu eksportu logowanie hasłem nie działało (brak klucza loginu). Konto usuwać tylko przez `accDel`. Test: t/worker.mjs.

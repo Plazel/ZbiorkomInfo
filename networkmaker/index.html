@@ -80,7 +80,7 @@ input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .cat{display:flex;gap:4px;align-items:center;margin:14px 0 6px;padding:3px 4px;background:var(--tab);border-radius:0}
 .tcat{display:flex;gap:6px;align-items:center;margin:16px 0 6px;padding:5px 4px 5px 2px;border-bottom:2px solid var(--fg,#1c1f24);font-size:13px;text-transform:uppercase;letter-spacing:.04em}.tcat:first-child{margin-top:2px}.tcat .tgn{cursor:pointer}.tcat .tic{display:inline-flex}.tcat .meta{text-transform:none;letter-spacing:0}.tcat+.cat{margin-top:6px}
 #status{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:1200;max-width:min(560px,60vw);padding:7px 14px;font-size:12.5px;line-height:1.35;text-align:center;color:var(--fg);background:color-mix(in srgb,var(--panel) calc(var(--g,1)*100%),transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid var(--bd);border-radius:0;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none;transition:opacity .3s}
-@media(min-width:701px),(orientation:landscape){#status{left:calc(var(--sw,392px*var(--z,1)) + (100% - var(--sw,392px*var(--z,1)))/2)}}
+@media(min-width:701px){#status{left:calc(var(--sw,392px*var(--z,1)) + (100% - var(--sw,392px*var(--z,1)))/2)}}
 #diag{border-top:1px solid var(--bd2);background:var(--panel)}
 #diag>summary{cursor:pointer;padding:6px 12px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:7px;list-style:none}
 #diag>summary::-webkit-details-marker{display:none}
@@ -205,9 +205,9 @@ body.dark .stl{color:#e8eaed;text-shadow:-1px 0 #16181c,1px 0 #16181c,0 -1px #16
 .seg button:hover{border-color:var(--fg)}.seg button.on{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
 .seg .badge{font-size:13px;padding:3px 9px}
 @media(max-width:700px){.mbox.wide{height:94vh}}
-@media(max-width:700px) and (orientation:portrait){#app{flex-direction:column}#side{width:100%;height:55vh}}
+@media(max-width:700px){#app{flex-direction:column}#side{width:100%;height:55vh}}
 
-@media(min-width:701px),(orientation:landscape){
+@media(min-width:701px){
 body{position:relative;display:block}
 #app{position:absolute;inset:0;display:block}
 #map{position:absolute;inset:0}
@@ -307,21 +307,16 @@ body{-webkit-user-select:none;user-select:none}input,textarea,select,[contentedi
 #amFly{position:fixed;z-index:4000;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:190px}#amFly[hidden]{display:none}
 #amFly button{display:flex;align-items:center;gap:9px;font:inherit;font-size:13px;padding:8px 12px;border:0;background:transparent;color:var(--fg);cursor:pointer;text-align:left}#amFly button:hover{background:var(--tab)}#amFly button.on{font-weight:700}
 #tip{position:fixed;z-index:6000;max-width:260px;padding:8px 11px;background:var(--panel);color:var(--fg);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:12.5px;line-height:1.4;pointer-events:none}#tip[hidden]{display:none}#tip b{display:block;font-size:13px;margin-bottom:2px}#tip span{color:var(--mut)}
-@media(min-width:701px),(orientation:landscape){
+@media(min-width:701px){
 #tools{position:absolute;left:0;top:calc(var(--hh,52px)/var(--z,1));bottom:0;width:52px;overflow-y:auto;background:color-mix(in srgb,var(--bg) calc(var(--g,.85)*100%),transparent);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
 #side{left:auto!important;right:0;border-right:0;border-left:1px solid var(--bd)}
 #sideRz{right:auto!important;left:-4px}
 .leaflet-left{margin-left:52px!important}.leaflet-right{margin-right:var(--sw,calc(392px*var(--z,1)))}
 #status{left:calc(52px + (100% - 52px - var(--sw,392px*var(--z,1)))/2)!important}}
-@media(max-width:700px) and (orientation:portrait){#tools{flex-direction:row;flex-wrap:wrap;justify-content:center;border-right:0;border-bottom:1px solid var(--bd)}#tools .tsep{width:0;height:28px;border-top:0;border-left:1px solid var(--bd);margin:0 4px}}
+@media(max-width:700px){#tools{flex-direction:row;flex-wrap:wrap;justify-content:center;border-right:0;border-bottom:1px solid var(--bd)}#tools .tsep{width:0;height:28px;border-top:0;border-left:1px solid var(--bd);margin:0 4px}}
 #appTip{position:fixed;z-index:6000;max-width:min(300px,calc(100vw - 12px));padding:6px 10px;background:var(--panel);color:var(--fg);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:12.5px;line-height:1.4;pointer-events:none;white-space:pre-line}#appTip[hidden]{display:none}
 body.mapMv #top,body.mapMv .pop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}body.mapMv #side,body.mapMv #tools{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
 #needLand{display:none}
-/* (pasek górny na węższym ekranie – fitTop: .nar same ikony, .nar2 także bez nazwy programu i napisu „Autozapis”) */
-#top.nar>.dd>button,#top.nar #bTT,#top.nar #bNotes{font-size:0;gap:0;padding-left:9px;padding-right:9px}#top.nar2{gap:5px}#top.nar2 .brand b{display:none}#top.nar2 #autoSw{font-size:0;gap:0;margin-left:0}
-.lmM{scroll-margin:0 0 5px}
-@media(max-width:760px) and (orientation:landscape){#side{width:350px}}@media(max-height:480px) and (orientation:landscape){#routeOpts .roH{display:none}#routeOpts{padding-top:6px;padding-bottom:6px}}   /* (telefon w poziomie: więcej miejsca na listę linii; przyciski mają podpisy po najechaniu) */
-@media(max-width:1000px) and (orientation:landscape){#status{max-width:calc(100% - 68px - var(--sw,392px))}}
 /* a small screen held upright: the program does not fit – a word instead of it */
 @media (orientation:portrait) and (max-width:900px){#needLand{display:flex;position:fixed;inset:0;z-index:99999;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg);color:var(--fg);font-size:16px;font-weight:600;line-height:1.45}#needLand div{max-width:320px}body>*:not(#needLand){display:none!important}}
 .fsHid{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}
@@ -525,7 +520,6 @@ function netStore(j){const seq=++_netSeq;let ok=false;
 // with "Autozapis na koncie" on – a few seconds after each change; read back from the menu ("Wczytaj z konta…")
 const ACCO={done:false};const SV={on:false,loc:null};try{const a=localStorage.getItem('gdn-autosave');SV.on=a==='1'||(a==null&&localStorage.getItem('gdn-acc-auto')==='1');SV.loc=localStorage.getItem('gdn-sv-loc')||(localStorage.getItem('gdn-acc-auto')==='1'?'acc':null)}catch(e){}
 function svApply(){FS.auto=!!(SV.on&&SV.loc==='file'&&FS.h);ACCP.auto=!!(SV.on&&SV.loc==='acc'&&accTok());try{localStorage.setItem('gdn-autosave',SV.on?'1':'0');if(SV.loc)localStorage.setItem('gdn-sv-loc',SV.loc);localStorage.setItem('gdn-acc-auto',ACCP.auto?'1':'0')}catch(e){}svUI()}
-function wideUI(){return innerWidth>700||innerWidth>innerHeight}   /* (układ z narzędziami i listą po bokach – także na małym telefonie trzymanym poziomo; te same warunki co w CSS) */
 function svUI(){const b=document.getElementById('autoSw');if(!b)return;b.classList.toggle('swOn',SV.on);b.setAttribute('aria-checked',String(SV.on));
  b.title='Jeśli opcja jest aktywna, wszystkie zmiany są na bieżąco zapisywane w pliku.'}
 function svLoc(x){SV.loc=x;svApply()}
@@ -2186,7 +2180,7 @@ function lineCard(l,M){
  if(q('.gear'))q('.gear').onclick=e=>{e.stopPropagation();lineDlg(l)};
  // (zegarek: okno Rozkłady otwarte od razu na tej linii; ⋯: ukrycie, komentarz, blokada i usunięcie)
  if(q('.ttg'))q('.ttg').onclick=e=>{e.stopPropagation();ttEdit(l)};
- {const mb=q('.lmB'),mm=q('.lmM');if(mb&&mm){mb.onclick=e=>{e.stopPropagation();const o=mm.hidden;document.querySelectorAll('.lmM').forEach(x=>{x.hidden=true;const b=x.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});mm.hidden=!o;mb.setAttribute('aria-expanded',String(o));mm.classList.remove('up');if(o){const L_=($('#lines').closest('#p1')||$('#lines')).getBoundingClientRect() /* (widoczna część listy – przewija się #p1; #lines sięga poza ekran i menu przy dole otwierało się pod nim) */,m=mm.getBoundingClientRect(),h=m.height;if(m.bottom>L_.bottom-2){if(mb.getBoundingClientRect().top-h>L_.top)mm.classList.add('up');else mm.scrollIntoView({block:'nearest'})}}};   /* (niski ekran: menu nie mieści się ani pod, ani nad przyciskiem – lista przewija się do niego) */
+ {const mb=q('.lmB'),mm=q('.lmM');if(mb&&mm){mb.onclick=e=>{e.stopPropagation();const o=mm.hidden;document.querySelectorAll('.lmM').forEach(x=>{x.hidden=true;const b=x.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});mm.hidden=!o;mb.setAttribute('aria-expanded',String(o));mm.classList.remove('up');if(o){const L_=($('#lines').closest('#p1')||$('#lines')).getBoundingClientRect() /* (widoczna część listy – przewija się #p1; #lines sięga poza ekran i menu przy dole otwierało się pod nim) */,m=mm.getBoundingClientRect(),h=m.height;if(m.bottom>L_.bottom-2&&mb.getBoundingClientRect().top-h>L_.top)mm.classList.add('up')}};
   mm.onclick=e=>e.stopPropagation()}}
  if(q('.nbt'))q('.nbt').onclick=e=>{e.stopPropagation();ui.note=!ui.note;renderLines()};
  {const tb=c.querySelector('.ttb');if(tb)tb.onclick=e=>{e.stopPropagation();ttEdit(l)}}
@@ -2938,7 +2932,7 @@ const UI0={dark:!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)')
 (()=>{const sd=document.getElementById('side'),h=document.getElementById('sideRz'),K='gdn-sw',lim=w=>Math.max(280,Math.min(w,Math.round(innerWidth*.7/(parseFloat(getComputedStyle(sd).zoom)||1))));
  try{const v=+localStorage.getItem(K);if(v)sd.style.width=lim(v)+'px'}catch(e){}
  h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);h.classList.add('on');document.body.style.userSelect='none';const z=parseFloat(getComputedStyle(sd).zoom)||1,x0=e.clientX,w0=sd.getBoundingClientRect().width/z;
-  h.onpointermove=ev=>{sd.style.width=lim(w0+(wideUI()?-1:1)*(ev.clientX-x0)/z)+'px'};
+  h.onpointermove=ev=>{sd.style.width=lim(w0+(innerWidth>700?-1:1)*(ev.clientX-x0)/z)+'px'};
   h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;h.classList.remove('on');document.body.style.userSelect='';try{localStorage.setItem(K,parseFloat(sd.style.width))}catch(e){}};};
  try{const sw=()=>document.documentElement.style.setProperty('--sw',sd.getBoundingClientRect().width+'px');sw();new ResizeObserver(sw).observe(sd)}catch(e){}
  h.ondblclick=()=>{sd.style.width='';try{localStorage.removeItem(K)}catch(e){}};
@@ -4940,7 +4934,7 @@ function pickOk(st){const k=pickKind();return k==='rail'?!!st.rail:k==='tram'?!!
  const tip=document.createElement('div');tip.id='tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.appendChild(tip);
  window.tipHide=()=>{tip.hidden=true};
  window.amShow=()=>{const cur=amCur(),k=KIND[cur]||KIND.tram;amB.innerHTML=ic(k[0]);amB.dataset.tl='Typ linii: '+k[1].replace('Linia ','');amB.setAttribute('aria-label',amB.dataset.tl);fly.innerHTML=Object.entries(KIND).map(([v,[i,t]])=>`<button type="button" role="menuitemradio" aria-checked="${v===cur}" data-v="${v}" class="${v===cur?'on':''}">${ic(i)}${t}</button>`).join('');if(window.dShow)dShow();if(window.pShow)pShow()};
- amB.onclick=e=>{e.stopPropagation();if(!fly.hidden){fly.hidden=true;return}amShow();const r=amB.getBoundingClientRect();fly.hidden=false;fly.style.left=(wideUI()?r.right+6:r.left)+'px';fly.style.top=(wideUI()?r.top:r.bottom+6)+'px';tipHide()};
+ amB.onclick=e=>{e.stopPropagation();if(!fly.hidden){fly.hidden=true;return}amShow();const r=amB.getBoundingClientRect();fly.hidden=false;fly.style.left=(innerWidth>700?r.right+6:r.left)+'px';fly.style.top=(innerWidth>700?r.top:r.bottom+6)+'px';tipHide()};
  fly.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-v]');if(!b)return;fly.hidden=true;const v=b.dataset.v,amv=v==='trolley'?'street':v,l=selLine();if(l){if(v==='trolley')l.veh='trolley';else delete l.veh}if(am.value!==amv){am.value=amv;am.dispatchEvent(new Event('change'))}else if(l){save();renderLines()}PKSEL=null;try{localStorage.removeItem('gdn-pk')}catch(x){}if(window.pShow)pShow();amShow();const dB=T.querySelector('[data-m="draw"]');if(dB&&mode!=='draw'){window._dlp=false;dB.click()}};
  document.addEventListener('click',()=>{fly.hidden=true});
  const D={nav:['Wybór','Umożliwia przeglądanie mapy oraz wyświetlanie informacji o przystankach po najechaniu na nie.'],draw:['Rysowanie','Umożliwia wytyczenie trasy linii poprzez wyznaczanie punktów, które aplikacja ze sobą łączy w jedną linię.'],edit:['Edytuj linię','Umożliwia korektę przebiegu linii poprzez przeciąganie wyświetlonych na niej punktów.'],
@@ -4952,7 +4946,7 @@ function pickOk(st){const k=pickKind();return k==='rail'?!!st.rail:k==='tram'?!!
   [...b.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});const tl=b.getAttribute('title')||'';b.removeAttribute('title');
   if(k!=='amBtn'||b.dataset.tl==null)b.dataset.tl=d&&k!=='amBtn'?d[0]:(b.dataset.tl||txt||tl.split(':')[0]);b.dataset.td=d?d[1]:(tl.includes(':')?tl.split(':').slice(1).join(':').trim():tl);b.setAttribute('aria-label',b.dataset.tl);
   b.addEventListener('mouseenter',()=>{if(!fly.hidden||document.querySelector('.tfly:not([hidden])'))return;tip.innerHTML=`<b>${esc(b.dataset.tl)}</b><span>${esc(b.dataset.td||'')}</span>`;tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-   if(wideUI()){tip.style.left=(r.right+8)+'px';tip.style.top=Math.max(4,Math.min(innerHeight-h-4,r.top+r.height/2-h/2))+'px'}else{tip.style.left=Math.max(4,Math.min(innerWidth-w-4,r.left))+'px';tip.style.top=(r.bottom+6)+'px'}});
+   if(innerWidth>700){tip.style.left=(r.right+8)+'px';tip.style.top=Math.max(4,Math.min(innerHeight-h-4,r.top+r.height/2-h/2))+'px'}else{tip.style.left=Math.max(4,Math.min(innerWidth-w-4,r.left))+'px';tip.style.top=(r.bottom+6)+'px'}});
   b.addEventListener('mouseleave',tipHide);b.addEventListener('click',tipHide)});
  syncLoopBtn();
  // (przyciski z nagłówkiem i opisem w data-tl/data-td na kartach linii: ta sama podpowiedź co na paskach narzędzi)
@@ -4967,7 +4961,7 @@ function pickOk(st){const k=pickKind();return k==='rail'?!!st.rail:k==='tram'?!!
  {const IK={tram:['tram','Tor tramwajowy'],rail:['train','Tor kolejowy'],street:['road','Droga']},ib=T.querySelector('[data-m="infra"]'),ik=$('#infraKind'),ifl=document.createElement('div');ifl.className='tfly';ifl.id='ikFly';ifl.hidden=true;ifl.setAttribute('role','menu');document.body.appendChild(ifl);
   const ikShow=()=>{const k=IK[ik.value]||IK.tram;ib.innerHTML=ic('pencil')+'<span class="kd">'+ic(k[0])+'</span>';ib.dataset.tl='Dorysuj: '+k[1].toLowerCase();ib.dataset.td='Klikaj kolejne punkty albo rysuj, przeciągając po mapie. Mapę przesuwa wtedy przeciąganie z wciśniętą spacją. Przytrzymaj, aby wybrać rodzaj: tor tramwajowy, tor kolejowy albo drogę.';ib.setAttribute('aria-label',ib.dataset.tl);
    ifl.innerHTML=Object.entries(IK).map(([v,[i,t]])=>`<button type="button" role="menuitemradio" aria-checked="${v===ik.value}" data-v="${v}" class="${v===ik.value?'on':''}">${ic(i)}${t}</button>`).join('')};
-  const ikOpen=()=>{ikShow();const r=ib.getBoundingClientRect();ifl.hidden=false;ifl.style.left=(wideUI()?r.right+6:r.left)+'px';ifl.style.top=(wideUI()?r.top:r.bottom+6)+'px';tipHide()};
+  const ikOpen=()=>{ikShow();const r=ib.getBoundingClientRect();ifl.hidden=false;ifl.style.left=(innerWidth>700?r.right+6:r.left)+'px';ifl.style.top=(innerWidth>700?r.top:r.bottom+6)+'px';tipHide()};
   let lpT=0,lpF=false;ib.setAttribute('aria-haspopup','menu');
   ib.addEventListener('pointerdown',e=>{if(e.button)return;lpF=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpF=true;ikOpen()},250)});
   ['pointerup','pointerleave','pointercancel'].forEach(t=>ib.addEventListener(t,()=>clearTimeout(lpT)));
@@ -4981,7 +4975,7 @@ function pickOk(st){const k=pickKind();return k==='rail'?!!st.rail:k==='tram'?!!
   const COMBO='<svg class="cmb" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(-6 1) scale(.78)"><path d="M19 13h26c4 0 6 3 6 6v32c0 2-1 3-3 3H16c-2 0-3-1-3-3V19c0-3 2-6 6-6z"/><path d="M22 4h20M32 4v9"/><path d="M24 17h16"/><path d="M16 22h32v13c0 2-2 4-4 4H20c-2 0-4-2-4-4z"/><path d="M18 45l5 1M46 45l-5 1M25 49h14"/><path d="M18 54v4h4v-4M42 54v4h4v-4"/></g><g transform="translate(17 12) scale(.78)"><path style="fill:var(--cmbBg,var(--panel))" d="M15 9h34c2 0 4 2 4 4v39H11V13c0-2 2-4 4-4z"/><path d="M20 13.5h24"/><path d="M14 18h36v15L16 38c-1 0-2-1-2-2z"/><path d="M11 19H7v9M53 19h4v9"/><path d="M15 45h6M43 45h6M27 47h10"/><path d="M15 52v4h6v-4M43 52v4h6v-4"/></g></svg>',kIc=k=>k[0].length>1?COMBO:ic(k[0][0]);
   const skShow=()=>{const k=SK[sk.value]||SK.bus;sb.innerHTML=ic('pinplus')+'<span class="kd">'+kIc(k)+'</span>';sb.dataset.tl='Dodaj: '+k[1].toLowerCase();sb.dataset.td='Klikaj na mapie, aby dodać przystanki. Przytrzymaj, aby wybrać rodzaj: autobusowy, tramwajowy, autobusowo-tramwajowy albo kolejowy.';sb.setAttribute('aria-label',sb.dataset.tl);
    sfl.innerHTML=Object.entries(SK).map(([v,[is,t]])=>`<button type="button" role="menuitemradio" aria-checked="${v===sk.value}" data-v="${v}" class="${v===sk.value?'on':''}">${kIc([is])}${t}</button>`).join('')};
-  const skOpen=()=>{skShow();const r=sb.getBoundingClientRect();sfl.hidden=false;sfl.style.left=(wideUI()?r.right+6:r.left)+'px';sfl.style.top=(wideUI()?r.top:r.bottom+6)+'px';tipHide()};
+  const skOpen=()=>{skShow();const r=sb.getBoundingClientRect();sfl.hidden=false;sfl.style.left=(innerWidth>700?r.right+6:r.left)+'px';sfl.style.top=(innerWidth>700?r.top:r.bottom+6)+'px';tipHide()};
   let lpT=0,lpF=false;sb.setAttribute('aria-haspopup','menu');
   sb.addEventListener('pointerdown',e=>{if(e.button)return;lpF=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpF=true;skOpen()},250)});
   ['pointerup','pointerleave','pointercancel'].forEach(t=>sb.addEventListener(t,()=>clearTimeout(lpT)));
@@ -5186,11 +5180,4 @@ requestAnimationFrame(()=>document.documentElement.classList.add('nmReady'));
   W.querySelector('#nmOut').onclick=()=>{const t=(()=>{try{return JSON.parse(localStorage.getItem('ztm.token')||'""')}catch(e){return''}})();try{if(t)fetch('https://divine-limit-0a3b.latka1500.workers.dev/konto/logout',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}
     try{if(typeof saveNow==='function')saveNow()}catch(_){}localStorage.setItem('ztm.token','""');localStorage.setItem('ztm.sess','0');location.reload()};
   window.nmTopAcc=()=>{const u=window.NM_USER;W.querySelector('.nmAccN').textContent=u?(u.name||u.id||''):''};nmTopAcc()})();
-// ---- pasek górny węższy od swojej treści (telefon w poziomie, tablet): przyciski z prawej (miasto, język, konto) wychodziły poza ekran i poszerzały całą stronę
-// – same ikony z podpisem po najechaniu, a gdy i to za mało, bez nazwy programu i napisu „Autozapis”
-(()=>{const T=document.getElementById('top');if(!T||!window.ResizeObserver)return;const B=['bFile','bEdit','bLay','autoSw'].map(i=>document.getElementById(i)).filter(Boolean);
-  const over=()=>{const R=T.getBoundingClientRect().right-4;return [...T.children].some(e=>e.getBoundingClientRect().right>R)};
-  const fitTop=()=>{if(!T.clientWidth)return;T.classList.remove('nar','nar2');if(over()){T.classList.add('nar');if(over())T.classList.add('nar2')}
-    B.forEach(b=>{const t=T.classList.contains(b.id==='autoSw'?'nar2':'nar')?b.textContent.trim():'';if(b.title!==t)b.title=t})};
-  const O=new ResizeObserver(fitTop);O.observe(T);[...T.children].forEach(e=>{if(!e.classList.contains('grow'))O.observe(e)});fitTop()})();
 </script></body></html>
