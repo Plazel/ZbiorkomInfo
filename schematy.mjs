@@ -4,6 +4,8 @@
 // Każdy zestaw ma dwa układy: <miasto>_<zestaw>.json – linie jednego koloru w jednym pasie („Scalaj kierunki” w ustawieniach mapy włączone) i <miasto>_<zestaw>-o.json –
 // każda linia we własnym pasie (wyłączone); drugiego nie ma, gdy w zestawie nie ma dwóch linii jednego koloru – strona bierze wtedy pierwszy.
 // Liczone są tylko schematy, których sieć się zmieniła (odcisk w data/schemat/odcisk.json); po limicie czasu reszta w następnym budowaniu.
+// node schematy.mjs data --przepisz=<dawny odcisk rdzenia> – po zmianie schCore, która nie zmienia tych schematów (np. tylko styl „Mapa” NetworkMakera): gotowe pliki zostają,
+// a w odcisk.json zmienia się sam odcisk rdzenia. Tylko po sprawdzeniu, że wynik jest identyczny (t/nm/zgodne.js).
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';import {fileURLToPath} from 'node:url';
 const TU=path.dirname(fileURLToPath(import.meta.url));
@@ -62,7 +64,7 @@ export function wejscie(I,M,CW,miasto,set,osobno=false){
    const n=String(r.n).length,okr=r.t==='tram'||isRail(r)||r.nt;
    lines.push({g:pas,g0,w:sz?7:8,num:String(r.n),color:wsp||'l'+g0,bw:n>3?10+6*n:okr&&n>2?ZN+5.5*(n-2):n>2?ZN+2:ZN,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id)});
  if(!lines.some(l=>l.st.length>1))return null;
- return{ids,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',fst:17,low:1,bh:ZN,tm:6,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y,...(u.dal?{d:1}:{})})),cw:CW}}}
+ return{ids,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',fst:17,low:1,bh:ZN,tm:4,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y,...(u.dal?{d:1}:{})})),cw:CW}}}
 /* otoczka wypukła i odległość punktu od niej (0 w środku) */
 function otoczka(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const x=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),pol=q=>{const h=[];for(const c of q){while(h.length>1&&x(h[h.length-2],h[h.length-1],c)<=0)h.pop();h.push(c)}h.pop();return h};return[...pol(p),...pol([...p].reverse())]}
 function odH(H,q){let m=1e18,wew=true;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;if(dx*(q[1]-a[1])-dy*(q[0]-a[0])<0)wew=false;const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l));m=Math.min(m,Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy))}return wew?0:m}
@@ -91,6 +93,7 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
  const CW=js(path.join(TU,'reczne/schemat_litery.json')),RD=crypto.createHash('sha1').update(rdzen().kod+zapis+sciezka).digest('hex').slice(0,10);
  const mia=[...new Set(I.routes.flatMap(r=>r.c||[]))].filter(c=>c!=='nm'&&c!=='oth').sort();mia.push('all');const wyb=POZ[1]?new Set(POZ[1].split(',')):null;
  fs.mkdirSync(OUT,{recursive:true});const FO=path.join(OUT,'odcisk.json');let OD={};try{OD=js(FO)}catch(e){}
+ if(OPT.przepisz){let n=0;for(const o of Object.values(OD))if(o.r===OPT.przepisz){o.r=RD;n++}fs.writeFileSync(FO,JSON.stringify(OD,null,0).replace(/\},/g,'},\n'));console.log(`odcisk rdzenia ${OPT.przepisz} → ${RD}: ${n} z ${Object.keys(OD).length}`);return}
  const JOB=[],SP={},SO=new Set();
  for(const c of mia){SP[c]=[];for(const z of zestawy(I,c))for(const o of [0,1]){let w=null;try{w=wejscie(I,M,CW,c,z,!!o)}catch(e){console.log(`schemat ${c} ${z}: ${e&&e.stack||e}`)}if(!w)break;const k=c+'_'+z+(o?'-o':'');
    if(!o)SP[c].push(z);else{if(!wspolne(w.D.lines))break;SO.add(k)}
