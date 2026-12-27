@@ -68,10 +68,11 @@ function otoczka(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const x=(o,a,b)=>
 function odH(H,q){let m=1e18,wew=true;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;if(dx*(q[1]-a[1])-dy*(q[0]-a[0])<0)wew=false;const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l));m=Math.min(m,Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy))}return wew?0:m}
 
 /* wynik rdzenia → zwarty zapis: box, L – linie [id, grubość, przebieg w dziesiątych jednostki, przyrosty], S – przystanki, N – numery na liniach */
-export function zapis(R,w){const f1=v=>Math.round(v*10)/10,lu=w.D.lines.map(l=>new Set(l.st.map(q=>q[0]))),un=new Map();w.D.units.forEach((u,i)=>(un.get(u.name)||un.set(u.name,[]).get(u.name)).push(i));
+export function zapis(R,w){const f1=v=>Math.round(v*10)/10;
  const L=R.lines.map((p,i)=>p?[w.ids[i],p.w,sciezka(p.d)]:[w.ids[i],0,'']);
- const S=R.stops.map(q=>{let u=-1;for(const n of [q.n,...q.n.split(' / ')]){const c=(un.get(n)||[]).filter(i=>q.ls.some(l=>lu[l].has(i)));if(c.length){u=c[0];break}}
-   const z=w.uz[u]||{},o={n:q.n,l:q.ls,b:q.S.map(b=>b.flat().map(f1)),r:f1(q.r),t:[q.L.an==='start'?0:q.L.an==='end'?2:1,f1(q.L.x),f1(q.L.y),q.L.rot,q.L.fs,q.L.tl]};
+ const S=R.stops.map(q=>{
+   const z=w.uz[q.u]||{},   /* (zespół podany przez rdzeń, nie szukany po nazwie: „3 Maja” jest w Gdyni i w Sopocie, a przez oba jeździ ta sama linia) */
+    o={n:q.n,l:q.ls,b:q.S.map(b=>b.flat().map(f1)),r:f1(q.r),t:[q.L.an==='start'?0:q.L.an==='end'?2:1,f1(q.L.x),f1(q.L.y),q.L.rot,q.L.fs,q.L.tl]};
    if(z.id)o.id=z.id;if(z.dal)o.d=1;if(q.T)o.T=1;if(q.od!=null)o.od=Math.round(q.od*100)/100;if(q.bg.length)o.g=q.bg.map(b=>[b.g,b.w,f1(b.x),f1(b.y)]);return o});
  return{box:R.box.map(Math.round),L,S,N:R.nums.map(e=>e.map(b=>[b.g,b.w,f1(b.x),f1(b.y)]))}}
 /* „M x yL x yA r r 0 0 s x y” → „M..l..a..” z przyrostami w dziesiątych (bez narastania zaokrągleń) – plik o ok. 40 % mniejszy */

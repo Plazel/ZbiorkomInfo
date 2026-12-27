@@ -3874,10 +3874,11 @@ evU.forEach(([u])=>{let E=UE[u];const nm=D.units[u].name,own=[];
    best={q:e.w.W[f].q,hit:[]};E.forEach(e2=>{const i=passAt(e2,best.q);if(i>=0)best.hit.push([e2,i])});if(!best.hit.length)best.hit.push([e,f])}
   const hs=new Set(best.hit.map(h=>h[0]));best.hit.forEach(([e,i])=>{if(e.w.at[e.k]===i)return;const o=e.w.W[e.w.at[e.k]];o.s=o.s.filter(z=>z!==e.k);e.w.W[i].s.push(e.k);e.w.at[e.k]=i});
   E=E.filter(e=>!hs.has(e));own.push(best.q);
-  // drugie miejsce tego samego zespołu: blisko pierwszego (po sieci bez innych przystanków po drodze do 220 m albo w linii prostej do 150 m) – ten sam węzeł, dalej – osobny znak
-  let sid=-1;for(const p of own.slice(0,-1)){const d=hyp(FX[p]-FX[best.q],FY[p]-FY[best.q]);if(d>220)continue;const pa=pathF(p,best.q,240);
+  /* drugie miejsce tego samego zespołu: blisko pierwszego (po sieci bez innych przystanków po drodze do 220 m, w linii prostej do 150 m, a gdy po drodze nie ma innego przystanku – do 300 m) – ten sam węzeł,
+     dalej – osobny znak. Dwa znaki o jednej nazwie to dwa różne miejsca na rysunku (Jelitkowo: pętla tramwajowa i przystanek autobusu 180 m dalej wychodziły w dwóch różnych częściach schematu) */
+  let sid=-1;for(const p of own.slice(0,-1)){const d=hyp(FX[p]-FX[best.q],FY[p]-FY[best.q]);if(d>300)continue;const pa=d>220?null:pathF(p,best.q,240);
    if(pa&&pa.slice(1,-1).every(z=>!CLM.has(z)||CLM.get(z)===CLM.get(p))){pa.forEach(z=>{uni(p,z);CLM.set(z,CLM.get(p))});sid=CLM.get(p);break}
-   if(d<=150){uni(p,best.q);sid=CLM.get(p);break}}
+   if(d<=150||(pb=>!pb||pb.slice(1,-1).every(z=>!CLM.has(z)||CLM.get(z)===CLM.get(p)))(pathF(p,best.q,600))){uni(p,best.q);sid=CLM.get(p);break}}
   if(sid<0){sid=STN.length;STN.push({u,name:nm,q:best.q})}CLM.set(best.q,sid)}});
 prog(.18);
 // ---- graf: węzły = przystanki i rozwidlenia, krawędzie = odcinki ulic między nimi, trasa linii = ciąg krawędzi
@@ -4633,7 +4634,7 @@ const usOf=c=>{if(!c.us||c.us.length!==c.pl.length-1)c.us=c.pl.slice(1).map((p,i
    Układ na siatce ustala kierunki, a długości i położenia liczone są potem naraz dla całej sieci, tak żeby wszystko miało miejsce: zakręty szerokich wiązek, przystanki, nazwy, odstępy między wiązkami.
    Każdy koniec korytarza ma w węźle własne położenie („port”): wiązki jadące prosto leżą dokładnie na swoim przedłużeniu, zjazd z wiązki może być wcześniej, a wjazd później. Zmienne: porty, załamania i z – miejsce zajęte przy końcu przez zakręty.
    Wiersze: {i – zmienne, c – współczynniki, t – cel, w – waga, y: 0 – cel, 2 – co najmniej t (długość), 3 – co najmniej t (odstęp; ustępuje, gdy się nie da)} */
-const PORTM=3,TWM=16,room=NR=>{const PW=30,SPW=1,TW=new Map(),ndK=k=>k&1?CO[k>>1].b:CO[k>>1].a,tie=(k,o)=>{const n=ndK(k);for(let j=0;j<2;j++)ROW.push({i:[2*(CO[o>>1].v0+(o&1?CO[o>>1].pl.length-1:0))+j,2*(CO[k>>1].v0+(k&1?CO[k>>1].pl.length-1:0))+j],c:[1,-1],t:0,w:SPW*(TW.get(n)||1),n})};let ROW=null;CO.forEach(usOf);const L0=CO.map(c=>c.pl.slice(1).map((p,i)=>hyp(p[0]-c.pl[i][0],p[1]-c.pl[i][1])/CELL));
+const PORTM=3,room=NR=>{const PW=30,SPW=1,TW=new Map(),ndK=k=>k&1?CO[k>>1].b:CO[k>>1].a,tie=(k,o)=>{const n=ndK(k);for(let j=0;j<2;j++)ROW.push({i:[2*(CO[o>>1].v0+(o&1?CO[o>>1].pl.length-1:0))+j,2*(CO[k>>1].v0+(k&1?CO[k>>1].pl.length-1:0))+j],c:[1,-1],t:0,w:SPW*(TW.get(n)||1),n})};let ROW=null;CO.forEach(usOf);const L0=CO.map(c=>c.pl.slice(1).map((p,i)=>hyp(p[0]-c.pl[i][0],p[1]-c.pl[i][1])/CELL));
  /* przesunięcia osi zamieniane na położenia */CO.forEach(c=>{if(!c.sh)return;const P=c.pl,U=c.us,n=P.length,o=c.sh;c.pl=P.map((p,i)=>{const a=U[Math.max(0,i-1)],b=U[Math.min(n-2,i)],m=1/Math.max(.35,1+a[0]*b[0]+a[1]*b[1]);return[p[0]-(a[1]+b[1])*o*m,p[1]+(a[0]+b[0])*o*m]});OF[c.id].forEach((v,g)=>OF[c.id].set(g,v-o));c.sh=0});PORT=true;
  const EN=new Map();CO.forEach(c=>{[[c.a,0],[c.b,1]].forEach(([v,e])=>{let a=EN.get(v);if(!a)EN.set(v,a=[]);a.push(c.id*2+e)})});
  const nP=CO.reduce((t,c)=>{c.v0=t;return t+c.pl.length},0),N=nP*2+CO.length*2,pv=k=>{const c=CO[k>>1];return c.v0+(k&1?c.pl.length-1:0)},zv=k=>nP*2+k,uo=k=>{const c=CO[k>>1],w=k&1?c.us[c.us.length-1]:c.us[0];return k&1?[-w[0],-w[1]]:w},P0=[];CO.forEach(c=>c.pl.forEach(p=>P0.push(p[0]/CELL,p[1]/CELL)));
@@ -4642,8 +4643,6 @@ const PORTM=3,TWM=16,room=NR=>{const PW=30,SPW=1,TW=new Map(),ndK=k=>k&1?CO[k>>1
  /* położenie wierzchołka na końcu c (w głąb od portu) przy przejściu c→d: część zmienna [zmienne, współczynniki] i stała */
  const crs=(a,b)=>a[0]*b[1]-a[1]*b[0],tV=(c,d)=>{const u=uo(c),w=uo(d),cr=crs(u,w),a=pv(c),b=pv(d);return{i:[2*b,2*b+1,2*a,2*a+1],c:[w[1]/cr,-w[0]/cr,-w[1]/cr,w[0]/cr],k:(oc,od)=>{const p=off(c,oc),q=off(d,od),x=q[0]-p[0],y=q[1]-p[1];return(x*w[1]-y*w[0])/cr}}};
  for(let rd=0;rd<NR;rd++){prog(.76+rd*.015);const R=drawAll(1);
-  /* przystanek w węźle, na którego linie nie wystarcza jeden prostokąt albo jest on dużo dłuższy niż najszersza wiązka: końce ulic za bardzo się rozjechały – w następnym kroku trzymane mocniej razem */
-  let moc=0;if(rd&&rd<NR-1)R.ST.forEach(s=>{const K=EN.get(s.v);if(!K||K.length<2)return;let sp=0,w=0;s.S.forEach(([a,b])=>{sp+=hyp(a[0]-b[0],a[1]-b[1])});K.forEach(k=>{w=Math.max(w,CO[k>>1].w)});const t=TW.get(s.v)||1;if((s.S.length>1||sp>w*1.5+24)&&t<TWM){TW.set(s.v,t*4);moc++}});
   const X=new Float64Array(N),rows=ROW=[],SG=[],zr=CO.map(()=>[[],[]]);CO.forEach(c=>c.pl.forEach((p,i)=>{X[2*(c.v0+i)]=p[0]/CELL;X[2*(c.v0+i)+1]=p[1]/CELL}));
   for(let i=0;i<nP*2;i++)rows.push({i:[i],c:[1],t:P0[i],w:1e-4});for(let i=nP*2;i<N;i++){rows.push({i:[i],c:[1],t:0,w:2e-3});rows.push({i:[i],c:[1],t:0,y:2})}
   const zadd=(k,v,cst)=>{rows.push({i:[zv(k),...v.i],c:[1,...v.c.map(x=>-x)],t:cst/CELL,y:2});let s=cst/CELL;v.i.forEach((q,j)=>s+=v.c[j]*X[q]);zr[k>>1][k&1].push(s)};
@@ -4706,7 +4705,7 @@ const PORTM=3,TWM=16,room=NR=>{const PW=30,SPW=1,TW=new Map(),ndK=k=>k&1?CO[k>>1
   /* położenia skrzyżowań na nowych odcinkach */
   {const at_=new Map();CO.forEach((c,ci)=>(c.xs||[]).forEach((z,i)=>{if(!z)return;let a=at_.get(z.n);if(!a)at_.set(z.n,a=[]);a.push([ci,z])}));const cuA=P=>{const o=[0];for(let i=1;i<P.length;i++)o.push(o[i-1]+hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return o};
    at_.forEach(a=>{if(a.length<2)return;const [[ci,z],[cj,w]]=a,P=CO[ci].pl,Q=CO[cj].pl,cp=cuA(P),cq=cuA(Q);let b=null;for(let i=1;i<P.length;i++)for(let j=1;j<Q.length;j++){const rx=P[i][0]-P[i-1][0],ry=P[i][1]-P[i-1][1],sx=Q[j][0]-Q[j-1][0],sy=Q[j][1]-Q[j-1][1],h=rx*sy-ry*sx;if(Math.abs(h)<1e-6)continue;const f=((Q[j-1][0]-P[i-1][0])*sy-(Q[j-1][1]-P[i-1][1])*sx)/h,g=((Q[j-1][0]-P[i-1][0])*ry-(Q[j-1][1]-P[i-1][1])*rx)/h;if(f<-1e-3||f>1.001||g<-1e-3||g>1.001)continue;const s1=cp[i-1]+(cp[i]-cp[i-1])*f,s2=cq[j-1]+(cq[j]-cq[j-1])*g,v=Math.abs(s1-z.s)+Math.abs(s2-w.s);if(!b||v<b.v)b={v,s1,s2}}if(b){z.s=b.s1;w.s=b.s2}})}
-  let mx=0;for(let i=0;i<nP*2;i++)mx=Math.max(mx,Math.abs(Y[i]-X[i]));if(mx<.1&&!moc&&rd)break}};
+  let mx=0;for(let i=0;i<nP*2;i++)mx=Math.max(mx,Math.abs(Y[i]-X[i]));if(mx<.1&&rd)break}};
 /* za mało miejsca na nazwy: rozsunięcie sieci tylko w tej okolicy – zostaje, gdy nazwy układają się wyraźnie lepiej */
 if(SPR&&!MAPM&&D.spr!==0&&DEN>.2){const T0=Date.now(),TM=D.sprT||6000;let n=0,ok=0,nl=0;
  /* najpierw odcinki za krótkie na swoje przystanki i nazwy */{const no=new Set(),sum=()=>{drawAll(1);return CO.reduce((t,c)=>t+Math.max(0,c.lack-8),0)};let v=sum();while(v>1&&Date.now()-T0<TM*.4){const Z=CO.filter(c=>c.lack>8&&!no.has(c.id)).sort((a,b)=>b.lack-a.lack)[0];if(!Z)break;let hit=false;for(const [d,S,e] of SPR.longer(Z.id).slice(0,4)){if(d>(D.lmx||28))break;const u=SPR.pull(S,e);if(!u)continue;SPR.emit();const w=sum();if(w<v-10){v=w;nl++;hit=true;break}u();SPR.emit()}if(!hit){no.add(Z.id);sum()}}}
@@ -4749,7 +4748,7 @@ const hasB=new Set();D.lines.forEach((l,li)=>{if(l.b&&LW[li])hasB.add(l.g0)});
 const oneDir=s=>{const by=new Map();for(const li of s.ls){const l=D.lines[li];if(!hasB.has(l.g0)||l.ow)return null;by.set(l.g0,(by.get(l.g0)||0)|(l.b?2:1))}for(const m of by.values())if(m===3)return null;const a=s.ls.map(li=>s.dir[li]).filter(x=>x!==undefined);if(!a.length)return null;return a.every(x=>Math.cos(x-a[0])>.7)?a[0]:null};
 const RES=(()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const bb=(x,y,m)=>{x0=Math.min(x0,x-m);x1=Math.max(x1,x+m);y0=Math.min(y0,y-m);y1=Math.max(y1,y+m)};OUT.PA.forEach(P=>P&&P.p.forEach(q=>bb(q[0],q[1],20)));
  const stops=OUT.ST.map(s=>{const c=s.L,L=c.an==='start'?0:c.an==='end'?-c.w:-c.w/2;[[L,0],[L+c.w,0],[L,c.h],[L+c.w,c.h]].forEach(([u,v])=>bb(c.x+u*c.cs-v*c.sn,c.y+u*c.sn+v*c.cs,10));
-  const th=c.tl.length*c.fs*LH;return{n:s.name,ls:s.ls,od:oneDir(s),S:s.S.map(b=>b.map(p=>[rz(p[0]),rz(p[1])])),r:rz(s.r),cx:rz((s.S[0][0][0]+s.S[0][1][0])/2),cy:rz((s.S[0][0][1]+s.S[0][1][1])/2),T:s.T,
+  const th=c.tl.length*c.fs*LH;return{n:s.name,u:STN[V.get(s.v).s].u,ls:s.ls,od:oneDir(s),S:s.S.map(b=>b.map(p=>[rz(p[0]),rz(p[1])])),r:rz(s.r),cx:rz((s.S[0][0][0]+s.S[0][1][0])/2),cy:rz((s.S[0][0][1]+s.S[0][1][1])/2),T:s.T,
    L:{tl:c.tl,an:c.an,x:rz(c.x),y:rz(c.y),rot:c.rot,fs:c.fs,lh:LH},bg:s.bg.map(b=>({g:b.g,vo:b.vo,w:b.w,x:rz((c.an==='start'?0:c.an==='end'?-s.br[b.r]:-s.br[b.r]/2)+b.x),y:rz(th+3+b.r*(BHZ+3))})),hard:s.hard}});
  return{box:[x0-40,y0-40,x1+40,y1+40].map(rz),ws:WS,msc:MAPM?MSC*OUT.K:0,lines:D.lines.map((l,li)=>OUT.PA[li]?{d:OUT.PA[li].d,w:rz(LSW.get(l.g)*WS)}:null),stops,nums:NUMS.map(n=>n.sq),info:{K:OUT.K,bad:OUT.bad,ovl:D.ovl||0}}})();
 prog(1);
