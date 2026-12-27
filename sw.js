@@ -2,7 +2,16 @@
 // so it opens without a connection too. Always the network first (fresh timetables), the stored copy when offline.
 const C = 'zbiorkominfo-v5';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/roboto-latin.woff2', 'fonts/roboto-latin-ext.woff2', 'fonts/robotoc-latin.woff2']).catch(() => {}))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== TC).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== TC).map(x => caches.delete(x)))).then(() => self.clients.claim()).then(tidy)); });
+// Pliki danych mają w adresie datę przygotowania danych (?g=…): po zapisaniu nowej wersji pliku dawna jest usuwana. Bez tego każda aktualizacja danych
+// (kilka–kilkanaście razy dziennie) zostawiała na urządzeniu kolejne kilka MB rozkładów i map, których nic już nie czytało i nic nie usuwało
+const store = (r, res) => caches.open(C).then(c => c.put(r, res).then(() => { const u = new URL(r.url);
+  if (/\/data\//.test(u.pathname) && u.search) return c.keys(r, { ignoreSearch: true }).then(k => Promise.all(k.filter(q => q.url !== r.url).map(q => c.delete(q)))); })).catch(() => {});
+// (przy instalacji tej wersji: usunięcie tego, co już się nazbierało – z każdego pliku zostaje najnowsza kopia)
+function tidy() { return caches.open(C).then(c => c.keys().then(K => { const last = new Map(), del = [], g = q => new URL(q.url).searchParams.get('g') || '';
+  K.forEach(q => { const u = new URL(q.url); if (/\/version\.json$/.test(u.pathname)) { del.push(q); return; } if (!/\/data\//.test(u.pathname) || !u.search) return;
+    const p = last.get(u.pathname); if (!p) { last.set(u.pathname, q); return; } if (g(q) >= g(p)) { del.push(p); last.set(u.pathname, q); } else del.push(q); });
+  return Promise.all(del.map(q => c.delete(q))); })).catch(() => {}); }
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
@@ -10,12 +19,13 @@ self.addEventListener('fetch', e => {
   // otwarciu mapy i przy przybliżaniu w znanym miejscu obraz od razu, bez pobierania z serwera
   if (/(^|\.)basemaps\.cartocdn\.com$/.test(u.hostname)) { e.respondWith(tile(r)); return; }
   if (u.origin !== location.origin) return;   // live data: straight from the network
+  if (/\/version\.json$/.test(u.pathname)) return;   // (numer wersji: zawsze z sieci, bez kopii – adres z godziną, więc każde otwarcie strony dopisywało nową)
   // (czcionki się nie zmieniają: z urządzenia, bez pytania serwera)
-  if (/\/fonts\//.test(u.pathname)) { e.respondWith(caches.match(r, { ignoreVary: true }).then(m => m || fetch(r).then(x => { if (x.status === 200) { const cp = x.clone(); caches.open(C).then(c => c.put(r, cp)); } return x; }))); return; }
+  if (/\/fonts\//.test(u.pathname)) { e.respondWith(caches.match(r, { ignoreVary: true }).then(m => m || fetch(r).then(x => { if (x.status === 200) store(r, x.clone()); return x; }))); return; }
   // (the page and its data asked of the server every time, not taken from the browser's cache for up to 10 minutes:
   // an unchanged file costs only a short "not modified" answer)
   const fresh = /\.(json|html)$|\/$/.test(u.pathname) ? new Request(r, { cache: 'no-cache' }) : r;
-  const net = () => fetch(fresh).then(res => { if (res.status === 200) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; });
+  const net = () => fetch(fresh).then(res => { if (res.status === 200) store(r, res.clone()); return res; });
   // (the index – data/ix/, index.json – always from the network first: the other files are asked for with its generation date in
   // the address, so a fresh index never meets line packs stored from another update)
   // the timetables' data (the lines, the maps, the duties): the stored copy at once, the server asked meanwhile for the
