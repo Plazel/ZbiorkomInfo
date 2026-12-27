@@ -4,6 +4,8 @@
 // Każdy zestaw ma dwa układy: <miasto>_<zestaw>.json – linie jednego koloru w jednym pasie („Scalaj kierunki” w ustawieniach mapy włączone) i <miasto>_<zestaw>-o.json –
 // każda linia we własnym pasie (wyłączone); drugiego nie ma, gdy w zestawie nie ma dwóch linii jednego koloru – strona bierze wtedy pierwszy.
 // Liczone są tylko schematy, których sieć się zmieniła (odcisk w data/schemat/odcisk.json); po limicie czasu reszta w następnym budowaniu.
+// node schematy.mjs data --przepisz=<dawny odcisk rdzenia> – po zmianie schCore, która nie zmienia tych schematów (np. tylko styl „Mapa” NetworkMakera): gotowe pliki zostają,
+// a w odcisk.json zmienia się sam odcisk rdzenia. Tylko po sprawdzeniu, że wynik jest identyczny (t/nm/zgodne.js).
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';import {fileURLToPath} from 'node:url';
 const TU=path.dirname(fileURLToPath(import.meta.url));
@@ -91,6 +93,7 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
  const CW=js(path.join(TU,'reczne/schemat_litery.json')),RD=crypto.createHash('sha1').update(rdzen().kod+zapis+sciezka).digest('hex').slice(0,10);
  const mia=[...new Set(I.routes.flatMap(r=>r.c||[]))].filter(c=>c!=='nm'&&c!=='oth').sort();mia.push('all');const wyb=POZ[1]?new Set(POZ[1].split(',')):null;
  fs.mkdirSync(OUT,{recursive:true});const FO=path.join(OUT,'odcisk.json');let OD={};try{OD=js(FO)}catch(e){}
+ if(OPT.przepisz){let n=0;for(const o of Object.values(OD))if(o.r===OPT.przepisz){o.r=RD;n++}fs.writeFileSync(FO,JSON.stringify(OD,null,0).replace(/\},/g,'},\n'));console.log(`odcisk rdzenia ${OPT.przepisz} → ${RD}: ${n} z ${Object.keys(OD).length}`);return}
  const JOB=[],SP={},SO=new Set();
  for(const c of mia){SP[c]=[];for(const z of zestawy(I,c))for(const o of [0,1]){let w=null;try{w=wejscie(I,M,CW,c,z,!!o)}catch(e){console.log(`schemat ${c} ${z}: ${e&&e.stack||e}`)}if(!w)break;const k=c+'_'+z+(o?'-o':'');
    if(!o)SP[c].push(z);else{if(!wspolne(w.D.lines))break;SO.add(k)}
