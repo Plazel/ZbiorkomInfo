@@ -1,6 +1,8 @@
 // Schematy sieci miast do widoku „Schemat” na mapie (data/schemat/<miasto>.json). Układ liczy ten sam rdzeń co schematy w NetworkMakerze –
 // funkcja schCore wycinana z networkmaker/index.html (jedno źródło algorytmu), wejście z data/map*.json i data/ix/*.json.
 // node schematy.mjs [data] [miasta po przecinku] [--wszystko] [--limit=sekundy] [--watki=3] [--wyjscie=katalog]
+// Każdy zestaw ma dwa układy: <miasto>_<zestaw>.json – linie jednego koloru w jednym pasie („Scalaj kierunki” w ustawieniach mapy włączone) i <miasto>_<zestaw>-o.json –
+// każda linia we własnym pasie (wyłączone); drugiego nie ma, gdy w zestawie nie ma dwóch linii jednego koloru – strona bierze wtedy pierwszy.
 // Liczone są tylko schematy, których sieć się zmieniła (odcisk w data/schemat/odcisk.json); po limicie czasu reszta w następnym budowaniu.
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';import {fileURLToPath} from 'node:url';
@@ -20,8 +22,8 @@ const isRail=r=>r.t==='rail',szyny=r=>['tram','trol','rail'].includes(r.t)&&!r.n
 const CROP=new Set(['reg','xb','priv']),daleka=r=>isRail(r)&&r.cat!=='metro'||CROP.has(r.cat);
 const ZEST={szyny:{f:szyny},czeste:{f:r=>r.t!=='night'&&!r.nt&&(szyny(r)||r.f)},dzienne:{f:r=>r.t!=='night'&&!r.nt},nocne:{f:r=>r.t==='night'||r.nt}};
 
-/* linie miasta → wejście rdzenia; szare (rzadkie) autobusy jednym wspólnym pasem */
-export function wejscie(I,M,CW,miasto,set){
+/* linie miasta → wejście rdzenia; linie jednego koloru jednym wspólnym pasem („Scalaj kierunki” włączone) albo każda własnym (osobno) */
+export function wejscie(I,M,CW,miasto,set,osobno=false){
  const inC=r=>miasto==='all'?(r.c||[]).some(c=>TRI.includes(c)||c==='oth')&&!(r.c||[]).includes('nm'):(r.c||[]).includes(miasto),aIn=a=>miasto==='all'?TRI.includes(a):a===miasto;
  const L=I.routes.filter(r=>inC(r)&&ZEST[set].f(r)&&M[r.id]&&r.cat!=='cable').sort((a,b)=>a.id<b.id?-1:1);
  let la=0,ln=0;L.forEach(r=>M[r.id].vr.forEach(v=>v.m&&v.s.forEach(s=>{const S=I.stops[s];if(S&&aIn(S[4])){la+=S[2];ln++}})));if(!ln)return null;la/=ln;
@@ -55,8 +57,8 @@ export function wejscie(I,M,CW,miasto,set){
  RUN.forEach(({r,k,s,g,e0,e1})=>{const st=[];if(e0)st.push([e0.u,UN[e0.u].x,UN[e0.u].y]);s.forEach(x=>{const u=UX.get(x);if(!st.length||st[st.length-1][0]!==u)st.push([u,...sh(P(x))])});if(e1)st.push([e1.u,UN[e1.u].x,UN[e1.u].y]);if(st.length<2)return;
    const b=gl.has(r.id);if(b){const A=gl.get(r.id);if(!st.some(q=>!A.u.has(q[0])))return}   /* (drugi kierunek tylko, gdy obsługuje przystanki spoza pierwszego) */
    const li=lines.length,g0=b?gl.get(r.id).li:li,sz=set!=='nocne'&&!szyny(r)&&!r.f;if(!b)gl.set(r.id,{li,u:new Set(st.map(q=>q[0]))});
-   /* pas linii: rzadkie autobusy razem (szary), linie nocne razem, linie jednego koloru z pliku przewoźnika razem (jak na mapie), rzadka kolej bez koloru razem; pozostałe – każda swój */
-   const wsp=set==='nocne'?'noc':sz?'szary':isRail(r)&&!r.k&&!r.f?'kolej':r.k?'k'+r.k:'';let pas=g0;if(wsp){if(!PAS.has(wsp))PAS.set(wsp,li);pas=PAS.get(wsp)}
+   /* pas linii (bez „osobno”): rzadkie autobusy razem (szary), linie nocne razem, linie jednego koloru z pliku przewoźnika razem (jak na mapie), rzadka kolej bez koloru razem; pozostałe – każda swój */
+   const wsp=set==='nocne'?'noc':sz?'szary':isRail(r)&&!r.k&&!r.f?'kolej':r.k?'k'+r.k:'';let pas=g0;if(wsp&&!osobno){if(!PAS.has(wsp))PAS.set(wsp,li);pas=PAS.get(wsp)}
    const n=String(r.n).length,okr=r.t==='tram'||isRail(r)||r.nt;
    lines.push({g:pas,g0,w:sz?7:8,num:String(r.n),color:wsp||'l'+g0,bw:n>3?10+6*n:okr&&n>2?ZN+5.5*(n-2):n>2?ZN+2:ZN,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id)});
  if(!lines.some(l=>l.st.length>1))return null;
@@ -88,16 +90,17 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
  const CW=js(path.join(TU,'reczne/schemat_litery.json')),RD=crypto.createHash('sha1').update(rdzen().kod+zapis+sciezka).digest('hex').slice(0,10);
  const mia=[...new Set(I.routes.flatMap(r=>r.c||[]))].filter(c=>c!=='nm'&&c!=='oth').sort();mia.push('all');const wyb=POZ[1]?new Set(POZ[1].split(',')):null;
  fs.mkdirSync(OUT,{recursive:true});const FO=path.join(OUT,'odcisk.json');let OD={};try{OD=js(FO)}catch(e){}
- const JOB=[],SP={};
- for(const c of mia){SP[c]=[];for(const z of zestawy(I,c)){let w=null;try{w=wejscie(I,M,CW,c,z)}catch(e){console.log(`schemat ${c} ${z}: ${e&&e.stack||e}`)}if(!w)continue;SP[c].push(z);const k=c+'_'+z;
+ const JOB=[],SP={},SO=new Set();
+ for(const c of mia){SP[c]=[];for(const z of zestawy(I,c))for(const o of [0,1]){let w=null;try{w=wejscie(I,M,CW,c,z,!!o)}catch(e){console.log(`schemat ${c} ${z}: ${e&&e.stack||e}`)}if(!w)break;const k=c+'_'+z+(o?'-o':'');
+   if(!o)SP[c].push(z);else{if(!wspolne(w.D.lines))break;SO.add(k)}
    /* odcisk: sama sieć (linie, przystanki, przebiegi co ok. 50 m) – drobna różnica położeń nie liczy schematu od nowa */
    const hs=crypto.createHash('sha1').update(JSON.stringify([w.ids,w.D.lines.map(l=>[l.g,l.g0,l.num,l.w,l.st.map(q=>q[0]),l.pts.length>1?przeb(l.pts):0]),w.D.units.map(u=>[u.name,Math.round(u.x/50),Math.round(u.y/50)])])).digest('hex').slice(0,16);
-   if(wyb&&!wyb.has(c)&&!wyb.has(k))continue;const old=OD[k];if(!OPT.wszystko&&old&&old.h===hs&&old.r===RD&&fs.existsSync(path.join(OUT,k+'.json')))continue;
+   if(wyb&&!wyb.has(c)&&!wyb.has(c+'_'+z)&&!wyb.has(k))continue;const old=OD[k];if(!OPT.wszystko&&old&&old.h===hs&&old.r===RD&&fs.existsSync(path.join(OUT,k+'.json')))continue;
    JOB.push({k,w,hs,nowy:!old||!fs.existsSync(path.join(OUT,k+'.json')),n:w.D.units.length})}}
  const spisz=()=>{
   /* spis dla strony: które zestawy ma miasto (tylko istniejące pliki); pliki po usuniętych miastach znikają */
    const spis={};for(const c of mia){const z=SP[c].filter(z=>fs.existsSync(path.join(OUT,c+'_'+z+'.json')));if(z.length)spis[c]=z}
-   const wer={};for(const f of fs.readdirSync(OUT)){const k=f.replace(/\.json$/,'');if(k==='odcisk'||k==='spis')continue;const j=k.lastIndexOf('_');if(!(spis[k.slice(0,j)]||[]).includes(k.slice(j+1))){fs.unlinkSync(path.join(OUT,f));delete OD[k]}else wer[k]=crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT,f))).digest('hex').slice(0,8)}
+   const wer={};for(const f of fs.readdirSync(OUT)){const k=f.replace(/\.json$/,'');if(k==='odcisk'||k==='spis')continue;const j=k.lastIndexOf('_'),o=k.endsWith('-o');if(!(spis[k.slice(0,j)]||[]).includes(k.slice(j+1).replace(/-o$/,''))||o&&!SO.has(k)){fs.unlinkSync(path.join(OUT,f));delete OD[k]}else wer[k]=crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT,f))).digest('hex').slice(0,8)}
    fs.writeFileSync(FO,JSON.stringify(Object.fromEntries(Object.entries(OD).sort()),null,0).replace(/\},/g,'},\n'));fs.writeFileSync(path.join(OUT,'spis.json'),JSON.stringify({m:spis,w:wer}));};   /* (po każdym schemacie – przerwane budowanie nie liczy gotowych od nowa) */
  /* najpierw brakujące, potem zmienione; małe przed dużymi */
  JOB.sort((a,b)=>b.nowy-a.nowy||a.n-b.n);const lim=(+OPT.limit||0)*1000,nW=Math.max(1,Math.min(+OPT.watki||3,os.cpus().length));let i=0,zr=0,bl=0;
@@ -109,4 +112,6 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
   start();next()})));
  spisz();
  console.log(`schematy: policzone ${zr}, błędy ${bl}, na następne budowanie ${JOB.length-i}, razem ${Math.round((Date.now()-t0)/1000)} s`)}
+/* w zestawie są przynajmniej dwie linie jednego koloru (wspólny pas) */
+function wspolne(L){const m=new Map();return L.some(l=>{if(l.color[0]==='l')return false;const g=m.get(l.color);if(g===undefined){m.set(l.color,l.g0);return false}return g!==l.g0})}
 function przeb(p){const o=[];let a=null;p.forEach((q,i)=>{if(!a||i===p.length-1||Math.hypot(q[0]-a[0],q[1]-a[1])>150){o.push(Math.round(q[0]/50),Math.round(q[1]/50));a=q}});return o}

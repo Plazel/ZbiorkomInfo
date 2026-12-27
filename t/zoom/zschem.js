@@ -1,12 +1,12 @@
-// Schemat na mapie w ruchu (przesuwanie, przybliżanie, oddalanie): node t/zoom/zschem.js – C=waw, Z=czeste, V=tel|kom, HTML=plik (inna wersja strony), WY=katalog z innymi schematami
+// Schemat na mapie w ruchu (przesuwanie, przybliżanie, oddalanie): node t/zoom/zschem.js – C=waw, Z=czeste, V=tel|kom, HTML=plik (inna wersja strony), WY=katalog z innymi schematami, MG=1 – „Scalaj kierunki” włączone (linie jednego koloru razem)
 // 1. płynność (procesor CPU× wolniejszy, domyślnie 4; CPU=0 – pominięta; SL=1 – zgodność klatek także w trybie dla wolnych urządzeń): klatki gestu (ms), długie zadania, czas jednego rysowania
 // RM=1 – bez przenikania nazw przy zmianie skali (wtedy wszystkie różnice = 0)
 // 2. zgodność klatek („duchy”): to, co widać w każdej klatce ruchu, porównane z obrazem w spoczynku dla tego samego widoku – % pikseli innych niż powinny (przesuwanie 0, przybliżanie tylko przenikanie nazw – do ok. 6 % średnio; stara wersja: 11–46 %)
 const {open}=require('./common.js');const fs=require('fs'),tel=(process.env.V||'tel')==='tel',C=process.env.C||'gda',Z=process.env.Z||'',CPU=+(process.env.CPU??4);
 (async()=>{const {b,p,errs}=await open({q:'?miasto='+C,tileDelay:0,...(tel?{vp:{width:390,height:844},dpr:3,touch:true}:{}),html:process.env.HTML});
  if(process.env.RM)await p.emulateMedia({reducedMotion:'reduce'});   /* (bez przenikania nazw – wtedy różnica musi być 0) */
- if(process.env.WY)await p.context().route(/data\/schemat\/\w+_\w+\.json/,r=>{const f=process.env.WY+'/'+r.request().url().match(/schemat\/([\w]+\.json)/)[1];fs.existsSync(f)?r.fulfill({path:f,contentType:'application/json'}):r.continue()});
- await p.evaluate(async z=>{await setMapView('schema');if(z){SM.keep=z;await smShow(z)}window.CALY=()=>{MAP.vb=smView(SM.D,null,true);applyVB()};CALY()},Z);await p.waitForTimeout(500);const s=await p.context().newCDPSession(p);
+ if(process.env.WY)await p.context().route(/data\/schemat\/\w+_[\w-]+\.json/,r=>{const f=process.env.WY+'/'+r.request().url().match(/schemat\/([\w-]+\.json)/)[1];fs.existsSync(f)?r.fulfill({path:f,contentType:'application/json'}):r.continue()});
+ if(process.env.MG)await p.evaluate(()=>store.set('ztm.mapMgDir',true));await p.evaluate(async z=>{await setMapView('schema');if(z){SM.keep=z;await smShow(z)}window.CALY=()=>{MAP.vb=smView(SM.D,null,true);applyVB()};CALY()},Z);await p.waitForTimeout(500);const s=await p.context().newCDPSession(p);
  await p.evaluate(()=>{window.raf=()=>new Promise(r=>requestAnimationFrame(r));window.mid=()=>[MAP.vb.x+MAP.vb.w/2,MAP.vb.y+MAP.vb.h/2];window.PAN=(a,b)=>{const v=MAP.vb;MAP.vb={...v,x:v.x+v.w*a,y:v.y+v.h*b};if(!MAP.raf)MAP.raf=requestAnimationFrame(()=>{MAP.raf=0;previewVB()})}});
  if(CPU){await s.send('Emulation.setCPUThrottlingRate',{rate:CPU});
  const r=await p.evaluate(async()=>{const o={},W=ms=>new Promise(r=>setTimeout(r,ms));const LT=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>LT.push(Math.round(e.duration)))).observe({entryTypes:['longtask']});
