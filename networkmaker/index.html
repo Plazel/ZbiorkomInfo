@@ -4608,7 +4608,7 @@ const usOf=c=>{if(!c.us||c.us.length!==c.pl.length-1)c.us=c.pl.slice(1).map((p,i
    Układ na siatce ustala kierunki, a długości i położenia liczone są potem naraz dla całej sieci, tak żeby wszystko miało miejsce: zakręty szerokich wiązek, przystanki, nazwy, odstępy między wiązkami.
    Każdy koniec korytarza ma w węźle własne położenie („port”): wiązki jadące prosto leżą dokładnie na swoim przedłużeniu, zjazd z wiązki może być wcześniej, a wjazd później. Zmienne: porty, załamania i z – miejsce zajęte przy końcu przez zakręty.
    Wiersze: {i – zmienne, c – współczynniki, t – cel, w – waga, y: 0 – cel, 2 – co najmniej t (długość), 3 – co najmniej t (odstęp; ustępuje, gdy się nie da)} */
-const room=NR=>{const PW=30,SPW=1;CO.forEach(usOf);const L0=CO.map(c=>c.pl.slice(1).map((p,i)=>hyp(p[0]-c.pl[i][0],p[1]-c.pl[i][1])/CELL));
+const PORTM=3,room=NR=>{const PW=30,SPW=1,TW=new Map(),ndK=k=>k&1?CO[k>>1].b:CO[k>>1].a,tie=(k,o)=>{const n=ndK(k);for(let j=0;j<2;j++)ROW.push({i:[2*(CO[o>>1].v0+(o&1?CO[o>>1].pl.length-1:0))+j,2*(CO[k>>1].v0+(k&1?CO[k>>1].pl.length-1:0))+j],c:[1,-1],t:0,w:SPW*(TW.get(n)||1),n})};let ROW=null;CO.forEach(usOf);const L0=CO.map(c=>c.pl.slice(1).map((p,i)=>hyp(p[0]-c.pl[i][0],p[1]-c.pl[i][1])/CELL));
  /* przesunięcia osi zamieniane na położenia */CO.forEach(c=>{if(!c.sh)return;const P=c.pl,U=c.us,n=P.length,o=c.sh;c.pl=P.map((p,i)=>{const a=U[Math.max(0,i-1)],b=U[Math.min(n-2,i)],m=1/Math.max(.35,1+a[0]*b[0]+a[1]*b[1]);return[p[0]-(a[1]+b[1])*o*m,p[1]+(a[0]+b[0])*o*m]});OF[c.id].forEach((v,g)=>OF[c.id].set(g,v-o));c.sh=0});PORT=true;
  const EN=new Map();CO.forEach(c=>{[[c.a,0],[c.b,1]].forEach(([v,e])=>{let a=EN.get(v);if(!a)EN.set(v,a=[]);a.push(c.id*2+e)})});
  const nP=CO.reduce((t,c)=>{c.v0=t;return t+c.pl.length},0),N=nP*2+CO.length*2,pv=k=>{const c=CO[k>>1];return c.v0+(k&1?c.pl.length-1:0)},zv=k=>nP*2+k,uo=k=>{const c=CO[k>>1],w=k&1?c.us[c.us.length-1]:c.us[0];return k&1?[-w[0],-w[1]]:w},P0=[];CO.forEach(c=>c.pl.forEach(p=>P0.push(p[0]/CELL,p[1]/CELL)));
@@ -4616,7 +4616,7 @@ const room=NR=>{const PW=30,SPW=1;CO.forEach(usOf);const L0=CO.map(c=>c.pl.slice
  /* punkt pasa o odsunięciu o (w prawo, patrząc w stronę węzła) przy końcu k względem portu */const off=(k,o)=>{const u=uo(k);return[u[1]*o,-u[0]*o]};
  /* położenie wierzchołka na końcu c (w głąb od portu) przy przejściu c→d: część zmienna [zmienne, współczynniki] i stała */
  const crs=(a,b)=>a[0]*b[1]-a[1]*b[0],tV=(c,d)=>{const u=uo(c),w=uo(d),cr=crs(u,w),a=pv(c),b=pv(d);return{i:[2*b,2*b+1,2*a,2*a+1],c:[w[1]/cr,-w[0]/cr,-w[1]/cr,w[0]/cr],k:(oc,od)=>{const p=off(c,oc),q=off(d,od),x=q[0]-p[0],y=q[1]-p[1];return(x*w[1]-y*w[0])/cr}}};
- for(let rd=0;rd<NR;rd++){prog(.76+rd*.015);const R=drawAll(1),X=new Float64Array(N),rows=[],SG=[],zr=CO.map(()=>[[],[]]);CO.forEach(c=>c.pl.forEach((p,i)=>{X[2*(c.v0+i)]=p[0]/CELL;X[2*(c.v0+i)+1]=p[1]/CELL}));
+ for(let rd=0;rd<NR;rd++){prog(.76+rd*.015);const R=drawAll(1),X=new Float64Array(N),rows=ROW=[],SG=[],zr=CO.map(()=>[[],[]]);CO.forEach(c=>c.pl.forEach((p,i)=>{X[2*(c.v0+i)]=p[0]/CELL;X[2*(c.v0+i)+1]=p[1]/CELL}));
   for(let i=0;i<nP*2;i++)rows.push({i:[i],c:[1],t:P0[i],w:1e-4});for(let i=nP*2;i<N;i++){rows.push({i:[i],c:[1],t:0,w:2e-3});rows.push({i:[i],c:[1],t:0,y:2})}
   const zadd=(k,v,cst)=>{rows.push({i:[zv(k),...v.i],c:[1,...v.c.map(x=>-x)],t:cst/CELL,y:2});let s=cst/CELL;v.i.forEach((q,j)=>s+=v.c[j]*X[q]);zr[k>>1][k&1].push(s)};
   /* przejścia przez węzły */
@@ -4624,11 +4624,11 @@ const room=NR=>{const PW=30,SPW=1;CO.forEach(usOf);const L0=CO.map(c=>c.pl.slice
   const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[a.length>>1]},STR=new Map();
   LK.slice().sort((a,b)=>b.L.length-a.L.length).forEach(l=>{const a=l.c*2+l.e,b=l.d*2+l.f,u=uo(a),w=uo(b),cr=crs(u,w),dt=u[0]*w[0]+u[1]*w[1],pa=pv(a),pb=pv(b);
    if(Math.abs(cr)<.09){if(dt<0&&!used.has(a)&&!used.has(b)){used.add(a);used.add(b);/* prosto: pasy na swoim przedłużeniu */const D_=[-u[0],-u[1]],de=med(l.L.map(g=>osg(a,g)+osg(b,g)));STR.set(a,[b,de]);STR.set(b,[a,de]);SA.push([a,b,D_,de])}
-     else for(let j=0;j<2;j++)rows.push({i:[2*pb+j,2*pa+j],c:[1,-1],t:0,w:SPW});return}
-   for(let j=0;j<2;j++)rows.push({i:[2*pb+j,2*pa+j],c:[1,-1],t:0,w:SPW});
+     else tie(a,b);return}
+   tie(a,b);
    /* zakręt: miejsce przy obu końcach */
    const rt=crs([-u[0],-u[1]],w)>0,oa=l.L.map(g=>osg(a,g)),Ta=tV(a,b),Tb=tV(b,a);let ka=-1e9,kb=-1e9;l.L.forEach((g,i)=>{const T=bend(l,g,rt,dt).T,ob=osg(b,g);ka=Math.max(ka,Ta.k(oa[i],ob)+T);kb=Math.max(kb,Tb.k(ob,oa[i])+T)});zadd(a,Ta,ka);zadd(b,Tb,kb)});
-  EN.forEach((K,v)=>{const nl=K.filter(k=>!lkA.has(k));nl.forEach(k=>{const o=K.find(x=>x!==k);if(o===undefined)return;for(let j=0;j<2;j++)rows.push({i:[2*pv(k)+j,2*pv(o)+j],c:[1,-1],t:0,w:SPW})});
+  EN.forEach((K,v)=>{const nl=K.filter(k=>!lkA.has(k));nl.forEach(k=>{const o=K.find(x=>x!==k);if(o===undefined)return;tie(o,k)});
    for(const a of K){const u=uo(a),[xa,ya]=ext[a>>1],ra=a&1?[xa,ya]:[-ya,-xa],A=lkA.get(a);
     /* sąsiednie wiązki rozchodzą się dopiero w pewnej odległości od węzła */
     for(const b of K){if(a===b)continue;const w=uo(b),cr=crs(u,w);if(Math.abs(cr)<.2)continue;const [xb,yb]=ext[b>>1],rb=b&1?[xb,yb]:[-yb,-xb],V_=tV(a,b),s=cr>0;
@@ -4668,7 +4668,12 @@ const room=NR=>{const PW=30,SPW=1;CO.forEach(usOf);const L0=CO.map(c=>c.pl.slice
    let bk=-1,bs=-1e9,bm=0,e0=0;DIRS.forEach((d,i)=>{const e=Math.min(d[0]*C[0]+d[1]*C[1],d[0]*D_[0]+d[1]*D_[1])-Math.max(d[0]*A[0]+d[1]*A[1],d[0]*B[0]+d[1]*B[1]),m=sup(s,d)+sup(t,[-d[0],-d[1]])+10,v=e-m;if(v>bs+1e-6){bs=v;bk=i;bm=m;e0=e}});
    if(bs>reach*1.5)return;const d=DIRS[bk];if(e0<(rd?-60:1))return;
    for(const p of[s.a,s.b])for(const q of[t.a,t.b])rows.push({i:[2*q,2*q+1,2*p,2*p+1],c:[d[0],d[1],-d[0],-d[1]],t:bm/CELL,y:3,w:PW})});
-  const Z=reduce(nP,N,X,rows,SA);qpSolve(Z.Y.length,Z.Y,Z.RR,2500);const Y=Z.back(Z.Y);
+  /* końce ulic jednego węzła mogą się rozejść (zjazd wcześniej, wjazd później), ale nie o kilka oczek – linia jechałaby od jednego końca do drugiego i wracała po sobie „ślepą uliczką” bez przystanku.
+     Gdy odjadą za daleko, ten węzeł trzymany jest mocniej i liczenie powtarzane */
+  let Y=null;for(let q=0;;q++){const Z=reduce(nP,N,X,rows,SA);qpSolve(Z.Y.length,Z.Y,Z.RR,2500);Y=Z.back(Z.Y);if(q>2)break;const far=new Set();EN.forEach((K,v)=>{for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=pv(K[i]),b=pv(K[j]);if(hyp(Y[2*a]-Y[2*b],Y[2*a+1]-Y[2*b+1])>PORTM+1.5*(CO[K[i]>>1].w+CO[K[j]>>1].w)/CELL)far.add(v)}});
+   /* zakręt wypada za końcem jednego z odcinków, a końce są od siebie oddalone – linia też wróciłaby po sobie */
+   LK.forEach(l=>{const a=l.c*2+l.e,b=l.d*2+l.f,u=uo(a),w=uo(b);if(Math.abs(crs(u,w))<.09)return;const pa=pv(a),pb=pv(b);if(hyp(Y[2*pa]-Y[2*pb],Y[2*pa+1]-Y[2*pb+1])<1)return;const el=k=>{const i=pv(k),j=i+(k&1?-1:1);return hyp(Y[2*i]-Y[2*j],Y[2*i+1]-Y[2*j+1])},dp=(k,o)=>{const T=tV(k,o);let t=-1e9,s=0;l.L.forEach(g=>{t=Math.max(t,T.k(osg(k,g),osg(o,g)))});T.i.forEach((i,j)=>{s+=T.c[j]*Y[i]});return t/CELL+s};if(dp(a,b)>el(a)*.85||dp(b,a)>el(b)*.85)far.add(ndK(a))});
+   if(!far.size)break;far.forEach(v=>TW.set(v,Math.min(100,(TW.get(v)||1)*10)));rows.forEach(r=>{if(far.has(r.n))r.w=SPW*TW.get(r.n)})}
   CO.forEach(c=>{c.pl=c.pl.map((_,i)=>[Y[2*(c.v0+i)]*CELL,Y[2*(c.v0+i)+1]*CELL])});EN.forEach((K,v)=>{const q=V.get(v);let x=0,y=0;K.forEach(k=>{const p=pv(k);x+=Y[2*p]*CELL;y+=Y[2*p+1]*CELL});q.X=x/K.length;q.Y=y/K.length});
   /* położenia skrzyżowań na nowych odcinkach */
   {const at_=new Map();CO.forEach((c,ci)=>(c.xs||[]).forEach((z,i)=>{if(!z)return;let a=at_.get(z.n);if(!a)at_.set(z.n,a=[]);a.push([ci,z])}));const cuA=P=>{const o=[0];for(let i=1;i<P.length;i++)o.push(o[i-1]+hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return o};
@@ -4698,6 +4703,8 @@ const NUMS=[];{const {B,LEN,ST,TB,SB,grid:{ox,oy,W,H,Q}}=OUT,SQ=22,wOf=g=>{const
  /* numery już widoczne w pobliżu: linia, która ma swój znak niedaleko (także przy nazwie krańca), nie dostaje następnego; linie w tym samym kolorze – znaki gęściej */
  const NB=new Map(),addB=(g,x,y)=>{const a=NB.get(g);if(a)a.push([x,y]);else NB.set(g,[[x,y]])},CLN=new Map();D.lines.forEach((l,li)=>{if(l.g0===li&&LW[li]){const k=String(l.color).toLowerCase();CLN.set(k,(CLN.get(k)||0)+1)}});ST.forEach(s=>s.bg.forEach(b=>addB(b.g,s.cx,s.cy)));
  const seen_=(L,x,y)=>L.every(q=>{const R_=CLN.get(String(D.lines[q.g].color).toLowerCase())>1?200:340;return(NB.get(q.g)||[]).some(p=>hyp(p[0]-x,p[1]-y)<R_)});
+ /* oś korytarza bywa dłuższa niż narysowane linie (zakręt przed jego końcem) – znak tylko tam, gdzie linia naprawdę biegnie */
+ const G0L=new Map();D.lines.forEach((l,li)=>{if(OUT.PA[li]){const a=G0L.get(l.g0);if(a)a.push(li);else G0L.set(l.g0,[li])}});const onL=(g,x,y)=>(G0L.get(g)||[]).some(li=>{const p=OUT.PA[li].p;for(let i=1;i<p.length;i++)if(ptSeg(x,y,p[i-1][0],p[i-1][1],p[i][0],p[i][1])<9)return true;return false});
  cand.forEach(z=>{const c=CO[z.c],[ux,uy]=z.u;let L=[];const flip=Math.abs(uy)>Math.abs(ux)?uy>0:ux<0;
   OF[z.c].forEach((o,g)=>{const S=LG[z.c].get(g);if(S)[...S].sort((a,b)=>a-b).forEach(n=>{if(!L.some(q=>q.o===o&&D.lines[q.g].num===D.lines[n].num))L.push({g:n,o,w:wOf(n)})})});if(!L.length)return;
   L.sort((a,b)=>flip?b.o-a.o:a.o-b.o);const key=L.map(q=>q.g).sort((a,b)=>a-b).join(',');
@@ -4707,7 +4714,7 @@ const NUMS=[];{const {B,LEN,ST,TB,SB,grid:{ox,oy,W,H,Q}}=OUT,SQ=22,wOf=g=>{const
   if(!best)return;const sgn=flip?-1:1,span=best.sp;L.forEach((q,i)=>{q.t=((i%best.q)*best.d-span/2)*sgn});
   const half=span/2+SQ*.5+3;let lo=half,hi=z.l-half;if(hi<lo)return;const o=[];for(let t=lo;t<=hi+.01;t+=6){let m=1e9;stS[z.c].forEach(s=>{m=Math.min(m,Math.abs(s-z.s-t))});o.push([t,Math.min(m,60)-Math.abs(t-z.l/2)*.02])}o.sort((a,b)=>b[1]-a[1]);
   for(const [t] of o){const mx=z.a[0]+ux*t,my=z.a[1]+uy*t;if(NUMS.some(n=>n.key===key&&hyp(n.x-mx,n.y-my)<LBD)||seen_(L,mx,my))continue;
-   const sq=L.map(q=>({g:q.g,w:q.w,x:mx+ux*q.t-uy*q.o,y:my+uy*q.t+ux*q.o}));if(sq.some(q=>hitB(q.x,q.y,q.w,2)||near(z.c,q.x,q.y,SQ)||NUMS.some(n=>Math.abs(n.x-q.x)<260&&Math.abs(n.y-q.y)<260&&n.sq.some(r=>Math.abs(r.x-q.x)<(r.w+q.w)/2+3&&Math.abs(r.y-q.y)<SQ+3))))continue;
+   const sq=L.map(q=>({g:q.g,w:q.w,x:mx+ux*q.t-uy*q.o,y:my+uy*q.t+ux*q.o}));if(sq.some(q=>hitB(q.x,q.y,q.w,2)||near(z.c,q.x,q.y,SQ)||NUMS.some(n=>Math.abs(n.x-q.x)<260&&Math.abs(n.y-q.y)<260&&n.sq.some(r=>Math.abs(r.x-q.x)<(r.w+q.w)/2+3&&Math.abs(r.y-q.y)<SQ+3))||!onL(q.g,q.x,q.y)))continue;
    L.forEach(q=>addB(q.g,mx,my));NUMS.push({key,x:mx,y:my,sq:sq.map(q=>({g:q.g,w:q.w,x:rz(q.x),y:rz(q.y)}))});break}})}
 // przystanki obsługiwane tylko w jednym kierunku: kąt jazdy
 const hasB=new Set();D.lines.forEach((l,li)=>{if(l.b&&LW[li])hasB.add(l.g0)});
