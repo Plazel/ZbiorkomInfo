@@ -3096,7 +3096,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798328025;
+const APP_BUILD=1798330312;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -6702,6 +6702,9 @@ const gdHere=()=>GUIDE.pos;
 const gdPhoneSrc=()=>store.get('ztm.gdSrc','veh')==='phone';
 const gdPhoneOk=()=>gdPhoneSrc()&&GUIDE.pos&&GUIDE.posT&&Date.now()-GUIDE.posT<20000&&(GUIDE.acc==null||GUIDE.acc<80);
 // vehicles of the city near a place: [{id,label,line,head,lat,lon,start,tid,fk}]
+// (ZTM GZM podaje w vehicle.id „przewoźnik_przewoźnik+00+numer taborowy_trip_kurs”: 125_12500700_trip_… = 700, 108_108001233_trip_… = 1233)
+const gzVehNum=t=>{const m=/^(\d+)_(\d+)(?:_|$)/.exec(t=String(t||''));if(!m)return t;
+  const n=m[2].startsWith(m[1]+'00')?m[2].slice(m[1].length+2):m[2];return n.replace(/^0+(?=\d)/,'')};
 async function gdVehicles(){if(['gda','sop','gdy','all'].includes(city)){
     // ZTM Gdańsk from its own feed; ZKM Gdynia (publishes none of its own) from zbiorkom.live's open API
     const [V,G]=await Promise.all([gpsVehicles().catch(()=>null),zbVehicles('tricity','GDYNIA').catch(()=>null)]);if(!V&&!G)return null;
@@ -6711,7 +6714,7 @@ async function gdVehicles(){if(['gda','sop','gdy','all'].includes(city)){
   if(EST_VEH[city])return estVehicles();
   const area=RT_GTFS[city],feeds=VP_FEEDS[area];if(!feeds)return null;let IXa=null;try{IXa=await rtIndex(area)}catch(e){}
   const out=[];for(const [fk,url] of feeds){let ents;try{ents=await rtVehGet(url)}catch(e){continue}const ix=(IXa&&IXa.f[fk])||{};
-    ents.forEach(e=>{const x=ix[e.tid];if(!x||e.lat==null)return;out.push({id:fk+e.vid,label:e.label||e.vid,line:x[0],head:'',lat:e.lat,lon:e.lon,brg:e.brg,ts:e.ts?e.ts*1000:RV_CACHE[url]&&RV_CACHE[url].t,t0:x[1],seq0:x[2],tid:e.tid,
+    ents.forEach(e=>{const x=ix[e.tid];if(!x||e.lat==null)return;out.push({id:fk+e.vid,label:area==='gzm'?gzVehNum(e.label||e.vid):e.label||e.vid,line:x[0],head:'',lat:e.lat,lon:e.lon,brg:e.brg,ts:e.ts?e.ts*1000:RV_CACHE[url]&&RV_CACHE[url].t,t0:x[1],seq0:x[2],tid:e.tid,
       si:e.seq!=null&&x[2]!=null?e.seq-x[2]:null,at:e.stat===1})})}   // (si: the index of the stop it is at or heading for, by the feed; at: stopped there)
   return out}
 const RV_CACHE={};
