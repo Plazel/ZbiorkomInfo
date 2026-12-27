@@ -2180,7 +2180,7 @@ function lineCard(l,M){
  if(q('.gear'))q('.gear').onclick=e=>{e.stopPropagation();lineDlg(l)};
  // (zegarek: okno Rozkłady otwarte od razu na tej linii; ⋯: ukrycie, komentarz, blokada i usunięcie)
  if(q('.ttg'))q('.ttg').onclick=e=>{e.stopPropagation();ttEdit(l)};
- {const mb=q('.lmB'),mm=q('.lmM');if(mb&&mm){mb.onclick=e=>{e.stopPropagation();const o=mm.hidden;document.querySelectorAll('.lmM').forEach(x=>{x.hidden=true;const b=x.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});mm.hidden=!o;mb.setAttribute('aria-expanded',String(o));mm.classList.remove('up');if(o){const L_=$('#lines').getBoundingClientRect(),m=mm.getBoundingClientRect(),h=m.height;if(m.bottom>L_.bottom-2&&mb.getBoundingClientRect().top-h>L_.top)mm.classList.add('up')}};
+ {const mb=q('.lmB'),mm=q('.lmM');if(mb&&mm){mb.onclick=e=>{e.stopPropagation();const o=mm.hidden;document.querySelectorAll('.lmM').forEach(x=>{x.hidden=true;const b=x.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});mm.hidden=!o;mb.setAttribute('aria-expanded',String(o));mm.classList.remove('up');if(o){const L_=($('#lines').closest('#p1')||$('#lines')).getBoundingClientRect() /* (widoczna część listy – przewija się #p1; #lines sięga poza ekran i menu przy dole otwierało się pod nim) */,m=mm.getBoundingClientRect(),h=m.height;if(m.bottom>L_.bottom-2&&mb.getBoundingClientRect().top-h>L_.top)mm.classList.add('up')}};
   mm.onclick=e=>e.stopPropagation()}}
  if(q('.nbt'))q('.nbt').onclick=e=>{e.stopPropagation();ui.note=!ui.note;renderLines()};
  {const tb=c.querySelector('.ttb');if(tb)tb.onclick=e=>{e.stopPropagation();ttEdit(l)}}
