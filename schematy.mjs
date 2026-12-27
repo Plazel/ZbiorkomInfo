@@ -101,7 +101,7 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
  const spisz=()=>{
   /* spis dla strony: które zestawy ma miasto (tylko istniejące pliki); pliki po usuniętych miastach znikają */
    const spis={};for(const c of mia){const z=SP[c].filter(z=>fs.existsSync(path.join(OUT,c+'_'+z+'.json')));if(z.length)spis[c]=z}
-   const wer={};for(const f of fs.readdirSync(OUT)){const k=f.replace(/\.json$/,'');if(k==='odcisk'||k==='spis')continue;const j=k.lastIndexOf('_'),o=k.endsWith('-o');if(!(spis[k.slice(0,j)]||[]).includes(k.slice(j+1).replace(/-o$/,''))||o&&!SO.has(k)){fs.unlinkSync(path.join(OUT,f));delete OD[k]}else wer[k]=crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT,f))).digest('hex').slice(0,8)}
+   const wer={};for(const f of fs.readdirSync(OUT)){const k=f.replace(/\.json$/,'');if(k==='odcisk'||k==='spis')continue;const j=k.lastIndexOf('_'),o=k.endsWith('-o');/* (po zestawach miasta, nie po gotowych plikach: układ „-o” policzony przed swoją parą był kasowany – krk_szyny-o, waw_czeste-o) */if(!(SP[k.slice(0,j)]||[]).includes(k.slice(j+1).replace(/-o$/,''))||o&&!SO.has(k)){fs.unlinkSync(path.join(OUT,f));delete OD[k]}else wer[k]=crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT,f))).digest('hex').slice(0,8)}
    fs.writeFileSync(FO,JSON.stringify(Object.fromEntries(Object.entries(OD).sort()),null,0).replace(/\},/g,'},\n'));fs.writeFileSync(path.join(OUT,'spis.json'),JSON.stringify({m:spis,w:wer}));};   /* (po każdym schemacie – przerwane budowanie nie liczy gotowych od nowa) */
  /* najpierw brakujące, potem zmienione; małe przed dużymi */
  JOB.sort((a,b)=>b.nowy-a.nowy||a.n-b.n);const lim=(+OPT.limit||0)*1000,nW=Math.max(1,Math.min(+OPT.watki||3,os.cpus().length));let i=0,zr=0,bl=0;
