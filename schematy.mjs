@@ -110,9 +110,12 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
  JOB.sort((a,b)=>b.nowy-a.nowy||a.n-b.n);const lim=(+OPT.limit||0)*1000,nW=Math.max(1,Math.min(+OPT.watki||3,os.cpus().length));let i=0,zr=0,bl=0;
  await Promise.all(Array.from({length:Math.min(nW,JOB.length)},()=>new Promise(done=>{let W=null,cur=null,tm=0;
   const start=()=>{W=new Worker(fileURLToPath(import.meta.url));W.on('message',m=>{clearTimeout(tm);const J=cur;if(m.err||!m.R){bl++;console.log(`schemat ${J.k}: ${m.err||'pusty'}`)}
-     else{const o=zapis(m.R,J.w),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}`)}next()});
+     /* odcinki ulic leżące na sobie (więcej niż --powtorz, zwykle 2): jeszcze raz z innego punktu startu, zostaje lepszy z dwóch układów */
+     else if(m.R.info.ovl>+(OPT.powtorz??2)&&!J.raz){J.raz=m;licz({...J.w.D,seed:1});return}
+     else{if(J.raz&&J.raz.R.info.ovl<=m.R.info.ovl)m=J.raz;const o=zapis(m.R,J.w),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}${m.R.info.ovl?`, na sobie ${m.R.info.ovl}`:''}${J.raz?' (powtórzony)':''}`);J.raz=null}next()});
     W.on('error',e=>{clearTimeout(tm);bl++;console.log(`schemat ${cur&&cur.k}: ${e}`);start();next()})};
-  const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];tm=setTimeout(()=>{bl++;console.log(`schemat ${cur.k}: przerwany po 10 min`);W.removeAllListeners();W.terminate();start();next()},600000);W.postMessage({i:cur.k,D:cur.w.D})};
+  const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];licz(cur.w.D)};
+  const licz=D=>{tm=setTimeout(()=>{bl++;console.log(`schemat ${cur.k}: przerwany po 10 min`);W.removeAllListeners();W.terminate();start();next()},600000);W.postMessage({i:cur.k,D})};
   start();next()})));
  spisz();
  console.log(`schematy: policzone ${zr}, błędy ${bl}, na następne budowanie ${JOB.length-i}, razem ${Math.round((Date.now()-t0)/1000)} s`)}
