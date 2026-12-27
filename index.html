@@ -5568,9 +5568,9 @@ function smListOff(){const S=smSets();document.querySelectorAll('#mapList [data-
 /* przełącznik „Scalaj kierunki” przy otwartym schemacie: ten sam zestaw i miejsce w drugim układzie */
 function smMg(){if(SM.D&&MAP.drawn==='schema'&&smKey(SM.D.z)!==SM.D.k)smShow(SM.D.z)}
 /* zaznaczenie w okienku „Linie” wybiera zestaw (smWant); linia spoza widoku – widok na nią */
-function smHL(){if(!SM.D)return;const ids=MAP.stopHL?[]:[...MAP.hl];if(ids.length)SM.keep=null;const z=smWant();if(z&&z!==SM.D.z){if(SM.busy)return;SM.busy=1;let ok=false;smShow(z).then(r=>ok=r).finally(()=>{SM.busy=0;if(!ok||MAP.view!=='schema')return;const l=MAP.stopHL?null:[...MAP.hl].pop();if(smWant()!==SM.D.z)smHL();else if(l)mapFitIfOut(l)});return}drawBase()}
+function smHL(){if(!SM.D)return;const ids=MAP.stopHL?[]:[...MAP.hl];if(ids.length)SM.keep=null;const z=smWant();if(z&&z!==SM.D.z){if(SM.busy)return;SM.busy=1;let ok=false;smShow(z).then(r=>ok=r).finally(()=>{SM.busy=0;if(!ok||MAP.view!=='schema')return;const l=MAP.stopHL?[]:(MAP.hlNew||[]).filter(i=>MAP.hl.has(i));if(smWant()!==SM.D.z)smHL();else if(l.length)mapFitIfOut(l)});return}drawBase()}
 function smFit(id,all){const q=SM.D&&[].concat(id).flatMap(i=>SM.D.by.get(i)||[]),v=MAP.vb;if(!q||!q.length||!v)return;const b=[Math.min(...q.map(l=>l.b[0])),Math.min(...q.map(l=>l.b[1])),Math.max(...q.map(l=>l.b[2])),Math.max(...q.map(l=>l.b[3]))];
-  if(!all&&q.some(l=>{for(let i=0;i<l.P.length;i+=2){const x=l.P[i]/10,y=l.P[i+1]/10;if(x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h)return true}return false}))return;
+  if(!all&&q.some(l=>{for(let i=2;i<l.P.length;i+=2)if(segIn(l.P[i-2]/10,l.P[i-1]/10,l.P[i]/10,l.P[i+1]/10,v))return true;return false}))return;
   const [W,H]=mapSvgWH(),k=Math.max((b[2]-b[0]+260)/W,(b[3]-b[1]+200)/H,.8);mapGo({x:(b[0]+b[2])/2-W*k/2,y:(b[1]+b[3])/2-H*k/2,w:W*k,h:H*k})}
 /* przystanek z wyszukiwarki: na schemacie, jeśli któryś zestaw go ma (najpierw bieżący) */
 async function smFocus(name){for(const z of [SM.D&&SM.D.z,...smSets()].filter((z,i,a)=>z&&a.indexOf(z)===i)){let D;try{D=await smLoad(z)}catch(e){continue}const s=D.S.find(s=>s.n===name||s.n.split(' / ').includes(name));if(!s)continue;if(MAP.view!=='schema')return false;if(D!==SM.D&&!await smShow(z))return false;
@@ -6196,7 +6196,7 @@ function renderMapList(secs){
   secs.forEach(s=>{if(s.icon==='night'&&!MAP.night)return;const h=document.createElement('div');h.className='mlh';h.textContent=s.name;h.setAttribute('role','button');h.tabIndex=0;h.title='Pokaż wszystkie linie: '+s.name;
     // the heading shows all the lines of the group on the map (others stay); clicked again, it takes them off
     const tg=()=>{if(MAP.stopHL){MAP.stopHL=null;MAP.hl.clear();closeStopPop(true)}const ids=s.lines.map(r=>r.id).filter(id=>MAP.data&&MAP.data.routes[id]);const all=ids.length&&ids.every(id=>MAP.hl.has(id));
-      ids.forEach(id=>all?MAP.hl.delete(id):MAP.hl.add(id));hlSoon()};
+      ids.forEach(id=>all?MAP.hl.delete(id):MAP.hl.add(id));if(!all)mapFitIfOut(ids);hlSoon()};
     h.onclick=tg;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};box.appendChild(h);
     const c=document.createElement('div');c.className=mode==='list'?'mlc mll':'mlc';
     s.lines.forEach(r=>{const el=chip(r,'small',true);el.dataset.hl=r.id;el.setAttribute('role','button');el.tabIndex=0;el.title='Podświetl linię '+r.n;
@@ -9493,9 +9493,11 @@ async function showLineOnMap(rids){const vis=MAP.open,ids=String(rids).split(','
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ok.flatMap(id=>MAP.data.routes[id].g).forEach(c=>c.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}));
   if(x0>x1)return;const svg=document.getElementById('mapSvg');const ar=(svg.clientHeight||1)/(svg.clientWidth||1);
   let w=Math.max(x1-x0,(y1-y0)/ar)*1.12+2;const h=w*ar;mapGo({x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h},vis)}
-// linia zaznaczona spoza widocznego obszaru: widok dopasowany do całej linii
-function mapFitIfOut(id){if(MAP.view==='schema'){if(MAP.drawn==='schema')smFit(id);return}const M=MAP.data&&MAP.data.routes[id],v=MAP.vb;if(!M||!v)return;let a=1e9,b=1e9,c=-1e9,d=-1e9,vis=false;
-  M.g.forEach(q=>q.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);if(x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h)vis=true}));
+/* zaznaczona linia (albo cały rodzaj linii) spoza widocznego obszaru: widok na nią. Gdy w widoku jest choć jedna z zaznaczonych, mapa zostaje w miejscu –
+   po wybraniu wszystkich autobusów Trójmiasta schemat przelatywał do Gdyni, bo sprawdzana była tylko ostatnia linia z listy */
+const segIn=(ax,ay,bx,by,v)=>{let t0=0,t1=1;const dx=bx-ax,dy=by-ay;for(const [p,q] of [[-dx,ax-v.x],[dx,v.x+v.w-ax],[-dy,ay-v.y],[dy,v.y+v.h-ay]]){if(!p){if(q<0)return false;continue}const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}return true};
+function mapFitIfOut(id){const ids=MAP.hlNew=[].concat(id);if(MAP.view==='schema'){if(MAP.drawn==='schema')smFit(ids);return}const v=MAP.vb;if(!MAP.data||!v)return;let a=1e9,b=1e9,c=-1e9,d=-1e9,vis=false;
+  for(const i of ids){const M=MAP.data.routes[i];if(M)for(const q of M.g)for(let k=0;k<q.length&&!vis;k++){const [x,y]=q[k];a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);if(k&&segIn(q[k-1][0],q[k-1][1],x,y,v))vis=true}if(vis)break}
   if(vis||c<=a)return;const svg=document.getElementById('mapSvg'),ar=(svg.clientHeight||1)/(svg.clientWidth||1);let w=(c-a)*1.15,h=(d-b)*1.15;if(h>w*ar)w=h/ar;else h=w*ar;
   mapGo({x:(a+c)/2-w/2,y:(b+d)/2-h/2,w,h})}
 // a stop (or one platform) brought into view close up and marked with a ring, until the map is clicked

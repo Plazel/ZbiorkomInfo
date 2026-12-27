@@ -1,0 +1,26 @@
+// Czy ulice na schemacie biegną w tę stronę co na mapie (Grunwaldzka na skos jak tory, nie poziomo jak Kartuska; 27.12.2026).
+// Odcinek = dwa kolejne przystanki linii (każda para raz), oś = sześć kolejnych przystanków tej samej linii, o ile na mapie leżą prawie prosto.
+// Położenie = kierunek od każdego przystanku do innych w okolicy. Kierunki na schemacie są co 45°, więc odcinek może odbiegać o 22,5° z samego zaokrąglenia – błędem jest dopiero wyraźnie więcej.
+//   node t/schkier.mjs [katalog=data/schemat] [miasto_zestaw,…]     V=20 – lista najgorszych osi, OS="Przystanek|Przystanek" – kierunek między dwoma przystankami
+import fs from 'node:fs';
+const R=new URL('..',import.meta.url).pathname,js=f=>JSON.parse(fs.readFileSync(f,'utf8')),K=process.argv[2]||R+'data/schemat',V=+process.env.V||0;
+const I=js(R+'data/index.json'),ST=I.stops,RT=new Map(I.routes.map(r=>[r.id,r])),M={};fs.readdirSync(R+'data').filter(f=>/^map(_\w+)?\.json$/.test(f)).forEach(f=>Object.assign(M,js(R+'data/'+f).routes));
+const F=(process.argv[3]?process.argv[3].split(','):fs.readdirSync(K).filter(f=>/_.*\.json$/.test(f)).map(f=>f.slice(0,-5))).sort();
+const kat=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,roz=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d},hyp=Math.hypot;
+let RZ=[];
+for(const f of F){const D=js(K+'/'+f+'.json'),kx=Math.cos((D.S.map(s=>ST[s.id]).filter(Boolean).reduce((t,s,_,a)=>t+s[2]/a.length,0))*Math.PI/180);
+ const P=D.S.map(s=>{const b=s.b.flat(),x=b.filter((_,i)=>!(i&1)),y=b.filter((_,i)=>i&1);return[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2]}),G=D.S.map(s=>s.id&&ST[s.id]&&!s.d?[ST[s.id][3]*kx*111195,-ST[s.id][2]*111195]:null);
+ const NA=new Map();D.S.forEach((s,i)=>{if(G[i])(NA.get(s.n)||NA.set(s.n,[]).get(s.n)).push(i)});
+ const pary=new Map(),osie=new Map(),seen=new Set();
+ D.L.forEach(([id],li)=>{const v=((M[id]||{}).vr||[]).filter(v=>v.m);const w=v[seen.has(id)?1:0];seen.add(id);if(!w)return;
+  const c=[];w.s.forEach(x=>{const s=ST[x];if(!s)return;const q=[s[3]*kx*111195,-s[2]*111195];let b=-1,bd=900;(NA.get(s[0])||[]).forEach(i=>{if(!D.S[i].l.includes(li)&&!D.S[i].l.some(l=>D.L[l][0]===id))return;const d=hyp(G[i][0]-q[0],G[i][1]-q[1]);if(d<bd){bd=d;b=i}});if(b>=0&&c[c.length-1]!==b)c.push(b)});
+  for(let i=1;i<c.length;i++){const a=Math.min(c[i-1],c[i]),b=Math.max(c[i-1],c[i]);if(hyp(G[a][0]-G[b][0],G[a][1]-G[b][1])<120)continue;pary.set(a+'_'+b,[a,b,roz(kat(G[a],G[b]),kat(P[a],P[b]))])}
+  for(let i=5;i<c.length;i++){const z=c.slice(i-5,i+1),a=z[0],b=z[5];let L=0;for(let j=1;j<6;j++)L+=hyp(G[z[j]][0]-G[z[j-1]][0],G[z[j]][1]-G[z[j-1]][1]);const l=hyp(G[b][0]-G[a][0],G[b][1]-G[a][1]);if(l<.93*L||l<600)continue;const k=Math.min(a,b)+'_'+Math.max(a,b),o9=osie.get(k);if(o9)o9[4]++;else osie.set(k,[a,b,roz(kat(G[a],G[b]),kat(P[a],P[b])),(RT.get(id)||{}).n,1])}});
+ const ud=(A,g)=>A.length?A.filter(x=>x[2]>g).length/A.length*100:0,sr=A=>A.length?A.reduce((t,x)=>t+x[2],0)/A.length:0,A=[...pary.values()],B=[...osie.values()];/* położenie: kierunek od przystanku do innych przystanków miasta (do ok. 1/4 średnicy sieci) */
+ const C=[],J=[...new Set(A.flatMap(q=>[q[0],q[1]]))],md=J.map(i=>hyp(G[i][0]-G[J[0]][0],G[i][1]-G[J[0]][1])).sort((a,b)=>a-b),R9=(md[Math.floor(md.length*.85)]||1)*.45,st=Math.max(1,Math.floor(J.length*J.length/60000));let q_=0;for(let i=0;i<J.length;i++)for(let j=i+1;j<J.length;j++){if(q_++%st)continue;const a=J[i],b=J[j],d=hyp(G[a][0]-G[b][0],G[a][1]-G[b][1]);if(d<500||d>R9)continue;C.push([a,b,roz(kat(G[a],G[b]),kat(P[a],P[b]))])}
+ /* osie ważone liczbą linii: główne ciągi miasta */const wB=B.reduce((t,x)=>t+x[4],0),srW=B.reduce((t,x)=>t+x[2]*x[4],0)/(wB||1),udW=B.reduce((t,x)=>t+(x[2]>25?x[4]:0),0)/(wB||1)*100;
+ RZ.push([A.length,sr(A),ud(A,35),ud(A,60),B.length,sr(B),ud(B,25),ud(B,40),A.length,sr(C),ud(C,45),wB,srW,udW]);
+ const w=x=>x.toFixed(1).padStart(5);if(process.argv[3]||V)console.log(f.padEnd(18),`odcinki ${String(A.length).padStart(4)}: średnio${w(sr(A))}°, >35° ${w(ud(A,35))} %, >60° ${w(ud(A,60))} %   osie ${String(B.length).padStart(4)}: średnio${w(sr(B))}°, >25° ${w(ud(B,25))} %, >40° ${w(ud(B,40))} %   ważone${w(srW)}°, >25° ${w(udW)} %   położenie: średnio${w(sr(C))}°, >45° ${w(ud(C,45))} %`);
+ if(V){const Z=B.sort((a,b)=>b[2]-a[2]),uz=new Set();let n=0;for(const [a,b,d,l] of Z){if(n>=V)break;if(uz.has(a)||uz.has(b))continue;uz.add(a);uz.add(b);n++;console.log(`     ${d.toFixed(0).padStart(4)}°  linia ${l}: ${D.S[a].n} – ${D.S[b].n}   mapa ${kat(G[a],G[b]).toFixed(0)}°, schemat ${kat(P[a],P[b]).toFixed(0)}°`)}}
+ if(process.env.OS)process.env.OS.split(';').forEach(o=>{const [x,y]=o.split('|').map(n=>D.S.findIndex((s,i)=>s.n===n&&G[i]));if(x>=0&&y>=0)console.log(`     ${o}: mapa ${kat(G[x],G[y]).toFixed(0)}°, schemat ${kat(P[x],P[y]).toFixed(0)}°`)})}
+const W=(i,j)=>RZ.reduce((t,r)=>t+r[j]*r[i],0)/RZ.reduce((t,r)=>t+r[i],0);console.log(`RAZEM ${RZ.length} schematów: odcinki średnio ${W(0,1).toFixed(1)}°, >35° ${W(0,2).toFixed(1)} %, >60° ${W(0,3).toFixed(1)} %; osie średnio ${W(4,5).toFixed(1)}°, >25° ${W(4,6).toFixed(1)} %, >40° ${W(4,7).toFixed(1)} %; osie ważone liczbą linii ${W(11,12).toFixed(1)}°, >25° ${W(11,13).toFixed(1)} %; położenie średnio ${W(8,9).toFixed(1)}°, >45° ${W(8,10).toFixed(1)} %`);
