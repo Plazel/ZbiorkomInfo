@@ -1,13 +1,21 @@
 {
- "data": "2026-12-27 17:51",
+ "data": "2026-12-28 09:53",
  "uwagi": [
   [
    "ham",
    "ValueError: plik nieaktualny – rozkład tylko do 20261212"
   ],
   [
+   "ost",
+   "niedostępne (HTTPError: HTTP Error 403: rate limit exceeded) – użyta ostatnia pobrana kopia z 27.12.2026 17:13"
+  ],
+  [
    "vrs",
    "ValueError: plik nieaktualny – rozkład tylko do 20261212"
+  ],
+  [
+   "sh",
+   "niedostępne (URLError: <urlopen error [Errno 110] Connection timed out>) – użyta ostatnia pobrana kopia z 27.12.2026 17:13"
   ],
   [
    "MPK Nowy Sącz",
@@ -21,17 +29,17 @@
   "ZTM Warszawa": {
    "linie": 317,
    "dni": [
-    "20261227",
+    "20261228",
     "20270131"
    ],
-   "w pliku": 881484,
-   "na stronie": 881484,
-   "zgodne": 881484,
+   "w pliku": 909357,
+   "na stronie": 909357,
+   "zgodne": 909357,
    "tydzien": {
-    "w pliku": 184884
+    "w pliku": 188701
    },
    "przewidywane": [
-    "20270127",
+    "20270128",
     "20270131"
    ],
    "tylko_na_stronie": [],
@@ -42,14 +50,14 @@
   "VBB Berlin": {
    "linie": 279,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 1379061,
-   "na stronie": 1379061,
-   "zgodne": 1379061,
+   "w pliku": 1609152,
+   "na stronie": 1609152,
+   "zgodne": 1609152,
    "tydzien": {
-    "w pliku": 247664
+    "w pliku": 247903
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -60,12 +68,12 @@
   "Skyss Bergen": {
    "linie": 73,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 155960,
-   "na stronie": 155960,
-   "zgodne": 155960,
+   "w pliku": 186464,
+   "na stronie": 186464,
+   "zgodne": 186464,
    "tydzien": {
     "w pliku": 22453
    },
@@ -78,20 +86,25 @@
   "ZTM Poznań": {
    "linie": 211,
    "dni": [
-    "20261227",
+    "20261228",
     "20270103"
    ],
-   "w pliku": 30214,
-   "na stronie": 30214,
-   "zgodne": 30214,
+   "w pliku": 23329,
+   "na stronie": 23329,
+   "zgodne": 23329,
    "tydzien": {
-    "w pliku": 30214
+    "w pliku": 23329
    },
    "przewidywane": [
     "20261230",
     "20270103"
    ],
    "tylko_na_stronie": [
+    "250",
+    "252",
+    "253",
+    "257",
+    "258",
     "202",
     "791",
     "792",
@@ -108,12 +121,12 @@
   "ZTP Kraków": {
    "linie": 184,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 399659,
-   "na stronie": 399659,
-   "zgodne": 399659,
+   "w pliku": 472654,
+   "na stronie": 472654,
+   "zgodne": 472654,
    "tydzien": {
     "w pliku": 74190
    },
@@ -126,22 +139,19 @@
   "PID Praha": {
    "linie": 459,
    "dni": [
-    "20261227",
+    "20261228",
     "20270110"
    ],
-   "w pliku": 445823,
-   "na stronie": 445823,
-   "zgodne": 445823,
+   "w pliku": 452139,
+   "na stronie": 452139,
+   "zgodne": 452139,
    "tydzien": {
-    "w pliku": 202194
+    "w pliku": 202336
    },
-   "przewidywane": [
-    "20270110",
-    "20270110"
-   ],
+   "przewidywane": [],
    "tylko_na_stronie": [],
    "pominiete_linie": {
-    "427": 258,
+    "427": 260,
     "430": 795,
     "431": 314,
     "432": 253,
@@ -245,7 +255,7 @@
     "538": 218,
     "539": 144,
     "540": 211,
-    "540345": 32,
+    "540345": 34,
     "541": 233,
     "542": 182,
     "543": 97,
@@ -315,7 +325,7 @@
     "626": 512,
     "627": 284,
     "628": 238,
-    "630": 656,
+    "630": 657,
     "631": 623,
     "632": 228,
     "633": 370,
@@ -334,7 +344,7 @@
     "651": 484,
     "652": 126,
     "653": 81,
-    "655": 369,
+    "655": 372,
     "656": 82,
     "657": 238,
     "658": 144,
@@ -345,7 +355,7 @@
     "663": 195,
     "664": 327,
     "666": 332,
-    "667": 168,
+    "667": 160,
     "668": 313,
     "669": 406,
     "670": 216,
@@ -375,7 +385,7 @@
     "698": 271,
     "699": 287,
     "702": 210,
-    "705": 484,
+    "705": 485,
     "706": 330,
     "707": 38,
     "708": 161,
@@ -392,15 +402,15 @@
     "721": 90,
     "722": 215,
     "723": 194,
-    "724": 178,
-    "725": 125,
+    "724": 182,
+    "725": 127,
     "726": 92,
     "727": 33,
     "728": 124,
     "729": 110,
-    "731": 160,
+    "731": 164,
     "732": 136,
-    "733": 203,
+    "733": 205,
     "734": 81,
     "735": 81,
     "736": 160,
@@ -495,58 +505,34 @@
     "888": 396,
     "889": 117,
     "897": 75,
-    "L4": 359,
+    "L4": 335,
     "MHD 1": 2370,
     "MHD 2": 3068,
     "MHD 3": 1483,
     "MHD 4": 668,
     "MHD 5": 136,
     "MHD 6": 102,
-    "MHD 7": 307,
+    "MHD 7": 308,
     "MHD 8": 60,
     "MHD 9": 625,
     "MHD 91": 5,
     "MHD 92": 10,
-    "R22": 206,
-    "R23": 236,
+    "R22": 192,
+    "R23": 220,
     "T9": 8,
-    "U11": 430,
-    "U12": 604,
-    "U14": 191,
-    "U21": 327,
-    "U22": 318,
-    "U4": 378,
-    "U40": 120,
+    "U11": 411,
+    "U12": 565,
+    "U14": 178,
+    "U21": 315,
+    "U22": 312,
+    "U4": 358,
+    "U40": 112,
     "U54": 18,
-    "V41": 216,
-    "V50": 238,
-    "V51": 254,
-    "XS1": 126,
+    "V41": 204,
+    "V50": 224,
+    "V51": 246,
+    "XS1": 197,
     "XS2": 784
-   },
-   "rozne": {},
-   "przyklady": []
-  },
-  "MPK Łódź": {
-   "linie": 124,
-   "dni": [
-    "20261227",
-    "20270131"
-   ],
-   "w pliku": 310199,
-   "na stronie": 310199,
-   "zgodne": 310199,
-   "tydzien": {
-    "w pliku": 54191
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {
-    "P1": 306,
-    "P2": 360,
-    "P4": 272,
-    "P7": 136,
-    "oP6": 272
    },
    "rozne": {},
    "przyklady": []
@@ -554,32 +540,59 @@
   "ZTM Gdańsk": {
    "linie": 96,
    "dni": [
-    "20261227",
-    "20270110"
+    "20261228",
+    "20270117"
    ],
-   "w pliku": 86639,
-   "na stronie": 86639,
-   "zgodne": 86639,
+   "w pliku": 89411,
+   "na stronie": 89411,
+   "zgodne": 89411,
    "tydzien": {
-    "w pliku": 40950
+    "w pliku": 40908
+   },
+   "przewidywane": [
+    "20270112",
+    "20270117"
+   ],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
+  "MPK Łódź": {
+   "linie": 124,
+   "dni": [
+    "20261228",
+    "20270207"
+   ],
+   "w pliku": 367852,
+   "na stronie": 367852,
+   "zgodne": 367852,
+   "tydzien": {
+    "w pliku": 54191
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
-   "pominiete_linie": {},
+   "pominiete_linie": {
+    "P1": 364,
+    "P2": 420,
+    "P4": 320,
+    "P7": 176,
+    "oP6": 320
+   },
    "rozne": {},
    "przyklady": []
   },
   "Ruter Oslo": {
    "linie": 84,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 294702,
-   "na stronie": 294702,
-   "zgodne": 294702,
+   "w pliku": 348800,
+   "na stronie": 348800,
+   "zgodne": 348800,
    "tydzien": {
-    "w pliku": 49063
+    "w pliku": 49119
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -590,12 +603,12 @@
   "DPB Bratislava": {
    "linie": 90,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 346831,
-   "na stronie": 346831,
-   "zgodne": 346831,
+   "w pliku": 409092,
+   "na stronie": 409092,
+   "zgodne": 409092,
    "tydzien": {
     "w pliku": 62196
    },
@@ -608,12 +621,12 @@
   "GVB Amsterdam": {
    "linie": 73,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 347115,
-   "na stronie": 347115,
-   "zgodne": 347115,
+   "w pliku": 407886,
+   "na stronie": 407886,
+   "zgodne": 407886,
    "tydzien": {
     "w pliku": 63751
    },
@@ -626,14 +639,14 @@
   "MVG München": {
    "linie": 131,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 585611,
-   "na stronie": 585611,
-   "zgodne": 585611,
+   "w pliku": 692466,
+   "na stronie": 692466,
+   "zgodne": 692466,
    "tydzien": {
-    "w pliku": 107014
+    "w pliku": 107008
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -644,14 +657,14 @@
   "hvv Hamburg": {
    "linie": 229,
    "dni": [
-    "20261227",
+    "20261228",
     "20270131"
    ],
-   "w pliku": 721771,
-   "na stronie": 721771,
-   "zgodne": 721771,
+   "w pliku": 705168,
+   "na stronie": 705168,
+   "zgodne": 705168,
    "tydzien": {
-    "w pliku": 155181
+    "w pliku": 155487
    },
    "przewidywane": [
     "20270126",
@@ -665,35 +678,14 @@
   "ZTM GZM": {
    "linie": 489,
    "dni": [
-    "20261227",
+    "20261228",
     "20270117"
    ],
-   "w pliku": 373917,
-   "na stronie": 373917,
-   "zgodne": 373917,
+   "w pliku": 373919,
+   "na stronie": 373919,
+   "zgodne": 373919,
    "tydzien": {
-    "w pliku": 112420
-   },
-   "przewidywane": [
-    "20270117",
-    "20270117"
-   ],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
-  "HTM Den Haag": {
-   "linie": 30,
-   "dni": [
-    "20261227",
-    "20270131"
-   ],
-   "w pliku": 123574,
-   "na stronie": 123574,
-   "zgodne": 123574,
-   "tydzien": {
-    "w pliku": 21297
+    "w pliku": 112422
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -704,14 +696,32 @@
   "MPK Wrocław": {
    "linie": 137,
    "dni": [
-    "20261227",
+    "20261228",
     "20270110"
    ],
-   "w pliku": 158740,
-   "na stronie": 158740,
-   "zgodne": 158740,
+   "w pliku": 152543,
+   "na stronie": 152543,
+   "zgodne": 152543,
    "tydzien": {
-    "w pliku": 73897
+    "w pliku": 75972
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
+  "HTM Den Haag": {
+   "linie": 30,
+   "dni": [
+    "20261228",
+    "20270131"
+   ],
+   "w pliku": 121097,
+   "na stronie": 121097,
+   "zgodne": 121097,
+   "tydzien": {
+    "w pliku": 21297
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -722,12 +732,12 @@
   "DPO Ostrava": {
    "linie": 88,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 208177,
-   "na stronie": 208177,
-   "zgodne": 208177,
+   "w pliku": 245858,
+   "na stronie": 245858,
+   "zgodne": 245858,
    "tydzien": {
     "w pliku": 36698
    },
@@ -740,14 +750,14 @@
   "DPMB Brno": {
    "linie": 70,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 288560,
-   "na stronie": 288560,
-   "zgodne": 288560,
+   "w pliku": 342014,
+   "na stronie": 342014,
+   "zgodne": 342014,
    "tydzien": {
-    "w pliku": 46687
+    "w pliku": 46723
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -758,12 +768,12 @@
   "ZDMiKP Bydgoszcz": {
    "linie": 62,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 144725,
-   "na stronie": 144725,
-   "zgodne": 144725,
+   "w pliku": 170978,
+   "na stronie": 170978,
+   "zgodne": 170978,
    "tydzien": {
     "w pliku": 26782
    },
@@ -776,12 +786,12 @@
   "traffiQ Frankfurt": {
    "linie": 85,
    "dni": [
-    "20261227",
+    "20261228",
     "20270131"
    ],
-   "w pliku": 316268,
-   "na stronie": 316268,
-   "zgodne": 316268,
+   "w pliku": 308771,
+   "na stronie": 308771,
+   "zgodne": 308771,
    "tydzien": {
     "w pliku": 68274
    },
@@ -797,13 +807,13 @@
   "Kolej": {
    "linie": 71,
    "dni": [
-    "20261227",
+    "20261228",
     "20270124"
    ],
-   "w pliku": 62701,
-   "zgodne": 62701,
+   "w pliku": 60937,
+   "zgodne": 60937,
    "tydzien": {
-    "w pliku": 14690
+    "w pliku": 14730
    },
    "rozne": {},
    "przyklady": []
@@ -811,14 +821,32 @@
   "ZTM Lublin": {
    "linie": 76,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 127349,
-   "na stronie": 127349,
-   "zgodne": 127349,
+   "w pliku": 151509,
+   "na stronie": 151509,
+   "zgodne": 151509,
    "tydzien": {
     "w pliku": 23191
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
+  "KVG Kiel": {
+   "linie": 40,
+   "dni": [
+    "20261228",
+    "20270207"
+   ],
+   "w pliku": 92475,
+   "na stronie": 92475,
+   "zgodne": 92475,
+   "tydzien": {
+    "w pliku": 11655
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -829,52 +857,34 @@
   "ZKM Gdynia": {
    "linie": 86,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 143432,
-   "na stronie": 152826,
-   "zgodne": 143432,
+   "w pliku": 170882,
+   "na stronie": 182150,
+   "zgodne": 170882,
    "tydzien": {
-    "w pliku": 26054
+    "w pliku": 26057
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
    "pominiete_linie": {
-    "171": 853
+    "171": 1020
    },
-   "rozne": {},
-   "przyklady": []
-  },
-  "KVG Kiel": {
-   "linie": 40,
-   "dni": [
-    "20261227",
-    "20270131"
-   ],
-   "w pliku": 77709,
-   "na stronie": 77709,
-   "zgodne": 77709,
-   "tydzien": {
-    "w pliku": 11567
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
    "rozne": {},
    "przyklady": []
   },
   "KVB Köln": {
    "linie": 72,
    "dni": [
-    "20261227",
+    "20261228",
     "20270131"
    ],
-   "w pliku": 203720,
-   "na stronie": 203720,
-   "zgodne": 203720,
+   "w pliku": 198445,
+   "na stronie": 198445,
+   "zgodne": 198445,
    "tydzien": {
-    "w pliku": 47443
+    "w pliku": 46896
    },
    "przewidywane": [
     "20270126",
@@ -888,12 +898,12 @@
   "Aktiv Bus Flensburg": {
    "linie": 61,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 56691,
-   "na stronie": 56691,
-   "zgodne": 56691,
+   "w pliku": 67443,
+   "na stronie": 67443,
+   "zgodne": 67443,
    "tydzien": {
     "w pliku": 9670
    },
@@ -906,14 +916,14 @@
   "MZK Wejherowo": {
    "linie": 18,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 2883,
-   "na stronie": 2883,
-   "zgodne": 2883,
+   "w pliku": 6995,
+   "na stronie": 6995,
+   "zgodne": 6995,
    "tydzien": {
-    "w pliku": 2883
+    "w pliku": 2548
    },
    "przewidywane": [
     "20270102",
@@ -927,12 +937,12 @@
   "SVF Frankfurt (Oder)": {
    "linie": 13,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 21640,
-   "na stronie": 21640,
-   "zgodne": 21640,
+   "w pliku": 25762,
+   "na stronie": 25762,
+   "zgodne": 25762,
    "tydzien": {
     "w pliku": 3162
    },
@@ -945,11 +955,11 @@
   "SKM Warszawa": {
    "linie": 6,
    "dni": [
-    "20261227",
+    "20261228",
     "20270124"
    ],
-   "w pliku": 7769,
-   "zgodne": 7769,
+   "w pliku": 7526,
+   "zgodne": 7526,
    "tydzien": {
     "w pliku": 1865
    },
@@ -959,13 +969,13 @@
   "WKD": {
    "linie": 1,
    "dni": [
-    "20261227",
-    "20270131"
+    "20261228",
+    "20270207"
    ],
-   "w pliku": 5968,
-   "zgodne": 5968,
+   "w pliku": 7038,
+   "zgodne": 7038,
    "tydzien": {
-    "w pliku": 1137
+    "w pliku": 1135
    },
    "rozne": {},
    "przyklady": []
