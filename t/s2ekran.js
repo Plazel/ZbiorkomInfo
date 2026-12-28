@@ -20,6 +20,9 @@ await Promise.all([
 (async()=>{const p=await nowa('all#mapa');await p.waitForFunction(()=>{try{return !!(MAP.vb&&MAP.drawn)}catch(e){return false}});await p.evaluate(()=>{MAP.hl=new Set(['kS2']);MAP.varOf.kS2='main';applyHL();mapFitIfOut&&mapFitIfOut(['kS2'])});await p.waitForTimeout(1500);
  const o=await p.evaluate(()=>{const M=MAP.data.routes.kS2;return {var:document.querySelector('#mapVar')?.innerText.replace(/\s+/g,' '),lit:lineLets('kS2').map(l=>M.lt[l]),g:M.vr.filter(e=>e.m).map(e=>e.g.length)}});
  ok('mapa',!p.er.length&&/Gdańsk Wrzeszcz/.test(o.var)&&/Gdynia Główna/.test(o.var),o);await p.screenshot({path:`${Z}/s2_mapa_${N}.png`})})(),
+(async()=>{const p=await nowa('gda#mapa');await p.waitForFunction(()=>{try{return !!(MAP.vb&&MAP.data)}catch(e){return false}});await p.evaluate(()=>smSet(true));await p.waitForFunction(()=>MAP.view==='schema'&&SM.D);
+ await p.evaluate(()=>{MAP.stopHL=null;MAP.hl=new Set(['kS2']);applyHL()});await p.waitForTimeout(1500);const o=await p.evaluate(()=>document.querySelector('#mapVar').textContent.replace(/\s+/g,' '));
+ ok('schemat Gdańska: opis całej trasy (nie uciętej na granicy miasta)',!p.er.length&&/Gdańsk Wrzeszcz – Gdynia Główna/.test(o),o);await p.screenshot({path:`${Z}/s2_schemat_${N}.png`})})(),
 (async()=>{const p=await nowa('gda#lkS2');const o=await p.evaluate(async()=>{const L=await loadRoute('kS2'),r=IDX.routes.find(x=>x.id==='kS2');return {kor:[0,1].map(di=>korStops(L,di,{pat:0,vars:true}).map(x=>(x.v?'·':'')+x.name)),takt:singleCombo(r,L).dirs.map(d=>d.common.length),odj:(await depFor({n:'Gdańsk Osowa',c:'gda',poles:[]},...depDayKeys()[1])).filter(x=>x.r.id==='kS2').reduce((a,x)=>(a[x.head]=(a[x.head]||0)+1,a),{})}});
  ok('koraliki, takty, odjazdy',!p.er.length&&o.kor.every(k=>k.filter(x=>x[0]!=='·').length===14)&&o.takt.every(x=>x===14),o)})()]);
 console.log('niezaliczone:',zle);await b.close()})();

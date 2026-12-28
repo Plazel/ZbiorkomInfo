@@ -3104,7 +3104,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798457395;
+const APP_BUILD=1798457726;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -5647,7 +5647,7 @@ async function setMapView0(vw){
 /* (kliknięcie na liście linii: zaznaczenie widać od razu, przeliczenie mapy – przy całej kategorii kilkaset linii – zaraz po narysowaniu tej klatki) */
 let _hlR=0;function hlSoon(){document.querySelectorAll('#mapList [data-hl]').forEach(b=>b.classList.toggle('on',MAP.hl.has(b.dataset.hl)));cancelAnimationFrame(_hlR);clearTimeout(hlSoon.t);
   const go=()=>{cancelAnimationFrame(_hlR);clearTimeout(hlSoon.t);if(MAP.data&&MAP.vb)applyHL()};_hlR=requestAnimationFrame(()=>{_hlR=requestAnimationFrame(go)});hlSoon.t=setTimeout(go,250)}
-function applyHL(){if(MAP.drawn==='geo'&&!applyHL.in&&mapCropSync()){applyHL.in=true;try{drawMap()}finally{applyHL.in=false}return}if(typeof VEH!=='undefined'&&VEH.on)setTimeout(drawVehs,0);
+function applyHL(){if(MAP.drawn==='geo'&&!applyHL.in&&mapCropSync()){applyHL.in=true;try{drawMap()}finally{applyHL.in=false}return}if(MAP.drawn!=='geo')mapCropSync();/* (schemat: opis trasy zaznaczonej linii z pełnych danych, nie uciętych na granicy miasta) */if(typeof VEH!=='undefined'&&VEH.on)setTimeout(drawVehs,0);
   const svg=document.getElementById('mapSvg');const any=MAP.hl.size>0;updateVarPanel();if(MAP.view==='schema'){if(MAP.drawn==='schema')smHL()}
   renderLabels();
   document.querySelectorAll('#mapList [data-hl]').forEach(b=>b.classList.toggle('on',MAP.hl.has(b.dataset.hl)));

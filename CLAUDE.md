@@ -1441,4 +1441,5 @@
   Pociąg kończący w Osowej nie dostaje uwagi „Kurs do…”, a Osowa nie jest krańcem wariantu na mapie. Kursy, perony i godziny bez zmian (tablice pokazują prawdziwy cel pociągu). Minuty na liście przystanków i wydruku składa `mainOff`: przejazd +
   najczęstsze czekanie na przesiadkę + dalszy przejazd; licząc od samej Osowej – bez czekania. PUŁAPKI: przebieg `pats[0]` może nie mieć ani jednego kursu – nie brać z niego minut wprost (`mainOffsets(d,si)`, `mainOff`), a `perMain` pomija takie kierunki;
   nowe pary stacji potrzebują przebiegu po torach w reczne/kolej_tory.json (bez sieci wychodzą proste odcinki).
+  Przy okazji: na schemacie opis zaznaczonej linii kolejowej podawał krańce ucięte na granicy miasta („Gdańsk Wrzeszcz – Gdynia Stadion”), bo `applyHL` wołał `mapCropSync` tylko na zwykłej mapie.
   Test: `python3 -I t/s2trasa.py KATALOG_DATA [DATA_SPRZED_ZMIANY]` („niezaliczone: 0”), t/s2ekran.js (P=, VP=390x844).
