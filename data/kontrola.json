@@ -1,9 +1,13 @@
 {
- "data": "2026-12-28 13:14",
+ "data": "2026-12-28 20:39",
  "uwagi": [
   [
    "ham",
    "ValueError: plik nieaktualny – rozkład tylko do 20261212"
+  ],
+  [
+   "ost",
+   "niedostępne (HTTPError: HTTP Error 403: rate limit exceeded) – użyta ostatnia pobrana kopia z 28.12.2026 12:39"
   ],
   [
    "vrs",
@@ -115,16 +119,16 @@
    "przyklady": []
   },
   "ZTP Kraków": {
-   "linie": 184,
+   "linie": 188,
    "dni": [
     "20261228",
     "20270207"
    ],
-   "w pliku": 472654,
-   "na stronie": 472654,
-   "zgodne": 472654,
+   "w pliku": 468232,
+   "na stronie": 468232,
+   "zgodne": 468232,
    "tydzien": {
-    "w pliku": 74190
+    "w pliku": 73453
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -554,30 +558,6 @@
    "rozne": {},
    "przyklady": []
   },
-  "MPK Łódź": {
-   "linie": 124,
-   "dni": [
-    "20261228",
-    "20270207"
-   ],
-   "w pliku": 367852,
-   "na stronie": 367852,
-   "zgodne": 367852,
-   "tydzien": {
-    "w pliku": 54191
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {
-    "P1": 364,
-    "P2": 420,
-    "P4": 320,
-    "P7": 176,
-    "oP6": 320
-   },
-   "rozne": {},
-   "przyklady": []
-  },
   "Ruter Oslo": {
    "linie": 84,
    "dni": [
@@ -668,6 +648,30 @@
    ],
    "tylko_na_stronie": [],
    "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
+  "MPK Łódź": {
+   "linie": 124,
+   "dni": [
+    "20261228",
+    "20270207"
+   ],
+   "w pliku": 368809,
+   "na stronie": 368809,
+   "zgodne": 368809,
+   "tydzien": {
+    "w pliku": 54539
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {
+    "P1": 364,
+    "P2": 420,
+    "P4": 320,
+    "P7": 176,
+    "oP6": 320
+   },
    "rozne": {},
    "przyklady": []
   },
