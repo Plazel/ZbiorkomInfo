@@ -3104,7 +3104,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798421976;
+const APP_BUILD=1798431151;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -5422,7 +5422,7 @@ function smPrep(o,k,z){const D={k,z,o:k.endsWith('-o'),box:{x:o.box[0]-40,y:o.bo
     D.L.push(l);if(q.P.length){if(!D.by.has(id))D.by.set(id,[]);D.by.get(id).push(l)}});
   (o.J||[]).forEach(([li,...A])=>{const l=D.L[li];if(!l||!l.K.length)return;l.at=smGeo(l.K);A.forEach(a=>{const [s,...b]=[].concat(a),q=l.at(s);D.J.push({li,s,x:q[0],y:q[1],b:b.length?b:null})})});
   D.S=o.S.map(s=>{const f=s.b.flat();let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<f.length;i+=2){a=Math.min(a,f[i]);c=Math.max(c,f[i]);b=Math.min(b,f[i+1]);d=Math.max(d,f[i+1])}
-    const q=s.b[0],o2=Object.assign({ids:[...new Set(s.l.map(i=>o.L[i][0]))],cx:(q[0]+q[2])/2,cy:(q[1]+q[3])/2,bb:[a,b,c,d]},s);
+    const q=s.b[0],o2=Object.assign({ids:[...new Set(s.l.map(i=>o.L[i][0]))],cx:(q[0]+q[2])/2,cy:(q[1]+q[3])/2,bb:[a,b,c,d]},s);if(s.o0)o2.od=null;   /* (narysowana jedna trasa, ale linia staje tu w obu kierunkach) */
     if(s.d){/* (dalszy ciąg kolei poza miastem: kierunek strzałki z ostatniego odcinka linii) */const P=D.L[s.l[0]].P,n=P.length,e0=Math.hypot(P[0]/10-o2.cx,P[1]/10-o2.cy)<Math.hypot(P[n-2]/10-o2.cx,P[n-1]/10-o2.cy);o2.ang=e0?Math.atan2(P[1]-P[3],P[0]-P[2]):Math.atan2(P[n-1]-P[n-3],P[n-2]-P[n-4])}
     /* (punkt symbolu najbliżej nazwy – względem niego nazwa jest powiększana z daleka) */const cl=(v,p,q)=>Math.max(p,Math.min(q,v));o2.ax=cl(s.t[1],a,c);o2.ay=cl(s.t[2]+(s.t[3]?0:s.t[5].length*s.t[4]*.58),b,d);
     o2.pr=o2.ids.length+(s.T?2.5:0)+(s.d?2:0);return o2});
