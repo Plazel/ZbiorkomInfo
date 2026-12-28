@@ -1,13 +1,9 @@
 {
- "data": "2026-12-28 12:11",
+ "data": "2026-12-28 13:14",
  "uwagi": [
   [
    "ham",
    "ValueError: plik nieaktualny – rozkład tylko do 20261212"
-  ],
-  [
-   "ost",
-   "niedostępne (HTTPError: HTTP Error 403: rate limit exceeded) – użyta ostatnia pobrana kopia z 27.12.2026 17:13"
   ],
   [
    "vrs",
@@ -729,24 +725,6 @@
    "rozne": {},
    "przyklady": []
   },
-  "DPO Ostrava": {
-   "linie": 88,
-   "dni": [
-    "20261228",
-    "20270207"
-   ],
-   "w pliku": 245858,
-   "na stronie": 245858,
-   "zgodne": 245858,
-   "tydzien": {
-    "w pliku": 36698
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
   "DPMB Brno": {
    "linie": 70,
    "dni": [
@@ -758,6 +736,24 @@
    "zgodne": 342014,
    "tydzien": {
     "w pliku": 46723
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
+  "DPO Ostrava": {
+   "linie": 88,
+   "dni": [
+    "20261228",
+    "20270207"
+   ],
+   "w pliku": 245858,
+   "na stronie": 245858,
+   "zgodne": 245858,
+   "tydzien": {
+    "w pliku": 36698
    },
    "przewidywane": [],
    "tylko_na_stronie": [],

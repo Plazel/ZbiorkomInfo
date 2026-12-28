@@ -1,7 +1,6 @@
 {
- "sprawdzono": "2026-12-28 12:11",
+ "sprawdzono": "2026-12-28 13:14",
  "zrodla": {
-  "ost": "HTTPError: HTTP Error 403: rate limit exceeded",
   "sh": "URLError: <urlopen error [Errno 110] Connection timed out>"
  }
 }
