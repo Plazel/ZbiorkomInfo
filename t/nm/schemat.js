@@ -6,8 +6,8 @@ const shot=exports.shot=async(b,html,png,o={})=>{const h=fs.readFileSync(html,'u
 if(require.main===module)(async()=>{const D=process.env.PROJ,O=process.env.OUT;fs.mkdirSync(O,{recursive:true});const names=process.env.N?process.env.N.split(','):fs.readdirSync(D).filter(f=>/\.json$/.test(f)).map(f=>f.replace('.json',''));
  const b=await chromium.launch();
  for(const n of names){process.env.P=path.join(D,n+'.json');const {c,p,E}=await W.nmPage(b,{wait:600});
-  for(const st of (process.env.STYL||'cur').split(',')){
-   const r=await p.evaluate(async([st,mc])=>{UI.schStyle=st==='cur'?'':st;UI.schMc=mc;UI.dark=false;document.body.classList.remove('dark');const t=performance.now();const h=await(typeof schCore==='function'?buildSchema(()=>{}):buildSchema(1,async()=>{}));   /* (dawna wersja: odstęp, postęp) */return{h,t:performance.now()-t,dbg:window.__SCH||null}},[st,process.env.MC==='1']);
+  for(const st of (process.env.STYL||'classic').split(',')){
+   const r=await p.evaluate(async([st,mc])=>{UI.schStyle=st;UI.schMc=mc;UI.dark=false;document.body.classList.remove('dark');const t=performance.now();const h=await(typeof schCore==='function'?buildSchema(()=>{}):buildSchema(1,async()=>{}));   /* (dawna wersja: odstęp, postęp) */return{h,t:performance.now()-t,dbg:window.__SCH||null}},[st,process.env.MC==='1']);
    if(!r.h){console.log(n,st,'brak');continue}
    const f=path.join(O,n+'_'+st);fs.writeFileSync(f+'.html',r.h);
    const m=await shot(b,f+'.html',f+'.png');

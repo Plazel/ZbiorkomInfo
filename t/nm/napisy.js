@@ -1,11 +1,11 @@
-// Nazwy przystanków i wzajemne położenie miejsc na schematach NetworkMakera (style standardowy i klasyczny).
+// Nazwy przystanków i wzajemne położenie miejsc na schematach NetworkMakera (STYL=classic – okno NetworkMakera, cur – układ schematów na mapie).
 //  niespójne – % sąsiednich przystanków na jednym prostym odcinku, których nazwy są ułożone inaczej (druga strona linii, inny skos; po dwóch stronach skrzyżowania bywa to konieczne)
 //  zasłonięte / małe / na ukos – % nazw zachodzących na linię, znak albo inną nazwę / zmniejszonych / pochylonych;  ciasno – sąsiednie przystanki bliżej niż 42 jednostki
 //  kierunek – średnia różnica kierunku między ważnymi miejscami na mapie i na schemacie (stopnie), dalej % par z różnicą ponad 45° i ponad 70° (Brzeźno ma leżeć na północny zachód od Nowego Portu)
 //  powiększenie – rozciągnięcie całego rysunku (ma być 1 – miejsca ma przybywać tylko tam, gdzie go brakuje);  pole – powierzchnia rysunku;  numery – ile znaczków z numerami linii
 // PROJ=katalog [N=a,b] [STYL=cur|classic] [HTML=inna wersja] [V=1 – wypisz miejsca] node t/nm/napisy.js   (projekty: t/nm/sieci.py)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const W=require('./wsp.js');
-const HT=fs.readFileSync(process.env.HTML||__dirname+'/../../networkmaker/index.html','utf8'),style=process.env.STYL||'cur';
+const HT=fs.readFileSync(process.env.HTML||__dirname+'/../../networkmaker/index.html','utf8'),style=process.env.STYL||'classic';
 const M=`;D.__N=(()=>{const ST=OUT.ST,SV=new Map(ST.map((s,i)=>[s.v,i])),P=new Set();let par=0,nk=0,sm=0,nd_=0,rot=0;const L=[],CI=[];
  const sd=s=>{const c=s.L,q=c.an==='start'?c.w/2:c.an==='end'?-c.w/2:0,x=c.x+q*c.cs-c.h/2*c.sn,y=c.y+q*c.sn+c.h/2*c.cs,d=(x-s.cx)*-Math.sin(s.ang)+(y-s.cy)*Math.cos(s.ang);return Math.abs(d)<6?0:d>0?1:-1};
  LW.forEach(w=>{if(!w)return;let p=-1;w.n.forEach((v,i)=>{if(!w.s[i])return;const k=SV.get(v);if(k===undefined)return;if(p>=0&&p!==k){const a=Math.min(p,k),b=Math.max(p,k),q=a+'_'+b;if(!P.has(q)){P.add(q);const A=ST[a],B=ST[b];{const e=hyp(A.cx-B.cx,A.cy-B.cy);if(e<42)CI.push(A.name+'–'+B.name+' '+Math.round(e))}const dx=B.cx-A.cx,dy=B.cy-A.cy,dir=Math.atan2(dy,dx),al=x=>Math.abs(Math.sin(x-dir))<.12;if(al(A.ang)&&al(B.ang)&&!(A.T&&(IE.get(A.v)||[]).length<2)&&!(B.T&&(IE.get(B.v)||[]).length<2)){par++;let bad=0;if(A.L.rot!==B.L.rot)bad=1;else{const fl=Math.cos(A.ang-B.ang)<0?-1:1,x=sd(A),y=sd(B)*fl;if(x&&y&&x!==y)bad=1}if(bad){nk++;L.push(A.name+'–'+B.name)}}}}p=k})});

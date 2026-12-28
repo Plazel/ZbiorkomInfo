@@ -7,7 +7,7 @@
 // PROJ=katalog [N=a,b] [STYL=cur|classic] [HTML=inna wersja] [V=ile najgorszych wypisać] [X=1 – które przecięcia] [SVG=plik – arkusz: mapa obok schematu] node t/nm/petle.js
 // (projekty: t/nm/sieci.py; dane do rysowania brane ze strony, układ liczony w Node)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const W=require('./wsp.js');
-const HT=fs.readFileSync(process.env.HTML||__dirname+'/../../networkmaker/index.html','utf8'),style=process.env.STYL||'cur',out=process.env.SVG;
+const HT=fs.readFileSync(process.env.HTML||__dirname+'/../../networkmaker/index.html','utf8'),style=process.env.STYL||'classic',out=process.env.SVG;
 const M=`
 const __F=(()=>{const st=(c,e)=>{const P=e?c.g.slice().reverse():c.g;let s=0,i=1;for(;i<P.length-1;i++){s+=hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(s>70)break}return Math.atan2(P[i][1]-P[0][1],P[i][0]-P[0][0])};
  const O=new Map();CO.forEach(c=>{[[c.a,0],[c.b,1]].forEach(([v,e])=>{if(!O.has(v))O.set(v,[]);O.get(v).push([c.id*2+e,st(c,e)])})});O.forEach(a=>a.sort((x,y)=>x[1]-y[1]));
@@ -33,7 +33,7 @@ const fit=f=>{const a=[],b=[];f.R.forEach((G,i)=>{let l=0;for(let k=1;k<G.length
  return{er,es,e,ca:cp(a),cb:cp(b),k:ab/aa}};
 (async()=>{const D0=process.env.PROJ,names=process.env.N?process.env.N.split(','):fs.readdirSync(D0).filter(f=>/\.json$/.test(f)).map(f=>f.replace('.json',''));const core=load(),b=await chromium.launch();let T=[];
  for(const n of names){process.env.P=path.join(D0,n+'.json');const {c,p,E}=await W.nmPage(b,{wait:600});
-  const d=await p.evaluate(async st=>{UI.schStyle=st==='cur'?'':st;UI.schMc=false;let k=null;const o=schRun;schRun=function(D){k=k||JSON.stringify(D);return o.apply(this,arguments)};await buildSchema(()=>{});schRun=o;return k},style);await c.close();if(!d){console.log(n,'brak danych');continue}
+  const d=await p.evaluate(async st=>{UI.schStyle=st;UI.schMc=false;let k=null;const o=schRun;schRun=function(D){k=k||JSON.stringify(D);return o.apply(this,arguments)};await buildSchema(()=>{});schRun=o;return k},style);await c.close();if(!d){console.log(n,'brak danych');continue}
   const D=JSON.parse(d);D.style=style;const t=Date.now(),R=core(D,()=>{});const F=D.__L.F.filter(f=>Math.abs(f.A)>2500).map(f=>({...f,...fit(f)})).filter(f=>f.A>0);
  console.log(n,style,'pętli',F.length,'odchyłka śr.',(F.reduce((t,f)=>t+(f.e+f.es)/2,0)/F.length).toFixed(3),'z obrotem',(F.reduce((t,f)=>t+f.er,0)/F.length).toFixed(3),'≥.15:',F.filter(f=>f.es>=.15).length,'≥.3:',F.filter(f=>f.es>=.3).length,'rogi/pętlę',D.__L.G.lc.toFixed(1)+' ('+D.__L.G.lr.toFixed(1)+')','| zakr./linię',D.__L.G.nb.toFixed(1),'uskoki',D.__L.G.jog.toFixed(1),'ścisk %',D.__L.G.tight.toFixed(1),'kier.',D.__L.G.dev.toFixed(0)+'°','przec.',D.__L.G.extra,'zwroty',D.__L.G.sharp,'nałoż.',D.ovl,'rozdęte',(D.__L.R.reduce((a,b)=>a+b,0)/D.__L.R.length).toFixed(2)+'/'+D.__L.R.filter(x=>x>1.6).length,(Date.now()-t)+' ms');if(process.env.X)console.log(D.__L.G.XL);T.push(...F.map(f=>({...f,n})));if(E.length)console.log('BŁĘDY',E)}
  await b.close();

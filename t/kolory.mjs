@@ -1,0 +1,10 @@
+// Kolory linii liczone przy budowaniu schematów (kolory() w schematy.mjs) = kolory na stronie (lineColor) – od nich zależą wspólne pasy na schemacie.
+// Sprawdzane w kilku miastach pod rząd na jednej otwartej stronie (kolor nie może zależeć od tego, które miasta są już wczytane) i w odwrotnej kolejności na nowej.
+// node t/kolory.mjs [miasto,…]   – serwer :8765, NODE_PATH=$(npm root -g). „niezaliczone: 0”
+import fs from 'node:fs';import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';import {kolory} from '../schematy.mjs';
+const {chromium}=createRequire(import.meta.url)('playwright'),I=JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/index.json',import.meta.url)),'utf8')),K=kolory(I).K,C=(process.argv[2]||'gda,gdy,krk,wro,ldz,ns,km,ost').split(',');let zle=0;
+const b=await chromium.launch();await Promise.all([C,[...C].reverse()].map(async(L,n)=>{const p=await b.newPage({viewport:{width:1200,height:800}});p.setDefaultTimeout(60000);await p.goto('http://localhost:8765/?miasto='+L[0]);await p.waitForFunction(()=>window.IDX?.routes?.length||typeof IDX!=='undefined'&&IDX&&IDX.routes&&IDX.routes.length);
+ for(const c of L){await p.evaluate(async c=>{if(city!==c)await setCity(c)},c);await p.waitForFunction(c=>city===c&&IDX.routes.some(r=>r.c.includes(c)),c);await p.waitForTimeout(400);
+  const w=await p.evaluate(c=>{const d=document.createElement('canvas').getContext('2d'),h=v=>{const m=/^var\((--[\w-]+)\)$/.exec(v);d.fillStyle='#010203';d.fillStyle=m?getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim():v;return d.fillStyle};return IDX.routes.filter(r=>r.c.includes(c)).map(r=>[r.id,r.n,h(lineColor(r)),lineColor(r)])},c);
+  const z=w.filter(([id,,k])=>{const a=(K.get(id)||'').toLowerCase();return a!==k.toLowerCase()&&!/^var/.test(a)});if(z.length)zle++;console.log(z.length?'ŹLE':'OK ',n?'odwrotnie':'po kolei ',c,'linii',w.length,z.length?'różne '+z.length+' '+z.slice(0,6).map(x=>x[1]+' strona '+x[2]+' schemat '+K.get(x[0])).join('; '):'')}await p.close()}));
+await b.close();console.log('niezaliczone:',zle);process.exit(zle?1:0);

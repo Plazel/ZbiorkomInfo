@@ -11,6 +11,8 @@ import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';im
 const TU=path.dirname(fileURLToPath(import.meta.url));
 export function rdzen(){const s=fs.readFileSync(path.join(TU,'networkmaker/index.html'),'utf8'),a=s.indexOf('function schCore(D,prog){'),b=s.indexOf('\nconst SCHC=new Map();');
  if(a<0||b<a)throw new Error('nie znaleziono schCore w networkmaker/index.html');let k=s.slice(a,b);k=k.slice(0,k.lastIndexOf('}')+1);return {kod:k,schCore:new Function(k+';return schCore')()}}
+/* znaczki kierunku na odcinkach jednokierunkowych – funkcje z bloku ZNACZKI w networkmaker/index.html (te same co w NetworkMakerze) */
+export function znaczki(){const s=fs.readFileSync(path.join(TU,'networkmaker/index.html'),'utf8'),a=s.indexOf('/*ZNACZKI*/'),b=s.indexOf('/*ZNACZKI_END*/');if(a<0||b<a)throw new Error('nie znaleziono bloku ZNACZKI w networkmaker/index.html');const kod=s.slice(a,b);return{kod,...new Function(kod+';return {schGeo,schTw,schOne,schOd,schZn}')()}}
 if(!isMainThread){const {schCore}=rdzen();parentPort.on('message',({i,D})=>{const t=Date.now();try{const R=schCore(D,()=>{});parentPort.postMessage({i,R,ms:Date.now()-t})}catch(e){parentPort.postMessage({i,err:String(e&&e.stack||e)})}})}
 
 const ARG=process.argv.slice(2),OPT=Object.fromEntries(ARG.filter(a=>a.startsWith('--')).map(a=>{const [k,v]=a.slice(2).split('=');return[k,v??'1']})),POZ=ARG.filter(a=>!a.startsWith('--'));
@@ -19,6 +21,10 @@ const js=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const TRI=['gda','sop','gdy'],K0=Math.cos(54.45*Math.PI/180)*1000;
 /* przebieg z map*.json (przyrosty, setne jednostki) → metry (rzut lokalny wokół środka miasta, y w dół) */
 const dec=(g,kx)=>{const o=[];let x=0,y=0;for(let i=0;i+1<g.length;i+=2){x+=g[i];y+=g[i+1];o.push([x/100*kx,y/100*111.195])}return o};
+/* kolory linii dokładnie takie, jak rysuje strona: funkcje wycięte z index.html (jedno źródło reguł), policzone dla całego indeksu; AUTO – kolory dobrane automatycznie */
+export function kolory(I){const s=fs.readFileSync(path.join(TU,'index.html'),'utf8'),w=(a,b,o)=>{const i=s.indexOf(a),j=i<0?-1:s.indexOf(b,i+a.length);if(i<0||j<0||s.indexOf(a,i+1)>=0)throw new Error('kolory: nie znaleziono w index.html: '+a);return s.slice(i,o?j+b.length:j)},R=I.routes.map(r=>({...r}));
+ const kod=[w('const NUM_COL=','\n'),w("const PALETTE={'4'",'\n// the text on a coloured symbol'),w('const SEP_AREAS=','\n'),w('const areaOf=','\n'),w('function nightTrams(){','\nfunction setCorridor('),w('function lineColor(r){','\n')].join('\n');
+ const {of,A}=new Function('IDX',kod+';nightTrams();autoColors();return {of:lineColor,A:AUTO_COL}')({...I,routes:R}),K=new Map(R.map(r=>[r.id,String(of(r)).toLowerCase()]));return {K,A}}
 const ZN=20;   /* (wysokość znaku linii przy krańcu; nazwy krańców – pogrubione, tej samej wielkości co pozostałe: większe, wielkimi literami, przytłaczały rysunek) */
 const isRail=r=>r.t==='rail',szyny=r=>['tram','trol','rail'].includes(r.t)&&!r.nt;
 const CROP=new Set(['reg','xb','priv']),daleka=r=>isRail(r)&&r.cat!=='metro'||CROP.has(r.cat);
@@ -26,6 +32,7 @@ const ZEST={szyny:{f:szyny},czeste:{f:r=>r.t!=='night'&&!r.nt&&(szyny(r)||r.f)},
 
 /* linie miasta → wejście rdzenia; linie jednego koloru jednym wspólnym pasem („Scalaj kierunki” włączone) albo każda własnym (osobno) */
 export function wejscie(I,M,CW,miasto,set,osobno=false){
+ if(!I.kol)I.kol=kolory(I);
  const inC=r=>miasto==='all'?(r.c||[]).some(c=>TRI.includes(c)||c==='oth')&&!(r.c||[]).includes('nm'):(r.c||[]).includes(miasto),aIn=a=>miasto==='all'?TRI.includes(a):a===miasto;
  const L=I.routes.filter(r=>inC(r)&&ZEST[set].f(r)&&M[r.id]&&r.cat!=='cable').sort((a,b)=>a.id<b.id?-1:1);
  let la=0,ln=0;L.forEach(r=>M[r.id].vr.forEach(v=>v.m&&v.s.forEach(s=>{const S=I.stops[s];if(S&&aIn(S[4])){la+=S[2];ln++}})));if(!ln)return null;la/=ln;
@@ -56,15 +63,19 @@ export function wejscie(I,M,CW,miasto,set,osobno=false){
  const med=a=>a.sort((x,y)=>x-y)[a.length>>1],mx=med(UN.map(u=>u.x)),my=med(UN.map(u=>u.y)),od=UN.map(u=>Math.hypot(u.x-mx,u.y-my)).sort((x,y)=>x-y),R0=od[Math.floor((od.length-1)*.85)]||1,FR=.22*R0;
  const rm=v=>Math.round(v*10)/10,sh=p=>{const x=p[0]-mx,y=p[1]-my,d=Math.hypot(x,y),k=d>R0?(R0+FR*Math.log(1+(d-R0)/FR))/d:1;return[rm(x*k),rm(y*k)]};UN.forEach(u=>{[u.x,u.y]=sh([u.x,u.y])});
  const lines=[],ids=[],gl=new Map(),PAS=new Map();
- RUN.forEach(({r,k,s,g,e0,e1})=>{const st=[];if(e0)st.push([e0.u,UN[e0.u].x,UN[e0.u].y]);s.forEach(x=>{const u=UX.get(x);if(!st.length||st[st.length-1][0]!==u)st.push([u,...sh(P(x))])});if(e1)st.push([e1.u,UN[e1.u].x,UN[e1.u].y]);if(st.length<2)return;
+ const OPIS=[];RUN.forEach(({r,k,s,g,e0,e1})=>{const st=[],sn=[];if(e0){st.push([e0.u,UN[e0.u].x,UN[e0.u].y]);sn.push(['<',e0.x,e0.y])}s.forEach(x=>{const u=UX.get(x);if(!st.length||st[st.length-1][0]!==u){st.push([u,...sh(P(x))]);sn.push([I.stops[x][0],...P(x)])}});if(e1){st.push([e1.u,UN[e1.u].x,UN[e1.u].y]);sn.push(['>',e1.x,e1.y])}if(st.length<2)return;
    const b=gl.has(r.id);if(b){const A=gl.get(r.id);if(!st.some(q=>!A.u.has(q[0])))return}   /* (drugi kierunek tylko, gdy obsługuje przystanki spoza pierwszego) */
    const li=lines.length,g0=b?gl.get(r.id).li:li,sz=set!=='nocne'&&!szyny(r)&&!r.f;if(!b)gl.set(r.id,{li,u:new Set(st.map(q=>q[0]))});
-   /* pas linii (bez „osobno”): rzadkie autobusy razem (szary), linie nocne razem, linie jednego koloru z pliku przewoźnika razem (jak na mapie), rzadka kolej bez koloru razem; pozostałe – każda swój */
-   const wsp=set==='nocne'?'noc':sz?'szary':isRail(r)&&!r.k&&!r.f?'kolej':r.k?'k'+r.k:'';let pas=g0;if(wsp&&!osobno){if(!PAS.has(wsp))PAS.set(wsp,li);pas=PAS.get(wsp)}
+   /* pas linii (bez „osobno”): wszystkie linie rysowane tym samym kolorem razem, bez względu na rodzaj pojazdu (rzadkie autobusy, tramwaje i trolejbusy są tak samo szare) */
+   const kl=I.kol.K.get(r.id);let pas=g0;if(!osobno){if(!PAS.has(kl))PAS.set(kl,li);pas=PAS.get(kl)}
    const n=String(r.n).length,okr=r.t==='tram'||isRail(r)||r.nt;
-   lines.push({g:pas,g0,w:sz?7:8,num:String(r.n),color:wsp||'l'+g0,bw:n>3?10+6*n:okr&&n>2?ZN+5.5*(n-2):n>2?ZN+2:ZN,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id)});
+   lines.push({g:pas,g0,w:sz?7:8,num:String(r.n),color:kl,bw:n>3?10+6*n:okr&&n>2?ZN+5.5*(n-2):n>2?ZN+2:ZN,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id);OPIS.push({st:sn,pts:g,d:k})});
  if(!lines.some(l=>l.st.length>1))return null;
- return{ids,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',fst:17,low:1,bh:ZN,tm:4,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y,...(u.dal?{d:1}:{})})),cw:CW}}}
+ if(!osobno){const m=new Map();lines.forEach(l=>m.set(l.g,Math.min(m.get(l.g)||9,l.w)));lines.forEach(l=>{l.w=m.get(l.g)})}   /* (jeden pas – jedna grubość) */
+ /* odcinki, którymi linia jeździ też w drugą stronę (znaczki kierunku): drugi kierunek nienarysowany (bez własnych przystanków) i warianty; drugi kierunek narysowany – porównuje rysunek (schOne) */
+ const dwie=schTw=>lines.map((l,li)=>{const A=OPIS[li],para=lines.some((m,j)=>j!==li&&m.g0===l.g0),O=M[ids[li]].vr.filter(v=>!para||!v.m).map(v=>{const s=v.s.filter(x=>I.stops[x]),wl=v.m&&v.d===A.d;return{st:s.map(x=>[I.stops[x][0],...P(x)]),pts:dec(v.g,kx),g:para||wl}}).filter(o=>o.st.length>1);if(para)O.push({...A,g:true});   /* (własna trasa też: dojazd i powrót tą samą ulicą) */const t=schTw(A,O);return t.every(Boolean)?true:t.some(Boolean)?t:false}),
+  obie=()=>lines.map((l,li)=>{if(lines.some((m,j)=>j!==li&&m.g0===l.g0))return null;const A=OPIS[li],V=M[ids[li]].vr.filter(v=>v.d!==A.d);if(!V.length)return null;const n=new Set(V.flatMap(v=>v.s.map(x=>I.stops[x]&&I.stops[x][0])));return new Set(l.st.filter((q,i)=>/^[<>]$/.test(A.st[i][0])||n.has(A.st[i][0])).map(q=>q[0]))});
+ return{ids,dwie,obie,uz:UN.map((u,i)=>({id:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal})),D:{style:'cur',fst:17,low:1,bh:ZN,tm:4,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y,...(u.dal?{d:1}:{})})),cw:CW}}}
 /* otoczka wypukła i odległość punktu od niej (0 w środku) */
 function otoczka(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const x=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),pol=q=>{const h=[];for(const c of q){while(h.length>1&&x(h[h.length-2],h[h.length-1],c)<=0)h.pop();h.push(c)}h.pop();return h};return[...pol(p),...pol([...p].reverse())]}
 function odH(H,q){let m=1e18,wew=true;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;if(dx*(q[1]-a[1])-dy*(q[0]-a[0])<0)wew=false;const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l));m=Math.min(m,Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy))}return wew?0:m}
@@ -77,6 +88,13 @@ export function zapis(R,w){const f1=v=>Math.round(v*10)/10;
     o={n:q.n,l:q.ls,b:q.S.map(b=>b.flat().map(f1)),r:f1(q.r),t:[q.L.an==='start'?0:q.L.an==='end'?2:1,f1(q.L.x),f1(q.L.y),q.L.rot,q.L.fs,q.L.tl]};
    if(z.id)o.id=z.id;if(z.dal)o.d=1;if(q.T)o.T=1;if(q.od!=null)o.od=Math.round(q.od*100)/100;if(q.bg.length)o.g=q.bg.map(b=>[b.g,b.w,f1(b.x),f1(b.y)]);return o});
  return{box:R.box.map(Math.round),L,S,N:R.nums.map(e=>e.map(b=>[b.g,b.w,f1(b.x),f1(b.y)]))}}
+/* dopisek do gotowego schematu, niezależny od układu (nie liczy go od nowa): J – znaczki kierunku na odcinkach jednokierunkowych, C – kolory linii dobrane automatycznie, według których linie mają wspólny pas */
+let ZK=null;
+export function dodaj(o,w,I,osobno){if(!ZK)ZK=znaczki();const id=new Map(w.uz.map((u,i)=>[u.id,i])),tw=w.dwie(ZK.schTw);
+ const ob=w.obie(),L=o.L.map(([,b,d],i)=>({d,w:b,g:w.D.lines[i].g,g0:w.D.lines[i].g0,b:w.D.lines[i].b,tw:tw[i],ob:ob[i],st:w.D.lines[i].st.map(q=>q[0])})),S=o.S.map(s=>({u:s.id?id.get(s.id):-1,l:s.l,b:s.b,r:s.r,od:s.d?0:s.o1?null:s.od}));
+ o.J=ZK.schOne(L,S,o.N.flat().map(b=>({w:b[1],x:b[2],y:b[3]})));
+ ZK.schOd(L,S).forEach((v,i)=>{const s=o.S[i];if(s.o1){delete s.od;delete s.o1}if(!s.d&&s.od==null&&v!=null){s.od=Math.round(v*100)/100;s.o1=1}});   /* (o1 – dopisane tutaj, nie przez rdzeń) */
+ delete o.C;if(!osobno){const C={};w.ids.forEach(i=>{if(I.kol.A[i])C[i]=I.kol.A[i]});if(Object.keys(C).length)o.C=C}return o}
 /* „M x yL x yA r r 0 0 s x y” → „M..l..a..” z przyrostami w dziesiątych (bez narastania zaokrągleń) – plik o ok. 40 % mniejszy */
 function sciezka(d){const t=d.match(/[MLA]|-?[\d.]+/g)||[];let o='',px=0,py=0,i=0,c='';const j=(a,b)=>o&&!/[a-zA-Z]$/.test(o)&&b>=0?' '+b:''+b;
  while(i<t.length){if(/[MLA]/.test(t[i]))c=t[i++];let r=0,s=0;if(c==='A'){r=Math.round(+t[i]*10);s=+t[i+4];i+=5}const x=Math.round(+t[i]*10),y=Math.round(+t[i+1]*10);i+=2;
@@ -94,12 +112,13 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
  const mia=[...new Set(I.routes.flatMap(r=>r.c||[]))].filter(c=>c!=='nm'&&c!=='oth').sort();mia.push('all');const wyb=POZ[1]?new Set(POZ[1].split(',')):null;
  fs.mkdirSync(OUT,{recursive:true});const FO=path.join(OUT,'odcisk.json');let OD={};try{OD=js(FO)}catch(e){}
  if(OPT.przepisz){let n=0;for(const o of Object.values(OD))if(o.r===OPT.przepisz){o.r=RD;n++}fs.writeFileSync(FO,JSON.stringify(OD,null,0).replace(/\},/g,'},\n'));console.log(`odcisk rdzenia ${OPT.przepisz} → ${RD}: ${n} z ${Object.keys(OD).length}`);return}
- const JOB=[],SP={},SO=new Set();
+ const JOB=[],SP={},SO=new Set();let DOP=0;
  for(const c of mia){SP[c]=[];for(const z of zestawy(I,c))for(const o of [0,1]){let w=null;try{w=wejscie(I,M,CW,c,z,!!o)}catch(e){console.log(`schemat ${c} ${z}: ${e&&e.stack||e}`)}if(!w)break;const k=c+'_'+z+(o?'-o':'');
    if(!o)SP[c].push(z);else{if(!wspolne(w.D.lines))break;SO.add(k)}
    /* odcisk: sama sieć (linie, przystanki, przebiegi co ok. 50 m) – drobna różnica położeń nie liczy schematu od nowa */
    const hs=crypto.createHash('sha1').update(JSON.stringify([w.ids,w.D.lines.map(l=>[l.g,l.g0,l.num,l.w,l.st.map(q=>q[0]),l.pts.length>1?przeb(l.pts):0]),w.D.units.map(u=>[u.name,Math.round(u.x/50),Math.round(u.y/50)])])).digest('hex').slice(0,16);
-   if(wyb&&!wyb.has(c)&&!wyb.has(c+'_'+z)&&!wyb.has(k))continue;const old=OD[k];if(!OPT.wszystko&&old&&old.h===hs&&old.r===RD&&fs.existsSync(path.join(OUT,k+'.json')))continue;
+   if(wyb&&!wyb.has(c)&&!wyb.has(c+'_'+z)&&!wyb.has(k))continue;const old=OD[k];if(!OPT.wszystko&&old&&old.h===hs&&old.r===RD&&fs.existsSync(path.join(OUT,k+'.json'))){   /* (układ bez zmian: same znaczki i kolory – zapis tylko, gdy coś się w nich zmieniło) */
+    try{const f=path.join(OUT,k+'.json'),t=fs.readFileSync(f,'utf8'),n=JSON.stringify(dodaj(JSON.parse(t),w,I,!!o));if(n!==t){fs.writeFileSync(f,n);DOP++}}catch(e){console.log(`schemat ${k}, znaczki: ${e&&e.stack||e}`)}continue}
    JOB.push({k,w,hs,nowy:!old||!fs.existsSync(path.join(OUT,k+'.json')),n:w.D.units.length})}}
  const spisz=()=>{
   /* spis dla strony: które zestawy ma miasto (tylko istniejące pliki); pliki po usuniętych miastach znikają */
@@ -112,13 +131,13 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
   const start=()=>{W=new Worker(fileURLToPath(import.meta.url));W.on('message',m=>{clearTimeout(tm);const J=cur;if(m.err||!m.R){bl++;console.log(`schemat ${J.k}: ${m.err||'pusty'}`)}
      /* odcinki ulic leżące na sobie (więcej niż --powtorz, zwykle 2): jeszcze raz z innego punktu startu (do trzech powtórek), zostaje najlepszy z układów */
      else{if(J.raz&&J.raz.R.info.ovl<=m.R.info.ovl)m=J.raz;if(m.R.info.ovl>+(OPT.powtorz??2)&&(J.p=(J.p||0)+1)<4){J.raz=m;licz({...J.w.D,seed:J.p});return}
-      const o=zapis(m.R,J.w),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}${m.R.info.ovl?`, na sobie ${m.R.info.ovl}`:''}${J.raz?` (powtórki: ${Math.min(3,J.p)})`:''}`);J.raz=null}next()});
+      const o=dodaj(zapis(m.R,J.w),J.w,I,J.k.endsWith('-o')),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}${m.R.info.ovl?`, na sobie ${m.R.info.ovl}`:''}${J.raz?` (powtórki: ${Math.min(3,J.p)})`:''}`);J.raz=null}next()});
     W.on('error',e=>{clearTimeout(tm);bl++;console.log(`schemat ${cur&&cur.k}: ${e}`);start();next()})};
   const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];licz(cur.w.D)};
   const licz=D=>{tm=setTimeout(()=>{bl++;console.log(`schemat ${cur.k}: przerwany po 10 min`);W.removeAllListeners();W.terminate();start();next()},600000);W.postMessage({i:cur.k,D})};
   start();next()})));
  spisz();
- console.log(`schematy: policzone ${zr}, błędy ${bl}, na następne budowanie ${JOB.length-i}, razem ${Math.round((Date.now()-t0)/1000)} s`)}
+ console.log(`schematy: policzone ${zr}, uzupełnione ${DOP}, błędy ${bl}, na następne budowanie ${JOB.length-i}, razem ${Math.round((Date.now()-t0)/1000)} s`)}
 /* w zestawie są przynajmniej dwie linie jednego koloru (wspólny pas) */
 function wspolne(L){const m=new Map();return L.some(l=>{if(l.color[0]==='l')return false;const g=m.get(l.color);if(g===undefined){m.set(l.color,l.g0);return false}return g!==l.g0})}
 function przeb(p){const o=[];let a=null;p.forEach((q,i)=>{if(!a||i===p.length-1||Math.hypot(q[0]-a[0],q[1]-a[1])>150){o.push(Math.round(q[0]/50),Math.round(q[1]/50));a=q}});return o}

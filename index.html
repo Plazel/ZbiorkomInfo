@@ -2695,14 +2695,15 @@ const AUTO_DONE={};   /* (obszar policzony raz – dołączenie kolejnego miasta
 function autoColors(){const G={};
   IDX.routes.forEach(r=>{if(!r.f||r.k||r.t==='night'||areaOf(r)==='tri'||(AREA_COLORS[areaOf(r)]||{})[r.n]){delete AUTO_COL[r.id];return}const g=areaOf(r)+'|'+(r.cat||r.t);(G[g]=G[g]||[]).push(r)});
   for(const g in G)if(AUTO_DONE[g]===IDX.generated+'|'+G[g].length)delete G[g];if(!Object.keys(G).length)return;
-  const SN_POS={};Object.values(IDX.stops||{}).forEach(v=>{if(v&&!SN_POS[v[0]])SN_POS[v[0]]=[v[3],v[2]]});
-  for(const [gk,L] of Object.entries(G)){AUTO_DONE[gk]=IDX.generated+'|'+L.length;L.sort((a,b)=>NUM_COL.compare(String(a.n),String(b.n)));const S=L.map(r=>new Set(r.sn||[]));
+  /* (położenie przystanku o tej nazwie w tym samym mieście – inaczej kolory zależały od tego, które miasta są już wczytane, i nie zgadzały się ze schematami liczonymi przez schematy.mjs) */
+  const SN_POS={},snA=v=>String(v[4]).replace(/x$/,'')+'|'+v[0];Object.values(IDX.stops||{}).forEach(v=>{if(v){const k=snA(v);if(!SN_POS[k])SN_POS[k]=[v[3],v[2]]}});
+  for(const [gk,L] of Object.entries(G)){const ga=gk.split('|')[0]+'|';AUTO_DONE[gk]=IDX.generated+'|'+L.length;L.sort((a,b)=>NUM_COL.compare(String(a.n),String(b.n)));const S=L.map(r=>new Set(r.sn||[]));
     let grp=L.map((_,i)=>[i]);const n=L.length,O=new Int16Array(n*n),AT=new Map();S.forEach((x,i)=>x.forEach(m=>{const a=AT.get(m);if(a)a.push(i);else AT.set(m,[i])}));AT.forEach(a=>{for(let x=0;x<a.length;x++)for(let y=x+1;y<a.length;y++){O[a[x]*n+a[y]]++;O[a[y]*n+a[x]]++}});   /* (wspólne przystanki par linii liczone raz) */
     let cap=Math.ceil(L.length/AUTO_PAL.length);   // (grupy po równo: najwyżej tyle linii jednego koloru, ile trzeba)
     /* (12.2026: linie bez wspólnego odcinka (142 i 143 w Warszawie) dostawały ten sam kolor przypadkiem – przy zerowym wspólnym odcinku wybierana
        była pierwsza para. Teraz: najpierw para z najdłuższym wspólnym odcinkiem (≥ 2 przystanki), a gdy takiej nie ma – linie leżące najdalej od
        siebie (środki tras), nigdy sąsiednie numery na liście) */
-    const cen=L.map(r=>{let x=0,y=0,n=0;(r.sn||[]).forEach(nm=>{const p=SN_POS[nm];if(p){x+=p[0];y+=p[1];n++}});return n?[x/n,y/n]:null});
+    const cen=L.map(r=>{let x=0,y=0,n=0;(r.sn||[]).forEach(nm=>{const p=SN_POS[ga+nm];if(p){x+=p[0];y+=p[1];n++}});return n?[x/n,y/n]:null});
     /* (sąsiednie numery na liście (142 i 143) nigdy w jednym kolorze, także pośrednio – przez wspólny odcinek z trzecią linią; dopuszczane
        dopiero, gdy inaczej się nie da) */
     let allowAdj=false;
@@ -5416,26 +5417,38 @@ async function smPre(){await smIndex();const z=smWant();if(!z)throw new Error('b
 function smPath(d){const t=d.match(/[Mla]|-?\d+/g)||[],P=[],K=[];let x=0,y=0,i=0,c='';while(i<t.length){if(/[Mla]/.test(t[i]))c=t[i++];if(c==='M'){x=+t[i++];y=+t[i++];P.push(x,y);continue}
     let r=0,s=0;if(c==='a'){r=+t[i];s=+t[i+4];i+=5}const X=x+ +t[i++],Y=y+ +t[i++];if(c==='a'){const dx=X-x,dy=Y-y,l=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,r*r-l*l/4)),f=(r-h)*(s?1:-1);P.push((x+X)/2+dy/l*f,(y+Y)/2-dx/l*f)}
     P.push(X,Y);const a=x+','+y,b=X+','+Y;K.push([a<b?a+'|'+b+'|'+r+(r?s:''):b+'|'+a+'|'+r+(r?1-s:''),x,y,X,Y,r,s]);x=X;y=Y}return {P,K}}
-function smPrep(o,k,z){const D={k,z,o:k.endsWith('-o'),box:{x:o.box[0]-40,y:o.box[1]-40,w:o.box[2]-o.box[0]+80,h:o.box[3]-o.box[1]+80},L:[],S:[],N:o.N,by:new Map()};
+function smPrep(o,k,z){const D={k,z,o:k.endsWith('-o'),box:{x:o.box[0]-40,y:o.box[1]-40,w:o.box[2]-o.box[0]+80,h:o.box[3]-o.box[1]+80},L:[],S:[],N:o.N,C:o.C,J:[],by:new Map()};
   o.L.forEach(([id,w,d])=>{const q=smPath(d),l={id,w,P:q.P,K:q.K,b:[1e9,1e9,-1e9,-1e9]};for(let i=0;i<q.P.length;i+=2){const x=q.P[i]/10,y=q.P[i+1]/10;if(x<l.b[0])l.b[0]=x;if(y<l.b[1])l.b[1]=y;if(x>l.b[2])l.b[2]=x;if(y>l.b[3])l.b[3]=y}
     D.L.push(l);if(q.P.length){if(!D.by.has(id))D.by.set(id,[]);D.by.get(id).push(l)}});
+  (o.J||[]).forEach(([li,...A])=>{const l=D.L[li];if(!l||!l.K.length)return;l.at=smGeo(l.K);A.forEach(a=>{const [s,...b]=[].concat(a),q=l.at(s);D.J.push({li,s,x:q[0],y:q[1],b:b.length?b:null})})});
   D.S=o.S.map(s=>{const f=s.b.flat();let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<f.length;i+=2){a=Math.min(a,f[i]);c=Math.max(c,f[i]);b=Math.min(b,f[i+1]);d=Math.max(d,f[i+1])}
     const q=s.b[0],o2=Object.assign({ids:[...new Set(s.l.map(i=>o.L[i][0]))],cx:(q[0]+q[2])/2,cy:(q[1]+q[3])/2,bb:[a,b,c,d]},s);
     if(s.d){/* (dalszy ciąg kolei poza miastem: kierunek strzałki z ostatniego odcinka linii) */const P=D.L[s.l[0]].P,n=P.length,e0=Math.hypot(P[0]/10-o2.cx,P[1]/10-o2.cy)<Math.hypot(P[n-2]/10-o2.cx,P[n-1]/10-o2.cy);o2.ang=e0?Math.atan2(P[1]-P[3],P[0]-P[2]):Math.atan2(P[n-1]-P[n-3],P[n-2]-P[n-4])}
     /* (punkt symbolu najbliżej nazwy – względem niego nazwa jest powiększana z daleka) */const cl=(v,p,q)=>Math.max(p,Math.min(q,v));o2.ax=cl(s.t[1],a,c);o2.ay=cl(s.t[2]+(s.t[3]?0:s.t[5].length*s.t[4]*.58),b,d);
     o2.pr=o2.ids.length+(s.T?2.5:0)+(s.d?2:0);return o2});
   D.ord=[...D.S].sort((a,b)=>b.pr-a.pr||(a.n<b.n?-1:1));return D}
-/* kolory jak na mapie: kolej i częste linie w swoim kolorze, rzadkie szare, nocne czarne; pas = linie rysowane w jednym miejscu (schematy.mjs) */
+/* kolory jak na mapie: kolej i częste linie w swoim kolorze, rzadkie szare, nocne czarne */
 function smCss(){const th=document.documentElement.dataset.theme||'';if(SM.css&&SM.css.th===th)return SM.css;const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim(),C={th,v:new Map(),bg:v('--panel')||'#fff',fg:v('--fg')||'#000',fl:v('--font-line')||'sans-serif',fb:cs.getPropertyValue('--font-body').trim()||'Roboto,sans-serif'};
   C.of=c=>{const m=/^var\((--[\w-]+)/.exec(c);if(!m)return c;if(!C.v.has(c))C.v.set(c,v(m[1])||'#888');return C.v.get(c)};
   /* (blade linie i przystanki: gotowy jasny kolor, nie przezroczystość – nakładające się kawałki byłyby ciemniejsze) */
   const x=scNew(1,1).getContext('2d'),rgb=c=>{x.fillStyle='#888';x.fillStyle=c;const h=String(x.fillStyle);return /^#/.test(h)?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):(h.match(/[\d.]+/g)||[128,128,128]).slice(0,3).map(Number)},B=rgb(C.bg),mm=new Map();
-  C.mix=(c,a)=>{const k=c+a;if(!mm.has(k)){const q=rgb(c);mm.set(k,'rgb('+q.map((v,i)=>Math.round(v*a+B[i]*(1-a))).join()+')')}return mm.get(k)};return SM.css=C}
-const smLane=(r,z)=>z==='nocne'?'noc':!smRail(r)&&!r.f?'szary':r.t==='rail'&&!r.k&&!r.f?'kolej':r.k?'k'+r.k:'l'+r.id;
+  C.bw=c=>{const q=rgb(c);return .299*q[0]+.587*q[1]+.114*q[2]>160?'#111':'#fff'};C.mix=(c,a)=>{const k=c+a;if(!mm.has(k)){const q=rgb(c);mm.set(k,'rgb('+q.map((v,i)=>Math.round(v*a+B[i]*(1-a))).join()+')')}return mm.get(k)};return SM.css=C}
+/* kolor linii na schemacie; dobrane automatycznie (D.C) – te, według których schematy.mjs połączył linie w pasy. Pas przy scalaniu = kolor, bez scalania = linia */
+const smCol=(D,r)=>D.C&&D.C[r.id]&&r.f&&!r.k?D.C[r.id]:lineColor(r),smLane=(D,r)=>D.o?'l'+r.id:smCol(D,r);
+/* punkt i kierunek jazdy w odległości s (jednostki) od początku przebiegu – jak schGeo w NetworkMakerze, z którego pochodzą odległości */
+function smGeo(K){const A=[];let S=0;for(const [,x,y,X,Y,r,w] of K){const dx=(X-x)/10,dy=(Y-y)/10,L=Math.hypot(dx,dy);if(L<1e-6)continue;const R=r/10;let k;if(R>0&&L<2*R*.9999){const h=Math.sqrt(R*R-L*L/4)*(w?1:-1),cx=(x+X)/20-dy/L*h,cy=(y+Y)/20+dx/L*h;k={s:S,l:2*R*Math.asin(L/2/R),r:R,w:w?1:-1,cx,cy,a:Math.atan2(y/10-cy,x/10-cx)}}else k={s:S,l:L,x:x/10,y:y/10,ux:dx/L,uy:dy/L};A.push(k);S+=k.l}
+  return s=>{let a=0,b=A.length-1;while(a<b){const m=(a+b+1)>>1;if(A[m].s<=s)a=m;else b=m-1}const k=A[a];if(!k)return[0,0,1,0];const q=Math.max(0,Math.min(k.l,s-k.s));if(!k.r)return[k.x+k.ux*q,k.y+k.uy*q,k.ux,k.uy];const v=k.a+k.w*q/k.r,c=Math.cos(v),i=Math.sin(v);return[k.cx+k.r*c,k.cy+k.r*i,-i*k.w,c*k.w]}}
+/* znaczki kierunku (<<<<< w środku linii) na odcinkach, którymi linia jeździ tylko w jedną stronę (miejsca z pliku, J): przy scalaniu nie tam, gdzie inna widoczna linia tego pasa jedzie w drugą
+   stronę (b), i jedna grupa w miejscu; białe albo czarne – zależnie od koloru linii. Kawałkami, jak linie: rysowane tylko te w kadrze */
+function smZnak(D,sel,C){const G=new Map(),P=new Map(),CE=900;for(const z of D.J){const l=D.L[z.li],r=MAP.byId[l.id];if(!r||sel&&!sel.has(l.id)||z.b&&z.b.some(j=>{const i=D.L[j].id;return MAP.byId[i]&&(!sel||sel.has(i))}))continue;
+    const pas=smLane(D,r),X=Math.floor(z.x/40),Y=Math.floor(z.y/40);let m=P.get(pas);if(!m)P.set(pas,m=new Map());let jest=false;for(let i=-1;i<2&&!jest;i++)for(let j=-1;j<2&&!jest;j++){const q=m.get((X+i)*1e5+Y+j);if(q&&Math.abs(q[0]-z.x)+Math.abs(q[1]-z.y)<30)jest=true}if(jest)continue;m.set(X*1e5+Y,[z.x,z.y]);
+    const c=C.bw(C.of(smCol(D,r))),k=[c,l.w,Math.floor(z.x/CE),Math.floor(z.y/CE)].join();let g=G.get(k);if(!g)G.set(k,g={c,w:l.w,p:new Path2D(),b:[1e9,1e9,-1e9,-1e9]});
+    const a=l.w,b=g.b;b[0]=Math.min(b[0],z.x-a*1.5);b[1]=Math.min(b[1],z.y-a*1.5);b[2]=Math.max(b[2],z.x+a*1.5);b[3]=Math.max(b[3],z.y+a*1.5);
+    for(let q=-2;q<=2;q++){const s=z.s+q*a*.44,p=l.at(s+a*.15),t=l.at(s-a*.15),h=a*.34;g.p.moveTo(t[0]-t[3]*h,t[1]+t[2]*h);g.p.lineTo(p[0],p[1]);g.p.lineTo(t[0]+t[3]*h,t[1]-t[2]*h)}}return [...G.values()]}
 const smTx=(cx,t,f,o)=>{const k=f+'|'+t;let w=o.get(k);if(w===undefined){cx.font=f;o.set(k,w=cx.measureText(t).width)}return w};
 /* kreski do rysowania: linie jednego pasa razem, każdy kawałek raz (kilkadziesiąt szarych autobusów jedną ulicą to jedna kreska); pas podzielony na fragmenty (a) z ramką b –
    rysowane są tylko te w kadrze */
-function smStrokes(D,ids,C){const G=new Map(),MX=7000;D.L.forEach(l=>{const r=MAP.byId[l.id];if(!r||!l.K.length||ids&&!ids.has(l.id))return;const k=D.o?'l'+r.id:smLane(r,D.z);let g=G.get(k);if(!g)G.set(k,g={c:C.of(lineColor(r)),w:l.w,s:new Set(),a:[],o:null,x:null,y:null});
+function smStrokes(D,ids,C){const G=new Map(),MX=7000;D.L.forEach(l=>{const r=MAP.byId[l.id];if(!r||!l.K.length||ids&&!ids.has(l.id))return;const k=smLane(D,r);let g=G.get(k);if(!g)G.set(k,g={c:C.of(smCol(D,r)),w:l.w,s:new Set(),a:[],o:null,x:null,y:null});
     for(const [q,x,y,X,Y,rr,s] of l.K){if(g.s.has(q))continue;g.s.add(q);let o=g.o;const x0=Math.min(x,X),y0=Math.min(y,Y),x1=Math.max(x,X),y1=Math.max(y,Y);
       if(!o||o.n>70||Math.max(o.b[2],x1)-Math.min(o.b[0],x0)>MX||Math.max(o.b[3],y1)-Math.min(o.b[1],y0)>MX){g.a.push(g.o=o={p:new Path2D(),b:[x0,y0,x1,y1],n:0});g.x=null}
       const b=o.b;b[0]=Math.min(b[0],x0);b[1]=Math.min(b[1],y0);b[2]=Math.max(b[2],x1);b[3]=Math.max(b[3],y1);o.n++;
@@ -5471,12 +5484,13 @@ function smRanges(D,sel,cur,C,W){const I=[];for(const s of cur?[cur,...D.ord.fil
     L=M}
   return I}
 /* kolejne kreski schematu: blade linie, linie (obwódka w kolorze tła, na niej kolor), zwykłe przystanki */
-function smOps(sel){const O=[],lane=(g,c,o)=>{if(o)for(const q of g.a)O.push({p:q.p,b:q.b,c:0,w:g.w,t:1});for(const q of g.a)O.push({p:q.p,b:q.b,c,w:g.w,t:0})};if(sel)for(const g of SM.G)lane(g,g.p,0);for(const g of sel?SM.Gs:SM.G)lane(g,g.c,1);for(const g of SM.B)O.push({p:g.p,b:g.b,r:g.r,on:g.on,t:2});return O}
+function smOps(sel){const O=[],lane=(g,c,o)=>{if(o)for(const q of g.a)O.push({p:q.p,b:q.b,c:0,w:g.w,t:1});for(const q of g.a)O.push({p:q.p,b:q.b,c,w:g.w,t:0})};if(sel)for(const g of SM.G)lane(g,g.p,0);for(const g of sel?SM.Gs:SM.G)lane(g,g.c,1);for(const g of SM.Z)O.push({p:g.p,b:g.b,c:g.c,w:g.w,t:3});for(const g of SM.B)O.push({p:g.p,b:g.b,r:g.r,on:g.on,t:2});return O}
 /* rysuje kreski od i-tej, najwyżej n, dla okna V {x, y, k, w, h} (lewy górny róg, jednostki na px, wielkość w px) przy gęstości d; zwraca numer następnej */
 const smCl=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
 const smRad=(r,on,sel,k)=>{const R=r/k,R1=R*smCl(R,.85,1.35);return on&&sel?Math.max(R1,1.9):on?R1:R1*smCl(1/k,.28,.36)};   /* (promień przystanku w px: z daleka maleje do zera; przy zaznaczonych liniach zostają małe kropki) */
 function smPaint(x,O,i,n,V,d,sel,C){const {k}=V,m=1/k,vx=V.x+V.w*k,vy=V.y+V.h*k,ob=2.6*(1-smCl(k,2.6,3.4)),lw=Math.max(.8,Math.min(2,1.9*m)),fgP=C.mix(C.fg,.22);let u=0;x.globalAlpha=1;x.lineJoin='round';x.lineCap='round';   /* (obwódka z daleka ma < 0,4 px – zanika, bo podwaja czas rysowania) */
-  for(;i<O.length&&n>0;i++){const o=O[i],b=o.b;if(b[2]<V.x||b[0]>vx||b[3]<V.y||b[1]>vy||o.t===1&&ob<.05)continue;const e=o.t===2?1:.1;if(u!==e){u=e;x.setTransform(d*m*e,0,0,d*m*e,-V.x*d*m,-V.y*d*m)}n--;
+  for(;i<O.length&&n>0;i++){const o=O[i],b=o.b;if(b[2]<V.x||b[0]>vx||b[3]<V.y||b[1]>vy||o.t===1&&ob<.05)continue;const zn=o.t===3?smCl(o.w*m,4.2,6.5):1;if(zn<.02)continue;const e=o.t>1?1:.1;if(u!==e){u=e;x.setTransform(d*m*e,0,0,d*m*e,-V.x*d*m,-V.y*d*m)}n--;
+    if(o.t===3){x.globalAlpha=zn;x.strokeStyle=o.c;x.lineWidth=o.w*.155;x.stroke(o.p);x.globalAlpha=1;continue}   /* (z daleka, gdy linia ma poniżej 6,5 px, znaczki znikają płynnie) */
     if(o.t<2){x.strokeStyle=o.t?C.bg:o.c;x.lineWidth=(o.w+(o.t?ob:0))*10;x.stroke(o.p);continue}
     const R=smRad(o.r,o.on,sel,k);if(R<.25)continue;x.strokeStyle=o.on?C.fg:fgP;x.lineWidth=2*R*k;x.stroke(o.p);if(R>lw){x.strokeStyle=C.bg;x.lineWidth=2*(R-lw)*k;x.stroke(o.p)}}return i}
 /* urządzenie, które nie nadąża (SC.slow), w trakcie ruchu: linie i zwykłe przystanki z gotowej warstwy większej od ekranu, skalowanej dokładnie jak rysunek (grubości linii są w jednostkach schematu,
@@ -5499,7 +5513,7 @@ function smDraw(cv){const D=SM.D,v=MAP.vb;if(!D||!v)return;const C=smCss(),[vw,v
   if(!SM.wd)SM.wd=new Map();
   /* to, co zależy od danych, zaznaczenia i motywu – liczone raz */
   const key=[D.k,D.w,C.th,sel?[...sel].join():'',cur?cur.n+cur.cx:'',SM.fv||0,LANG].join('|');if(SM.key!==key){const old=SM.key&&SM.kD===D?new Map(SM.I.map(i=>[i.s||i.e[0].join(),i.al])):null,kb=D.k+'|'+C.th+'|'+LANG;
-    SM.key=key;SM.kD=D;if(SM.kb!==kb||SM.gD!==D){SM.kb=kb;SM.gD=D;SM.G=smStrokes(D,null,C)}SM.Gs=sel?smStrokes(D,sel,C):null;SM.B=smStops(D,sel);SM.I=smRanges(D,sel,cur,C,x);SM.X=D.S.filter(s=>s.d||s.od!=null);SM.O=smOps(sel);SM.t=0;
+    SM.key=key;SM.kD=D;if(SM.kb!==kb||SM.gD!==D){SM.kb=kb;SM.gD=D;SM.G=smStrokes(D,null,C)}SM.Gs=sel?smStrokes(D,sel,C):null;SM.B=smStops(D,sel);SM.Z=smZnak(D,sel,C);SM.I=smRanges(D,sel,cur,C,x);SM.X=D.S.filter(s=>s.d||s.od!=null);SM.O=smOps(sel);SM.t=0;
     if(old)SM.I.forEach(i=>{const a=old.get(i.s||i.e[0].join());i.al=a==null?0:a})}
   const k=Math.max(v.w/vw,v.h/vh),ox=v.x-(vw*k-v.w)/2,oy=v.y-(vh*k-v.h)/2,m=1/k,sig=[key,ox,oy,k,W,H,f?f.x+','+f.y:''].join('|');if(sig===SM.sig&&!SM.more&&cv.width===W&&cv.height===H)return;SM.sig=sig;
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
@@ -5523,7 +5537,7 @@ function smDraw(cv){const D=SM.D,v=MAP.vb;if(!D||!v)return;const C=smCss(),[vw,v
   if(cur&&!cur.d){const R=Math.max(rad(cur.r,true),2.4);belka(cur,R,Math.max(2.5,R*.5))}   /* (dotknięty przystanek: wyraźniejsza ramka) */
   x.textBaseline='alphabetic';let F='',TA='';const font=n=>{if(n!==F)x.font=F=n},ali=a=>{if(a!==TA)x.textAlign=TA=a};
   /* znak linii (w jednostkach bieżącego układu): przy krańcu tramwaj i kolej w kółku, autobus w kwadracie – jak w całej stronie; na linii – prostokąt z obwódką */
-  const badge=(li,cx,cy,w,h,end,al)=>{const l=D.L[li],R0=l&&MAP.byId[l.id];if(!R0)return;const n=String(R0.n);x.globalAlpha=(!sel||sel.has(l.id)?1:.25)*al;x.fillStyle=C.of(badgeColor(R0));x.beginPath();if(end&&(R0.t==='tram'||R0.t==='rail'||R0.nt)&&x.roundRect)x.roundRect(cx-w/2,cy-h/2,w,h,h/2);else x.rect(cx-w/2,cy-h/2,w,h);
+  const badge=(li,cx,cy,w,h,end,al)=>{const l=D.L[li],R0=l&&MAP.byId[l.id];if(!R0)return;const n=String(R0.n),bc=badgeColor(R0);x.globalAlpha=(!sel||sel.has(l.id)?1:.25)*al;x.fillStyle=C.of(bc===lineColor(R0)?smCol(D,R0):bc);x.beginPath();if(end&&(R0.t==='tram'||R0.t==='rail'||R0.nt)&&x.roundRect)x.roundRect(cx-w/2,cy-h/2,w,h,h/2);else x.rect(cx-w/2,cy-h/2,w,h);
     if(!end){x.strokeStyle=C.bg;x.lineWidth=1.2;x.stroke()}x.fill();x.fillStyle=txtOf(R0);let fs=end?(n.length<=2?12.5:n.length===3?10.5:10):n.length<=2?14.5:12.5;const tw=smTx(x,n,`600 20px ${C.fl}`,SM.wd)*fs/20;F='';if(tw>w-3)fs*=(w-3)/tw;font(`600 ${fs.toFixed(2)}px ${C.fl}`);ali('center');x.fillText(n,cx,cy+fs*.355)};
   for(const q of Z)if(!q.s){x.setTransform(dpr*q.z,0,0,dpr*q.z,q.X*dpr,q.Y*dpr);q.it.e.forEach(b=>badge(b[0],b[2]-q.it.ax,b[3]-q.it.ay,b[1],22,false,q.it.al))}
   const name=(s,X,Y,z,cr,sr,al,c)=>{const [an,lx,ly,,fs,tl]=s.t,dx=(lx-s.ax)*z,dy=(ly-s.ay)*z,q=dpr*z;x.setTransform(q*cr,q*sr,-q*sr,q*cr,(X+dx)*dpr,(Y+dy)*dpr);x.globalAlpha=al;font(`${s.T?700:400} ${fs}px ${C.fb}`);ali(an===0?'left':an===2?'right':'center');x.strokeStyle=C.bg;x.lineWidth=Math.max(2/z,3.5);x.fillStyle=c;

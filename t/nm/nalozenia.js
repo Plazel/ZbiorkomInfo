@@ -1,9 +1,9 @@
-// Linie leżące jedna na drugiej na gotowym schemacie NetworkMakera (style standardowy i klasyczny).
+// Linie leżące jedna na drugiej na gotowym schemacie NetworkMakera (STYL=classic – okno NetworkMakera, cur – układ schematów na mapie).
 //  nachodzi – łączna długość (jednostki rysunku), na której dwie linie jadące w tym samym kierunku leżą bliżej siebie niż ich szerokość (skrzyżowania pod kątem się nie liczą);  miejsc – ile osobnych skupisk;  % – część długości wszystkich linii
 //  znaki – łączna rozpiętość wieloczęściowych znaków przystanków i ile z nich ma ponad 150 jednostek;  pole – powierzchnia rysunku (miejsca nie może przybywać bez potrzeby)
 // PROJ=katalog [N=a,b] [STYL=cur|classic] [HTML=inna wersja] [V=ile najgorszych miejsc wypisać] node t/nm/nalozenia.js   (projekty: t/nm/sieci.py; 80 linii – ok. 40 s, 158 linii – ponad minuta)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const W=require('./wsp.js');
-const HT=fs.readFileSync(process.env.HTML||__dirname+'/../../networkmaker/index.html','utf8'),style=process.env.STYL||'cur';
+const HT=fs.readFileSync(process.env.HTML||__dirname+'/../../networkmaker/index.html','utf8'),style=process.env.STYL||'classic';
 const M=`D.__N=(()=>{const seen=new Set(),P=[],Q=4,CS=24,G=new Map(),S=[],key=(a,b)=>a+','+b;
  OUT.PA.forEach((p,li)=>{if(!p)return;const g=laneOf(li),k=g+'|'+p.d;if(seen.has(k))return;seen.add(k);P.push({g,p:p.p,w:laneW(g)})});
  P.forEach((l,i)=>{let c=0;for(let k=1;k<l.p.length;k++){const a=l.p[k-1],b=l.p[k],L=hyp(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const u=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(let t=(Q-c%Q)%Q;t<L;t+=Q){const x=a[0]+u[0]*t,y=a[1]+u[1]*t,q=key(Math.floor(x/CS),Math.floor(y/CS));let z=G.get(q);if(!z)G.set(q,z=[]);z.push(S.length);S.push([x,y,u[0],u[1],i])}c+=L}});

@@ -6,8 +6,8 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const W=require('./wsp.js');
 (async()=>{const D=process.env.PROJ,names=process.env.N?process.env.N.split(','):fs.readdirSync(D).filter(f=>/\.json$/.test(f)).map(f=>f.replace('.json',''));const b=await chromium.launch();
  for(const n of names){process.env.P=path.join(D,n+'.json');const {c,p,E}=await W.nmPage(b,{wait:600});
-  for(const st of (process.env.STYL||'cur').split(',')){
-   const r=await p.evaluate(async([st,mc])=>{UI.schStyle=st==='cur'?'':st;UI.schMc=mc;UI.dark=false;const t0=performance.now();
+  for(const st of (process.env.STYL||'classic').split(',')){
+   const r=await p.evaluate(async([st,mc])=>{UI.schStyle=st;UI.schMc=mc;UI.dark=false;const t0=performance.now();
     const h=await(typeof schCore==='function'?buildSchema(()=>{}):buildSchema(1,async()=>{}));if(!h)return null;const ms=Math.round(performance.now()-t0);
     const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;visibility:hidden';box.innerHTML=h.slice(h.indexOf('<svg id="sv"'),h.indexOf('</svg></div>')+6);document.body.append(box);
     const num=s=>(s.match(/-?\d+(\.\d+)?/g)||[]).map(Number),byN=new Map();

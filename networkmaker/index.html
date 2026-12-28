@@ -3734,7 +3734,7 @@ function schemaRuntime(){
  var $=function(i){return document.getElementById(i)};
  var svg=$('sv'),wr=$('wr'),cv=$('cv'),vb0=svg.getAttribute('viewBox').split(' ').map(Number),vb=vb0.slice(),vbC=vb0.slice(),cw=1,ch=1,mg=[0,0],drag=null,moved=false,gT=0,rq=0,multi=true,sel=[],cost=0;svg.classList.add('shownums');
  var NS='http://www.w3.org/2000/svg',linesBox=svg.querySelector('#lines'),ORD=[].slice.call(linesBox.children),top=document.createElementNS(NS,'g');
- top.setAttribute('id','ltop');linesBox.parentNode.insertBefore(top,linesBox.nextSibling);
+ top.setAttribute('id','ltop');linesBox.parentNode.insertBefore(top,linesBox.nextSibling);   /* (nad liniami, pod znaczkami kierunku #ow) */
  // ---- widok: w trakcie przeciągania / przybliżania przesuwamy i skalujemy gotowy obraz (transformacja CSS warstwy-opakowania #wr – bez przemalowywania
  // całego rysunku), a viewBox przeliczamy dopiero po chwili bezruchu (wtedy obraz jest znów ostry). Opakowanie jest większe od widocznego obszaru o margines,
  // żeby przy przesuwaniu nie odsłaniać pustych krawędzi. (Transformacja bezpośrednio na elemencie <svg> wymusza w przeglądarce pełny układ i rasteryzację w każdej klatce.)
@@ -3758,13 +3758,17 @@ function schemaRuntime(){
  // więc nie trzeba przełączać klas na tysiącach elementów; w DOM przestawiane są tylko zaznaczone linie (warstwa #ltop nad pozostałymi).
  var hint=null,H0='',lgs=[].slice.call(document.querySelectorAll('.lg')),selSt=document.createElement('style');document.head.appendChild(selSt);
  function q(v){return '"'+String(v).replace(/["\\]/g,'\\$&')+'"'}
+ // znaczki kierunku: tylko zaznaczonych linii (bez zaznaczenia – wszystkich); nie tam, gdzie inna widoczna linia tego samego pasa jedzie w drugą stronę; linie jednym pasem – jedna grupa w miejscu
+ var OW=[].slice.call(svg.querySelectorAll('.ow')).map(function(e){return{e:e,l:e.getAttribute('data-l'),g:e.getAttribute('data-g'),b:(e.getAttribute('data-b')||'').split(' ').filter(Boolean),p:e.getAttribute('data-p').split(' ').map(Number)}});
+ function ow(o){var any=sel.length>0,P={};OW.forEach(function(z){var v=(!any||o[z.l])&&!z.b.some(function(i){return !any||o[i]}),A=P[z.g]||(P[z.g]=[]);
+  if(v&&A.some(function(q){return Math.abs(q[0]-z.p[0])+Math.abs(q[1]-z.p[1])<30}))v=false;if(v)A.push(z.p);if(v)z.e.removeAttribute('display');else z.e.setAttribute('display','none')})}
  function setSel(ids){
   sel=ids;var o={};ids.forEach(function(i){o[i]=1});svg.classList.toggle('has-sel',ids.length>0);
   var nl=ids.map(function(i){return ':not([data-l='+q(i)+'])'}).join(''),ns=ids.map(function(i){return ':not([data-ls~='+q(i)+'])'}).join('');
   selSt.textContent=ids.length?'svg.has-sel .ln'+nl+' .lc{stroke:var(--grey)}svg.has-sel .ln'+nl+' .cs{opacity:.5}svg.has-sel .sp'+ns+'{opacity:.5}svg.has-sel .sp'+ns+' .si{stroke:var(--grey)}svg.has-sel .lb'+ns+'{opacity:.28}svg.has-sel .bg'+nl+'{opacity:.12}svg.has-sel .en tspan'+nl+'{opacity:.12}':'';
   [].slice.call(top.children).forEach(function(g){if(!o[g.getAttribute('data-l')]){var i=+g.getAttribute('data-i'),ref=null;for(var c=linesBox.firstChild;c;c=c.nextSibling){if(+c.getAttribute('data-i')>i){ref=c;break}}linesBox.insertBefore(g,ref)}});
   ORD.forEach(function(g){if(o[g.getAttribute('data-l')])top.appendChild(g)});
-  lgs.forEach(function(b){b.classList.toggle('on',!!o[b.getAttribute('data-l')])});
+  lgs.forEach(function(b){b.classList.toggle('on',!!o[b.getAttribute('data-l')])});ow(o);
   if(hint){var nm=ids.map(function(i){return ((document.querySelector('.lg[data-l='+q(i)+'] .bd')||{}).textContent)||'?'});
    hint.textContent=ids.length?(ids.length>1?'Wyróżnione linie: ':'Wyróżniona linia ')+nm.join(', ')+'. Ctrl lub Shift + klik dodaje albo usuwa linię z zaznaczenia; klik w puste miejsce lub Esc – powrót do całej sieci.':H0}}
  function choose(id,add){var i=sel.indexOf(id);if(add||multi){var n=sel.slice();if(i>=0)n.splice(i,1);else n.push(id);setSel(n)}else setSel(i>=0&&sel.length===1?[]:[id])}
@@ -4977,24 +4981,89 @@ function schCalc(D,prog){return new Promise((ok,no)=>{let w=null,u='';const end=
  try{u=URL.createObjectURL(new Blob(['const schCore='+schCore.toString()+';onmessage=e=>{try{postMessage({r:schCore(e.data,f=>postMessage({f}))})}catch(x){postMessage({err:String(x&&x.stack||x)})}}'],{type:'text/javascript'}));w=new Worker(u)}catch(e){w=null;plain();return}
  w.onmessage=e=>{const d=e.data;if(d.f!=null){if(prog)prog(d.f)}else if(d.err)end(()=>no(new Error(d.err)));else end(()=>ok(d.r))};
  w.onerror=e=>{dbg('Schemat (wątek): '+(e&&e.message||'błąd'));end(plain)};w.postMessage(D)})}
+/*ZNACZKI*/
+// Znaczki kierunku na odcinkach, którymi linia jeździ tylko w jedną stronę (<<<<< w środku linii). Osobno od schCore: układ schematu od nich nie zależy. Tych samych funkcji używa schematy.mjs
+// (wycina blok ZNACZKI), więc muszą być samowystarczalne.
+// przebieg „M..L..A..” (jednostki) albo zwarty „M..l..a..” (dziesiąte, przyrosty) → długość i punkt z kierunkiem jazdy w odległości s od początku
+function schGeo(d){const t=d.match(/[MLAla]|-?[\d.]+/g)||[],ab=/[LA]/.test(d),K=[];let x=0,y=0,i=0,c='',S=0;while(i<t.length){if(/[A-Za-z]/.test(t[i]))c=t[i++];if(c==='M'){x=+t[i++];y=+t[i++];if(!ab){x/=10;y/=10}continue}
+  let r=0,w=0;if(c==='a'||c==='A'){r=ab?+t[i]:t[i]/10;w=+t[i+4];i+=5}const X=ab?+t[i]:Math.round(x*10+ +t[i])/10,Y=ab?+t[i+1]:Math.round(y*10+ +t[i+1])/10;i+=2;const dx=X-x,dy=Y-y,L=Math.hypot(dx,dy);if(L>1e-6){let k;
+   if(r>0&&L<2*r*.9999){const h=Math.sqrt(r*r-L*L/4)*(w?1:-1),cx=(x+X)/2-dy/L*h,cy=(y+Y)/2+dx/L*h;k={s:S,l:2*r*Math.asin(L/2/r),r,w:w?1:-1,cx,cy,a:Math.atan2(y-cy,x-cx)}}else k={s:S,l:L,x,y,ux:dx/L,uy:dy/L};K.push(k);S+=k.l}x=X;y=Y}
+ return{len:S,at:s=>{let a=0,b=K.length-1;while(a<b){const m=(a+b+1)>>1;if(K[m].s<=s)a=m;else b=m-1}const k=K[a];if(!k)return[0,0,1,0];const q=Math.max(0,Math.min(k.l,s-k.s));if(!k.r)return[k.x+k.ux*q,k.y+k.uy*q,k.ux,k.uy];const v=k.a+k.w*q/k.r,co=Math.cos(v),si=Math.sin(v);return[k.cx+k.r*co,k.cy+k.r*si,-si*k.w,co*k.w]}}}
+// odcinki przebiegu A (między kolejnymi przystankami), którymi linia jeździ też w drugą stronę. O – pozostałe trasy linii {st, pts, g}: ta sama para przystanków w odwrotnej kolejności albo – gdy trasa
+// powrotna nie staje na części przystanków – ta sama ulica (≥ 60 % odcinka do 45 m od niej, przeciwny kierunek); g – potrzebne oba (trasa powrotna narysowana osobno, tu tylko warianty). st: [[nazwa,x,y]…] w metrach
+function schTw(A,O){const N=A.st.length-1,P=A.pts,o=new Array(N).fill(false),hyp=Math.hypot;if(N<1)return o;const SP=O.map(q=>{const s=new Set();for(let i=1;i<q.st.length;i++)s.add(q.st[i-1][0]+'\n'+q.st[i][0]);return s});let cu=null,at=null;
+ const pos=()=>{cu=[0];for(let i=1;i<P.length;i++)cu.push(cu[i-1]+hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));at=[];let k=0;for(const [,x,y] of A.st){let m=1e18,b=k,gd=1e18,gb=k;for(let j=k;j<P.length-1;j++){const dx=P[j+1][0]-P[j][0],dy=P[j+1][1]-P[j][1],q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((x-P[j][0])*dx+(y-P[j][1])*dy)/q)):0,d=hyp(P[j][0]+dx*t-x,P[j][1]+dy*t-y);if(d<gd){gd=d;gb=j+t}if(d<m){m=d;b=j+t}else if(m<70&&d>m+120)break}
+   k=Math.floor(m<70?b:gb);at.push(m<70?b:gb)}};
+ const pt=v=>{const j=Math.min(P.length-2,Math.floor(v)),t=v-j;return[P[j][0]+(P[j+1][0]-P[j][0])*t,P[j][1]+(P[j+1][1]-P[j][1])*t]};
+ const siatka=q=>{if(q.gr)return q.gr;const g=q.gr=new Map(),G=q.pts;for(let i=1;i<G.length;i++){const [a,b]=G[i-1],[c,d]=G[i],n=Math.ceil(hyp(c-a,d-b)/50)||1;let o=null;for(let e=0;e<=n;e++){const k=Math.floor((a+(c-a)*e/n)/100)*100003+Math.floor((b+(d-b)*e/n)/100);if(k===o)continue;o=k;const z=g.get(k);z?z.push(i):g.set(k,[i])}}return g};
+ const blisko=(i,W)=>{const G=W.pts;if(P.length<2||G.length<2)return false;const SI=siatka(W);if(!at)pos();const a=at[i],b=at[i+1];if(!(b>a))return true;const la=(v=>cu[Math.floor(v)]+(v%1)*((cu[Math.floor(v)+1]??cu[Math.floor(v)])-cu[Math.floor(v)])),L=la(b)-la(a),n=Math.max(4,Math.min(60,Math.ceil(L/25)));let ok=0,j=Math.floor(a);
+   for(let k=0;k<n;k++){const s=la(a)+L*(k+.5)/n;while(j<P.length-2&&cu[j+1]<s)j++;const l=cu[j+1]-cu[j]||1,ux=(P[j+1][0]-P[j][0])/l,uy=(P[j+1][1]-P[j][1])/l,x=P[j][0]+ux*(s-cu[j]),y=P[j][1]+uy*(s-cu[j]);
+    const X=Math.floor(x/100),Y=Math.floor(y/100);let t_=false;for(let a=-1;a<2&&!t_;a++)for(let b=-1;b<2&&!t_;b++)for(const q of SI.get((X+a)*100003+Y+b)||[]){const dx=G[q][0]-G[q-1][0],dy=G[q][1]-G[q-1][1],e=hyp(dx,dy);if(!e||(dx*ux+dy*uy)/e>-.5)continue;const t=Math.max(0,Math.min(1,((x-G[q-1][0])*dx+(y-G[q-1][1])*dy)/(e*e)));if(hyp(G[q-1][0]+dx*t-x,G[q-1][1]+dy*t-y)<45){ok++;t_=true;break}}
+    if(k-ok>n*.4)return false}
+   return ok>=n*.6};
+ for(let i=0;i<N;i++){const k=A.st[i+1][0]+'\n'+A.st[i][0];for(let j=0;j<O.length&&!o[i];j++){const p=SP[j].has(k);o[i]=O[j].g?p&&blisko(i,O[j]):p||blisko(i,O[j])}}return o}
+// miejsca znaczków na gotowym schemacie. L: przebiegi {d, w, g (pas), g0 (linia), tw (true – w obie strony, false – w jedną, tablica – po odcinkach), st (zespoły)}; S: przystanki {u, l (przebiegi), b (belki [[x,y,x,y]…]), r};
+// N: numery na liniach {x,y,w}. Wynik: [[przebieg, s, …]…], s – środek grupy (odległość od początku przebiegu) albo [s, przebiegi innych linii tego samego pasa jadące tędy w drugą stronę…]
+function schOne(L,S,N){const H=4,CE=16,GX=new Map(),ce=(x,y)=>Math.floor(x/CE)*100003+Math.floor(y/CE),hyp=Math.hypot,Q=[];
+ const odB=(x,y,b)=>{const dx=b[2]-b[0],dy=b[3]-b[1],q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((x-b[0])*dx+(y-b[1])*dy)/q)):0;return hyp(x-b[0]-dx*t,y-b[1]-dy*t)};
+ const SG=new Map();S.forEach((s,i)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;s.b.forEach(q=>{a=Math.min(a,q[0],q[2]);c=Math.max(c,q[0],q[2]);b=Math.min(b,q[1],q[3]);d=Math.max(d,q[1],q[3])});const m=s.r+8;for(let x=Math.floor((a-m)/CE);x<=Math.floor((c+m)/CE);x++)for(let y=Math.floor((b-m)/CE);y<=Math.floor((d+m)/CE);y++){const k=x*100003+y,g=SG.get(k);g?g.push(i):SG.set(k,[i])}});
+ const NG=new Map();N.forEach(b=>{const m=b.w/2+4;for(let x=Math.floor((b.x-m)/CE);x<=Math.floor((b.x+m)/CE);x++)for(let y=Math.floor((b.y-15)/CE);y<=Math.floor((b.y+15)/CE);y++){const k=x*100003+y,g=NG.get(k);g?g.push(b):NG.set(k,[b])}});
+ L.forEach((l,li)=>{if(!l.d){Q.push(null);return}const G=schGeo(l.d),n=Math.max(1,Math.round(G.len/H)),h=G.len/n,q={G,n,h,P:[],B:null};
+  for(let i=0;i<=n;i++){const p=G.at(i*h);q.P.push(p);const k=ce(p[0],p[1]),g=GX.get(k);g?g.push(li,i):GX.set(k,[li,i])}
+  // odcinki jeżdżone też w drugą stronę → próbki
+  if(l.tw===true)q.B=true;else if(Array.isArray(l.tw)&&l.tw.includes(true)){if(!l.tw.includes(false))q.B=true;else{const B=q.B=new Uint8Array(n+1).fill(1),at=[];let k=0;const po=new Map();S.forEach(s=>{if(s.l.includes(li))po.set(s.u,s)});for(const u of l.st){let m=1e9,b=-1;const s=po.get(u);if(s)for(let i=k;i<=n;i++){const d=Math.min(...s.b.map(e=>odB(q.P[i][0],q.P[i][1],e)));if(d<s.r+6){if(d<m){m=d;b=i}}else if(b>=0)break}at.push(b);if(b>=0)k=b}
+    l.tw.forEach((v,i)=>{if(v||at[i]<0||!(at[i+1]>at[i]))return;const s=po.get(l.st[i]);let e=at[i+1]-1;while(e>at[i]&&!s.b.some(z=>odB(q.P[e][0],q.P[e][1],z)<s.r+6))e--;for(let j=e;j<=at[i+1];j++)B[j]=0})}}
+  Q.push(q)});
+ const blk=(q,i)=>q.B===true||q.B&&q.B[i],J=[],JG=new Map(),ZG=new Map();
+ L.forEach((l,li)=>{const q=Q[li];if(!q||q.B===true)return;const w=l.w,len=w*2.06,PR=Math.max(56,w*8.2),ok=[],BL=[];
+  for(let i=0;i<=q.n;i++){let v=!blk(q,i),bl=null;if(v){const [x,y,ux,uy]=q.P[i],X=Math.floor(x/CE),Y=Math.floor(y/CE);
+    for(const k of SG.get(X*100003+Y)||[])if(S[k].b.some(b=>odB(x,y,b)<S[k].r+3)){v=false;break}
+    if(v&&(NG.get(X*100003+Y)||[]).some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(y-b.y)<15))v=false;
+    for(let a=-1;a<2&&v;a++)for(let b=-1;b<2&&v;b++){const g=GX.get((X+a)*100003+Y+b);if(g)for(let k=0;k<g.length;k+=2){const lj=g[k],j=g[k+1],m=L[lj],p=Q[lj].P[j],d=hyp(p[0]-x,p[1]-y);if(d>12)continue;const co=p[2]*ux+p[3]*uy;
+      if(m.g===l.g){if(lj===li&&Math.abs(j-i)*q.h<12)continue;if(d>Math.max(4.4,w*.6)||Math.abs((p[0]-x)*uy-(p[1]-y)*ux)>Math.max(3.2,w*.45))continue;const op=co<-.7||co>.7&&blk(Q[lj],j);
+       if(op){if(m.g0===l.g0){v=false;break}(bl=bl||new Set()).add(lj)}else if(co>-.7&&co<.7){v=false;break}}
+      else if(Math.abs(co)<.94?d<(w+m.w)/2+1:d<(w+m.w)/2-.8){v=false;break}}}}
+   ok.push(v);BL.push(bl)}
+  let ost=-1e9;const kr=s=>{const p=q.G.at(s-len/2),r=q.G.at(s+len/2);return p[2]*r[2]+p[3]*r[3]},out=[];
+  for(let i=0;i<=q.n;i++){if(!ok[i])continue;let j=i;while(j<q.n&&ok[j+1])j++;const a=i*q.h,b=j*q.h,Lp=b-a,i0=i;i=j;if(Lp<len+3)continue;
+   // znaczki linii jadących obok (do 60 jednostek w bok) na tej samej wysokości; reszta odcinka – równe odstępy
+   let T=[];for(let e=i0;e<=j;e++){const [x,y,ux,uy]=q.P[e],X=Math.floor(x/64),Y=Math.floor(y/64);for(let c=-1;c<2;c++)for(let d=-1;d<2;d++)for(const z of ZG.get((X+c)*100003+Y+d)||[]){const dx=z[0]-x,dy=z[1]-y,t=dx*ux+dy*uy;if(Math.abs(t)<=q.h/2&&Math.abs(dx*uy-dy*ux)<60&&Math.abs(z[2]*ux+z[3]*uy)>.995)T.push([Math.abs(dx*uy-dy*ux),e*q.h+t])}}
+   T=T.sort((x,y)=>x[0]-y[0]).reduce((o,[,v])=>{if(v>=a+len/2+1.5&&v<=b-len/2-1.5&&kr(v)>.985&&!o.some(u=>Math.abs(u-v)<PR*.7))o.push(v);return o},[]).sort((x,y)=>x-y);
+   const R=[];if(!T.length){const n=Math.max(1,Math.round(Lp/PR));for(let k=0;k<n;k++)R.push([a+Lp*(k+.5)/n,Lp/n*.3])}
+   else{for(let v=T[0]-PR;v>=a+PR*.4;v-=PR)R.push([v,PR*.2]);T.forEach((v,k)=>{R.push([v,0]);if(k){const u=T[k-1],n=Math.round((v-u)/PR);for(let e=1;e<n;e++)R.push([u+(v-u)*e/n,PR*.2])}});for(let v=T[T.length-1]+PR;v<=b-PR*.4;v+=PR)R.push([v,PR*.2])}
+   R.sort((x,y)=>x[0]-y[0]).forEach(([s,lz])=>{if(kr(s)<.96){const mx=Math.min(lz,s-a-len/2-1.5,b-s-len/2-1.5);let z=null;for(let e=2;e<=mx&&z===null;e+=2){if(kr(s-e)>=.985)z=s-e;else if(kr(s+e)>=.985)z=s+e}if(z!==null)s=z;else if(kr(s)<.5)return}   // (na łuku: przesunięte na najbliższy prosty kawałek)
+    if(s-ost<PR*.55)return;const p=q.G.at(s),A=JG.get(l.g0)||JG.set(l.g0,[]).get(l.g0);if(A.some(z=>hyp(z[0]-p[0],z[1]-p[1])<PR*.45&&Math.abs((z[0]-p[0])*p[3]-(z[1]-p[1])*p[2])<3))return;A.push(p);   // (ta sama linia drugim przebiegiem w tym samym miejscu)
+    const zk=Math.floor(p[0]/64)*100003+Math.floor(p[1]/64),zg=ZG.get(zk);zg?zg.push(p):ZG.set(zk,[p]);ost=s;
+    const bl=new Set();for(let e=Math.floor((s-len/2)/q.h);e<=Math.ceil((s+len/2)/q.h);e++)if(BL[e])BL[e].forEach(v=>bl.add(v));const sr=Math.round(s*10)/10;out.push(bl.size?[sr,...[...new Set([...bl].map(v=>L.findIndex(m=>m.g0===L[v].g0)))].sort((a,b)=>a-b)]:sr)})}
+  if(out.length)J.push([li,...out])});return J}
+// przystanki obsługiwane tylko w jedną stronę, gdy trasa powrotna nie jest narysowana (rdzeń ich wtedy nie zaznacza): kąt jazdy albo null. ob – zespoły, na których linia staje jadąc w drugą stronę
+// (null – linia nie ma drugiego kierunku albo jest taki sam), S jak w schOne z polem od
+function schOd(L,S){const pa=new Map();L.forEach((l,i)=>{const k=l.g0+(l.b?'b':'a');(pa.get(k)||pa.set(k,new Set()).get(k));l.st.forEach(u=>pa.get(k).add(u))});
+ return S.map(s=>{if(s.od!=null)return s.od;let a=null,br=false;for(const li of s.l){const l=L[li],P=pa.get(l.g0+(l.b?'a':'b'))||null,O=P||l.ob;if(!l.d||!O||O.has(s.u))return null;if(!P)br=true;
+   const G=schGeo(l.d);let m=1e9,v=null;for(let e=0;e<=G.len;e+=4){const p=G.at(e),d=Math.min(...s.b.map(b=>{const dx=b[2]-b[0],dy=b[3]-b[1],q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((p[0]-b[0])*dx+(p[1]-b[1])*dy)/q)):0;return Math.hypot(p[0]-b[0]-dx*t,p[1]-b[1]-dy*t)}));if(d<m){m=d;v=p}}
+   if(!v||a&&a[2]*v[2]+a[3]*v[3]<.7)return null;a=a||v}
+  return br&&a?Math.atan2(a[3],a[2]):null})}
+// pięć znaczków grupy ze środkiem w s: [[skrzydło, wierzchołek, skrzydło]…]; wymiary od grubości linii w
+function schZn(G,s,w){const o=[],k0=w*.44,h=w*.34,d=w*.3;for(let k=-2;k<=2;k++){const a=s+k*k0,p=G.at(a+d/2),q=G.at(a-d/2);o.push([[q[0]-q[3]*h,q[1]+q[2]*h],[p[0],p[1]],[q[0]+q[3]*h,q[1]-q[2]*h]])}return o}
+/*ZNACZKI_END*/
 async function buildSchema(prog=null){
  syncVariants();
  // (schemat: każda linia w jednym kierunku – kierunek POWRÓT tylko wtedy, gdy obsługuje przystanki, których TAM nie obsługuje; warianty zostają)
  const unitN=id=>{const x=stopOf(id);return x?baseName(x):id},bOff=l=>{if(l.dir!=='B')return false;const f=S.lines.find(x=>x.id===(l.rev||l.par));if(!f||f.stops.length<2)return false;
    const A=new Set(f.stops.map(unitN));return !l.stops.some(id=>!A.has(unitN(id)))};   // (POWRÓT z choćby jednym przystankiem spoza TAM – np. pętla uliczna – zostaje; wspólną część i tak rysuje jeden pas)
- const lines=orderedLines().filter(l=>!l.hidden&&l.stops.length>1&&!bOff(l));
+ const lines=orderedLines().filter(l=>!l.hidden&&l.stops.length>1&&!bOff(l)),kolN=c=>{const m=/^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(String(c||'').trim());return m?('#'+m[1]+m[1]+m[2]+m[2]+m[3]+m[3]).toLowerCase():String(c||'').trim().toLowerCase()};
  if(!lines.length)return null;
  const gid0=lines.map((l,li)=>{const k=lines.findIndex(x=>(x.par||x.id)===(l.par||l.id));return k<0?li:k}),isMain=li=>!lines[li].par||gid0[li]===li;
   // gid0 – tożsamość linii (linia i jej warianty): numery, znaczniki końcowe, zaznaczanie. gidx – „pas” na schemacie: bez opcji to samo co gid0, a przy opcji
-  // „Łącz linie tego samego koloru” wszystkie linie o tym samym kolorze i stylu jadą jednym pasem, więc schemat rysuje jedną linię z odgałęzieniami w miejscach rozdzielenia
+  // „Łącz linie tego samego koloru” wszystkie linie o tym samym kolorze (kreskowania linii schemat nie rysuje) jadą jednym pasem, więc schemat rysuje jedną linię z odgałęzieniami w miejscach rozdzielenia
   const gidx=(UI.schMc!=null?UI.schMc:!!UI.mc)?(()=>{   // (przełącznik w widoku schematu; dopóki nieruszany – jak opcja mapy)
-   const f=new Map();return lines.map((l,li)=>{const k=String(l.color||'').toLowerCase()+'|'+(l.style||'solid');if(!f.has(k))f.set(k,li);return f.get(k)})})():gid0;
+   const f=new Map();return lines.map((l,li)=>{const k=kolN(l.color);if(!f.has(k))f.set(k,li);return f.get(k)})})():gid0;
  // położenia w metrach (rzut Mercatora jak kafelki podkładu, przy szerokości środka sieci; y w dół)
  const U=units(true),UX=new Map();U.forEach((u,i)=>u.members.forEach(s=>UX.set(s.id,i)));
  const LL=lines.flatMap(l=>l.stops.map(stopOf).filter(Boolean).map(s=>s.ll)),lat0=LL.reduce((t,p)=>t+p[0],0)/LL.length,lon0=LL.reduce((t,p)=>t+p[1],0)/LL.length;
  const RE=6378137,mc=Math.cos(lat0*Math.PI/180),mX=lon=>RE*lon*Math.PI/180,mY=lat=>RE*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)),mx0=mX(lon0),my0=mY(lat0),pj=p=>[(mX(p[1])-mx0)*mc,-(mY(p[0])-my0)*mc];
  // grubość linii na schemacie = grubość wybrana na mapie (domyślnie 5 px → 8 jednostek); wszystkie warianty linii mają grubość linii głównej
- const NUMF='font-family="Roboto Condensed,Arial Narrow,sans-serif" font-weight="600"',f2=v=>Math.round(v*10)/10,rnd=l=>l.shape==='round',bw=l=>rnd(l)&&(l.num||'').length>2?26+7*((l.num||'').length-2):26;
+ const NUMF='font-family="Roboto Condensed,Arial Narrow,sans-serif" font-weight="600"',f2=v=>Math.round(v*10)/10,rz2=v=>Math.round(v*100)/100,rnd=l=>l.shape==='round',bw=l=>rnd(l)&&(l.num||'').length>2?26+7*((l.num||'').length-2):26;
  const uName=u=>u.members[0].name.replace(NUMRE,'$1');
  const DL=lines.map((l,li)=>{const st=[];l.stops.forEach(id=>{const u=UX.get(id),s=stopOf(id);if(u===undefined||!s||st.length&&st[st.length-1][0]===u)return;st.push([u,...pj(s.ll)])});
   const tu=[...new Set(termIds(l).map(id=>UX.get(id)).filter(u=>u!==undefined&&st.some(q=>q[0]===u)))];
@@ -5003,8 +5072,15 @@ async function buildSchema(prog=null){
  // szerokości liter (rdzeń nie ma dostępu do czcionek strony)
  const cw={r:{},b:{}};{const cx=document.createElement('canvas').getContext('2d');try{await Promise.race([Promise.all(['400 20px Roboto','700 20px Roboto'].map(f=>document.fonts.load(f,'Aąż'))),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   const nm=U.map(uName).join(''),ch=(t,f,o)=>{cx.font=f;new Set(t).forEach(c=>{o[c]=cx.measureText(c).width/100})};ch(nm+' ','400 100px Roboto,"Segoe UI",Arial,sans-serif',cw.r);ch(nm.toUpperCase()+' ','700 100px Roboto,"Segoe UI",Arial,sans-serif',cw.b)}
- const MAPM=UI.schStyle==='map',R=await schRun({style:MAPM?'map':UI.schStyle==='classic'?'classic':'cur',lines:DL,units:U.map(u=>{const q=pj(u.ll);return{name:uName(u),x:q[0],y:q[1]}}),cw},prog);
- if(!R)return null;const [minx,miny,maxx,maxy]=R.box,ids=a=>[...new Set(a.map(li=>lines[gid0[li]].id))].join(' ');
+ const MAPM=UI.schStyle==='map',R=await schRun({style:MAPM?'map':'classic',lines:DL,units:U.map(u=>{const q=pj(u.ll);return{name:uName(u),x:q[0],y:q[1]}}),cw},prog);
+ if(!R)return null;
+ // odcinki jeżdżone tylko w jedną stronę: linia jednokierunkowa; TAM i POWRÓT narysowane osobno – tam, gdzie się nie pokrywają; POWRÓT pominięty (bez własnych przystanków) – tam, gdzie wraca inną ulicą
+ const opis=l=>({st:l.stops.map(id=>[unitN(id),...(s=>s?pj(s.ll):[0,0])(stopOf(id))]),pts:(l.segs||[]).flatMap(sg=>(sg.pts||[]).map(pj))}),
+  tw=lines.map((l,li)=>{if(l.oneway||l.dir==='B')return false;const b=S.lines.find(x=>x.dir==='B'&&(x.rev||x.par)===l.id);if(!b||b.stops.length<2)return true;if(lines.includes(b))return false;
+   const a=opis(l);a.st=a.st.filter((q,i)=>!i||UX.get(l.stops[i])!==UX.get(l.stops[i-1]));return a.st.length===DL[li].st.length?schTw(a,[opis(b)]):true}),
+  ob=lines.map(l=>{if(l.oneway||l.dir==='B')return null;const b=S.lines.find(x=>x.dir==='B'&&(x.rev||x.par)===l.id);if(!b||b.stops.length<2||lines.includes(b))return null;const N=new Set(b.stops.map(unitN));return new Set(l.stops.filter(id=>N.has(unitN(id))).map(id=>UX.get(id)))}),
+  LJ=R.lines.map((p,li)=>({d:p?p.d:'',w:p?p.w:0,g:gidx[li],g0:gid0[li],b:DL[li].b,tw:tw[li],ob:ob[li],st:DL[li].st.map(q=>q[0])})),SJ=R.stops.map(q=>({u:q.u,l:q.ls,b:q.S.map(b=>b.flat()),r:q.r,od:q.od})),ZN=schOne(LJ,SJ,R.nums.flat()),OD=schOd(LJ,SJ);
+ const [minx,miny,maxx,maxy]=R.box,ids=a=>[...new Set(a.map(li=>lines[gid0[li]].id))].join(' ');
  let o=`<svg id="sv" xmlns="http://www.w3.org/2000/svg" viewBox="${minx} ${miny} ${f2(maxx-minx)} ${f2(maxy-miny)}" font-family="Roboto,Segoe UI,Arial,sans-serif">`;
  // podkład mapy (styl „Mapa”): kafelki w rzucie Mercatora ułożone pod schematem; poziom dobrany do skali rysunku (ok. 2 piksele kafelka na jednostkę), najwyżej ok. 260 kafelków
  if(MAPM){const C=2*Math.PI*RE,k=mc*R.msc,toU=(mx,my)=>[(mx-mx0)*k,-(my-my0)*k],fromU=(x,y)=>[x/k+mx0,-y/k+my0];
@@ -5018,9 +5094,13 @@ async function buildSchema(prog=null){
  o+='<g id="lines">';
  lines.forEach((l,li)=>{const p=R.lines[li];if(!p)return;
   o+=`<g class="ln" data-l="${lines[gid0[li]].id}" data-i="${li}"><title>Linia ${esc(l.num)}: ${esc(routeText(l))}</title><path class="cs" d="${p.d}" fill="none" style="stroke:var(--bg)" stroke-width="${f2(p.w+2.6)}" stroke-linejoin="round" stroke-linecap="round"/><path class="lc" d="${p.d}" fill="none" stroke="${l.color}" stroke-width="${p.w}" stroke-linejoin="round" stroke-linecap="round"/><path class="hit" d="${p.d}" fill="none" stroke-width="${f2(Math.max(14,p.w+6))}" stroke-linejoin="round" stroke-linecap="round" style="cursor:pointer;stroke:none;pointer-events:stroke"/></g>`});
+ // znaczki kierunku nad liniami; które widać (zaznaczenie, kilka linii jednym pasem) – skrypt schematu (ow)
+ o+='</g><g id="ow" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">';
+ ZN.forEach(([li,...A])=>{const G=schGeo(R.lines[li].d),w=R.lines[li].w,id=i=>lines[gid0[i]].id;A.forEach(a=>{const [s,...B]=[].concat(a),q=G.at(s);
+  o+=`<path class="ow" data-l="${id(li)}" data-g="${gidx[li]}" data-p="${f2(q[0])} ${f2(q[1])}"${B.length?` data-b="${B.map(id).join(' ')}"`:''} stroke="${txt(lines[li].color)}" stroke-width="${f2(w*.155)}" d="${schZn(G,s,w).map(z=>'M'+z.map(p=>rz2(p[0])+' '+rz2(p[1])).join('L')).join('')}"/>`})});
  // przystanki: belka w poprzek linii, które się zatrzymują (kilka ulic – belki połączone); obsługiwany tylko w jednym kierunku – strzałka zgodna z kierunkiem jazdy
  o+='</g><g id="stops">';const tri=(x,y,r,a)=>[0,2.0944,-2.0944].map(b=>f2(x+r*Math.cos(a+b))+','+f2(y+r*Math.sin(a+b))).join(' ');
- R.stops.forEach(q=>{const one=q.S.length===1&&Math.hypot(q.S[0][0][0]-q.S[0][1][0],q.S[0][0][1]-q.S[0][1][1])<2,od=q.od!=null;o+=`<g class="sp${od?' od':''}" data-ls="${ids(q.ls)}"><title>${esc(q.n)}${od?' – przystanek w jednym kierunku':''}</title>`;
+ R.stops.map((q,i)=>({...q,od:OD[i]})).forEach(q=>{const one=q.S.length===1&&Math.hypot(q.S[0][0][0]-q.S[0][1][0],q.S[0][0][1]-q.S[0][1][1])<2,od=q.od!=null;o+=`<g class="sp${od?' od':''}" data-ls="${ids(q.ls)}"><title>${esc(q.n)}${od?' – przystanek w jednym kierunku':''}</title>`;
   if(od&&one)o+=`<polygon class="si" points="${tri(q.cx,q.cy,q.r+4,q.od)}" style="fill:var(--bg);stroke:var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
   else{const d=q.S.map(b=>'M'+b.map(p=>p.join(' ')).join('L')+'h.01').join(''),P=(c,k,w)=>`<path${c} d="${d}" fill="none" style="stroke:var(--${k})" stroke-width="${f2(w)}" stroke-linejoin="round" stroke-linecap="round"/>`;
    o+=P(' class="si"','ink',2*q.r)+P('','bg',2*q.r-4)+(od?`<polygon points="${tri(q.cx,q.cy,q.r-2,q.od)}" style="fill:var(--ink)"/>`:'')}
@@ -5089,16 +5169,16 @@ async function openSchema(){
  // nowy schemat w otwartym oknie (styl, łączenie linii, ponowne generowanie): zawsze z okienkiem postępu; przy szybkim przełączaniu zostaje jedno okienko i ostatni wybór
  const redo=async()=>{const q=++SQ;if(LB)LB.end(true);const bz=LB=nmBusy('Trwa generowanie schematu',{auto:false}),fin=bz.end;bz.end=n=>{if(LB===bz)LB=null;fin(n)};bz.set(2);await bz.frame();if(q!==SQ)return;
   try{const h=await buildSchema(schProg(bz));if(q!==SQ)return;if(h){bz.set(93);show(h,bz)}else bz.end()}catch(x){if(q!==SQ)return;bz.end();dbg('Schemat: '+(x.stack||x));say('Nie udało się wygenerować schematu: '+(x.message||x))}};
- // styl schematu: aktualny albo klasyczny (jak dawne schematy miast w ZbiorkomInfo)
+ // styl schematu: klasyczny (domyślny, także dla dawniej zapisanego „Aktualny”) albo mapa; układ 'cur' w schCore zostaje – liczy nim schematy.mjs
  const wrap=document.createElement('div');wrap.className='schWrap';const bar=document.createElement('div');bar.className='schBar';
- const cur=()=>UI.schStyle==='classic'||UI.schStyle==='map'?UI.schStyle:'cur';
- bar.innerHTML=`<span class="lab">${ic('network',14)}Styl schematu</span><div class="cpc schSt" role="tablist">${[['cur','Aktualny','Jak najbliżej mapy: kierunki ulic, kształt pętli i odległości między przystankami, wyprostowane do kątów 45°'],['classic','Klasyczny','Mocniej uproszczony: przystanki w równych, możliwie małych odstępach, mniej zakrętów, kształt ulic i pętli tylko w przybliżeniu'],['map','Mapa','Linie na mapie w rzeczywistym przebiegu, z cechami schematu: przystanki zgrupowane w jeden znak, linie biegnące razem obok siebie, numery przy krawędziach']].map(([v,t,d])=>`<button type="button" role="tab" data-s="${v}" title="${d}" class="${cur()===v?'on':''}" aria-selected="${cur()===v}">${t}</button>`).join('')}</div>`;
+ const cur=()=>UI.schStyle==='map'?'map':'classic';
+ bar.innerHTML=`<span class="lab">${ic('network',14)}Styl schematu</span><div class="cpc schSt" role="tablist">${[['classic','Klasyczny','Uproszczony przebieg linii: ulice wyprostowane do kątów 45° w kierunkach zbliżonych do mapy, przystanki w równych odstępach'],['map','Mapa','Linie na mapie w rzeczywistym przebiegu, z cechami schematu: przystanki zgrupowane w jeden znak, linie biegnące razem obok siebie, numery przy krawędziach']].map(([v,t,d])=>`<button type="button" role="tab" data-s="${v}" title="${d}" class="${cur()===v?'on':''}" aria-selected="${cur()===v}">${t}</button>`).join('')}</div>`;
  {const op=document.createElement('div');op.className='schOpt';const sw=(k,t,tt,on)=>`<button type="button" class="b flat schSw" role="switch" data-o="${k}" aria-checked="${on}" title="${tt}">${t}<i class="swk"></i></button>`;
   op.innerHTML=sw('mc','Łącz linie tego samego koloru','Linie o tym samym kolorze biegnące razem rysowane jako jedna linia z ich numerami – aż do miejsca, w którym się rozchodzą',UI.schMc!=null?UI.schMc:!!UI.mc)+sw('det','Szczegóły linii','Długość linii i jej warianty na liście linii schematu',UI.schDet!==false)+sw('note','Komentarze','Komentarze dodane do linii – widoczne na liście linii schematu i w pobranym pliku HTML',!!UI.schNote);
   op.onclick=async e=>{const b=e.target.closest('[data-o]');if(!b)return;e.stopPropagation();const k=b.dataset.o==='det'?'schDet':b.dataset.o==='mc'?'schMc':'schNote',v=b.getAttribute('aria-checked')!=='true';UI[k]=v;b.setAttribute('aria-checked',String(v));applyUI();
    if(k==='schMc'||LB)return redo();
    const q=++SQ;try{const h=await buildSchema();if(h&&q===SQ)show(h)}catch(x){say('Błąd: '+x.message)}};bar.appendChild(op)}
- bar.onclick=e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===cur())return;UI.schStyle=b.dataset.s==='cur'?'':b.dataset.s;applyUI();
+ bar.onclick=e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===cur())return;UI.schStyle=b.dataset.s;applyUI();
   bar.querySelectorAll('[data-s]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});redo()};
  wrap.append(bar,fr);
  const onMsg=e=>{if(e.source!==fr.contentWindow||!e.data)return;
