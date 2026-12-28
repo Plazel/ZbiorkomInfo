@@ -1012,6 +1012,17 @@ def build_routes(groups, meta_of):
             if m.get('main_not'):   # stops the main route must not pass (they make a variant instead)
                 cand = [q for q in cand if not {lname(x) for x in q} & set(m['main_not'])] or cand
             main = max(cand, key=lambda q: (base_c[q] * len(q), base_c[q]))
+            # linia z przesiadką w środku trasy (S2 – m['change']: Gdańsk Osowa): w pliku przewoźnika każdy pociąg kończy tam bieg, więc
+            # trasą podstawową zostawała jedna z dwóch części (ta z większą liczbą kursów), a druga – wariantem. Trasa podstawowa to cała
+            # linia: najczęstsza część kończąca się na stacji przesiadki i najczęstsza z niej odjeżdżająca, złożone razem (także gdy
+            # żaden pociąg nie jedzie całą trasą – przebieg bez własnych kursów). Gdy linia znów jeździ w całości, zostaje zwykły wybór
+            cz = None
+            if m.get('change') and m['change'] not in {lname(x) for x in main[1:-1]}:
+                def _cz(i):   # (i = -1: kończy się na stacji przesiadki, 0: zaczyna)
+                    return max((q for q in base_c if lname(q[i]) == m['change'] and sum(lname(x) == m['change'] for x in q) == 1),
+                               key=lambda q: (base_c[q] * len(q), base_c[q], q), default=None)
+                a_, b_ = _cz(-1), _cz(0)
+                if a_ and b_ and a_[-1] == b_[0] and not {lname(x) for x in a_[:-1]} & {lname(x) for x in b_}: main = a_ + b_[1:]; cz = (a_, b_)
             pats = [main] + [p for p, _ in pat_count.most_common() if p != main]
             # a line cut in two (S2 changing trains at Gdańsk Osowa; Berlin's M17 parted by building works, a replacement bus
             # between its parts): the other part, run about as often and meeting the main one at one stop or at none, is a
@@ -1133,7 +1144,8 @@ def build_routes(groups, meta_of):
                 for k in cls_: pl_['tp'].pop(k, None)
             out_dirs.append({'_shape': SHAPE_OF.get((rid_key, main)), '_vshapes': [SHAPE_OF.get((rid_key, q)) for q in pats[1:]], 'd': d, 'head': lname((second if seg else main)[-1]), 'from': lname((first if seg else main)[0]), 'stops': stops_out,
                              'pats': pat_out, 'notes': notes, 'prof': profiles, **pl_, **({'tends': tends} if tends else {}),
-                             **({'brk': brk, 'seg': pats.index(seg)} if seg else {})})
+                             **({'brk': brk, 'seg': pats.index(seg)} if seg else {}),
+                             **({'cz': [pats.index(q) for q in cz]} if cz else {})})   # (cz: przebiegi obu części trasy podstawowej – przesiadka na styku)
         if not out_dirs: continue
         cov24 = min(cov24_all) if cov24_all else 0
         deps = sum(dep_all) / max(1, len(dep_all))
@@ -1750,7 +1762,7 @@ def add_rail(folder, sel, area, prefix, op_default, cut=None, skip_names=(), set
             cl = cont(tid) if cont and full[-1] is not run[-1] else None   # goes on beyond the section as another line
             for _, k in lst: groups[lid].append((k, False, d, rows2, (nm_(run[0][1]) if seq is None or full[0][1] in seq else None, nm_(full[-1][1]), cl)))
         n0 = len(ROUTES_OUT)
-        build_routes(dict(groups), {lid: {'id': lid, 'n': num, 't': 'rail', 'op': op, 'dates': dates[lid], **({'main_ends': cut} if cut else {})}})
+        build_routes(dict(groups), {lid: {'id': lid, 'n': num, 't': 'rail', 'op': op, 'dates': dates[lid], **({'main_ends': cut} if cut else {}), **({'change': 'Gdańsk Osowa'} if num == 'S2' else {})}})   # (S2 Trójmiasto: przesiadka w Osowej)
         for r in ROUTES_OUT[n0:]:
             if set_c: r['c'] = [area]
             r['f'] = True; r['k'] = col; r['cat'] = 'rail'; out_ids.append(r['id'])
@@ -2887,10 +2899,12 @@ for f, d in data_all.items():
         if any(x >= 0 for x in nl) and 'tends' not in dd: dd['nl'] = nl
         if 'tends' in dd:   # rail: describe each train by its real origin and destination
             texts = []
+            # (trasa podstawowa z przesiadką – S2: pociąg kończący bieg na stacji przesiadki jedzie trasą podstawową, bez uwagi)
+            chg = nm(dd['pats'][dd['cz'][0]][-1]) if dd.get('cz') else None
             for o, e, *cl in dd.pop('tends'):
                 parts = []
                 if cl and cl[0]: parts.append('Dalej jako linia %s do: %s' % (cl[0], e))
-                elif e != main[-1]: parts.append('Kurs do: ' + e)
+                elif e not in (main[-1], chg): parts.append('Kurs do: ' + e)
                 texts.append(', '.join(parts[:1] + [q[:1].lower() + q[1:] for q in parts[1:]]))
             dd['notes'] = [''] * len(notes)
             dd['tnotes'] = texts
@@ -3119,6 +3133,7 @@ for f in sorted(os.listdir(OUT + '/r')):
         if dd.get('shape'): dirs_xy.append(trim([PJ(q[0], q[1]) for q in dd['shape']], PJ(STOPS[main[0]][2], STOPS[main[0]][3]), PJ(STOPS[main[-1]][2], STOPS[main[-1]][3])))
         else: dirs_xy.append([PJ(STOPS[s][2], STOPS[s][3]) for s in main if s in STOPS])
         names = [STOPS[s][0] for s in main]; nset = set(names); ends = {names[0], names[-1]} if names else set()
+        if dd.get('cz'): ends.add(STOPS[dd['stops'][dd['pats'][dd['cz'][0]][-1]][0]][0])   # (stacja przesiadki S2 – nie kraniec wariantu)
         vsh = VSH.get((d['id'], di), [])
         for k, pat in enumerate(dd['pats'][1:]):
             sids = [dd['stops'][i][0] for i in pat]

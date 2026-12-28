@@ -3104,7 +3104,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798451337;
+const APP_BUILD=1798457395;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3609,7 +3609,7 @@ function sevMark(ul,d,SV,LSV){const nm=sid=>(IDX.stops[sid]||[''])[0],rows=[...u
    kursów kierunku – i więcej niż trasą podstawową – jedzie innym przebiegiem o tych samych krańcach, ten przebieg jest trasą podstawową okresu:
    jego przystanki zwykłe, bez litery; dawna trasa podstawowa dostaje uwagę „Kurs przez: …”. Tylko widok rozkładu – mapa i odjazdy bez zmian) */
 function perMain(L){if(!L||!L.dirs)return L;const key='_pm'+WEEK;if(key in L)return L[key]||L;let ch=false;
-  const dirs=L.dirs.map(d=>{if(!d.pats||d.pats.length<2||!d.prof||!d.plans||d.seg!=null||d.brk)return d;
+  const dirs=L.dirs.map(d=>{if(!d.pats||d.pats.length<2||!d.prof||!d.plans||d.seg!=null||d.brk||d.cz)return d;
     const cnt=d.pats.map(()=>0);let tot=0;try{DK([d]).forEach(day=>tripsOf(d,day).forEach(t=>{const pr=d.prof[t[1]];if(pr&&cnt[pr[0]]!=null){cnt[pr[0]]++;tot++}}))}catch(e){return d}
     let q=0;cnt.forEach((c,i)=>{if(c>cnt[q])q=i});if(!q||!tot||cnt[0]>=cnt[q])return d;
     {const w0=DK([d])[0];if(tripsOf(d,w0).some(t=>{const pr=d.prof[t[1]];return pr&&pr[0]===0}))return d}   /* (dni robocze okresu bez ani jednego kursu trasą podstawową) */
@@ -3710,10 +3710,21 @@ async function renderLine(id,opt){const onPg=routeCur();opt=opt||{};
 }
 
 /* ---------- stop timetable ---------- */
-function mainOffsets(d){
-  const cnt={};(d.plans?d.plans.flat():d.trips.w.concat(d.trips.s,d.trips.h)).forEach(t=>{if(d.prof[t[1]][0]===0)cnt[t[1]]=(cnt[t[1]]||0)+1});
-  const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];const off={};
-  if(best!==undefined){const p=d.prof[best];d.pats[0].forEach((si,j)=>{if(off[si]===undefined)off[si]=p[1][j]})}
+/* (minuty przebiegu q z najczęstszego kursu, który nim jedzie) */
+function patOff(d,q){const cnt={};(d.plans?d.plans.flat():d.trips.w.concat(d.trips.s,d.trips.h)).forEach(t=>{if(d.prof[t[1]][0]===q)cnt[t[1]]=(cnt[t[1]]||0)+1});
+  const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return best===undefined?null:d.prof[best][1]}
+/* minuty trasy podstawowej, od przystanku j0 (miejsce w d.pats[0]). Linia z przesiadką w środku trasy (S2 – d.cz: przebiegi obu części, build.py): całą trasą nie
+   jedzie prawie żaden pociąg, więc minuty składane z obu części – przejazd do stacji przesiadki, najczęstsze czekanie na następny pociąg drugiej części, dalszy
+   przejazd; liczone od stacji przesiadki (j0) – bez czekania */
+function mainOff(d,j0){if(!d.cz)return patOff(d,0);const A=patOff(d,d.cz[0]),B=patOff(d,d.cz[1]);if(!A||!B)return patOff(d,0);
+  const jc=A.length-1,W=d._cw!==undefined?d._cw:(()=>{const c=d.pats[0][jc],n={};(d.plans||[]).forEach(P=>{const a=[],b=[];
+      P.forEach(t=>{const pr=d.prof[t[1]],ps=d.pats[pr[0]],k=ps.indexOf(c);if(k===ps.length-1)a.push(t[0]+pr[1][k]);else if(k===0)b.push(t[0])});
+      a.forEach(x=>{const y=Math.min(...b.filter(q=>q>x));if(y-x<=60)n[y-x]=(n[y-x]||0)+1})});
+    const w=+(Object.keys(n).sort((x,y)=>n[y]-n[x]||x-y)[0]||0);Object.defineProperty(d,'_cw',{value:w,enumerable:false});return w})();
+  return [...A.slice(0,jc),A[jc]+(j0>=jc?W:0),...B.slice(1).map(x=>A[jc]+W+x)]}
+function mainOffsets(d,si){
+  const off={},p=mainOff(d,d.pats[0].indexOf(si));
+  if(p)d.pats[0].forEach((k,j)=>{if(off[k]===undefined)off[k]=p[j]});
   return off;
 }
 // d.nl[pat]: position in the pattern from which a "Nie kursuje przez" note no longer matters (the skipped stops are behind)
@@ -3854,7 +3865,7 @@ async function renderStop(id,di,si){
   app.innerHTML=headerHTML(r,L,extra,'l'+id)+`<div class="tt"><div class="side open" style="--dot:${badgeColor(r)}"><h2>Trasa</h2><table><thead><tr><th colspan="2"><span class="slh"><span class="m">min</span><span class="d"></span><span>Przystanek</span></span></th></tr></thead><tbody id="sl"></tbody></table></div><div class="grid" id="grid"></div></div>`;
   document.getElementById('hc').appendChild(chip(r,'big'));
   // stop list with minute offsets from the first stop of the main pattern
-  const off=mainOffsets(d);if(TB){for(const k in off)delete off[k];TB.p.forEach((i,j)=>{if(j>=TB.j)off[j===TB.j?si:i]=TB.o[j]})}   /* (kraniec, z którego jadą dalej tylko kursy wariantu: minuty ich trasy) */
+  const off=mainOffsets(d,si);if(TB){for(const k in off)delete off[k];TB.p.forEach((i,j)=>{if(j>=TB.j)off[j===TB.j?si:i]=TB.o[j]})}   /* (kraniec, z którego jadą dalej tylko kursy wariantu: minuty ich trasy) */
   let FA=fanAt(r,L,si);if(FA)FAN[id]=fanName(FA[0]);
   const sl=document.getElementById('sl');const ends=new Set([mp[0],mp[mp.length-1]]);
   /* (linia zbiorcza: trasa z wybranego początku; wybór początku nad listą przystanków) */
@@ -4099,7 +4110,7 @@ async function renderComboStop(key,ci,i){
   app.innerHTML=comboHeader(C,extra,'c'+key)+`<div class="tt"><div class="side open" style="--dot:${cDot}"><h2>Wspólne przystanki</h2><table><thead><tr><th colspan="2"><span class="slh"><span class="m">min</span><span class="d"></span><span>Przystanek</span></span></th></tr></thead><tbody id="sl"></tbody></table></div><div class="grid" id="grid"></div></div>`;
   fillChips(C);
   // offsets along the first member's main run, counted from the first common stop
-  const m0=cd.members[0],d0=C.Ls[m0.li].dirs[m0.di],off0=mainOffsets(d0);
+  const m0=cd.members[0],d0=C.Ls[m0.li].dirs[m0.di],off0=mainOffsets(d0,d0.stops.findIndex(s=>sName(s[0])===cd.common[i]));
   const offBy={};d0.stops.forEach((s,k)=>{const n=sName(s[0]);if(off0[k]!==undefined&&!(n in offBy))offBy[n]=off0[k]});
   const start=offBy[cd.common[0]];
   const sl=document.getElementById('sl');
@@ -4179,7 +4190,7 @@ const sheetCol=r=>(r.f||r.t==='rail')?colOf(r):r.t==='night'?'#22262b':'#8a929b'
 // data of one line's stop: {rs, head, name, num, list [{n, m, cur, before, req}], cols {w,s,h: [{t, lt}]}, notes [[letter, text]], req}
 function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: kraniec z dwoma słupkami – jeden wspólny arkusz, jak na ekranie; w eksporcie zbiorczym arkusz na każdy słupek)
   
-  const d=L.dirs[di];const st=IDX.stops[d.stops[si][0]];const off=mainOffsets(d);
+  const d=L.dirs[di];const st=IDX.stops[d.stops[si][0]];
   // letters as in the stop timetable
   const letters='abcdefghijklmnoprstuwxyz';const noteKey={};const used=[];
   const allD=DK([d]).flatMap(day=>DP(d,si,day));const t0=allD.length?noteOf(d,allD[0]):'';
@@ -4195,9 +4206,7 @@ function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: 
     /* (bez odjazdów w tym tygodniu – pierwszy przebieg z tym przystankiem; trasa podstawowa go nie ma i minuty na wydruku wychodziły „NaN”) */
     pat=best!==undefined?+best:Math.max(0,d.pats.findIndex(p=>p.includes(si)))}
   const TB=both&&twLast(d,si)?twBest(d,si):null;if(TB)pat=TB.pat;else{const F=fanAt(r,L,si);if(F)pat=F[1]}   /* (linia zbiorcza: trasa z wybranego początku) */
-  const pc={};(d.plans?d.plans.flat():[]).forEach(t=>{if(d.prof[t[1]][0]===pat)pc[t[1]]=(pc[t[1]]||0)+1});
-  const pk=Object.keys(pc).sort((a,b)=>pc[b]-pc[a])[0];const po=pk!==undefined?d.prof[pk][1]:null;
-  const ps=d.pats[pat];const js=TB?TB.j:ps.indexOf(si);const list=[];
+  const ps=d.pats[pat];const js=TB?TB.j:ps.indexOf(si);const list=[];const po=pat===0?mainOff(d,js):patOff(d,pat);
   ps.forEach((i,j)=>{const x=d.stops[i],S=IDX.stops[x[0]];
     if(list.length&&list[list.length-1].n===S[0]&&j!==js)return;
     list.push({n:S[0],p:(both||S[5]==='rail'?twNum(d,i):stopNum(S)).replace(/<[^>]*>/g,'').trim(),cur:j===js,before:j<js,req:!!x[2],m:j>=js&&po?po[j]-po[js]:''})});
@@ -4208,7 +4217,7 @@ function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: 
 // data of a stop of combined lines: minutes carry the line number
 function comboSheet(C,ci,i){
   const cd=C.dirs[ci];const name=cd.common[i];
-  const m0=cd.members[0],d0=C.Ls[m0.li].dirs[m0.di],off0=mainOffsets(d0);
+  const m0=cd.members[0],d0=C.Ls[m0.li].dirs[m0.di],off0=mainOffsets(d0,d0.stops.findIndex(x=>sName(x[0])===name));
   const offBy={};d0.stops.forEach((x,k)=>{const n=sName(x[0]);if(off0[k]!==undefined&&!(n in offBy))offBy[n]=off0[k]});
   const o0=offBy[name];
   // where the lines part and meet again (stops of the common route skipped): a break row, three dashes as on the page

@@ -1,0 +1,25 @@
+// S2 w Trójmieście na ekranie: lista linii, trasa, minuty (także od stacji przesiadki), wydruk, mapa, koraliki, takty – trasa podstawowa Wrzeszcz – Osowa – Gdynia Główna.
+// P=8765 Z=/tmp/t VP=1440x900 NODE_PATH=$(npm root -g) node t/s2ekran.js
+const {chromium}=require('playwright');const E=process.env,P=E.P||8765,Z=E.Z||'/tmp/t',[W,H]=(E.VP||'1440x900').split('x').map(Number);
+(async()=>{const b=await chromium.launch(),N=W+'';let zle=0;const ok=(c,v,o)=>{if(!v)zle++;console.log(v?'ok ':'ŹLE',c,o===undefined?'':typeof o==='string'?o:JSON.stringify(o))};
+const nowa=async h=>{const p=await(await b.newContext({viewport:{width:W,height:H},timezoneId:'Europe/Warsaw',serviceWorkers:'block',deviceScaleFactor:1})).newPage();p.er=[];p.on('pageerror',e=>p.er.push(e.message));p.setDefaultTimeout(50000);
+ await p.clock.setFixedTime(new Date('2026-12-29T09:20:00+01:00'));await p.goto(`http://localhost:${P}/?miasto=${h}`,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX&&IDX.routes&&!document.documentElement.classList.contains('booting'));return p};
+const K=['Gdańsk Wrzeszcz','Gdańsk Osowa','Gdynia Główna'];
+await Promise.all([
+(async()=>{const p=await nowa('gda#lkS2');await p.waitForSelector('.slist li');await p.waitForTimeout(600);
+ const o=await p.evaluate(()=>[...document.querySelectorAll('.dir')].map(d=>({do:d.querySelector('.dirname').textContent,S:[...d.querySelectorAll('.slist li')].map(l=>[l.querySelector('.nm').textContent,l.className])})));
+ o.forEach((d,i)=>{const M=d.S.filter(x=>!/var/.test(x[1])).map(x=>x[0]);ok('trasa '+d.do,M.length===14&&M[0]===K[i?2:0]&&M[13]===K[i?0:2]&&M.includes(K[1]),{podstawowa:M.length,wariant:d.S.filter(x=>/var/.test(x[1])).map(x=>x[0]),kranc:d.S.filter(x=>/end/.test(x[1])).map(x=>x[0])})});
+ await p.screenshot({path:`${Z}/s2_linia_${N}.png`,fullPage:true});ok('bez błędów – linia',!p.er.length,p.er.slice(0,3))})(),
+(async()=>{const p=await nowa('gda#lkS2');const o=await p.evaluate(async()=>{const L=await loadRoute('kS2'),nm=(d,i)=>sName(d.stops[i][0]);return L.dirs.map((d,di)=>{const t=n=>{const si=d.stops.findIndex((s,i)=>nm(d,i)===n&&!s[1]),o=mainOffsets(d,si),r=IDX.routes.find(x=>x.id==='kS2');
+   const S=lineSheet(r,L,di,si,true).list.map(x=>[x.n,x.m]);return {ekran:d.pats[0].filter(i=>o[i]!==undefined&&o[i]>=o[si]).map(i=>[nm(d,i),o[i]-o[si]]),druk:S.filter(x=>x[1]!==''),nan:S.some(x=>Number.isNaN(x[1]))}};
+   return {cw:(mainOffsets(d),d._cw),P:t(nm(d,d.pats[0][0])),O:t('Gdańsk Osowa')}})});
+ o.forEach((d,i)=>{const r=JSON.stringify;ok('minuty kierunek '+i,d.P.ekran.length===14&&d.O.ekran.length===(i?11:4)&&r(d.P.ekran)===r(d.P.druk)&&r(d.O.ekran)===r(d.O.druk)&&!d.P.nan&&d.P.ekran.every((x,j,a)=>!j||x[1]>a[j-1][1]),{czekanie:d.cw,calosc:d.P.ekran.map(x=>x.join(' ')).join(', '),od_Osowej:d.O.ekran.map(x=>x.join(' ')).join(', ')})})})(),
+...[['w','0','Gdańsk Wrzeszcz'],['o','0','Gdańsk Osowa'],['g','1','Gdynia Główna']].map(async([k,di,n])=>{const p=await nowa('gda#lkS2');await p.evaluate(async([di,n])=>{const L=await loadRoute('kS2'),d=L.dirs[di];location.hash='#tkS2-'+di+'-'+d.stops.findIndex(s=>sName(s[0])===n&&!s[1])},[di,n]);await p.waitForSelector('#grid .col');await p.waitForTimeout(600);
+ const o=await p.evaluate(()=>({do:document.querySelector('.fromto2')?.innerText.replace(/\s+/g,' '),uwagi:document.querySelector('.notes').innerText.replace(/\s+/g,' ').slice(0,260),litery:[...document.querySelectorAll('.mins sup')].length,kursy:document.querySelectorAll('.mins span').length,min:[...document.querySelectorAll('#sl tr.r')].map(t=>t.querySelector('.n').textContent+' '+t.querySelector('.m').textContent).join(', ')}));
+ ok('rozkład '+n,!p.er.length&&o.kursy>20&&o.litery<o.kursy/2,o);await p.screenshot({path:`${Z}/s2_przyst_${k}_${N}.png`})}),
+(async()=>{const p=await nowa('all#mapa');await p.waitForFunction(()=>{try{return !!(MAP.vb&&MAP.drawn)}catch(e){return false}});await p.evaluate(()=>{MAP.hl=new Set(['kS2']);MAP.varOf.kS2='main';applyHL();mapFitIfOut&&mapFitIfOut(['kS2'])});await p.waitForTimeout(1500);
+ const o=await p.evaluate(()=>{const M=MAP.data.routes.kS2;return {var:document.querySelector('#mapVar')?.innerText.replace(/\s+/g,' '),lit:lineLets('kS2').map(l=>M.lt[l]),g:M.vr.filter(e=>e.m).map(e=>e.g.length)}});
+ ok('mapa',!p.er.length&&/Gdańsk Wrzeszcz/.test(o.var)&&/Gdynia Główna/.test(o.var),o);await p.screenshot({path:`${Z}/s2_mapa_${N}.png`})})(),
+(async()=>{const p=await nowa('gda#lkS2');const o=await p.evaluate(async()=>{const L=await loadRoute('kS2'),r=IDX.routes.find(x=>x.id==='kS2');return {kor:[0,1].map(di=>korStops(L,di,{pat:0,vars:true}).map(x=>(x.v?'·':'')+x.name)),takt:singleCombo(r,L).dirs.map(d=>d.common.length),odj:(await depFor({n:'Gdańsk Osowa',c:'gda',poles:[]},...depDayKeys()[1])).filter(x=>x.r.id==='kS2').reduce((a,x)=>(a[x.head]=(a[x.head]||0)+1,a),{})}});
+ ok('koraliki, takty, odjazdy',!p.er.length&&o.kor.every(k=>k.filter(x=>x[0]!=='·').length===14)&&o.takt.every(x=>x===14),o)})()]);
+console.log('niezaliczone:',zle);await b.close()})();
