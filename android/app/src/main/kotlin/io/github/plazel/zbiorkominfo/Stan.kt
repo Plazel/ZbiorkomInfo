@@ -115,7 +115,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     /** numer brygady obok numeru linii na mapie – tylko przy „Dla nerdów” */ var brygady: Boolean get() = nerdy && konta.konto != null && brygadyZ; set(x) { brygadyZ = x }
     /** Takty i Tablica Kierunkowa – jak na stronie tylko po zalogowaniu (wybór zostaje do następnego logowania) */ var nerdy by ZapisB("nerdy", "ztm.tools"); var tablicaAuto by ZapisB("tablicaAuto")
     var podklad by Zapis("podklad", "mapa"); var przeszle by ZapisB("przeszle")
-    /** ekran po uruchomieniu; sekcja wyłączona przez administratora – Rozkłady */
+    /** „Widok domyślny” – sekcja po uruchomieniu; wyłączona przez administratora – Rozkłady */
     var start by Zapis("start", Sekcja.HOME.name)
     val poczatek: Sekcja get() = Sekcja.entries.firstOrNull { it.name == start && jest(it) } ?: Sekcja.ROZKLADY
     fun jest(x: Sekcja) = (!x.nerd || nerdy && konta.konto != null) && (x.klucz == null || !konta.wylaczone(x.klucz))

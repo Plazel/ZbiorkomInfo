@@ -161,7 +161,7 @@ class Views(val tt: Timetable) {
         val nr = if (none || daycols.any { it.col.fromNext }) noRun(l, d, si, week) else null
         val used = noteKey.entries.sortedBy { it.value }.map { NoteRow(it.value, it.key) }
         val twn = LinkedHashMap<String, Int>(); tm.values.forEach { (n, t) -> twn[t] = n }
-        val plain = listOf(tt.twAll(d, si, allD)).filter { it.isNotEmpty() }
+        val plain = listOf(tt.twAll(d, si, allD), tt.splitNote(d)).filter { it.isNotEmpty() }
         return StopTimetable(l, di, si, head, tt.stop(d, si), rows, if (none) emptyList() else daycols, used, twn.map { it.value to it.key }, plain, nr, cal.span(listOf(l).flatMap { it.dirs }, week), fan, fa?.first?.let { x -> fan?.firstOrNull { it.name == x.name } })
     }
 

@@ -31,7 +31,7 @@
 - Natywna (Kotlin, Compose), nie okno ze stroną. `core` – sama logika bez Androida, przeniesiona ze strony; `app` – ekrany. Czyta te same pliki `data/` co strona (GitHub Pages), więc zmiana formatu danych albo reguły na stronie
   (kolory, sekcje, tygodnie, tablice, planer, komunikaty, konta) wymaga tej samej zmiany w `core`. Starsze wersje aplikacji zostają w telefonach – pól w `data/` i w odpowiedziach serwera kont nie usuwać ani nie zmieniać ich znaczenia, tylko dodawać.
 - Wymagania użytkownika (stałe): bez przycisku cofania u góry (cofanie systemowe); logo, wyszukiwanie, miasto, konto i wszystko spod trzech kropek w szufladzie wysuwanej gestem z lewej; ekran startowy to Home (tablica najbliższego przystanku, mapka okolicy,
-  ulubione), chyba że w ustawieniach wybrano inny; NIE MA w niej NetworkMakera i Zarządzania; Takty i Tablica Kierunkowa tylko przy „Dla nerdów”; układ także na tablet w poziomie (`SZEROKO`, pasek sekcji z lewej od 640 dp).
+  ulubione), chyba że w ustawieniach („Widok domyślny”: Home, Rozkłady, Tablica = Odjazdy, Mapa) wybrano inny; NIE MA w niej NetworkMakera i Zarządzania; Takty i Tablica Kierunkowa tylko przy „Dla nerdów”; układ także na tablet w poziomie (`SZEROKO`, pasek sekcji z lewej od 640 dp).
   Dalsze wymagania (29.12.2026): bez eksportu rozkładów i koralików; NIC nie działa w tle (żadnego nocnego odświeżania – bateria): dane zmieniają się na serwerze, a telefon sprawdza je po uruchomieniu i po powrocie po godzinie; miasta zapisane w telefonie
   wybiera użytkownik (`Pamiec` w Okna.kt); w szufladzie bez motywu, bez aktualizacji i bez Aktualności, konto na wysokości logo, „Wersja web” na samym dole; przeciągnięcie po dolnym pasku przełącza sekcje; „Więcej” (kwadraty 3×3) otwiera okno na środku,
   ZAWSZE ciemne jak pasek; pasek utrudnień na całą szerokość; tablica na Home stałej wysokości, mapka 300 m z jednym symbolem na zespół, dotknięcie zespołu przybliża, a pustego miejsca nic nie robi; Odjazdy – najwyżej 20 najbliższych; panele Połączeń i Linii zwijane w dół.
@@ -71,6 +71,13 @@
 - Przyciski jak najmniejsze, same ikony bez widocznych podpisów; podpis tylko po najechaniu kursorem (także w NetworkMakerze).
 - Żadnych szarych dopisków-instrukcji w interfejsie („kliknij X, aby…”).
 - Mapy (każda obecna i przyszła, także w NetworkMakerze): autorzy i źródła ZAWSZE pod szarym „i” w prawym dolnym rogu, nigdy jako napis na mapie (`srcBtn()`; wymaganie 26.12.2026).
+- Styl opisów (wymaganie 29.12.2026) – uwagi, legendy, komunikaty, na stronie i w aplikacji:
+  - miejsce po dwukropku, pełną nazwą i w mianowniku, bez odmiany i skrótów: „Przyjazd pociągu z: Gdańsk Wrzeszcz”, „Odjazd pociągu w kierunku: Gdynia Główna” (nie „z Gdańska”, „w kierunku Gdyni”); nazwa brana z danych, nie wpisana ręcznie;
+  - linia jako jej symbol, nie tekst („Linia [S2] kursuje…”) – `chip(r,'small inl',true)`, w aplikacji `zeZnakami`;
+  - wyjaśnienie pełnymi, rzeczowymi zdaniami: najpierw fakt (na jakich odcinkach, od której do której stacji), potem co pasażer ma zrobić i gdzie – „Linia S2 kursuje na dwóch odcinkach: Gdańsk Główny – Gdańsk Osowa oraz
+    Gdańsk Osowa – Gdynia Główna. Celem kontynuowania podróży z Gdyni do Gdańska konieczna jest zmiana składu na stacji Gdańsk Osowa.” (nie urwane „Przesiadka w Gdańsku Osowej.”);
+  - opis, w którym jest kierunek podróży, zgodny z kierunkiem oglądanym na ekranie (w rozkładzie do Gdyni „z Gdańska do Gdyni”, w przeciwnym „z Gdyni do Gdańska”);
+  - ton urzędowo-rzeczowy, bezosobowo, słownictwo kolejowe i komunikacyjne („odcinek”, „skład”, „stacja”, „konieczna jest”), bez potocznych skrótów; nadal bez dopisków-instrukcji obsługi strony. Teksty podane przez użytkownika wstawiać dosłownie (poza literówkami).
 - Podpisy przycisków: nie pytać w trakcie pracy – dobrać zgodnie z dotychczasowymi zasadami i wypisać wybrane podpisy na końcu raportu.
 - Okienka postępu (ładowanie, tworzenie) w ZbiorkomInfo i NetworkMakerze: kręcące się kółko w osobnej kolumnie z lewej, na środku
   wysokości całej treści okienka (tytuł, pasek, liczby), nie obok tytułu – dotyczy też przyszłych okienek.
@@ -1492,3 +1499,6 @@
   Zrzuty z aplikacji z polską nazwą w parametrze (`-Pnazwa="Gdańsk Osowa"`) tylko z `LC_ALL=C.UTF-8` – inaczej „ń” ginie i zrzut pokazuje inny przystanek. Gdy Maven Central odmawia pliku (429, „retry-after” na wiele godzin), ten sam plik jest w lustrze
   maven-central.storage-download.googleapis.com/maven2 – podmieniać adres skryptem `-I` poza repozytorium i porównać sumę SHA-1; ustawień projektu nie zmieniać.
   PUŁAPKA: wzorzec.js uruchomiony bez `TZ=Europe/Warsaw` liczy godzinę w UTC i wychodzą setki pozornych różnic w zaznaczeniu najbliższego kursu. t/tydzien.js ma wpisane daty z 26–27.12.2026 – po nich zgłasza 4 błędy także na starej wersji.
+- **„Widok domyślny” (wymaganie użytkownika 29.12.2026; strona i aplikacja)**: Home, Rozkłady, Tablica (= Odjazdy), Mapa. Strona: `ztm.start` (`startSeg`, w panelu ustawień każdej sekcji i w ustawieniach tablicy; wspólne dla konta), sekcja otwierana przez `START_V` ustalane w skrypcie migawki
+  (musi być tam, bo migawka pierwszego otwarcia pyta, co się otworzy). Działa tylko przy otwarciu strony bez adresu sekcji lub linii – odświeżenie zostawia otwartą sekcję; bez wyboru jak dotąd (telefon z kontem – Home, inaczej ostatnia sekcja z 12 godzin). Kierowca zaczyna od mKomputera, więc ustawienia nie ma.
+  W aplikacji osobne ustawienie telefonu (domyślnie Home), niezależne od strony. Test: t/start.js.
