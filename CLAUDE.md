@@ -68,6 +68,7 @@
   - linia jako jej symbol, nie tekst („Linia [S2] kursuje…”) – `chip(r,'small inl',true)`, w aplikacji `zeZnakami`;
   - wyjaśnienie pełnymi, rzeczowymi zdaniami: najpierw fakt (na jakich odcinkach, od której do której stacji), potem co pasażer ma zrobić i gdzie – „Linia S2 kursuje na dwóch odcinkach: Gdańsk Główny – Gdańsk Osowa oraz
     Gdańsk Osowa – Gdynia Główna. Celem kontynuowania podróży z Gdyni do Gdańska konieczna jest zmiana składu na stacji Gdańsk Osowa.” (nie urwane „Przesiadka w Gdańsku Osowej.”);
+  - opis, w którym jest kierunek podróży, zgodny z kierunkiem oglądanym na ekranie (w rozkładzie do Gdyni „z Gdańska do Gdyni”, w przeciwnym „z Gdyni do Gdańska”);
   - ton urzędowo-rzeczowy, bezosobowo, słownictwo kolejowe i komunikacyjne („odcinek”, „skład”, „stacja”, „konieczna jest”), bez potocznych skrótów; nadal bez dopisków-instrukcji obsługi strony. Teksty podane przez użytkownika wstawiać dosłownie (poza literówkami).
 - Podpisy przycisków: nie pytać w trakcie pracy – dobrać zgodnie z dotychczasowymi zasadami i wypisać wybrane podpisy na końcu raportu.
 - Okienka postępu (ładowanie, tworzenie) w ZbiorkomInfo i NetworkMakerze: kręcące się kółko w osobnej kolumnie z lewej, na środku

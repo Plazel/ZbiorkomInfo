@@ -20,8 +20,8 @@ fun distM(la: Double, lo: Double, la2: Double, lo2: Double): Double {
 private const val PRZ = -2
 private const val ODJ = -3
 private const val CHG_DIR = "Pociąg bezpośredni, bez przesiadki"
-/** Opis linii w dwóch częściach pod rozkładem każdej stacji (na stronie SPLIT_AT); numer linii pokazywany jako jej znak. */
-private val SPLIT_AT = mapOf("kS2" to "Linia S2 kursuje na dwóch odcinkach: Gdańsk Główny – Gdańsk Osowa oraz Gdańsk Osowa – Gdynia Główna. Celem kontynuowania podróży z Gdyni do Gdańska konieczna jest zmiana składu na stacji Gdańsk Osowa.")
+/** Opis linii w dwóch częściach pod rozkładem każdej stacji, według miasta, z którego jedzie pociąg (na stronie SPLIT_AT); numer linii pokazywany jako jej znak. */
+private val SPLIT_AT = mapOf("kS2" to listOf("Gdańsk" to "z Gdańska do Gdyni", "Gdynia" to "z Gdyni do Gdańska").associate { (m, k) -> m to "Linia S2 kursuje na dwóch odcinkach: Gdańsk Główny – Gdańsk Osowa oraz Gdańsk Osowa – Gdynia Główna. Celem kontynuowania podróży $k konieczna jest zmiana składu na stacji Gdańsk Osowa." })
 
 /** Obliczenia rozkładu linii – odpowiednik funkcji strony (departures, endTw, perMain, mainOff, fanOf…). */
 class Timetable(val ix: Index, val cal: Calendar) {
@@ -80,7 +80,7 @@ class Timetable(val ix: Index, val cal: Calendar) {
         val q = d.cz?.let { d.pats.getOrNull(it[0]) } ?: return null; if (q.last() != si) return null
         return linkedMapOf(PRZ to (1 to "Przyjazd pociągu z: " + name(d, d.pats[0][0])), ODJ to (2 to "Odjazd pociągu w kierunku: " + name(d, d.pats[0].last())))
     }
-    fun splitNote(l: Line): String = SPLIT_AT[l.id] ?: ""
+    fun splitNote(d: Dir): String = SPLIT_AT[d.line.id]?.get(name(d, d.pats[0][0]).substringBefore(' ')) ?: ""
     private fun depsChg(d: Dir, si: Int, plan: Plan): List<Dep> {
         val out = ArrayList(departures(d, si, plan))
         out.forEach { x -> x.tw = ODJ; if (x.j > 0) { val n = note(d, x); x.nt = if (n.isEmpty()) CHG_DIR else n + "; " + CHG_DIR.replaceFirstChar { it.lowercaseChar() } } }
