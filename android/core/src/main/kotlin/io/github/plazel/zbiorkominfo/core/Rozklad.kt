@@ -1,7 +1,7 @@
 package io.github.plazel.zbiorkominfo.core
 
 /** Odjazd z przystanku w rozkładzie linii. */
-class Dep(val t: Int, val pat: Int, val tn: Int, val j: Int, val pi: Int, val t0: Int, var tw: Int = -1, val lf: Int = 0, /** własna uwaga zamiast uwagi z danych */ val nt: String? = null, /** przyjazd kończącego się pociągu (stacja przesiadki), nie odjazd */ val ar: Boolean = false)
+class Dep(val t: Int, val pat: Int, val tn: Int, val j: Int, val pi: Int, val t0: Int, var tw: Int = -1, val lf: Int = 0, /** przyjazd pociągu kończącego bieg (stacja przesiadki S2), a nie odjazd */ val ar: Boolean = false, /** uwaga zamiast uwagi z danych */ var nt: String? = null)
 
 /** Dwa słupki krańca: of – wiersz drugiego słupka → wiersz krańca, tw – wiersz krańca → wiersze drugich słupków. */
 class Twin(val of: Map<Int, Int>, val tw: Map<Int, List<Int>>)
@@ -16,7 +16,11 @@ fun distM(la: Double, lo: Double, la2: Double, lo2: Double): Double {
     return Math.sqrt(x * x + y * y)
 }
 
-private const val TW_P = -2; private const val TW_O = -3
+// stacja przesiadki S2 (Timetable.chgAt): oznaczenia Dep.tw i opisy – przyjazd z tej strony, odjazd w tę stronę (na stronie CHG_TX)
+private const val PRZ = -2
+private const val ODJ = -3
+private const val CHG_DIR = "Pociąg bezpośredni, bez przesiadki"
+private val CHG_TX = mapOf("Gdańsk" to ("Przyjazd pociągu z Gdańska" to "Odjazd pociągu w kierunku Gdańska"), "Gdynia" to ("Przyjazd pociągu z Gdyni" to "Odjazd pociągu w kierunku Gdyni"))
 
 /** Obliczenia rozkładu linii – odpowiednik funkcji strony (departures, endTw, perMain, mainOff, fanOf…). */
 class Timetable(val ix: Index, val cal: Calendar) {
@@ -67,16 +71,23 @@ class Timetable(val ix: Index, val cal: Calendar) {
     }
     fun twLast(d: Dir, si: Int) = si == d.pats[0].last() && twins(d).tw.containsKey(si)
 
-    // Stacja przesiadki w środku linii (S2, Gdańsk Osowa): obok odjazdów także przyjazdy kończących się tam pociągów, na dwóch tłach – jak na stronie (chgAt, depsChg)
-    private val CHG = mapOf("Gdańsk" to ("Przyjazd pociągu z Gdańska" to "Odjazd pociągu w kierunku Gdańska"), "Gdynia" to ("Przyjazd pociągu z Gdyni" to "Odjazd pociągu w kierunku Gdyni"))
-    private fun chgAt(d: Dir, si: Int): Map<Int, Pair<Int, String>>? { val cz = d.cz ?: return null; if (d.pats.getOrNull(cz[0])?.lastOrNull() != si) return null; val m = d.pats[0]; val a = CHG[name(d, m[0]).substringBefore(' ')] ?: return null; val b = CHG[name(d, m.last()).substringBefore(' ')] ?: return null
-        return linkedMapOf(TW_P to (1 to a.first), TW_O to (2 to b.second)) }
-    private fun depsChg(d: Dir, si: Int, plan: Plan): List<Dep> { val out = ArrayList<Dep>()
-        departures(d, si, plan).forEach { x -> val n = note(d, x); out.add(Dep(x.t, x.pat, x.tn, x.j, x.pi, x.t0, TW_O, x.lf, if (x.j == 0) null else if (n.isEmpty()) "Pociąg bezpośredni, bez przesiadki" else "$n; pociąg bezpośredni, bez przesiadki")) }
-        for (i in 0 until plan.size) { val pi = plan.prof(i); val pr = d.prof[pi]; val ps = d.pats[pr.pat]; if (ps.last() == si) out.add(Dep(plan.t0(i) + pr.off[ps.size - 1], pr.pat, plan.tn(i), ps.size - 1, pi, plan.t0(i), TW_P, plan.lf(i), "", true)) }
-        return out.sortedWith(compareBy({ it.t }, { !it.ar })) }
+    /**
+     * Stacja przesiadki w środku linii (S2, Gdańsk Osowa, d.cz): pociągi z jednej strony kończą tam bieg, a dalej jadą inne. W jej rozkładzie obok odjazdów (tw = ODJ) są więc
+     * także przyjazdy kończących się tam pociągów (ar, tw = PRZ), na dwóch tłach; pociąg jadący przez stację dalej ma literę. To samo na stronie: chgAt, depsChg, CHG_TX.
+     */
+    private fun chgAt(d: Dir, si: Int): Map<Int, Pair<Int, String>>? {
+        val q = d.cz?.let { d.pats.getOrNull(it[0]) } ?: return null; if (q.last() != si) return null
+        val a = CHG_TX[name(d, d.pats[0][0]).substringBefore(' ')] ?: return null; val b = CHG_TX[name(d, d.pats[0].last()).substringBefore(' ')] ?: return null
+        return linkedMapOf(PRZ to (1 to a.first), ODJ to (2 to b.second))
+    }
+    private fun depsChg(d: Dir, si: Int, plan: Plan): List<Dep> {
+        val out = ArrayList(departures(d, si, plan))
+        out.forEach { x -> x.tw = ODJ; if (x.j > 0) { val n = note(d, x); x.nt = if (n.isEmpty()) CHG_DIR else n + "; " + CHG_DIR.replaceFirstChar { it.lowercaseChar() } } }
+        for (i in 0 until plan.size) { val pi = plan.prof(i); val pr = d.prof[pi]; val ps = d.pats[pr.pat]; val j = ps.size - 1; if (ps[j] == si) out.add(Dep(plan.t0(i) + pr.off[j], pr.pat, plan.tn(i), j, pi, plan.t0(i), PRZ, plan.lf(i), true, "")) }
+        return out.sortedWith(compareBy({ it.t }, { !it.ar }))
+    }
 
-    /** odjazdy z krańca ze wszystkich jego słupków */
+    /** odjazdy z krańca ze wszystkich jego słupków (na stacji przesiadki S2 także przyjazdy – Dep.ar) */
     fun depsTw(d: Dir, si: Int, plan: Plan): List<Dep> {
         if (chgAt(d, si) != null) return depsChg(d, si, plan)
         val t = twins(d).tw[si] ?: return departures(d, si, plan)
@@ -93,7 +104,7 @@ class Timetable(val ix: Index, val cal: Calendar) {
     }
     /** {wiersz słupka: (nr tła 1/2, tekst)} */
     fun twMarks(d: Dir, si: Int, deps: List<Dep>): Map<Int, Pair<Int, String>> {
-        chgAt(d, si)?.let { return if (deps.any { x -> x.ar }) it else emptyMap() }
+        val ch = chgAt(d, si); if (ch != null) return if (deps.any { it.ar }) ch else emptyMap()
         val o = LinkedHashMap<Int, Pair<Int, String>>(); if (twAll(d, si, deps).isNotEmpty()) return o
         val tx = ArrayList<String>()
         deps.forEach { x -> if (x.tw < 0 || o.containsKey(x.tw)) return@forEach; val t = twText(d, x.tw, si); if (t.isEmpty()) return@forEach; var i = tx.indexOf(t); if (i < 0) { tx.add(t); i = tx.size - 1 }; o[x.tw] = (i % 2 + 1) to t }
@@ -135,7 +146,7 @@ class Timetable(val ix: Index, val cal: Calendar) {
     }
 
     fun note(d: Dir, x: Dep): String {
-        if (x.nt != null) return x.nt
+        x.nt?.let { return it }
         if (d.tnotes != null && x.tn >= 0) return d.tnotes.getOrElse(x.tn) { "" }
         if (x.pat == 0) return d.notes.getOrElse(0) { "" }
         val nl = d.nl?.getOrNull(x.pat) ?: -1

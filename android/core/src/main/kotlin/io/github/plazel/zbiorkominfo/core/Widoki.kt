@@ -1,6 +1,6 @@
 package io.github.plazel.zbiorkominfo.core
 
-/** Godzina odjazdu w tabeli: minuta, litera uwagi, tło drugiego słupka krańca (1/2), kurs. */
+/** Godzina odjazdu w tabeli: minuta, litera uwagi, tło drugiego słupka krańca albo przyjazdu i odjazdu na stacji przesiadki (1/2), kurs. */
 class Cell(val min: Int, val letter: String, val tw: Int, val dep: Dep) { var next = false }
 class HourRow(val h: Int, val cells: List<Cell>, val about: String? = null) { /** godzina bez kursów w środku dnia */ var gap = false }
 class DayColumn(val col: Column, val title: String, val dates: String, val xnote: String?, val rows: List<HourRow>, val empty: String?, val today: Boolean) {
