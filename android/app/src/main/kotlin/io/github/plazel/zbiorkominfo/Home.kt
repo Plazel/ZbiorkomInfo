@@ -79,7 +79,7 @@ private fun SledzOkolice(q: Okolica, m: Miasto) { val c = LocalContext.current; 
 
 /** Home: odjazdy z najbliższego przystanku, mapka okolicy, ulubione rozkłady i przystanki. */
 @Composable
-fun Home(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = "Home" }) { val c = LocalContext.current; val q = s.okolica; remember(m.kod) { q.dla(m.kod) }; var zgoda by remember { mutableStateOf(maZgode(c)) }; if (zgoda) SledzOkolice(q, m)
+fun Home(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = "Home" }) { val c = LocalContext.current; val q = remember(m.kod) { s.okolica.apply { dla(m.kod) } }; var zgoda by remember { mutableStateOf(maZgode(c)) }; if (zgoda) SledzOkolice(q, m)
     val prosba = zgodaNaPolozenie { zgoda = it; q.blad = if (it) null else "Aplikacja nie ma dostępu do położenia" }; val st = q.wybrany ?: q.l?.firstOrNull()?.first; val al = s.alerty.filter { !it.info }; val sz = maxWidth; val wys = maxHeight; val ile = if (wys < 560.dp) 4 else if (wys < 700.dp) 5 else if (wys < 1000.dp) 6 else 10; val ulub = s.lubianeRozklady.isNotEmpty() || s.lubianePrzystanki.isNotEmpty()
     val gora = @Composable { q.inne?.takeIf { it !in s.nieTo }?.let { InneMiasto(s, it) }; Box(Modifier.padding(horizontal = 16.dp)) { PasekUtrudnien(s, m, al) } }
     val brak: @Composable () -> Unit = { val bl = q.blad
