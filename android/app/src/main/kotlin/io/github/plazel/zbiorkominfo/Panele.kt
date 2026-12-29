@@ -1,0 +1,73 @@
+package io.github.plazel.zbiorkominfo
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.plazel.zbiorkominfo.core.*
+import kotlinx.coroutines.launch
+
+/** Panel u dołu mapy: przeciągany uchwytem i nagłówkiem między stopniami; ściągnięty na sam dół – [zamknij]. [zwin] – najmniejsza wysokość panelu, którego się nie zamyka. */
+@Composable
+fun BoxScope.Panel(h: Dp, klucz: Any?, srednio: Float, zwin: Dp? = null, zamknij: (() -> Unit)? = null, wysokosc: (Dp) -> Unit = {}, naglowek: @Composable () -> Unit, tresc: @Composable ColumnScope.() -> Unit) { val k = Zi.k; val d = LocalDensity.current; val z = rememberCoroutineScope()
+    val px = with(d) { h.toPx() }; val lo = zwin?.let { with(d) { it.toPx() } } ?: 0f; val a = remember(klucz, zwin != null) { Animatable(lo) }; val stopnie = listOf(lo, px * srednio, px * .92f)
+    LaunchedEffect(a, px) { if (zwin == null) a.animateTo(stopnie[1], tween(240)) else if (a.value > stopnie[2]) a.snapTo(stopnie[2]) }
+    fun doStopnia(v: Float) { val c = a.value; val cel = if (v < -900) stopnie.firstOrNull { it > c + 4 } ?: stopnie[2] else if (v > 900) stopnie.lastOrNull { it < c - 4 } ?: lo else stopnie.minByOrNull { Math.abs(it - c) }!!; z.launch { a.animateTo(cel, tween(200)); if (cel == 0f) zamknij?.invoke() } }
+    val drag = rememberDraggableState { dy -> z.launch { a.snapTo((a.value - dy).coerceIn(lo, stopnie[2])) } }; val hNow = with(d) { a.value.toDp() }; LaunchedEffect(a.targetValue, h) { wysokosc(with(d) { a.targetValue.toDp() }) }
+    Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 620.dp).fillMaxWidth().height(hNow).background(k.bg).drawBehind { drawLine(k.line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }) {
+        Column(Modifier.fillMaxWidth().draggable(drag, Orientation.Vertical, onDragStopped = { doStopnia(it) })) {
+            Box(Modifier.fillMaxWidth().dotyk("Zmień wysokość panelu", tlo = Color.Transparent) { val i = stopnie.indices.minByOrNull { Math.abs(stopnie[it] - a.value) }!!; z.launch { a.animateTo(if (zwin != null) (if (i == 0) stopnie[1] else lo) else if (i == 2) stopnie[1] else stopnie[2], tween(200)) } }.height(16.dp), Alignment.Center) { Spacer(Modifier.size(44.dp, 4.dp).background(k.line)) }
+            naglowek() }
+        Column(Modifier.weight(1f).fillMaxWidth()) { tresc() } } }
+
+/** Lista linii pod mapą: dotknięcie zaznacza linię, zaznaczone są na mapie. */
+@Composable
+fun BoxScope.PanelLinii(s: Stan, m: Miasto, h: Dp, wys: (Dp) -> Unit) { val sm = s.mapa; val k = Zi.k
+    Panel(h, m.kod, .5f, 56.dp, wysokosc = wys, naglowek = { Row(Modifier.fillMaxWidth().height(40.dp).padding(start = 16.dp, end = 6.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (sm.linie.isEmpty()) T("Linie", Modifier.weight(1f), 15.5.sp, FontWeight.Medium) else { Row(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) { sm.linie.take(7).mapNotNull { m.ix.byId[it] }.forEach { r -> Znak(r, m.pal, 28.dp) }; if (sm.linie.size > 7) T("+${sm.linie.size - 7}", Modifier.align(Alignment.CenterVertically), 14.sp, color = k.muted) }
+        sm.linie.singleOrNull()?.let { id -> Przycisk("nav_tt", "Rozkład linii", size = 38.dp, ic = 20.dp) { s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(id)) } }; Przycisk("zamknij", "Odznacz linie", size = 38.dp, ic = 17.dp) { sm.linie = emptyList() } } } }) {
+        BoxWithConstraints { val w = maxWidth.value - 32; val rows = remember(m, w) { m.sekcje.map { it to wiersze(it.lines, w) } }
+            LazyColumn(contentPadding = PaddingValues(16.dp, 10.dp, 16.dp, 20.dp)) { rows.forEach { (sec, l) -> item(sec.name) { val ids = sec.lines.map { it.id }; val on = ids.all { it in sm.linie }; Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { T(sec.name, Modifier.weight(1f), 15.sp, FontWeight.Medium); Przycisk(if (on) "usun" else "zaznacz", if (on) "Odznacz wszystkie" else "Zaznacz wszystkie", size = 34.dp, ic = 16.dp) { sm.linie = if (on) sm.linie - ids.toSet() else (sm.linie + ids).distinct() } } }
+                items(l) { row -> Row(Modifier.padding(bottom = 9.dp), Arrangement.spacedBy(9.dp)) { row.forEach { r -> val on = r.id in sm.linie; Znak(r, m.pal, przygas = sm.linie.isNotEmpty() && !on) { if (on) sm.linie = sm.linie - r.id else { sm.linie = sm.linie + r.id } } } } } } } } } }
+
+/** Tablica przystanku dotkniętego na mapie. */
+@Composable
+fun BoxScope.PanelPrzystanku(s: Stan, m: Miasto, st: StopSel, h: Dp, wys: (Dp) -> Unit) { val t = tablica(m, st); val l = t.l?.let { t.nastepne() }; val k = Zi.k
+    Panel(h, st, .44f, zamknij = { s.mapa.przystanek = null }, wysokosc = wys, naglowek = { Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) { T(st.name, Modifier.weight(1f), 17.sp, FontWeight.Bold, max = 2); Przycisk("slupek", "Przejdź do przystanku", size = 40.dp, ic = 20.dp) { s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(st)) }; Przycisk("zamknij", "Zamknij", size = 40.dp, ic = 17.dp) { s.mapa.przystanek = null } } }) {
+        LazyColumn { when { l == null && t.brak -> item { T("Brak połączenia z internetem", Modifier.padding(16.dp), color = k.muted) }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { T("Brak odjazdów", Modifier.padding(16.dp), color = k.muted) }; else -> itemsIndexed(l.take(40)) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0) { b.run?.let { s.nav.idz(Ekran.Kurs(it, null)) } } } } } } }
+
+/** Kurs: linia i kierunek, opóźnienie, przystanki z godzinami – od ostatniego minionego. */
+@Composable
+fun BoxScope.PanelKursu(s: Stan, m: Miasto, e: Ekran.Kurs, h: Dp, wys: (Dp) -> Unit) { val q = e.stan(); val k = Zi.k; val run = q.run; val v = q.t?.veh ?: q.veh; val r = run?.r ?: v?.let { m.live.routeOf(it) }
+    var wszystkie by remember(e) { mutableStateOf(false) }
+    Panel(h, e, .44f, zamknij = { s.nav.wstecz() }, wysokosc = wys, naglowek = { Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, bottom = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { if (r != null) Znak(r, m.pal, 38.dp) { s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(r.id)) } else if (v != null) T(v.line, size = 18.sp, w = FontWeight.Bold)
+        Column(Modifier.weight(1f)) { T(run?.let { m.tt.name(it.d, it.ps.last()) } ?: v?.head?.ifEmpty { null } ?: r?.ends?.joinToString(" – ") ?: "", size = 16.sp, w = FontWeight.Medium, max = 2); val d = q.t?.delay; val nr = v?.label?.takeIf { it.isNotEmpty() && v?.est == false }?.let { "pojazd $it" }
+            val op = when { q.t == null -> null; d == null -> if (q.t?.live == true) null else "według rozkładu"; Math.abs(d) < 60 -> "na czas"; d > 0 -> "${d / 60} min opóźnienia"; else -> "${-d / 60} min przed czasem" }; listOfNotNull(op, nr, v?.model?.ifEmpty { null }).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { T(it, size = 13.sp, color = k.muted, max = 1) } }
+        if (!q.sledz) Przycisk("namierz", "Śledź pojazd", size = 40.dp, ic = 20.dp) { q.sledz = true }; Przycisk("zamknij", "Zamknij", size = 40.dp, ic = 17.dp) { s.nav.wstecz() } }; Kreska() }) {
+        if (run == null) { if (q.brak) T("Brak informacji o trasie", Modifier.padding(16.dp), color = k.muted) else Wczytywanie(); return@Panel }
+        val t = q.t; val nx = t?.next ?: 0; val od = if (wszystkie) 0 else maxOf(0, nx - 1); val lc = kolorLinii(run.r, m.pal, k); val st = rememberLazyListState()
+        LazyColumn(state = st, contentPadding = PaddingValues(bottom = 16.dp)) { if (od > 0) item("wczesniej") { Box(Modifier.fillMaxWidth().dotyk { wszystkie = true }.padding(40.dp, 10.dp)) { T("Wcześniejsze przystanki ($od)", size = 13.5.sp, color = k.muted) } }
+            items((od until run.ps.size).toList(), { it }) { j -> val z = m.ix.stops[m.tt.stopOf(run.d, run.pi, j)] ?: m.tt.stop(run.d, run.ps[j]); val min = j < nx; val pl = (run.t0 + run.off[j]).toDouble(); val rz = t?.times?.get(j) ?: pl; val inna = BoardTime.clock(rz) != BoardTime.clock(pl) && t?.live == true && !min
+                Row(Modifier.fillMaxWidth().heightIn(min = 42.dp).background(if (j == nx) k.panel else k.bg).dotyk { s.mapaPrzystanku(StopSel(z.name, m.kod)) }.drawBehind { val x = 25.dp.toPx(); val y = size.height / 2; val w = 3.dp.toPx(); val c0 = if (min) lc.copy(alpha = .35f) else lc; if (j > 0) drawLine(if (j <= nx) lc.copy(alpha = .35f) else lc, Offset(x, 0f), Offset(x, y), w); if (j < run.ps.size - 1) drawLine(c0, Offset(x, y), Offset(x, size.height), w); drawCircle(k.bg, 6.dp.toPx(), Offset(x, y)); if (j == run.ps.size - 1 || j == 0) drawCircle(c0, 6.dp.toPx(), Offset(x, y)) else drawCircle(c0, 5.dp.toPx(), Offset(x, y), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx())) }.padding(start = 46.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    T(z.name, Modifier.weight(1f), 15.3.sp, if (j == nx) FontWeight.Bold else FontWeight.Normal, if (min) k.muted else k.fg, max = 2); Slupek(z.pole, run.r.t == "rail", size = 13f)
+                    if (inna) androidx.compose.foundation.text.BasicText(BoardTime.clock(pl), style = androidx.compose.ui.text.TextStyle(k.muted, 13.sp, fontFamily = Roboto, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)); T(BoardTime.clock(rz), Modifier.width(44.dp), 15.sp, FontWeight.Medium, if (min) k.muted else k.fg, align = TextAlign.End, max = 1) } } } } }

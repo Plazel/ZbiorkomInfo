@@ -1,0 +1,86 @@
+package io.github.plazel.zbiorkominfo
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.plazel.zbiorkominfo.core.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Odjazdy z przystanku na dziś: rozkład od razu, godziny na żywo po chwili i co 20 sekund. */
+class StanTablicy { var l by mutableStateOf<List<Board>?>(null); var brak by mutableStateOf(false); var teraz by mutableDoubleStateOf(0.0); var zywe by mutableStateOf(false) }
+@Composable
+fun tablica(m: Miasto, st: StopSel): StanTablicy { val t = remember(m, st) { StanTablicy() }
+    LaunchedEffect(m, st) { if (t.l == null) withContext(Dispatchers.IO) { runCatching { m.bo.around(st, m.clock.nowM() - 2, m.clock.nowM() + 1440) } }.let { t.teraz = m.clock.nowM(); if (it.isFailure) t.brak = true else if (!t.zywe) t.l = it.getOrNull() } }
+    CoCzas(20000, m, st) { val r = withContext(Dispatchers.IO) { runCatching { val sch = m.bo.around(st, m.clock.nowM() - 180, m.clock.nowM() + 1440); m.live.departures(st, sch).let { (it ?: sch) to (it != null) } } }; r.getOrNull()?.let { t.teraz = m.clock.nowM(); t.l = it.first; t.zywe = it.second; t.brak = false } ?: run { if (t.l == null) t.brak = true } }
+    CoCzas(5000, t) { t.teraz = m.clock.nowM() }
+    return t }
+/** odjazdy, których jeszcze nie było: pojazd widoczny na żywo znika dopiero po odjeździe */
+fun StanTablicy.nastepne(): List<Board> = l.orEmpty().filter { it.t >= Math.floor(teraz) - (if (it.live) .5 else 0.0) }
+
+@Composable
+fun WierszOdjazdu(b: Board, m: Miasto, teraz: Double, pas: Boolean, slupek: Boolean = true, data: Boolean = false, onClick: (() -> Unit)?) { val k = Zi.k; val c = BoardTime.text(b, teraz, m.kod)
+    Row(Modifier.fillMaxWidth().background(if (pas) k.stripe else k.bg).then(if (onClick != null) Modifier.dotyk(onClick = onClick) else Modifier).heightIn(min = 46.dp).padding(horizontal = 12.dp, vertical = 5.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Box(Modifier.width(40.dp), Alignment.CenterStart) { Znak(b.r, m.pal, 31.dp, stale = b.r.n.length <= 4) }; T(b.head, Modifier.weight(1f), 15.5.sp, max = 2); if (slupek) Slupek(b.pole, b.r.t == "rail")
+        T(c, Modifier.widthIn(min = 48.dp).then(if (c == ">>>") Modifier.semantics { contentDescription = "odjeżdża" } else Modifier), 15.5.sp, FontWeight.Medium, if (b.live) k.fg else k.fg.copy(alpha = .82f), align = TextAlign.End, max = 1) } }
+
+/** Kurs otwierany z tablicy: na mapie, z listą przystanków. */
+fun Stan.otworzKurs(b: Board) { b.run?.let { nav.idzW(Sekcja.MAPA, Ekran.Kurs(it, null)) } ?: nav.idz(Ekran.Linia(b.r.id)) }
+
+@Composable
+fun StronaPrzystanku(s: Stan, m: Miasto, st0: StopSel) {
+    var slup by rememberSaveable(st0) { mutableStateOf(st0.poles.joinToString("|")) }; val st = remember(slup) { st0.copy(poles = slup.split('|').filter { it.isNotEmpty() }) }; val poles = remember(m, st0) { m.bo.poles(st0) }; val k = Zi.k
+    var dz by rememberSaveable { mutableIntStateOf(0) }; var tylko by rememberSaveable { mutableStateOf("") }; val dzis = m.clock.today(); val kl = s.kluczPrzystanku(st0); val znany = remember(m, st0) { m.bo.stopsNamed(st0.name).any { m.bo.accepts(st0.copy(poles = emptyList()), it) } }
+    if (!znany) { Pusto("Nie znaleziono przystanku", st0.name); return }
+    val t = if (dz == 0) tablica(m, st) else null; val dzien by liczone(m, st, dz) { if (dz == 0) emptyList() else m.bo.day(st, dzis + dz, 0) }
+    val linie = liczone(m, st0) { m.bo.linesAt(st0.copy(poles = emptyList())).toHashSet().let { l -> m.sekcje.flatMap { it.lines }.distinct().filter { it in l } } }.value?.getOrNull().orEmpty()
+    val wsz = if (t != null) (if (s.przeszle) t.l else t.l?.let { t.nastepne() }) else dzien?.getOrNull(); val l = wsz?.filter { tylko.isEmpty() || it.r.id == tylko }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 14.dp, 16.dp, 28.dp)) {
+        item { Row(verticalAlignment = Alignment.CenterVertically) { Tytul(st0.name + (st0.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f)); Przycisk(if (s.lubi(kl)) "gwiazda1" else "gwiazda", if (s.lubi(kl)) "Usuń z ulubionych" else "Dodaj do ulubionych") { s.przelacz(kl) }; Przycisk("pinezka", "Pokaż na mapie") { s.mapaPrzystanku(st0) } }
+            Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(10.dp)) { val w0 = "Wszystkie słupki"; if (poles.size > 1) Lista(listOf(w0) + poles, if (st.poles.isEmpty()) w0 else st.poles.joinToString(", "), Modifier.weight(1f), "Słupek") { slup = if (it == w0) "" else it }
+                fun nazwa(i: Int) = when (i) { 0 -> "Dzisiaj"; 1 -> "Jutro"; else -> dayNameDm(dzis + i) }
+                Lista((0..13).map(::nazwa), nazwa(dz), Modifier.weight(1f), "Dzień") { x -> dz = (0..13).first { nazwa(it) == x } } }
+            FlowRow(Modifier.padding(vertical = 14.dp), Arrangement.spacedBy(6.dp), Arrangement.spacedBy(6.dp)) { linie.forEach { r -> Znak(r, m.pal, 34.dp, przygas = tylko.isNotEmpty() && tylko != r.id) { tylko = if (tylko == r.id) "" else r.id } } }
+            Box(Modifier.fillMaxWidth().background(k.boardHead).padding(14.dp, 12.dp)) { T(if (dz == 0) "Najbliższe odjazdy" else dayNameDm(dzis + dz), w = FontWeight.Medium, size = 15.5.sp) } }
+        when { l == null && (t?.brak == true || dzien?.isFailure == true) -> item { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { T("Brak odjazdów", Modifier.padding(14.dp, 20.dp), color = k.muted) }
+            else -> itemsIndexed(l) { i, b -> if (t != null) WierszOdjazdu(b, m, t.teraz, i % 2 == 1, st.poles.size != 1) { s.otworzKurs(b) } else WierszOdjazdu(b, m, -1e6, i % 2 == 1, st.poles.size != 1) { s.nav.idz(Ekran.Linia(b.r.id)) } } }
+        item { Zrodlo(linie.map { it.op }.distinct()) }
+    }
+}
+
+/** Tablica odjazdów z najbliższego albo wybranego przystanku. */
+@Composable
+fun Odjazdy(s: Stan, m: Miasto) { val c = LocalContext.current; val k = Zi.k
+    var wyb by remember(m.kod) { mutableStateOf(s.prefs.getString("odjazdy_${m.kod}", null)?.split('|')?.let { q -> StopSel(q[0], m.kod, town = q.getOrNull(1)?.ifEmpty { null }) }?.takeIf { it.name in m.bo.stopNames }) }; var szuka by remember { mutableStateOf(maZgode(c)) }; var blad by remember { mutableStateOf<String?>(null) }; var blisko by remember(m.kod) { mutableStateOf<List<Pair<StopSel, Int>>>(emptyList()) }; var inne by remember { mutableStateOf<String?>(null) }; var reczny by remember(m.kod) { mutableStateOf(false) }
+    val wybor = { x: StopSel, r: Boolean -> wyb = x; reczny = r; s.prefs.edit().putString("odjazdy_${m.kod}", x.name + "|" + (x.town ?: "")).apply() }
+    LaunchedEffect(s.wybranyDoOdjazdow) { s.wybranyDoOdjazdow?.let { wybor(it, true); szuka = false; blad = null; s.wybranyDoOdjazdow = null } }
+    val prosba = zgodaNaPolozenie { if (it) { if (wlaczoneGps(c)) { blad = null; reczny = false; szuka = true } else blad = "Włącz lokalizację w telefonie, aby znaleźć najbliższy przystanek." } else blad = "Bez dostępu do położenia przystanek można wyszukać ręcznie." }
+    val o = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    if (szuka) LaunchedEffect(m.kod) { val job = this; o.lifecycle.let { var p0: Polozenie? = null
+        kotlinx.coroutines.withTimeoutOrNull(if (wyb == null) 15000 else 60000) { polozenia(c).collect { p -> if (reczny) return@collect; val q = p0; if (q != null && distM(q.lat, q.lon, p.lat, p.lon) < 30) return@collect; p0 = p
+            val n = withContext(Dispatchers.IO) { m.search.near(p.lat, p.lon, 3000.0, 6) }; blisko = n; if (n.isNotEmpty()) { if (!reczny) wybor(n[0].first, false) } else if (p.dokl < 1500) { inne = withContext(Dispatchers.IO) { m.z.file("miasta.json")?.let { b -> Search.cityAt(b, p.lat, p.lon) }?.takeIf { it.second < 3000 && it.first != m.kod }?.first } } } }
+        if (blisko.isEmpty() && wyb == null) blad = "Nie znaleziono przystanku w pobliżu"; szuka = false } }
+    val st = wyb
+    Column(Modifier.fillMaxSize()) {
+        inne?.let { x -> Row(Modifier.fillMaxWidth().background(k.panel).padding(16.dp, 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T("Jesteś w: ${Cities.name(x)}. Zmienić miasto?", Modifier.weight(1f), 14.5.sp); PrzyciskT("Tak") { inne = null; s.wybierz(x); s.nav.wybierz(Sekcja.ODJAZDY) }; PrzyciskT("Nie", glowny = false) { inne = null } } }
+        if (st == null) { if (szuka) Column(Modifier.fillMaxWidth().padding(top = 96.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { Kolko(46.dp); T("Trwa wyszukiwanie najbliższego przystanku", w = FontWeight.Medium) }
+            else Pusto(blad ?: "Wybierz przystanek", if (blad != null) "Spróbuj wyszukać przystanek ręcznie" else null, if (blad != null) "uwaga" else "nav_dep") { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { PrzyciskT("Najbliższy") { prosba() }; PrzyciskT("Wyszukaj", glowny = false) { s.nav.okno = Ekran.Szukaj } } }; return@Column }
+        val t = tablica(m, st); val l = t.l?.let { t.nastepne() }
+        Row(Modifier.fillMaxWidth().padding(16.dp, 10.dp, 6.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Tytul(st.name, Modifier.weight(1f)); blisko.firstOrNull { it.first == st }?.let { T("${it.second} m", size = 13.5.sp, color = k.muted) }; val kl = s.kluczPrzystanku(st); Przycisk(if (s.lubi(kl)) "gwiazda1" else "gwiazda", if (s.lubi(kl)) "Usuń z ulubionych" else "Dodaj do ulubionych") { s.przelacz(kl) }; Przycisk("namierz", "Odjazdy z najbliższego przystanku", on = !reczny && blisko.isNotEmpty()) { prosba() } }
+        val inneP = (blisko.map { it.first } + s.lubianePrzystanki).distinct().filter { it != st }.take(8)
+        if (inneP.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(Modifier.padding(bottom = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(inneP.size) { i -> Box(Modifier.ramka(k.line).dotyk { wybor(inneP[i], true) }.padding(12.dp, 9.dp)) { T(inneP[i].name, size = 13.5.sp, max = 1) } } }
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 20.dp)) { when { l == null && t.brak -> item { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { Pusto("Brak odjazdów", ikona = "nav_dep") }; else -> itemsIndexed(l.take(60)) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0) { s.otworzKurs(b) } } } }
+    }
+}

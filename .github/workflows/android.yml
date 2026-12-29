@@ -1,0 +1,54 @@
+name: Aplikacja na Androida
+
+# Budowanie po każdej zmianie w android/. Wydanie (Releases) powstaje, gdy numer w android/wersja.properties jest większy niż ostatnio wydany i w ustawieniach
+# repozytorium są sekrety z kluczem podpisu (ZI_KLUCZ – plik .jks w base64, ZI_HASLO – hasło). Aplikacja w telefonach sprawdza releases/latest/download/wersja.json.
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aplikacja
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TZ: Europe/Warsaw
+      KLUCZ: ${{ secrets.ZI_KLUCZ }}
+      ZI_HASLO: ${{ secrets.ZI_HASLO }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: android
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.9' }
+      - name: Czy to nowe wydanie
+        id: w
+        run: |
+          kod=$(sed -n 's/^kod=//p' android/wersja.properties); nazwa=$(sed -n 's/^nazwa=//p' android/wersja.properties)
+          mam=$(curl -fsSL "https://github.com/${{ github.repository }}/releases/latest/download/wersja.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["kod"])' || echo 0)
+          echo "kod=$kod" >> "$GITHUB_OUTPUT"; echo "nazwa=$nazwa" >> "$GITHUB_OUTPUT"
+          if [ "$kod" -gt "$mam" ] && [ -n "$KLUCZ" ]; then echo "wydac=1" >> "$GITHUB_OUTPUT"; fi
+          echo "wersja $nazwa ($kod), ostatnio wydana: $mam"
+          if [ "$kod" -gt "$mam" ] && [ -z "$KLUCZ" ]; then echo "::warning::Nowa wersja czeka na wydanie: brak sekretów ZI_KLUCZ i ZI_HASLO w ustawieniach repozytorium"; fi
+      - name: Klucz podpisu
+        if: steps.w.outputs.wydac == '1'
+        run: |
+          printf '%s' "$KLUCZ" | base64 -d > "$RUNNER_TEMP/klucz.jks"; echo "ZI_PLIK=$RUNNER_TEMP/klucz.jks" >> "$GITHUB_ENV"
+      - name: Budowanie
+        run: cd android && gradle :app:lintRelease :app:assembleRelease --console=plain
+      - name: Wydanie
+        if: steps.w.outputs.wydac == '1'
+        run: python3 android/narzedzia/wydanie.py --opublikuj "${{ github.repository }}"
+      - name: Usuń klucz
+        if: always()
+        run: rm -f "$RUNNER_TEMP/klucz.jks"
