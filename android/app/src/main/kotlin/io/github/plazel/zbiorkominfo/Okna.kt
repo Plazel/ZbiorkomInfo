@@ -21,26 +21,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Wyszukiwarka linii i przystanków. */
-@Composable
-fun Szukaj(s: Stan, m: Miasto) { var q by remember { mutableStateOf(TextFieldValue("")) }; val fr = remember { FocusRequester() }; val tylko = s.nav.sekcja == Sekcja.ODJAZDY; val k = Zi.k
-    LaunchedEffect(Unit) { runCatching { fr.requestFocus() } }; val l by produceState<List<Hit>>(emptyList(), q.text, m) { value = withContext(Dispatchers.Default) { m.search.find(q.text, tylko) } }
-    val wybierz = { h: Hit -> val r = h.route; if (r != null) { if (s.nav.sekcja == Sekcja.MAPA) s.mapaLinii(listOf(r.id)) else s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(r.id)) } else { val st = StopSel(h.stop!!, m.kod, listOfNotNull(h.pole), h.town); when (s.nav.sekcja) { Sekcja.ODJAZDY -> { s.wybranyDoOdjazdow = st.copy(poles = emptyList()); s.nav.okno = null }; Sekcja.MAPA -> s.mapaPrzystanku(st); else -> s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(st)) } } }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) { Pole(q, { q = it }, if (tylko) "Wyszukaj przystanek" else "Wyszukaj linię lub przystanek", Modifier.padding(vertical = 14.dp), fr, { Ikona("szukaj", 18.dp, k.muted) }) { l.firstOrNull()?.let(wybierz) }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 20.dp)) { itemsIndexed(l) { i, h -> val r = h.route
-            Row(Modifier.fillMaxWidth().background(if (i % 2 == 0) k.stripe else k.bg).dotyk { wybierz(h) }.heightIn(min = 48.dp).padding(10.dp, 7.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                if (r != null) { Znak(r, m.pal, 32.dp); T(r.ends.joinToString(" – "), Modifier.weight(1f), max = 2) } else { Box(Modifier.width(32.dp), Alignment.Center) { Ikona("slupek", 18.dp, k.muted) }; T(h.stop!! + (h.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f)); h.pole?.let { Slupek(it) } } } }
-            if (q.text.isNotBlank() && l.isEmpty()) item { T("Brak wyników", Modifier.padding(vertical = 16.dp), color = k.muted) } } } }
-
 private val KRAJE = listOf("Polska" to listOf("gda", "sop", "gdy", "all", "wej", "waw", "krk", "wro", "poz", "ldz", "gzm", "lub", "byd", "ns", "km"), "Niemcy" to listOf("ber", "ham", "muc", "kol", "ffm", "ffo", "kie", "fl"), "Czechy" to listOf("prg", "brn", "ost"), "Słowacja" to listOf("bts"), "Holandia" to listOf("ams", "haa"), "Norwegia" to listOf("osl", "brg"))
 
+/** Lista miast: na cały ekran przy pierwszym uruchomieniu, potem w szufladzie ([bok]). */
 @Composable
-fun WyborMiasta(s: Stan) { val c = LocalContext.current; val k = Zi.k; var stan by remember { mutableStateOf<String?>(null) }; val z = rememberCoroutineScope()
+fun WyborMiasta(s: Stan, bok: Boolean = false) { val c = LocalContext.current; val k = Zi.k; var stan by remember { mutableStateOf<String?>(null) }; val z = rememberCoroutineScope()
     val znajdz = zgodaNaPolozenie { ok -> if (!ok) stan = "Bez dostępu do położenia wybierz miasto z listy." else if (!wlaczoneGps(c)) stan = "Lokalizacja w telefonie jest wyłączona." else { stan = ""; z.launch { val p = kotlinx.coroutines.withTimeoutOrNull(12000) { var o: Polozenie? = null; polozenia(c).collectUntil { o = it; it.dokl < 3000 }; o }
-        val w = p?.let { withContext(Dispatchers.IO) { s.baza.fresh("miasta.json", 7 * 86400000L)?.let { b -> runCatching { Search.cityAt(b, p.lat, p.lon) }.getOrNull() } } }; if (w != null && w.second < 8000) s.wybierz(w.first) else stan = if (p == null) "Nie udało się ustalić położenia." else "W pobliżu nie ma miasta z rozkładami." } } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 28.dp)) {
-        item { Row(verticalAlignment = Alignment.CenterVertically) { Tytul("Wybierz miasto", Modifier.weight(1f)); if (stan == "") Kolko(24.dp, Modifier.padding(end = 10.dp)) else Przycisk("namierz", "Miasto według położenia") { znajdz() } }; stan?.takeIf { it.isNotEmpty() }?.let { T(it, Modifier.padding(top = 6.dp), 14.sp, color = k.muted) } }
-        KRAJE.forEach { (n, l) -> item(n) { Podtytul(n, Modifier.padding(top = 18.dp, bottom = 4.dp)) }; items(l, { it }) { x -> val on = x == s.kod; Row(Modifier.fillMaxWidth().background(if (on) k.panel else k.bg).dotyk { s.wybierz(x) }.padding(10.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) { T(Cities.name(x), Modifier.weight(1f), 16.sp, if (on) FontWeight.Medium else FontWeight.Normal); if (on) Ikona("zaznacz", 17.dp) }; Kreska() } }
+        val w = p?.let { withContext(Dispatchers.IO) { s.baza.fresh("miasta.json", 7 * 86400000L)?.let { b -> runCatching { Search.cityAt(b, p.lat, p.lon) }.getOrNull() } } }; if (w != null && w.second < 8000) { s.szuflada.zamknij(); s.wybierz(w.first) } else stan = if (p == null) "Nie udało się ustalić położenia." else "W pobliżu nie ma miasta z rozkładami." } } }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, if (bok) 6.dp else 16.dp, 16.dp, 28.dp)) {
+        item { Row(verticalAlignment = Alignment.CenterVertically) { if (bok) T("Według położenia", Modifier.weight(1f), 15.5.sp) else Tytul("Wybierz miasto", Modifier.weight(1f)); if (stan == "") Kolko(24.dp, Modifier.padding(end = 10.dp)) else Przycisk("namierz", "Miasto według położenia") { znajdz() } }; stan?.takeIf { it.isNotEmpty() }?.let { T(it, Modifier.padding(top = 6.dp), 14.sp, color = k.muted) } }
+        KRAJE.forEach { (n, l) -> item(n) { Podtytul(n, Modifier.padding(top = 18.dp, bottom = 4.dp)) }; items(l, { it }) { x -> val on = x == s.kod; Row(Modifier.fillMaxWidth().background(if (on) k.panel else k.bg).dotyk { s.szuflada.zamknij(); s.wybierz(x) }.padding(10.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) { T(Cities.name(x), Modifier.weight(1f), 16.sp, if (on) FontWeight.Medium else FontWeight.Normal); if (on) Ikona("zaznacz", 17.dp) }; Kreska() } }
     } }
 suspend fun <V> kotlinx.coroutines.flow.Flow<V>.collectUntil(f: (V) -> Boolean) { try { collect { if (f(it)) throw Koniec() } } catch (e: Koniec) { } }
 private class Koniec : kotlinx.coroutines.CancellationException()

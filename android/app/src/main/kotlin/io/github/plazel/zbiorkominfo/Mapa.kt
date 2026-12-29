@@ -1,5 +1,6 @@
 package io.github.plazel.zbiorkominfo
 
+import androidx.activity.compose.BackHandler
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -77,8 +78,10 @@ class StanMapy { var linie by mutableStateOf<List<String>>(emptyList()); var prz
 val Stan.mapa: StanMapy get() = MAPY.getOrPut(this) { StanMapy() }
 private val MAPY = java.util.WeakHashMap<Stan, StanMapy>()
 
-fun Stan.mapaLinii(ids: List<String>, przystanek: String? = null) { mapa.linie = ids; mapa.przystanek = null; mapa.doPrzystanku = null; mapa.caly = false; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
-fun Stan.mapaPrzystanku(st: StopSel) { mapa.przystanek = st.copy(poles = emptyList()); mapa.linie = emptyList(); mapa.doPrzystanku = st; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
+/** mapa należy do wybranego miasta: po zmianie miasta zaczyna się od nowa (także przed pierwszym otwarciem – prośba o pokazanie linii nie może przepaść) */
+fun Stan.mapaMiasta() { val sm = mapa; if (sm.miasto != kod) { sm.miasto = kod; sm.linie = emptyList(); sm.przystanek = null; sm.doPrzystanku = null; sm.kamera = null } }
+fun Stan.mapaLinii(ids: List<String>, przystanek: String? = null) { mapaMiasta(); mapa.linie = ids; mapa.przystanek = null; mapa.doPrzystanku = null; mapa.caly = false; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
+fun Stan.mapaPrzystanku(st: StopSel) { mapaMiasta(); mapa.przystanek = st.copy(poles = emptyList()); mapa.linie = emptyList(); mapa.doPrzystanku = st; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
 
 val KOL = mapOf<String, Long>("T" to 0xFFD71920, "A" to 0xFF2F63AD, "R" to 0xFF1D8A3E, "M" to 0xFF1565C0, "F" to 0xFF0277BD)
 val IKONA = mapOf("T" to "tram", "A" to "bus", "R" to "rail", "M" to "metro", "F" to "ferry")
@@ -100,6 +103,7 @@ class Obrazki(private val c: android.content.Context, private val d: Float) {
 
 /** Uchwyt mapy: styl, źródła i warstwy; wszystkie zmiany treści przechodzą tędy. */
 class MapaZi(val view: MapView, val map: MapLibreMap, val style: Style, val ob: Obrazki, dark: Boolean) {
+    /** ostatnio narysowane położenia pojazdów */ val polozenia = HashMap<String, DoubleArray>()
     private val src = HashMap<String, GeoJsonSource>(); private val obr = HashSet<String>()
     fun set(n: String, l: List<Feature>) { src[n]?.setGeoJson(if (l.isEmpty()) PUSTE else FeatureCollection.fromFeatures(l)) }
     fun obrazek(n: String, f: () -> Bitmap) { if (obr.add(n)) style.addImage(n, f()) }
@@ -133,7 +137,7 @@ class MapaZi(val view: MapView, val map: MapLibreMap, val style: Style, val ob: 
 @Composable
 fun WidokMapy(modifier: Modifier, start: CameraPosition?, gotowa: (MapaZi?) -> Unit) { val c = LocalContext.current; val dark = Zi.k.dark; val o = LocalLifecycleOwner.current
     if (LocalInspectionMode.current || BEZ_MAPY) { Spacer(modifier.background(if (dark) Color(0xFF1A1E23) else Color(0xFFE9ECEF))); return }
-    key(dark) { val view = remember { MapLibre.getInstance(c); MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(false).attributionEnabled(false).logoEnabled(false).compassGravity(Gravity.TOP or Gravity.START).foregroundLoadColor(if (dark) 0xFF1A1E23.toInt() else 0xFFF2F3F0.toInt()).apply { start?.let { camera(it) } }).apply { onCreate(null) } }
+    key(dark) { val view = remember { MapLibre.getInstance(c); MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(false).attributionEnabled(false).logoEnabled(false).compassGravity(Gravity.TOP or Gravity.START).foregroundLoadColor(if (dark) 0xFF1A1E23.toInt() else 0xFFF2F3F0.toInt()).apply { start?.let { camera(it) } }).apply { onCreate(null); przesuwanie() } }
         DisposableEffect(o) { val ob = LifecycleEventObserver { _, e -> when (e) { Lifecycle.Event.ON_START -> view.onStart(); Lifecycle.Event.ON_RESUME -> view.onResume(); Lifecycle.Event.ON_PAUSE -> view.onPause(); Lifecycle.Event.ON_STOP -> view.onStop(); else -> {} } }; o.lifecycle.addObserver(ob)
             onDispose { o.lifecycle.removeObserver(ob); gotowa(null); view.onPause(); view.onStop(); view.onDestroy() } }
         val dn = LocalDensity.current.density
@@ -141,6 +145,9 @@ fun WidokMapy(modifier: Modifier, start: CameraPosition?, gotowa: (MapaZi?) -> U
             m.setStyle(Style.Builder().fromJson(c.assets.open(if (dark) "mapa_ciemna.json" else "mapa_jasna.json").bufferedReader().use { it.readText() }.replace("https://tiles.openfreemap.org", BuildConfig.KAFELKI))) { s -> gotowa(MapaZi(view, m, s, Obrazki(c, dn), dark)) } } }
         AndroidView({ view }, modifier) } }
 var BEZ_MAPY = false
+/** przeciąganie po mapie należy do mapy – bez tego ruch w bok wysuwałby szufladę */
+@android.annotation.SuppressLint("ClickableViewAccessibility")
+private fun MapView.przesuwanie() = setOnTouchListener { v, e -> if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) v.parent?.requestDisallowInterceptTouchEvent(true); false }
 
 /** Źródła mapy pod szarym „i” w prawym dolnym rogu. */
 @Composable
@@ -152,22 +159,26 @@ fun BoxScope.ZrodlaMapy(dol: androidx.compose.ui.unit.Dp, dodatek: String? = nul
 private fun kolorOp(d: Int?): Int = (when { d == null -> 0xFF8A9099; d > 1200 -> 0xFF111111; d > 600 -> 0xFF9B1C1C; d > 300 -> 0xFFEF4444; d > -60 -> 0xFF2E9E44; else -> 0xFF4FC3F7 }).toInt()
 
 @Composable
-fun Mapa(s: Stan) { val m = s.miasto; if (m == null) { if (s.brak) Pusto("Brak połączenia z internetem", ikona = "uwaga") else Wczytywanie(); return }
-    val sm = s.mapa; if (sm.miasto != m.kod) { sm.miasto = m.kod; sm.linie = emptyList(); sm.przystanek = null; sm.kamera = null }
-    val kurs = s.nav.ekran as? Ekran.Kurs; val c = LocalContext.current; val k = Zi.k; var mz by remember { mutableStateOf<MapaZi?>(null) }; val ge by produceState<MapData?>(null, m) { value = withContext(Dispatchers.IO) { m.mapa } }
+fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { if (s.brak) Pusto("Brak połączenia z internetem", ikona = "uwaga") else Wczytywanie(); return }
+    val sm = s.mapa; s.mapaMiasta()
+    val kurs = s.nav.kurs; val c = LocalContext.current; val k = Zi.k; var mz by remember { mutableStateOf<MapaZi?>(null) }; val ge by produceState<MapData?>(null, m) { value = withContext(Dispatchers.IO) { m.mapa } }
     val dn = LocalDensity.current
-    BoxWithConstraints(Modifier.fillMaxSize()) { val h = maxHeight; var panelH by remember { mutableStateOf(56.dp) }
-        val srodek = remember(m) { m.srodek() }
+    val gora = WindowInsets.statusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding(); BackHandler(widac && kurs == null && sm.przystanek != null && !s.nav.zTresci) { sm.przystanek = null }
+    BoxWithConstraints(Modifier.fillMaxSize()) { val h = maxHeight - gora; var panelH by remember { mutableStateOf(56.dp) }
+        val srodek = m.srodek
         WidokMapy(Modifier.fillMaxSize(), sm.kamera ?: CameraPosition.Builder().target(LatLng(srodek[0], srodek[1])).zoom(11.2).build()) { mz = it }
         if (kurs != null) DaneKursu(m, kurs); val z = mz
         if (z != null) { DisposableEffect(z) { val l = MapLibreMap.OnCameraIdleListener { sm.kamera = z.map.cameraPosition }; z.map.addOnCameraIdleListener(l); onDispose { sm.kamera = runCatching { z.map.cameraPosition }.getOrNull() ?: sm.kamera; z.map.removeOnCameraIdleListener(l) } }
             Tresc(s, m, z, ge, kurs, with(dn) { panelH.roundToPx() }) }
+        if (z != null) LaunchedEffect(z, gora) { with(dn) { val g = 12.dp.roundToPx(); z.map.uiSettings.setCompassMargins(g, g + gora.roundToPx(), 0, 0) } }
+        // pod zegarem i ikonami systemu mapa przygaszona, żeby były czytelne
+        Spacer(Modifier.fillMaxWidth().height(gora).background(k.bg.copy(alpha = .72f)))
         // przyciski
         val zgoda = zgodaNaPolozenie { if (it && z != null) z.moje(c, true) }; 
         if (z != null) LaunchedEffect(z) { if (maZgode(c)) z.moje(c, false) }
-        if (kurs == null) Column(Modifier.align(Alignment.TopEnd).padding(10.dp).background(k.bg).ramka(k.line)) {
+        if (kurs == null) Column(Modifier.align(Alignment.TopEnd).padding(top = gora).padding(10.dp).background(k.bg).ramka(k.line)) {
             if (m.live.vehiclesAny) Przycisk("bus", "Pojazdy", on = s.pojazdy) { s.pojazdy = !s.pojazdy }
-            Przycisk("calosc", "Pokaż całość") { z?.let { q -> val p = if (sm.linie.isNotEmpty() && ge != null) sm.linie.flatMap { id -> ge!!.lines[id]?.shapes.orEmpty().flatMap { g -> List(g.size) { LatLng(g.lat(it), g.lon(it)) } } } else m.zasieg(); q.pokaz(p, with(dn) { panelH.roundToPx() }) } }
+            Przycisk("calosc", "Pokaż całość") { z?.let { q -> val p = if (sm.linie.isNotEmpty() && ge != null) sm.linie.flatMap { id -> ge!!.lines[id]?.shapes.orEmpty().flatMap { g -> List(g.size) { LatLng(g.lat(it), g.lon(it)) } } } else m.zasieg; q.pokaz(p, with(dn) { panelH.roundToPx() }, gora = with(dn) { gora.roundToPx() }) } }
             Przycisk("namierz", "Moje położenie", on = false) { zgoda() } }
         ZrodlaMapy(panelH, if (s.pojazdy && !m.live.vehiclesLive || kurs?.veh?.est == true) "Położenia pojazdów są szacowane na podstawie rozkładu jazdy." else if (s.pojazdy) "Położenia pojazdów: ${zrodloPojazdow(m.kod)}" else null)
         when { kurs != null -> PanelKursu(s, m, kurs, h) { panelH = it }; sm.przystanek != null -> PanelPrzystanku(s, m, sm.przystanek!!, h) { panelH = it }; else -> PanelLinii(s, m, h) { panelH = it } }
@@ -176,10 +187,10 @@ fun Mapa(s: Stan) { val m = s.miasto; if (m == null) { if (s.brak) Pusto("Brak p
 private fun zrodloPojazdow(c: String) = when (c) { in TRI_CITIES -> "ZTM Gdańsk (ckan.multimediagdansk.pl), zbiorkom.live"; in Feeds.ZB -> "zbiorkom.live"; else -> "otwarte dane przewoźnika" }
 
 /** środek miasta: mediana położeń przystanków miejskich */
-fun Miasto.zasieg(): List<LatLng> { val a = if (kod == "all") setOf("gda", "sop", "gdy") else setOf(kod); val l = ix.stops.values.filter { it.area in a && it.lat != 0.0 }; if (l.isEmpty()) return emptyList(); val la = l.map { it.lat }.sorted(); val lo = l.map { it.lon }.sorted(); 
+fun Miasto.liczZasieg(): List<LatLng> { val a = if (kod == "all") setOf("gda", "sop", "gdy") else setOf(kod); val l = ix.stops.values.filter { it.area in a && it.lat != 0.0 }; if (l.isEmpty()) return emptyList(); val la = l.map { it.lat }.sorted(); val lo = l.map { it.lon }.sorted(); 
     fun q(x: List<Double>, p: Double) = x[((x.size - 1) * p).toInt()]
     return listOf(LatLng(q(la, .04), q(lo, .04)), LatLng(q(la, .96), q(lo, .96))) }
-fun Miasto.srodek(): DoubleArray { val a = if (kod == "all") setOf("gda", "sop", "gdy") else setOf(kod); val l = ix.stops.values.filter { it.area in a && it.lat != 0.0 }.ifEmpty { ix.stops.values.filter { it.lat != 0.0 } }; val la = l.map { it.lat }.sorted(); val lo = l.map { it.lon }.sorted(); return doubleArrayOf(la[la.size / 2], lo[lo.size / 2]) }
+fun Miasto.liczSrodek(): DoubleArray { val a = if (kod == "all") setOf("gda", "sop", "gdy") else setOf(kod); val l = ix.stops.values.filter { it.area in a && it.lat != 0.0 }.ifEmpty { ix.stops.values.filter { it.lat != 0.0 } }; val la = l.map { it.lat }.sorted(); val lo = l.map { it.lon }.sorted(); return doubleArrayOf(la[la.size / 2], lo[lo.size / 2]) }
 
 @android.annotation.SuppressLint("MissingPermission")
 private fun MapaZi.moje(c: android.content.Context, dojedz: Boolean) { runCatching { val l = map.locationComponent; if (!l.isLocationComponentActivated) l.activateLocationComponent(LocationComponentActivationOptions.builder(c, style).useDefaultLocationEngine(true).build()); l.isLocationComponentEnabled = true; l.renderMode = RenderMode.COMPASS
@@ -219,8 +230,15 @@ fun Miasto.slupki(p: StopSel): Set<String> = bo.stopsNamed(p.name).filter { bo.a
 private fun Miasto.przystankiMapy(ge: MapData?): List<Feature> { val o = mapOf("R" to 1, "M" to 0, "T" to 2, "F" to 3, "A" to 4); val w = HashMap<String, String>(); ix.routes.forEach { r -> if (inCity(r, kod)) { val k = rodzaj(r); ge?.lines?.get(r.id)?.stopIds?.forEach { id -> val x = w[id]; if (x == null || o.getValue(k) < o.getValue(x)) w[id] = k } } }
     return w.entries.sortedByDescending { o[it.value] }.mapNotNull { (id, k) -> ix.stops[id]?.takeIf { it.lat != 0.0 }?.let { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.name, "id" to id, "k" to k, "c" to "#%06x".format(KOL.getValue(k) and 0xFFFFFF))) } } }
 
-private fun MapaZi.pojazdy(l: List<Triple<Vehicle, Route?, Int>>, m: Miasto, op: Boolean) = set("poj", l.map { (v, r, kol0) -> val kol = if (op) kolorOp(v.delay) else kol0; val okr = r != null && okragly(r) || r?.t == "rail"; val n = r?.n ?: v.line; val i = "p$n|$kol|$okr"; obrazek(i) { ob.pojazd(n, kol, if (r != null && !op && (r.f || r.t == "rail")) kolorHex(m.pal.text(r)).toArgb() else -1, okr, v.est) }; val a = "a$kol"; obrazek(a) { ob.strzalka(kol) }
-    val p = props("v" to v.id, "i" to i, "a" to a); v.bearing?.let { p.addProperty("b", it) }; Feature.fromGeometry(point(v.lat, v.lon), p) })
+/** Pojazdy na mapie. Między kolejnymi położeniami suną, zamiast przeskakiwać: w każdej klatce zmienia się tylko punkt, bez rysowania symboli od nowa. */
+private suspend fun MapaZi.pojazdy(l: List<Triple<Vehicle, Route?, Int>>, m: Miasto, op: Boolean) { val opisy = l.map { (v, r, kol0) -> val kol = if (op) kolorOp(v.delay) else kol0; val okr = r != null && okragly(r) || r?.t == "rail"; val n = r?.n ?: v.line; val i = "p$n|$kol|$okr"; obrazek(i) { ob.pojazd(n, kol, if (r != null && !op && (r.f || r.t == "rail")) kolorHex(m.pal.text(r)).toArgb() else -1, okr, v.est) }; val a = "a$kol"; obrazek(a) { ob.strzalka(kol) }
+        props("v" to v.id, "i" to i, "a" to a).also { p -> v.bearing?.let { p.addProperty("b", it) } } }
+    val od = l.map { (v) -> polozenia[v.id]?.takeIf { LatLng(it[0], it[1]).distanceTo(LatLng(v.lat, v.lon)) in 3.0..1500.0 } }; val gdzie = l.map { (v) -> doubleArrayOf(v.lat, v.lon) }; polozenia.clear(); l.forEachIndexed { i, (v) -> polozenia[v.id] = od[i]?.copyOf() ?: gdzie[i] }
+    fun rysuj() = set("poj", l.mapIndexed { i, (v) -> val q = polozenia[v.id]!!; Feature.fromGeometry(point(q[0], q[1]), opisy[i]) })
+    val ruch = od.count { it != null }; val skala = kotlin.coroutines.coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor ?: 1f
+    if (ruch > 0 && skala > 0f) { val t0 = withFrameNanos { it }; val krok = if (ruch > 120) 66_000_000L else if (ruch > 30) 32_000_000L else 0L; var ost = 0L; var f = 0f
+        while (f < 1f) { val t = withFrameNanos { it }; f = ((t - t0) / 1.1e9f).coerceAtMost(1f); if (t - ost < krok && f < 1f) continue; ost = t; val e = f * f * (3 - 2 * f); l.forEachIndexed { i, (v) -> od[i]?.let { o -> val q = polozenia[v.id]!!; q[0] = o[0] + (gdzie[i][0] - o[0]) * e; q[1] = o[1] + (gdzie[i][1] - o[1]) * e } }; rysuj() } }
+    else { l.forEachIndexed { i, (v) -> polozenia[v.id] = gdzie[i] }; rysuj() } }
 
 /** Śledzony kurs: przebieg, przystanki i pojazd; mapa jedzie razem z nim, dopóki nikt jej nie przesunie. */
 class StanKursu { var run by mutableStateOf<Run?>(null); var t by mutableStateOf<Live.Track?>(null); var brak by mutableStateOf(false); var sledz by mutableStateOf(true); var veh by mutableStateOf<Vehicle?>(null) }

@@ -43,11 +43,14 @@ class Zrzuty {
             "polaczenia" -> { s.nav.wybierz(Sekcja.POLACZENIA); czekaj(300); s.pol.miejsce(0, m.miejscePrzystanku(r.sn[1])); s.pol.miejsce(1, m.miejscePrzystanku(r.sn[r.sn.size - 2])); s.szukajPolaczen(m); val t0 = System.currentTimeMillis(); do czekaj(200) while (s.pol.trwa && System.currentTimeMillis() - t0 < 40000) }
             "aktualnosci" -> s.nav.wybierz(Sekcja.AKTUALNOSCI)
             "mapa" -> s.nav.wybierz(Sekcja.MAPA)
+            "mapalinia" -> s.mapaLinii(listOf(r.id))
             "mapastop" -> s.mapaPrzystanku(st)
             "kurs" -> m.bo.around(st, m.clock.nowM(), m.clock.nowM() + 600).firstOrNull()?.let { s.otworzKurs(it) }
             "miasta" -> s.nav.okno = Ekran.Miasta
             "ustawienia" -> s.nav.okno = Ekran.Ustawienia
-            "szukaj" -> s.nav.okno = Ekran.Szukaj
+            "szukaj" -> { s.szuflada.szukaj(); s.szuflada.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
+            "menu" -> s.szuflada.otwarta = true
+            "menumiasta" -> { s.szuflada.otwarta = true; s.szuflada.miasta = true }
         }; zdj(e) }
     }
 }

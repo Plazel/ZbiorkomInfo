@@ -44,7 +44,7 @@ private fun dlugosc(m: Int) = if (m < 60) "$m min" else "${m / 60} godz." + (if 
 fun liczba(n: Int, a: String, b: String, c: String) = "$n " + if (n == 1) a else if (n % 10 in 2..4 && n % 100 !in 12..14) b else c
 
 /** Adresy z OpenStreetMap (Nominatim) – tylko na żądanie, bez podpowiadania w trakcie pisania. */
-private suspend fun adresy(m: Miasto, q: String): List<Place>? = withContext(Dispatchers.IO) { val z = m.zasieg(); if (z.size < 2) return@withContext null; val e = java.net.URLEncoder.encode(q, "UTF-8"); val vb = listOf(z[0].longitude - .1, z[1].latitude + .07, z[1].longitude + .1, z[0].latitude - .07).joinToString(",") { "%.4f".format(java.util.Locale.US, it) }
+private suspend fun adresy(m: Miasto, q: String): List<Place>? = withContext(Dispatchers.IO) { val z = m.zasieg; if (z.size < 2) return@withContext null; val e = java.net.URLEncoder.encode(q, "UTF-8"); val vb = listOf(z[0].longitude - .1, z[1].latitude + .07, z[1].longitude + .1, z[0].latitude - .07).joinToString(",") { "%.4f".format(java.util.Locale.US, it) }
     val r = Http.get("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&accept-language=pl&bounded=1&viewbox=$vb&q=$e", 7000)?.takeIf { it.ok } ?: return@withContext null
     runCatching { com.google.gson.JsonParser.parseString(String(r.body)).asJsonArray.map { it.asJsonObject }.map { o -> val a = o.getAsJsonObject("address")
         fun g(vararg k: String) = k.firstNotNullOfOrNull { a?.get(it)?.asString }
@@ -126,7 +126,7 @@ private fun Kroki(s: Stan, m: Miasto, j: Journey) { val k = Zi.k; val p = s.pol;
 
 /** Mapa planera: punkty A i B, wybrane połączenie; dotknięcie wybiera miejsce. */
 @Composable
-private fun BoxScope.MapaPolaczen(s: Stan, m: Miasto) { val p = s.pol; var mz by remember { mutableStateOf<MapaZi?>(null) }; val z = rememberCoroutineScope(); val c0 = remember(m) { m.srodek() }; val c = LocalContext.current
+private fun BoxScope.MapaPolaczen(s: Stan, m: Miasto) { val p = s.pol; var mz by remember { mutableStateOf<MapaZi?>(null) }; val z = rememberCoroutineScope(); val c0 = m.srodek; val c = LocalContext.current
     WidokMapy(Modifier.fillMaxSize(), p.kamera ?: CameraPosition.Builder().target(LatLng(c0[0], c0[1])).zoom(10.3).build()) { mz = it }; val q = mz
     if (q != null) { val j = p.wynik?.journeys?.getOrNull(p.on)
         LaunchedEffect(q, p.a, p.b) { q.set("punkty", listOfNotNull(p.a?.let { Feature.fromGeometry(point(it.lat, it.lon), props("t" to "A", "c" to "#1d8a3e", "r" to 10)) }, p.b?.let { Feature.fromGeometry(point(it.lat, it.lon), props("t" to "B", "c" to "#d71920", "r" to 10)) })); if (j == null) listOfNotNull(p.a, p.b).takeIf { it.isNotEmpty() }?.let { l -> q.pokaz(l.map { LatLng(it.lat, it.lon) }, maxZ = 14.0) } }
