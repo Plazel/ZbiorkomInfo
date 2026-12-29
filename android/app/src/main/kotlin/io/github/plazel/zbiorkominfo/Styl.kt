@@ -54,7 +54,7 @@ import androidx.compose.ui.window.Popup
 
 /** Kolory strony ZbiorkomInfo (jasny i ciemny motyw). */
 @Immutable
-class Kolory(
+data class Kolory(
     val dark: Boolean, val bg: Color, val fg: Color, val muted: Color, val line: Color, val panel: Color, val stripe: Color, val grey: Color, val night: Color, val head: Color, val headFg: Color,
     val mark: Color, val now: Color, val tw1: Color, val tw2: Color, val alert: Color, val alertBg: Color, val boardHead: Color, val accent: Color = Color(0xFFD71920), val rail: Color = Color(0xFF141414), val railOn: Color = Color(0xFF2A2A2A), val railFg: Color = Color(0xFFB9BEC5),
 )
@@ -69,7 +69,7 @@ val RobotoWaski = FontFamily(Font(R.font.roboto_condensed_400, FontWeight.Normal
 object Zi { val k: Kolory @Composable get() = LocalKolory.current }
 
 @Composable
-fun Styl(dark: Boolean, content: @Composable () -> Unit) = CompositionLocalProvider(LocalKolory provides if (dark) CIEMNE else JASNE, content = content)
+fun Styl(dark: Boolean, akcent: Color? = null, content: @Composable () -> Unit) = CompositionLocalProvider(LocalKolory provides remember(dark, akcent) { (if (dark) CIEMNE else JASNE).let { if (akcent != null) it.copy(accent = akcent) else it } }, content = content)
 
 /** Tekst w kroju strony. */
 @Composable

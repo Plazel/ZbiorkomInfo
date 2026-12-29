@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import kotlinx.coroutines.launch
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.plazel.zbiorkominfo.core.*
 import org.junit.Rule
@@ -28,14 +30,21 @@ class Zrzuty {
     @Test fun ekrany() {
         val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers(p("okno", "w390dp-h844dp-xhdpi")); BEZ_MAPY = true; Feeds.RELAY = false
         val app = androidx.compose.ui.platform.LocalContext.let { org.robolectric.RuntimeEnvironment.getApplication()!! }; val kod = p("miasto", "gda"); app.getSharedPreferences("zi", 0).edit().putString("miasto", kod).putString("motyw", p("motyw", "jasny")).commit()
-        val s = Stan(app, Baza(File(p("dane", "/tmp/zi-dane")), "http://localhost:8765/data/")); val m0 = System.currentTimeMillis(); val ek = p("ekrany", "lista,linia,przystanek,stop,odjazdy,polaczenia,aktualnosci,mapa,miasta,ustawienia,szukaj").split(',')
-        c.setContent { Styl(s.motyw == "ciemny") { Box(Modifier.fillMaxSize().background(Zi.k.bg)) { Powloka(s) } } }
+        val s = Stan(app, Baza(File(p("dane", "/tmp/zi-dane")), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); val m0 = System.currentTimeMillis(); val ek = p("ekrany", "home,lista,linia,przystanek,stop,odjazdy,polaczenia,aktualnosci,mapa,miasta,ustawienia,szukaj").split(',')
+        c.setContent { Styl(s.motyw == "ciemny", s.konta.akcent) { Box(Modifier.fillMaxSize().background(Zi.k.bg)) { Skala { Powloka(s) } } } }
         fun czekaj(ms: Long = 1500) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(25) } }
         c.mainClock.autoAdvance = false; while (s.miasto == null && System.currentTimeMillis() - m0 < 30000) czekaj(100); val m = s.miasto ?: error("miasto nie wczytane"); czekaj(1000)
         fun zdj(n: String) { czekaj(); c.onRoot().captureRoboImage(File(kat, "$n.png").path) }
         val r = m.poNumerze(p("linia", "3")) ?: m.ix.routes.first(); val pn = p("nazwa", r.sn[r.sn.size / 2]); val st = StopSel(pn, kod)
         ek.forEach { e -> s.nav.odNowa(); s.nav.okno = null; when (e) {
-            "lista" -> {}
+            "lista" -> s.nav.wybierz(Sekcja.ROZKLADY)
+            "home" -> s.okolica(m, pn)
+            "homebrak" -> { s.okolica.l = null; s.okolica.p = null; s.okolica.blad = "Nie udało się ustalić położenia" }
+            "homeszuka" -> { s.okolica.l = null; s.okolica.p = null; s.okolica.blad = null }
+            "homeulub" -> { s.okolica(m, pn); val d = m.z.line(r).dirs[0]; listOf(0, d.pats[0].size / 2).forEach { i -> val u = Ulubiony(r.id, 0, d.pats[0][i], m.tt.name(d, d.pats[0][i])); if (!s.lubi(u)) s.przelacz(u) }; if (!s.lubi(st)) s.przelacz(st) }
+            "logowanie" -> s.konta.okno = true
+            "haslo" -> kotlinx.coroutines.runBlocking { val q = proba(); s.konta.zaloguj(q("login"), q("tymczasowe")) }.also { czekaj(300) }
+            "konto" -> { if (s.konta.konto?.role?.size != 4) { val q = proba(); s.konta.wyloguj(); s.zakres.launch { s.konta.zaloguj(q("szef"), q("szefH")) }; czekaj(2500) }; s.szuflada.otwarta = true; czekaj(500); c.onNode(androidx.compose.ui.test.hasText("Administrator")).performClick() }
             "linia" -> s.nav.idz(Ekran.Linia(r.id))
             "przystanek" -> s.nav.idz(Ekran.Rozklad(r.id, 0, m.tt.let { val d = m.z.line(r)!!.dirs[0]; d.pats[0][d.pats[0].size / 2] }))
             "stop" -> s.nav.idz(Ekran.Przystanek(st))
@@ -51,6 +60,13 @@ class Zrzuty {
             "szukaj" -> { s.szuflada.szukaj(); s.szuflada.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
             "menu" -> s.szuflada.otwarta = true
             "menumiasta" -> { s.szuflada.otwarta = true; s.szuflada.miasta = true }
-        }; zdj(e) }
+        }; zdj(e); s.szuflada.zamknij(); s.konta.okno = false; if (e == "haslo") s.konta.wyloguj() }
     }
 }
+
+/** konta tylko z lokalnego serwera (node t/android/konta.mjs), nigdy z prawdziwego */
+val SERWER_KONT = System.getProperty("zi.konta") ?: "http://127.0.0.1:8771/"
+fun kontaTestowe(s: Stan, adres: String = SERWER_KONT) = Konta(s, SerwerKont(adres), object : Sejf { override fun zamknij(t: String) = t.reversed(); override fun otworz(t: String) = t.reversed() })
+fun proba(): (String) -> String = com.google.gson.JsonParser.parseString(java.net.URL(SERWER_KONT + "_proba").readText()).asJsonObject.let { o -> { k -> o[k].asString } }
+/** położenie 90 m od przystanku */
+fun Stan.okolica(m: Miasto, n: String) { org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION); val x = m.bo.stopsNamed(n).first { it.lat != 0.0 }; okolica.dla(m.kod); kotlinx.coroutines.runBlocking { okolica.ustaw(m, Polozenie(x.lat + .0007, x.lon + .0006, 18f, System.currentTimeMillis())) } }

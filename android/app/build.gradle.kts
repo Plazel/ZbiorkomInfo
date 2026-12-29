@@ -24,6 +24,8 @@ android {
         ndk { abiFilters += (providers.gradleProperty("abi").orNull ?: "arm64-v8a,armeabi-v7a").split(',') }
         // adres sprawdzania aktualizacji (w testach podmieniany)
         buildConfigField("String", "AKTUALIZACJE", "\"" + (providers.gradleProperty("adresAktualizacji").orNull ?: "https://github.com/Plazel/ZbiorkomInfo/releases/latest/download/") + "\"")
+        // -PadresKont: serwer kont do testów (t/android/konta.mjs)
+        buildConfigField("String", "KONTA", "\"" + (providers.gradleProperty("adresKont").orNull ?: "") + "\"")
         buildConfigField("String", "KAFELKI", "\"" + (providers.gradleProperty("adresKafelkow").orNull ?: "https://tiles.openfreemap.org") + "\"")
         // -PbezPosrednika: dane na żywo tylko wprost od przewoźników (testy na emulatorze)
         buildConfigField("boolean", "POSREDNIK", (providers.gradleProperty("bezPosrednika").orNull == null).toString())
@@ -51,7 +53,7 @@ android {
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     lint { abortOnError = true; checkReleaseBuilds = false; disable += setOf("MissingTranslation", "IconLauncherShape"); error += "NewApi" }
     testOptions { unitTests { isIncludeAndroidResources = true; isReturnDefaultValues = true
-        all { t -> t.maxHeapSize = "3g"; t.systemProperty("robolectric.pixelCopyRenderMode", "hardware"); t.systemProperty("roborazzi.test.record", "true"); listOf("zrzuty", "ekrany", "motyw", "miasto", "okno", "linia", "nazwa", "dane").forEach { k -> providers.gradleProperty(k).orNull?.let { t.systemProperty("zi.$k", it) } }
+        all { t -> t.maxHeapSize = "3g"; t.systemProperty("robolectric.pixelCopyRenderMode", "hardware"); t.systemProperty("roborazzi.test.record", "true"); listOf("zrzuty", "ekrany", "motyw", "miasto", "okno", "linia", "nazwa", "dane", "konta").forEach { k -> providers.gradleProperty(k).orNull?.let { t.systemProperty("zi.$k", it) } }
             listOf("https.proxyHost", "https.proxyPort", "javax.net.ssl.trustStore", "javax.net.ssl.trustStorePassword").forEach { k -> System.getProperty(k)?.let { t.systemProperty(k, it) } } } } }
 }
 
