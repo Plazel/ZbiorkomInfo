@@ -86,7 +86,7 @@ private fun Sekcje(s: Stan) { val nav = s.nav; val holder = rememberSaveableStat
 @Composable
 private fun Tresc(s: Stan, okno: Ekran?, sek: Sekcja, e: Ekran?) {
     if (okno == Ekran.Miasta || s.kod == null) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno == Ekran.Ustawienia) { Ustawienia(s); return }
-    val m = s.miasto; if (m == null) { if (s.brak) Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie") { s.kod?.let { s.wczytaj(it) } } } else Wczytywanie(); return }
+    val m = s.miasto; if (m == null) { if (s.brak) { val ponow = { s.kod?.let { s.wczytaj(it) }; Unit }; PoPowrocieSieci(ponow); Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie", onClick = ponow) } } else Wczytywanie(); return }
     when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Kurs -> {}
         else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.MAPA -> {} } }
 }

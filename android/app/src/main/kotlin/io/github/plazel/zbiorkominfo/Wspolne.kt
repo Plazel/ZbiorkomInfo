@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,10 +54,20 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
 
 /** Działanie powtarzane co jakiś czas – tylko, gdy aplikacja jest na ekranie. */
 @Composable
 fun CoCzas(ms: Long, vararg klucze: Any?, f: suspend () -> Unit) { val o = LocalLifecycleOwner.current; LaunchedEffect(*klucze) { o.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { f(); delay(ms) } } } }
+
+/** Ponawia wczytanie, gdy telefon odzyska połączenie z internetem (tylko dopóki na ekranie jest komunikat o jego braku). */
+@Composable
+fun PoPowrocieSieci(ponow: () -> Unit) { val c = LocalContext.current; val f by rememberUpdatedState(ponow); val z = rememberCoroutineScope()
+    DisposableEffect(c) { val cm = c.getSystemService(ConnectivityManager::class.java); var jest = cm.activeNetwork != null
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(n: Network) { if (!jest) { jest = true; z.launch { delay(700); f() } } }
+            override fun onLost(n: Network) { jest = false } }
+        val ok = runCatching { cm.registerDefaultNetworkCallback(cb) }.isSuccess; onDispose { if (ok) cm.unregisterNetworkCallback(cb) } } }
 
 /** Okno na środku ekranu: tło przyciemnione, bez zaokrągleń. */
 @Composable

@@ -37,7 +37,7 @@ import kotlinx.coroutines.withContext
 fun <V> liczone(vararg klucze: Any?, f: suspend () -> V): State<Result<V>?> = produceState<Result<V>?>(null, *klucze) { value = withContext(Dispatchers.IO) { runCatching { f() } } }
 
 @Composable
-fun BrakPolaczenia(ponow: () -> Unit) = Pusto("Brak połączenia z internetem", "Tego rozkładu nie ma jeszcze w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie", onClick = ponow) }
+fun BrakPolaczenia(ponow: () -> Unit) { PoPowrocieSieci(ponow); Pusto("Brak połączenia z internetem", "Tego rozkładu nie ma jeszcze w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie", onClick = ponow) } }
 
 /** szacowana szerokość znaku linii w jednostkach dp – do układania w wiersze */
 private fun szer(r: Route) = if (okragly(r) || r.n.length <= 3 && r.t != "rail" || r.t == "rail" && r.n.length <= 2) 42f else maxOf(42f, 14f + r.n.length * 8.6f)

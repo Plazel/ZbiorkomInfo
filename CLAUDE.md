@@ -29,15 +29,23 @@
 
 ## Aplikacja na Androida (`android/`, 29.12.2026)
 - Natywna (Kotlin, Compose), nie okno ze stroną. `core` – sama logika bez Androida, przeniesiona ze strony; `app` – ekrany. Czyta te same pliki `data/` co strona (GitHub Pages), więc zmiana formatu danych albo reguły na stronie
-  (kolory, sekcje, tygodnie, tablice, planer, komunikaty) wymaga tej samej zmiany w `core`. Starsze wersje aplikacji zostają w telefonach – pól w `data/` nie usuwać ani nie zmieniać ich znaczenia, tylko dodawać.
+  (kolory, sekcje, tygodnie, tablice, planer, komunikaty, konta) wymaga tej samej zmiany w `core`. Starsze wersje aplikacji zostają w telefonach – pól w `data/` i w odpowiedziach serwera kont nie usuwać ani nie zmieniać ich znaczenia, tylko dodawać.
+- Wymagania użytkownika (stałe): bez przycisku cofania u góry (cofanie systemowe); logo, wyszukiwanie, miasto, konto i wszystko spod trzech kropek w szufladzie wysuwanej gestem z lewej; ekran startowy to Home (tablica najbliższego przystanku, mapka okolicy,
+  ulubione), chyba że w ustawieniach wybrano inny; NIE MA w niej NetworkMakera i Zarządzania; Takty i Tablica Kierunkowa tylko przy „Dla nerdów”; układ także na tablet w poziomie (`SZEROKO`, pasek sekcji z lewej od 640 dp).
+- Konta wspólne ze stroną (`core/Konta.kt`, `app/Konta.kt`): sesja zaszyfrowana kluczem telefonu, zmiany zapisywane jako operacje na dokumencie konta (działają bez internetu i nie nadpisują zmian ze strony). Klucze ustawień te same co na stronie (`ztm.theme`, `ztm.hideVar`, `ztm.hideDepot`, `ztm.tools`).
+  Ulubione jak na stronie: rozkład przystanku linii i przystanek. Zasady haseł `pwPol` są w TRZECH miejscach: index.html, proxy/worker.js, core/Konta.kt.
 - Zgodność ze stroną sprawdzają programy z `android/core/src/test`: wzorzec robi strona (`t/android/wzorzec.js`, `tablica.js`, `polaczenia.js` – serwer :8765, NODE_PATH), potem `android/uruchom.sh PorownajRozklady|PorownajTablice|PorownajPolaczenia …`
-  („różnic 0”); `TestMagazynu` – pobieranie i praca bez internetu, `TestMiejsc` – miasto według położenia.
-- Wygląd: `gradle :app:testDebugUnitTest --tests '*Zrzuty*' -Pzrzuty=KATALOG [-Pekrany=…] [-Pmotyw=ciemny] [-Pmiasto=…]` (opis w Zrzuty.kt) – obejrzeć. Mapa nie działa w tych zrzutach: emulator, `t/android/serwer.py`.
+  („różnic 0”); `TestMagazynu` – pobieranie i praca bez internetu, `TestMiejsc` – miasto według położenia, `TestKont` – konta z prawdziwym kodem workera (`t/android/konta.mjs`, :8771; nigdy na prawdziwych kontach).
+- Ekrany bez telefonu (Robolectric, z `-Pzrzuty=KATALOG`): `*TestPowloki*` (szuflada, cofanie, sekcje, mapka), `*TestKontaApki*` (konto w aplikacji), `*Zrzuty*` [-Pekrany=…] [-Pmotyw=ciemny] [-Pmiasto=…] [-Pokno=w1280dp-h800dp-mdpi] – obejrzeć (opis w Zrzuty.kt; dane i kafelki: `t/android/serwer.py`).
+  Dużej mapy tam nie ma: emulator. Emulator bez przyspieszenia: `ANDROID_I_WANT_MY_TCG=yes`, `-accel off`; od razu po starcie `svc power stayon true` – po wygaszeniu ekranu grafika emulatora pada i cały ekran jest czarny (także pulpit), co nie jest błędem aplikacji.
+- Przed zapisaniem na `main`: `gradle :app:lintRelease` – workflow zatrzymuje się na błędach lint, choć aplikacja się kompiluje.
 - Wydanie: podnieść `kod` i `nazwa` w `android/wersja.properties`, dopisać zmiany do `android/zmiany.txt` (to widzi użytkownik w oknie aktualizacji), zapisać na `main` – workflow „Aplikacja na Androida” buduje, podpisuje i publikuje w Releases
   (`narzedzia/wydanie.py`), a aplikacje znajdują nową wersję same (`releases/latest/download/wersja.json`). W Releases nie publikować niczego innego jako „latest”.
 - Klucz podpisu ma użytkownik (sekrety repozytorium `ZI_KLUCZ`, `ZI_HASLO`); nigdy w repozytorium ani na czacie. Innego klucza nie tworzyć: telefony odrzucą aktualizację (`odcisk_klucza.txt`). `applicationId` bez zmian na zawsze.
 - Przyczyny błędów: (1) `sn` linii w indeksie to NAZWY przystanków, a nie słupki – słupki brać z pliku linii albo mapy; (2) „Pokaż na mapie” przed pierwszym otwarciem mapy gubiło linię, bo mapa zerowała swój stan przy otwarciu (`mapaMiasta`);
-  (3) w Kotlinie `fun f() = …; dalej` w jednym wierszu nie jest poprawne – funkcja lokalna w osobnym wierszu; (4) porzucone okno instalatora zostawiało „Trwa instalowanie…” (`poOknie`).
+  (3) w Kotlinie `fun f() = …; dalej` w jednym wierszu nie jest poprawne – funkcja lokalna w osobnym wierszu; (4) porzucone okno instalatora zostawiało „Trwa instalowanie…” (`poOknie`); (5) `return@key` w `key{}` w Compose = `ClassFormatError` przy uruchomieniu
+  (kompilacja przechodzi) – treść wydzielić do osobnej funkcji; (6) pole klasy `Stan` użyte przed swoją deklaracją (`nav` przed `konta`) = błąd przy starcie – kolejność pól ma znaczenie; (7) mapka na Home jako drugi silnik mapy (`MapSnapshotter`) długo nie dawała obrazu,
+  a emulator się przy niej wyłączył – teraz jeden obraz rysowany z kafelków w tle (`Podklad.kt`, `core/Kafelek.kt`), kolory jak w `assets/mapa_*.json`; (8) szerokość kolumny nie wynika z szerokości ekranu – ile godzin zmieści się w wierszu, liczyć z miejsca, które wiersz naprawdę ma.
 - Testy poza telefonem uruchamiać z `Feeds.RELAY=false` / `-PbezPosrednika` – bez tego aplikacja przy zablokowanym serwerze przewoźnika sama sięga przez `proxy/worker.js`.
 
 ## Wierność danych GTFS (wymaganie użytkownika 24.12.2026, stałe)
