@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,11 +34,12 @@ import kotlinx.coroutines.launch
 fun BoxScope.Panel(h: Dp, klucz: Any?, srednio: Float, zwin: Dp? = null, zamknij: (() -> Unit)? = null, wysokosc: (Dp) -> Unit = {}, naglowek: @Composable () -> Unit, tresc: @Composable ColumnScope.() -> Unit) { val k = Zi.k; val d = LocalDensity.current; val z = rememberCoroutineScope()
     val px = with(d) { h.toPx() }; val lo = zwin?.let { with(d) { it.toPx() } } ?: 0f; val a = remember(klucz, zwin != null) { Animatable(lo) }; val stopnie = listOf(lo, px * srednio, px * .92f)
     LaunchedEffect(a, px) { if (zwin == null) a.animateTo(stopnie[1], tween(240)) else if (a.value > stopnie[2]) a.snapTo(stopnie[2]) }
-    fun doStopnia(v: Float) { val c = a.value; val cel = if (v < -900) stopnie.firstOrNull { it > c + 4 } ?: stopnie[2] else if (v > 900) stopnie.lastOrNull { it < c - 4 } ?: lo else stopnie.minByOrNull { Math.abs(it - c) }!!; z.launch { a.animateTo(cel, tween(200)); if (cel == 0f) zamknij?.invoke() } }
-    val drag = rememberDraggableState { dy -> z.launch { a.snapTo((a.value - dy).coerceIn(lo, stopnie[2])) } }; val hNow = with(d) { a.value.toDp() }; LaunchedEffect(a.targetValue, h) { wysokosc(with(d) { a.targetValue.toDp() }) }
-    Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 620.dp).fillMaxWidth().height(hNow).background(k.bg).drawBehind { drawLine(k.line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }) {
-        Column(Modifier.fillMaxWidth().draggable(drag, Orientation.Vertical, onDragStopped = { doStopnia(it) })) {
-            Box(Modifier.fillMaxWidth().dotyk("Zmień wysokość panelu", tlo = Color.Transparent) { val i = stopnie.indices.minByOrNull { Math.abs(stopnie[it] - a.value) }!!; z.launch { a.animateTo(if (zwin != null) (if (i == 0) stopnie[1] else lo) else if (i == 2) stopnie[1] else stopnie[2], tween(200)) } }.height(16.dp), Alignment.Center) { Spacer(Modifier.size(44.dp, 4.dp).background(k.line)) }
+    val palec = remember(a) { floatArrayOf(lo) }
+    fun doStopnia(v: Float) { val c = palec[0]; val cel = if (v < -900) stopnie.firstOrNull { it > c + 4 } ?: stopnie[2] else if (v > 900) stopnie.lastOrNull { it < c - 4 } ?: lo else stopnie.minByOrNull { Math.abs(it - c) }!!; z.launch { a.animateTo(cel, tween(200)); if (cel == 0f) zamknij?.invoke() } }
+    val drag = rememberDraggableState { dy -> palec[0] = (palec[0] - dy).coerceIn(lo, stopnie[2]); val y = palec[0]; z.launch { a.snapTo(y) } }; LaunchedEffect(a.targetValue, h) { wysokosc(with(d) { a.targetValue.toDp() }) }
+    Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 620.dp).fillMaxWidth().layout { m, c -> val w = a.value.toInt().coerceAtLeast(0); val p = m.measure(c.copy(minHeight = w, maxHeight = w)); layout(p.width, w) { p.place(0, 0) } }.background(k.bg).drawBehind { drawLine(k.line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }) {
+        Column(Modifier.fillMaxWidth().draggable(drag, Orientation.Vertical, onDragStarted = { palec[0] = a.value }, onDragStopped = { doStopnia(it) }).dotyk("Zmień wysokość panelu", tlo = Color.Transparent) { val i = stopnie.indices.minByOrNull { Math.abs(stopnie[it] - a.value) }!!; z.launch { a.animateTo(if (zwin != null) (if (i == 0) stopnie[1] else lo) else if (i == 2) stopnie[1] else stopnie[2], tween(200)) } }) {
+            Box(Modifier.fillMaxWidth().height(16.dp), Alignment.Center) { Spacer(Modifier.size(44.dp, 4.dp).background(k.line)) }
             naglowek() }
         Column(Modifier.weight(1f).fillMaxWidth()) { tresc() } } }
 

@@ -21,5 +21,5 @@ class H(SimpleHTTPRequestHandler):
         d = open(f, 'rb').read(); t, g = open(f + '.t').read().split('\n'); self.send_response(200); self.send_header('Content-Type', t); self.send_header('Content-Length', str(len(d)))
         if g: self.send_header('Content-Encoding', g)
         self.end_headers(); self.wfile.write(d)
-    def log_message(self, *a): print(*a, flush=True)
+    def log_message(self, f, *a): print(f % a, flush=True)
 ThreadingHTTPServer(('127.0.0.1', 8770), H).serve_forever()

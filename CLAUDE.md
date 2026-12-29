@@ -27,6 +27,19 @@
 - Token jest w „Network secrets” środowiska „Default” (`api.cloudflare.com`; Workers Scripts: Edit, Account Settings: Read), dokłada go proxy sesji. Bez tokenu (401/403) – powiedzieć użytkownikowi, że worker czeka na wgranie; tokenu nigdy nie prosić na czacie ani nie zapisywać w plikach.
 - Po wgraniu nowej wersji zapowiedzi (`/tts`) sprawdzić osobno: 27.12.2026 Azure odrzucał klucz `AZURE_KEY` (401) także w poprzedniej wersji workera – to klucz w Azure, nie kod.
 
+## Aplikacja na Androida (`android/`, 29.12.2026)
+- Natywna (Kotlin, Compose), nie okno ze stroną. `core` – sama logika bez Androida, przeniesiona ze strony; `app` – ekrany. Czyta te same pliki `data/` co strona (GitHub Pages), więc zmiana formatu danych albo reguły na stronie
+  (kolory, sekcje, tygodnie, tablice, planer, komunikaty) wymaga tej samej zmiany w `core`. Starsze wersje aplikacji zostają w telefonach – pól w `data/` nie usuwać ani nie zmieniać ich znaczenia, tylko dodawać.
+- Zgodność ze stroną sprawdzają programy z `android/core/src/test`: wzorzec robi strona (`t/android/wzorzec.js`, `tablica.js`, `polaczenia.js` – serwer :8765, NODE_PATH), potem `android/uruchom.sh PorownajRozklady|PorownajTablice|PorownajPolaczenia …`
+  („różnic 0”); `TestMagazynu` – pobieranie i praca bez internetu, `TestMiejsc` – miasto według położenia.
+- Wygląd: `gradle :app:testDebugUnitTest --tests '*Zrzuty*' -Pzrzuty=KATALOG [-Pekrany=…] [-Pmotyw=ciemny] [-Pmiasto=…]` (opis w Zrzuty.kt) – obejrzeć. Mapa nie działa w tych zrzutach: emulator, `t/android/serwer.py`.
+- Wydanie: podnieść `kod` i `nazwa` w `android/wersja.properties`, dopisać zmiany do `android/zmiany.txt` (to widzi użytkownik w oknie aktualizacji), zapisać na `main` – workflow „Aplikacja na Androida” buduje, podpisuje i publikuje w Releases
+  (`narzedzia/wydanie.py`), a aplikacje znajdują nową wersję same (`releases/latest/download/wersja.json`). W Releases nie publikować niczego innego jako „latest”.
+- Klucz podpisu ma użytkownik (sekrety repozytorium `ZI_KLUCZ`, `ZI_HASLO`); nigdy w repozytorium ani na czacie. Innego klucza nie tworzyć: telefony odrzucą aktualizację (`odcisk_klucza.txt`). `applicationId` bez zmian na zawsze.
+- Przyczyny błędów: (1) `sn` linii w indeksie to NAZWY przystanków, a nie słupki – słupki brać z pliku linii albo mapy; (2) „Pokaż na mapie” przed pierwszym otwarciem mapy gubiło linię, bo mapa zerowała swój stan przy otwarciu (`mapaMiasta`);
+  (3) w Kotlinie `fun f() = …; dalej` w jednym wierszu nie jest poprawne – funkcja lokalna w osobnym wierszu; (4) porzucone okno instalatora zostawiało „Trwa instalowanie…” (`poOknie`).
+- Testy poza telefonem uruchamiać z `Feeds.RELAY=false` / `-PbezPosrednika` – bez tego aplikacja przy zablokowanym serwerze przewoźnika sama sięga przez `proxy/worker.js`.
+
 ## Wierność danych GTFS (wymaganie użytkownika 24.12.2026, stałe)
 - Dane przewoźnika obrabiać w jak najmniejszym stopniu: przystanki, słupki, godziny i dni kursu dokładnie jak w pliku. Uproszczenia tylko w wyglądzie strony, nigdy przez usuwanie danych w build.py.
 - Dozwolone (i tylko te): wiersze bez wsiadania i wysiadania (zajezdnia, postój techniczny), ten sam słupek zapisany dwa razy pod rząd, kierunek z kolejności przystanków, gdy `direction_id` jest błędne,

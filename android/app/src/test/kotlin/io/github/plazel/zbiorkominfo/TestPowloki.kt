@@ -1,0 +1,47 @@
+package io.github.plazel.zbiorkominfo
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import io.github.plazel.zbiorkominfo.core.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Szuflada (gest, uchwyt, cofanie) i droga cofania między sekcjami. Serwer jak w Zrzuty.kt; -Pzrzuty musi być podane (inaczej test nic nie robi). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class TestPowloki {
+    @get:Rule val c = createAndroidComposeRule<ComponentActivity>()
+
+    @Test fun gestyICofanie() {
+        System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers("w390dp-h844dp-xhdpi"); BEZ_MAPY = true; Feeds.RELAY = false
+        val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", "gda").commit(); val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/")); val sz = s.szuflada
+        c.setContent { Styl(false) { Powloka(s) } }; c.mainClock.autoAdvance = false
+        fun czekaj(ms: Long = 700) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(20) } }
+        fun wstecz() { c.activity.runOnUiThread { c.activity.onBackPressedDispatcher.onBackPressed() }; czekaj() }
+        val t0 = System.currentTimeMillis(); while (s.miasto == null && System.currentTimeMillis() - t0 < 30000) czekaj(100); val m = s.miasto!!; czekaj()
+        fun ruch(x0: Float, x1: Float, y: Float = .3f) { c.onRoot().performTouchInput { swipe(Offset(width * x0, height * y), Offset(width * x1, height * y), 180) }; czekaj() }
+        ruch(.3f, .9f); assertTrue("ruch w prawo wysuwa szufladę", sz.otwarta); assertEquals(1f, sz.x.value, .01f)
+        ruch(.7f, .1f, .7f); assertTrue("ruch w lewo ją chowa", !sz.otwarta); assertEquals(0f, sz.x.value, .01f)
+        c.onRoot().performTouchInput { swipe(Offset(width * .5f, height * .7f), Offset(width * .5f, height * .3f), 180) }; czekaj(); assertTrue("przewijanie listy jej nie rusza", !sz.otwarta && sz.x.value == 0f)
+        c.onNodeWithContentDescriptionOrClick("Otwórz menu"); czekaj(); assertTrue("uchwyt", sz.otwarta); wstecz(); assertTrue("cofnięcie chowa", !sz.otwarta)
+        sz.otwarta = true; czekaj(); c.onRoot().performTouchInput { click(Offset(width * .97f, height * .5f)) }; czekaj(); assertTrue("dotknięcie obok chowa", !sz.otwarta)
+        s.nav.wybierz(Sekcja.MAPA); czekaj(); c.onRoot().performTouchInput { swipe(Offset(4f, height * .5f), Offset(width * .8f, height * .5f), 180) }; czekaj(); assertTrue("na mapie: od uchwytu przy krawędzi", sz.otwarta); wstecz()
+        // droga cofania: linia → mapa linii → przystanek → z powrotem tą samą drogą
+        val r = m.poNumerze("3")!!; val st = StopSel(r.sn[2], "gda"); s.nav.odNowa(); s.nav.idz(Ekran.Linia(r.id)); s.mapaLinii(listOf(r.id)); czekaj(); assertEquals(Sekcja.MAPA, s.nav.sekcja)
+        s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(st)); czekaj(); assertEquals(Ekran.Przystanek(st), s.nav.ekran)
+        wstecz(); assertEquals("z przystanku na mapę", Sekcja.MAPA, s.nav.sekcja); wstecz(); assertEquals("z mapy do linii", Ekran.Linia(r.id), s.nav.ekran); assertEquals(Sekcja.ROZKLADY, s.nav.sekcja); wstecz(); assertEquals(null, s.nav.ekran); assertTrue("dalej wychodzi z aplikacji", !s.nav.mozeWstecz)
+        // tablica przystanku na mapie: cofnięcie ją zamyka, mapa zostaje
+        s.nav.wybierz(Sekcja.MAPA); s.mapa.przystanek = st; czekaj(); wstecz(); assertEquals(null, s.mapa.przystanek); assertEquals(Sekcja.MAPA, s.nav.sekcja); wstecz(); assertEquals(Sekcja.ROZKLADY, s.nav.sekcja)
+        println("TestPowloki: wszystko dobrze")
+    }
+    private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onNodeWithContentDescriptionOrClick(t: String) = onNode(SemanticsMatcher("onClick $t") { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnClick) { null }?.label == t }).performClick()
+}
