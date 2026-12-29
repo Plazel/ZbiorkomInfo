@@ -37,7 +37,8 @@
 - Zgodność ze stroną sprawdzają programy z `android/core/src/test`: wzorzec robi strona (`t/android/wzorzec.js`, `tablica.js`, `polaczenia.js` – serwer :8765, NODE_PATH), potem `android/uruchom.sh PorownajRozklady|PorownajTablice|PorownajPolaczenia …`
   („różnic 0”); `TestMagazynu` – pobieranie i praca bez internetu, `TestMiejsc` – miasto według położenia, `TestKont` – konta z prawdziwym kodem workera (`t/android/konta.mjs`, :8771; nigdy na prawdziwych kontach).
 - Ekrany bez telefonu (Robolectric, z `-Pzrzuty=KATALOG`): `*TestPowloki*` (szuflada, cofanie, sekcje, mapka), `*TestKontaApki*` (konto w aplikacji), `*Zrzuty*` [-Pekrany=…] [-Pmotyw=ciemny] [-Pmiasto=…] [-Pokno=w1280dp-h800dp-mdpi] – obejrzeć (opis w Zrzuty.kt; dane i kafelki: `t/android/serwer.py`).
-  Dużej mapy tam nie ma: emulator. Emulator bez przyspieszenia: `ANDROID_I_WANT_MY_TCG=yes`, `-accel off`; od razu po starcie `svc power stayon true` – po wygaszeniu ekranu grafika emulatora pada i cały ekran jest czarny (także pulpit), co nie jest błędem aplikacji.
+  Dużej mapy tam nie ma: emulator. Emulator bez przyspieszenia: `ANDROID_I_WANT_MY_TCG=yes`, `-accel off`. Cały ekran czarny (także pulpit) = interfejs systemu nie zdążył wystartować w 20 s i restartuje się w kółko, a nie błąd aplikacji: `adb root`, `setprop ro.hw_timeout_multiplier 8`, `stop; start`,
+  potem `locksettings set-disabled true`, `svc power stayon true` i `cmd wifi connect-network AndroidWifi open`; w czasie startu nie uruchamiać obok budowania. Duża mapa rysuje się tam 20–60 s.
 - Przed zapisaniem na `main`: `gradle :app:lintRelease` – workflow zatrzymuje się na błędach lint, choć aplikacja się kompiluje.
 - Wydanie: podnieść `kod` i `nazwa` w `android/wersja.properties`, dopisać zmiany do `android/zmiany.txt` (to widzi użytkownik w oknie aktualizacji), zapisać na `main` – workflow „Aplikacja na Androida” buduje, podpisuje i publikuje w Releases
   (`narzedzia/wydanie.py`), a aplikacje znajdują nową wersję same (`releases/latest/download/wersja.json`). W Releases nie publikować niczego innego jako „latest”.
@@ -45,7 +46,8 @@
 - Przyczyny błędów: (1) `sn` linii w indeksie to NAZWY przystanków, a nie słupki – słupki brać z pliku linii albo mapy; (2) „Pokaż na mapie” przed pierwszym otwarciem mapy gubiło linię, bo mapa zerowała swój stan przy otwarciu (`mapaMiasta`);
   (3) w Kotlinie `fun f() = …; dalej` w jednym wierszu nie jest poprawne – funkcja lokalna w osobnym wierszu; (4) porzucone okno instalatora zostawiało „Trwa instalowanie…” (`poOknie`); (5) `return@key` w `key{}` w Compose = `ClassFormatError` przy uruchomieniu
   (kompilacja przechodzi) – treść wydzielić do osobnej funkcji; (6) pole klasy `Stan` użyte przed swoją deklaracją (`nav` przed `konta`) = błąd przy starcie – kolejność pól ma znaczenie; (7) mapka na Home jako drugi silnik mapy (`MapSnapshotter`) długo nie dawała obrazu,
-  a emulator się przy niej wyłączył – teraz jeden obraz rysowany z kafelków w tle (`Podklad.kt`, `core/Kafelek.kt`), kolory jak w `assets/mapa_*.json`; (8) szerokość kolumny nie wynika z szerokości ekranu – ile godzin zmieści się w wierszu, liczyć z miejsca, które wiersz naprawdę ma.
+  a emulator się przy niej wyłączył – teraz jeden obraz rysowany z kafelków w tle (`Podklad.kt`, `core/Kafelek.kt`), kolory jak w `assets/mapa_*.json`; (8) szerokość kolumny nie wynika z szerokości ekranu – ile godzin zmieści się w wierszu, liczyć z miejsca, które wiersz naprawdę ma;
+  (9) nazwy przystanków na mapie nachodziły na symbole: MapLibre przydziela miejsca od najwyższej warstwy, więc warstwa symboli musi być NAD nazwami i bez `iconIgnorePlacement`; (10) przejazd kamery do punktu liczyć ze środka części mapy nad panelem (`najedz`), a nie całego ekranu.
 - Testy poza telefonem uruchamiać z `Feeds.RELAY=false` / `-PbezPosrednika` – bez tego aplikacja przy zablokowanym serwerze przewoźnika sama sięga przez `proxy/worker.js`.
 
 ## Wierność danych GTFS (wymaganie użytkownika 24.12.2026, stałe)
