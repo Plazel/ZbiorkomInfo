@@ -1,0 +1,9 @@
+<resources>
+    <color name="tlo">#FFFFFF</color>
+    <style name="Zi" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/tlo</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
