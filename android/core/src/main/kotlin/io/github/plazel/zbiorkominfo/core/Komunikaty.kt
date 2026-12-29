@@ -3,13 +3,15 @@ package io.github.plazel.zbiorkominfo.core
 import com.google.gson.JsonObject
 
 /** Komunikat przewoźnika. info – aktualność, nie zmiana w ruchu; box – ramka nad listą linii. */
-class Alert(val title: String, val text: String, val url: String, val lines: List<String>, val from: Long?, val to: Long?, val info: Boolean, val rail: Boolean = false, val box: Boolean = false) {
+class Alert(val title: String, val text: String, val url: String, val lines: List<String>, val from: Long?, val to: Long?, val info: Boolean, val rail: Boolean = false, val box: Boolean = false, val id: String? = null, /** kolejność w liście (Berlin: najpierw duże zmiany) */ val prio: Int = 0) {
+    /** klucz przeczytanej aktualności – ten sam co na stronie */ val newsKey: String get() = id ?: (title + "|" + text.take(80))
     val key: String get() = title + "|" + text.length
 }
 
 /** Komunikaty o utrudnieniach i aktualności – z tych samych źródeł co na stronie. */
 class Alerts(val feeds: Feeds, val city: String) {
     private val grp = if (city in TRI_CITIES) "tri" else city
+    private val tram by lazy { if (city == "ber") feeds.src.index("ber").routes.filter { it.t == "tram" }.map { it.n }.toSet() else emptySet() }
 
     fun load(): List<Alert> {
         val now = feeds.clock.ms(); val out = ArrayList<Alert>()
@@ -32,10 +34,10 @@ class Alerts(val feeds: Feeds, val city: String) {
 
     /** pliki zebrane przez stronę (data/alerts_*.json) – odświeżane razem z nią */
     private fun local(now: Long): List<Alert> { val j = (feeds.src.file("alerts_$grp.json") ?: return emptyList()).json()?.asJsonObject ?: return emptyList(); val page = j.s("url")
-        return j.arr("alerts").map { it.asJsonObject }.filter { a -> val s = isoMs(a.s("start")); val e = isoMs(a.s("end")); (s == null || s <= now + (if (grp == "ber") 0 else 3 * 86400000L)) && (e == null || e >= now) }.map { alert(it, page) } }
+        return j.arr("alerts").map { it.asJsonObject }.filter { a -> val s = isoMs(a.s("start")); val e = isoMs(a.s("end")); (s == null || s <= now + (if (grp == "ber") 0 else 3 * 86400000L)) && (e == null || e >= now) }.map { alert(it, page) }.sortedBy { it.prio } }
 
     private fun alert(o: JsonObject, page: String?): Alert { val t = o.s("title") ?: ""; val u = o.s("url")?.ifEmpty { null } ?: page ?: ""; val l = o.arr("lines").map { it.asString }
-        return Alert(t, o.s("text") ?: "", u, l, isoMs(o.s("start")), isoMs(o.s("end")), if (grp == "ber") false else info(t, u, l, false)) }
+        return Alert(if (grp == "ber") Bvg.title(t, o.s("station") ?: "", l) else t, (o.s("text") ?: "").let { if (grp == "ber") Bvg.text(it) else it }, u, l, isoMs(o.s("start")), isoMs(o.s("end")), if (grp == "ber") false else o["info"]?.takeIf { it.isJsonPrimitive }?.asBoolean == true || info(t, u, l, false), id = o.s("id")?.takeIf { grp == "tri" }, prio = if (grp != "ber") 0 else if (Regex("Haltestelle verlegt", RegexOption.IGNORE_CASE).containsMatchIn(t)) 2 else if (BIG.containsMatchIn(t) || l.any { it.matches(Regex("U\\d.*")) || it in tram }) 0 else 1) }
 
     /** ogłoszenia administratora strony; dopóki nic nie zapisał – uwaga o rozkładach Krynicy */
     private fun announcements(now: Long): List<Alert> { val cs = if (grp == "tri") listOf("gda", "sop", "gdy", "all") else listOf(grp); val j = feeds.json(Feeds.PROXY + "konto/konfig", 600000)?.takeIf { it.isJsonObject }?.asJsonObject
@@ -48,6 +50,10 @@ class Alerts(val feeds: Feeds, val city: String) {
         private val JSON = setOf("ldz", "wro", "ber", "prg", "poz", "byd", "ns", "wej"); private val PAGE = mapOf("krk" to "https://ztp.krakow.pl/kmk/komunikaty")
         private val RAIL = mapOf("tri" to (Regex("gda[nń]sk|gdyni|sopot", RegexOption.IGNORE_CASE) to listOf("SKMT" to true, "PR" to false, "IC" to false)), "waw" to (Regex("warszaw", RegexOption.IGNORE_CASE) to listOf("SKM" to true, "KM" to false, "PR" to false, "IC" to false)),
             "krk" to (Regex("krak[oó]w", RegexOption.IGNORE_CASE) to listOf("KML" to false, "PR" to false, "IC" to false)), "poz" to (Regex("pozna[nń]", RegexOption.IGNORE_CASE) to listOf("KW" to false, "PR" to false, "IC" to false)))
+        private val BIG = Regex("Sperrung|Ersatzverkehr|Unterbrechung|Kein Halt", RegexOption.IGNORE_CASE)
+        /** aktualności przewoźnika – ta sama lista co w sekcji Aktualności na stronie (wiadomości WTP Warszawa nie są dostępne do pobrania) */ fun news(l: List<Alert>, city: String) = if (city == "waw") emptyList() else l.filter { it.info && !it.rail }
+        /** utrudnienia w mieście; komunikaty kolejowe są tylko na tablicach stacji */ fun traffic(l: List<Alert>) = l.filter { !it.info && !it.rail }
+        /** utrudnienia na tablicy przystanku: na stacji kolejowej – przewoźników kolejowych, gdzie indziej – miejskie */ fun board(l: List<Alert>, kolej: Boolean) = l.filter { !it.info && it.rail == kolej }
         private val TAG = Regex("</?[biu]>"); private val ROZKL = Regex("rozk[łl]ad\\p{L}* jazdy", RegexOption.IGNORE_CASE)
         private val KM = Alert("Uwaga dotycząca komunikacji gminy Krynica-Zdrój", "Ze względu na brak dostępu do aktualnych i pozbawionych błędów merytorycznych rozkładów jazdy dla linii organizowanych przez Krynicę-Zdrój rozkłady linii od 10 do 18 mogą zawierać błędy. Numeracja linii służy jedynie lepszej organizacji strony i nie jest stosowana przez przewoźnika. Przy sprawdzaniu rozkładów zaleca się korzystanie z wyszukiwarki połączeń i linii łączonych.", "", emptyList(), null, null, false, box = true)
         private val IU = setOf(RegexOption.IGNORE_CASE)

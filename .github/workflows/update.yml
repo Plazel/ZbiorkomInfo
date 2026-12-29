@@ -120,6 +120,8 @@ jobs:
               done
               GIT_EDITOR=true git rebase --continue || { git rebase --abort 2>/dev/null || true; sleep 15; continue; }
             fi
+            # odciski plików dla aplikacji liczone z tego, co naprawdę zostanie wysłane (dane mogły się zmienić przy łączeniu)
+            python3 pliki.py data && git add data/pliki.json && { git diff --cached --quiet || git commit -m "Spis plików dla aplikacji"; }
             git push && exit 0
             sleep 15
           done

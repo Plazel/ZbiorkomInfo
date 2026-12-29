@@ -34,22 +34,32 @@ class Zrzuty {
         c.setContent { Styl(s.motyw == "ciemny", s.konta.akcent) { Box(Modifier.fillMaxSize().background(Zi.k.bg)) { Skala { Powloka(s) } } } }
         fun czekaj(ms: Long = 1500) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(25) } }
         c.mainClock.autoAdvance = false; while (s.miasto == null && System.currentTimeMillis() - m0 < 30000) czekaj(100); val m = s.miasto ?: error("miasto nie wczytane"); czekaj(1000)
-        fun zdj(n: String) { czekaj(); c.onRoot().captureRoboImage(File(kat, "$n.png").path) }
+        // otwarte okno (Dialog) ma własny korzeń – wtedy na zdjęciu jest samo okno
+        fun zdj(n: String) { czekaj(); val l = c.onAllNodes(androidx.compose.ui.test.isRoot()); l[l.fetchSemanticsNodes().size - 1].captureRoboImage(File(kat, "$n.png").path) }
+        fun nerd() { if (s.konta.konto == null) { val q = proba(); s.zakres.launch { s.konta.zaloguj(q("kier"), q("kierH")) }; czekaj(2500) }; s.nerdy = true; czekaj(200) }
         val r = m.poNumerze(p("linia", "3")) ?: m.ix.routes.first(); val pn = p("nazwa", r.sn[r.sn.size / 2]); val st = StopSel(pn, kod)
         ek.forEach { e -> s.nav.odNowa(); s.nav.okno = null; when (e) {
             "lista" -> s.nav.wybierz(Sekcja.ROZKLADY)
             "home" -> s.okolica(m, pn)
+            "homeblisko" -> { s.okolica(m, pn); czekaj(800); s.okolica.przybliz(s.okolica.l!![0].first); czekaj(800) }
+            "homeslupek" -> { s.okolica(m, pn); czekaj(500); s.okolica.przybliz(s.okolica.l!![0].first); s.okolica.nr = s.okolica.slupki.first { it.st == s.okolica.l!![0].first }.nr; czekaj(800) }
             "homebrak" -> { s.okolica.l = null; s.okolica.p = null; s.okolica.blad = "Nie udało się ustalić położenia" }
             "homeszuka" -> { s.okolica.l = null; s.okolica.p = null; s.okolica.blad = null }
             "homeulub" -> { s.okolica(m, pn); val d = m.z.line(r).dirs[0]; listOf(0, d.pats[0].size / 2).forEach { i -> val u = Ulubiony(r.id, 0, d.pats[0][i], m.tt.name(d, d.pats[0][i])); if (!s.lubi(u)) s.przelacz(u) }; if (!s.lubi(st)) s.przelacz(st) }
             "logowanie" -> s.konta.okno = true
             "haslo" -> kotlinx.coroutines.runBlocking { val q = proba(); s.konta.zaloguj(q("login"), q("tymczasowe")) }.also { czekaj(300) }
-            "konto" -> { if (s.konta.konto?.role?.size != 4) { val q = proba(); s.konta.wyloguj(); s.zakres.launch { s.konta.zaloguj(q("szef"), q("szefH")) }; czekaj(2500) }; s.szuflada.otwarta = true; czekaj(500); c.onNode(androidx.compose.ui.test.hasText("Administrator")).performClick() }
+            "konto" -> { if ((s.konta.konto?.role?.size ?: 0) < 3) { val q = proba(); s.konta.wyloguj(); s.zakres.launch { s.konta.zaloguj(q("szef"), q("szefH")) }; czekaj(2500) }; s.szuflada.otwarta = true; s.szuflada.konto = true }
             "linia" -> s.nav.idz(Ekran.Linia(r.id))
             "przystanek" -> s.nav.idz(Ekran.Rozklad(r.id, 0, m.tt.let { val d = m.z.line(r)!!.dirs[0]; d.pats[0][d.pats[0].size / 2] }))
             "stop" -> s.nav.idz(Ekran.Przystanek(st))
             "odjazdy" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY) }
             "polaczenia" -> { s.nav.wybierz(Sekcja.POLACZENIA); czekaj(300); s.pol.miejsce(0, m.miejscePrzystanku(r.sn[1])); s.pol.miejsce(1, m.miejscePrzystanku(r.sn[r.sn.size - 2])); s.szukajPolaczen(m); val t0 = System.currentTimeMillis(); do czekaj(200) while (s.pol.trwa && System.currentTimeMillis() - t0 < 40000) }
+            "polzwin" -> { s.nav.wybierz(Sekcja.POLACZENIA); s.pol.panel.ustaw(0) }
+            "pamiec" -> { s.nav.okno = Ekran.Ustawienia; s.nav.okno = Ekran.Pamiec; s.wPamieci("ns", true); czekaj(4000) }
+            "wiecej" -> { nerd(); s.wiecej = true }
+            "takty" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":["6","12"],"t":"l","p":[],"h":true,"w":"gt","x":8,"z":false}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
+            "taktyp" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":[],"t":"s","s":"$pn","p":[],"h":true,"w":"lt","x":3,"z":true}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
+            "tablica" -> { nerd(); listOf(Tablica(line = "2", mode = "white", top = "JELITKOWO", bottom = "przez Traugutta", picto = "tram"), Tablica(line = "2", mode = "amber", top = "Ujeścisko"), Tablica(line = "168", mode = "color", color = "#1f6fb4", top = "Lawendowe Wzgórze")).forEach { s.konta.zmien(DaneKonta.zmianaTablicy(DaneKonta.nowaTablica(), it)); czekaj(50) }; s.nav.wybierz(Sekcja.TABLICA); czekaj(1500) }
             "aktualnosci" -> s.nav.wybierz(Sekcja.AKTUALNOSCI)
             "mapa" -> s.nav.wybierz(Sekcja.MAPA)
             "mapalinia" -> s.mapaLinii(listOf(r.id))
@@ -60,7 +70,7 @@ class Zrzuty {
             "szukaj" -> { s.szuflada.szukaj(); s.szuflada.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
             "menu" -> s.szuflada.otwarta = true
             "menumiasta" -> { s.szuflada.otwarta = true; s.szuflada.miasta = true }
-        }; zdj(e); s.szuflada.zamknij(); s.konta.okno = false; if (e == "haslo") s.konta.wyloguj() }
+        }; zdj(e); s.szuflada.zamknij(); s.wiecej = false; s.konta.okno = false; if (e == "haslo") s.konta.wyloguj() }
     }
 }
 

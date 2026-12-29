@@ -1,5 +1,6 @@
 package io.github.plazel.zbiorkominfo.core
 
+import com.google.gson.stream.JsonReader
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -43,21 +44,54 @@ class Baza(val dir: File, val base: String) {
     fun local(a: String): Zestaw? = cur[a] ?: runCatching { File(area(a), "biezacy").readText().trim() }.getOrNull()?.let { File(area(a), it) }?.takeIf { File(it, "ix.json").length() > 0 }?.let { Zestaw(this, a, it) }?.also { cur[a] = it }
 
     /** pierwsze pobranie obszaru: sam spis linii i przystanków – rozkłady linii dochodzą, gdy są potrzebne */
-    @Synchronized fun first(a: String): Zestaw? { local(a)?.let { return it }; val r = Http.get(base + "ix/$a.json") ?: return null; if (!r.ok) return null; return activate(stage(a, r)) }
+    @Synchronized fun first(a: String): Zestaw? { local(a)?.let { return it }; val r = Http.get(base + "ix/$a.json") ?: return null; if (!r.ok) return null; return activate(stage(a) { put("ix.json", r.body, r.etag) }) }
 
-    private fun stage(a: String, r: Http.Resp): Zestaw { val d = File(area(a), "nowy"); d.deleteRecursively(); File(d, "rp").mkdirs(); File(d, "rt").mkdirs(); val z = Zestaw(this, a, d); z.put("ix.json", r.body, r.etag); z.index(a); return z }
+    private fun stage(a: String, ix: Zestaw.() -> Unit): Zestaw { val d = File(area(a), "nowy"); d.deleteRecursively(); File(d, "rp").mkdirs(); File(d, "rt").mkdirs(); val z = Zestaw(this, a, d); z.ix(); z.index(a); return z }
+
+    // Spis odcisków (data/pliki.json): po każdym wdrożeniu GitHub Pages zmienia ETag wszystkich plików, więc bez spisu niezmienione rozkłady byłyby pobierane od nowa.
+    class Plik(val h: String, val b: Long)
+    class Spis(val pliki: Map<String, Plik>)
+    @Volatile var spis: Spis? = null; private set
+    /** null – brak połączenia; pusty – serwer nie ma spisu (wtedy po ETag) */
+    fun nowySpis(): Spis? { val r = Http.get(base + "pliki.json?t=" + System.currentTimeMillis() / 60000) ?: return null; if (!r.ok) return Spis(emptyMap())
+        return runCatching { val p = HashMap<String, Plik>(); val j = JsonReader(ByteArrayInputStream(r.body).reader()); j.beginObject(); while (j.hasNext()) if (j.nextName() == "pliki") { j.beginObject(); while (j.hasNext()) { val n = j.nextName(); j.beginArray(); p[n] = Plik(j.nextString(), j.nextLong()); j.endArray() }; j.endObject() } else j.skipValue(); Spis(p) }.getOrDefault(Spis(emptyMap())).also { spis = it } }
+
+    /** pliki potrzebne do pracy bez internetu: rozkłady wszystkich linii, mapa, kursy na żywo; [pelny] = false – tylko te, które już są w telefonie */
+    private fun lista(a: String, ix: Index, o: Zestaw?, m: Spis, pelny: Boolean): List<String> { val rp = ix.routes.mapNotNull { it.rp }.distinct().map { "rp/$it.json" }; val e = o?.extra().orEmpty()
+        return if (!pelny) (rp.filter { o != null && o.has(it) } + e).filter { it in m.pliki } else (rp + (listOf(MapData.path(a), "rt/$a.json") + (if (a == "byd") listOf("byd_live.json") else emptyList()) + e).filter { it in m.pliki }).distinct() }
+    /** czy obszar jest w telefonie w całości */
+    fun pelny(a: String): Boolean = local(a)?.let { z -> z.index(a).routes.all { it.rp == null || z.has("rp/${it.rp}.json") } && z.has(MapData.path(a)) } ?: false
+    /** miejsce zajęte przez obszar, w bajtach */
+    fun rozmiar(a: String): Long = local(a)?.dir?.walkTopDown()?.filter { it.isFile }?.sumOf { it.length() } ?: 0
+    /** ile miejsca zajmie obszar pobrany w całości (rozkłady wg spisu; bez spisu 0) */
+    fun wielkosc(a: String): Long = spis?.pliki?.let { m -> val rp = (if (a == "tri") TRI else listOf(a)).map { "rp/${it}_" }; m.entries.filter { (k, _) -> k == "ix/$a.json" || k == MapData.path(a) || k == "rt/$a.json" || rp.any { k.startsWith(it) } }.sumOf { it.value.b } } ?: 0
 
     private fun activate(z: Zestaw): Zestaw { val old = local(z.area); val key = "z" + java.lang.Long.toString(System.currentTimeMillis(), 36); val d = File(area(z.area), key)
         if (!z.dir.renameTo(d)) throw IOException("zapis danych"); val n = Zestaw(this, z.area, d); val f = File(area(z.area), "biezacy"); val t = File(area(z.area), "biezacy.tmp"); t.writeText(key); if (!t.renameTo(f)) { f.delete(); t.renameTo(f) }; cur[z.area] = n
         area(z.area).listFiles()?.forEach { if (it.isDirectory && it.name != key && it.name != old?.dir?.name) it.deleteRecursively() }; return n }
 
     /** Nowsze dane obszaru w całości (albo uzupełnienie brakujących plików); po „NOWE” – local(a) to nowy komplet. */
-    @Synchronized fun sync(a: String, onStep: (Postep) -> Unit = {}): Wynik {
+    @Synchronized fun sync(a: String, pelny: Boolean = true, spis0: Spis? = null, onStep: (Postep) -> Unit = {}): Wynik {
+        for (i in 0 until 3) {
+            val m = (if (i == 0) spis0 else null) ?: nowySpis() ?: return Wynik.BRAK_SIECI; val h = m.pliki["ix/$a.json"] ?: break; val o = local(a); var zle = false; val ta = o != null && o.odcisk("ix.json") == h.h
+            /* pobranie z odciskiem w adresie (omija stare kopie na serwerach pośrednich); inna treść niż w spisie – spis i całość jeszcze raz, a za trzecim razem przyjmowana, jeśli daje się odczytać */
+            fun pobierz(p: String, na: String, z: Zestaw): Boolean { val q = m.pliki[p]; val r = Http.get(base + p + (if (q != null) "?h=" + q.h else ""), 30000) ?: return false; if (!r.ok) return false; if (q != null && sha(r.body) != q.h) { zle = true; if (i < 2) return false }; z.put(na, r.body, null); return true }
+            fun reszta(z: Zestaw, l: List<String>): Boolean { val lock = Any(); var n = 0; if (l.isNotEmpty()) onStep(Postep(0, l.size)); return Live.par(l) { p -> val ok = pobierz(p, p, z); synchronized(lock) { n++; onStep(Postep(n, l.size)) }; ok }.all { it == true } }
+            if (ta) { val l = lista(a, o!!.index(a), o, m, pelny); if (l.none { o.has(it) && o.odcisk(it) != m.pliki[it]?.h && it in m.pliki }) { if (reszta(o, l.filter { !o.has(it) })) return Wynik.TE_SAME; if (zle) { Thread.sleep(PAUZA); continue }; return Wynik.BRAK_SIECI } }
+            var ok = true; val z = runCatching { stage(a) { if (ta) take("ix.json", o!!) else if (!pobierz("ix/$a.json", "ix.json", this)) { ok = false; throw IOException("spis") } } }.getOrNull()
+            if (z != null) { val l = lista(a, z.index(a), o, m, pelny); val (te, inne) = l.partition { p -> o != null && o.has(p) && (p !in m.pliki || o.odcisk(p) == m.pliki[p]!!.h) }; te.forEach { z.take(it, o!!) }; if (runCatching { reszta(z, inne) }.getOrDefault(false)) { activate(z); return Wynik.NOWE } }
+            File(area(a), "nowy").deleteRecursively(); if (!zle) return Wynik.BRAK_SIECI; Thread.sleep(PAUZA)
+        }
+        return poEtag(a, pelny, onStep)
+    }
+
+    /** dawny sposób – gdy serwer nie ma spisu odcisków */
+    private fun poEtag(a: String, pelny: Boolean, onStep: (Postep) -> Unit): Wynik {
         repeat(3) {
             val o = local(a); val r = Http.get(base + "ix/$a.json", etag = o?.etag("ix.json")) ?: return Wynik.BRAK_SIECI
-            if (r.same && o != null) return if (complete(o, null, onStep)) Wynik.TE_SAME else Wynik.BRAK_SIECI
+            if (r.same && o != null) return if (!pelny || complete(o, null, onStep)) Wynik.TE_SAME else Wynik.BRAK_SIECI
             if (!r.ok) return Wynik.BRAK_SIECI
-            val z = stage(a, r); if (!complete(z, o, onStep)) { z.dir.deleteRecursively(); return Wynik.BRAK_SIECI }
+            val z = stage(a) { put("ix.json", r.body, r.etag) }; if (!complete(z, o, onStep)) { z.dir.deleteRecursively(); return Wynik.BRAK_SIECI }
             val q = Http.get(base + "ix/$a.json", etag = r.etag) ?: return Wynik.BRAK_SIECI   // (budowanie wgrane w trakcie pobierania – jeszcze raz)
             if (q.same || q.ok && q.body.contentEquals(r.body)) { activate(z); return Wynik.NOWE }
         }
@@ -75,6 +109,8 @@ class Baza(val dir: File, val base: String) {
         synchronized(p.intern()) { if (f.exists() && now - f.lastModified() in 0 until ttl) return f.readBytes(); val r = Http.get(base + p, etag = if (f.exists() && e.exists()) e.readText() else null)
             if (r != null && r.ok) { f.parentFile!!.mkdirs(); f.writeBytes(r.body); if (r.etag != null) e.writeText(r.etag) else e.delete(); return r.body }; if (r != null && r.same) f.setLastModified(now); return if (f.exists()) f.readBytes() else null } }
 
+    companion object { /** przerwa przed ponowieniem, gdy na serwerze akurat zmieniają się dane */ var PAUZA = 4000L; private val TRI = listOf("gda", "gdy", "sop", "tri")
+        fun sha(b: ByteArray): String = java.security.MessageDigest.getInstance("SHA-1").digest(b).joinToString("") { "%02x".format(it) }.take(12) }
     /** miejsce zajęte przez dane, w bajtach */
     fun size(): Long = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
     /** usuwa zapisane dane pozostałych miast */
@@ -89,12 +125,14 @@ class Zestaw(private val baza: Baza, val area: String, val dir: File) : Source {
 
     fun has(p: String) = File(dir, p).let { it.exists() && it.length() > 0 } && (!p.startsWith("rp/") || File(dir, "$p.poz").exists())
     fun etag(p: String): String? = File(tags, p.replace('/', '_')).takeIf { it.exists() }?.readText()
+    /** odcisk pliku jak w data/pliki.json (dla plików z wersji 1.0 liczony przy pierwszym pytaniu) */
+    fun odcisk(p: String): String? { val h = File(tags, p.replace('/', '_') + ".h"); if (h.exists()) return h.readText(); val f = File(dir, p); if (!f.exists()) return null; return Baza.sha(f.readBytes()).also { tags.mkdirs(); h.writeText(it) } }
     /** dodatkowe pliki kompletu (mapa, ulice, kursy na żywo), które były już potrzebne */
-    fun extra(): List<String> = ((dir.listFiles() ?: emptyArray()).filter { it.isFile && it.name.endsWith(".json") && it.name != "ix.json" }.map { it.name } + (File(dir, "rt").listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }.map { "rt/" + it.name })
+    fun extra(): List<String> = ((dir.listFiles() ?: emptyArray()).filter { it.isFile && it.name.endsWith(".json") && it.name != "ix.json" }.map { it.name } + (File(dir, "rt").listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }.map { "rt/" + it.name } + (File(dir, "walk").listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }.map { "walk/" + it.name })
 
     fun put(p: String, b: ByteArray, etag: String?) { val f = File(dir, p); f.parentFile!!.mkdirs(); val t = File(dir, "$p.tmp"); t.writeBytes(b); if (p.startsWith("rp/")) File(dir, "$p.poz").writeText(split(b).entries.joinToString("\n") { "${it.key}\t${it.value[0]}\t${it.value[1]}" })
-        if (!t.renameTo(f)) throw IOException("zapis $p"); tags.mkdirs(); val e = File(tags, p.replace('/', '_')); if (etag != null) e.writeText(etag) else e.delete() }
-    fun take(p: String, o: Zestaw) { for (x in listOf(p, "$p.poz")) File(o.dir, x).takeIf { it.exists() }?.copyTo(File(dir, x).also { it.parentFile!!.mkdirs() }, true); o.etag(p)?.let { tags.mkdirs(); File(tags, p.replace('/', '_')).writeText(it) } }
+        if (!t.renameTo(f)) throw IOException("zapis $p"); tags.mkdirs(); val e = File(tags, p.replace('/', '_')); if (etag != null) e.writeText(etag) else e.delete(); File(tags, p.replace('/', '_') + ".h").writeText(Baza.sha(b)) }
+    fun take(p: String, o: Zestaw) { for (x in listOf(p, "$p.poz")) File(o.dir, x).takeIf { it.exists() }?.copyTo(File(dir, x).also { it.parentFile!!.mkdirs() }, true); o.etag(p)?.let { tags.mkdirs(); File(tags, p.replace('/', '_')).writeText(it) }; o.odcisk(p)?.let { tags.mkdirs(); File(tags, p.replace('/', '_') + ".h").writeText(it) } }
 
     private fun need(p: String): File? = synchronized(locks.getOrPut(p) { Any() }) { val f = File(dir, p); if (has(p)) f else { val r = Http.get(baza.base + p, 30000); if (r != null && r.ok) { put(p, r.body, r.etag); f } else null } }
     override fun file(path: String): ByteArray? = if (path.startsWith("alerts_")) baza.fresh(path, 5 * 60000L) else if (path == "miasta.json") baza.fresh(path, 7 * 86400000L) else need(path)?.readBytes()

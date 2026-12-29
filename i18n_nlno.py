@@ -1215,6 +1215,7 @@ NLNO = {
     'kolej': ('trein', 'tog'),
     'Perony': ('Perrons', 'Plattformer'),
     'Tego dnia z tego przystanku (z wybranych peronów) nie ma odjazdów.': ('Geen vertrekken vanaf deze halte (gekozen perrons) op deze dag.', 'Ingen avganger fra denne holdeplassen (valgte plattformer) denne dagen.'),
+    'Numer brygady przy numerze linii': ('Dienstnummer naast het lijnnummer', 'Vognløpsnummer ved linjenummeret'),
     'Oznacz opóźnienia kolorami': ('Vertragingen met kleuren markeren', 'Merk forsinkelser med farger'),
     'Brak informacji o trasie': ('Geen informatie over de route', 'Ingen informasjon om ruten'),
     'Wybierz przystanek w trybie edycji.': ('Kies een halte in de bewerkmodus.', 'Velg holdeplass i redigeringsmodus.'),

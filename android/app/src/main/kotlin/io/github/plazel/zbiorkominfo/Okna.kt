@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import io.github.plazel.zbiorkominfo.core.*
 import kotlinx.coroutines.Dispatchers
@@ -39,15 +41,33 @@ private class Koniec : kotlinx.coroutines.CancellationException()
 fun Ustawienia(s: Stan) { val z = rememberCoroutineScope(); val k = Zi.k; var spr by remember { mutableStateOf(false) }; var wynik by remember { mutableStateOf<String?>(null) }; val a = s.aktualizator
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).widthIn(max = 640.dp)) { Tytul("Ustawienia", Modifier.padding(vertical = 16.dp))
         Podtytul("Motyw", Modifier.padding(bottom = 8.dp)); Wybor(listOf("auto" to "Automatyczny", "jasny" to "Jasny", "ciemny" to "Ciemny"), s.motyw) { s.motyw = it }
-        Podtytul("Ekran startowy", Modifier.padding(top = 22.dp, bottom = 8.dp)); val l = Sekcja.entries.filter { it.pasek && s.jest(it) }; Lista(l.map { it.tytul }, s.poczatek.tytul, Modifier.widthIn(max = 320.dp), "Ekran startowy") { t -> s.start = l.first { it.tytul == t }.name }
+        Podtytul("Ekran startowy", Modifier.padding(top = 22.dp, bottom = 8.dp)); val l = Sekcja.entries.filter { it.pasek && s.jest(it) }; Lista(l.map { it.tytul }, s.poczatek.tytul, Modifier.fillMaxWidth(), "Ekran startowy") { t -> s.start = l.first { it.tytul == t }.name }
         Podtytul("Rozkłady", Modifier.padding(top = 22.dp, bottom = 2.dp)); Przelacznik("Ukryj trasy wariantów", s.bezWariantow) { s.bezWariantow = it }; Kreska(); Przelacznik("Ukryj trasy kursów z/do zajezdni", s.bezZajezdni) { s.bezZajezdni = it }; Kreska(); Przelacznik("Pokazuj przeszłe kursy na stronie przystanku", s.przeszle) { s.przeszle = it }
-        Podtytul("Mapa", Modifier.padding(top = 22.dp, bottom = 2.dp)); Przelacznik("Kolory opóźnień pojazdów", s.opoznieniaKolor) { s.opoznieniaKolor = it }
-        Podtytul("Dane rozkładów", Modifier.padding(top = 22.dp, bottom = 8.dp)); s.miasto?.let { T("Rozkłady z dnia ${it.ix.generated}" + (if (s.sprawdzono > 0) ", sprawdzone ${kiedy(s.sprawdzono)}" else ""), size = 14.5.sp, color = k.muted) }
+        if (s.konta.konto != null) { Podtytul("Narzędzia", Modifier.padding(top = 22.dp, bottom = 2.dp)); Przelacznik("Dla nerdów", s.nerdy) { s.nerdy = it; s.sekcjeZmienione() }; if (s.nerdy && s.jest(Sekcja.TABLICA)) { Kreska(); Przelacznik("Autozapis tablic kierunkowych", s.tablicaAuto) { s.tablicaAuto = it } } }
+        Podtytul("Mapa", Modifier.padding(top = 22.dp, bottom = 2.dp)); Przelacznik("Oznacz opóźnienia kolorami", s.opoznieniaKolor) { s.opoznieniaKolor = it }; if (s.nerdy) { Kreska(); Przelacznik("Numer brygady przy numerze linii", s.brygady) { s.brygady = it } }
+        Podtytul("Rozkłady w telefonie", Modifier.padding(top = 22.dp, bottom = 8.dp)); s.miasto?.let { T("Rozkłady z dnia ${it.ix.generated}" + (if (s.sprawdzono > 0) ", sprawdzone ${kiedy(s.sprawdzono)}" else "") + if (s.czekaNaWifi) ". Nowsze zostaną pobrane przez Wi‑Fi." else "", Modifier.padding(bottom = 6.dp), 14.5.sp, color = k.muted) }
+        Row(Modifier.fillMaxWidth().dotyk { s.nav.okno = Ekran.Pamiec }.padding(vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { T("Zapisane miasta", Modifier.weight(1f)); T(OBSZARY.map { it.first }.filter { it in s.wPamieci }.let { l -> if (l.size > 2) "${l.size}" else l.joinToString { nazwaObszaru(it) } }, color = k.muted, max = 1); Ikona("prawo", 14.dp, k.muted) }; Kreska()
+        Przelacznik("Pobieraj tylko przez Wi‑Fi", s.tylkoWifi) { s.tylkoWifi = it; if (!it && s.czekaNaWifi) z.launch { s.odswiez(false) } }
         Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { PrzyciskT("Odśwież rozkłady", glowny = false, enabled = !spr) { spr = true; wynik = null; z.launch { val o = s.miasto?.ix?.generated; val ok = s.odswiez(); spr = false; wynik = if (!ok) "Brak połączenia" else if (s.miasto?.ix?.generated != o) "Pobrano nowsze rozkłady" else "Rozkłady są aktualne" } }
             if (spr) { Kolko(22.dp); s.postep?.let { T("${it.done} / ${it.total}", size = 14.sp, color = k.muted) } } else wynik?.let { T(it, size = 14.sp, color = k.muted) } }
         Podtytul("Aplikacja", Modifier.padding(top = 26.dp, bottom = 8.dp)); T("ZbiorkomInfo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", size = 14.5.sp, color = k.muted)
         PrzyciskT(if (a.nowa != null) "Zaktualizuj do wersji ${a.nowa!!.nazwa}" else "Sprawdź aktualizacje", Modifier.padding(top = 10.dp, bottom = 32.dp), glowny = a.nowa != null, enabled = !a.zajety) { a.sprawdz() }
     } }
+
+/** obszary danych według krajów: Trójmiasto i okolice to jeden obszar */
+private val OBSZARY: List<Pair<String, String>> = KRAJE.flatMap { (n, l) -> l.map { areaOfCity(it) to n } }.distinctBy { it.first }
+private fun nazwaObszaru(a: String) = Cities.name(if (a == "tri") "all" else a)
+
+/** Miasta, których rozkłady są w całości w telefonie: działają bez internetu, a po uruchomieniu aplikacji pobierane są tylko zmiany. */
+@Composable
+fun Pamiec(s: Stan) { val k = Zi.k; class W(val jest: Long, val caly: Boolean, val bedzie: Long)
+    val w by produceState<Map<String, W>>(emptyMap(), s.pamiecNr, s.wPamieci) { value = withContext(Dispatchers.IO) { if (s.baza.spis == null) runCatching { s.baza.nowySpis() }; OBSZARY.associate { (a, _) -> a to runCatching { W(s.baza.rozmiar(a), s.baza.pelny(a), s.baza.wielkosc(a)) }.getOrDefault(W(0, false, 0)) } } }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 28.dp)) { item { Column(Modifier.widthIn(max = 640.dp)) { Tytul("Zapisane miasta"); T(w.filter { it.key in s.wPamieci }.values.sumOf { it.jest }.let { if (it > 0) "Zajęte miejsce: ${mb(it)}" else "" }, Modifier.padding(top = 6.dp), 14.5.sp, color = k.muted) } }
+        OBSZARY.groupBy { it.second }.forEach { (n, l) -> item(n) { Podtytul(n, Modifier.padding(top = 18.dp, bottom = 4.dp)) }
+            items(l, { it.first }) { (a, _) -> val on = a in s.wPamieci; val x = w[a]; val trwa = s.pobierany == a && on
+                Column(Modifier.widthIn(max = 640.dp)) { Row(Modifier.fillMaxWidth().dotyk(role = androidx.compose.ui.semantics.Role.Checkbox) { s.wPamieci(a, !on) }.semantics { contentDescription = nazwaObszaru(a) + if (on) ", zapisane w telefonie" else ", niezapisane" }.padding(vertical = 13.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    Box(Modifier.size(20.dp).background(if (on) k.fg else k.bg).ramka(if (on) k.fg else k.grey, 1.5.dp), Alignment.Center) { if (on) Ikona("zaznacz", 13.dp, k.bg) }; T(nazwaObszaru(a), Modifier.weight(1f), 16.sp, max = 1)
+                    if (trwa) { s.postep?.let { T("${it.done} / ${it.total}", size = 14.sp, color = k.muted) }; Kolko(18.dp) } else if (x != null) T(if (on && x.caly) mb(x.jest) else if (on) "niepobrane" else if (x.bedzie > 0) mb(x.bedzie) else "", size = 14.sp, color = k.muted) }; Kreska() } } } } }
 
 /** Okno aktualizacji aplikacji: wynik sprawdzenia, postęp pobierania, instalacja. */
 @Composable
@@ -64,10 +84,10 @@ fun OknoAktualizacji(s: Stan) { val a = s.aktualizator; val x = a.s; if (x is Ak
         is Aktualizator.S.Blad -> { T("Aktualizacja się nie udała", size = 17.sp, w = FontWeight.Bold); T(x.t); przyciski({ PrzyciskT("Zamknij", glowny = false, onClick = zamknij) }, { PrzyciskT("Spróbuj ponownie") { x.w?.let { a.s = Aktualizator.S.Jest(it); a.aktualizuj(it) } ?: a.sprawdz() } }) }
         else -> {} } } }
 private fun kiedy(t: Long): String { val z = java.time.ZoneId.systemDefault(); val d = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(t), z); val dni = java.time.temporal.ChronoUnit.DAYS.between(d.toLocalDate(), java.time.LocalDate.now(z)); return (if (dni == 0L) "dziś" else if (dni == 1L) "wczoraj" else "%02d.%02d".format(d.dayOfMonth, d.monthValue)) + " o %d:%02d".format(d.hour, d.minute) }
-private fun mb(b: Long) = "%.1f MB".format(java.util.Locale("pl"), b / 1048576.0)
+private fun mb(b: Long) = (if (b < 10485760) "%.1f MB" else "%.0f MB").format(java.util.Locale("pl"), b / 1048576.0)
 
 @Composable
-fun Aktualnosci(s: Stan, m: Miasto) { val l = s.alerty.filter { it.info }; val k = Zi.k
+fun Aktualnosci(s: Stan, m: Miasto) { val l = Alerts.news(s.alerty, m.kod); val k = Zi.k
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { item { Tytul("Aktualności") }
         if (l.isEmpty()) item { if (s.alertyBrak) Wczytywanie() else Pusto("Brak aktualności", "Przewoźnik nie opublikował teraz żadnych aktualności.") }
         items(l) { a -> var open by androidx.compose.runtime.saveable.rememberSaveable(a.key) { mutableStateOf(false) }; val uri = androidx.compose.ui.platform.LocalUriHandler.current; val rs = a.lines.mapNotNull { m.poNumerze(it) }

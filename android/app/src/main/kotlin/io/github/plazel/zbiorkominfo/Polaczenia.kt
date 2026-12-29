@@ -1,5 +1,10 @@
 package io.github.plazel.zbiorkominfo
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,7 +40,7 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 
 /** Szukane połączenie i wyniki; zostają po przejściu do innej sekcji. */
-class StanPolaczen { var a by mutableStateOf<Place?>(null); var b by mutableStateOf<Place?>(null); var ta by mutableStateOf(TextFieldValue("")); var tb by mutableStateOf(TextFieldValue("")); var czas by mutableStateOf<Pair<Int, Int>?>(null); var przyjazd by mutableStateOf(false); var opcje by mutableStateOf(PlanOpts()); var wynik by mutableStateOf<PlanResult?>(null); var dzien by mutableIntStateOf(0); var on by mutableIntStateOf(-1); var trwa by mutableStateOf(false); var kom by mutableStateOf<String?>(null); var praca: Job? = null; var miasto: String? = null; var kamera: CameraPosition? = null
+class StanPolaczen { var a by mutableStateOf<Place?>(null); var b by mutableStateOf<Place?>(null); var ta by mutableStateOf(TextFieldValue("")); var tb by mutableStateOf(TextFieldValue("")); var czas by mutableStateOf<Pair<Int, Int>?>(null); var przyjazd by mutableStateOf(false); var opcje by mutableStateOf(PlanOpts()); var wynik by mutableStateOf<PlanResult?>(null); var dzien by mutableIntStateOf(0); var on by mutableIntStateOf(-1); var trwa by mutableStateOf(false); var kom by mutableStateOf<String?>(null); var praca: Job? = null; var miasto: String? = null; var kamera: CameraPosition? = null; val panel = StanPanelu(1)
     fun miejsce(i: Int, p: Place?) { if (i == 0) { a = p; ta = TextFieldValue(p?.label ?: "", TextRange(p?.label?.length ?: 0)) } else { b = p; tb = TextFieldValue(p?.label ?: "", TextRange(p?.label?.length ?: 0)) }; wynik = null; on = -1; kom = null } }
 private val POL = java.util.WeakHashMap<Stan, StanPolaczen>(); val Stan.pol: StanPolaczen get() = POL.getOrPut(this) { StanPolaczen() }
 
@@ -51,7 +56,7 @@ private suspend fun adresy(m: Miasto, q: String): List<Place>? = withContext(Dis
         val u = g("road", "pedestrian", "square") ?: o.get("name")?.asString?.ifEmpty { null } ?: o.get("display_name").asString.substringBefore(','); val t = g("city", "town", "village", "municipality"); Place((listOfNotNull(u, g("house_number")).joinToString(" ")) + (t?.let { ", $it" } ?: ""), o.get("lat").asDouble, o.get("lon").asDouble) }.distinctBy { it.label }.take(6) }.getOrNull() }
 private suspend fun adresPunktu(la: Double, lo: Double): String? = withContext(Dispatchers.IO) { runCatching { val r = Http.get("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=pl&lat=%.5f&lon=%.5f".format(java.util.Locale.US, la, lo), 6000)?.takeIf { it.ok } ?: return@runCatching null; val a = com.google.gson.JsonParser.parseString(String(r.body)).asJsonObject.getAsJsonObject("address"); listOf("road", "pedestrian", "footway", "square", "neighbourhood").firstNotNullOfOrNull { a.get(it)?.asString }?.let { it + (a.get("house_number")?.asString?.let { n -> " $n" } ?: "") } }.getOrNull() }
 
-fun Stan.szukajPolaczen(m: Miasto) { val p = pol; val a = p.a ?: return; val b = p.b ?: return; p.praca?.cancel(); p.trwa = true; p.kom = null; p.on = -1
+fun Stan.szukajPolaczen(m: Miasto) { val p = pol; val a = p.a ?: return; val b = p.b ?: return; p.praca?.cancel(); p.trwa = true; p.kom = null; p.on = -1; p.panel.ustaw(1)
     p.praca = zakres.launch { val dzis = m.clock.today(); val (d, t) = p.czas?.let { dzis + it.first to it.second } ?: (dzis to m.clock.nowM().toInt()); val arr = p.przyjazd && p.czas != null
         val w = withContext(Dispatchers.Default) { runCatching { var r = m.planner.search(a, b, d, t, arr, p.opcje); var dd = d; if (r.journeys.isEmpty()) for (i in 1..3) { r = m.planner.search(a, b, d + i, if (arr) 1439 else 0, arr, p.opcje); dd = d + i; if (r.journeys.isNotEmpty()) break }; r to dd } }
         p.trwa = false; w.onSuccess { (r, dd) -> p.wynik = r; p.dzien = dd; p.on = if (r.journeys.isEmpty()) -1 else maxOf(0, r.journeys.indexOfFirst { it.best }); p.kom = if (r.journeys.isEmpty()) "Nie znaleziono połączenia w najbliższych dniach." else if (dd != d) "Najbliższe możliwe połączenie: ${dayNameDm(dd)}" else null }.onFailure { p.kom = "Brak połączenia z internetem – rozkłady tego miasta nie są jeszcze w telefonie." } } }
@@ -60,20 +65,28 @@ fun Stan.szukajPolaczen(m: Miasto) { val p = pol; val a = p.a ?: return; val b =
 fun Polaczenia(s: Stan, m: Miasto) { val p = s.pol; if (p.miasto != m.kod) { p.miasto = m.kod; p.praca?.cancel(); p.trwa = false; p.miejsce(0, null); p.miejsce(1, null); p.kamera = null }; val k = Zi.k
     BoxWithConstraints(Modifier.fillMaxSize()) { val szer = maxWidth >= 760.dp; val h = maxHeight
         if (szer) Row(Modifier.fillMaxSize()) { Box(Modifier.width(400.dp).fillMaxHeight()) { Formularz(s, m) }; Box(Modifier.weight(1f).fillMaxHeight()) { MapaPolaczen(s, m) } }
-        else Column(Modifier.fillMaxSize()) { val duza = p.wynik == null; Box(Modifier.fillMaxWidth().height(h * (if (duza) .36f else .3f))) { MapaPolaczen(s, m) }; Box(Modifier.weight(1f)) { Formularz(s, m) } } } }
+        else { var panelH by remember { mutableStateOf(h * SREDNIO) }; MapaPolaczen(s, m, minOf(panelH, h * SREDNIO), panelH); Panel(h, m.kod, SREDNIO, 51.dp, wysokosc = { panelH = it }, stan = p.panel, naglowek = { NaglowekPolaczen(s, m, Modifier.padding(start = 16.dp, end = 6.dp)) }) { Formularz(s, m, false) } } } }
+/** wysokość panelu z formularzem i wynikami – mieści cały formularz */ private const val SREDNIO = .6f
+
+@Composable
+private fun NaglowekPolaczen(s: Stan, m: Miasto, modifier: Modifier = Modifier) = Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { val p = s.pol; T("Wyszukaj połączenie", Modifier.weight(1f).semantics { heading() }, 18.sp, FontWeight.Bold); Przycisk("zamien", "Zamień miejscami", size = 40.dp) { val a = p.a; val b = p.b; p.miejsce(0, b); p.miejsce(1, a); if (a != null && b != null) s.szukajPolaczen(m) } }
 
 @Composable
 private fun Punkt(l: String, kol: Long, r: Int = 20) = Box(Modifier.size(r.dp).background(Color(kol)), Alignment.Center) { T(l, size = (r * .56f).sp, w = FontWeight.Bold, color = Color.White) }
 
 @Composable
-private fun Formularz(s: Stan, m: Miasto) { val p = s.pol; val k = Zi.k; val fm = LocalFocusManager.current; val z = rememberCoroutineScope(); val c = LocalContext.current; var pole by remember { mutableIntStateOf(-1) }; var okno by remember { mutableIntStateOf(0) }; var adr by remember { mutableStateOf<List<Place>?>(null) }; var szukaA by remember { mutableStateOf(false) }; var bladA by remember { mutableStateOf<String?>(null) }
+private fun Formularz(s: Stan, m: Miasto, tytul: Boolean = true) { val p = s.pol; val k = Zi.k; val fm = LocalFocusManager.current; val z = rememberCoroutineScope(); val c = LocalContext.current; var pole by remember { mutableIntStateOf(-1) }; var okno by remember { mutableIntStateOf(0) }; var adr by remember { mutableStateOf<List<Place>?>(null) }; var szukaA by remember { mutableStateOf(false) }; var bladA by remember { mutableStateOf<String?>(null) }
     val q = if (pole == 0) p.ta.text else if (pole == 1) p.tb.text else ""; val wyb = if (pole == 0) p.a else p.b; val pokaz = pole >= 0 && q.trim().length >= 2 && wyb?.label != q
     val przy by produceState<List<Hit>>(emptyList(), q, m, pokaz) { value = if (!pokaz) emptyList() else withContext(Dispatchers.Default) { m.search.find(q, true, 8).distinctBy { it.stop } } }; LaunchedEffect(q) { adr = null; bladA = null }
     val gotowe = { i: Int, x: Place -> p.miejsce(i, x); fm.clearFocus(); pole = -1; if (p.a != null && p.b != null) s.szukajPolaczen(m) }
     val szukajAdresu = { szukaA = true; bladA = null; val q0 = q; z.launch { val l = adresy(m, q0); szukaA = false; adr = l; bladA = if (l == null) "Wyszukiwanie adresów jest teraz niedostępne" else if (l.isEmpty()) "Nie znaleziono adresu" else null } }
     val gdzie = zgodaNaPolozenie { ok -> if (ok) z.launch { val x = kotlinx.coroutines.withTimeoutOrNull(10000) { var o: Polozenie? = null; polozenia(c).collectUntil { o = it; it.dokl < 300 }; o }; if (x != null) gotowe(0, Place("Moje położenie", x.lat, x.lon)) else p.kom = "Nie udało się ustalić położenia." } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 28.dp)) {
-        item("form") { Column(verticalArrangement = Arrangement.spacedBy(9.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Tytul("Wyszukaj połączenie", Modifier.weight(1f)); Przycisk("zamien", "Zamień miejscami") { val a = p.a; val b = p.b; p.miejsce(0, b); p.miejsce(1, a); if (a != null && b != null) s.szukajPolaczen(m) } }
+    val lista = rememberLazyListState()
+    if (!tytul) { // telefon: pole z klawiaturą potrzebuje całej wysokości, a po wyszukaniu od razu widać wyniki (formularz jest nad nimi)
+        var bylo by remember { mutableStateOf(false) }; LaunchedEffect(pole >= 0) { if (pole >= 0) { bylo = true; p.panel.ustaw(2) } else if (bylo) { bylo = false; p.panel.ustaw(1) } }
+        LaunchedEffect(p.wynik) { if (p.wynik?.journeys?.isNotEmpty() == true) lista.animateScrollToItem(1, 12) } }
+    LazyColumn(Modifier.fillMaxSize(), lista, PaddingValues(16.dp, if (tytul) 12.dp else 4.dp, 16.dp, 28.dp)) {
+        item("form") { Column(verticalArrangement = Arrangement.spacedBy(9.dp)) { if (tytul) NaglowekPolaczen(s, m)
             Pole(p.ta, { p.ta = it; if (p.a?.label != it.text) p.a = null }, "Skąd? Przystanek, adres lub punkt na mapie", przod = { Punkt("A", 0xFF1D8A3E) }, tyl = if (p.ta.text.isEmpty()) ({ Przycisk("namierz", "Moje położenie", size = 38.dp, ic = 19.dp) { gdzie() } }) else null, onFokus = { if (it) pole = 0 else if (pole == 0) pole = -1 }) { przy.firstOrNull()?.let { gotowe(0, m.miejscePrzystanku(it.stop!!)) } ?: szukajAdresu() }
             Pole(p.tb, { p.tb = it; if (p.b?.label != it.text) p.b = null }, "Dokąd? Przystanek, adres lub punkt na mapie", przod = { Punkt("B", 0xFFD71920) }, onFokus = { if (it) pole = 1 else if (pole == 1) pole = -1 }) { przy.firstOrNull()?.let { gotowe(1, m.miejscePrzystanku(it.stop!!)) } ?: szukajAdresu() }
             if (pokaz) Column(Modifier.fillMaxWidth().ramka(k.line)) { przy.forEach { h -> Podpowiedz("slupek", h.stop!!) { gotowe(pole, m.miejscePrzystanku(h.stop!!)) } }; adr?.forEach { a -> Podpowiedz("pinezka", a.label) { gotowe(pole, a) } }; if (szukaA) Row(Modifier.padding(12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Kolko(20.dp) } else if (adr == null && bladA == null) Podpowiedz("szukaj", "Szukaj adresu „${q.trim()}”") { szukajAdresu() }; bladA?.let { T(it, Modifier.padding(12.dp), 14.sp, color = k.muted) } }
@@ -126,16 +139,16 @@ private fun Kroki(s: Stan, m: Miasto, j: Journey) { val k = Zi.k; val p = s.pol;
 
 /** Mapa planera: punkty A i B, wybrane połączenie; dotknięcie wybiera miejsce. */
 @Composable
-private fun BoxScope.MapaPolaczen(s: Stan, m: Miasto) { val p = s.pol; var mz by remember { mutableStateOf<MapaZi?>(null) }; val z = rememberCoroutineScope(); val c0 = m.srodek; val c = LocalContext.current
+private fun BoxScope.MapaPolaczen(s: Stan, m: Miasto, zakryte: Dp = 0.dp, zrodla: Dp = 0.dp) { val dol = with(LocalDensity.current) { zakryte.roundToPx() }; val p = s.pol; var mz by remember { mutableStateOf<MapaZi?>(null) }; val z = rememberCoroutineScope(); val c0 = m.srodek; val c = LocalContext.current
     WidokMapy(Modifier.fillMaxSize(), p.kamera ?: CameraPosition.Builder().target(LatLng(c0[0], c0[1])).zoom(10.3).build()) { mz = it }; val q = mz
-    if (q != null) { val j = p.wynik?.journeys?.getOrNull(p.on)
-        LaunchedEffect(q, p.a, p.b) { q.set("punkty", listOfNotNull(p.a?.let { Feature.fromGeometry(point(it.lat, it.lon), props("t" to "A", "c" to "#1d8a3e", "r" to 10)) }, p.b?.let { Feature.fromGeometry(point(it.lat, it.lon), props("t" to "B", "c" to "#d71920", "r" to 10)) })); if (j == null) listOfNotNull(p.a, p.b).takeIf { it.isNotEmpty() }?.let { l -> q.pokaz(l.map { LatLng(it.lat, it.lon) }, maxZ = 14.0) } }
-        LaunchedEffect(q, j) { val (l, pts) = withContext(Dispatchers.Default) { val pts = ArrayList<LatLng>(); (j?.legs.orEmpty().mapNotNull { l -> val r = l.ride; if (r == null) { val a = l.a; val b = l.b; if (a == null || b == null) null else { pts.add(LatLng(a[0], a[1])); pts.add(LatLng(b[0], b[1])); Feature.fromGeometry(LineString.fromLngLats(listOf(Point.fromLngLat(a[1], a[0]), Point.fromLngLat(b[1], b[0]))), props("p" to 1, "c" to "#888888")) } } else odcinek(m, r).takeIf { it.size > 1 }?.let { g -> pts.addAll(g.map { LatLng(it.latitude(), it.longitude()) }); Feature.fromGeometry(LineString.fromLngLats(g), props("p" to 0, "c" to kolorNaMapie(r.run.r, m.pal))) } }) to pts }; q.set("trasa", l); if (pts.isNotEmpty()) q.pokaz(pts) }
+    if (q != null) { LaunchedEffect(q) { if (p.kamera == null && p.a == null && p.b == null) q.najedz(LatLng(c0[0], c0[1]), 10.3, dol, 0) }; val j = p.wynik?.journeys?.getOrNull(p.on)
+        LaunchedEffect(q, p.a, p.b) { q.set("punkty", listOfNotNull(p.a?.let { Feature.fromGeometry(point(it.lat, it.lon), props("t" to "A", "c" to "#1d8a3e", "r" to 10)) }, p.b?.let { Feature.fromGeometry(point(it.lat, it.lon), props("t" to "B", "c" to "#d71920", "r" to 10)) })); if (j == null) listOfNotNull(p.a, p.b).takeIf { it.isNotEmpty() }?.let { l -> q.pokaz(l.map { LatLng(it.lat, it.lon) }, dol, maxZ = 14.0) } }
+        LaunchedEffect(q, j) { val (l, pts) = withContext(Dispatchers.Default) { val pts = ArrayList<LatLng>(); (j?.legs.orEmpty().mapNotNull { l -> val r = l.ride; if (r == null) { val a = l.a; val b = l.b; if (a == null || b == null) null else { val g = l.droga ?: listOf(a, b); g.forEach { pts.add(LatLng(it[0], it[1])) }; Feature.fromGeometry(LineString.fromLngLats(g.map { Point.fromLngLat(it[1], it[0]) }), props("p" to 1, "c" to "#888888")) } } else odcinek(m, r).takeIf { it.size > 1 }?.let { g -> pts.addAll(g.map { LatLng(it.latitude(), it.longitude()) }); Feature.fromGeometry(LineString.fromLngLats(g), props("p" to 0, "c" to kolorNaMapie(r.run.r, m.pal))) } }) to pts }; q.set("trasa", l); if (pts.isNotEmpty()) q.pokaz(pts, dol) }
         DisposableEffect(q, m) { val f = MapLibreMap.OnMapClickListener { ll -> val i = if (p.a == null) 0 else if (p.b == null) 1 else -1; if (i < 0) return@OnMapClickListener false; val n = m.search.near(ll.latitude, ll.longitude, 80.0, 1).firstOrNull(); val x = Place(n?.first?.name ?: "Wybrany punkt", ll.latitude, ll.longitude, n?.first?.name); p.miejsce(i, x); if (p.a != null && p.b != null) s.szukajPolaczen(m)
                 if (n == null) z.launch { adresPunktu(x.lat, x.lon)?.let { t -> val y = Place(t, x.lat, x.lon); if (p.a === x) { p.a = y; p.ta = TextFieldValue(t) } else if (p.b === x) { p.b = y; p.tb = TextFieldValue(t) } } }; true }
             val l = MapLibreMap.OnCameraIdleListener { p.kamera = q.map.cameraPosition }; q.map.addOnCameraIdleListener(l); q.map.addOnMapClickListener(f); onDispose { q.map.removeOnMapClickListener(f); q.map.removeOnCameraIdleListener(l) } } }
-    ZrodlaMapy(0.dp) }
+    ZrodlaMapy(zrodla) }
 
 /** przebieg jednego przejazdu: część trasy kursu między przystankiem wsiadania i wysiadania */
-private fun odcinek(m: Miasto, r: Ride): List<Point> { val c = Course.of(r.run, m.ix); val s = c.stops; if (s == null) return (r.from..r.to).mapNotNull { q -> m.ix.stops[m.tt.stopOf(r.run.d, r.run.pi, q)]?.let { point(it.lat, it.lon) } }
+private fun odcinek(m: Miasto, r: Ride): List<Point> { val c = Course.of(r.run, m.ix, m.przebiegi(r.run.r.id)); val s = c.stops; if (s == null) return (r.from..r.to).mapNotNull { q -> m.ix.stops[m.tt.stopOf(r.run.d, r.run.pi, q)]?.let { point(it.lat, it.lon) } }
     val a = c.at(r.from, 0.0); val b = c.at(r.to - 1, 1.0); val o = ArrayList<Point>(); a?.let { o.add(point(it[0], it[1])) }; c.between(s[r.from], s[r.to]).forEach { o.add(point(c.lat[it], c.lon[it])) }; b?.let { o.add(point(it[0], it[1])) }; return o }

@@ -1,5 +1,6 @@
 package io.github.plazel.zbiorkominfo
 
+import androidx.compose.ui.layout.layout
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -96,12 +97,20 @@ fun Pole(v: TextFieldValue, zmien: (TextFieldValue) -> Unit, podpis: String, mod
             decorationBox = { i -> Box(contentAlignment = Alignment.CenterStart) { if (v.text.isEmpty()) T(podpis, color = k.muted, max = 1); i() } })
         if (v.text.isNotEmpty()) Przycisk("zamknij", "Wyczyść", size = 38.dp, ic = 15.dp) { zmien(TextFieldValue("")) }; tyl?.invoke() } }
 
+/** Małe pole bez podpowiedzi: numer linii, liczba minut. */
+@Composable
+fun PoleT(v: TextFieldValue, zmien: (TextFieldValue) -> Unit, opis: String, modifier: Modifier = Modifier, klawiatura: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text, align: androidx.compose.ui.text.style.TextAlign = androidx.compose.ui.text.style.TextAlign.Start, podpowiedz: String = "", enabled: Boolean = true, onFokus: (Boolean) -> Unit = {}) { val k = Zi.k; var f by remember { mutableStateOf(false) }
+    BasicTextField(v, zmien, modifier.heightIn(min = 44.dp).background(k.bg).ramka(if (f) k.fg else k.line).onFocusChanged { f = it.isFocused; onFokus(it.isFocused) }.semantics { contentDescription = opis }.padding(12.dp, 11.dp), enabled, textStyle = TextStyle(if (enabled) k.fg else k.muted, 15.5.sp, fontFamily = Roboto, textAlign = align), singleLine = true, cursorBrush = SolidColor(k.fg), keyboardOptions = KeyboardOptions(keyboardType = klawiatura, imeAction = ImeAction.Done), decorationBox = { i -> Box(contentAlignment = Alignment.CenterStart) { if (v.text.isEmpty() && podpowiedz.isNotEmpty()) T(podpowiedz, color = k.muted, max = 1); i() } }) }
+
 // ---- utrudnienia
 
-/** Pasek utrudnień: same nagłówki ze znakami linii; dotknięcie pokazuje treść. */
+/** Element na całą szerokość ekranu mimo bocznych marginesów [margines] treści, w której stoi. */
+fun Modifier.pelnaSzerokosc(margines: androidx.compose.ui.unit.Dp = 16.dp) = layout { m, c -> val x = margines.roundToPx(); val p = m.measure(c.copy(minWidth = c.maxWidth + 2 * x, maxWidth = c.maxWidth + 2 * x)); layout(c.maxWidth, p.height) { p.place(-x, 0) } }
+
+/** Pasek utrudnień przez całą szerokość ekranu: same nagłówki ze znakami linii; dotknięcie pokazuje treść. */
 @Composable
-fun PasekUtrudnien(s: Stan, m: Miasto, l: List<Alert>, linia: Boolean = false) { if (l.isEmpty()) return; val k = Zi.k; var open by remember(m.kod) { mutableStateOf(false) }; var okno by remember { mutableStateOf<Alert?>(null) }; val pokaz = if (open || linia && l.size <= 3) l else l.take(1)
-    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = if (linia) 2.dp else 0.dp).background(k.alertBg).drawBehind { drawRect(k.alert, Offset.Zero, Size(4.dp.toPx(), size.height)) }.padding(start = 16.dp)) { Box(Modifier.padding(top = 11.dp)) { Ikona("uwaga", 20.dp, k.alert, opis = "Utrudnienia") }
+fun PasekUtrudnien(s: Stan, m: Miasto, l: List<Alert>, linia: Boolean = false, modifier: Modifier = Modifier) { if (l.isEmpty()) return; val k = Zi.k; var open by remember(m.kod) { mutableStateOf(false) }; var okno by remember { mutableStateOf<Alert?>(null) }; val pokaz = if (open || linia && l.size <= 3) l else l.take(1)
+    Row(modifier.fillMaxWidth().padding(top = if (linia) 14.dp else 0.dp, bottom = if (linia) 2.dp else 0.dp).background(k.alertBg).drawBehind { drawRect(k.alert, Offset.Zero, Size(4.dp.toPx(), size.height)) }.padding(start = 16.dp)) { Box(Modifier.padding(top = 11.dp)) { Ikona("uwaga", 20.dp, k.alert, opis = "Utrudnienia") }
         Column(Modifier.weight(1f).padding(vertical = 4.dp)) { pokaz.forEach { a -> val (t, inl) = zeZnakami(if (linia || open) Alerts.title(a).ifEmpty { a.title } else a.title, m, a.lines, true); Box(Modifier.fillMaxWidth().dotyk { okno = a }.padding(12.dp, 6.dp)) { T(t, size = 14.8.sp, max = if (open) 4 else 1, inline = inl, lh = 1.55f) } } }
         if (l.size > pokaz.size || open && l.size > 1) Przycisk(if (open) "gora" else "dol", if (open) "Zwiń" else "Pokaż wszystkie utrudnienia (${l.size})", size = 42.dp, ic = 16.dp) { open = !open } }
     okno?.let { a -> Okno({ okno = null }) { TrescKomunikatu(m, a, Modifier.weight(1f, false)) { r -> okno = null; s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(r.id)) }; PrzyciskT("Zamknij", Modifier.align(Alignment.End), false) { okno = null } } } }

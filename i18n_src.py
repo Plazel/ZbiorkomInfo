@@ -1311,6 +1311,7 @@ ROWS = [
     ('Perony', 'Platforms', 'Bahnsteige', 'Nástupištia', 'Nástupiště'),
     ('Tego dnia z tego przystanku (z wybranych peronów) nie ma odjazdów.', 'No departures from this stop (the chosen platforms) on this day.', 'An diesem Tag keine Abfahrten von dieser Haltestelle (den gewählten Bahnsteigen).', 'V tento deň z tejto zastávky (zo zvolených nástupíšť) nie sú odchody.', 'V tento den z této zastávky (ze zvolených nástupišť) nejsou odjezdy.'),
     ('Oznacz opóźnienia kolorami', 'Mark delays with colours', 'Verspätungen farbig markieren', 'Označiť meškania farbami', 'Označit zpoždění barvami'),
+    ('Numer brygady przy numerze linii', 'Duty number next to the line number', 'Umlaufnummer neben der Liniennummer', 'Číslo turnusu pri čísle linky', 'Číslo turnusu u čísla linky'),
     ('Brak informacji o trasie', 'No route information', 'Keine Informationen zur Strecke', 'Žiadne informácie o trase', 'Žádné informace o trase'),
     ('Wybierz przystanek w trybie edycji.', 'Choose a stop in edit mode.', 'Haltestelle im Bearbeitungsmodus wählen.', 'Zastávku vyberte v režime úprav.', 'Zastávku vyberte v režimu úprav.'),
     ('Następny tydzień', 'Next week', 'Nächste Woche', 'Nasledujúci týždeň', 'Následující týden'),

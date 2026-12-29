@@ -1,4 +1,4 @@
-// Pojazdy na płótnie (moduł VH) w działaniu i płynność przejścia kropka → mały symbol → pełny symbol (t/zoom/zpoj.js). V=tel|kom; zrzuty /tmp/t/zp_*.png. Każdy krok OK/BŁĄD.
+// Pojazdy na płótnie (moduł VH) w działaniu i płynność przejścia kropka → małe koło → pełne koło z numerem (t/zoom/zpoj.js). V=tel|kom; zrzuty /tmp/t/zp_*.png. Każdy krok OK/BŁĄD.
 // wymiary – vhGeo bez skoków; obraz – różnica między kolejnymi skalami (co 1 %) bez pojedynczych skoków; położenie = SVG (także na obróconej mapie); klik, skupisko, kurs i powrót;
 // zaznaczone linie; kolory opóźnień; wygaszanie; wyszukany pojazd; motyw; przejazd po odświeżeniu
 const {open}=require('./common.js');const V=process.env.V||'tel',tel=V==='tel';
@@ -11,7 +11,7 @@ const {open}=require('./common.js');const V=process.env.V||'tel',tel=V==='tel';
   window.R=n=>MAP.routes.find(r=>r.n===n);const G=MAP.stopG.find(g=>g.name==='Brama Wyżynna');window.O=[G.x,G.y];
   window.set=L=>{VEH.list=L;drawVehs()}});
  /* 1. wymiary symbolu – ciągłe */
- {const r=await p.evaluate(()=>{let mx=0,at='',nan=0,P=null;for(let k=.3;k>.004;k/=1.005){const g=vhGeo(k),q={R:g.R,wo:g.wo,hole:g.hole,ha:g.ha*10,ic:g.ic,x0:g.x0,h:g.h*g.a,w2:g.w(2),w3:g.w(3),cr:g.cr(2),fs:g.fs(3),tip:g.tip,base:g.base,hf:g.hf,a:g.a*10,ia:g.ia*10};for(const n in q){if(!isFinite(q[n]))nan++;if(P&&Math.abs(q[n]-P[n])>mx){mx=Math.abs(q[n]-P[n]);at=n+' '+k.toFixed(4)}}P=q}return {skok_px:+mx.toFixed(2),gdzie:at,nan}});T('wymiary bez skoków (skala co 0,5 %)',!r.nan&&r.skok_px<.6,r)}
+ {const r=await p.evaluate(()=>{let mx=0,at='',nan=0,P=null;for(let k=.3;k>.004;k/=1.005){const g=vhGeo(k),q={R:g.R,wo:g.wo,na:g.na*10,tip:g.tip,base:g.base,hf:g.hf,as:g.as,a:g.a*10,ba:g.ba*6};for(const n in q){if(!isFinite(q[n]))nan++;if(P&&Math.abs(q[n]-P[n])>mx){mx=Math.abs(q[n]-P[n]);at=n+' '+k.toFixed(4)}}P=q}return {skok_px:+mx.toFixed(2),gdzie:at,nan}});T('wymiary bez skoków (skala co 0,5 %)',!r.nan&&r.skok_px<.6,r)}
  /* 2. obraz – różnica kolejnych klatek (skala co 1 %) */
  {const r=await p.evaluate(async()=>{vehMode(true);const out=[];set([ve('a',R('11'),O[0],O[1],200),ve('b',R('112'),O[0]+1e-9,O[1],null)]);VH.al=1;
    for(const L of [['tramwaj','11',200],['autobus','112',20],['nocny','N1',null]]){const D=[];let A=null,kk=0;set([ve('a',R(L[1])||R('111'),O[0],O[1],L[2])]);
@@ -22,7 +22,7 @@ const {open}=require('./common.js');const V=process.env.V||'tel',tel=V==='tel';
    vhSz();MAP.vbS={...MAP.vb};return out});T('obraz bez skoków',r.every(q=>q.mediana>0&&q.max<3*q.p95),r)}
  /* 3. położenie = SVG, także na obróconej mapie; symbol prosto */
  for(const rot of [0,50,180]){const r=await p.evaluate(async rot=>{setMapRot(rot);set([ve('a',R('11'),O[0],O[1],null)]);go(.02,...O);await new Promise(r=>setTimeout(r,700));const q=vhList()[0],M=document.getElementById('mapSvg').getScreenCTM(),A=document.querySelector('.mapArea').getBoundingClientRect(),d=Math.hypot(M.a*O[0]+M.c*O[1]+M.e-A.left-q.x,M.b*O[0]+M.d*O[1]+M.f-A.top-q.y);
-    const g=box(q.x+34,q.y,11),E=CV().width/VH.W;/* cyfry „11” – białe kolumny; prosto = więcej bieli w pionie niż w poziomie */let mx=0,my=0;for(let i=0;i<g.width;i++){let a=0,b=0;for(let j=0;j<g.height;j++){const w=(x,y)=>{const o=4*(y*g.width+x);return g.data[o]>200&&g.data[o+1]>200&&g.data[o+2]>200&&g.data[o+3]>200?1:0};a+=w(i,j);b+=w(j,i)}mx=Math.max(mx,a);my=Math.max(my,b)}
+    const g=box(q.x,q.y,9),E=CV().width/VH.W;/* cyfry „11” w kole – białe kolumny; prosto = więcej bieli w pionie niż w poziomie */let mx=0,my=0;for(let i=0;i<g.width;i++){let a=0,b=0;for(let j=0;j<g.height;j++){const w=(x,y)=>{const o=4*(y*g.width+x);return g.data[o]>200&&g.data[o+1]>200&&g.data[o+2]>200&&g.data[o+3]>200?1:0};a+=w(i,j);b+=w(j,i)}mx=Math.max(mx,a);my=Math.max(my,b)}
     return {blad_px:+d.toFixed(2),kol:+(mx/E).toFixed(1),wier:+(my/E).toFixed(1),in1:VH.in1}},rot);T('położenie i napis prosto, obrót '+rot,r.blad_px<.7&&r.kol>r.wier,r)}
  await p.evaluate(()=>setMapRot(0));
  /* 4. zrzuty: sieć pojazdów w kilku skalach */
@@ -33,6 +33,11 @@ const {open}=require('./common.js');const V=process.env.V||'tel',tel=V==='tel';
  await p.evaluate(()=>document.documentElement.dataset.theme='dark');await W(700);await S('ciemny');await p.evaluate(()=>{const s=document.getElementById('mapDlSw');s.checked=!s.checked;s.dispatchEvent(new Event('change',{bubbles:true}))});await W(500);
  {const r=await p.evaluate(()=>({tryb:!!vehDlMode(),kolory:new Set(vhList().map(q=>q.it.st.bg)).size,pojazdow:vhList().length}));T('kolory opóźnień',r.tryb&&r.kolory>1&&r.kolory<8,r)}await S('opoznienia');
  await p.evaluate(()=>{const s=document.getElementById('mapDlSw');s.checked=!s.checked;s.dispatchEvent(new Event('change',{bubbles:true}));document.documentElement.dataset.theme='light'});await W(600);
+ /* 5b. numer brygady: tylko przy „Dla nerdów”; obok koła, po przeciwnej stronie niż strzałka */
+ {const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),biel=(x,y)=>{const d=box(x,y,5).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>245&&d[i+1]>245&&d[i+2]>245&&d[i+3]>250)n++;return +(n/(d.length/4)).toFixed(2)};go(.02,...O);const A=ve('a',R('11'),O[0],O[1],180),B=ve('b',R('112'),O[0]+3,O[1],0);A.v.brig='11/03';B.v.brig='014';const o=[];
+    for(const [t,b] of [[false,true],[true,false],[true,true]]){store.set('ztm.tools',t);store.set('ztm.vehBrig',b);set([A,B]);await w(400);const q=vhList();o.push([biel(q[0].x+18,q[0].y-5),biel(q[1].x-18,q[1].y-5)])}store.set('ztm.tools',false);store.set('ztm.vehBrig',false);return {o,nr:[vehBr(A.v),vehBr(B.v),vehBr({trip:{vehicleService:'006-10'}})]}});
+  T('numer brygady',r.nr.join()==='3,14,10'&&r.o[2].every((x,i)=>x>.4&&r.o[0][i]<.4&&r.o[1][i]<.4),r)}
+ {await p.evaluate(()=>{store.set('ztm.tools',true);store.set('ztm.vehBrig',true);NET.forEach((q,i)=>q.v.brig='x/'+(i%23+1));go(.02,...O);set(NET)});await W(500);await S('brygady');await p.evaluate(()=>{store.set('ztm.tools',false);store.set('ztm.vehBrig',false);drawVehs()})}
  /* 6. zaznaczona linia: tylko jej pojazdy, osobne płótno nad linią; po wyczyszczeniu znów wspólne */
  {const r=await p.evaluate(async()=>{const id=NET[0].r.id,w=ms=>new Promise(r=>setTimeout(r,ms));go(.1,...O);await w(400);const n0=vhList().length;MAP.hl.add(id);applyHL();drawVehs();await w(700);const a={n:VEH.list.length,widac:vhList().length,tylko:vhList().every(q=>q.it.r.id===id),osobne:!VH.in1&&VH.cv&&VH.cv.width>0&&VH.cv.style.display!=='none'};MAP.hl.clear();applyHL();drawVehs();await w(700);return {...a,po:vhList().length===n0,wspolne:VH.in1&&(!VH.cv||!VH.cv.width)}});T('zaznaczona linia',r.tylko&&r.osobne&&r.po&&r.wspolne,r)}
  /* 7. przejazd po odświeżeniu: położenie pośrednie, potem końcowe; bez zatrzymanej pętli */

@@ -99,7 +99,7 @@ class Konta(private val s: Stan, val srv: SerwerKont = SerwerKont(BuildConfig.KO
             ses = t; p.edit().putString("sesja", sejf.zamknij(t)).putString("konto", k.o.toString()).apply(); zaczep(k, KontoDane(srv, t, d.o?.takeIf { d.ok })); przeniesUlubione(k); zapamietaj(); ustawieniaZKonta(); okno = false; ost = System.currentTimeMillis(); zapiszWkrotce(0); poczta(); return true
         } finally { trwa = false } }
 
-    fun wyloguj(powod: String? = null) { val t = ses; if (t != null && powod == null) s.zakres.launch { io { srv.wyloguj(t) } }; zapis?.cancel(); ses = null; kd = null; konto = null; dane = null; wiadomosci = emptyList(); rola = Rola.UZYTKOWNIK; blad = powod; okno = powod != null
+    fun wyloguj(powod: String? = null) { val t = ses; if (t != null && powod == null) s.zakres.launch { io { srv.wyloguj(t) } }; zapis?.cancel(); ses = null; kd = null; konto = null; dane = null; wiadomosci = emptyList(); rola = Rola.UZYTKOWNIK; blad = powod; okno = powod != null; s.sekcjeZmienione()
         p.edit().remove("sesja").remove("konto").remove("dane").remove("czeka").apply() }
 
     /** ulubione dodane w telefonie przed zalogowaniem trafiają na konto (raz – usunięte potem na koncie nie wracają) */
@@ -167,13 +167,18 @@ private fun NoweHaslo(q: Konta) = Okno({}, false) { val k = Zi.k; val z = rememb
         if (gen) Przycisk("kopiuj", "Kopiuj hasło", size = 40.dp, ic = 18.dp) { c.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", a).apply { description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) } }); bl = null }
         PrzyciskT("Wygeneruj hasło", glowny = false, enabled = !trwa) { a = zas.nowe(); b = a; gen = true; bl = null }; PrzyciskT("Zapisz", enabled = !trwa, onClick = idz) } }
 
-/** Konto w szufladzie: nazwa i rola; po dotknięciu – zmiana roli, wiadomości, wylogowanie. */
+/** Przycisk konta w nagłówku szuflady (na wysokości logo, z prawej): logowanie albo rozwinięcie konta. */
 @Composable
-fun KontoSzuflady(s: Stan, poz: @Composable (String, String, Boolean, String?, () -> Unit) -> Unit) { val q = s.konta; val o = q.konto; val k = Zi.k; var open by remember(o?.id) { mutableStateOf(false) }
-    if (o == null) { poz("konto", "Zaloguj się", false, null) { s.szuflada.zamknij(); q.okno = true }; return }
-    Row(Modifier.fillMaxWidth().dotyk { open = !open }.padding(16.dp, 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Ikona("konto", 21.dp); Column(Modifier.weight(1f)) { T(o.nazwa, size = 15.5.sp, w = FontWeight.Medium, max = 1); T(q.rola.nazwa, size = 13.sp, color = k.muted, max = 1) }; if (q.nowe > 0) Spacer(Modifier.size(8.dp).background(k.accent)); Ikona(if (open) "gora" else "dol", 15.dp, k.muted) }
-    if (open) Column(Modifier.fillMaxWidth().background(k.panel)) { if (o.role.size > 1) o.role.forEach { r -> Row(Modifier.fillMaxWidth().dotyk { q.zmienRole(r) }.padding(start = 51.dp, end = 16.dp, top = 11.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) { T(r.nazwa, Modifier.weight(1f), w = if (r == q.rola) FontWeight.Medium else FontWeight.Normal); if (r == q.rola) Ikona("zaznacz", 16.dp) } }
-        if (q.wiadomosci.isNotEmpty()) poz("wiadomosci", "Wiadomości", q.nowe > 0, null) { s.szuflada.zamknij(); s.nav.okno = Ekran.Wiadomosci }; poz("wyloguj", "Wyloguj", false, null) { q.wyloguj() } } }
+fun PrzyciskKonta(s: Stan, otwarte: Boolean, przelacz: () -> Unit) { val q = s.konta; val o = q.konto; val k = Zi.k
+    Box { Przycisk(if (o == null) "konto" else "konto1", if (o == null) "Zaloguj się" else "Konto: ${o.nazwa}", on = otwarte) { if (o == null) { s.szuflada.zamknij(); q.okno = true } else przelacz() }; if (q.nowe > 0 && s.szuflada.pasek) Spacer(Modifier.align(Alignment.TopEnd).padding(7.dp).size(8.dp).background(k.accent)) } }
+
+/** Konto pod nagłówkiem szuflady: kto jest zalogowany, wybór roli, wylogowanie. */
+@Composable
+fun KontoSzuflady(s: Stan) { val q = s.konta; val o = q.konto ?: return; val k = Zi.k
+    @Composable fun poz(ik: String, t: String, kropka: Boolean = false, f: () -> Unit) = Row(Modifier.fillMaxWidth().dotyk(onClick = f).padding(16.dp, 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Ikona(ik, 20.dp); T(t, Modifier.weight(1f)); if (kropka) Spacer(Modifier.size(8.dp).background(k.accent)) }
+    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).background(k.panel).padding(vertical = 6.dp)) { Column(Modifier.padding(16.dp, 8.dp)) { T(o.nazwa, size = 15.5.sp, w = FontWeight.Medium, max = 2); if (o.role.size < 2) T(q.rola.nazwa, size = 13.sp, color = k.muted, max = 1) }
+        if (o.role.size > 1) o.role.forEach { r -> Row(Modifier.fillMaxWidth().dotyk { q.zmienRole(r) }.padding(16.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { T(r.nazwa, Modifier.weight(1f), w = if (r == q.rola) FontWeight.Medium else FontWeight.Normal, color = if (r == q.rola) k.fg else k.muted); if (r == q.rola) Ikona("zaznacz", 16.dp) } }
+        if (s.szuflada.pasek && q.wiadomosci.isNotEmpty()) poz("wiadomosci", "Wiadomości", q.nowe > 0) { s.szuflada.zamknij(); s.nav.okno = Ekran.Wiadomosci }; poz("wyloguj", "Wyloguj") { q.wyloguj() } } }
 
 @Composable
 fun Wiadomosci(s: Stan) { val q = s.konta; val k = Zi.k

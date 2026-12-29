@@ -39,14 +39,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Szuflada z lewej: logo, wyszukiwarka, miasto, motyw, ustawienia, aktualizacja. [x] – ile jest wysunięta (0–1); czytane tylko przy rysowaniu, więc gest nie przelicza ekranu. */
-class Szuflada { val x = Animatable(0f); var otwarta by mutableStateOf(false); var miasta by mutableStateOf(false); /** szeroki ekran: wszystkie sekcje są na pasku z lewej */ var pasek by mutableStateOf(false); var q by mutableStateOf(TextFieldValue("")); /** otwarcie od razu z klawiaturą w wyszukiwarce */ var pisz by mutableIntStateOf(0)
+/** Szuflada z lewej: logo i przycisk konta, wyszukiwarka, miasto, ustawienia, na samym dole „Wersja web”. Pozostałe funkcje – w oknie „Więcej” (Wiecej.kt). [x] – ile jest wysunięta (0–1); czytane tylko przy rysowaniu, więc gest nie przelicza ekranu. */
+class Szuflada { val x = Animatable(0f); var otwarta by mutableStateOf(false); var miasta by mutableStateOf(false); /** rozwinięte konto pod nagłówkiem */ var konto by mutableStateOf(false); /** szeroki ekran: wszystkie sekcje są na pasku z lewej */ var pasek by mutableStateOf(false); var q by mutableStateOf(TextFieldValue("")); /** otwarcie od razu z klawiaturą w wyszukiwarce */ var pisz by mutableIntStateOf(0)
     fun szukaj() { q = TextFieldValue(""); miasta = false; pisz++; otwarta = true }; fun zamknij() { otwarta = false } }
 
 /** Treść z szufladą. Wysuwa ją przeciągnięcie w prawo z dowolnego miejsca albo uchwyt przy lewej krawędzi (na mapie, którą też się przeciąga); chowa przeciągnięcie w lewo, dotknięcie obok i cofnięcie. */
 @Composable
 fun ZSzuflada(s: Stan, tresc: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) { val sz = s.szuflada; val k = Zi.k; val z = rememberCoroutineScope(); val w = with(LocalDensity.current) { minOf(320.dp, maxWidth - 52.dp).toPx() }; val fm = LocalFocusManager.current; val pasek = maxWidth >= 640.dp; SideEffect { sz.pasek = pasek }
-    val ruch = spring<Float>(stiffness = 700f); LaunchedEffect(sz.otwarta) { sz.x.animateTo(if (sz.otwarta) 1f else 0f, ruch); if (!sz.otwarta) { fm.clearFocus(); sz.q = TextFieldValue(""); sz.miasta = false } }
+    val ruch = spring<Float>(stiffness = 700f); LaunchedEffect(sz.otwarta) { sz.x.animateTo(if (sz.otwarta) 1f else 0f, ruch); if (!sz.otwarta) { fm.clearFocus(); sz.q = TextFieldValue(""); sz.miasta = false; sz.konto = false } }
     // położenie palca liczone od razu, a nie z animacji – ta przy szybkim ruchu jest o krok za palcem i po puszczeniu wybór byłby zły
     val palec = remember { floatArrayOf(0f) }; val stan = rememberDraggableState { d -> palec[0] = (palec[0] + d / w).coerceIn(0f, 1f); val x = palec[0]; z.launch { sz.x.snapTo(x) } }
     val gest = Modifier.draggable(stan, Orientation.Horizontal, enabled = s.kod != null, onDragStarted = { palec[0] = sz.x.value }, onDragStopped = { v -> val o = if (Math.abs(v) > 500) v > 0 else palec[0] > .5f; if (o != sz.otwarta) sz.otwarta = o else z.launch { sz.x.animateTo(if (o) 1f else 0f, ruch, v / w) } })
@@ -61,17 +61,15 @@ fun ZSzuflada(s: Stan, tresc: @Composable () -> Unit) = BoxWithConstraints(Modif
 private fun WnetrzeSzuflady(s: Stan) { val k = Zi.k; val sz = s.szuflada; val m = s.miasto; val uri = LocalUriHandler.current; val fr = remember { FocusRequester() }; val tylko = s.nav.sekcja == Sekcja.ODJAZDY
     LaunchedEffect(sz.pisz) { if (sz.pisz > 0) { sz.pisz = 0; runCatching { fr.requestFocus() } } }
     @Composable fun poz(ik: String, t: String, kropka: Boolean = false, koniec: String? = null, f: () -> Unit) = Row(Modifier.fillMaxWidth().dotyk(onClick = f).padding(16.dp, 14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Ikona(ik, 21.dp); T(t, Modifier.weight(1f), 15.5.sp, max = 1); if (kropka) Spacer(Modifier.size(8.dp).background(k.accent)); if (koniec != null) Ikona(koniec, 15.dp, k.muted) }
-    Column(Modifier.fillMaxSize()) { Row(Modifier.padding(16.dp, 14.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Logo(24f); T("ZbiorkomInfo", size = 18.sp, w = FontWeight.Medium) }
+    Column(Modifier.fillMaxSize()) { Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Logo(24f); T("ZbiorkomInfo", Modifier.weight(1f), 18.sp, FontWeight.Medium); PrzyciskKonta(s, sz.konto) { sz.konto = !sz.konto } }
+        if (sz.konto && s.konta.konto != null) KontoSzuflady(s)
         if (m != null) Pole(sz.q, { sz.q = it; sz.miasta = false }, if (tylko) "Wyszukaj przystanek" else "Wyszukaj linię lub przystanek", Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp), fr, { Ikona("szukaj", 18.dp, k.muted) })
         if (m != null && sz.q.text.isNotBlank()) { Znalezione(s, m, sz.q.text, tylko); return@Column }
         poz("miasto", s.kod?.let { Cities.name(it) } ?: "Wybierz miasto", koniec = if (sz.miasta) "gora" else "dol") { sz.miasta = !sz.miasta }; Kreska()
         if (sz.miasta) { WyborMiasta(s, true); return@Column }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { KontoSzuflady(s) { a, b, c, d, f -> poz(a, b, c, d, f) }; Kreska()
-        if (!sz.pasek) s.sekcje.filter { !it.pasek }.let { l -> l.forEach { x -> poz(x.ikona, x.tytul) { sz.zamknij(); s.nav.wybierz(x) } }; if (l.isNotEmpty()) Kreska() }
-        poz("motyw", if (k.dark) "Motyw jasny" else "Motyw ciemny") { s.motyw = if (k.dark) "jasny" else "ciemny" }
-        poz("ustawienia", "Ustawienia") { sz.zamknij(); s.nav.okno = Ekran.Ustawienia }
-        poz("aktualizuj", "Aktualizacja aplikacji", s.aktualizator.nowa != null) { sz.zamknij(); s.aktualizator.sprawdz() }
-        poz("okno", "Strona ZbiorkomInfo") { sz.zamknij(); runCatching { uri.openUri("https://plazel.github.io/ZbiorkomInfo/" + (s.kod?.let { "?miasto=$it" } ?: "")) } } } } }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        poz("ustawienia", "Ustawienia", s.aktualizator.nowa != null) { sz.zamknij(); s.nav.okno = Ekran.Ustawienia } }
+        Kreska(); poz("okno", "Wersja web") { sz.zamknij(); runCatching { uri.openUri("https://plazel.github.io/ZbiorkomInfo/" + (s.kod?.let { "?miasto=$it" } ?: "")) } } } }
 
 /** Wyniki wyszukiwarki linii i przystanków. */
 @Composable

@@ -17,7 +17,7 @@ class MapLine(val id: String, val shapes: List<Shape>, val variants: List<Shape>
 /** Linie narysowane na mapie miasta (data/map*.json). */
 class MapData(val lines: Map<String, MapLine>) {
     companion object {
-        fun path(area: String) = if (area in setOf("tri", "km", "ns")) "map.json" else "map_$area.json"
+        fun path(area: String) = if (area in setOf("tri", "km", "ns", "byd")) "map.json" else "map_$area.json"
         private val COS = Math.cos(54.45 * Math.PI / 180)
         private fun shape(j: JsonReader): Shape { val b = IntBuf(256); j.beginArray(); while (j.hasNext()) b.add(j.nextInt()); j.endArray(); val g = b.out(); val o = DoubleArray(g.size); var x = 0; var y = 0
             for (i in 0 until g.size / 2) { x += g[i * 2]; y += g[i * 2 + 1]; o[i * 2] = -y / 100000.0; o[i * 2 + 1] = x / (COS * 100000) }; return Shape(o) }
@@ -62,11 +62,10 @@ object Bundles {
                     if (b < 0) for (a in cx - 1..cx + 1) for (c in cy - 1..cy + 1) { val l = grid[a * 1000003L + c] ?: continue; for (i in 0 until l.s) { val v = l.a[i]; if (own[v] == run && Math.abs(at[v] - n) < 12) continue; val q = (vx[v] - x) * (vx[v] - x) + (vy[v] - y) * (vy[v] - y); if (q < bd && Math.abs(dx[v] * ux + dy[v] * uy) > .8) { bd = q; b = v } } }
                     if (b < 0) { b = vx.size; vx.add(x); vy.add(y); dx.add(ux); dy.add(uy); own.add(run); at.add(n); adj.add(HashSet()); grid.getOrPut(cell(x, y)) { IntBuf(8) }.add(b) }
                     n++; if (b == last) return
-                    if (w.s > 1 && w.a[w.s - 2] == b) { w.s--; last = b; return }
                     w.add(b); if (last >= 0) { adj[last].add(b); adj[b].add(last) }; last = b }
                 for (i in 1 until m) { val ax = (s.lon(i - 1) - lo0) * mx; val ay = (s.lat(i - 1) - la0) * my; val bx = (s.lon(i) - lo0) * mx; val by = (s.lat(i) - la0) * my; val d = Math.hypot(bx - ax, by - ay); if (d < .01) continue; val k = maxOf(1, Math.ceil(d / STEP).toInt()); val ux = (bx - ax) / d; val uy = (by - ay) / d
                     if (w.s == 0) put(ax, ay, ux, uy); for (q in 1..k) put(ax + (bx - ax) * q / k, ay + (by - ay) * q / k, ux, uy) }
-                if (w.s > 1) walks.add(ki to w.out()) } }
+                bezZebow(w.out()).let { if (it.size > 1) walks.add(ki to it) } } }
         fun count() { edges.clear(); adj.forEach { it.clear() }; walks.forEach { (k, w) -> for (i in 1 until w.size) { edges.getOrPut(ek(w[i - 1], w[i])) { HashSet() }.add(k); adj[w[i - 1]].add(w[i]); adj[w[i]].add(w[i - 1]) } } }
         count()
         // krótkie zejście z nitki, którą jadą pozostałe linie (różnica kilku metrów między przebiegami) – z powrotem na wspólną
@@ -76,7 +75,7 @@ object Bundles {
             for (wi in walks.indices) { val (k, w) = walks[wi]; val o = IntBuf(w.size + 8); o.add(w[0]); var i = 1
                 while (i < w.size) { val set = edges.getValue(ek(w[i - 1], w[i])); var j = i; while (j < w.size && edges[ek(w[j - 1], w[j])] == set) j++; val n = j - i; val alt = if (n in 1..14 && set.size < keys.size) around(w[i - 1], w[j - 1], n + n / 2 + 2, set)?.takeIf { it.size > 1 } else null
                     if (alt != null) { ch = true; for (q in 1 until alt.size) o.add(alt[q]) } else for (q in i until j) o.add(w[q]); i = j }
-                if (ch) { val c = IntBuf(o.s); for (q in 0 until o.s) { if (c.s > 0 && c.a[c.s - 1] == o.a[q]) continue; if (c.s > 1 && c.a[c.s - 2] == o.a[q]) { c.s--; continue }; c.add(o.a[q]) }; if (c.s > 1) walks[wi] = k to c.out() } }
+                if (ch) { val c = bezZebow(o.out()); if (c.size > 1) walks[wi] = k to c } }
             if (ch) count() }
         // odcinki o stałym zestawie linii
         class Seg(val v: IntArray, val set: Set<Int>) { var flip = false; var done = false }
@@ -105,6 +104,13 @@ object Bundles {
         segs.forEach { s -> val l = s.set.sorted(); val v = if (s.flip) s.v.reversedArray() else s.v; val p = DoubleArray(v.size * 2); v.forEachIndexed { i, a -> p[i * 2] = vy[a] / my + la0; p[i * 2 + 1] = vx[a] / mx + lo0 }; val sh = Shape(thin(p)); l.forEachIndexed { i, k -> out.add(Strand(keys[k], sh, i - (l.size - 1) / 2f)) } }
         return out
     }
+
+    /** bez zawrotów krótszych niż ok. 30 m (skutek sprowadzania do wspólnych punktów); dłuższe – dojazd do przystanku i powrót tą samą ulicą – zostają */
+    private fun bezZebow(w0: IntArray): IntArray { val o = IntBuf(w0.size); var i = 0
+        while (i < w0.size) { val x = w0[i]; if (o.s > 0 && o.a[o.s - 1] == x) { i++; continue }
+            if (o.s > 1 && o.a[o.s - 2] == x) { var r = 1; while (o.s - 2 - r >= 0 && i + r < w0.size && o.a[o.s - 2 - r] == w0[i + r]) r++; if (r <= 3) { o.s -= r; i += r; continue } }
+            o.add(x); i++ }
+        return o.out() }
 
     /** bez punktów leżących na prostej (co 9 m) – mniej rysowania, ten sam kształt */
     private fun thin(p: DoubleArray): DoubleArray { val n = p.size / 2; if (n < 3) return p; val keep = BooleanArray(n); keep[0] = true; keep[n - 1] = true; val st = ArrayDeque<Pair<Int, Int>>(); st.addLast(0 to n - 1); val cs = Math.cos(p[0] * Math.PI / 180)

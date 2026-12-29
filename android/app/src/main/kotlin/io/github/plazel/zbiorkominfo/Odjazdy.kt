@@ -30,12 +30,15 @@ fun tablica(m: Miasto, st: StopSel): StanTablicy { val t = remember(m, st) { Sta
     CoCzas(5000, t) { t.teraz = m.clock.nowM() }
     return t }
 /** odjazdy, których jeszcze nie było: pojazd widoczny na żywo znika dopiero po odjeździe */
-fun StanTablicy.nastepne(): List<Board> = l.orEmpty().filter { it.t >= Math.floor(teraz) - (if (it.live) .5 else 0.0) }
+/** najwyżej tyle najbliższych odjazdów na tablicy (cały dzień – na stronie przystanku, po wybraniu dnia) */
+const val NAJBLIZSZE = 20
+/** najbliższe odjazdy; [przeszle] – razem z tymi, które już były, [tylko] – jednej linii */
+fun StanTablicy.nastepne(przeszle: Boolean = false, tylko: String = ""): List<Board> { val od = { b: Board -> b.t >= Math.floor(teraz) - (if (b.live) .5 else 0.0) }; val w = l.orEmpty().filter { tylko.isEmpty() || it.r.id == tylko }; return (if (przeszle) w.filterNot(od) else emptyList()) + w.filter(od).take(NAJBLIZSZE) }
 
 @Composable
-fun WierszOdjazdu(b: Board, m: Miasto, teraz: Double, pas: Boolean, slupek: Boolean = true, data: Boolean = false, onClick: (() -> Unit)?) { val k = Zi.k; val c = BoardTime.text(b, teraz, m.kod)
-    Row(Modifier.fillMaxWidth().background(if (pas) k.stripe else k.bg).then(if (onClick != null) Modifier.dotyk(onClick = onClick) else Modifier).heightIn(min = 46.dp).padding(horizontal = 12.dp, vertical = 5.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Box(Modifier.width(40.dp), Alignment.CenterStart) { Znak(b.r, m.pal, 31.dp, stale = b.r.n.length <= 4) }; T(b.head, Modifier.weight(1f), 15.5.sp, max = 2); if (slupek) Slupek(b.pole, b.r.t == "rail")
+fun WierszOdjazdu(b: Board, m: Miasto, teraz: Double, pas: Boolean, slupek: Boolean = true, data: Boolean = false, /** stała wysokość wiersza */ wys: androidx.compose.ui.unit.Dp? = null, onClick: (() -> Unit)?) { val k = Zi.k; val c = BoardTime.text(b, teraz, m.kod)
+    Row(Modifier.fillMaxWidth().background(if (pas) k.stripe else k.bg).then(if (onClick != null) Modifier.dotyk(onClick = onClick) else Modifier).then(if (wys != null) Modifier.height(wys) else Modifier.heightIn(min = 46.dp)).padding(horizontal = 12.dp, vertical = if (wys != null) 2.dp else 5.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Box(Modifier.width(40.dp), Alignment.CenterStart) { Znak(b.r, m.pal, 31.dp, stale = b.r.n.length <= 4) }; T(b.head, Modifier.weight(1f), if (wys != null && b.head.length > 26) 14.sp else 15.5.sp, max = 2, lh = if (wys != null) 1.2f else 1.4f); if (slupek) Slupek(b.pole, b.r.t == "rail")
         T(c, Modifier.widthIn(min = 48.dp).then(if (c == ">>>") Modifier.semantics { contentDescription = "odjeżdża" } else Modifier), 15.5.sp, FontWeight.Medium, if (b.live) k.fg else k.fg.copy(alpha = .82f), align = TextAlign.End, max = 1) } }
 
 /** Kurs otwierany z tablicy: na mapie, z listą przystanków. */
@@ -44,19 +47,19 @@ fun Stan.otworzKurs(b: Board) { b.run?.let { nav.idzW(Sekcja.MAPA, Ekran.Kurs(it
 @Composable
 fun StronaPrzystanku(s: Stan, m: Miasto, st0: StopSel) {
     var slup by rememberSaveable(st0) { mutableStateOf(st0.poles.joinToString("|")) }; val st = remember(slup) { st0.copy(poles = slup.split('|').filter { it.isNotEmpty() }) }; val poles = remember(m, st0) { m.bo.poles(st0) }; val k = Zi.k
-    var dz by rememberSaveable { mutableIntStateOf(0) }; var tylko by rememberSaveable { mutableStateOf("") }; val dzis = m.clock.today(); val znany = remember(m, st0) { m.bo.stopsNamed(st0.name).any { m.bo.accepts(st0.copy(poles = emptyList()), it) } }
+    /* -1 – najbliższe odjazdy, 0 – cały dzisiejszy dzień */ var dz by rememberSaveable { mutableIntStateOf(-1) }; var tylko by rememberSaveable { mutableStateOf("") }; val dzis = m.clock.today(); val znany = remember(m, st0) { m.bo.stopsNamed(st0.name).any { m.bo.accepts(st0.copy(poles = emptyList()), it) } }
     if (!znany) { Pusto("Nie znaleziono przystanku", st0.name); return }
-    val t = if (dz == 0) tablica(m, st) else null; val dzien by liczone(m, st, dz) { if (dz == 0) emptyList() else m.bo.day(st, dzis + dz, 0) }
+    val t = if (dz < 0) tablica(m, st) else null; val dzien by liczone(m, st, dz) { if (dz < 0) emptyList() else m.bo.day(st, dzis + dz, 0) }
     val linie = liczone(m, st0) { m.bo.linesAt(st0.copy(poles = emptyList())).toHashSet().let { l -> m.sekcje.flatMap { it.lines }.distinct().filter { it in l } } }.value?.getOrNull().orEmpty()
-    val wsz = if (t != null) (if (s.przeszle) t.l else t.l?.let { t.nastepne() }) else dzien?.getOrNull(); val l = wsz?.filter { tylko.isEmpty() || it.r.id == tylko }
+    val l = if (t != null) t.l?.let { t.nastepne(s.przeszle, tylko) } else dzien?.getOrNull()?.filter { tylko.isEmpty() || it.r.id == tylko }
     val wybor = @Composable { Column {
             Row(verticalAlignment = Alignment.CenterVertically) { Tytul(st0.name + (st0.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f)); Gwiazda(s.lubi(st0)) { s.przelacz(st0) }; Przycisk("pinezka", "Pokaż na mapie") { s.mapaPrzystanku(st0) } }
             Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(10.dp)) { val w0 = "Wszystkie słupki"; if (poles.size > 1) Lista(listOf(w0) + poles, if (st.poles.isEmpty()) w0 else st.poles.joinToString(", "), Modifier.weight(1f), "Słupek") { slup = if (it == w0) "" else it }
-                fun nazwa(i: Int) = when (i) { 0 -> "Dzisiaj"; 1 -> "Jutro"; else -> dayNameDm(dzis + i) }
-                Lista((0..13).map(::nazwa), nazwa(dz), Modifier.weight(1f), "Dzień") { x -> dz = (0..13).first { nazwa(it) == x } } }
+                fun nazwa(i: Int) = when (i) { -1 -> "Najbliższe"; 0 -> "Dzisiaj"; 1 -> "Jutro"; else -> dayNameDm(dzis + i) }
+                Lista((-1..13).map(::nazwa), nazwa(dz), Modifier.weight(1f), "Dzień") { x -> dz = (-1..13).first { nazwa(it) == x } } }
             FlowRow(Modifier.padding(vertical = 14.dp), Arrangement.spacedBy(6.dp), Arrangement.spacedBy(6.dp)) { linie.forEach { r -> Znak(r, m.pal, 34.dp, przygas = tylko.isNotEmpty() && tylko != r.id) { tylko = if (tylko == r.id) "" else r.id } } }
     } }
-    val naglowek = @Composable { Box(Modifier.fillMaxWidth().background(k.boardHead).padding(14.dp, 12.dp)) { T(if (dz == 0) "Najbliższe odjazdy" else dayNameDm(dzis + dz), w = FontWeight.Medium, size = 15.5.sp) } }
+    val naglowek = @Composable { Box(Modifier.fillMaxWidth().background(k.boardHead).padding(14.dp, 12.dp)) { T(if (dz < 0) "Najbliższe odjazdy" else dayNameDm(dzis + dz), w = FontWeight.Medium, size = 15.5.sp) } }
     val odjazdy: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         when { l == null && (t?.brak == true || dzien?.isFailure == true) -> item { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { T("Brak odjazdów", Modifier.padding(14.dp, 20.dp), color = k.muted) }
             else -> itemsIndexed(l) { i, b -> if (t != null) WierszOdjazdu(b, m, t.teraz, i % 2 == 1, st.poles.size != 1) { s.otworzKurs(b) } else WierszOdjazdu(b, m, -1e6, i % 2 == 1, st.poles.size != 1) { s.nav.idz(Ekran.Linia(b.r.id)) } } }
@@ -84,10 +87,11 @@ fun Odjazdy(s: Stan, m: Miasto) { val c = LocalContext.current; val k = Zi.k
         inne?.takeIf { it !in s.nieTo }?.let { x -> InneMiasto(s, x) { s.nav.wybierz(Sekcja.ODJAZDY) } }
         if (st == null) { if (szuka) Column(Modifier.fillMaxWidth().padding(top = 96.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { Kolko(46.dp); T("Trwa wyszukiwanie najbliższego przystanku", w = FontWeight.Medium) }
             else Pusto(blad ?: "Wybierz przystanek", if (blad != null) "Spróbuj wyszukać przystanek ręcznie" else null, if (blad != null) "uwaga" else "nav_dep") { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { PrzyciskT("Najbliższy") { prosba() }; PrzyciskT("Wyszukaj", glowny = false) { s.szuflada.szukaj() } } }; return@Column }
-        val t = tablica(m, st); val l = t.l?.let { t.nastepne() }
+        val t = tablica(m, st); val l = t.l?.let { t.nastepne() }; val kolej = remember(m, st) { m.bo.routesAt(st.name).let { r -> r.isNotEmpty() && r.all { it.t == "rail" } } }
+        PasekUtrudnien(s, m, Alerts.board(s.alerty, kolej))
         Row(Modifier.fillMaxWidth().padding(16.dp, 10.dp, 6.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Tytul(st.name, Modifier.weight(1f)); blisko.firstOrNull { it.first == st }?.let { T("${it.second} m", size = 13.5.sp, color = k.muted) }; Gwiazda(s.lubi(st)) { s.przelacz(st) }; Przycisk("namierz", "Odjazdy z najbliższego przystanku", on = !reczny && blisko.isNotEmpty()) { prosba() } }
         val inneP = (blisko.map { it.first } + s.lubianePrzystanki).distinct().filter { it != st }.take(8)
         if (inneP.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(Modifier.padding(bottom = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(inneP.size) { i -> Box(Modifier.ramka(k.line).dotyk { wybor(inneP[i], true) }.padding(12.dp, 9.dp)) { T(inneP[i].name, size = 13.5.sp, max = 1) } } }
-        Powieksz(Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) { when { l == null && t.brak -> item { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { Pusto("Brak odjazdów", ikona = "nav_dep") }; else -> itemsIndexed(l.take(60)) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0) { s.otworzKurs(b) } } } } }
+        Powieksz(Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) { when { l == null && t.brak -> item { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { Pusto("Brak odjazdów", ikona = "nav_dep") }; else -> itemsIndexed(l) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0) { s.otworzKurs(b) } } } } }
     }
 }

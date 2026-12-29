@@ -21,7 +21,7 @@ fun main(args: Array<String>) {
     w["cities"].asJsonObject.entrySet().forEach { (c, v0) ->
         val v = v0.asJsonObject; val fake = v["fake"].asJsonObject; fun js(e: JsonElement?) = e?.toString()?.toByteArray()
         val src = Atrapa(dane) { u -> Regex("departures\\?stopId=(\\d+)").find(u)?.let { js(fake["dep" + it.groupValues[1]]) } ?: (if ("gpsPositions" in u) js(fake["gps"]) else null) ?: Regex("byd\\?p=(\\d+)").find(u)?.let { js(fake["byd" + it.groupValues[1]]) } ?: net[u]?.readBytes() }
-        val bo = Boards(dane.index(areaOfCity(c)), src, clock, c); val live = Live(bo, Feeds(src, clock)); val nowM = clock.nowM(); var b = 0; var n = 0; val t = System.nanoTime()
+        val bo = Boards(dane.index(areaOfCity(c)), src, clock, c); val md by lazy { MapData.read(File(dane.dir, MapData.path(areaOfCity(c))).readBytes()) }; val live = Live(bo, Feeds(src, clock)) { md.lines[it] }; val nowM = clock.nowM(); var b = 0; var n = 0; val t = System.nanoTime()
         fun diff(what: String, a: List<String>, k: List<String>) { n += maxOf(a.size, k.size); val m = a - k.toSet(); val z = k - a.toSet(); if (m.isEmpty() && z.isEmpty()) return; b += maxOf(m.size, z.size); if (bad + b <= show * 10 || m.size > 20) println("$c $what: brak ${m.size}, zbędne ${z.size}\n   strona: ${m.take(4)}\n   kotlin: ${z.take(4)}") }
         fun row(d: Board) = listOf(d.r.n, "%.1f".format(java.util.Locale.US, Math.floor(d.t * 10 + .501) / 10), d.head, d.pole, if (d.live) "L" + d.delay else "", BoardTime.text(d, nowM, c)).joinToString("|")
         v["st"].asJsonArray.map { it.asJsonObject }.forEach { o -> val s = o["s"].asJsonObject; val st = StopSel(s["n"].asString, c, s["poles"].asJsonArray.map { it.asString }); val sch = bo.around(st, nowM - 2, nowM + 300)

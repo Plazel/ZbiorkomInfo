@@ -24,6 +24,9 @@ fun main(args: Array<String>) {
                 diff("${o["f"].asJsonObject["name"].asString} → ${o["t"].asJsonObject["name"].asString} ${o["mode"].asString} ${o["time"].asString} ${o["pref"].asString} ${o["risky"]}", o["j"].asJsonArray.joinToString("\n") { it.asString }, r.journeys.joinToString("\n") { j ->
                     val inner = j.legs.filter { !it.outer }
                     "${j.dep}|${j.arr}|${j.walk}|${if (j.best) 1 else 0}|" + inner.joinToString(" ") { l -> l.ride?.let { "${it.run.r.id}:${it.run.di}:${it.run.t0}:${it.from}:${it.to}" } ?: "w${l.walk}" } })
+                if (o.has("pie")) { fun zn(d: List<DoubleArray>?) = if (d == null) "-" else "" + Math.round((1 until d.size).sumOf { i -> Math.hypot((d[i][1] - d[i - 1][1]) * 1000 * Droga.COS, (d[i][0] - d[i - 1][0]) * 1000) } * 100)
+                    diff("pieszo " + o["f"].asJsonObject["name"].asString + " → " + o["t"].asJsonObject["name"].asString, o["pie"].asJsonArray.joinToString(" | ") { x -> x.asString.split(" ").joinToString(" ") { it.substringAfter(":") } }, r.journeys.joinToString(" | ") { j -> j.legs.filter { it.ride == null }.joinToString(" ") { zn(it.droga) } })
+                    diff("samo pieszo", o["w"].let { if (it == null || it.isJsonNull) "-" else it.asJsonObject.let { x -> "${x["m"].asInt} ${x["min"].asInt}" } }, r.walkOnly?.let { "${it.first} ${it.second}" } ?: "-") }
             }
             println("$c: porównań $n, różnic $b, ${(System.nanoTime() - t) / 1000000} ms"); bad += b; all += n
         }

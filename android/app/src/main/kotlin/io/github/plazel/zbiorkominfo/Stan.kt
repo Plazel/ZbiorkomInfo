@@ -15,31 +15,36 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
 class Aplikacja : Application() {
     lateinit var stan: Stan
-    override fun onCreate() { super.onCreate(); io.github.plazel.zbiorkominfo.core.Feeds.RELAY = BuildConfig.POSREDNIK; stan = Stan(this); Odswiezanie.zaplanuj(this) }
+    override fun onCreate() { super.onCreate(); io.github.plazel.zbiorkominfo.core.Feeds.RELAY = BuildConfig.POSREDNIK; stan = Stan(this)
+        // wersja 1.0 odświeżała rozkłady w tle co 12 godzin – teraz nic nie działa, gdy aplikacja jest zamknięta
+        if (stan.prefs.getInt("tlo", 0) < 1) { runCatching { androidx.work.WorkManager.getInstance(this).cancelUniqueWork("rozklady") }; stan.prefs.edit().putInt("tlo", 1).apply() } }
 }
 val Context.stan: Stan get() = (applicationContext as Aplikacja).stan
 
 /** Wszystko, co dotyczy wybranego miasta: dane i liczone z nich widoki. */
 class Miasto(val kod: String, val z: Source, val clock: Clock = Clock()) {
-    val obszar = areaOfCity(kod); val ix: Index = z.index(obszar); val bo = Boards(ix, z, clock, kod); val tt get() = bo.tt; val views = Views(bo.tt); val feeds = Feeds(z, clock); val live = Live(bo, feeds)
+    val obszar = areaOfCity(kod); val ix: Index = z.index(obszar); val bo = Boards(ix, z, clock, kod); val tt get() = bo.tt; val views = Views(bo.tt); val feeds = Feeds(z, clock); val live = Live(bo, feeds) { przebiegi(it) }
     val pal = Palette(ix); val search = Search(bo); val planner by lazy { Planner(bo, z) }; val sekcje = Sections.of(ix, kod); val alerts = Alerts(feeds, kod)
     /** przebiegi linii na mapie – tylko linie tego miasta */
-    val mapa: MapData? get() = mapaL.value; val mapaJest get() = mapaL.isInitialized()
-    private val mapaL = lazy { z.file(MapData.path(obszar))?.let { b -> runCatching { MapData.read(b) { id -> ix.byId[id]?.let { inCity(it, kod) } == true } }.getOrNull() } }
+    val mapa: MapData? get() = mapaL ?: synchronized(this) { mapaL ?: z.file(MapData.path(obszar))?.let { b -> runCatching { MapData.read(b) { id -> ix.byId[id]?.let { inCity(it, kod) } == true } }.getOrNull() }.also { mapaL = it } }; val mapaJest get() = mapaL != null
+    @Volatile private var mapaL: MapData? = null
+    /** linia z przebiegami wariantów */ fun przebiegi(id: String) = mapa?.lines?.get(id)
     /** spisy liczone raz, poza wątkiem ekranu – inaczej pierwsze dotknięcie przystanku albo mapy czekałoby na nie */
     fun rozgrzej() = apply { bo.stopNames.size; bo.stopsNamed(""); srodek; zasieg; search.find("a") }
     val zasieg: List<org.maplibre.android.geometry.LatLng> by lazy { liczZasieg() }; val srodek: DoubleArray by lazy { liczSrodek() }
     fun poNumerze(n: String): Route? = ix.routes.firstOrNull { it.n == n && inCity(it, kod) } ?: ix.routes.firstOrNull { it.n == n }
 }
 
-/** [klucz] – nazwa w „Dostępnych komponentach” strony; bez klucza sekcja jest zawsze. [pasek] – na dolnym pasku telefonu (pozostałe w szufladzie) */
-enum class Sekcja(val tytul: String, val ikona: String, val klucz: String? = null, val pasek: Boolean = true) { HOME("Home", "nav_home"), ROZKLADY("Rozkłady", "nav_tt"), MAPA("Mapa", "nav_map", "map"), ODJAZDY("Odjazdy", "nav_dep", "dep"), POLACZENIA("Połączenia", "nav_jp", "jp"), AKTUALNOSCI("Aktualności", "nav_news", "news", false) }
+/** [klucz] – nazwa w „Dostępnych komponentach” strony; bez klucza sekcja jest zawsze. [pasek] – na dolnym pasku telefonu (pozostałe w oknie „Więcej”) */
+enum class Sekcja(val tytul: String, val ikona: String, val klucz: String? = null, val pasek: Boolean = true, /** tylko z „Dla nerdów” */ val nerd: Boolean = false) { HOME("Home", "nav_home"), ROZKLADY("Rozkłady", "nav_tt"), MAPA("Mapa", "nav_map", "map"), ODJAZDY("Odjazdy", "nav_dep", "dep"), POLACZENIA("Połączenia", "nav_jp", "jp"), AKTUALNOSCI("Aktualności", "nav_news", "news", false), TAKTY("Takty", "nav_takt", "takt", false, true), TABLICA("Tablica Kierunkowa", "nav_dbd", "dbd", false, true) }
 
 sealed interface Ekran {
     data class Linia(val id: String) : Ekran
@@ -48,6 +53,7 @@ sealed interface Ekran {
     /** kurs na mapie: przebieg pojazdu z listą przystanków */
     class Kurs(val run: Run?, val veh: Vehicle?) : Ekran
     data object Ustawienia : Ekran
+    /** miasta zapisane w telefonie */ data object Pamiec : Ekran
     data object Miasta : Ekran
     data object Wiadomosci : Ekran
 }
@@ -79,7 +85,7 @@ class Nawigacja(private val start: () -> Sekcja) {
     fun idzW(s: Sekcja, e: Ekran?) { val z = sekcja.takeIf { it != s }; ruch = if (z == null) 1 else 0; okno = null; sekcja = s; if (e == null) { czysc(s); if (z != null) korzen[s] = z } else if (stos.lastOrNull() != e || z != null) dodaj(e, z) }
     /** dotknięcie sekcji na pasku: przejście, a w otwartej sekcji – powrót na jej początek */
     fun wybierz(s: Sekcja) { ruch = 0; okno = null; if (s == sekcja) czysc(s) else sekcja = s }
-    fun wstecz(): Boolean { ruch = -1; if (okno != null) { okno = null; return true }
+    fun wstecz(): Boolean { ruch = -1; if (okno != null) { okno = if (okno == Ekran.Pamiec) Ekran.Ustawienia else null; return true }
         if (stos.isNotEmpty()) { val s = sekcja; stos.removeAt(stos.size - 1); skad.getValue(s).let { it.removeAt(it.size - 1) }?.let { sekcja = it }; return true }
         korzen.remove(sekcja)?.let { sekcja = it; return true }; start().let { if (sekcja != it) { sekcja = it; return true } }; return false }
     fun odNowa() { ruch = 0; Sekcja.entries.forEach { czysc(it) }; okno = null; sekcja = start() }
@@ -96,23 +102,23 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     var sprawdzono by mutableStateOf(prefs.getLong("sprawdzono", 0)); private set
     var alerty by mutableStateOf<List<Alert>>(emptyList()); private set
     var alertyBrak by mutableStateOf(true); private set
-    /** czy ostatnio były aktualności tego miasta – pasek sekcji nie zmienia się w trakcie wczytywania */
-    val byly: Boolean get() = prefs.getBoolean("aktualnosci_$kod", true)
     /** numer odświeżenia – zmiana przerysowuje widoki po pobraniu nowych danych */
     var wersja by mutableIntStateOf(0)
     /** przystanek wybrany w wyszukiwarce dla tablicy odjazdów */
     var wybranyDoOdjazdow by mutableStateOf<StopSel?>(null)
     /** miasta, na które użytkownik nie chciał się przełączyć */ var nieTo by mutableStateOf(emptySet<String>())
-    val okolica = Okolica()
+    val okolica = Okolica(); /** otwarte okno „Więcej” */ var wiecej by mutableStateOf(false)
     val szuflada = Szuflada(); val aktualizator = Aktualizator(app, zakres)
 
     /** [klucz strony] – ustawienie wspólne z kontem */
-    var motyw by Zapis("motyw", "auto", "ztm.theme"); var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor")
+    var motyw by Zapis("motyw", "auto", "ztm.theme"); var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); private var brygadyZ by ZapisB("brygady")
+    /** numer brygady obok numeru linii na mapie – tylko przy „Dla nerdów” */ var brygady: Boolean get() = nerdy && konta.konto != null && brygadyZ; set(x) { brygadyZ = x }
+    /** Takty i Tablica Kierunkowa – jak na stronie tylko po zalogowaniu (wybór zostaje do następnego logowania) */ var nerdy by ZapisB("nerdy", "ztm.tools"); var tablicaAuto by ZapisB("tablicaAuto")
     var podklad by Zapis("podklad", "mapa"); var przeszle by ZapisB("przeszle")
     /** ekran po uruchomieniu; sekcja wyłączona przez administratora – Rozkłady */
     var start by Zapis("start", Sekcja.HOME.name)
     val poczatek: Sekcja get() = Sekcja.entries.firstOrNull { it.name == start && jest(it) } ?: Sekcja.ROZKLADY
-    fun jest(x: Sekcja) = x.klucz == null || !konta.wylaczone(x.klucz)
+    fun jest(x: Sekcja) = (!x.nerd || nerdy && konta.konto != null) && (x.klucz == null || !konta.wylaczone(x.klucz))
 
     inner class Zapis(private val k: String, d: String, private val konto: String? = null) { private var v by mutableStateOf(prefs.getString(k, d) ?: d); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: String) { if (v == x) return; v = x; prefs.edit().putString(k, x).apply(); if (konto != null) konta.ustawiono(konto, if (konto == "ztm.theme") MOTYW.getValue(x) else x) } }
     inner class ZapisB(private val k: String, private val konto: String? = null) { private var v by mutableStateOf(prefs.getBoolean(k, false)); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: Boolean) { if (v == x) return; v = x; prefs.edit().putBoolean(k, x).apply(); if (konto != null) konta.ustawiono(konto, x) } }
@@ -120,11 +126,11 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     val konta: Konta = konta0?.invoke(this) ?: Konta(this)
     val nav = Nawigacja { poczatek }   // po ustawieniach i koncie: od nich zależy sekcja, od której się zaczyna
     /** ustawienia wspólne z kontem, w zapisie strony */
-    fun ustawieniaKonta(): Map<String, Any> = mapOf("ztm.theme" to MOTYW.getValue(motyw), "ztm.hideVar" to bezWariantow, "ztm.hideDepot" to bezZajezdni)
+    fun ustawieniaKonta(): Map<String, Any> = mapOf("ztm.theme" to MOTYW.getValue(motyw), "ztm.hideVar" to bezWariantow, "ztm.hideDepot" to bezZajezdni, "ztm.tools" to nerdy)
     /** ustawienia z konta; [domyslne] – zmiana roli: czego rola nie ma zapisanego, wraca do domyślnych */
-    fun zKonta(tak: (String) -> Boolean?, tekst: (String) -> String?, domyslne: Boolean) { (tekst("ztm.theme")?.let { t -> MOTYW.entries.firstOrNull { it.value == t }?.key } ?: "auto".takeIf { domyslne })?.let { motyw = it }; (tak("ztm.hideVar") ?: false.takeIf { domyslne })?.let { bezWariantow = it }; (tak("ztm.hideDepot") ?: false.takeIf { domyslne })?.let { bezZajezdni = it } }
-    /** sekcje na pasku i w szufladzie; Aktualności – tylko, gdy przewoźnik jakieś podał */
-    val sekcje: List<Sekcja> get() = Sekcja.entries.filter { jest(it) && (it != Sekcja.AKTUALNOSCI || (if (alertyBrak) byly else alerty.any { a -> a.info }) || nav.sekcja == it) }
+    fun zKonta(tak: (String) -> Boolean?, tekst: (String) -> String?, domyslne: Boolean) { (tekst("ztm.theme")?.let { t -> MOTYW.entries.firstOrNull { it.value == t }?.key } ?: "auto".takeIf { domyslne })?.let { motyw = it }; (tak("ztm.hideVar") ?: false.takeIf { domyslne })?.let { bezWariantow = it }; (tak("ztm.hideDepot") ?: false.takeIf { domyslne })?.let { bezZajezdni = it }; (tak("ztm.tools") ?: false.takeIf { domyslne })?.let { nerdy = it; sekcjeZmienione() } }
+    /** sekcje na pasku i w oknie „Więcej” */
+    val sekcje: List<Sekcja> get() = Sekcja.entries.filter { jest(it) }
     /** po zmianie roli albo uprawnień: otwarta sekcja mogła zostać wyłączona */
     fun sekcjeZmienione() { if (!jest(nav.sekcja)) nav.odNowa() }
 
@@ -151,24 +157,39 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
         praca = zakres.launch {
             val m = withContext(Dispatchers.IO) { runCatching { (baza.local(areaOfCity(k)) ?: baza.first(areaOfCity(k)))?.let { Miasto(k, it).rozgrzej() } }.getOrNull() }
             wczytuje = false; if (m == null) { brak = true; return@launch }
-            miasto = m; utrudnienia(); zakres.launch(Dispatchers.Default) { m.mapa }; odswiez(false)
-            withContext(Dispatchers.IO) { val l = (listOf(areaOfCity(k)) + (prefs.getString("obszary", "") ?: "").split(',')).filter { it.isNotEmpty() }.distinct().take(3); prefs.edit().putString("obszary", l.joinToString(",")).apply(); baza.keepOnly(l.toSet()) }
+            if (wPamieci.isEmpty()) wPamieci = setOf(areaOfCity(k))   // pierwsze wybrane miasto; pozostałe – w ustawieniach
+            miasto = m; utrudnienia(); zakres.launch(Dispatchers.Default) { m.mapa }; withContext(Dispatchers.IO) { baza.keepOnly(wPamieci + areaOfCity(k)) }; odswiez(false, reczne = false)
         }
     }
 
     /** Pobiera nowsze rozkłady, jeśli są. true – dane są aktualne, false – brak połączenia. */
-    suspend fun odswiez(pokaz: Boolean = true): Boolean {
-        val k = kod ?: return false; val a = areaOfCity(k)
-        val w = withContext(Dispatchers.IO) { runCatching { baza.sync(a) { p -> if (p.total > 0) zakres.launch { postep = p } } }.getOrDefault(Baza.Wynik.BRAK_SIECI) }
-        zakres.launch { postep = null }
+    suspend fun odswiez(pokaz: Boolean = true, reczne: Boolean = true): Boolean {
+        val k = kod ?: return false; val a = areaOfCity(k); czekaNaWifi = !reczne && tylkoWifi && platnaSiec(); if (czekaNaWifi) { if (pokaz) utrudnienia(); return false }
+        val sp = withContext(Dispatchers.IO) { runCatching { baza.nowySpis() }.getOrNull() }; val w = pobierz(a, sp)
+        zakres.launch { (wPamieci - a).forEach { pobierz(it, sp) } }
         if (w != Baza.Wynik.BRAK_SIECI) { sprawdzono = System.currentTimeMillis(); prefs.edit().putLong("sprawdzono", sprawdzono).apply() }
         if (w == Baza.Wynik.NOWE && kod == k) { val m = withContext(Dispatchers.IO) { runCatching { Miasto(k, baza.local(a)!!).rozgrzej() }.getOrNull() }; if (m != null && kod == k) { miasto = m; wersja++ } }
         if (pokaz) utrudnienia(); return w != Baza.Wynik.BRAK_SIECI
     }
 
-    fun utrudnienia() { val m = miasto ?: return; ap?.cancel(); ap = zakres.launch { while (true) { val l = withContext(Dispatchers.IO) { runCatching { m.alerts.load() }.getOrNull() }; if (l != null && miasto?.kod == m.kod) { alerty = l; alertyBrak = false; prefs.edit().putBoolean("aktualnosci_${m.kod}", l.any { it.info }).apply() }; delay(180000) } } }
+    // rozkłady zapisane w telefonie: całe obszary wybrane w ustawieniach; pozostałe miasta – tylko to, co właśnie jest oglądane
+    private var wPamieciS by mutableStateOf((prefs.getString("zapisane", null) ?: prefs.getString("obszary", "")!!).split(',').filter { it.isNotEmpty() }.toSet())
+    var wPamieci: Set<String> get() = wPamieciS; private set(x) { wPamieciS = x; prefs.edit().putString("zapisane", x.joinToString(",")).apply() }
+    var tylkoWifi by ZapisB("tylkoWifi"); /** nowsze rozkłady nie zostały sprawdzone, bo jest tylko sieć komórkowa */ var czekaNaWifi by mutableStateOf(false); private set
+    /** obszar właśnie pobierany */ var pobierany by mutableStateOf<String?>(null); private set
+    /** zmienia się po każdym pobraniu i usunięciu – wielkości na ekranie liczone od nowa */ var pamiecNr by mutableIntStateOf(0); private set
+    private fun platnaSiec() = app.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered ?: false
+    private val poKolei = kotlinx.coroutines.sync.Mutex()
+    private suspend fun pobierz(a: String, sp: Baza.Spis? = null): Baza.Wynik = poKolei.withLock { val caly = a in wPamieci; if (!caly && a != kod?.let(::areaOfCity)) return@withLock Baza.Wynik.TE_SAME; pobierany = a
+        val w = withContext(Dispatchers.IO) { runCatching { if (baza.first(a) == null) Baza.Wynik.BRAK_SIECI else baza.sync(a, caly, sp) { p -> if (p.total > 0) zakres.launch { if (pobierany == a) postep = p } } }.getOrDefault(Baza.Wynik.BRAK_SIECI) }; pobierany = null; zakres.launch { if (pobierany == null) postep = null }; pamiecNr++; w }
+    /** wybór miast w ustawieniach: pobranie od razu albo usunięcie z telefonu (oglądane miasto zostaje, dopóki jest otwarte) */
+    fun wPamieci(a: String, tak: Boolean) { wPamieci = if (tak) wPamieci + a else wPamieci - a; zakres.launch { if (tak) pobierz(a) else { withContext(Dispatchers.IO) { baza.keepOnly(wPamieci + listOfNotNull(kod?.let(::areaOfCity))) }; pamiecNr++ } } }
+
+    /** aplikacja na ekranie – poza nim nic nie jest odświeżane */
+    val widac = kotlinx.coroutines.flow.MutableStateFlow(true)
+    fun utrudnienia() { val m = miasto ?: return; ap?.cancel(); ap = zakres.launch { while (true) { widac.first { it }; val l = withContext(Dispatchers.IO) { runCatching { m.alerts.load() }.getOrNull() }; if (l != null && miasto?.kod == m.kod) { alerty = l; alertyBrak = false}; delay(180000) } } }
 
     /** powrót do aplikacji: dane starsze niż godzina sprawdzane w tle */
-    fun powrot() { if (miasto != null && System.currentTimeMillis() - sprawdzono > 3600000L) zakres.launch { odswiez() }; aktualizator.sprawdzCicho() }
+    fun powrot() { if (miasto != null && System.currentTimeMillis() - sprawdzono > 3600000L) zakres.launch { odswiez(reczne = false) }; aktualizator.sprawdzCicho() }
     private companion object { val MOTYW = mapOf("auto" to "auto", "jasny" to "light", "ciemny" to "dark") }
 }

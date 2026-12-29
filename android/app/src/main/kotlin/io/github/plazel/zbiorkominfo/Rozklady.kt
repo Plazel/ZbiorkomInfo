@@ -47,7 +47,7 @@ fun wiersze(l: List<Route>, w: Float, gap: Float = 9f): List<List<Route>> { val 
 fun ListaLinii(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val w = maxWidth.value - 32; val rows = remember(m, w) { m.sekcje.map { it to wiersze(it.lines, w) } }; val otworz = { r: Route -> s.nav.idz(Ekran.Linia(r.id)) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 24.dp)) {
-        item("al") { PasekUtrudnien(s, m, s.alerty.filter { !it.info }) }
+        item("al") { PasekUtrudnien(s, m, Alerts.traffic(s.alerty), modifier = Modifier.pelnaSzerokosc()) }
         rows.forEachIndexed { i, (sec, rs) -> item("n$i") { Column(Modifier.padding(top = 16.dp)) { Naglowek(sec.icon, sec.name) } }; itemsIndexed(rs, key = { j, _ -> "$i-$j" }) { _, r -> Wiersz(r, m, otworz) }; if (i < rows.size - 1) item("k$i") { Kreska(Modifier.padding(top = 5.dp)) } }
     }
 }
@@ -82,7 +82,7 @@ fun StronaLinii(s: Stan, m: Miasto, e: Ekran.Linia) {
     @Composable fun wiersz(d: LineDir, i: Int, x: LineRow) = Column { WierszTrasy(x.name, x.pole, x.rail, lc, i == 0, i == d.rows.size - 1, x.end, x.variant, x.onRequest, i % 2 == 0, on = x.enabled) { s.nav.idz(Ekran.Rozklad(r.id, d.di, x.si)) }; x.breakAfter?.let { T(it, Modifier.padding(40.dp, 8.dp), 13.5.sp, color = k.muted) } }
     BoxWithConstraints { val obok = maxWidth >= SZEROKO && w.dirs.size > 1 && w.fan == null
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 28.dp)) {
-        item { NaglowekLinii(m, r, if (kier == 1 && w.dirs.size > 1) w.to else w.from, if (kier == 1 && w.dirs.size > 1) w.dirs[1].head else w.to); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true)
+        item { NaglowekLinii(m, r, if (kier == 1 && w.dirs.size > 1) w.to else w.from, if (kier == 1 && w.dirs.size > 1) w.dirs[1].head else w.to); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true, Modifier.pelnaSzerokosc())
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.Center, Alignment.CenterVertically) { Tygodnie(w.span) { wk = it }; Przycisk("nav_map", "Pokaż linię na mapie") { s.mapaLinii(listOf(r.id)) } } }
         val f = w.fan
         if (f != null) { item { Zakladki(listOf(Triple(w.to, null, false)), 0) {} }; f.forEachIndexed { gi, g -> item("f$gi") { Column { Row(Modifier.fillMaxWidth().background(if (gi % 2 == 0) k.stripe else k.bg).dotyk { fan = if (fan == g.name) null else g.name }.padding(12.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) { T(g.name, Modifier.weight(1f), w = FontWeight.Medium); Ikona(if (fan == g.name) "gora" else "dol", 16.dp, k.muted) }
@@ -139,10 +139,10 @@ fun RozkladPrzystanku(s: Stan, m: Miasto, e: Ekran.Rozklad) {
     val odstep = Modifier.padding(horizontal = 16.dp)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // tablet: trasa ma własną kolumnę z lewej i przewija się osobno
-        val szer = maxWidth; if (szer >= SZEROKO) { Column(odstep) { NaglowekLinii(m, r, w.stop.name, w.head)
+        val szer = maxWidth; if (szer >= SZEROKO) { Column(odstep) { NaglowekLinii(m, r, w.stop.name, w.head); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true, Modifier.pelnaSzerokosc())
             Row(Modifier.weight(1f).padding(top = 8.dp), Arrangement.spacedBy(20.dp)) { Column(Modifier.width(minOf(szer * .34f, 360.dp)).fillMaxHeight().verticalScroll(rememberScrollState())) { trasa(); Spacer(Modifier.height(20.dp)) }
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true); przyciski(); godziny(w.columns.size > 1 && szer * .66f / w.columns.size > 150.dp); Zrodlo(listOf(w.line.op)); Spacer(Modifier.height(20.dp)) } } } }
-        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(odstep)) { NaglowekLinii(m, r, w.stop.name, w.head); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true); przyciski(); godziny(szer >= 620.dp && w.columns.size > 1); trasa(); Zrodlo(listOf(w.line.op)); Spacer(Modifier.height(28.dp)) } }
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { przyciski(); godziny(w.columns.size > 1 && szer * .66f / w.columns.size > 150.dp); Zrodlo(listOf(w.line.op)); Spacer(Modifier.height(20.dp)) } } } }
+        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(odstep)) { NaglowekLinii(m, r, w.stop.name, w.head); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true, Modifier.pelnaSzerokosc()); przyciski(); godziny(szer >= 620.dp && w.columns.size > 1); trasa(); Zrodlo(listOf(w.line.op)); Spacer(Modifier.height(28.dp)) } }
 }
 
 /** ten sam przystanek w przeciwnym kierunku: numer kierunku i wiersza */

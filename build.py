@@ -3256,8 +3256,9 @@ try:
     import walknet
     _wv = OUT + '/walk/_v.txt'; _wnew = (open(_wv).read().strip() if os.path.exists(_wv) else '') != str(walknet.V)   # (nowa wersja sieci: wszystkie od nowa)
     _wa = [a for a in walknet.AREAS if _wnew or '--podklad' in sys.argv or not os.path.exists(OUT + '/walk/' + a + '.json') or (datetime.datetime.now().timestamp() - os.path.getmtime(OUT + '/walk/' + a + '.json')) > 30 * 86400]
-    if _wa: walknet.build_all(OUT, _wa)
-    if _wnew: os.makedirs(OUT + '/walk', exist_ok=True); open(_wv, 'w').write(str(walknet.V))
+    _wz = walknet.build_all(OUT, _wa) if _wa else []
+    if _wz: uwaga('Sieć piesza', 'zostaje poprzednia: ' + ', '.join(_wz))
+    if _wnew and not _wz: os.makedirs(OUT + '/walk', exist_ok=True); open(_wv, 'w').write(str(walknet.V))
 except Exception as e:
     print('Sieć piesza: nie udało się (%s), zostaje poprzednia' % e)
 
@@ -3408,4 +3409,7 @@ if NSA:
 json.dump({'data': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'), 'uwagi': UWAGI, 'zmiany': UBYTKI, 'z_poprzednich': {k: v[1] for k, v in FAILED.items()}, 'ns': NSA and '%s %s' % (NSA['id'], NSA.get('created_at')),
            'kontrola': {k: {x: y for x, y in v.items() if x not in ('osobliwosci', 's', 'op')} for k, v in KONTROLA.items()}}, open(OUT + '/kontrola.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 write_missing()
+try:   # odciski plików dla aplikacji na Androida (pliki.py) – zawsze po ostatniej zmianie w data/
+    import pliki; print('Spis plików dla aplikacji:', pliki.build(OUT))
+except Exception as e: print('Spis plików dla aplikacji: pominięty (%s)' % e)
 shutil.rmtree(SCR, ignore_errors=True)
