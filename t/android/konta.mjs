@@ -1,0 +1,13 @@
+// Serwer kont strony (proxy/worker.js) na atrapie KV, dostępny po HTTP – do prób aplikacji na Androida bez prawdziwych kont.
+// node t/android/konta.mjs [port=8771]   GET /_proba → {login, haslo, kod, admin…}: świeże konta; KV w pamięci (jeden zapis klucza na sekundę jak na serwerze: KVLIM=1)
+import {createServer} from 'http';import {readFileSync,writeFileSync,mkdtempSync} from 'fs';import {tmpdir} from 'os';import {join} from 'path';import {pathToFileURL} from 'url';
+const f=join(mkdtempSync(join(tmpdir(),'wk-')),'worker.mjs');writeFileSync(f,readFileSync(new URL('../../proxy/worker.js',import.meta.url)));const W=(await import(pathToFileURL(f).href)).default;
+const M=new Map(),T=new Map(),KV={async get(k,t){const v=M.has(k)?M.get(k).v:null;return v!=null&&t==='json'?JSON.parse(v):v},async put(k,v,o){if(process.env.KVLIM){const n=Date.now();if(n-(T.get(k)||0)<1000)throw new Error('429');T.set(k,n)}M.set(k,{v:String(v),m:(o||{}).metadata})},async delete(k){M.delete(k)},
+  async list({prefix}){return {keys:[...M].filter(([k])=>k.startsWith(prefix)).map(([name,x])=>({name,metadata:x.m})),list_complete:true}}};
+const env={KONTA:KV,ADMIN_TOKEN:'glowny-kod-testowy-1'};const pyt=(m,p,b,tok)=>W.fetch(new Request('https://x.test'+p,{method:m,headers:{...(tok?{Authorization:'Bearer '+tok}:{}),...(b?{'Content-Type':'application/json'}:{})},body:b?JSON.stringify(b):undefined}),env,{waitUntil(){}}).then(r=>r.json());
+let nr=0;async function proba(){const n=++nr,A=env.ADMIN_TOKEN;const [u,k,a]=await pyt('POST','/admin/konta/zbiorczo',{accounts:[{name:'proba'+n},{name:'kier'+n,role:'driver'},{name:'szef'+n,role:'admin'}]},A);
+  const s=async(x,h)=>{const q=await pyt('POST','/konto/login',{login:x.login,password:x.password});await pyt('POST','/konto/haslo',{new:h},q.session)};await s(k,'haslo-kier-1');await s(a,'haslo-szef-1');
+  const kod=(await pyt('POST','/admin/konta',{name:'kodowy'+n},A)).token;return {login:u.login,tymczasowe:u.password,idu:u.id,kod,kier:k.login,kierH:'haslo-kier-1',idk:k.id,szef:a.login,szefH:'haslo-szef-1',adm:A}}
+createServer(async(q,o)=>{const B=[];for await(const x of q)B.push(x);if(q.url==='/_proba'){o.setHeader('content-type','application/json');return o.end(JSON.stringify(await proba()))}
+  let r;try{r=await W.fetch(new Request('https://x.test'+q.url,{method:q.method,headers:q.headers,body:B.length&&!/GET|HEAD/.test(q.method)?Buffer.concat(B):undefined}),env,{waitUntil(){}})}catch(e){o.statusCode=500;return o.end(String(e))}
+  o.statusCode=r.status;r.headers.forEach((v,k)=>{if(!/content-encoding|content-length|transfer-encoding/.test(k))o.setHeader(k,v)});o.end(Buffer.from(await r.arrayBuffer()))}).listen(+(process.argv[2]||8771),()=>console.log('konta: http://127.0.0.1:'+(process.argv[2]||8771)));

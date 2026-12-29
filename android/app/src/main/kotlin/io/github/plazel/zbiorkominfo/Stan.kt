@@ -30,14 +30,16 @@ class Miasto(val kod: String, val z: Source, val clock: Clock = Clock()) {
     val obszar = areaOfCity(kod); val ix: Index = z.index(obszar); val bo = Boards(ix, z, clock, kod); val tt get() = bo.tt; val views = Views(bo.tt); val feeds = Feeds(z, clock); val live = Live(bo, feeds)
     val pal = Palette(ix); val search = Search(bo); val planner by lazy { Planner(bo, z) }; val sekcje = Sections.of(ix, kod); val alerts = Alerts(feeds, kod)
     /** przebiegi linii na mapie – tylko linie tego miasta */
-    val mapa: MapData? by lazy { z.file(MapData.path(obszar))?.let { b -> runCatching { MapData.read(b) { id -> ix.byId[id]?.let { inCity(it, kod) } == true } }.getOrNull() } }
+    val mapa: MapData? get() = mapaL.value; val mapaJest get() = mapaL.isInitialized()
+    private val mapaL = lazy { z.file(MapData.path(obszar))?.let { b -> runCatching { MapData.read(b) { id -> ix.byId[id]?.let { inCity(it, kod) } == true } }.getOrNull() } }
     /** spisy liczone raz, poza wątkiem ekranu – inaczej pierwsze dotknięcie przystanku albo mapy czekałoby na nie */
     fun rozgrzej() = apply { bo.stopNames.size; bo.stopsNamed(""); srodek; zasieg; search.find("a") }
     val zasieg: List<org.maplibre.android.geometry.LatLng> by lazy { liczZasieg() }; val srodek: DoubleArray by lazy { liczSrodek() }
     fun poNumerze(n: String): Route? = ix.routes.firstOrNull { it.n == n && inCity(it, kod) } ?: ix.routes.firstOrNull { it.n == n }
 }
 
-enum class Sekcja(val tytul: String, val ikona: String) { ROZKLADY("Rozkłady", "nav_tt"), MAPA("Mapa", "nav_map"), ODJAZDY("Odjazdy", "nav_dep"), POLACZENIA("Połączenia", "nav_jp"), AKTUALNOSCI("Aktualności", "nav_news") }
+/** [klucz] – nazwa w „Dostępnych komponentach” strony; bez klucza sekcja jest zawsze. [pasek] – na dolnym pasku telefonu (pozostałe w szufladzie) */
+enum class Sekcja(val tytul: String, val ikona: String, val klucz: String? = null, val pasek: Boolean = true) { HOME("Home", "nav_home"), ROZKLADY("Rozkłady", "nav_tt"), MAPA("Mapa", "nav_map", "map"), ODJAZDY("Odjazdy", "nav_dep", "dep"), POLACZENIA("Połączenia", "nav_jp", "jp"), AKTUALNOSCI("Aktualności", "nav_news", "news", false) }
 
 sealed interface Ekran {
     data class Linia(val id: String) : Ekran
@@ -47,11 +49,12 @@ sealed interface Ekran {
     class Kurs(val run: Run?, val veh: Vehicle?) : Ekran
     data object Ustawienia : Ekran
     data object Miasta : Ekran
+    data object Wiadomosci : Ekran
 }
 
-/** Przejścia: osobna historia dla każdej sekcji; wstecz z początku sekcji wraca do Rozkładów. */
-class Nawigacja(start: Sekcja) {
-    var sekcja by mutableStateOf(start); private set
+/** Przejścia: osobna historia dla każdej sekcji; wstecz z początku sekcji wraca do ekranu startowego ([start]). */
+class Nawigacja(private val start: () -> Sekcja) {
+    var sekcja by mutableStateOf(start()); private set
     private val st: Map<Sekcja, SnapshotStateList<Ekran>> = Sekcja.entries.associateWith { mutableStateListOf() }
     /** dla każdego ekranu na stosie: sekcja, z której do niego przyszliśmy (null – z tej samej) */
     private val skad: Map<Sekcja, ArrayList<Sekcja?>> = Sekcja.entries.associateWith { ArrayList() }
@@ -67,7 +70,7 @@ class Nawigacja(start: Sekcja) {
     val kurs: Ekran.Kurs? get() = st.getValue(Sekcja.MAPA).lastOrNull() as? Ekran.Kurs
     /** do otwartej sekcji przyszło się z treści innej: cofnięcie wraca tam od razu */
     val zTresci: Boolean get() = stos.isEmpty() && korzen[sekcja] != null
-    val mozeWstecz: Boolean get() = okno != null || stos.isNotEmpty() || sekcja != Sekcja.ROZKLADY || korzen[sekcja] != null
+    val mozeWstecz: Boolean get() = okno != null || stos.isNotEmpty() || sekcja != start() || korzen[sekcja] != null
     private fun dodaj(e: Ekran, z: Sekcja?) { stos.add(e); skad.getValue(sekcja).add(z) }
     private fun czysc(s: Sekcja) { st.getValue(s).clear(); skad.getValue(s).clear(); korzen.remove(s) }
     fun idz(e: Ekran) { ruch = 1; okno = null; if (stos.lastOrNull() != e) dodaj(e, null) }
@@ -78,11 +81,11 @@ class Nawigacja(start: Sekcja) {
     fun wybierz(s: Sekcja) { ruch = 0; okno = null; if (s == sekcja) czysc(s) else sekcja = s }
     fun wstecz(): Boolean { ruch = -1; if (okno != null) { okno = null; return true }
         if (stos.isNotEmpty()) { val s = sekcja; stos.removeAt(stos.size - 1); skad.getValue(s).let { it.removeAt(it.size - 1) }?.let { sekcja = it }; return true }
-        korzen.remove(sekcja)?.let { sekcja = it; return true }; if (sekcja != Sekcja.ROZKLADY) { sekcja = Sekcja.ROZKLADY; return true }; return false }
-    fun odNowa() { ruch = 0; Sekcja.entries.forEach { czysc(it) }; okno = null; sekcja = Sekcja.ROZKLADY }
+        korzen.remove(sekcja)?.let { sekcja = it; return true }; start().let { if (sekcja != it) { sekcja = it; return true } }; return false }
+    fun odNowa() { ruch = 0; Sekcja.entries.forEach { czysc(it) }; okno = null; sekcja = start() }
 }
 
-class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"), BuildConfig.DANE), val zakres: CoroutineScope = MainScope()) {
+class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"), BuildConfig.DANE), val zakres: CoroutineScope = MainScope(), konta0: ((Stan) -> Konta)? = null) {
     val prefs = app.getSharedPreferences("zi", Context.MODE_PRIVATE)
     var miasto by mutableStateOf<Miasto?>(null); private set
     var kod by mutableStateOf(prefs.getString("miasto", null)); private set
@@ -99,27 +102,48 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     var wersja by mutableIntStateOf(0)
     /** przystanek wybrany w wyszukiwarce dla tablicy odjazdów */
     var wybranyDoOdjazdow by mutableStateOf<StopSel?>(null)
-    val szuflada = Szuflada(); val nav = Nawigacja(Sekcja.ROZKLADY); val aktualizator = Aktualizator(app, zakres)
+    /** miasta, na które użytkownik nie chciał się przełączyć */ var nieTo by mutableStateOf(emptySet<String>())
+    val okolica = Okolica()
+    val szuflada = Szuflada(); val aktualizator = Aktualizator(app, zakres)
 
-    var motyw by Zapis("motyw", "auto"); var bezWariantow by ZapisB("bezWariantow"); var bezZajezdni by ZapisB("bezZajezdni"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor")
+    /** [klucz strony] – ustawienie wspólne z kontem */
+    var motyw by Zapis("motyw", "auto", "ztm.theme"); var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor")
     var podklad by Zapis("podklad", "mapa"); var przeszle by ZapisB("przeszle")
-    var ulubione by Zapis("ulubione", "")
+    /** ekran po uruchomieniu; sekcja wyłączona przez administratora – Rozkłady */
+    var start by Zapis("start", Sekcja.HOME.name)
+    val poczatek: Sekcja get() = Sekcja.entries.firstOrNull { it.name == start && jest(it) } ?: Sekcja.ROZKLADY
+    fun jest(x: Sekcja) = x.klucz == null || !konta.wylaczone(x.klucz)
 
-    inner class Zapis(private val k: String, d: String) { private var v by mutableStateOf(prefs.getString(k, d) ?: d); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: String) { v = x; prefs.edit().putString(k, x).apply() } }
-    inner class ZapisB(private val k: String) { private var v by mutableStateOf(prefs.getBoolean(k, false)); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: Boolean) { v = x; prefs.edit().putBoolean(k, x).apply() } }
+    inner class Zapis(private val k: String, d: String, private val konto: String? = null) { private var v by mutableStateOf(prefs.getString(k, d) ?: d); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: String) { if (v == x) return; v = x; prefs.edit().putString(k, x).apply(); if (konto != null) konta.ustawiono(konto, if (konto == "ztm.theme") MOTYW.getValue(x) else x) } }
+    inner class ZapisB(private val k: String, private val konto: String? = null) { private var v by mutableStateOf(prefs.getBoolean(k, false)); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: Boolean) { if (v == x) return; v = x; prefs.edit().putBoolean(k, x).apply(); if (konto != null) konta.ustawiono(konto, x) } }
 
-    // ulubione: „l|miasto|linia” i „p|miasto|przystanek|miasto Trójmiasta”
-    fun lubi(k: String) = ulubione.split('\n').contains(k)
-    fun przelacz(k: String) { val l = ulubione.split('\n').filter { it.isNotEmpty() }; ulubione = (if (k in l) l - k else l + k).joinToString("\n") }
-    fun kluczLinii(id: String) = "l|$kod|$id"
-    fun kluczPrzystanku(s: StopSel) = "p|$kod|${s.name}|${s.town ?: ""}"
-    val lubianeLinie: List<Route> get() = miasto?.let { m -> ulubione.split('\n').filter { it.startsWith("l|${m.kod}|") }.mapNotNull { m.ix.byId[it.split('|')[2]] } }.orEmpty()
-    val lubianePrzystanki: List<StopSel> get() = miasto?.let { m -> ulubione.split('\n').filter { it.startsWith("p|${m.kod}|") }.map { it.split('|') }.filter { it[2] in m.bo.stopNames }.map { StopSel(it[2], m.kod, town = it.getOrNull(3)?.ifEmpty { null }) } }.orEmpty()
+    val konta: Konta = konta0?.invoke(this) ?: Konta(this)
+    val nav = Nawigacja { poczatek }   // po ustawieniach i koncie: od nich zależy sekcja, od której się zaczyna
+    /** ustawienia wspólne z kontem, w zapisie strony */
+    fun ustawieniaKonta(): Map<String, Any> = mapOf("ztm.theme" to MOTYW.getValue(motyw), "ztm.hideVar" to bezWariantow, "ztm.hideDepot" to bezZajezdni)
+    /** ustawienia z konta; [domyslne] – zmiana roli: czego rola nie ma zapisanego, wraca do domyślnych */
+    fun zKonta(tak: (String) -> Boolean?, tekst: (String) -> String?, domyslne: Boolean) { (tekst("ztm.theme")?.let { t -> MOTYW.entries.firstOrNull { it.value == t }?.key } ?: "auto".takeIf { domyslne })?.let { motyw = it }; (tak("ztm.hideVar") ?: false.takeIf { domyslne })?.let { bezWariantow = it }; (tak("ztm.hideDepot") ?: false.takeIf { domyslne })?.let { bezZajezdni = it } }
+    /** sekcje na pasku i w szufladzie; Aktualności – tylko, gdy przewoźnik jakieś podał */
+    val sekcje: List<Sekcja> get() = Sekcja.entries.filter { jest(it) && (it != Sekcja.AKTUALNOSCI || (if (alertyBrak) byly else alerty.any { a -> a.info }) || nav.sekcja == it) }
+    /** po zmianie roli albo uprawnień: otwarta sekcja mogła zostać wyłączona */
+    fun sekcjeZmienione() { if (!jest(nav.sekcja)) nav.odNowa() }
+
+    // ulubione rozkłady i przystanki: bez konta w telefonie, po zalogowaniu – na koncie, te same co na stronie
+    private var bezKonta by mutableStateOf(prefs.getString("ulubione", null)?.let { t -> runCatching { com.google.gson.JsonParser.parseString(t).asJsonObject }.getOrNull() } ?: com.google.gson.JsonObject())
+    val lokalne: com.google.gson.JsonObject get() = bezKonta
+    private val dok get() = konta.dane ?: bezKonta
+    private fun zapisz(z: com.google.gson.JsonObject) { if (konta.konto != null) konta.zmien(z) else { val n = bezKonta.deepCopy(); DaneKonta.zastosuj(n, z); bezKonta = n; prefs.edit().putString("ulubione", n.toString()).apply() } }
+    fun lubi(u: Ulubiony) = DaneKonta.rozklady(dok, kod ?: "").any { it.id == u.id && it.di == u.di && it.si == u.si }
+    fun lubi(p: StopSel) = DaneKonta.przystanki(dok, kod ?: "").any { it.n == p.name && it.town == p.town }
+    fun przelacz(u: Ulubiony) { zapisz(DaneKonta.zmiana(kod ?: return, u, !lubi(u))) }
+    fun przelacz(p: StopSel) { zapisz(DaneKonta.zmiana(kod ?: return, UlubionyP(p.name, town = p.town), !lubi(p))) }
+    val lubianeRozklady: List<Pair<Ulubiony, Route>> get() = miasto?.let { m -> DaneKonta.rozklady(dok, m.kod).mapNotNull { u -> m.ix.byId[u.id]?.let { u to it } } }.orEmpty()
+    val lubianePrzystanki: List<StopSel> get() = miasto?.let { m -> DaneKonta.przystanki(dok, m.kod).filter { it.n in m.bo.stopNames }.map { StopSel(it.n, m.kod, town = it.town) } }.orEmpty()
 
     private var praca: Job? = null; private var ap: Job? = null
     init { kod?.let { wczytaj(it) } ?: run { nav.okno = Ekran.Miasta } }
 
-    /** wybór miasta: aplikacja zaczyna się od listy linii nowego miasta */
+    /** wybór miasta: aplikacja zaczyna się od początku */
     fun wybierz(k: String) { val to = k == kod && miasto != null; nav.odNowa(); if (to) return; kod = k; prefs.edit().putString("miasto", k).apply(); wczytaj(k) }
 
     fun wczytaj(k: String) {
@@ -146,4 +170,5 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
 
     /** powrót do aplikacji: dane starsze niż godzina sprawdzane w tle */
     fun powrot() { if (miasto != null && System.currentTimeMillis() - sprawdzono > 3600000L) zakres.launch { odswiez() }; aktualizator.sprawdzCicho() }
+    private companion object { val MOTYW = mapOf("auto" to "auto", "jasny" to "light", "ciemny" to "dark") }
 }

@@ -31,6 +31,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -51,10 +53,14 @@ class Glowna : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent { val s = stan; val dark = when (s.motyw) { "ciemny" -> true; "jasny" -> false; else -> isSystemInDarkTheme() }
             LaunchedEffect(dark) { enableEdgeToEdge(if (dark) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT), SystemBarStyle.dark(AColor.TRANSPARENT)) }
-            Styl(dark) { Powloka(s) } }
+            Styl(dark, s.konta.akcent) { Skala { Powloka(s) } } }
     }
     override fun onResume() { super.onResume(); stan.aktualizator.poZgodzie(); stan.aktualizator.poOknie(); stan.powrot() }
 }
+
+/** Duży tablet: wszystko nieco większe (urządzenie trzyma się dalej od oczu niż telefon). */
+@Composable
+fun Skala(tresc: @Composable () -> Unit) = BoxWithConstraints { val d = LocalDensity.current; val f = if (minOf(maxWidth, maxHeight) >= 700.dp) (maxOf(maxWidth, maxHeight).value / 1100f).coerceIn(1.05f, 1.3f) else 1f; CompositionLocalProvider(LocalDensity provides Density(d.density * f, d.fontScale), content = tresc) }
 
 /** Treść sekcji i pasek sekcji – na dole, a na szerokim ekranie z lewej. Bez paska górnego: cofanie jest systemowe, reszta w szufladzie wysuwanej z lewej. */
 @Composable
@@ -65,7 +71,7 @@ fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; 
         val srodek: @Composable (Modifier) -> Unit = { m -> Box(m.graphicsLayer { val c = cofa.value; if (c > 0 && !(nav.okno == null && nav.sekcja == Sekcja.MAPA)) { translationX = c * 40.dp.toPx(); alpha = 1f - c * .35f } }) { Sekcje(s) } }
         if (szeroki) Row(Modifier.fillMaxSize()) { PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
         else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else Modifier)); if (!ime) PasekSekcji(s, false) } } }
-    OknoAktualizacji(s)
+    OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) OknoAktualizacji(s); CoCzas(60000, s) { s.konta.odswiez() }
 }
 
 @Composable
@@ -79,21 +85,22 @@ private fun Sekcje(s: Stan) { val nav = s.nav; val holder = rememberSaveableStat
 
 @Composable
 private fun Tresc(s: Stan, okno: Ekran?, sek: Sekcja, e: Ekran?) {
-    if (okno == Ekran.Miasta) { WyborMiasta(s); return }; if (okno == Ekran.Ustawienia) { Ustawienia(s); return }
+    if (okno == Ekran.Miasta) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno == Ekran.Ustawienia) { Ustawienia(s); return }
     val m = s.miasto; if (m == null) { if (s.brak) Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie") { s.kod?.let { s.wczytaj(it) } } } else Wczytywanie(); return }
     when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Kurs -> {}
-        else -> when (sek) { Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.MAPA -> {} } }
+        else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.MAPA -> {} } }
 }
 
 @Composable
 fun Logo(size: Float = 19f) = T(buildAnnotatedString { append("Z"); withStyle(SpanStyle(Zi.k.accent)) { append("I") } }, Modifier.semantics { contentDescription = "ZbiorkomInfo" }, size.sp, FontWeight.Bold)
 
 @Composable
-private fun PasekSekcji(s: Stan, bok: Boolean) { val k = Zi.k; val nowe = if (s.alertyBrak) s.byly else s.alerty.any { it.info }
-    val poz: @Composable (Sekcja, Modifier) -> Unit = { x, m -> val on = s.nav.sekcja == x && s.nav.okno == null
-        Column(m.background(if (on) k.railOn else Color.Transparent).drawBehind { if (on) { val g = 3.dp.toPx(); if (bok) drawRect(k.accent, Offset.Zero, Size(g, size.height)) else drawRect(k.accent, Offset(size.width * .2f, 0f), Size(size.width * .6f, g)) } }.dotyk(tlo = Color.White.copy(alpha = .12f)) { s.nav.wybierz(x) }.semantics { selected = on }.padding(2.dp, if (bok) 12.dp else 8.dp), Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            Ikona(x.ikona, 21.dp, if (on) Color.White else k.railFg, bg = k.rail); T(x.tytul, size = 11.2.sp, w = FontWeight.Medium, color = if (on) Color.White else k.railFg, max = 1, soft = false) } }
-    val L = Sekcja.entries.filter { it != Sekcja.AKTUALNOSCI || nowe || s.nav.sekcja == it }
-    if (bok) Column(Modifier.fillMaxHeight().background(k.rail).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)).width(92.dp).verticalScroll(rememberScrollState())) { L.forEach { poz(it, Modifier.fillMaxWidth()) } }
-    else Row(Modifier.fillMaxWidth().background(k.rail).windowInsetsPadding(WindowInsets.navigationBars).height(58.dp)) { L.forEach { poz(it, Modifier.weight(1f).fillMaxHeight()) } }
+private fun PasekSekcji(s: Stan, bok: Boolean) { val k = Zi.k
+    @Composable fun poz(ikona: String, tytul: String, on: Boolean, m: Modifier, kropka: Boolean = false, f: () -> Unit) {
+        Column(m.background(if (on) k.railOn else Color.Transparent).drawBehind { if (on) { val g = 3.dp.toPx(); if (bok) drawRect(k.accent, Offset.Zero, Size(g, size.height)) else drawRect(k.accent, Offset(size.width * .2f, 0f), Size(size.width * .6f, g)) } }.dotyk(tlo = Color.White.copy(alpha = .12f)) { f() }.semantics { selected = on }.padding(1.dp, if (bok) 12.dp else 8.dp), Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+            Box { Ikona(ikona, 21.dp, if (on) Color.White else k.railFg, bg = k.rail); if (kropka) Spacer(Modifier.align(Alignment.TopEnd).offset(4.dp, (-2).dp).size(6.dp).background(k.accent)) }; T(tytul, size = 11.2.sp, w = FontWeight.Medium, color = if (on) Color.White else k.railFg, max = 1, soft = false) } }
+    val L = s.sekcje
+    @Composable fun sek(x: Sekcja, m: Modifier) = poz(x.ikona, x.tytul, s.nav.sekcja == x && s.nav.okno == null, m) { s.nav.wybierz(x) }
+    if (bok) Column(Modifier.fillMaxHeight().background(k.rail).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)).width(92.dp).verticalScroll(rememberScrollState())) { L.forEach { sek(it, Modifier.fillMaxWidth()) } }
+    else Row(Modifier.fillMaxWidth().background(k.rail).windowInsetsPadding(WindowInsets.navigationBars).height(58.dp)) { L.filter { it.pasek }.forEach { sek(it, Modifier.weight(1f).fillMaxHeight()) }; poz("wiecej", "Więcej", s.nav.okno != null || !s.nav.sekcja.pasek, Modifier.weight(1f).fillMaxHeight(), s.konta.nowe > 0 || s.aktualizator.nowa != null) { s.szuflada.otwarta = true } }
 }

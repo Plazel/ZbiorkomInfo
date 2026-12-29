@@ -69,6 +69,13 @@ fun Lista(opcje: List<String>, on: String, modifier: Modifier = Modifier, opis: 
         Row(Modifier.fillMaxWidth().ramka(k.line).dotyk { open = true }.semantics { contentDescription = "$opis $on" }.padding(12.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { T(on, Modifier.weight(1f), max = 1); Ikona("dol", 15.dp) }
         if (open) Popup(Alignment.TopStart, androidx.compose.ui.unit.IntOffset.Zero, { open = false }, PopupProperties(focusable = true)) { LazyColumn(Modifier.width(w).heightIn(max = 380.dp).background(k.bg).ramka(k.line).padding(1.dp)) { items(opcje) { o -> Row(Modifier.fillMaxWidth().background(if (o == on) k.panel else k.bg).dotyk { open = false; wybierz(o) }.padding(12.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) { T(o, Modifier.weight(1f), w = if (o == on) FontWeight.Medium else FontWeight.Normal); if (o == on) Ikona("zaznacz", 15.dp) } } } } } }
 
+@Composable
+fun Gwiazda(on: Boolean, size: androidx.compose.ui.unit.Dp = 44.dp, f: () -> Unit) = Przycisk(if (on) "gwiazda1" else "gwiazda", if (on) "Usuń z ulubionych" else "Dodaj do ulubionych", size = size, onClick = f)
+
+/** Położenie w innym mieście niż wybrane; „Nie” – bez ponownego pytania do końca pracy aplikacji. */
+@Composable
+fun InneMiasto(s: Stan, x: String, potem: () -> Unit = {}) = Row(Modifier.fillMaxWidth().background(Zi.k.panel).padding(16.dp, 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T("Jesteś w: ${Cities.name(x)}. Zmienić miasto?", Modifier.weight(1f), 14.5.sp); PrzyciskT("Tak") { s.wybierz(x); potem() }; PrzyciskT("Nie", glowny = false) { s.nieTo += x } }
+
 /** Pole tekstowe z ramką. */
 @Composable
 fun Pole(v: TextFieldValue, zmien: (TextFieldValue) -> Unit, podpis: String, modifier: Modifier = Modifier, fokus: FocusRequester? = null, przod: (@Composable () -> Unit)? = null, tyl: (@Composable () -> Unit)? = null, onFokus: (Boolean) -> Unit = {}, akcja: () -> Unit = {}) { val k = Zi.k; var f by remember { mutableStateOf(false) }
@@ -118,3 +125,11 @@ fun wlaczoneGps(c: Context) = c.getSystemService(LocationManager::class.java)?.l
 @Composable
 fun zgodaNaPolozenie(f: (Boolean) -> Unit): () -> Unit { val c = LocalContext.current; val l = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { f(it.values.any { x -> x }) }
     return { if (maZgode(c)) f(true) else l.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) } }
+
+/** od tej szerokości treści (tablet, telefon w poziomie) ekrany mają dwie kolumny, a panele mapy stoją z boku */
+val SZEROKO = 700.dp
+val LocalBok = staticCompositionLocalOf { false }
+
+/** Treść powiększana razem z miejscem: tablica odjazdów na tablecie jest czytelna z daleka. */
+@Composable
+fun Powieksz(modifier: Modifier, tresc: @Composable () -> Unit) = BoxWithConstraints(modifier) { val d = LocalDensity.current; val f = (maxWidth.value / 760f).coerceIn(1f, 1.55f); CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density * f, d.fontScale), content = tresc) }

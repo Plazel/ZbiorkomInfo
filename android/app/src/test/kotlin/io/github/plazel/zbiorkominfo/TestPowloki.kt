@@ -23,7 +23,7 @@ class TestPowloki {
 
     @Test fun gestyICofanie() {
         System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers("w390dp-h844dp-xhdpi"); BEZ_MAPY = true; Feeds.RELAY = false
-        val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", "gda").commit(); val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/")); val sz = s.szuflada
+        val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", "gda").commit(); val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); val sz = s.szuflada
         c.setContent { Styl(false) { Powloka(s) } }; c.mainClock.autoAdvance = false
         fun czekaj(ms: Long = 700) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(20) } }
         fun wstecz() { c.activity.runOnUiThread { c.activity.onBackPressedDispatcher.onBackPressed() }; czekaj() }
@@ -36,11 +36,19 @@ class TestPowloki {
         sz.otwarta = true; czekaj(); c.onRoot().performTouchInput { click(Offset(width * .97f, height * .5f)) }; czekaj(); assertTrue("dotknięcie obok chowa", !sz.otwarta)
         s.nav.wybierz(Sekcja.MAPA); czekaj(); c.onRoot().performTouchInput { swipe(Offset(4f, height * .5f), Offset(width * .8f, height * .5f), 180) }; czekaj(); assertTrue("na mapie: od uchwytu przy krawędzi", sz.otwarta); wstecz()
         // droga cofania: linia → mapa linii → przystanek → z powrotem tą samą drogą
-        val r = m.poNumerze("3")!!; val st = StopSel(r.sn[2], "gda"); s.nav.odNowa(); s.nav.idz(Ekran.Linia(r.id)); s.mapaLinii(listOf(r.id)); czekaj(); assertEquals(Sekcja.MAPA, s.nav.sekcja)
+        val r = m.poNumerze("3")!!; val st = StopSel(r.sn[2], "gda"); s.nav.odNowa(); assertEquals("zaczyna się od Home", Sekcja.HOME, s.nav.sekcja); s.nav.wybierz(Sekcja.ROZKLADY); s.nav.idz(Ekran.Linia(r.id)); s.mapaLinii(listOf(r.id)); czekaj(); assertEquals(Sekcja.MAPA, s.nav.sekcja)
         s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(st)); czekaj(); assertEquals(Ekran.Przystanek(st), s.nav.ekran)
-        wstecz(); assertEquals("z przystanku na mapę", Sekcja.MAPA, s.nav.sekcja); wstecz(); assertEquals("z mapy do linii", Ekran.Linia(r.id), s.nav.ekran); assertEquals(Sekcja.ROZKLADY, s.nav.sekcja); wstecz(); assertEquals(null, s.nav.ekran); assertTrue("dalej wychodzi z aplikacji", !s.nav.mozeWstecz)
+        wstecz(); assertEquals("z przystanku na mapę", Sekcja.MAPA, s.nav.sekcja); wstecz(); assertEquals("z mapy do linii", Ekran.Linia(r.id), s.nav.ekran); assertEquals(Sekcja.ROZKLADY, s.nav.sekcja); wstecz(); assertEquals(null, s.nav.ekran); assertEquals(Sekcja.ROZKLADY, s.nav.sekcja); wstecz(); assertEquals("z sekcji na ekran startowy", Sekcja.HOME, s.nav.sekcja); assertTrue("dalej wychodzi z aplikacji", !s.nav.mozeWstecz)
         // tablica przystanku na mapie: cofnięcie ją zamyka, mapa zostaje
-        s.nav.wybierz(Sekcja.MAPA); s.mapa.przystanek = st; czekaj(); wstecz(); assertEquals(null, s.mapa.przystanek); assertEquals(Sekcja.MAPA, s.nav.sekcja); wstecz(); assertEquals(Sekcja.ROZKLADY, s.nav.sekcja)
+        s.nav.wybierz(Sekcja.MAPA); s.mapa.przystanek = st; czekaj(); wstecz(); assertEquals(null, s.mapa.przystanek); assertEquals(Sekcja.MAPA, s.nav.sekcja); wstecz(); assertEquals(Sekcja.HOME, s.nav.sekcja)
+        // Home: tablica najbliższego przystanku, dotknięcie obok przystanków na mapce otwiera mapę, cofnięcie wraca
+        s.okolica(m, st.name); czekaj(); val mapka = c.onNodeWithContentDescription("Mapa okolicy"); val g = s.okolica.mig!!; fun pkt(x: SlupekMapy) = Offset(g.x(x.lon), g.y(x.lat))
+        val inny = s.okolica.slupki.filter { it.st != s.okolica.l!![0].first && pkt(it).x in 30f..g.w - 10 && pkt(it).y in 10f..g.h - 10 }.maxByOrNull { x -> s.okolica.slupki.filter { it.st != x.st }.minOf { (pkt(it) - pkt(x)).getDistance() } }!!; mapka.performTouchInput { click(pkt(inny) * density) }; czekaj(); assertEquals("dotknięty przystanek na tablicy", inny.st, s.okolica.wybrany); c.onNodeWithContentDescription("Najbliższy przystanek").performClick(); czekaj(); assertEquals(null, s.okolica.wybrany)
+        val wolne = (3..19).flatMap { x -> (1..19).map { y -> Offset(g.w * x / 20, g.h * y / 20) } }.maxByOrNull { o -> s.okolica.slupki.minOf { (pkt(it) - o).getDistance() } }!!; mapka.performTouchInput { click(wolne * density) }; czekaj(); assertEquals("mapka otwiera mapę", Sekcja.MAPA, s.nav.sekcja); wstecz(); assertEquals(Sekcja.HOME, s.nav.sekcja)
+        c.onNodeWithContentDescriptionOrClick("Wszystkie odjazdy z przystanku"); czekaj(); assertEquals(Ekran.Przystanek(s.okolica.l!![0].first), s.nav.ekran); wstecz(); assertEquals(null, s.nav.ekran)
+        // „Więcej” otwiera szufladę, a w niej Aktualności; inny ekran startowy
+        c.onNode(hasText("Więcej")).performClick(); czekaj(); assertTrue("Więcej", sz.otwarta); if (Sekcja.AKTUALNOSCI in s.sekcje) { c.onNode(hasText("Aktualności")).performClick(); czekaj(); assertEquals(Sekcja.AKTUALNOSCI, s.nav.sekcja); wstecz(); assertEquals(Sekcja.HOME, s.nav.sekcja) } else wstecz()
+        s.start = Sekcja.ODJAZDY.name; s.nav.odNowa(); czekaj(); assertEquals(Sekcja.ODJAZDY, s.nav.sekcja); s.nav.wybierz(Sekcja.HOME); czekaj(); wstecz(); assertEquals(Sekcja.ODJAZDY, s.nav.sekcja); assertTrue(!s.nav.mozeWstecz); s.start = Sekcja.HOME.name
         println("TestPowloki: wszystko dobrze")
     }
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onNodeWithContentDescriptionOrClick(t: String) = onNode(SemanticsMatcher("onClick $t") { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnClick) { null }?.label == t }).performClick()

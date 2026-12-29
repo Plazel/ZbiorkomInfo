@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 /** Panel u dołu mapy: przeciągany uchwytem i nagłówkiem między stopniami; ściągnięty na sam dół – [zamknij]. [zwin] – najmniejsza wysokość panelu, którego się nie zamyka. */
 @Composable
 fun BoxScope.Panel(h: Dp, klucz: Any?, srednio: Float, zwin: Dp? = null, zamknij: (() -> Unit)? = null, wysokosc: (Dp) -> Unit = {}, naglowek: @Composable () -> Unit, tresc: @Composable ColumnScope.() -> Unit) { val k = Zi.k; val d = LocalDensity.current; val z = rememberCoroutineScope()
+    if (LocalBok.current) { LaunchedEffect(Unit) { wysokosc(0.dp) }; Column(Modifier.fillMaxSize().drawBehind { drawLine(k.line, Offset(size.width, 0f), Offset(size.width, size.height), 1.dp.toPx()) }.padding(top = 8.dp)) { naglowek(); Column(Modifier.weight(1f).fillMaxWidth()) { tresc() } }; return }
     val px = with(d) { h.toPx() }; val lo = zwin?.let { with(d) { it.toPx() } } ?: 0f; val a = remember(klucz, zwin != null) { Animatable(lo) }; val stopnie = listOf(lo, px * srednio, px * .92f)
     LaunchedEffect(a, px) { if (zwin == null) a.animateTo(stopnie[1], tween(240)) else if (a.value > stopnie[2]) a.snapTo(stopnie[2]) }
     val palec = remember(a) { floatArrayOf(lo) }

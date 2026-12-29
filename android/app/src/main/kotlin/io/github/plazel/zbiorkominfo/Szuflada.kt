@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.*
@@ -38,19 +40,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Szuflada z lewej: logo, wyszukiwarka, miasto, motyw, ustawienia, aktualizacja. [x] – ile jest wysunięta (0–1); czytane tylko przy rysowaniu, więc gest nie przelicza ekranu. */
-class Szuflada { val x = Animatable(0f); var otwarta by mutableStateOf(false); var miasta by mutableStateOf(false); var q by mutableStateOf(TextFieldValue("")); /** otwarcie od razu z klawiaturą w wyszukiwarce */ var pisz by mutableIntStateOf(0)
+class Szuflada { val x = Animatable(0f); var otwarta by mutableStateOf(false); var miasta by mutableStateOf(false); /** szeroki ekran: wszystkie sekcje są na pasku z lewej */ var pasek by mutableStateOf(false); var q by mutableStateOf(TextFieldValue("")); /** otwarcie od razu z klawiaturą w wyszukiwarce */ var pisz by mutableIntStateOf(0)
     fun szukaj() { q = TextFieldValue(""); miasta = false; pisz++; otwarta = true }; fun zamknij() { otwarta = false } }
 
 /** Treść z szufladą. Wysuwa ją przeciągnięcie w prawo z dowolnego miejsca albo uchwyt przy lewej krawędzi (na mapie, którą też się przeciąga); chowa przeciągnięcie w lewo, dotknięcie obok i cofnięcie. */
 @Composable
-fun ZSzuflada(s: Stan, tresc: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) { val sz = s.szuflada; val k = Zi.k; val z = rememberCoroutineScope(); val w = with(LocalDensity.current) { minOf(320.dp, maxWidth - 52.dp).toPx() }; val fm = LocalFocusManager.current
+fun ZSzuflada(s: Stan, tresc: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) { val sz = s.szuflada; val k = Zi.k; val z = rememberCoroutineScope(); val w = with(LocalDensity.current) { minOf(320.dp, maxWidth - 52.dp).toPx() }; val fm = LocalFocusManager.current; val pasek = maxWidth >= 640.dp; SideEffect { sz.pasek = pasek }
     val ruch = spring<Float>(stiffness = 700f); LaunchedEffect(sz.otwarta) { sz.x.animateTo(if (sz.otwarta) 1f else 0f, ruch); if (!sz.otwarta) { fm.clearFocus(); sz.q = TextFieldValue(""); sz.miasta = false } }
     // położenie palca liczone od razu, a nie z animacji – ta przy szybkim ruchu jest o krok za palcem i po puszczeniu wybór byłby zły
     val palec = remember { floatArrayOf(0f) }; val stan = rememberDraggableState { d -> palec[0] = (palec[0] + d / w).coerceIn(0f, 1f); val x = palec[0]; z.launch { sz.x.snapTo(x) } }
     val gest = Modifier.draggable(stan, Orientation.Horizontal, enabled = s.kod != null, onDragStarted = { palec[0] = sz.x.value }, onDragStopped = { v -> val o = if (Math.abs(v) > 500) v > 0 else palec[0] > .5f; if (o != sz.otwarta) sz.otwarta = o else z.launch { sz.x.animateTo(if (o) 1f else 0f, ruch, v / w) } })
     val widac by remember { derivedStateOf { sz.x.value > 0f } }
     Box(Modifier.fillMaxSize().then(gest)) { tresc()
-        if (s.kod != null) Box(Modifier.align(Alignment.CenterStart).size(18.dp, 150.dp).systemGestureExclusion().dotyk("Otwórz menu", tlo = Color.Transparent) { sz.otwarta = true }.drawBehind { val b = 4.dp.toPx(); val h = 46.dp.toPx(); drawRect(k.muted.copy(alpha = .6f), Offset(0f, (size.height - h) / 2), Size(b, h)); if (s.aktualizator.nowa != null) drawRect(k.accent, Offset(0f, (size.height - h) / 2 - 10.dp.toPx()), Size(b + 2.dp.toPx(), 6.dp.toPx())) })
+        if (s.kod != null) Box(Modifier.align(Alignment.CenterStart).size(18.dp, 150.dp).systemGestureExclusion().dotyk("Otwórz menu", tlo = Color.Transparent) { sz.otwarta = true }.drawBehind { val b = 4.dp.toPx(); val h = 46.dp.toPx(); drawRect(if (pasek) Color.White.copy(alpha = .55f) else k.muted.copy(alpha = .6f), Offset(0f, (size.height - h) / 2), Size(b, h)); if (s.aktualizator.nowa != null) drawRect(k.accent, Offset(0f, (size.height - h) / 2 - 10.dp.toPx()), Size(b + 2.dp.toPx(), 6.dp.toPx())) })
         if (widac) { Spacer(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = .38f * sz.x.value) }.pointerInput(Unit) { detectTapGestures { sz.zamknij() } })
             PredictiveBackHandler(sz.otwarta) { p -> try { p.collect { sz.x.snapTo(1f - it.progress * .25f) }; if (sz.q.text.isNotEmpty() || sz.miasta) { sz.q = TextFieldValue(""); sz.miasta = false; sz.x.animateTo(1f, ruch) } else sz.zamknij() } catch (e: CancellationException) { z.launch { sz.x.animateTo(1f, ruch) }; throw e } }
             Box(Modifier.offset { IntOffset(((sz.x.value - 1f) * w).toInt(), 0) }.width(with(LocalDensity.current) { w.toDp() }).fillMaxHeight().background(k.bg).pointerInput(Unit) { detectTapGestures { } }.semantics { paneTitle = "Menu" }.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).union(WindowInsets.ime).only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))) { WnetrzeSzuflady(s) } } } }
@@ -64,10 +66,12 @@ private fun WnetrzeSzuflady(s: Stan) { val k = Zi.k; val sz = s.szuflada; val m 
         if (m != null && sz.q.text.isNotBlank()) { Znalezione(s, m, sz.q.text, tylko); return@Column }
         poz("miasto", s.kod?.let { Cities.name(it) } ?: "Wybierz miasto", koniec = if (sz.miasta) "gora" else "dol") { sz.miasta = !sz.miasta }; Kreska()
         if (sz.miasta) { WyborMiasta(s, true); return@Column }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { KontoSzuflady(s) { a, b, c, d, f -> poz(a, b, c, d, f) }; Kreska()
+        if (!sz.pasek) s.sekcje.filter { !it.pasek }.let { l -> l.forEach { x -> poz(x.ikona, x.tytul) { sz.zamknij(); s.nav.wybierz(x) } }; if (l.isNotEmpty()) Kreska() }
         poz("motyw", if (k.dark) "Motyw jasny" else "Motyw ciemny") { s.motyw = if (k.dark) "jasny" else "ciemny" }
         poz("ustawienia", "Ustawienia") { sz.zamknij(); s.nav.okno = Ekran.Ustawienia }
         poz("aktualizuj", "Aktualizacja aplikacji", s.aktualizator.nowa != null) { sz.zamknij(); s.aktualizator.sprawdz() }
-        poz("okno", "Strona ZbiorkomInfo") { sz.zamknij(); runCatching { uri.openUri("https://plazel.github.io/ZbiorkomInfo/" + (s.kod?.let { "?miasto=$it" } ?: "")) } } } }
+        poz("okno", "Strona ZbiorkomInfo") { sz.zamknij(); runCatching { uri.openUri("https://plazel.github.io/ZbiorkomInfo/" + (s.kod?.let { "?miasto=$it" } ?: "")) } } } } }
 
 /** Wyniki wyszukiwarki linii i przystanków. */
 @Composable

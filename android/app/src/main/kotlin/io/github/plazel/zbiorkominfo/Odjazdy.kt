@@ -1,6 +1,8 @@
 package io.github.plazel.zbiorkominfo
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -42,22 +44,27 @@ fun Stan.otworzKurs(b: Board) { b.run?.let { nav.idzW(Sekcja.MAPA, Ekran.Kurs(it
 @Composable
 fun StronaPrzystanku(s: Stan, m: Miasto, st0: StopSel) {
     var slup by rememberSaveable(st0) { mutableStateOf(st0.poles.joinToString("|")) }; val st = remember(slup) { st0.copy(poles = slup.split('|').filter { it.isNotEmpty() }) }; val poles = remember(m, st0) { m.bo.poles(st0) }; val k = Zi.k
-    var dz by rememberSaveable { mutableIntStateOf(0) }; var tylko by rememberSaveable { mutableStateOf("") }; val dzis = m.clock.today(); val kl = s.kluczPrzystanku(st0); val znany = remember(m, st0) { m.bo.stopsNamed(st0.name).any { m.bo.accepts(st0.copy(poles = emptyList()), it) } }
+    var dz by rememberSaveable { mutableIntStateOf(0) }; var tylko by rememberSaveable { mutableStateOf("") }; val dzis = m.clock.today(); val znany = remember(m, st0) { m.bo.stopsNamed(st0.name).any { m.bo.accepts(st0.copy(poles = emptyList()), it) } }
     if (!znany) { Pusto("Nie znaleziono przystanku", st0.name); return }
     val t = if (dz == 0) tablica(m, st) else null; val dzien by liczone(m, st, dz) { if (dz == 0) emptyList() else m.bo.day(st, dzis + dz, 0) }
     val linie = liczone(m, st0) { m.bo.linesAt(st0.copy(poles = emptyList())).toHashSet().let { l -> m.sekcje.flatMap { it.lines }.distinct().filter { it in l } } }.value?.getOrNull().orEmpty()
     val wsz = if (t != null) (if (s.przeszle) t.l else t.l?.let { t.nastepne() }) else dzien?.getOrNull(); val l = wsz?.filter { tylko.isEmpty() || it.r.id == tylko }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 14.dp, 16.dp, 28.dp)) {
-        item { Row(verticalAlignment = Alignment.CenterVertically) { Tytul(st0.name + (st0.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f)); Przycisk(if (s.lubi(kl)) "gwiazda1" else "gwiazda", if (s.lubi(kl)) "Usuń z ulubionych" else "Dodaj do ulubionych") { s.przelacz(kl) }; Przycisk("pinezka", "Pokaż na mapie") { s.mapaPrzystanku(st0) } }
+    val wybor = @Composable { Column {
+            Row(verticalAlignment = Alignment.CenterVertically) { Tytul(st0.name + (st0.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f)); Gwiazda(s.lubi(st0)) { s.przelacz(st0) }; Przycisk("pinezka", "Pokaż na mapie") { s.mapaPrzystanku(st0) } }
             Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(10.dp)) { val w0 = "Wszystkie słupki"; if (poles.size > 1) Lista(listOf(w0) + poles, if (st.poles.isEmpty()) w0 else st.poles.joinToString(", "), Modifier.weight(1f), "Słupek") { slup = if (it == w0) "" else it }
                 fun nazwa(i: Int) = when (i) { 0 -> "Dzisiaj"; 1 -> "Jutro"; else -> dayNameDm(dzis + i) }
                 Lista((0..13).map(::nazwa), nazwa(dz), Modifier.weight(1f), "Dzień") { x -> dz = (0..13).first { nazwa(it) == x } } }
             FlowRow(Modifier.padding(vertical = 14.dp), Arrangement.spacedBy(6.dp), Arrangement.spacedBy(6.dp)) { linie.forEach { r -> Znak(r, m.pal, 34.dp, przygas = tylko.isNotEmpty() && tylko != r.id) { tylko = if (tylko == r.id) "" else r.id } } }
-            Box(Modifier.fillMaxWidth().background(k.boardHead).padding(14.dp, 12.dp)) { T(if (dz == 0) "Najbliższe odjazdy" else dayNameDm(dzis + dz), w = FontWeight.Medium, size = 15.5.sp) } }
+    } }
+    val naglowek = @Composable { Box(Modifier.fillMaxWidth().background(k.boardHead).padding(14.dp, 12.dp)) { T(if (dz == 0) "Najbliższe odjazdy" else dayNameDm(dzis + dz), w = FontWeight.Medium, size = 15.5.sp) } }
+    val odjazdy: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         when { l == null && (t?.brak == true || dzien?.isFailure == true) -> item { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { T("Brak odjazdów", Modifier.padding(14.dp, 20.dp), color = k.muted) }
             else -> itemsIndexed(l) { i, b -> if (t != null) WierszOdjazdu(b, m, t.teraz, i % 2 == 1, st.poles.size != 1) { s.otworzKurs(b) } else WierszOdjazdu(b, m, -1e6, i % 2 == 1, st.poles.size != 1) { s.nav.idz(Ekran.Linia(b.r.id)) } } }
-        item { Zrodlo(linie.map { it.op }.distinct()) }
     }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth >= SZEROKO) { val szer = maxWidth; Row(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(20.dp)) { Column(Modifier.width(minOf(szer * .36f, 380.dp)).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 20.dp)) { wybor(); Zrodlo(linie.map { it.op }.distinct()) }
+            Column(Modifier.weight(1f).padding(top = 14.dp)) { naglowek(); LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 20.dp), content = odjazdy) } } }
+        else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 14.dp, 16.dp, 28.dp)) { item { wybor(); naglowek() }; odjazdy(); item { Zrodlo(linie.map { it.op }.distinct()) } } }
 }
 
 /** Tablica odjazdów z najbliższego albo wybranego przystanku. */
@@ -74,13 +81,13 @@ fun Odjazdy(s: Stan, m: Miasto) { val c = LocalContext.current; val k = Zi.k
         if (blisko.isEmpty() && wyb == null) blad = "Nie znaleziono przystanku w pobliżu"; szuka = false } }
     val st = wyb
     Column(Modifier.fillMaxSize()) {
-        inne?.let { x -> Row(Modifier.fillMaxWidth().background(k.panel).padding(16.dp, 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T("Jesteś w: ${Cities.name(x)}. Zmienić miasto?", Modifier.weight(1f), 14.5.sp); PrzyciskT("Tak") { inne = null; s.wybierz(x); s.nav.wybierz(Sekcja.ODJAZDY) }; PrzyciskT("Nie", glowny = false) { inne = null } } }
+        inne?.takeIf { it !in s.nieTo }?.let { x -> InneMiasto(s, x) { s.nav.wybierz(Sekcja.ODJAZDY) } }
         if (st == null) { if (szuka) Column(Modifier.fillMaxWidth().padding(top = 96.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { Kolko(46.dp); T("Trwa wyszukiwanie najbliższego przystanku", w = FontWeight.Medium) }
             else Pusto(blad ?: "Wybierz przystanek", if (blad != null) "Spróbuj wyszukać przystanek ręcznie" else null, if (blad != null) "uwaga" else "nav_dep") { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { PrzyciskT("Najbliższy") { prosba() }; PrzyciskT("Wyszukaj", glowny = false) { s.szuflada.szukaj() } } }; return@Column }
         val t = tablica(m, st); val l = t.l?.let { t.nastepne() }
-        Row(Modifier.fillMaxWidth().padding(16.dp, 10.dp, 6.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Tytul(st.name, Modifier.weight(1f)); blisko.firstOrNull { it.first == st }?.let { T("${it.second} m", size = 13.5.sp, color = k.muted) }; val kl = s.kluczPrzystanku(st); Przycisk(if (s.lubi(kl)) "gwiazda1" else "gwiazda", if (s.lubi(kl)) "Usuń z ulubionych" else "Dodaj do ulubionych") { s.przelacz(kl) }; Przycisk("namierz", "Odjazdy z najbliższego przystanku", on = !reczny && blisko.isNotEmpty()) { prosba() } }
+        Row(Modifier.fillMaxWidth().padding(16.dp, 10.dp, 6.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Tytul(st.name, Modifier.weight(1f)); blisko.firstOrNull { it.first == st }?.let { T("${it.second} m", size = 13.5.sp, color = k.muted) }; Gwiazda(s.lubi(st)) { s.przelacz(st) }; Przycisk("namierz", "Odjazdy z najbliższego przystanku", on = !reczny && blisko.isNotEmpty()) { prosba() } }
         val inneP = (blisko.map { it.first } + s.lubianePrzystanki).distinct().filter { it != st }.take(8)
         if (inneP.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(Modifier.padding(bottom = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(inneP.size) { i -> Box(Modifier.ramka(k.line).dotyk { wybor(inneP[i], true) }.padding(12.dp, 9.dp)) { T(inneP[i].name, size = 13.5.sp, max = 1) } } }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 20.dp)) { when { l == null && t.brak -> item { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { Pusto("Brak odjazdów", ikona = "nav_dep") }; else -> itemsIndexed(l.take(60)) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0) { s.otworzKurs(b) } } } }
+        Powieksz(Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) { when { l == null && t.brak -> item { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { Pusto("Brak odjazdów", ikona = "nav_dep") }; else -> itemsIndexed(l.take(60)) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0) { s.otworzKurs(b) } } } } }
     }
 }
