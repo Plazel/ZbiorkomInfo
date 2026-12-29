@@ -63,6 +63,12 @@
 - Przyciski jak najmniejsze, same ikony bez widocznych podpisów; podpis tylko po najechaniu kursorem (także w NetworkMakerze).
 - Żadnych szarych dopisków-instrukcji w interfejsie („kliknij X, aby…”).
 - Mapy (każda obecna i przyszła, także w NetworkMakerze): autorzy i źródła ZAWSZE pod szarym „i” w prawym dolnym rogu, nigdy jako napis na mapie (`srcBtn()`; wymaganie 26.12.2026).
+- Styl opisów (wymaganie 29.12.2026) – uwagi, legendy, komunikaty, na stronie i w aplikacji:
+  - miejsce po dwukropku, pełną nazwą i w mianowniku, bez odmiany i skrótów: „Przyjazd pociągu z: Gdańsk Wrzeszcz”, „Odjazd pociągu w kierunku: Gdynia Główna” (nie „z Gdańska”, „w kierunku Gdyni”); nazwa brana z danych, nie wpisana ręcznie;
+  - linia jako jej symbol, nie tekst („Linia [S2] kursuje…”) – `chip(r,'small inl',true)`, w aplikacji `zeZnakami`;
+  - wyjaśnienie pełnymi, rzeczowymi zdaniami: najpierw fakt (na jakich odcinkach, od której do której stacji), potem co pasażer ma zrobić i gdzie – „Linia S2 kursuje na dwóch odcinkach: Gdańsk Główny – Gdańsk Osowa oraz
+    Gdańsk Osowa – Gdynia Główna. Celem kontynuowania podróży z Gdyni do Gdańska konieczna jest zmiana składu na stacji Gdańsk Osowa.” (nie urwane „Przesiadka w Gdańsku Osowej.”);
+  - ton urzędowo-rzeczowy, bezosobowo, słownictwo kolejowe i komunikacyjne („odcinek”, „skład”, „stacja”, „konieczna jest”), bez potocznych skrótów; nadal bez dopisków-instrukcji obsługi strony. Teksty podane przez użytkownika wstawiać dosłownie (poza literówkami).
 - Podpisy przycisków: nie pytać w trakcie pracy – dobrać zgodnie z dotychczasowymi zasadami i wypisać wybrane podpisy na końcu raportu.
 - Okienka postępu (ładowanie, tworzenie) w ZbiorkomInfo i NetworkMakerze: kręcące się kółko w osobnej kolumnie z lewej, na środku
   wysokości całej treści okienka (tytuł, pasek, liczby), nie obok tytułu – dotyczy też przyszłych okienek.

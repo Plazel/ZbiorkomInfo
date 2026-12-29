@@ -20,7 +20,8 @@ fun distM(la: Double, lo: Double, la2: Double, lo2: Double): Double {
 private const val PRZ = -2
 private const val ODJ = -3
 private const val CHG_DIR = "Pociąg bezpośredni, bez przesiadki"
-private val CHG_TX = mapOf("Gdańsk" to ("Przyjazd pociągu z Gdańska" to "Odjazd pociągu w kierunku Gdańska"), "Gdynia" to ("Przyjazd pociągu z Gdyni" to "Odjazd pociągu w kierunku Gdyni"))
+/** Opis linii w dwóch częściach pod rozkładem każdej stacji (na stronie SPLIT_AT); numer linii pokazywany jako jej znak. */
+private val SPLIT_AT = mapOf("kS2" to "Linia S2 kursuje na dwóch odcinkach: Gdańsk Główny – Gdańsk Osowa oraz Gdańsk Osowa – Gdynia Główna. Celem kontynuowania podróży z Gdyni do Gdańska konieczna jest zmiana składu na stacji Gdańsk Osowa.")
 
 /** Obliczenia rozkładu linii – odpowiednik funkcji strony (departures, endTw, perMain, mainOff, fanOf…). */
 class Timetable(val ix: Index, val cal: Calendar) {
@@ -77,9 +78,9 @@ class Timetable(val ix: Index, val cal: Calendar) {
      */
     private fun chgAt(d: Dir, si: Int): Map<Int, Pair<Int, String>>? {
         val q = d.cz?.let { d.pats.getOrNull(it[0]) } ?: return null; if (q.last() != si) return null
-        val a = CHG_TX[name(d, d.pats[0][0]).substringBefore(' ')] ?: return null; val b = CHG_TX[name(d, d.pats[0].last()).substringBefore(' ')] ?: return null
-        return linkedMapOf(PRZ to (1 to a.first), ODJ to (2 to b.second))
+        return linkedMapOf(PRZ to (1 to "Przyjazd pociągu z: " + name(d, d.pats[0][0])), ODJ to (2 to "Odjazd pociągu w kierunku: " + name(d, d.pats[0].last())))
     }
+    fun splitNote(l: Line): String = SPLIT_AT[l.id] ?: ""
     private fun depsChg(d: Dir, si: Int, plan: Plan): List<Dep> {
         val out = ArrayList(departures(d, si, plan))
         out.forEach { x -> x.tw = ODJ; if (x.j > 0) { val n = note(d, x); x.nt = if (n.isEmpty()) CHG_DIR else n + "; " + CHG_DIR.replaceFirstChar { it.lowercaseChar() } } }

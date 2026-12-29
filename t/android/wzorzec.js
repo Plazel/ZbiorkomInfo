@@ -22,7 +22,7 @@ const OUT=process.env.OUT||'/tmp/t/wzorzec.json',T=process.env.T||'2026-12-28T14
               out.stops.push({id:r.id,w,di,si,hd:tx(document.querySelectorAll('.fromto2 .ftN')[1]),
                 c:[...g.querySelectorAll('.col')].map(c=>({t:tx(c.querySelector('.dl')),d:tx(c.querySelector('.dd')),u:tx(c.querySelector('.untl:not(.no)')),x:tx(c.querySelector('.xnote')),n:c.dataset.td||'',e:tx(c.querySelector('.empty')),
                   r:[...c.querySelectorAll('tr.h')].map(t=>tx(t.querySelector('.hr'))+(t.classList.contains('gp')?'g':'')+':'+[...t.querySelectorAll('.mins>span')].map(s=>s.classList.contains('fq')?tx(s):tx(s)+(s.classList.contains('tw1')?'~1':s.classList.contains('tw2')?'~2':'')+(s.classList.contains('nx')?'!':'')).join(' '))})),
-                n:[...g.querySelectorAll('.notes p')].map(tx).filter(t=>!/^Źródło|na żądanie – zgłoś|kursuje w dwóch częściach/.test(t)),m:tx(g.querySelector('.noRun')),
+                n:[...g.querySelectorAll('.notes p')].map(tx).filter(t=>!/^Źródło|na żądanie – zgłoś/.test(t)),m:tx(g.querySelector('.noRun')),
                 r:[...document.querySelectorAll('#sl tr.r')].map(t=>[t.dataset.si,tx(t.querySelector('.n')),tx(t.querySelector('.p')),tx(t.querySelector('.m')),(t.classList.contains('cur')?'c':'')+(t.classList.contains('end')?'e':'')+(t.classList.contains('var')?'v':'')+(t.classList.contains('noDep')?'n':'')+(t.querySelector('.hand')?'h':'')].join('|')),
                 f:[...document.querySelectorAll('.fanSel option')].map(o=>tx(o)+(o.selected?'*':''))})}}}
         if(k%8===0)await wait()}

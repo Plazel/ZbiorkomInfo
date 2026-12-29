@@ -2939,6 +2939,7 @@ function trS(t){
     else if(x=/^(jutro, )?([a-ząćęłńóśźż]+) (\d\d\.\d\d(?:\.\d{4})?)$/i.exec(c)){const i=wd(x[2].toLowerCase());if(i>=0){let n=I18N.wd[LANG][i];if(/^[A-ZŚŻ]/.test(x[2]))n=n[0].toUpperCase()+n.slice(1);r=(x[1]?W.tom+', ':'')+n+' '+x[3]}}
     else if((x=/^Rozkład (?:obowiązuje tylko|przewidywany – opublikowano) do (\S+), (\d+)\s(\S+)$/.exec(c))&&UN_M.includes(x[3])){const ES=c.includes('przewidywany');const mi=UN_M.indexOf(x[3]),wi=UN_D.indexOf(x[1]);let y=new Date().getFullYear(),q;for(let i=0;i<8;i++){q=new Date(y-1+i,mi,+x[2]);if(q.getDay()===wi&&q>Date.now()-6e9)break}
       r=(ES?{en:'Expected timetable – published until $',de:'Voraussichtlicher Fahrplan – veröffentlicht bis $',sk:'Predpokladaný poriadok – zverejnený do: $',cs:'Předpokládaný řád – zveřejněn do: $',nl:'Verwachte dienstregeling – gepubliceerd tot en met $',no:'Forventet rutetabell – publisert til og med $'}:{en:'Timetable valid only until $',de:'Fahrplan gültig nur bis $',sk:'Koniec platnosti cestovného poriadku: $',cs:'Konec platnosti jízdního řádu: $',nl:'Dienstregeling alleen geldig tot en met $',no:'Rutetabellen gjelder bare til og med $'})[LANG].replace('$',new Intl.DateTimeFormat({en:'en-GB',no:'nb'}[LANG]||LANG,{weekday:'long',day:'numeric',month:'long'}).format(q))}
+    else if(x=/^(Przyjazd pociągu z|Odjazd pociągu w kierunku): (.+)$/.exec(c))r=trS(x[1])+': '+x[2];
     else if(x=/^(.+); pociąg bezpośredni, bez przesiadki$/.exec(c)){const q=trS(CHG_DIR);r=trS(x[1])+'; '+q.charAt(0).toLowerCase()+q.slice(1)}
     else if(x=/^Kurs do: (.+?)(?: przez: (.+))?$/.exec(c))r=W.to+': '+x[1]+(x[2]?' '+W.via+': '+x[2]:'');
     else if(x=/^Dalej jako linia (\S+) do: (.+)$/.exec(c))r=({en:'Continues as line $ to',de:'Weiter als Linie $ nach',sk:'Ďalej ako linka $ do',cs:'Dále jako linka $ do',nl:'Rijdt verder als lijn $ naar',no:'Fortsetter som linje $ til'})[LANG].replace('$',x[1])+': '+x[2];
@@ -3107,7 +3108,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798581371;
+const APP_BUILD=1798582443;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3755,9 +3756,9 @@ function twNum(d,si,LIVE){const S=IDX.stops[d.stops[si][0]],T=endTw(d).tw.get(si
 /* (odjazdy z krańca ze wszystkich jego słupków; x.tw – wiersz innego słupka, gdy trzeba go podać w uwadze przy kursie) */
 /* (stacja przesiadki w środku linii – S2, Gdańsk Osowa, d.cz: pociągi z jednej strony kończą tam bieg, a dalej jadą inne. W rozkładzie tej stacji obok odjazdów
    (x.tw 'o') są więc także przyjazdy kończących się tam pociągów (x.ar, x.tw 'p'), jedne i drugie na innym tle, a pociąg jadący przez stację dalej ma literę.
-   Sprawdzone w pliku przewoźnika: godzina przyjazdu tych pociągów = godzina w danych. Kolejność w CHG_TX: przyjazd z tej strony, odjazd w tę stronę) */
-const CHG_TX={'Gdańsk':['Przyjazd pociągu z Gdańska','Odjazd pociągu w kierunku Gdańska'],'Gdynia':['Przyjazd pociągu z Gdyni','Odjazd pociągu w kierunku Gdyni']},CHG_DIR='Pociąg bezpośredni, bez przesiadki';
-function chgAt(d,si){if(!d.cz||!d.pats[d.cz[0]]||d.pats[d.cz[0]].slice(-1)[0]!==si)return null;const m=d.pats[0],T=i=>CHG_TX[sName(d.stops[i][0]).split(' ')[0]],a=T(m[0]),b=T(m[m.length-1]);return a&&b?{p:[1,a[0]],o:[2,b[1]]}:null}
+   Sprawdzone w pliku przewoźnika: godzina przyjazdu tych pociągów = godzina w danych) */
+const CHG_TX=['Przyjazd pociągu z','Odjazd pociągu w kierunku'],CHG_DIR='Pociąg bezpośredni, bez przesiadki';
+function chgAt(d,si){if(!d.cz||!d.pats[d.cz[0]]||d.pats[d.cz[0]].slice(-1)[0]!==si)return null;const m=d.pats[0],T=(t,i)=>t+': '+sName(d.stops[i][0]);return {p:[1,T(CHG_TX[0],m[0])],o:[2,T(CHG_TX[1],m[m.length-1])]}}
 function depsChg(d,si,day){const out=departures(d,si,day);out.forEach(x=>{x.tw='o';if(x.j){const n=noteOf(d,x);x.nt=n?n+'; '+CHG_DIR.charAt(0).toLowerCase()+CHG_DIR.slice(1):CHG_DIR}});
   tripsOf(d,day).forEach(([t0,pi,lf,tn])=>{const [pat,off]=d.prof[pi],ps=d.pats[pat],j=ps.length-1;if(ps[j]===si)out.push({t:t0+off[j],pat,lf,tn,j,pi,t0,tw:'p',ar:1,nt:''})});
   return out.sort((a,b)=>a.t-b.t||(b.ar||0)-(a.ar||0))}
@@ -3857,7 +3858,9 @@ function lineWarnLive(r){const g=alertGrp(city);if(!g)return;ztmAlerts(g).then(A
   if(old)old.outerHTML=html;else lwPlace(html);
   document.querySelectorAll('.lhead .lineWarn button.lwItem,.lhead .lineWarn button.lwDet').forEach(b=>b.onclick=()=>alertShow(b.dataset.i==='all'?mine[0][1]:+b.dataset.i,g))})}
 // lines run in two parts with a change of trains between them
-const SPLIT_AT={kS2:{at:'Gdańsk Osowa',txt:'Przesiadka w Gdańsku Osowej',note:'Linia S2 kursuje w dwóch częściach: Gdańsk Główny – Gdańsk Osowa i Gdańsk Osowa – Gdynia Główna. Przesiadka w Gdańsku Osowej.'}};
+const SPLIT_AT={kS2:{at:'Gdańsk Osowa',txt:'Przesiadka w Gdańsku Osowej',note:'Linia S2 kursuje na dwóch odcinkach: Gdańsk Główny – Gdańsk Osowa oraz Gdańsk Osowa – Gdynia Główna. Celem kontynuowania podróży z Gdyni do Gdańska konieczna jest zmiana składu na stacji Gdańsk Osowa.'}};
+/* (opis linii w dwóch częściach: numer linii jako jej znak) */
+const splitNote=r=>SPLIT_AT[r.id]?esc(trS(SPLIT_AT[r.id].note)).replace(r.n,()=>chip(r,'small inl',true).outerHTML):'';
 // a later day, short: "pon. 9.11"
 function dayShort(k){const d=new Date();d.setDate(d.getDate()+k);return trS(['nd','pn','wt','śr','cz','pt','sb'][d.getDay()])+' '+d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')}
 function todayType(){
@@ -3938,7 +3941,7 @@ async function renderStop(id,di,si){
   document.getElementById('grid').innerHTML=`${nwMsg}${noRun||`<div class="gscroll"><div class="cols" style="--nc:${(cols2.match(/class="col[^"]*"/g)||[]).length}">${cols2}</div></div>`}
    <div class="notes"><h3>Uwagi</h3>${notes}${twNotes(TM).map(([t,n])=>`<p class="click" data-note="tw${n}" title="Pokaż kursy"><b class="k twk tw${n}"></b>${esc(t)}</p>`).join('')}${twAll(d,si,allD)?'<p>'+esc(twAll(d,si,allD))+'</p>':''}
    ${d.stops[si][2]?'<p><b class="k">'+HAND+'</b>przystanek na żądanie – zgłoś zamiar wysiadania przyciskiem lub daj znak kierowcy</p>':''}
-   ${SPLIT_AT[r.id]?`<p>${esc(trS(SPLIT_AT[r.id].note))}</p>`:''}<p>${noteP([r.op,r.op2])}</p></div>`;
+   ${SPLIT_AT[r.id]?`<p class="spNote">${splitNote(r)}</p>`:''}<p>${noteP([r.op,r.op2])}</p></div>`;
   const sw=document.getElementById('swap');
   if(sw)sw.onclick=()=>{const odi=di===0?1:0;const od=L.dirs[odi];const name=st[0];
     let j=od.stops.findIndex(s=>IDX.stops[s[0]][0]===name&&!s[1]);if(j<0)j=od.stops.findIndex(s=>IDX.stops[s[0]][0]===name);

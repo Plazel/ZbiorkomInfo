@@ -129,7 +129,7 @@ fun RozkladPrzystanku(s: Stan, m: Miasto, e: Ekran.Rozklad) {
             Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(5.dp)) {
                 w.notes.filter { it.key in lit }.forEach { n -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { T(n.key, Modifier.width(16.dp), 14.sp, FontWeight.Medium, k.alert); T(n.text, size = 14.sp) } }
                 w.twNotes.filter { it.first in tla }.forEach { (i, x) -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Spacer(Modifier.size(16.dp).background(if (i == 1) k.tw1 else k.tw2)); T(x, size = 14.sp) } }
-                w.plainNotes.forEach { T(it, size = 14.sp) } }
+                w.plainNotes.forEach { val (x, i) = zeZnakami(it, m, listOf(r.n)); T(x, size = 14.sp, inline = i, lh = 1.5f) } }
     } }
     val trasa = @Composable { Column {
             if (w.fan != null && w.fan!!.size > 1) { T("Trasa od", Modifier.padding(top = 18.dp, bottom = 6.dp), 14.sp, color = k.muted); Lista(w.fan!!.map { it.name }, w.fanSel?.name ?: "") { fan = it } }
