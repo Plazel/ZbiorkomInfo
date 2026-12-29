@@ -1456,3 +1456,7 @@
   nowe pary stacji potrzebują przebiegu po torach w reczne/kolej_tory.json (bez sieci wychodzą proste odcinki).
   Przy okazji: na schemacie opis zaznaczonej linii kolejowej podawał krańce ucięte na granicy miasta („Gdańsk Wrzeszcz – Gdynia Stadion”), bo `applyHL` wołał `mapCropSync` tylko na zwykłej mapie.
   Test: `python3 -I t/s2trasa.py KATALOG_DATA [DATA_SPRZED_ZMIANY]` („niezaliczone: 0”), t/s2ekran.js (P=, VP=390x844).
+- **Sekcja „Hub” nazywa się „Home” (wymaganie użytkownika 29.12.2026)** – wszędzie, gdzie widać nazwę, także w tłumaczeniach i w adresie (`#home`; dawny `#hub` zamienia pierwszy skrypt strony). W kodzie, danych konta i ustawieniach komponentów zostaje
+  klucz `hub` (nie zmieniać – od niego zależą zapisane układy). Widżety niezwiązane z transportem (kalendarz, zegary, pogoda, notatki, przypomnienia) są wyłączone, ale zostają w kodzie: `HUB_NT=false`, lista do pokazania zawsze przez `hubOk(t)`. Zapisanych na kontach
+  notatek, przypomnień i układu NIE usuwać (`hubUI()` nie może filtrować `u.widgets` po `hubOk`). PUŁAPKA: styl „Kolumna” miał całą lewą kolumnę z tych widżetów – pusta kolumna chowana (`hubNoS`), ale w edycji musi zostać, bo jest w niej „Dodaj widżet”
+  (edycja przełącza tylko klasę `hubEdit`, bez rysowania od nowa). Test: t/home.js („niezaliczone: 0”).
