@@ -153,7 +153,7 @@ class Views(val tt: Timetable) {
             if (x.isEmpty()) return@map DayColumn(c, title, dt, null, emptyList(), emptyMsg(c, listOfNotNull(route?.op ?: l.op), l.dirs.any { tt.plan(it, c).size > 0 }), isToday)
             val fq0 = freqHours(route, x); val fq = if (all) fq0.mapKeys { it.key % 24 } else fq0
             val by = x.groupBy { if (all) it.t / 60 % 24 else it.t / 60 }.mapValues { (_, v) -> if (all) v.sortedBy { it.t % 60 } else v }
-            val lo = by.keys.min(); val hi = by.keys.max(); val nx = if (isToday) x.firstOrNull { it.t >= nowMin } else null
+            val lo = by.keys.min(); val hi = by.keys.max(); val nx = if (isToday) x.firstOrNull { it.t >= nowMin && !it.ar } else null
             val hr = (if (all) (0..23).toList() else hu.hs).map { h -> HourRow(h, by[h].orEmpty().map { e -> Cell(e.t % 60, letter(e), tm[e.tw]?.first ?: 0, e).also { if (e === nx && !marked) { it.next = true; marked = true } } }, fq[h]?.let { "co ok. $it min" }).also { it.gap = h in lo..hi && h !in by } }
             DayColumn(c, title, dt, if (c.special) (if (c.dates.size > 1) "W te dni" else "W ten dzień") + " dla linii obowiązuje specjalny rozkład jazdy" else null, hr, null, isToday)
         }
