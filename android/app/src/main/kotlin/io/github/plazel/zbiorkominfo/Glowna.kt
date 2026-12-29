@@ -65,12 +65,12 @@ fun Skala(tresc: @Composable () -> Unit) = BoxWithConstraints { val d = LocalDen
 /** Treść sekcji i pasek sekcji – na dole, a na szerokim ekranie z lewej. Bez paska górnego: cofanie jest systemowe, reszta w szufladzie wysuwanej z lewej. */
 @Composable
 fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; val z = rememberCoroutineScope(); val ime = WindowInsets.isImeVisible
-    PredictiveBackHandler(nav.mozeWstecz && !s.szuflada.otwarta) { p -> try { p.collect { cofa.snapTo(it.progress) }; nav.wstecz(); cofa.snapTo(0f) } catch (e: CancellationException) { z.launch { cofa.animateTo(0f, tween(120)) }; throw e } }
+    PredictiveBackHandler(nav.mozeWstecz && s.kod != null && !s.szuflada.otwarta) { p -> try { p.collect { cofa.snapTo(it.progress) }; nav.wstecz(); cofa.snapTo(0f) } catch (e: CancellationException) { z.launch { cofa.animateTo(0f, tween(120)) }; throw e } }
     ZSzuflada(s) { BoxWithConstraints(Modifier.fillMaxSize().background(Zi.k.bg)) { val szeroki = maxWidth >= 640.dp
         // gest cofania odsuwa ekran razem z palcem (tylko przesunięcie warstwy – bez liczenia układu)
         val srodek: @Composable (Modifier) -> Unit = { m -> Box(m.graphicsLayer { val c = cofa.value; if (c > 0 && !(nav.okno == null && nav.sekcja == Sekcja.MAPA)) { translationX = c * 40.dp.toPx(); alpha = 1f - c * .35f } }) { Sekcje(s) } }
-        if (szeroki) Row(Modifier.fillMaxSize()) { PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
-        else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else Modifier)); if (!ime) PasekSekcji(s, false) } } }
+        if (szeroki) Row(Modifier.fillMaxSize()) { if (s.kod != null) PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
+        else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else Modifier)); if (!ime && s.kod != null) PasekSekcji(s, false) } } }
     OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) OknoAktualizacji(s); CoCzas(60000, s) { s.konta.odswiez() }
 }
 
@@ -85,7 +85,7 @@ private fun Sekcje(s: Stan) { val nav = s.nav; val holder = rememberSaveableStat
 
 @Composable
 private fun Tresc(s: Stan, okno: Ekran?, sek: Sekcja, e: Ekran?) {
-    if (okno == Ekran.Miasta) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno == Ekran.Ustawienia) { Ustawienia(s); return }
+    if (okno == Ekran.Miasta || s.kod == null) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno == Ekran.Ustawienia) { Ustawienia(s); return }
     val m = s.miasto; if (m == null) { if (s.brak) Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie") { s.kod?.let { s.wczytaj(it) } } } else Wczytywanie(); return }
     when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Kurs -> {}
         else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.MAPA -> {} } }
