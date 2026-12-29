@@ -1,0 +1,37 @@
+// S2 – Gdańsk Osowa (stacja przesiadki): w rozkładzie przyjazdy pociągów kończących bieg i odjazdy dalej, na dwóch tłach z opisem w uwagach.
+// Godziny z ekranu porównane z plikiem linii policzonym osobno (każdy tydzień, oba kierunki). P=8765 Z=/tmp/t VP=1440x900 TH=dark LANG_=de NODE_PATH=$(npm root -g) node t/s2osowa.js
+const {chromium}=require('playwright');const E=process.env,P=E.P||8765,Z=E.Z||'/tmp/t',[W,H]=(E.VP||'1440x900').split('x').map(Number),LG=E.LANG_||'pl',K=[W,E.TH||'',LG==='pl'?'':LG].filter(Boolean).join('_');
+(async()=>{const b=await chromium.launch();let zle=0;const ok=(c,v,o)=>{if(!v)zle++;console.log(v?'ok ':'ŹLE',c,o===undefined?'':typeof o==='string'?o:JSON.stringify(o))};
+const nowa=async(h,t)=>{const p=await(await b.newContext({viewport:{width:W,height:H},timezoneId:'Europe/Warsaw',serviceWorkers:'block',deviceScaleFactor:E.DPR?+E.DPR:1,hasTouch:W<700})).newPage();p.er=[];p.on('pageerror',e=>p.er.push(e.message));p.setDefaultTimeout(50000);
+ await p.addInitScript(([th,l])=>{if(th)localStorage.setItem('ztm.theme',JSON.stringify(th));if(l!=='pl')localStorage.setItem('ztm.lang',JSON.stringify(l))},[E.TH||'',LG]);
+ await p.clock.setFixedTime(new Date(t||'2026-12-29T09:20:00+01:00'));await p.goto(`http://localhost:${P}/?miasto=${h}`,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX&&IDX.routes&&!document.documentElement.classList.contains('booting'));return p};
+const TX=[['Przyjazd pociągu z Gdańska','Odjazd pociągu w kierunku Gdyni'],['Przyjazd pociągu z Gdyni','Odjazd pociągu w kierunku Gdańska']];
+await Promise.all([
+...[0,1].map(async di=>{const p=await nowa('gda#lkS2');
+ await p.waitForSelector('.slist li');await p.waitForTimeout(500);   /* (najpierw otwarta strona linii – inaczej jej rysowanie nadpisuje rozkład) */
+ const o=await p.evaluate(async di=>{const L=await loadRoute('kS2'),d=L.dirs[di],nm=i=>IDX.stops[d.stops[i][0]][0],si=d.stops.findIndex(s=>IDX.stops[s[0]][0]==='Gdańsk Osowa'),out=[];
+   for(let w=0;w<4;w++){WEEK=w;await renderStop('kS2',di,si);await new Promise(r=>setTimeout(r,150));
+     for(const c of document.querySelectorAll('#grid .col:not(.ecol)')){const ds=c.dataset.day.slice(1),D0=new Date(+L.d0.slice(0,4),+L.d0.slice(4,6)-1,+L.d0.slice(6)),q=new Date(+ds.slice(0,4),+ds.slice(4,6)-1,+ds.slice(6)),n=Math.round((q-D0)/864e5),pl=d.dt[n]<0?[]:d.plans[d.dt[n]];
+       /* wzorzec prosto z pliku: kończy w Osowej – przyjazd, zaczyna – odjazd, jedzie dalej – odjazd z literą */
+       const w0=[];pl.forEach(t=>{const [q,off]=d.prof[t[1]],ps=d.pats[q],j=ps.findIndex(i=>nm(i)==='Gdańsk Osowa');if(j<0)return;const m=t[0]+off[j];w0.push(m+(j===ps.length-1?'p':'o')+(j&&j<ps.length-1?'!':''))});
+       const e=[];c.querySelectorAll('tr.h').forEach(r=>r.querySelectorAll('.mins span[data-tr]').forEach(s=>{const [pi,t0]=s.dataset.tr.split(',').map(Number),dk=s.classList.contains('tw1')?'p':s.classList.contains('tw2')?'o':'?',h=+r.querySelector('.hr').textContent,mi=parseInt(s.textContent);let m=h*60+mi;if(m<t0)m+=1440;e.push(m+dk+(s.querySelector('sup')&&[...document.querySelectorAll('.notes p.click')].some(x=>x.dataset.note===s.querySelector('sup').textContent&&x.textContent.toLowerCase().includes(trS(CHG_DIR).toLowerCase()))?'!':''))}));
+       const sr=a=>a.slice().sort((x,y)=>parseInt(x)-parseInt(y)||(x<y?-1:1));out.push({w,ds,ok:JSON.stringify(sr(w0))===JSON.stringify(sr(e)),przyj:e.filter(x=>x.includes('p')).length,odj:e.filter(x=>x.includes('o')).length,...(JSON.stringify(sr(w0))===JSON.stringify(sr(e))?{}:{w0:sr(w0),e:sr(e)})})}}
+   WEEK=0;location.hash='#tkS2-'+di+'-'+si;return out},di);
+ const bez=o.filter(x=>!x.ok);ok('kierunek '+di+': godziny jak w pliku linii',o.length>5&&!bez.length&&o.every(x=>x.przyj>10&&x.odj>10),bez.length?bez[0]:o.map(x=>x.ds+' '+x.przyj+'+'+x.odj).join(', '));
+ await p.waitForSelector('#grid .col');await p.waitForTimeout(700);
+ const u=await p.evaluate(()=>{const c=e=>e&&getComputedStyle(e).backgroundColor,G=document.querySelector('#grid');return {uwagi:[...G.querySelectorAll('.notes p')].map(x=>x.textContent.trim()),tla:[c(G.querySelector('.tw1:not(.nx)')),c(G.querySelector('.tw2:not(.nx)')),c(G.querySelector('.k.tw1')),c(G.querySelector('.k.tw2'))],nx:[...G.querySelectorAll('.nx')].map(x=>x.className),wiersze:Math.max(...[...G.querySelectorAll('.mins')].filter(m=>m.offsetParent).map(m=>new Set([...m.children].map(x=>x.offsetTop)).size)),szer:document.documentElement.scrollWidth-innerWidth}});
+ ok('  opis i tła',(LG!=='pl'||TX[di].every(t=>u.uwagi.includes(t)))&&u.tla[0]===u.tla[2]&&u.tla[1]===u.tla[3]&&u.tla[0]!==u.tla[1]&&!/rgba\(0, 0, 0, 0\)/.test(u.tla.join()),u);
+ ok('  najbliższy kurs = odjazd, nie przyjazd',u.nx.length===1&&!/\bar\b/.test(u.nx[0])&&/tw2/.test(u.nx[0]));
+ await p.screenshot({path:`${Z}/osowa_${di}_${K}.png`,fullPage:true});await p.evaluate(()=>document.querySelector('.notes').scrollIntoView({block:'end'}));await p.waitForTimeout(200);await p.screenshot({path:`${Z}/osowa_${di}_${K}_uwagi.png`});
+ const k=await p.evaluate(()=>{const g=s=>{const e=document.querySelector(s);e.click();const R=[...document.querySelectorAll('#sl tr.r')].map(t=>t.querySelector('.n').textContent+' '+t.querySelector('.m').textContent);e.click();return R};const v=[...document.querySelectorAll('#grid .col')].find(c=>c.offsetParent);v.id='vk';return {p:g('#vk .mins .ar'),o:g('#vk .mins .tw2:not(.nx)')}});
+ ok('  kliknięty przyjazd – trasa do Osowej, odjazd – od Osowej',/^Gdańsk Osowa/.test(k.p[k.p.length-1])&&k.p.length>3&&/^Gdańsk Osowa/.test(k.o[0]),[k.p.join(', '),k.o.join(', ')]);
+ const l=await p.evaluate(()=>{const n=document.querySelector('.notes [data-note="tw1"]');n.click();const r=[document.querySelectorAll('#grid .hl').length,[...document.querySelectorAll('#grid .hl')].every(x=>x.classList.contains('ar'))];n.click();return r});
+ ok('  kliknięty opis podświetla przyjazdy',l[0]>10&&l[1],l);
+ const d=await p.evaluate(async di=>{const L=await loadRoute('kS2'),r=IDX.routes.find(x=>x.id==='kS2'),si=L.dirs[di].stops.findIndex(s=>IDX.stops[s[0]][0]==='Gdańsk Osowa');const q=(both,nn)=>{const S=lineSheet(r,L,di,si,both);S.noNotes=nn;const e=document.createElement('div');e.innerHTML=sheetHTML(S);return {tw1:e.querySelectorAll('td .tw1').length,tw2:e.querySelectorAll('td .tw2').length,min:e.querySelectorAll('.pscols td span').length,stopka:e.querySelector('.psfoot').textContent.replace(/\s+/g,' ').slice(0,130)}};
+   const O=L.dirs[di].stops.map((_,i)=>i).filter(i=>i!==si).map(i=>lineSheet(r,L,di,i,true)).filter(S=>S.notes.some(n=>n[2])||Object.values(S.cols).some(a=>a.some(x=>x.tw||x.ar))).length;return {ekran:q(true,false),zbiorczy:q(false,false),bezUwag:q(true,true),inne:O}},di);
+ ok('  wydruk (także zbiorczy); bez uwag – same odjazdy',d.ekran.tw1>20&&d.ekran.tw2>20&&d.zbiorczy.tw1===d.ekran.tw1&&d.bezUwag.tw1+d.bezUwag.tw2===0&&d.bezUwag.min===d.ekran.tw2,d);
+ ok('  pozostałe stacje linii bez zmian',d.inne===0);
+ ok('  bez błędów',!p.er.length,p.er.slice(0,3))}),
+(async()=>{const p=await nowa('gda#lkS2','2026-12-29T09:55:00+01:00');await p.evaluate(async()=>{const L=await loadRoute('kS2');location.hash='#tkS2-0-'+L.dirs[0].stops.findIndex(s=>IDX.stops[s[0]][0]==='Gdańsk Osowa')});await p.waitForSelector('#grid .nx');
+ const o=await p.evaluate(()=>{const n=document.querySelector('#grid .nx');return n.closest('tr').querySelector('.hr').textContent+':'+n.textContent});ok('9:55 – najbliższy odjazd 10:13 (po drodze przyjazd 10:02)',o==='10:13',o)})()]);
+console.log('niezaliczone:',zle);await b.close()})();

@@ -2939,6 +2939,7 @@ function trS(t){
     else if(x=/^(jutro, )?([a-ząćęłńóśźż]+) (\d\d\.\d\d(?:\.\d{4})?)$/i.exec(c)){const i=wd(x[2].toLowerCase());if(i>=0){let n=I18N.wd[LANG][i];if(/^[A-ZŚŻ]/.test(x[2]))n=n[0].toUpperCase()+n.slice(1);r=(x[1]?W.tom+', ':'')+n+' '+x[3]}}
     else if((x=/^Rozkład (?:obowiązuje tylko|przewidywany – opublikowano) do (\S+), (\d+)\s(\S+)$/.exec(c))&&UN_M.includes(x[3])){const ES=c.includes('przewidywany');const mi=UN_M.indexOf(x[3]),wi=UN_D.indexOf(x[1]);let y=new Date().getFullYear(),q;for(let i=0;i<8;i++){q=new Date(y-1+i,mi,+x[2]);if(q.getDay()===wi&&q>Date.now()-6e9)break}
       r=(ES?{en:'Expected timetable – published until $',de:'Voraussichtlicher Fahrplan – veröffentlicht bis $',sk:'Predpokladaný poriadok – zverejnený do: $',cs:'Předpokládaný řád – zveřejněn do: $',nl:'Verwachte dienstregeling – gepubliceerd tot en met $',no:'Forventet rutetabell – publisert til og med $'}:{en:'Timetable valid only until $',de:'Fahrplan gültig nur bis $',sk:'Koniec platnosti cestovného poriadku: $',cs:'Konec platnosti jízdního řádu: $',nl:'Dienstregeling alleen geldig tot en met $',no:'Rutetabellen gjelder bare til og med $'})[LANG].replace('$',new Intl.DateTimeFormat({en:'en-GB',no:'nb'}[LANG]||LANG,{weekday:'long',day:'numeric',month:'long'}).format(q))}
+    else if(x=/^(.+); pociąg bezpośredni, bez przesiadki$/.exec(c)){const q=trS(CHG_DIR);r=trS(x[1])+'; '+q.charAt(0).toLowerCase()+q.slice(1)}
     else if(x=/^Kurs do: (.+?)(?: przez: (.+))?$/.exec(c))r=W.to+': '+x[1]+(x[2]?' '+W.via+': '+x[2]:'');
     else if(x=/^Dalej jako linia (\S+) do: (.+)$/.exec(c))r=({en:'Continues as line $ to',de:'Weiter als Linie $ nach',sk:'Ďalej ako linka $ do',cs:'Dále jako linka $ do',nl:'Rijdt verder als lijn $ naar',no:'Fortsetter som linje $ til'})[LANG].replace('$',x[1])+': '+x[2];
     else if(x=/^Odjazd z przystanku (.+)$/i.exec(c))r=({en:'Departure from stop $',de:'Abfahrt von der Haltestelle $',sk:'Odchod zo zastávky $',cs:'Odjezd ze zastávky $',nl:'Vertrek vanaf halte $',no:'Avgang fra holdeplass $'})[LANG].replace('$',()=>x[1]);
@@ -3106,7 +3107,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798566122;
+const APP_BUILD=1798581371;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3733,7 +3734,7 @@ function mainOffsets(d,si){
 function noteOf(d,x){return noteClean(noteOf0(d,x))}
 /* (bez uwag o przystanku początkowym kursu – „Kurs rozpoczyna się na przystanku …” nie jest istotną informacją; dane sprzed zmiany build.py) */
 function noteClean(t){if(!t||!/rozpoczyna się na przystanku/i.test(t))return t;const r=t.split('; ').filter(x=>!/^kurs rozpoczyna się na przystanku /i.test(x)).join('; ');return r?r.charAt(0).toUpperCase()+r.slice(1):''}
-function noteOf0(d,x){if(d.tnotes&&x.tn!==undefined)return d.tnotes[x.tn]||'';if(x.pat===0)return d.notes[0]||'';
+function noteOf0(d,x){if(x.nt!==undefined)return x.nt;if(d.tnotes&&x.tn!==undefined)return d.tnotes[x.tn]||'';if(x.pat===0)return d.notes[0]||'';
   if(d.nl&&d.nl[x.pat]>=0&&x.j!==undefined&&x.j>=d.nl[x.pat])return'';return d.notes[x.pat]||''}
 // przystanki obsługiwane w wybranym tygodniu (warianty bez kursów w tym okresie – np. S2 przez Starą Piłę po zmianie rozkładu – nie są pokazywane)
 function liveStops(d){const z=new Set();try{DK([d]).forEach(day=>tripsOf(d,day).forEach(t=>{const pr=d.prof[t[1]];if(pr)(d.pats[pr[0]]||[]).forEach(i=>z.add(i))}))}catch(e){}return z}
@@ -3752,7 +3753,15 @@ function twNum(d,si,LIVE){const S=IDX.stops[d.stops[si][0]],T=endTw(d).tw.get(si
   const P=[...new Set([S[1],...T.filter(i=>!LIVE||!LIVE.size||LIVE.has(i)).map(i=>(IDX.stops[d.stops[i][0]]||[])[1])].filter(Boolean))].sort((a,b)=>NUM_COL.compare(a,b));
   return P.length?stopNum(Object.assign([...S],{1:P.join(' / ')})):''}
 /* (odjazdy z krańca ze wszystkich jego słupków; x.tw – wiersz innego słupka, gdy trzeba go podać w uwadze przy kursie) */
-function depsTw(d,si,day){const T=endTw(d).tw.get(si);if(!T)return departures(d,si,day);const one=twLast(d,si)&&T.length===1;
+/* (stacja przesiadki w środku linii – S2, Gdańsk Osowa, d.cz: pociągi z jednej strony kończą tam bieg, a dalej jadą inne. W rozkładzie tej stacji obok odjazdów
+   (x.tw 'o') są więc także przyjazdy kończących się tam pociągów (x.ar, x.tw 'p'), jedne i drugie na innym tle, a pociąg jadący przez stację dalej ma literę.
+   Sprawdzone w pliku przewoźnika: godzina przyjazdu tych pociągów = godzina w danych. Kolejność w CHG_TX: przyjazd z tej strony, odjazd w tę stronę) */
+const CHG_TX={'Gdańsk':['Przyjazd pociągu z Gdańska','Odjazd pociągu w kierunku Gdańska'],'Gdynia':['Przyjazd pociągu z Gdyni','Odjazd pociągu w kierunku Gdyni']},CHG_DIR='Pociąg bezpośredni, bez przesiadki';
+function chgAt(d,si){if(!d.cz||!d.pats[d.cz[0]]||d.pats[d.cz[0]].slice(-1)[0]!==si)return null;const m=d.pats[0],T=i=>CHG_TX[sName(d.stops[i][0]).split(' ')[0]],a=T(m[0]),b=T(m[m.length-1]);return a&&b?{p:[1,a[0]],o:[2,b[1]]}:null}
+function depsChg(d,si,day){const out=departures(d,si,day);out.forEach(x=>{x.tw='o';if(x.j){const n=noteOf(d,x);x.nt=n?n+'; '+CHG_DIR.charAt(0).toLowerCase()+CHG_DIR.slice(1):CHG_DIR}});
+  tripsOf(d,day).forEach(([t0,pi,lf,tn])=>{const [pat,off]=d.prof[pi],ps=d.pats[pat],j=ps.length-1;if(ps[j]===si)out.push({t:t0+off[j],pat,lf,tn,j,pi,t0,tw:'p',ar:1,nt:''})});
+  return out.sort((a,b)=>a.t-b.t||(b.ar||0)-(a.ar||0))}
+function depsTw(d,si,day){if(chgAt(d,si))return depsChg(d,si,day);const T=endTw(d).tw.get(si);if(!T)return departures(d,si,day);const one=twLast(d,si)&&T.length===1;
   return departures(d,si,day).concat(...T.map(i=>departures(d,i,day).map(x=>one?x:Object.assign(x,{tw:i})))).sort((a,b)=>a.t-b.t)}
 function twText(d,i,si){const S=IDX.stops[d.stops[i][0]]||[];return S[1]&&!(si!=null&&S[1]===(IDX.stops[d.stops[si][0]]||[])[1]&&!twLast(d,si))?'Odjazd z przystanku '+S[0]+' '+S[1]:''}
 /* (wszystkie kursy odjeżdżają z tego samego drugiego słupka: uwaga bez litery) */
@@ -3760,7 +3769,7 @@ function twAll(d,si,D){const T=endTw(d).tw.get(si);if(!T||!D.length)return'';if(
   return D[0].tw!=null&&D.every(x=>x.tw===D[0].tw)?twText(d,D[0].tw,si):''}
 /* (kursy z drugiego słupka, gdy z krańca odjeżdżają też inne: bez litery – godzina na pastelowym tle, a w uwagach próbka tła i „Odjazd z przystanku …”;
    {wiersz słupka: [nr tła 1/2, tekst]}) */
-function twMarks(d,si,D){const o={},T=[];if(twAll(d,si,D))return o;D.forEach(x=>{if(x.tw==null||o[x.tw])return;const t=twText(d,x.tw,si);if(!t)return;let i=T.indexOf(t);if(i<0)i=T.push(t)-1;o[x.tw]=[i%2+1,t]});return o}
+function twMarks(d,si,D){const o={},T=[],C=chgAt(d,si);if(C)return D.some(x=>x.ar)?C:o;if(twAll(d,si,D))return o;D.forEach(x=>{if(x.tw==null||o[x.tw])return;const t=twText(d,x.tw,si);if(!t)return;let i=T.indexOf(t);if(i<0)i=T.push(t)-1;o[x.tw]=[i%2+1,t]});return o}
 const twNotes=M=>{const s=new Map();Object.values(M).forEach(([n,t])=>s.set(t,n));return [...s]};
 /* (najczęstszy przebieg kursów jadących dalej z krańca: [przebieg, minuty], do kierunku i minut na liście przystanków) */
 function twBest(d,si){const T=endTw(d).tw.get(si)||[],c={};DK([d]).forEach(day=>tripsOf(d,day).forEach(t=>{const p=d.pats[d.prof[t[1]][0]],j=p.findIndex(i=>T.includes(i));if(j>=0&&j<p.length-1)c[t[1]]=(c[t[1]]||0)+1}));
@@ -3890,7 +3899,7 @@ async function renderStop(id,di,si){
   drawSL(null);
   dtCxl(r,L).then(o=>{const X=o&&o[di];if(!X||!sl.isConnected)return;const td=todayType().ds;
     document.querySelectorAll('#grid .col').forEach(c=>{if(!c.dataset.td)return;let mv=false;
-      c.querySelectorAll('span[data-tr]').forEach(sp=>{if(X.has(sp.dataset.tr)){sp.classList.add('cxl');sp.title=trS('Kurs odwołany');if(sp.classList.contains('nx')){sp.classList.remove('nx');mv=true}}else if(mv&&!sp.classList.contains('cxl')){sp.classList.add('nx');mv=false}})})});
+      c.querySelectorAll('span[data-tr]').forEach(sp=>{if(X.has(sp.dataset.tr)){sp.classList.add('cxl');sp.title=trS('Kurs odwołany');if(sp.classList.contains('nx')){sp.classList.remove('nx');mv=true}}else if(mv&&!sp.classList.contains('cxl')&&!sp.classList.contains('ar')){sp.classList.add('nx');mv=false}})})});
   dtFor(r,L).then(o=>{const x=o&&o[di];if(!x||!sl.isConnected)return;DTX=x;if(!sl.querySelector('tr.dtSkip,tr.dtAdd'))dtSL(sl,x);const h2=sl.closest('.side')&&sl.closest('.side').querySelector('h2');if(h2&&!h2.querySelector('.dtBadge'))h2.insertAdjacentHTML('beforeend',dtBadge());
     if(x.skip.has(si))dtCover()});
   // letters for variant trips
@@ -3908,10 +3917,10 @@ async function renderStop(id,di,si){
     if(!deps.length)return `<div class="col ecol${isX(day)?' xcol':''}" data-day="${day}"${dayIsToday(day,DEPS,now.ds)?' data-td="1"':''}><h3>${dayHd(day,DEPS)}</h3>${dayUn(day,DEPS)}<div class="empty">${emptyMsg(day,[r.op],L.dirs.some(dd=>tripsOf(dd,day).length),DEPS)}</div></div>`;
     const {hs,byH,all,gp}=hourRows(HS,deps);   // the same hours in every day's column, so an hour sits on one line across the days
     const fq0=freqHours(r,deps),fq=fq0&&all?Object.fromEntries(Object.entries(fq0).map(([h,v])=>[h%24,v])):fq0;   // Warsaw metro: "co ok. N min" between the first and the last hour
-    const nxT=dayIsToday(day,DEPS,now.ds)?deps.find(x=>x.t>=now.min):null;   // (the next run by its time, not by its row: 0:21 after midnight is not before 21:37)
+    const nxT=dayIsToday(day,DEPS,now.ds)?deps.find(x=>x.t>=now.min&&!x.ar):null;   // (the next run by its time, not by its row: 0:21 after midnight is not before 21:37)
     const rows=hs.map(h=>`<tr class="h${byH[h]?'':' eh'}${gp.has(h)?' gp':''}"><td class="hr">${h%24}</td><td><div class="mins">${fq&&fq[h]?`<span class="fq">co ok. ${fq[h]} min</span>`:(byH[h]||[]).map(x=>{
       let nx='';if(x===nxT&&!nextMarked){nx=' nx';nextMarked=true}
-      const lt=letterFor(x);const tm=TM[x.tw];return `<span data-k="${lt}${tm?' tw'+tm[0]:''}" data-tr="${x.pi},${x.t0}" class="${tm?'tw tw'+tm[0]:''}${nx}">${String(x.t%60).padStart(2,'0')}${lt?'<sup>'+lt+'</sup>':''}</span>`}).join('')}</div></td></tr>`).join('');
+      const lt=letterFor(x);const tm=TM[x.tw];return `<span data-k="${lt}${tm?' tw'+tm[0]:''}" data-tr="${x.pi},${x.t0}" class="${tm?'tw tw'+tm[0]:''}${x.ar?' ar':''}${nx}">${String(x.t%60).padStart(2,'0')}${lt?'<sup>'+lt+'</sup>':''}</span>`}).join('')}</div></td></tr>`).join('');
     return `<div class="col${isX(day)?' xcol':''}" data-day="${day}"${dayIsToday(day,DEPS,now.ds)?' data-td="1"':''}><h3>${dayHd(day,DEPS)}${isX(day)?`<small class="xnote">${grpOf(day,DEPS).dates.length>1?'W te dni':'W ten dzień'} dla linii obowiązuje specjalny rozkład jazdy</small>`:''}</h3>${dayUn(day,DEPS)}<table><tbody>${rows}</tbody></table></div>`;
   }).join('');
   const notes=[...used].sort().map(l=>{const tx=Object.keys(noteKey).find(k=>noteKey[k]===l);return `<p class="click" data-note="${l}" title="Pokaż kursy"><b class="k">${l}</b>${esc(tx)}</p>`}).join('');
@@ -4190,7 +4199,7 @@ const CLOCK='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke=
 const fmtDay=s=>s?s.slice(6)+'.'+s.slice(4,6)+'.'+s.slice(0,4):'';
 const sheetCol=r=>(r.f||r.t==='rail')?colOf(r):r.t==='night'?'#22262b':'#8a929b';
 // data of one line's stop: {rs, head, name, num, list [{n, m, cur, before, req}], cols {w,s,h: [{t, lt}]}, notes [[letter, text]], req}
-function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: kraniec z dwoma słupkami – jeden wspólny arkusz, jak na ekranie; w eksporcie zbiorczym arkusz na każdy słupek)
+function lineSheet(r,L,di,si,both){const CH=chgAt(L.dirs[di],si),DP=both||CH?depsTw:departures;   // (both: kraniec z dwoma słupkami – jeden wspólny arkusz, jak na ekranie; w eksporcie zbiorczym arkusz na każdy słupek)
   
   const d=L.dirs[di];const st=IDX.stops[d.stops[si][0]];
   // letters as in the stop timetable
@@ -4199,8 +4208,8 @@ function lineSheet(r,L,di,si,both){const DP=both?depsTw:departures;   // (both: 
   const quiet=t0&&allD.every(x=>noteOf(d,x)===t0)?t0:null;   // (every run here has it: nothing to tell apart, no letter)
   const dl=(L.lt||[]).filter(t=>t!==quiet&&allD.some(x=>noteOf(d,x)===t));   // the variants of this direction, lettered from a in the line's order
   const letterFor=x=>{const tx=noteOf(d,x);if(!tx||tx===quiet)return'';if(!(tx in noteKey)){const li=dl.indexOf(tx);noteKey[tx]=li>=0?(letters[li]||'*'):(letters[dl.length+Object.keys(noteKey).filter(k=>!dl.includes(k)).length]||'*')}const l=noteKey[tx];if(!used.includes(l))used.push(l);return l};
-  const TM=both?twMarks(d,si,allD):{};
-  const cols={},DK0=DK([d]),NS=nightShift(DK0,day=>DP(d,si,day));DK0.forEach(day=>cols[day]=NS[day].map(x=>({t:x.t,lt:letterFor(x),tw:TM[x.tw]?TM[x.tw][0]:''})));const SG=a=>a.map(x=>x.t+':'+x.lt+':'+x.tw).join(',');colInfo(cols,[{dirs:[d]}]);dropSameSH(Object.keys(cols),cols,SG);
+  const TM=both||CH?twMarks(d,si,allD):{};
+  const cols={},DK0=DK([d]),NS=nightShift(DK0,day=>DP(d,si,day));DK0.forEach(day=>cols[day]=NS[day].map(x=>({t:x.t,lt:letterFor(x),tw:TM[x.tw]?TM[x.tw][0]:'',ar:x.ar})));const SG=a=>a.map(x=>x.t+':'+x.lt+':'+x.tw).join(',');colInfo(cols,[{dirs:[d]}]);dropSameSH(Object.keys(cols),cols,SG);
   // the route: the main run, or where the stop is off it, the run most of its departures take; minutes along it
   let pat=0;
   if(!d.pats[0].includes(si)){const c={};DK([d]).forEach(day=>DP(d,si,day).forEach(x=>c[x.pat]=(c[x.pat]||0)+1));
@@ -4236,6 +4245,7 @@ function comboSheet(C,ci,i){
   return {rs,head:cd.common[cd.common.length-1],name,num:'',list,cols,notes:used.map(l=>[l,Object.keys(noteKey).find(k=>noteKey[k]===l)]),req,ops:rs.map(r=>r.op),combo:true};
 }
 function sheetHTML(S){
+  if(S.noNotes)for(const k in S.cols)S.cols[k]=S.cols[k].filter(x=>!x.ar);   /* (bez uwag nie ma też kolorów – przyjazdy na stacji przesiadki wyglądałyby jak odjazdy) */
   const dayOn=k=>!(S.noX&&isX(k))&&(!S.days||isX(k)||S.days.has(k)||S.days.has(k[0]));
   const hours=new Set();Object.keys(S.cols).filter(dayOn).forEach(k=>S.cols[k].forEach(x=>hours.add(Math.floor(x.t/60))));
   const hs=[...hours].sort((a,b)=>a-b);const allDay=new Set(hs.map(h=>h%24)).size===24;   // (a line running round the clock: its hours 0, 1, 2 … 23, the ones after midnight with them)
