@@ -1,6 +1,5 @@
 package io.github.plazel.zbiorkominfo
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Paint
@@ -44,29 +43,19 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.plazel.zbiorkominfo.core.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.transformWhile
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.maplibre.android.MapLibre
-import org.maplibre.android.camera.CameraPosition
-import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.maps.Style
-import org.maplibre.android.snapshotter.MapSnapshotter
-import kotlin.coroutines.resume
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.ln
 import kotlin.math.pow
-import kotlin.math.sin
 
 /** Słupek na mapce okolicy. */
 class SlupekMapy(val st: StopSel, val id: String, val lat: Double, val lon: Double, val rodzaj: String)
 /** Gotowy obraz podkładu: środek, powiększenie, wielkość w dp. */
 class Migawka(val b: Bitmap?, val lat: Double, val lon: Double, val z: Double, val w: Float, val h: Float, val dark: Boolean) {
-    private val swiat = 512 * 2.0.pow(z); private val x0 = mx(lon); private val y0 = my(lat)
-    fun x(lo: Double) = ((mx(lo) - x0) * swiat).toFloat() + w / 2; fun y(la: Double) = ((my(la) - y0) * swiat).toFloat() + h / 2
-    /** ten sam obraz w ramce o innej wielkości – do czasu narysowania nowego */ fun wRamce(w: Float, h: Float) = if (w == this.w && h == this.h) this else Migawka(b, lat, lon, z, w, h, dark)
-    companion object { private fun mx(lo: Double) = (lo + 180) / 360; private fun my(la: Double) = sin(la * PI / 180).let { .5 - ln((1 + it) / (1 - it)) / (4 * PI) } } }
+    private val swiat = 512 * 2.0.pow(z); private val x0 = Kafelek.mx(lon); private val y0 = Kafelek.my(lat)
+    fun x(lo: Double) = ((Kafelek.mx(lo) - x0) * swiat).toFloat() + w / 2; fun y(la: Double) = ((Kafelek.my(la) - y0) * swiat).toFloat() + h / 2
+    /** ten sam obraz w ramce o innej wielkości – do czasu narysowania nowego */ fun wRamce(w: Float, h: Float) = if (w == this.w && h == this.h) this else Migawka(b, lat, lon, z, w, h, dark) }
 
 /** Okolica: położenie i najbliższe przystanki. Zostaje w pamięci, więc powrót na Home niczego nie szuka od nowa. */
 class Okolica { private var kod: String? = null; var p by mutableStateOf<Polozenie?>(null); /** przystanki od najbliższego, z odległością; null – jeszcze nieznane */ var l by mutableStateOf<List<Pair<StopSel, Int>>?>(null); var slupki by mutableStateOf<List<SlupekMapy>>(emptyList())
@@ -91,7 +80,7 @@ private fun SledzOkolice(q: Okolica, m: Miasto) { val c = LocalContext.current; 
 /** Home: odjazdy z najbliższego przystanku, mapka okolicy, ulubione rozkłady i przystanki. */
 @Composable
 fun Home(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = "Home" }) { val c = LocalContext.current; val q = s.okolica; remember(m.kod) { q.dla(m.kod) }; var zgoda by remember { mutableStateOf(maZgode(c)) }; if (zgoda) SledzOkolice(q, m)
-    val prosba = zgodaNaPolozenie { zgoda = it; q.blad = if (it) null else "Aplikacja nie ma dostępu do położenia" }; val st = q.wybrany ?: q.l?.firstOrNull()?.first; val al = s.alerty.filter { !it.info }; val sz = maxWidth; val wys = maxHeight; val ulub = s.lubianeRozklady.isNotEmpty() || s.lubianePrzystanki.isNotEmpty()
+    val prosba = zgodaNaPolozenie { zgoda = it; q.blad = if (it) null else "Aplikacja nie ma dostępu do położenia" }; val st = q.wybrany ?: q.l?.firstOrNull()?.first; val al = s.alerty.filter { !it.info }; val sz = maxWidth; val wys = maxHeight; val ile = if (wys < 560.dp) 4 else if (wys < 700.dp) 5 else if (wys < 1000.dp) 6 else 10; val ulub = s.lubianeRozklady.isNotEmpty() || s.lubianePrzystanki.isNotEmpty()
     val gora = @Composable { q.inne?.takeIf { it !in s.nieTo }?.let { InneMiasto(s, it) }; Box(Modifier.padding(horizontal = 16.dp)) { PasekUtrudnien(s, m, al) } }
     val brak: @Composable () -> Unit = { val bl = q.blad
         if (zgoda && bl == null && q.l == null) Column(Modifier.fillMaxWidth().padding(vertical = 56.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { Kolko(46.dp); T("Trwa wyszukiwanie najbliższego przystanku", w = FontWeight.Medium) }
@@ -99,9 +88,9 @@ fun Home(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize().semanti
     if (sz >= SZEROKO) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1.1f).fillMaxHeight()) { gora(); if (st == null) brak() else Tablica(s, m, st, null, Modifier.weight(1f)) }
         if (st != null || ulub) Column(Modifier.weight(1f).fillMaxHeight().padding(top = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(14.dp)) { if (st != null) Mapka(s, m, Modifier.weight(1f).fillMaxWidth()); if (ulub) Column(Modifier.heightIn(max = wys * (if (st != null) .46f else 1f)).verticalScroll(rememberScrollState())) { Ulubione(s, m) } } }
-    else if (st != null && !ulub && wys >= 480.dp) Column(Modifier.fillMaxSize()) { gora(); Tablica(s, m, st, if (wys < 560.dp) 4 else if (wys < 700.dp) 5 else 6, Modifier); Mapka(s, m, Modifier.padding(top = 14.dp).weight(1f).fillMaxWidth()) }
+    else if (st != null && !ulub && wys >= 480.dp) Column(Modifier.fillMaxSize()) { gora(); Tablica(s, m, st, ile, Modifier); Mapka(s, m, Modifier.padding(top = 14.dp).weight(1f).fillMaxWidth()) }
     else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) { gora()
-        if (st == null) brak() else { Tablica(s, m, st, if (wys < 560.dp) 4 else if (wys < 700.dp) 5 else 6, Modifier); Mapka(s, m, Modifier.padding(16.dp, 14.dp, 16.dp, 4.dp).fillMaxWidth().height((wys * .3f).coerceIn(180.dp, 280.dp))) }
+        if (st == null) brak() else { Tablica(s, m, st, ile, Modifier); Mapka(s, m, Modifier.padding(16.dp, 14.dp, 16.dp, 4.dp).fillMaxWidth().height((wys * .3f).coerceIn(180.dp, 400.dp))) }
         if (ulub) Column(Modifier.padding(horizontal = 16.dp)) { Ulubione(s, m) } } }
 
 /** Tablica przystanku: [ile] wierszy albo (null) lista na całą wysokość. */
@@ -115,17 +104,18 @@ private fun Tablica(s: Stan, m: Miasto, st: StopSel, ile: Int?, modifier: Modifi
 
 /** Mapka okolicy: gotowy obraz (przewija się razem z ekranem i nie trzyma w pamięci drugiej mapy), a na nim słupki. Dotknięty przystanek trafia na tablicę, dotknięcie obok otwiera mapę. */
 @Composable
-private fun Mapka(s: Stan, m: Miasto, modifier: Modifier) = BoxWithConstraints(modifier.clipToBounds().background(if (Zi.k.dark) Color(0xFF1A1E23) else Color(0xFFE9ECEF))) { val q = s.okolica; val p = q.p ?: return@BoxWithConstraints; val c = LocalContext.current; val k = Zi.k; val dn = LocalDensity.current.density; val w = maxWidth.value; val h = maxHeight.value; val ob = remember(dn) { Obrazki(c, dn) }
-    val g0 = q.mig; val stary = g0 == null || g0.w != w || g0.h != h || g0.dark != k.dark || distM(g0.lat, g0.lon, p.lat, p.lon) > 60
-    if (stary) LaunchedEffect(m, w, h, k.dark, (p.lat * 2000).toInt(), (p.lon * 2000).toInt()) { val z = powiekszenie(q.slupki, p, w, h); if (g0 == null) q.mig = Migawka(null, p.lat, p.lon, z, w, h, k.dark); val b = podklad(c, k.dark, p.lat, p.lon, z, w, h, dn); q.mig = Migawka(b, p.lat, p.lon, z, w, h, k.dark) }
-    // bez połączenia podkładu może nie być: słupki są od razu, a obraz dochodzi, gdy sieć wróci
-    else if (g0.b == null && !BEZ_MAPY) CoCzas(20000, g0) { podklad(c, k.dark, g0.lat, g0.lon, g0.z, w, h, dn)?.let { q.mig = Migawka(it, g0.lat, g0.lon, g0.z, w, h, k.dark) } }
+private fun Mapka(s: Stan, m: Miasto, modifier: Modifier) = BoxWithConstraints(modifier.clipToBounds().background(if (Zi.k.dark) Color(0xFF1A1E23) else Color(0xFFE9ECEF))) { val q = s.okolica; val p = q.p ?: return@BoxWithConstraints; val c = LocalContext.current; val k = Zi.k; val dn = LocalDensity.current.density; val w = maxWidth.value; val h = maxHeight.value; val ob = remember(dn) { Obrazki(c, dn) }; val pn = remember(dn) { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = ResourcesCompat.getFont(c, R.font.roboto_500); textSize = 12f * dn } }
+    val zycie = LocalLifecycleOwner.current
+    // nowy obraz po zmianie wielkości, motywu albo przejściu 60 m; słupki są od razu, a bez połączenia podkład dochodzi, gdy sieć wróci
+    LaunchedEffect(m, w, h, k.dark, (p.lat * 2000).toInt(), (p.lon * 2000).toInt()) { zycie.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { val g0 = q.mig; if (g0?.b != null && g0.w == w && g0.h == h && g0.dark == k.dark && distM(g0.lat, g0.lon, p.lat, p.lon) <= 60) return@repeatOnLifecycle
+        val n = Migawka(null, p.lat, p.lon, powiekszenie(q.slupki, p, w, h), w, h, k.dark); if (g0?.b == null) q.mig = n
+        while (true) { val b = podklad(c, k.dark, n, dn, zajete(q, n, dn, pn)); if (b != null) { q.mig = Migawka(b, n.lat, n.lon, n.z, w, h, k.dark); break }; q.mig = n; kotlinx.coroutines.delay(20000) } } }
     val g1 = q.mig ?: return@BoxWithConstraints; val g = remember(g1, w, h) { g1.wRamce(w, h) }; val st = q.wybrany ?: q.l?.firstOrNull()?.first; val otworz = { s.mapaMiejsca(p.lat, p.lon) }
     if (g.b != null) Image(remember(g) { g.b.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.None)
     Spacer(Modifier.fillMaxSize().semantics { contentDescription = "Mapa okolicy"; onClick("Otwórz mapę") { otworz(); true } }
         .pointerInput(g, q.slupki) { detectTapGestures { a -> val x = q.slupki.map { it to (Offset(g.x(it.lon) * dn, g.y(it.lat) * dn) - a).getDistance() / dn }.minByOrNull { it.second }?.takeIf { it.second < 26 }?.first; if (x == null) otworz() else q.wybrany = x.st.takeIf { it != q.l?.firstOrNull()?.first } } }
-        .drawWithCache { val r = 17f; val wid = q.slupki.map { Triple(it, g.x(it.lon), g.y(it.lat)) }.filter { it.second in -r..g.w + r && it.third in -r..g.h + r }; val napis = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = ResourcesCompat.getFont(c, R.font.roboto_500); textSize = 12f * dn }; val obwodka = Paint(napis).apply { style = Paint.Style.STROKE; strokeWidth = 3.4f * dn; strokeJoin = Paint.Join.ROUND; color = k.bg.toArgb() }; napis.color = k.fg.toArgb()
-            val nazwy = podpisy(wid, g, st, r, dn, napis)
+        .drawWithCache { val r = BOK; val wid = q.wKadrze(g); val napis = Paint(pn); val obwodka = Paint(napis).apply { style = Paint.Style.STROKE; strokeWidth = 3.4f * dn; strokeJoin = Paint.Join.ROUND; color = k.bg.toArgb() }; napis.color = k.fg.toArgb()
+            val nazwy = podpisy(wid, g, st, dn, napis)
             onDrawBehind { val cv = drawContext.canvas.nativeCanvas; val x0 = g.x(p.lon) * dn; val y0 = g.y(p.lat) * dn
                 drawCircle(Color(0xFF1A73E8).copy(alpha = .16f), (p.dokl.coerceAtMost(400f) / (40075016.7 * cos(p.lat * PI / 180) / (512 * 2.0.pow(g.z)))).toFloat().coerceAtLeast(12f) * dn, Offset(x0, y0))
                 val wyb = wid.filter { it.first.st == st }; listOf(4.2f to k.fg, 3f to k.mark).forEach { (o0, kol) -> val o = (r / 2 + o0) * dn; wyb.forEach { (_, x, y) -> drawRect(kol, Offset(x * dn - o, y * dn - o), Size(2 * o, 2 * o)) } }
@@ -134,8 +124,13 @@ private fun Mapka(s: Stan, m: Miasto, modifier: Modifier) = BoxWithConstraints(m
                 drawCircle(Color.White, 8 * dn, Offset(x0, y0)); drawCircle(Color(0xFF1A73E8), 5.8f * dn, Offset(x0, y0)) } })
     ZrodlaMapy(0.dp) }
 
+private const val BOK = 17f
+private fun Okolica.wKadrze(g: Migawka) = slupki.map { Triple(it, g.x(it.lon), g.y(it.lat)) }.filter { it.second in -BOK..g.w + BOK && it.third in -BOK..g.h + BOK }
+/** miejsca symboli i nazw przystanków – nazwy ulic je omijają */
+private fun zajete(q: Okolica, g: Migawka, d: Float, p: Paint): List<FloatArray> { val l = q.wKadrze(g); return l.map { (_, x, y) -> floatArrayOf(x - 12, y - 12, x + 12, y + 12) } + podpisy(l, g, q.l?.firstOrNull()?.first, d, p).map { (t, x, y) -> floatArrayOf(x / d - 3, y / d - 14, x / d + p.measureText(t) / d + 3, y / d + 5) } + floatArrayOf(g.w - 44, g.h - 44, g.w, g.h) + floatArrayOf(g.w / 2 - 12, g.h / 2 - 12, g.w / 2 + 12, g.h / 2 + 12) }
+
 /** nazwy przystanków bez nakładania: na symbole, na siebie i poza brzeg; najpierw wybrany i najbliższe */
-private fun podpisy(wid: List<Triple<SlupekMapy, Float, Float>>, g: Migawka, st: StopSel?, r: Float, d: Float, p: Paint): List<Triple<String, Float, Float>> { val zaj = ArrayList<FloatArray>(); wid.forEach { (e, x, y) -> val q = r / 2 + (if (e.st == st) 4 else 0); zaj.add(floatArrayOf(x - q, y - q, x + q, y + q)) }; zaj.add(floatArrayOf(g.w - 42, g.h - 42, g.w, g.h)); zaj.add(floatArrayOf(g.w / 2 - 9, g.h / 2 - 9, g.w / 2 + 9, g.h / 2 + 9)); val out = ArrayList<Triple<String, Float, Float>>()
+private fun podpisy(wid: List<Triple<SlupekMapy, Float, Float>>, g: Migawka, st: StopSel?, d: Float, p: Paint): List<Triple<String, Float, Float>> { val r = BOK; val zaj = ArrayList<FloatArray>(); wid.forEach { (e, x, y) -> val q = r / 2 + (if (e.st == st) 4 else 0); zaj.add(floatArrayOf(x - q, y - q, x + q, y + q)) }; zaj.add(floatArrayOf(g.w - 42, g.h - 42, g.w, g.h)); zaj.add(floatArrayOf(g.w / 2 - 9, g.h / 2 - 9, g.w / 2 + 9, g.h / 2 + 9)); val out = ArrayList<Triple<String, Float, Float>>()
     wid.groupBy { it.first.st }.entries.sortedBy { if (it.key == st) 0 else 1 }.forEach { (n, l) -> val tw = p.measureText(n.name) / d; val th = 13f
         for ((_, x, y) in l) { val o = r / 2 + (if (n == st) 7 else 4); val gdzie = listOf(x + o to y - th / 2, x - o - tw to y - th / 2, x - tw / 2 to y - o - th, x - tw / 2 to y + o).firstOrNull { (a, b) -> a > 3 && b > 3 && a + tw < g.w - 3 && b + th < g.h - 3 && zaj.none { a < it[2] && a + tw > it[0] && b < it[3] && b + th > it[1] } } ?: continue
             zaj.add(floatArrayOf(gdzie.first - 2, gdzie.second - 1, gdzie.first + tw + 2, gdzie.second + th + 1)); out.add(Triple(n.name, gdzie.first * d, (gdzie.second + 11f) * d)); break } }; return out }
@@ -144,22 +139,17 @@ private fun podpisy(wid: List<Triple<SlupekMapy, Float, Float>>, g: Migawka, st:
 private fun powiekszenie(l: List<SlupekMapy>, p: Polozenie, w: Float, h: Float): Double { val n = l.map { it.st }.distinct().size.coerceAtMost(5); var z = 16.2
     while (z > 13.6) { val g = Migawka(null, p.lat, p.lon, z, w, h, false); if (l.filter { g.x(it.lon) in 16f..w - 16 && g.y(it.lat) in 16f..h - 16 }.map { it.st }.distinct().size >= n) break; z -= .2 }; return z }
 
-/** obraz podkładu rysowany raz, poza ekranem */
-private suspend fun podklad(c: Context, dark: Boolean, la: Double, lo: Double, z: Double, w: Float, h: Float, d: Float): Bitmap? { if (BEZ_MAPY || w < 1 || h < 1) return null; val json = withContext(Dispatchers.IO) { stylMapy(c, dark) }
-    return withTimeoutOrNull(30000) { suspendCancellableCoroutine { k -> MapLibre.getInstance(c); val sn = MapSnapshotter(c, MapSnapshotter.Options(w.toInt(), h.toInt()).withPixelRatio(d).withLogo(false).withAttribution(false).withCameraPosition(CameraPosition.Builder().target(LatLng(la, lo)).zoom(z).build()).withStyleBuilder(Style.Builder().fromJson(json)))
-        k.invokeOnCancellation { android.os.Handler(android.os.Looper.getMainLooper()).post { sn.cancel() } }; sn.start({ x -> if (k.isActive) k.resume(x.bitmap) }, { if (k.isActive) k.resume(null) }) } } }
-
 /** Ulubione rozkłady (z najbliższymi godzinami) i przystanki. */
 @Composable
-private fun Ulubione(s: Stan, m: Miasto) { val k = Zi.k; val minuta by produceState(0) { while (true) { kotlinx.coroutines.delay(20000); value += 1 } }
+private fun Ulubione(s: Stan, m: Miasto) = BoxWithConstraints { val ile = if (maxWidth < 420.dp) 2 else 3; Column { val k = Zi.k; val minuta by produceState(0) { while (true) { kotlinx.coroutines.delay(20000); value += 1 } }
     Podtytul("Ulubione", Modifier.padding(top = 12.dp, bottom = 6.dp))
-    s.lubianeRozklady.forEach { (u, r) -> key(u.id, u.di, u.si) { UlubionyRozklad(s, m, u, r, minuta) } }
-    s.lubianePrzystanki.forEach { p -> Kreska(); Row(Modifier.fillMaxWidth().dotyk { s.nav.idz(Ekran.Przystanek(p)) }.heightIn(min = 48.dp).padding(vertical = 7.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Box(Modifier.width(40.dp), Alignment.Center) { Ikona("slupek", 19.dp, k.muted) }; T(p.name + (p.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f), 15.5.sp, max = 2); Ikona("prawo", 15.dp, k.muted) } } }
+    s.lubianeRozklady.forEach { (u, r) -> key(u.id, u.di, u.si) { UlubionyRozklad(s, m, u, r, minuta, ile) } }
+    s.lubianePrzystanki.forEach { p -> Kreska(); Row(Modifier.fillMaxWidth().dotyk { s.nav.idz(Ekran.Przystanek(p)) }.heightIn(min = 48.dp).padding(vertical = 7.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Box(Modifier.width(40.dp), Alignment.Center) { Ikona("slupek", 19.dp, k.muted) }; T(p.name + (p.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f), 15.5.sp, max = 2); Ikona("prawo", 15.dp, k.muted) } } } }
 
 @Composable
-private fun UlubionyRozklad(s: Stan, m: Miasto, u: Ulubiony, r: Route, minuta: Int) { val k = Zi.k; val w by liczone(m, u, minuta) { m.skrot(u, r) }; var ost by remember { mutableStateOf<Skrot?>(null) }; w?.getOrNull()?.let { ost = it }; val x = ost; if (w?.isSuccess == true && w?.getOrNull() == null) return
+private fun UlubionyRozklad(s: Stan, m: Miasto, u: Ulubiony, r: Route, minuta: Int, ile: Int) { val k = Zi.k; val w by liczone(m, u, minuta) { m.skrot(u, r) }; var ost by remember { mutableStateOf<Skrot?>(null) }; w?.getOrNull()?.let { ost = it }; val x = ost; if (w?.isSuccess == true && w?.getOrNull() == null) return
     Kreska(); Row(Modifier.fillMaxWidth().dotyk { s.nav.idz(Ekran.Rozklad(r.id, u.di, x?.si ?: u.si)) }.heightIn(min = 54.dp).padding(vertical = 7.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Box(Modifier.widthIn(min = 40.dp)) { Znak(r, m.pal, 31.dp) }
-        Column(Modifier.weight(1f)) { T(x?.stop ?: u.n, size = 15.5.sp, w = FontWeight.Medium, max = 1); T(x?.head ?: "", size = 13.5.sp, color = k.muted, max = 1) }; x?.godz?.let { T(it.joinToString("   "), size = 14.5.sp, align = TextAlign.End, max = 1) } } }
+        Column(Modifier.weight(1f)) { T(x?.stop ?: u.n, size = 15.5.sp, w = FontWeight.Medium, max = 1); T(x?.head ?: "", size = 13.5.sp, color = k.muted, max = 1) }; x?.godz?.let { T(it.take(ile).joinToString("   "), size = 14.5.sp, align = TextAlign.End, max = 1) } } }
 
 class Skrot(val si: Int, val stop: String, val head: String, val godz: List<String>)
 /** najbliższe odjazdy ulubionego rozkładu; null – linia nie staje już na tym przystanku */
