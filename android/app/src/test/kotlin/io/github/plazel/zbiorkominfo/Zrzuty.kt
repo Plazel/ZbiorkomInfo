@@ -60,6 +60,7 @@ class Zrzuty {
             "takty" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":["6","12"],"t":"l","p":[],"h":true,"w":"gt","x":8,"z":false}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
             "taktyp" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":[],"t":"s","s":"$pn","p":[],"h":true,"w":"lt","x":3,"z":true}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
             "tablica" -> { nerd(); listOf(Tablica(line = "2", mode = "white", top = "JELITKOWO", bottom = "przez Traugutta", picto = "tram"), Tablica(line = "2", mode = "amber", top = "Ujeścisko"), Tablica(line = "168", mode = "color", color = "#1f6fb4", top = "Lawendowe Wzgórze")).forEach { s.konta.zmien(DaneKonta.zmianaTablicy(DaneKonta.nowaTablica(), it)); czekaj(50) }; s.nav.wybierz(Sekcja.TABLICA); czekaj(1500) }
+            "flipdot" -> { nerd(); s.konta.zmien(DaneKonta.zmianaTablicy(DaneKonta.nowaTablica(), Tablica(line = "168", mode = "flip", top = "LAWENDOWE WZGÓRZE", bottom = "przez Chełm"))); czekaj(100); s.nav.wybierz(Sekcja.TABLICA); czekaj(1200) }
             "aktualnosci" -> s.nav.wybierz(Sekcja.AKTUALNOSCI)
             "mapa" -> s.nav.wybierz(Sekcja.MAPA)
             "mapalinia" -> s.mapaLinii(listOf(r.id))
