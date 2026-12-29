@@ -46,7 +46,7 @@ class Zrzuty {
             "haslo" -> kotlinx.coroutines.runBlocking { val q = proba(); s.konta.zaloguj(q("login"), q("tymczasowe")) }.also { czekaj(300) }
             "konto" -> { if (s.konta.konto?.role?.size != 4) { val q = proba(); s.konta.wyloguj(); s.zakres.launch { s.konta.zaloguj(q("szef"), q("szefH")) }; czekaj(2500) }; s.szuflada.otwarta = true; czekaj(500); c.onNode(androidx.compose.ui.test.hasText("Administrator")).performClick() }
             "linia" -> s.nav.idz(Ekran.Linia(r.id))
-            "przystanek" -> s.nav.idz(Ekran.Rozklad(r.id, 0, m.tt.let { val d = m.z.line(r)!!.dirs[0]; d.pats[0][d.pats[0].size / 2] }))
+            "przystanek" -> s.nav.idz(Ekran.Rozklad(r.id, 0, m.tt.let { val d = m.z.line(r)!!.dirs[0]; val n = p("nazwa", ""); d.pats[0].firstOrNull { i -> m.tt.name(d, i) == n } ?: d.pats[0][d.pats[0].size / 2] }))
             "stop" -> s.nav.idz(Ekran.Przystanek(st))
             "odjazdy" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY) }
             "polaczenia" -> { s.nav.wybierz(Sekcja.POLACZENIA); czekaj(300); s.pol.miejsce(0, m.miejscePrzystanku(r.sn[1])); s.pol.miejsce(1, m.miejscePrzystanku(r.sn[r.sn.size - 2])); s.szukajPolaczen(m); val t0 = System.currentTimeMillis(); do czekaj(200) while (s.pol.trwa && System.currentTimeMillis() - t0 < 40000) }

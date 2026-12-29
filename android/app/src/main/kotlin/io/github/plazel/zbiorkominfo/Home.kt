@@ -156,4 +156,4 @@ class Skrot(val si: Int, val stop: String, val head: String, val godz: List<Stri
 private fun Miasto.skrot(u: Ulubiony, r: Route): Skrot? { val d = z.line(r).dirs.getOrNull(u.di) ?: return null
     // numer wiersza zmienia się razem z rozkładem – pewna jest nazwa przystanku
     val si = u.si.takeIf { it in d.stops.indices && (u.n.isEmpty() || tt.name(d, it) == u.n) } ?: d.stops.indices.firstOrNull { tt.name(d, it) == u.n } ?: return null; val teraz = Math.floor(clock.nowM()); val dzis = clock.today()
-    val t = (-1..1).flatMap { i -> tt.depsTw(d, si, d.planOn(dzis + i)).map { it.t + i * 1440 } }.filter { it >= teraz }.sorted().take(3); return Skrot(si, tt.name(d, si), d.head, t.map { "%d:%02d".format(it / 60 % 24, it % 60) }) }
+    val t = (-1..1).flatMap { i -> tt.depsTw(d, si, d.planOn(dzis + i)).filter { !it.ar }.map { it.t + i * 1440 } }.filter { it >= teraz }.sorted().take(3); return Skrot(si, tt.name(d, si), d.head, t.map { "%d:%02d".format(it / 60 % 24, it % 60) }) }

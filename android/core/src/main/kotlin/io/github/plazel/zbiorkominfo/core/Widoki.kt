@@ -1,6 +1,6 @@
 package io.github.plazel.zbiorkominfo.core
 
-/** Godzina odjazdu w tabeli: minuta, litera uwagi, tło drugiego słupka krańca (1/2), kurs. */
+/** Godzina odjazdu w tabeli: minuta, litera uwagi, tło drugiego słupka krańca albo przyjazdu i odjazdu na stacji przesiadki (1/2), kurs. */
 class Cell(val min: Int, val letter: String, val tw: Int, val dep: Dep) { var next = false }
 class HourRow(val h: Int, val cells: List<Cell>, val about: String? = null) { /** godzina bez kursów w środku dnia */ var gap = false }
 class DayColumn(val col: Column, val title: String, val dates: String, val xnote: String?, val rows: List<HourRow>, val empty: String?, val today: Boolean) {
@@ -153,7 +153,7 @@ class Views(val tt: Timetable) {
             if (x.isEmpty()) return@map DayColumn(c, title, dt, null, emptyList(), emptyMsg(c, listOfNotNull(route?.op ?: l.op), l.dirs.any { tt.plan(it, c).size > 0 }), isToday)
             val fq0 = freqHours(route, x); val fq = if (all) fq0.mapKeys { it.key % 24 } else fq0
             val by = x.groupBy { if (all) it.t / 60 % 24 else it.t / 60 }.mapValues { (_, v) -> if (all) v.sortedBy { it.t % 60 } else v }
-            val lo = by.keys.min(); val hi = by.keys.max(); val nx = if (isToday) x.firstOrNull { it.t >= nowMin } else null
+            val lo = by.keys.min(); val hi = by.keys.max(); val nx = if (isToday) x.firstOrNull { it.t >= nowMin && !it.ar } else null
             val hr = (if (all) (0..23).toList() else hu.hs).map { h -> HourRow(h, by[h].orEmpty().map { e -> Cell(e.t % 60, letter(e), tm[e.tw]?.first ?: 0, e).also { if (e === nx && !marked) { it.next = true; marked = true } } }, fq[h]?.let { "co ok. $it min" }).also { it.gap = h in lo..hi && h !in by } }
             DayColumn(c, title, dt, if (c.special) (if (c.dates.size > 1) "W te dni" else "W ten dzień") + " dla linii obowiązuje specjalny rozkład jazdy" else null, hr, null, isToday)
         }
