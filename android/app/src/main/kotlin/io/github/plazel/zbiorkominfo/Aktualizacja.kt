@@ -43,9 +43,10 @@ class Aktualizator(private val app: Application, private val zakres: CoroutineSc
     var nowa by mutableStateOf(prefs.getString("wydanie", null)?.let { runCatching { Wydanie.z(it) }.getOrNull() }?.takeIf { it.kod > BuildConfig.VERSION_CODE }); private set
     private var praca: Job? = null
 
-    private suspend fun pobierzOpis(): Wydanie? = withContext(Dispatchers.IO) { Http.get(adres + "wersja.json?t=" + System.currentTimeMillis() / 60000, 12000)?.takeIf { it.ok }?.let { val t = String(it.body, Charsets.UTF_8); Wydanie.z(t).also { w -> prefs.edit().putString("wydanie", t).putLong("kiedy", System.currentTimeMillis()).apply(); require(w.kod > 0) } } }
+    /** odpowiedź 404: nic jeszcze nie wydano */ private var brakWydan = false
+    private suspend fun pobierzOpis(): Wydanie? = withContext(Dispatchers.IO) { Http.get(adres + "wersja.json?t=" + System.currentTimeMillis() / 60000, 12000)?.also { brakWydan = it.code == 404 }?.takeIf { it.ok }?.let { val t = String(it.body, Charsets.UTF_8); Wydanie.z(t).also { w -> prefs.edit().putString("wydanie", t).putLong("kiedy", System.currentTimeMillis()).apply(); require(w.kod > 0) } } }
 
-    fun sprawdz() { if (zajety) return; s = S.Sprawdzam; praca = zakres.launch { val w = runCatching { pobierzOpis() }.getOrNull(); if (w == null) s = S.Blad("Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem.") else { nowa = w.takeIf { it.kod > BuildConfig.VERSION_CODE }; s = nowa?.let { S.Jest(it) } ?: S.Aktualna } } }
+    fun sprawdz() { if (zajety) return; s = S.Sprawdzam; brakWydan = false; praca = zakres.launch { val w = runCatching { pobierzOpis() }.getOrNull(); if (w == null && brakWydan) s = S.Aktualna else if (w == null) s = S.Blad("Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem.") else { nowa = w.takeIf { it.kod > BuildConfig.VERSION_CODE }; s = nowa?.let { S.Jest(it) } ?: S.Aktualna } } }
     /** w tle, najwyżej co 6 godzin: tylko kropka przy menu, bez okien */
     fun sprawdzCicho() { if (zajety || System.currentTimeMillis() - prefs.getLong("kiedy", 0) < 6 * 3600000L) return; zakres.launch { runCatching { pobierzOpis() }.getOrNull()?.let { w -> nowa = w.takeIf { it.kod > BuildConfig.VERSION_CODE } } } }
     val zajety: Boolean get() = s is S.Sprawdzam || s is S.Pobieram || s is S.Instaluje
