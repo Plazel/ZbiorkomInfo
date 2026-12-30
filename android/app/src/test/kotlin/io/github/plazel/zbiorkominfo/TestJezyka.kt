@@ -28,7 +28,7 @@ class TestJezyka {
     @Test fun jezyk() {
         val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers("w390dp-h844dp-xhdpi"); BEZ_MAPY = true; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false; Slowa.telefon = null
         fun l(vararg q: String) = LocaleList(*q.map { Locale.forLanguageTag(it) }.toTypedArray())
-        for ((t, o) in listOf(l("pl-PL") to "pl", l("de-AT") to "de", l("nb-NO") to "no", l("nn-NO") to "no", l("sk-SK") to "sk", l("cs-CZ") to "cs", l("nl-BE") to "nl", l("en-GB") to "en", l("uk-UA") to "pl", l("uk-UA", "de-DE", "pl-PL") to "de", l("fr-FR", "pl-PL", "en-US") to "pl")) assertEquals(t.toLanguageTags(), o, Slowa.telefonu(t)); println("  ok lista języków telefonu")
+        for ((t, o) in listOf(l("pl-PL") to "pl", l("de-AT") to "de", l("nb-NO") to "no", l("nn-NO") to "no", l("sk-SK") to "sk", l("cs-CZ") to "cs", l("nl-BE") to "nl", l("en-GB") to "en", l("uk-UA") to "en", l("fr-FR", "it-IT") to "en", l("uk-UA", "de-DE", "pl-PL") to "de", l("fr-FR", "pl-PL", "en-US") to "pl")) assertEquals(t.toLanguageTags(), o, Slowa.telefonu(t)); println("  ok lista języków telefonu")
         val app = RuntimeEnvironment.getApplication()!!; val p = app.getSharedPreferences("zi", 0); p.edit().putString("miasto", "gda").commit();
         fun nowy() = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) })
         Slowa.telefon = "de"; val s = nowy()
