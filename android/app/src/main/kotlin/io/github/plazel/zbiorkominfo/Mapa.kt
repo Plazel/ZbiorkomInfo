@@ -186,7 +186,7 @@ private fun MapView.przesuwanie() = setOnTouchListener { v, e -> if (e.actionMas
 fun BoxScope.ZrodlaMapy(dol: androidx.compose.ui.unit.Dp, dodatek: String? = null) { var open by remember { mutableStateOf(false) }; val k = Zi.k; val uri = androidx.compose.ui.platform.LocalUriHandler.current
     Column(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = dol + 10.dp), Arrangement.spacedBy(6.dp), Alignment.End) {
         if (open) Column(Modifier.widthIn(max = 280.dp).rog().background(k.bg).ramka(k.line).padding(12.dp, 10.dp), Arrangement.spacedBy(6.dp)) { if (dodatek != null) T(dodatek, size = 13.sp); T("Podkład: OpenFreeMap © OpenMapTiles, dane © autorzy OpenStreetMap", Modifier.dotyk { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } }, 13.sp) }
-        Box(Modifier.size(30.dp).background(k.bg.copy(alpha = .72f)).semantics { contentDescription = "Źródła danych" }.dotyk { open = !open }, Alignment.Center) { Ikona("info", 18.dp, k.muted) } } }
+        Box(Modifier.size(30.dp).rog().background(k.bg.copy(alpha = .72f)).semantics { contentDescription = "Źródła danych" }.dotyk { open = !open }, Alignment.Center) { Ikona("info", 18.dp, k.muted) } } }
 
 private fun kolorOp(d: Int?): Int = (when { d == null -> 0xFF8A9099; d > 1200 -> 0xFF111111; d > 600 -> 0xFF9B1C1C; d > 300 -> 0xFFEF4444; d > -60 -> 0xFF2E9E44; else -> 0xFF4FC3F7 }).toInt()
 

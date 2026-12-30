@@ -83,13 +83,15 @@ fun Skala(tresc: @Composable () -> Unit) = BoxWithConstraints { val d = LocalDen
 
 /** Treść sekcji i pasek sekcji – na dole, a na szerokim ekranie z lewej; w ustawieniach paska nie ma. Bez paska górnego: cofanie jest systemowe, a wyszukiwarkę otwiera okrągła lupa na środku paska (Szukaj.kt). */
 @Composable
-fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; val z = rememberCoroutineScope(); val ime = WindowInsets.isImeVisible
+fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; val z = rememberCoroutineScope()
+    // klawiatura wyszukiwarki przykrywa ekran, ale go nie ściska – układ pod nią się nie zmienia
+    val klaw = WindowInsets.isImeVisible; var szuka by remember { mutableStateOf(false) }; if (s.szukanie.otwarte && !szuka) szuka = true; LaunchedEffect(klaw, s.szukanie.otwarte) { if (!klaw && !s.szukanie.otwarte) szuka = false }; val ime = klaw && !szuka
     PredictiveBackHandler(nav.mozeWstecz && s.kod != null) { p -> try { p.collect { cofa.snapTo(it.progress) }; nav.wstecz(); cofa.snapTo(0f) } catch (e: CancellationException) { z.launch { cofa.animateTo(0f, tween(120)) }; throw e } }
     // ruch palca w bok po wierszu nie jest jego dotknięciem – przejmuje go cały ekran i nic nie robi
     BoxWithConstraints(Modifier.fillMaxSize().background(Zi.k.bg).draggable(rememberDraggableState { }, Orientation.Horizontal)) { val szeroki = maxWidth >= 640.dp
         // gest cofania odsuwa ekran razem z palcem (tylko przesunięcie warstwy – bez liczenia układu)
         val srodek: @Composable (Modifier) -> Unit = { m -> Box(m.graphicsLayer { val c = cofa.value; if (c > 0 && !(nav.okno == null && nav.sekcja == Sekcja.MAPA)) { translationX = c * 40.dp.toPx(); alpha = 1f - c * .35f } }) { Sekcje(s, szeroki) } }; val pasek = s.kod != null && nav.okno !is Ekran.Ustawienia && !(s.widacMk && s.komputer.pelny)
-        if (szeroki) Row(Modifier.fillMaxSize()) { if (pasek) PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
+        if (szeroki) Row(Modifier.fillMaxSize()) { if (pasek) PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding((if (ime) WindowInsets.navigationBars.union(WindowInsets.ime) else WindowInsets.navigationBars).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
         else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else if (!pasek) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier)); if (!ime && pasek) PasekSekcji(s, false) }; OknoSzukania(s, szeroki) }
     s.przypomnij?.let { (b, t) -> s.miasto?.let { m -> OknoPrzypomnienia(s, m, b, t) { s.przypomnij = null } } }; if (s.wiecej) OknoWiecej(s); OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) OknoAktualizacji(s); CoCzas(60000, s) { s.konta.odswiez() }
 }
@@ -110,6 +112,3 @@ private fun Tresc(s: Stan, okno: Ekran?, sek: Sekcja, e: Ekran?) {
     when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Brygady -> BrygadyLinii(s, m, e); is Ekran.Kurs -> {}
         else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.MSIP -> MsipEkran(s, m); Sekcja.MKOMPUTER -> MkomputerEkran(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.TAKTY -> TaktyEkran(s, m); Sekcja.TABLICA -> TablicaKierunkowa(s); Sekcja.MAPA -> {} } }
 }
-
-@Composable
-fun Logo(size: Float = 19f) = T(buildAnnotatedString { append("Z"); withStyle(SpanStyle(Zi.k.accent)) { append("I") } }, Modifier.semantics { contentDescription = "ZbiorkomInfo" }, size.sp, FontWeight.Bold)

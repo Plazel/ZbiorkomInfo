@@ -132,8 +132,8 @@ fun Modifier.rog(r: Dp = Rog.r) = clip(RoundedCornerShape(r))
 /** panel wysuwany z dołu: tło i ramka z zaokrąglonymi górnymi rogami */
 @Composable
 fun Modifier.arkusz(): Modifier { val k = Zi.k; return clip(RoundedCornerShape(topStart = Rog.okno, topEnd = Rog.okno)).background(k.bg).drawWithContent { drawContent(); val s = 1.dp.toPx(); val r = Rog.okno.toPx(); drawRoundRect(k.line, Offset(s / 2, s / 2), Size(size.width - s, size.height + 2 * r), CornerRadius(r - s / 2), Stroke(s)) } }
-/** ramka z tym samym promieniem co [rog] */
-fun Modifier.ramka(c: Color, w: Dp = 1.dp, r: Dp = Rog.r) = drawBehind { val s = w.toPx(); val q = (minOf(r.toPx(), size.minDimension / 2) - s / 2).coerceAtLeast(0f); drawRoundRect(c, Offset(s / 2, s / 2), Size(size.width - s, size.height - s), CornerRadius(q), Stroke(s)) }
+/** ramka z tym samym promieniem co [rog], rysowana na treści – wiersze z własnym tłem nie zasłaniają jej rogów */
+fun Modifier.ramka(c: Color, w: Dp = 1.dp, r: Dp = Rog.r) = drawWithContent { drawContent(); val s = w.toPx(); val q = (minOf(r.toPx(), size.minDimension / 2) - s / 2).coerceAtLeast(0f); drawRoundRect(c, Offset(s / 2, s / 2), Size(size.width - s, size.height - s), CornerRadius(q), Stroke(s)) }
 
 /** Przełącznik: okrągły tor i kółko. */
 @Composable
