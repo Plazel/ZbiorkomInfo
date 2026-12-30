@@ -2314,6 +2314,8 @@ html #topMoreMenu button.plus[aria-expanded="true"],html.flat #topMoreMenu butto
 .mapPop .mpH .mpGoI svg.pole{width:14px;height:22px}
 .mapPop .mpH .mpGoI:hover{background:var(--hover,rgba(127,127,127,.12))}
 .mapPop.shSheet .mpH .mpX{display:none}
+/* węzeł ze schematu: każdy przystanek w swoim wierszu */
+.mapPop .mpH.mpW{align-items:flex-start}.mapPop .mpNs{flex:1;min-width:0}.mapPop .mpNs>div{display:flex;align-items:center;gap:2px}.mapPop .mpNs .mpGoI{height:34px}
 /* mapa: przygaszone i blade linie przez stroke-opacity, nie opacity – „opacity” na każdej polilinii to osobna warstwa przy rysowaniu (setki warstw) */
 #mapSvg polyline.dim{opacity:1!important;stroke-opacity:.12}
 #mapSvg polyline.var.pale,#mapSvg polyline.var.pale.on{opacity:1!important;stroke-opacity:.38}
@@ -5631,8 +5633,11 @@ function smHit(e){const D=SM.D;if(!D||!MAP.vb||MAP.drawn!=='schema')return null;
 const smSeg=(x,y,a,b,c,d)=>{const dx=c-a,dy=d-b,l=dx*dx+dy*dy;let t=l?((x-a)*dx+(y-b)*dy)/l:0;t=t<0?0:t>1?1:t;return Math.hypot(x-a-t*dx,y-b-t*dy)};
 function smLinesAt(e){const D=SM.D,[X,Y,k]=smAt(e),T=8*k;let best=T,o=new Map();D.L.forEach(l=>{if(X<l.b[0]-T-9||X>l.b[2]+T+9||Y<l.b[1]-T-9||Y>l.b[3]+T+9)return;let d=1e9;for(let i=0;i+3<l.P.length;i+=2)d=Math.min(d,smSeg(X,Y,l.P[i]/10,l.P[i+1]/10,l.P[i+2]/10,l.P[i+3]/10));d=Math.max(0,d-l.w/2);if(d<=T){o.set(l.id,Math.min(d,o.get(l.id)??1e9));best=Math.min(best,d)}});return [...o].filter(q=>q[1]<=best+Math.max(1,1.5*k)&&MAP.byId[q[0]]).map(q=>q[0])}   /* (z daleka pasy mają po 1–2 px: także sąsiednie, w które nie da się trafić osobno) */
 function smStopGi(s){if(!MAP.stopG)buildLabels('g');const G=MAP.stopG||[],nn=new Set(s.n.split(' / '));let i=G.findIndex(g=>g.ps.some(p=>p.id===s.id));if(i<0)i=G.findIndex(g=>g.ps.some(p=>nn.has(p.name)));return i}
+/* węzeł przesiadkowy (Brętowo PKM i Gdańsk Brętowo – jeden znak na schemacie): wszystkie jego przystanki, `w` = po jednym słupku każdego */
+function smNode(s,nm){const G=MAP.stopG||[],o=[];(s.w||[]).forEach(id=>{const S=IDX.stops[id];if(!S||o.some(u=>u.n===S[0]))return;let gi=G.findIndex(g=>g.ps.some(p=>p.id===id));if(gi<0)gi=G.findIndex(g=>g.ps.some(p=>p.name===S[0]));if(gi>=0)o.push({n:S[0],gi})});
+  return o.length>1?o.sort((a,b)=>(b.n===nm)-(a.n===nm)):null}
 function smOpenStop(s,e){SM.cur=s;SM.keep=SM.D.z;   /* (po zamknięciu okienka – ten sam zestaw) */
-  const gi=smStopGi(s),G=MAP.stopG[gi],nm=G?(G.ps.find(p=>p.id===s.id)||G.ps[0]).name:s.n;openStopPop(nm,'',e,gi,!!(G&&G.subs&&G.subs.length>1))}
+  const gi=smStopGi(s),G=MAP.stopG[gi],nm=G?(G.ps.find(p=>p.id===s.id)||G.ps[0]).name:s.n;openStopPop(nm,'',e,gi,!!(G&&G.subs&&G.subs.length>1),smNode(s,nm))}
 /* położenie: przystanek najbliżej środka widoku i skala – ten sam przy przejściu mapa → schemat i między zestawami */
 function smView(D,near,over){const [W,H]=mapSvgWH(),B=D.box,fit=Math.max(B.w/W,B.h/H)*1.03,far=Math.min(fit,W<700?9:7.5);
   /* (kraniec sieci: widok przesunięty do środka, żeby nie pokazywać pustego miejsca za ostatnim przystankiem) */
@@ -5646,7 +5651,7 @@ function smNearGeo(D,g){if(!g||!g.vb)return null;const v=g.vb,x=v.x+v.w/2,y=v.y+
 async function smShow(z,o){o=o||{};const C0=city;mapMsg('Wczytywanie schematu…',{spin:true,delay:350});let D;try{await smIndex();z=z&&smSets().includes(z)?z:smWant();if(!z)throw new Error('brak');D=await smLoad(z)}catch(e){if(C0===city){mapMsg('Schemat nie jest jeszcze dostępny.',{err:true});if(!SM.D||!SM.D.k.startsWith(city+'_'))await smLeave()}return false}
   if(C0!==city||MAP.view!=='schema')return false;if(smKey(D.z)!==D.k)return smShow(D.z,o);   /* (przełącznik zmieniony w trakcie wczytywania) */
   mapMsg('');const old=SM.D&&SM.D!==D&&SM.D.k.startsWith(city+'_')&&MAP.drawn==='schema'?SM.D:null,first=MAP.drawn!=='schema'||!MAP.vb;SM.D=D;SM.sig='';
-  let vb=MAP.vb;if(old&&vb){/* (inny zestaw: ten sam przystanek w środku) */const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,k=unitsPerPx(),ov=vb.w>old.box.w*.75||vb.h>old.box.h*.75;let b=null,bd=1e18;const nm=new Map(D.S.map(s=>[s.n,s]));old.S.forEach(s=>{const d=(s.cx-cx)**2+(s.cy-cy)**2;if(d<bd&&nm.has(s.n)){bd=d;b=nm.get(s.n)}});vb=smView(D,b&&{x:b.cx,y:b.cy,k},ov||!b)}
+  let vb=MAP.vb;if(old&&vb){/* (inny zestaw: ten sam przystanek w środku) */const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,k=unitsPerPx(),ov=vb.w>old.box.w*.75||vb.h>old.box.h*.75;let b=null,bd=1e18;const nm=new Map();D.S.forEach(s=>s.n.split(' / ').forEach(n=>{if(!nm.has(n))nm.set(n,s)}));old.S.forEach(s=>{const d=(s.cx-cx)**2+(s.cy-cy)**2;if(d>=bd)return;const q=s.n.split(' / ').map(n=>nm.get(n)).find(Boolean);if(q){bd=d;b=q}});vb=smView(D,b&&{x:b.cx,y:b.cy,k},ov||!b)}
   else if(!vb||o.fresh){const g=MAP.vbs&&MAP.vbs.g,B=g&&g.base;vb=smView(D,smNearGeo(D,g),!g||!B||g.vb.w>B.w*.55&&g.vb.h>B.h*.55)}
   MAP.vb=vb;MAP.base={...D.box};MAP.baseAll=null;MAP.drawn='schema';const svg=document.getElementById('mapSvg');svg.innerHTML='<g id="schLines"></g>';MAP.par=null;MAP.openFit=false;smListOff();
   const cv=document.getElementById('mapBase');if((first||old)&&cv.animate&&!vehRM()){
@@ -6341,13 +6346,14 @@ function mpFit(el){const bx=el&&el.querySelector('.mpB');if(!bx)return;const R=[
   const et=el.getBoundingClientRect().top,Ar=el.closest('.mapArea'),lim=et+Math.min(el.offsetHeight,Ar?Ar.clientHeight-el.offsetTop:1e9);let cut=false;R.forEach((r,i)=>{if(i>0&&(cut||r.getBoundingClientRect().top>=lim)){r.style.display='none';cut=true}})}   /* (odjazdy widoczne także w zwiniętym panelu – ostatni może być ucięty; ukrywane tylko całe poza panelem) */
 function closeStopPop(keep,sw){const p=document.getElementById('mapPop');if(p){if(sw&&p.classList.contains('shSheet')&&innerWidth<=760)p.remove();else if(p.classList.contains('shSheet')&&innerWidth<=760)moLeave(p,{transform:'translateY(calc(100% + 24px))'},220);else moLeave(p);document.getElementById('mapModal').classList.remove('popOn')}clearInterval(MAP.popT);
   if(MAP.stopHL&&!keep){MAP.stopHL=null;MAP.hl.clear();applyHL()}}
-async function openStopPop(name,pole,e,gi,merged){/* (telefon, inny przystanek przy otwartej tablicy: panel zostaje na miejscu, zmienia się sama treść) */const old=innerWidth<=760&&document.getElementById('mapPop'),oh=old&&old._sh?old.style.height:null;closeStopPop(true,1);MAP.popAt={name,pole,gi,merged};
+async function openStopPop(name,pole,e,gi,merged,uz){/* uz – przystanki węzła ze schematu [{n,gi}]: odjazdy i linie wszystkich, w nagłówku każdy w swoim wierszu z przejściem do siebie *//* (telefon, inny przystanek przy otwartej tablicy: panel zostaje na miejscu, zmienia się sama treść) */const old=innerWidth<=760&&document.getElementById('mapPop'),oh=old&&old._sh?old.style.height:null;closeStopPop(true,1);MAP.popAt={name,pole,gi,merged,uz};
   // the routes of all lines leaving this stop (or platform), with their termini only (can be turned off in the settings)
-  const G=MAP.stopG&&MAP.stopG[gi];const names=merged&&G?[...new Set(G.subs.map(x=>x.name))]:[name];
+  const G=MAP.stopG&&MAP.stopG[gi];const names=[...new Set([...(merged&&G?G.subs.map(x=>x.name):[name]),...(uz||[]).map(u=>u.n)])];
   if(G){const ids=new Set();G.ps.filter(p=>(merged||p.name===name||(G.subs.find(x=>x.ps.includes(p))||{}).name===name)&&(!pole||p.pole===pole)).forEach(p=>p.rs.forEach(r=>ids.add(r.id)));
+    (uz||[]).forEach(u=>{const H=MAP.stopG[u.gi];if(H&&H!==G)H.ps.filter(p=>p.name===u.n).forEach(p=>p.rs.forEach(r=>ids.add(r.id)))});
     if(ids.size){MAP.stopHL=name;MAP.hl=ids;applyHL()}}const A=document.querySelector('.mapArea');const ar=A.getBoundingClientRect();
-  const el=document.createElement('div');el.className='mapPop';el.id='mapPop';el.setAttribute('role','dialog');el.setAttribute('aria-label',name);
-  el.innerHTML=`<div class="mpH"><span>${esc(name)}${pole?'<span class="spPole">'+POLE+esc(pole)+'</span>':''}</span><button type="button" class="mpGo mpGoI" title="Przejdź do przystanku" aria-label="Przejdź do przystanku">${POLE}</button><button type="button" class="mpX" aria-label="Zamknij">×</button></div>
+  const el=document.createElement('div');el.className='mapPop';el.id='mapPop';el.setAttribute('role','dialog');el.setAttribute('aria-label',name);const goB=n=>`<button type="button" class="mpGo mpGoI" data-n="${esc(n)}" title="Przejdź do przystanku" aria-label="${trS('Przejdź do przystanku')}${uz?': '+esc(n):''}">${POLE}</button>`;
+  el.innerHTML=`<div class="mpH${uz?' mpW':''}">${uz?'<div class="mpNs">'+uz.map(u=>`<div><span translate="no">${esc(u.n)}</span>${goB(u.n)}</div>`).join('')+'</div>':`<span>${esc(name)}${pole?'<span class="spPole">'+POLE+esc(pole)+'</span>':''}</span>${goB(name)}`}<button type="button" class="mpX" aria-label="Zamknij">×</button></div>
     <div class="miniBoard"><div class="mpB"><p class="ldSm">Wczytywanie…</p></div></div>`;   /* (przejście do przystanku: ikona słupka w nagłówku, w miejscu X – na telefonie X nie ma) */
   if(oh!==null){el.classList.add('mpSame');el.style.height=oh}A.appendChild(el);document.getElementById('mapModal').classList.add('popOn');
   // beside the sign, inside the map area
@@ -6355,14 +6361,15 @@ async function openStopPop(name,pole,e,gi,merged){/* (telefon, inny przystanek p
   if(x+W>ar.width-8)x=e.clientX-ar.left-14-W;if(x<8)x=Math.max(8,(ar.width-W)/2);y=Math.max(8,Math.min(ar.height-H-8,y));
   el.style.left=x+'px';el.style.top=y+'px';
   el.querySelector('.mpX').onclick=closeStopPop;
-  el.querySelector('.mpGo').onclick=()=>{try{history.replaceState({ov:'map',pop:MAP.popAt},'',location.href)}catch(_){}
-    const tw=(()=>{const q=G&&G.ps.find(p=>p.name===name);const S=q&&IDX.stops[q.id];return S&&city==='all'&&['gda','sop','gdy'].includes(S[4])?S[4]:''})();ttGo('#s'+encodeURIComponent(name)+(pole||tw?'|'+encodeURIComponent(pole||''):'')+(tw?'|'+tw:''),closeMap)};
+  el.querySelectorAll('.mpGo').forEach(b=>b.onclick=()=>{const name=b.dataset.n;try{history.replaceState({ov:'map',pop:MAP.popAt},'',location.href)}catch(_){}
+    const tw=(()=>{const u=uz&&uz.find(u=>u.n===name),H=u?MAP.stopG[u.gi]:G,q=H&&H.ps.find(p=>p.name===name);const S=q&&IDX.stops[q.id];return S&&city==='all'&&['gda','sop','gdy'].includes(S[4])?S[4]:''})();ttGo('#s'+encodeURIComponent(name)+(pole||tw?'|'+encodeURIComponent(pole||''):'')+(tw?'|'+tw:''),closeMap)});
   const sts=names.map(n=>({n,c:city,poles:pole?[pole]:[]}));const showPl=true;
   let popT=0,live0=null;   /* (własny licznik: spóźniona odpowiedź zamkniętej tablicy zatrzymywała odświeżanie następnej) */
-  const draw=(sch,live)=>{const bx=el.querySelector('.mpB');if(!bx||!el.isConnected){clearInterval(popT);return}const now=todayType().min;let a=sch;
-    if(live&&live.length){liveHead(sch,live);if(live[0].st!==undefined)a=[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
-      else{const last=Math.max(...live.map(d=>d.sch!=null?d.sch:d.t));a=[...live,...sch.filter(d=>d.t>last+1&&!live.some(l=>l.r.n===d.r.n&&l.sch!=null&&Math.abs(l.sch-d.t)<=1.5))]}}
-    const phone=matchMedia('(max-width:760px)').matches;a=a.filter(d=>d.t>=now-.5).sort((x,y)=>x.t-y.t).slice(0,phone?40:4);   /* (telefon – tablica w panelu u dołu: tyle odjazdów, ile się mieści, przycinane w mpFit) */
+  /* rozkład i dane na żywo jednego przystanku; w węźle każdy przystanek osobno – inaczej odjazdy na żywo tramwajów wypierały pociągi, które są tylko w rozkładzie */
+  const join=(sch,live)=>{if(!live||!live.length)return sch;liveHead(sch,live);if(live[0].st!==undefined)return[...live,...sch.filter(d=>!live.some(l=>l.r.n===d.r.n&&Math.abs(l.st-d.t)<=1))];
+    const last=Math.max(...live.map(d=>d.sch!=null?d.sch:d.t));return[...live,...sch.filter(d=>d.t>last+1&&!live.some(l=>l.r.n===d.r.n&&l.sch!=null&&Math.abs(l.sch-d.t)<=1.5))]};
+  const draw=(Q,live)=>{const bx=el.querySelector('.mpB');if(!bx||!el.isConnected){clearInterval(popT);return}const now=todayType().min,sch=Q.flat();let a=live?Q.flatMap((q,i)=>join(q,live[i])):sch;
+    const phone=matchMedia('(max-width:760px)').matches;a=a.filter(d=>d.t>=now-.5).sort((x,y)=>x.t-y.t).slice(0,phone?40:uz?6:4);   /* (telefon – tablica w panelu u dołu: tyle odjazdów, ile się mieści, przycinane w mpFit) */
     // a live departure without its run: the timetable run it stands for
     a.forEach(d=>{if(d.ps)return;const m=sch.find(x=>x.r.n===d.r.n&&x.ps&&Math.abs(x.t-(d.sch!=null?d.sch:d.st!=null?d.st:d.t))<=1.5);if(m){d.di=m.di;d.ps=m.ps}});
     const wp=showPl&&a.some(d=>d.pole);
@@ -6372,14 +6379,14 @@ async function openStopPop(name,pole,e,gi,merged){/* (telefon, inny przystanek p
     if(phone){mpFit(el);if(!el._ro&&window.ResizeObserver){el._ro=new ResizeObserver(()=>mpFit(el));el._ro.observe(el)}}
     bx.querySelectorAll('.mr[data-rid]').forEach(row=>{const go=async()=>{const id=row.dataset.rid;if(!MAP.data.routes[id])return;const dep=a[+row.dataset.i];const back={pop:MAP.popAt&&{...MAP.popAt},vb:{...MAP.vb},sm:MAP.view==='schema'&&SM.D?SM.D.z:false};closeStopPop(true);MAP.stopHL=null;
         // the run itself, as from the guide: its own course, its stops and times, and the vehicle on it
-        let list=a;if((!dep.ps||!dep.off)&&back.pop){const s2=[];try{for(const [k,sh] of depDayKeys())s2.push(...await depFor({n:back.pop.name,c:city,poles:[]},k,sh))}catch(_){}list=[...a,...s2]}   // (a live departure: its run looked up in the timetable)
+        let list=a;if((!dep.ps||!dep.off)&&back.pop){const s2=[];try{for(const st of uz?sts:[{n:back.pop.name,c:city,poles:[]}])for(const [k,sh] of depDayKeys())s2.push(...await depFor(st,k,sh))}catch(_){}list=[...a,...s2]}   // (a live departure: its run looked up in the timetable)
         RUN.fromMap=back;const n0=RUN.n;await openRunOnMap(dep,list);if(RUN.d===dep){RUN.fromMap=back;runHistPush();return}if(RUN.n!==n0||!MAP.open)return;RUN.fromMap=false;
         // (a run not found in the timetable: the line in the variant of this run, as before)
         MAP.hl=new Set([id]);applyHL();const v=runVariant(id,dep);if(v!=null){MAP.varOf[id]=v;updateVarPanel();renderLabels()}};
       row.onclick=go;row.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
     trTree(bx)};
-  const load=async()=>{if(!el.isConnected){clearInterval(popT);return}let sch=[];for(const st of sts)for(const [k,sh] of depDayKeys())sch.push(...await depFor(st,k,sh));draw(sch,live0);
-    let live=[];for(const st of sts){try{const l=await depLive(st);if(l)live.push(...l)}catch(_){}}if(!live.length&&sts[0]){try{live=(await depGpsLive(sts[0],sch))||[]}catch(_){}}const was=live0;live0=live.length?live:null;if(live0||was)draw(sch,live0)};
+  const load=async()=>{if(!el.isConnected){clearInterval(popT);return}const I=uz?sts.map(s=>[s]):[sts],sch=[];   /* (przystanki pokazywane razem na zwykłej mapie – jak dotąd jedna lista) */for(const g of I){const q=[];for(const st of g)for(const [k,sh] of depDayKeys())q.push(...await depFor(st,k,sh));sch.push(q)}draw(sch,live0);
+    const live=await Promise.all(I.map(async(g,i)=>{let l=[];for(const st of g){try{const x=await depLive(st);if(x)l.push(...x)}catch(_){}}if(!l.length&&g[0]){try{l=(await depGpsLive(g[0],sch[i]))||[]}catch(_){}}return l}));const was=live0;live0=live.some(l=>l.length)?live:null;if(live0||was)draw(sch,live0)};
   load();MAP.popT=popT=setInterval(visTick(load),30000)}
 // the map variant a run follows: the variant of its direction whose stops are the run's stops (by name), else the main route
 function runEdge(id,dep){const M=MAP.data&&MAP.data.routes[id];if(!M||!M.vr||!dep||!dep.ps)return null;const W=new Set(dep.ps);let e=null,bs=-1e9;
@@ -6418,7 +6425,7 @@ function mapToClient(x,y){const A=document.querySelector('.mapArea').getBounding
 function reopenStopPop(pa){if(!pa||!MAP.stopG)return;let gi=pa.gi;let G=MAP.stopG[gi];
   if(!G||!G.ps.some(p=>p.name===pa.name||G.name===pa.name)){gi=MAP.stopG.findIndex(g=>g.subs.some(x=>x.name===pa.name));G=MAP.stopG[gi]}if(!G)return;
   const P=G.ps.filter(p=>(p.name===pa.name)&&(!pa.pole||p.pole===pa.pole));const L=P.length?P:G.ps;
-  const x=L.reduce((a,p)=>a+p.xy[0],0)/L.length,y=L.reduce((a,p)=>a+p.xy[1],0)/L.length;openStopPop(pa.name,pa.pole,mapToClient(x,y),gi,pa.merged)}
+  const x=L.reduce((a,p)=>a+p.xy[0],0)/L.length,y=L.reduce((a,p)=>a+p.xy[1],0)/L.length;const uz=pa.uz&&pa.uz.map(u=>({n:u.n,gi:MAP.stopG.findIndex(g=>g.ps.some(p=>p.name===u.n))})).filter(u=>u.gi>=0);openStopPop(pa.name,pa.pole,mapToClient(x,y),gi,pa.merged,uz&&uz.length>1?uz:null)}
 
 // ---- Przewodnik (accessibility, Ustawienia → Dostępność): the stops of the ride – the previous one, the present one, the next
 // one (highlighted) and some more – read aloud when the vehicle reaches a stop and when it has left it. The vehicle is found
