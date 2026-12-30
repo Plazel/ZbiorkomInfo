@@ -58,6 +58,9 @@
   na ulubionych liniach raz na godzinę; poza tym nic nie działa w tle.
 - mSIP, lista przesiadek (wymaganie użytkownika 30.12.2026): dotknięcie kursu NIC nie robi (nie zastępuje wybranego kursu – nie przywracać), przytrzymanie pokazuje mały podgląd (`PodgladKursu.kt`: mapka z pojazdem, obecny i dwa następne przystanki), który znika po puszczeniu palca.
   Gest (`przytrzymaj`) jest na CAŁEJ liście, a nie na wierszu: lista odświeża się co 20 s i wiersz zabrałby gest razem z podglądem; okienko stoi nad listą (na szerokim ekranie obok), nigdy pod palcem, w tej samej kompozycji (nie `Popup`). Test: `*TestPodgladu*`.
+  To samo na każdej tablicy odjazdów (wymaganie 30.12.2026; Odjazdy, Home, strona przystanku, okienko przystanku na mapie): przytrzymanie = podgląd, NIE okno przypomnienia (nie przywracać); dotknięcie otwiera kurs jak dotąd. Przypomnienie ustawia się dzwonkiem w panelu otwartego kursu.
+  Nowa tablica: `Modifier.podgladTablicy` na liście i `podglad = s::podejrzyj` w wierszu; okienko rysuje `PodgladNadTablica` w Powloka – nad palcem, pod nim albo (ekran poziomy) obok. Test: `*TestPodgladuTablic*`. PUŁAPKA testów: `czekaj(80)` między `down` i `up` przesuwa zegar Compose o ok. 500 ms, czyli to już
+  przytrzymanie – dotknięcie zawsze przez `click(p)`.
   mKomputer: linia trasy bez białej obwódki przy obecnym przystanku; wskaźnik na mapce mały, obwódka niedokładności GPS najwyżej 26 dp (metry są przy ikonie satelity).
 - mKomputer (`core/Komputer.kt`, `Komputer.kt`, `EkranKomputera.kt`, `MapkaKomputera.kt`): tylko dla konta kierowcy, które od niego zaczyna (pierwszy na pasku); funkcje i uprawnienia od administratora jak na stronie. `*TestKomputera*` – cała zmiana kierowcy na atrapie serwera kont
   (zegar przyspieszony; także z `-Pokno=w1280dp-h800dp-mdpi`). Atrapa `konta.mjs` pamięta ustawienia administratora między testami – przed `TestKont` uruchomić ją od nowa.
