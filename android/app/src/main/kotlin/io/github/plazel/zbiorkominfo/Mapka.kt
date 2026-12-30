@@ -72,7 +72,7 @@ class WarstwaMapki(val g: Migawka, val znaki: List<ZnakMapki>) { fun srodek(z: Z
 private const val BOK = 20f; private const val KROK = 18.8f
 
 /** kadr mieszczący punkty: [bok], [pion] – wolny brzeg w dp */
-private fun kadr(l: List<Pair<Double, Double>>, w: Float, h: Float, dark: Boolean, bok: Float, pion: Float, max: Double): Migawka { val a = l.minOf { it.first }; val b = l.maxOf { it.first }; val c = l.minOf { it.second }; val d = l.maxOf { it.second }
+internal fun kadr(l: List<Pair<Double, Double>>, w: Float, h: Float, dark: Boolean, bok: Float, pion: Float, max: Double): Migawka { val a = l.minOf { it.first }; val b = l.maxOf { it.first }; val c = l.minOf { it.second }; val d = l.maxOf { it.second }
     val zx = log2((w - 2 * bok).coerceAtLeast(40f) / 512 / (Kafelek.mx(d) - Kafelek.mx(c)).coerceAtLeast(1e-9)); val zy = log2((h - 2 * pion).coerceAtLeast(40f) / 512 / (Kafelek.my(a) - Kafelek.my(b)).coerceAtLeast(1e-9)); return Migawka(null, (a + b) / 2, (c + d) / 2, minOf(zx, zy, max), w, h, dark) }
 
 /** Okolica (blisko = null): jeden znak na zespół. Przybliżenie: wszystkie słupki zespołu i te sąsiednie, które mieszczą się w kadrze. */

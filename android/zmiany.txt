@@ -1,6 +1,14 @@
-# 1.11
+# 1.13
 Schemat: stacja i przystanki przy niej (np. Brętowo PKM i Gdańsk Brętowo) są jednym węzłem przesiadkowym. Po dotknięciu – odjazdy ze wszystkich jego przystanków i przejście do każdego z nich.
 Schemat: prostszy przebieg linii i przystanki po właściwej stronie skrzyżowań.
+# 1.12
+mSIP: przytrzymanie kursu na liście przesiadek pokazuje, gdzie jest teraz pojazd, oraz obecny i dwa następne przystanki; okienko znika po puszczeniu palca.
+mSIP: dotknięcie kursu na liście przesiadek nie zmienia już wybranego kursu.
+mKomputer: mniejszy wskaźnik położenia na mapce i linia trasy bez białego obramowania przy obecnym przystanku.
+# 1.11
+Język: gdy telefon jest ustawiony w języku, którego aplikacja nie ma, teksty są po angielsku.
+# 1.10.1
+Ustawienia dolnego paska: poprawiona zmiana kolejności sekcji przeciąganiem.
 # 1.10
 Język telefonu: aplikacja uruchamia się w języku ustawionym w telefonie; inny można wybrać w ustawieniach.
 Mapa: linie całej kategorii włącza i wyłącza dotknięcie jej nagłówka.

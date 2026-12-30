@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -26,12 +27,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -96,22 +100,25 @@ private fun WierszWyboru(w: Przewodnik.Wybor, m: Miasto, pas: Boolean, f: () -> 
 @Composable
 private fun Wyswietlacz(s: Stan, m: Miasto, j: Jazda) = BoxWithConstraints(Modifier.fillMaxSize()) { val q = s.jazda; val k = Zi.k; val p = q.przewodnik ?: return@BoxWithConstraints; val poziom = maxWidth > maxHeight || maxWidth >= 840.dp; val gs = if (poziom) minOf(maxWidth * .024f, maxHeight * .044f).coerceIn(15.dp, 40.dp) else (maxWidth * .048f).coerceIn(17.dp, 30.dp)
     val wid = LocalView.current; DisposableEffect(wid) { wid.keepScreenOn = true; onDispose { wid.keepScreenOn = false } }; var teraz by remember(m) { mutableDoubleStateOf(m.clock.nowM()) }; CoCzas(1000, m) { teraz = m.clock.nowM() }
-    val hd = q.hd; val x = q.miejsce; val sp = maxOf(0.0, teraz - j.t(hd)); val przez = remember(j) { p.przez(j) }; var ust by remember { mutableStateOf(false) }; var wys by remember { mutableStateOf(false) }; val obj = objazdyLinii(s, m, j.run?.r)?.get(j.run?.di ?: -1); val pom = remember(obj, j) { if (obj == null) emptySet() else j.run?.ps.orEmpty0().let { ps -> ps.indices.filterTo(HashSet()) { ps[it] in obj.pominiete } } }
-    androidx.activity.compose.BackHandler(!s.nav.zTresci) { q.cofnij() }
+    val hd = q.hd; val x = q.miejsce; val sp = maxOf(0.0, teraz - j.t(hd)); val przez = remember(j) { p.przez(j) }; var ust by remember { mutableStateOf(false) }; var wys by remember { mutableStateOf(false) }; var pg by remember(j.r.id, m) { mutableStateOf<Run?>(null) }; var gora by remember { mutableFloatStateOf(0f) }; val obj = objazdyLinii(s, m, j.run?.r)?.get(j.run?.di ?: -1); val pom = remember(obj, j) { if (obj == null) emptySet() else j.run?.ps.orEmpty0().let { ps -> ps.indices.filterTo(HashSet()) { ps[it] in obj.pominiete } } }
+    androidx.activity.compose.BackHandler(!s.nav.zTresci) { q.koniec() }
     // zgoda na powiadomienia: raz, przy pierwszym kursie – bez niej jazda działa tylko przy włączonym ekranie
     val c = LocalContext.current; val pytaj = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { JazdaWTle.sprawdz(s) }
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33 && s.powJazda && !Powiadomienia.zgoda(c) && !s.prefs.getBoolean("pytanoPow", false)) { s.prefs.edit().putBoolean("pytanoPow", true).apply(); pytaj.launch(Manifest.permission.POST_NOTIFICATIONS) } }
     @Composable fun sz(f: Float) = with(LocalDensity.current) { (gs * f).toSp() }
     @Composable fun pole(t: String, w: String, wieksze: Boolean = false) = Column(horizontalAlignment = Alignment.End) { T(t.uppercase(), size = sz(.45f), w = FontWeight.Bold, color = k.muted, max = 1, lh = 1.2f); T(w, size = sz(if (wieksze) .95f else .8f), w = FontWeight.Bold, max = 1, lh = 1.2f) }
-    val przyciski: @Composable (Modifier) -> Unit = { mod -> Row(mod, verticalAlignment = Alignment.CenterVertically) { Przycisk("lista", "Wybierz inny kurs") { q.cofnij() }; Przycisk(if (q.glos) "glos" else "glos0", "Zapowiedzi głosowe", on = q.glos) { q.przelaczGlos() }; Przycisk("wysiadka", "Przypomnij o wysiadaniu", on = q.cel != null) { wys = true }; Przycisk("nav_map", "Pokaż pojazd na mapie") { j.run?.let { s.nav.idzW(Sekcja.MAPA, Ekran.Kurs(it, q.poj)) } }; Przycisk("ustawienia", "Ustawienia mSIP") { ust = true } } }
+    val przyciski: @Composable (Modifier) -> Unit = { mod -> Row(mod, verticalAlignment = Alignment.CenterVertically) { Przycisk("lista", "Wybierz inny kurs") { q.koniec() }; Przycisk(if (q.glos) "glos" else "glos0", "Zapowiedzi głosowe", on = q.glos) { q.przelaczGlos() }; Przycisk("wysiadka", "Przypomnij o wysiadaniu", on = q.cel != null) { wys = true }; Przycisk("nav_map", "Pokaż pojazd na mapie") { j.run?.let { s.nav.idzW(Sekcja.MAPA, Ekran.Kurs(it, q.poj)) } }; Przycisk("ustawienia", "Ustawienia mSIP") { ust = true } } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(k.boardHead).drawBehind { drawLine(k.line, Offset(0f, size.height), Offset(size.width, size.height), 2.dp.toPx()) }.padding(gs * .6f, gs * .38f), Arrangement.spacedBy(gs * .6f), Alignment.CenterVertically) { Znak(j.r, m.pal, gs * 1.95f)
             Column(Modifier.weight(1f)) { Row(horizontalArrangement = Arrangement.spacedBy(gs * .35f), verticalAlignment = Alignment.CenterVertically) { T("KIERUNEK", size = sz(.45f), w = FontWeight.Bold, color = k.muted, max = 1, lh = 1.2f); if (obj != null) { Ikona("objazd", gs * .6f, k.alert); T("ZMIANA TRASY", size = sz(.45f), w = FontWeight.Bold, color = k.alert, max = 1, lh = 1.2f); Beta(k.alert, sz(.34f)) } }; T(buildAnnotatedString { append(Przewodnik.naglowek(j.head)); if (przez != null) withStyle(SpanStyle(k.muted, sz(.55f), FontWeight.Medium)) { append("  przez $przez") } }, Modifier.semantics { heading() }, sz(1f), FontWeight.Bold, max = 2, lh = 1.2f) }
             if (hd < j.last) pole("Przyjazd", BoardTime.clock(j.t(j.last) + sp), true); if (poziom) { q.poj?.brigade?.takeIf { it.isNotEmpty() }?.let { pole("Brygada", it) }; q.poj?.label?.takeIf { it.isNotEmpty() }?.let { pole("Pojazd", it) } }; pole("Godzina", BoardTime.clock(teraz), true) }
         if (x == null) Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) { Kolko(46.dp); T("Trwa ustalanie położenia", w = FontWeight.Medium) }
-        else if (poziom) Row(Modifier.weight(1f)) { Trasa(s, m, j, p, hd, x, teraz, sp, gs, true, pom, Modifier.weight(1f).fillMaxHeight()); Spacer(Modifier.width(2.dp).fillMaxHeight().background(k.line)); Column(Modifier.weight(1f).fillMaxHeight()) { Przesiadki(s, m, j, p, hd, sp, gs, Modifier.weight(1f)); Kreska(); przyciski(Modifier.align(Alignment.End)) } }
-        else { Trasa(s, m, j, p, hd, x, teraz, sp, gs, false, pom, Modifier.fillMaxWidth().weight(1.1f)); Spacer(Modifier.fillMaxWidth().height(2.dp).background(k.line)); Przesiadki(s, m, j, p, hd, sp, gs, Modifier.weight(1f)) }
+        else if (poziom) Row(Modifier.weight(1f)) { Trasa(s, m, j, p, hd, x, teraz, sp, gs, true, pom, Modifier.weight(1f).fillMaxHeight()); Spacer(Modifier.width(2.dp).fillMaxHeight().background(k.line)); Column(Modifier.weight(1f).fillMaxHeight()) { Przesiadki(s, m, j, p, hd, sp, gs, Modifier.weight(1f), pg) { pg = it }; Kreska(); przyciski(Modifier.align(Alignment.End)) } }
+        else { Trasa(s, m, j, p, hd, x, teraz, sp, gs, false, pom, Modifier.fillMaxWidth().weight(1.1f)); Spacer(Modifier.fillMaxWidth().height(2.dp).background(k.line)); Przesiadki(s, m, j, p, hd, sp, gs, Modifier.weight(1f).onGloballyPositioned { gora = it.positionInParent().y }, pg) { pg = it } }
         if (!poziom || x == null) { Kreska(); przyciski(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 2.dp)) } }
+    // podgląd kursu przesiadkowego: nad listą (albo obok niej), żeby palec go nie zasłaniał
+    androidx.activity.compose.BackHandler(pg != null) { pg = null }
+    pg?.let { r -> val hP = if (poziom || gora <= 0f) maxHeight else with(LocalDensity.current) { gora.toDp() }; Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .42f))); Box(Modifier.fillMaxWidth(if (poziom) .5f else 1f).height(hP).padding(10.dp), Alignment.Center) { PodgladKursu(s, m, r, hP - 20.dp) } }
     if (ust) UstawieniaMsipOkno(s) { ust = false }; if (wys) Wysiadanie(s, j, hd, sp) { wys = false } }
 
 private fun IntArray?.orEmpty0() = this ?: IntArray(0)
@@ -134,15 +141,15 @@ private fun Trasa(s: Stan, m: Miasto, j: Jazda, p: Przewodnik, hd: Int, x: Poste
                 if (l.isNotEmpty()) { val b = gs * .82f; val ok = gs * .2f; val n = ((sz0 + ok) / (b + ok)).toInt(); val pok = if (l.size > n) l.take(maxOf(1, n - 1)) else l; Row(Modifier.align(Alignment.CenterStart).offset(y = gs * (if (on) 1.2f else 1.05f)), Arrangement.spacedBy(ok), Alignment.CenterVertically) { pok.forEach { Znak(it, m.pal, b, stale = it.n.length <= 4) }; if (pok.size < l.size) T("+${l.size - pok.size}", size = sz(.56f), w = FontWeight.Medium, color = k.muted, max = 1) } } } } }
     for (i in minOf(j.last, hd + ile + 1) downTo hd + 1) key(i) { wiersz(i, false) }; key("teraz") { wiersz(hd, true) } }
 
-/** Odjazdy innych linii po dojeździe na najbliższy przystanek; dotknięcie – przesiadka do tego kursu. */
+/** Odjazdy innych linii po dojeździe na najbliższy przystanek; przytrzymanie – podgląd, gdzie jest teraz pojazd ([podglad]; null – palec puszczony). Dotknięcie nic nie robi: wybrany kurs zostaje (wymaganie użytkownika 30.12.2026). */
 @Composable
-private fun Przesiadki(s: Stan, m: Miasto, j: Jazda, p: Przewodnik, hd: Int, sp: Double, gs: Dp, modifier: Modifier) { val k = Zi.k; var l by remember(j) { mutableStateOf<List<Przewodnik.Przesiadka>?>(null) }; var dla by remember(j) { mutableIntStateOf(-1) }; val spA by rememberUpdatedState(sp)
+private fun Przesiadki(s: Stan, m: Miasto, j: Jazda, p: Przewodnik, hd: Int, sp: Double, gs: Dp, modifier: Modifier, /** kurs pokazany teraz w podglądzie */ pokazany: Run?, podglad: (Run?) -> Unit) { val k = Zi.k; val lista = rememberLazyListState(); var l by remember(j) { mutableStateOf<List<Przewodnik.Przesiadka>?>(null) }; var dla by remember(j) { mutableIntStateOf(-1) }; val spA by rememberUpdatedState(sp)
     CoCzas(20000, j, hd) { val r = withContext(Dispatchers.IO) { runCatching { p.przesiadki(j, hd, j.t(hd) + spA) }.getOrNull() }; if (r != null) { l = r; dla = hd } else if (l == null) l = emptyList() }
     @Composable fun sz(f: Float) = with(LocalDensity.current) { (gs * f).toSp() }
     val w = l
     Box(modifier.fillMaxWidth().background(k.bg), Alignment.Center) { if (w == null) Kolko() else if (w.isEmpty()) Column(Modifier.padding(gs), Arrangement.spacedBy(gs * .5f), Alignment.CenterHorizontally) { Ikona("info", 34.dp, k.muted); T("Brak innych odjazdów z przystanku w ciągu najbliższej godziny", size = sz(.72f), color = k.muted, align = TextAlign.Center) }
-        else LazyColumn(Modifier.fillMaxSize()) { itemsIndexed(w) { i, x -> val b = x.b
-            Row(Modifier.fillMaxWidth().background(if (i % 2 == 0) k.stripe else k.bg).dotyk(enabled = b.run != null) { b.run?.let { s.jazda.zacznij(m, it, true) } }.heightIn(min = gs * 2f).padding(gs * .5f, gs * .22f), Arrangement.spacedBy(gs * .45f), Alignment.CenterVertically) { Box(Modifier.width(gs * 1.7f)) { Znak(b.r, m.pal, gs * 1.36f, stale = b.r.n.length <= 4) }
+        else LazyColumn(Modifier.fillMaxSize().przytrzymaj({ o -> lista.layoutInfo.visibleItemsInfo.firstOrNull { o.y >= it.offset && o.y < it.offset + it.size }?.let { l?.getOrNull(it.index)?.b?.run } }, podglad), lista) { itemsIndexed(w) { i, x -> val b = x.b
+            Row(Modifier.fillMaxWidth().background(if (i % 2 == 0) k.stripe else k.bg).semantics(true) { b.run?.let { r -> onLongClick(tr("Pokaż pojazd na mapie")) { podglad(r.takeIf { it.key != pokazany?.key }); true } } }.heightIn(min = gs * 2f).padding(gs * .5f, gs * .22f), Arrangement.spacedBy(gs * .45f), Alignment.CenterVertically) { Box(Modifier.width(gs * 1.7f)) { Znak(b.r, m.pal, gs * 1.36f, stale = b.r.n.length <= 4) }
                 Column(Modifier.weight(1f)) { T(b.head, size = sz(.76f), w = FontWeight.Medium, max = 2, lh = 1.2f); x.inny?.let { T(it, size = sz(.62f), color = k.muted, max = 1, lh = 1.2f) } }; Slupek(b.pole, b.r.t == "rail", size = gs.value * .68f); T(if (x.min < 1) "< 1 min" else "${x.min} min", Modifier.widthIn(min = gs * 2.9f), sz(.76f), FontWeight.Medium, align = TextAlign.End, max = 1) } } } } }
 
 /** Przystanek, na którym pasażer wysiada: powiadomienie przychodzi po ruszeniu z poprzedniego. */

@@ -4,6 +4,7 @@
 // Każdy zestaw ma dwa układy: <miasto>_<zestaw>.json – linie jednego koloru w jednym pasie („Scalaj kierunki” w ustawieniach mapy włączone) i <miasto>_<zestaw>-o.json –
 // każda linia we własnym pasie (wyłączone); drugiego nie ma, gdy w zestawie nie ma dwóch linii jednego koloru – strona bierze wtedy pierwszy.
 // Liczone są tylko schematy, których sieć się zmieniła (odcisk w data/schemat/odcisk.json); po limicie czasu reszta w następnym budowaniu.
+// --start=n – układ z innego punktu startu (gdy w gotowym schemacie coś wyszło źle: policzyć kilka do osobnych katalogów i wybrać najlepszy).
 // node schematy.mjs data --przepisz=<dawny odcisk rdzenia> – po zmianie schCore, która nie zmienia tych schematów (np. tylko styl „Mapa” NetworkMakera): gotowe pliki zostają,
 // a w odcisk.json zmienia się sam odcisk rdzenia. Tylko po sprawdzeniu, że wynik jest identyczny (t/nm/zgodne.js).
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
@@ -176,7 +177,7 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
      else{m.cz=czubki(zapis(m.R,J.w)).length;m.zl=m.R.info.ovl+3*m.cz;if(J.raz&&J.raz.zl<=m.zl)m=J.raz;if(m.zl>+(OPT.powtorz??2)&&(J.p=(J.p||0)+1)<4){J.raz=m;licz({...J.w.D,seed:J.p});return}
       const o=dodaj(zapis(m.R,J.w),J.w,I,J.k.endsWith('-o')),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}${m.R.info.ovl?`, na sobie ${m.R.info.ovl}`:''}${m.cz?`, cofki ${m.cz}`:''}${J.raz?` (powtórki: ${Math.min(3,J.p)})`:''}`);J.raz=null}next()});
     W.on('error',e=>{clearTimeout(tm);bl++;console.log(`schemat ${cur&&cur.k}: ${e}`);start();next()})};
-  const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];licz(cur.w.D)};
+  const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];licz(OPT.start?{...cur.w.D,seed:+OPT.start}:cur.w.D)};
   const licz=D=>{tm=setTimeout(()=>{bl++;console.log(`schemat ${cur.k}: przerwany po 10 min`);W.removeAllListeners();W.terminate();start();next()},600000);W.postMessage({i:cur.k,D})};
   start();next()})));
  spisz();

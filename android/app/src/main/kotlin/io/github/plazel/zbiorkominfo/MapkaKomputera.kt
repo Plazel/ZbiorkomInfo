@@ -76,6 +76,7 @@ fun MapkaMk(m: Miasto, q: Komputer, b: Bieg, teraz: Double, modifier: Modifier) 
             translate(-px, -py) { fun s(g: Float) = Stroke(g * dn, cap = StrokeCap.Round, join = StrokeJoin.Round)
                 drawPath(o.trasa, if (k.dark) Color.Black.copy(alpha = .6f) else Color.White.copy(alpha = .9f), style = s(10f)); drawPath(o.trasa, k.accent, style = s(6.5f)); drawPath(o.przejechane(x.s, px, py), za, style = s(6.5f))
                 o.przystanki.forEach { (i, p) -> val ten = i == b.j; drawCircle(Color.White, (if (ten) 10 else 7) * dn, p); drawCircle(if (i < b.j) za else Color(0xFF14171A), (if (ten) 10 else 7) * dn, p, style = Stroke((if (ten) 4.5f else 3.5f) * dn)) } } }
-        if (x.gps) { val r = (x.dokl / (40075016.7 * cos(lat * PI / 180) / (512 * 2.0.pow(z)))).toFloat(); if (r > 14) drawCircle(Color(0xFF42A5F5).copy(alpha = .16f), r * dn, sr) }
-        val e = 1.5f * dn; val strz = Path().apply { moveTo(sr.x, sr.y - 16 * e); lineTo(sr.x + 11 * e, sr.y + 12 * e); lineTo(sr.x, sr.y + 6 * e); lineTo(sr.x - 11 * e, sr.y + 12 * e); close() }; drawPath(strz, Color.White, style = Stroke(6 * dn, join = StrokeJoin.Round)); drawPath(strz, if (x.gps) Color(0xFF1E88E5) else k.accent) })
+        // niedokładność GPS – najwyżej mała obwódka (dokładność w metrach jest przy ikonie satelity); wskaźnik ma nie zasłaniać ulic
+        if (x.gps) { val r = (x.dokl / (40075016.7 * cos(lat * PI / 180) / (512 * 2.0.pow(z)))).toFloat(); if (r > 12) drawCircle(Color(0xFF42A5F5).copy(alpha = .16f), minOf(r, 26f) * dn, sr) }
+        val e = .85f * dn; val strz = Path().apply { moveTo(sr.x, sr.y - 16 * e); lineTo(sr.x + 11 * e, sr.y + 12 * e); lineTo(sr.x, sr.y + 6 * e); lineTo(sr.x - 11 * e, sr.y + 12 * e); close() }; drawPath(strz, Color.White, style = Stroke(4 * dn, join = StrokeJoin.Round)); drawPath(strz, if (x.gps) Color(0xFF1E88E5) else k.accent) })
     ZrodlaMapy(0.dp) }
