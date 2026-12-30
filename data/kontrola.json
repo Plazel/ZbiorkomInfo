@@ -1,5 +1,5 @@
 {
- "data": "2026-12-30 11:44",
+ "data": "2026-12-30 18:11",
  "uwagi": [
   [
    "ham",
@@ -12,6 +12,10 @@
   [
    "MPK Nowy Sącz",
    "od 20270101 linie 19, 33, 39, 49 zlikwidowane, a 24, 34, 42, 46 z rozkładem przewidywanym – przewoźnik nie uruchomił jeszcze nowego rozkładu"
+  ],
+  [
+   "MPGK Krynica-Zdrój",
+   "strona z rozkładami nie została sprawdzona (HTTP Error 403: Forbidden)"
   ],
   [
    "MPK Nowy Sącz",
@@ -85,34 +89,24 @@
     "20261230",
     "20270110"
    ],
-   "w pliku": 20034,
-   "na stronie": 20034,
-   "zgodne": 20034,
+   "w pliku": 31764,
+   "na stronie": 31764,
+   "zgodne": 31764,
    "tydzien": {
-    "w pliku": 20034
+    "w pliku": 31764
    },
    "przewidywane": [
-    "20270101",
+    "20270103",
     "20270110"
    ],
    "tylko_na_stronie": [
-    "250",
-    "252",
-    "253",
-    "257",
-    "258",
     "123",
     "124",
     "513",
     "728",
     "790",
-    "791",
-    "792",
-    "795",
     "796",
-    "797",
     "798",
-    "799",
     "825",
     "886",
     "202"
@@ -684,16 +678,16 @@
    "przyklady": []
   },
   "MPK Łódź": {
-   "linie": 124,
+   "linie": 125,
    "dni": [
     "20261230",
     "20270207"
    ],
-   "w pliku": 352176,
-   "na stronie": 352176,
-   "zgodne": 352176,
+   "w pliku": 351836,
+   "na stronie": 351836,
+   "zgodne": 351836,
    "tydzien": {
-    "w pliku": 54626
+    "w pliku": 54406
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -701,23 +695,22 @@
     "P1": 348,
     "P2": 400,
     "P4": 304,
-    "P7": 176,
     "oP6": 304
    },
    "rozne": {},
    "przyklady": []
   },
   "MPK Wrocław": {
-   "linie": 136,
+   "linie": 137,
    "dni": [
     "20261230",
-    "20270110"
+    "20270124"
    ],
-   "w pliku": 125012,
-   "na stronie": 125012,
-   "zgodne": 125012,
+   "w pliku": 290758,
+   "na stronie": 290758,
+   "zgodne": 290758,
    "tydzien": {
-    "w pliku": 74340
+    "w pliku": 75376
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -743,6 +736,24 @@
    "rozne": {},
    "przyklady": []
   },
+  "DPMB Brno": {
+   "linie": 70,
+   "dni": [
+    "20261230",
+    "20270207"
+   ],
+   "w pliku": 324034,
+   "na stronie": 324034,
+   "zgodne": 324034,
+   "tydzien": {
+    "w pliku": 49194
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
   "DPO Ostrava": {
    "linie": 88,
    "dni": [
@@ -754,24 +765,6 @@
    "zgodne": 233612,
    "tydzien": {
     "w pliku": 37864
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
-  "DPMB Brno": {
-   "linie": 70,
-   "dni": [
-    "20261230",
-    "20270207"
-   ],
-   "w pliku": 325536,
-   "na stronie": 325536,
-   "zgodne": 325536,
-   "tydzien": {
-    "w pliku": 49370
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
