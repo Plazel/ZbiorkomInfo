@@ -1,8 +1,10 @@
-# 1.19
+# 1.20
 Ustawienia → Mapa: „Scalaj kierunki” – na schemacie linie tego samego koloru są jedną linią z odgałęzieniami, a na mapie jedną linią są oba kierunki trasy.
 Schemat i mapa: numery linii przy krańcach są w tej samej kolejności co w Rozkładach.
 Schemat: linia, której część kursów kończy się wcześniej, ma przy tym przystanku odwrócony znak – np. 12 przy Strzyży PKM w Gdańsku.
 Schemat: linie dochodzą prosto do znaku przystanku także tam, gdzie obok zaczyna się albo kończy inna linia.
+# 1.19
+Usunięte przypomnienia o odjeździe. Ustawione wcześniej już nie zadzwonią. Przypomnienie o wysiadaniu w mSIP działa jak dotąd.
 # 1.18
 Odjazdy: przytrzymanie kursu pokazuje, gdzie jest teraz pojazd, oraz obecny i dwa następne przystanki – tak samo jak w mSIP. Okienko znika po puszczeniu palca. Działa też na Home, stronie przystanku i w okienku przystanku na mapie.
 # 1.17

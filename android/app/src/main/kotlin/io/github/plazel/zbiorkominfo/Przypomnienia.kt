@@ -69,7 +69,7 @@ fun OknoPrzypomnienia(s: Stan, m: Miasto, b: Board, town: String?, zamknij: () -
         if (max < 1) T("Do odjazdu zostało za mało czasu.") else { Podtytul("Minut przed odjazdem", Modifier.padding(top = 4.dp)); PoleMinut(przed ?: 1, max) { przed = it }; przed?.let { T("Powiadomienie o ${BoardTime.clock(b.t - it)}") } }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp, Alignment.End)) { if (jest != null) PrzyciskT("Wyłącz", glowny = false) { s.przypomnienia.usun(listOf(jest)); zamknij() }; if (max >= 1) PrzyciskT(if (jest != null) "Zapisz" else "Przypomnij", enabled = przed != null) { dodaj() } } } }
 
-/** Ustawienia → Powiadomienia: rodzaje i lista przypomnień. */
+/** Ustawienia → Powiadomienia: rodzaje (i lista przypomnień, gdy włączone). */
 @Composable
 fun UstawieniaPowiadomien(s: Stan) { val k = Zi.k; val c = LocalContext.current; var on by remember { mutableStateOf(Powiadomienia.wlaczone(c)) }; CoCzas(2000) { on = Powiadomienia.wlaczone(c) }
     val jazda = zgodaNaPowiadomienia { if (it) { s.powJazda = true; JazdaWTle.sprawdz(s) } }; val utr = zgodaNaPowiadomienia { if (it) { s.powUtrudnienia = true; Utrudnienia.ustaw(c, true) } }
@@ -78,6 +78,10 @@ fun UstawieniaPowiadomien(s: Stan) { val k = Zi.k; val c = LocalContext.current;
         if (s.jest(Sekcja.MSIP)) { Przelacznik("Przebieg jazdy na ekranie blokady (mSIP)", s.powJazda && on) { if (it) jazda() else { s.powJazda = false; JazdaWTle.sprawdz(s) } }; Kreska() }
         Przelacznik("Utrudnienia na ulubionych liniach (sprawdzane co godzinę, od 5:00 do 23:00)", s.powUtrudnienia && on) { if (it) utr() else { s.powUtrudnienia = false; Utrudnienia.ustaw(c, false) } }; Kreska()
         Dalej("Dźwięki i wibracje") { runCatching { c.startActivity(Powiadomienia.ustawienia(c)) } }
+        if (PRZYPOMNIENIA_ODJAZDU) ListaPrzypomnien(s) } }
+
+@Composable
+private fun ListaPrzypomnien(s: Stan) { val k = Zi.k; Column {
         T("Przypomnienie: ile minut przed odjazdem", Modifier.padding(top = 22.dp, bottom = 8.dp), 15.5.sp, FontWeight.Medium); PoleMinut(s.przedMin, NAJWIECEJ) { if (it != null) s.przedMin = it }
         val l = s.przypomnienia.l; if (l.isEmpty()) T("Brak przypomnień", Modifier.padding(top = 16.dp), color = k.muted) else Column(Modifier.padding(top = 10.dp)) { l.forEach { p -> val r = s.miasto?.takeIf { it.kod == p.kod }?.let { m -> m.ix.byId[p.r]?.let { it to m.pal } }; val t = LocalDateTime.ofInstant(Instant.ofEpochMilli(p.kiedy), ZEGAR().zone)
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Box(Modifier.width(40.dp), Alignment.Center) { if (r != null) Znak(r.first, r.second, 32.dp, stale = p.n.length <= 4) else T(p.n, w = FontWeight.Bold) }; Column(Modifier.weight(1f)) { T(p.kier, size = 15.5.sp, w = FontWeight.Medium, max = 2); T(p.st + (if (p.slup.isNotEmpty()) " ${p.slup}" else "") + (if (p.kod != s.kod) ", ${Cities.name(p.kod)}" else ""), size = 13.5.sp, color = k.muted, max = 1) }
