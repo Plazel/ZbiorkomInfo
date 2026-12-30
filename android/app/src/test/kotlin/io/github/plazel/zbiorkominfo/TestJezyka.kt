@@ -37,7 +37,7 @@ class TestJezyka {
         fun az(co: String, ms: Long = 30000, f: () -> Boolean) { val k = System.currentTimeMillis() + ms; while (!f()) { assertTrue("za długo: $co", System.currentTimeMillis() < k); czekaj(60) } }
         fun zrzut(n: String) { czekaj(700); val x = c.onAllNodes(isRoot()); x[x.fetchSemanticsNodes().size - 1].captureRoboImage(File(kat, "jez_$n.png").path) }
         az("miasto") { s.miasto != null }; czekaj(); assertEquals("de", s.jezyk); assertEquals(TELEFONU, s.wyborJezyka); assertEquals("nic nie zapisane", null, p.getString("jezyk", null)); c.onNode(hasText("Fahrpläne")).assertExists(); assertTrue("konto nie dostaje języka telefonu", "ztm.lang" !in s.ustawieniaKonta())
-        s.nav.ustawienia(Dzial.WYGLAD); czekaj(); c.onNode(hasContentDescription("Sprache: Sprache des Telefons")).assertExists(); zrzut("telefon")
+        s.nav.ustawienia(Dzial.OGOLNE); czekaj(); c.onNode(hasContentDescription("Sprache: Sprache des Telefons")).assertExists(); zrzut("telefon")
         // język telefonu zmieniony w trakcie działania
         Slowa.telefon = "sk"; s.jezykTelefonu(LocaleList.getDefault()); czekaj(); assertEquals("sk", s.jezyk); c.onNode(hasContentDescription("Jazyk: Jazyk telefónu")).assertExists(); println("  ok start w języku telefonu, zmiana w trakcie")
         // własny wybór: zapisany, wspólny z kontem, język telefonu już go nie zmienia

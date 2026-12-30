@@ -23,7 +23,7 @@ class TestPaska {
     @get:Rule val c = createAndroidComposeRule<ComponentActivity>()
     private lateinit var s: Stan
     private fun czekaj(ms: Long = 500) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(50); Thread.sleep(8) } }
-    private fun start(okno: String, bok: Boolean = false) { RuntimeEnvironment.setQualifiers(okno); BEZ_MAPY = true; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
+    private fun start(okno: String, bok: Boolean = false) { RuntimeEnvironment.setQualifiers(okno); Slowa.telefon = "pl"; BEZ_MAPY = true; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
         val app: Application = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().clear().putString("miasto", "gda").commit(); s = Stan(app, Baza(File("/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) })
         c.setContent { Styl(false) { UstawieniaPaska(s, bok) {} } }; c.mainClock.autoAdvance = false; czekaj(800) }
     private fun uchwyt(x: Sekcja) = c.onNodeWithContentDescription("Przenieś: ${x.tytul}", useUnmergedTree = true)

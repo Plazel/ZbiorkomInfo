@@ -51,6 +51,8 @@ class Zrzuty {
             "homeulub" -> { s.okolica(m, pn); val d = m.z.line(r).dirs[0]; listOf(0, d.pats[0].size / 2).forEach { i -> val u = Ulubiony(r.id, 0, d.pats[0][i], m.tt.name(d, d.pats[0][i])); if (!s.lubi(u)) s.przelacz(u) }; if (!s.lubi(st)) s.przelacz(st) }
             "logowanie" -> s.konta.okno = true
             "haslo" -> kotlinx.coroutines.runBlocking { val q = proba(); s.konta.zaloguj(q("login"), q("tymczasowe")) }.also { czekaj(300) }
+            "ustnerdywl" -> { nerd(); s.nav.ustawienia(Dzial.NERDY) }
+            "ustnerdywyl" -> { nerd(); s.nerdy = false; s.nav.ustawienia(Dzial.NERDY) }
             "konto" -> { if ((s.konta.konto?.role?.size ?: 0) < 3) { val q = proba(); s.konta.wyloguj(); s.zakres.launch { s.konta.zaloguj(q("szef"), q("szefH")) }; czekaj(2500) }; s.nav.ustawienia(Dzial.KONTO) }
             "linia" -> s.nav.idz(Ekran.Linia(r.id))
             "przystanek" -> s.nav.idz(Ekran.Rozklad(r.id, 0, m.tt.let { val d = m.z.line(r)!!.dirs[0]; val n = p("nazwa", ""); d.pats[0].firstOrNull { i -> m.tt.name(d, i) == n } ?: d.pats[0][d.pats[0].size / 2] }))
@@ -76,7 +78,7 @@ class Zrzuty {
             "miasta" -> s.nav.okno = Ekran.Miasta
             "ustawienia" -> s.nav.ustawienia()
             "ustpasek" -> { nerd(); s.ustawUklad(UkladPaska.z("HOME,ROZKLADY,ODJAZDY,MSIP|MAPA,POLACZENIA,AKTUALNOSCI,TAKTY|TABLICA")); s.nav.ustawienia(Dzial.PASEK) }
-            "ustmiasto", "ustkonto", "ustwyglad", "ustrozklady", "ustmapa", "ustmsip", "ustnarzedzia", "ustaplikacja" -> s.nav.ustawienia(Dzial.valueOf(e.drop(3).uppercase()))
+            "ustmiasto", "ustkonto", "ustwyglad", "ustrozklady", "ustmapa", "ustmsip", "ustogolne", "ustnerdy" -> s.nav.ustawienia(Dzial.valueOf(e.drop(3).uppercase()))
             "nowawersja" -> s.aktualizator.s = Aktualizator.S.Jest(Wydanie(99, "1.6", "", "", 8_600_000, listOf("x")))
             "powiadomienia" -> { m.bo.around(st, m.clock.nowM() + 30, m.clock.nowM() + 600).take(2).forEach { s.przypomnienia.dodaj(m, it, null, 10) }; s.nav.ustawienia(Dzial.POWIADOMIENIA) }
             "przypomnij" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY); czekaj(1500); s.przypomnij = m.bo.around(st, m.clock.nowM() + 25, m.clock.nowM() + 600).first() to null }
