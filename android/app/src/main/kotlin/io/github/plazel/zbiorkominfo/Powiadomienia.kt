@@ -19,6 +19,8 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.View
+import android.widget.RemoteViews
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -48,11 +50,12 @@ import java.util.concurrent.TimeUnit
 
 /** Powiadomienia: przebieg jazdy, wysiadanie, przypomnienia o odjazdach, utrudnienia. Każdy rodzaj to osobny kanał – dźwięk i wibracje zmienia się w ustawieniach telefonu. */
 object Powiadomienia {
-    const val JAZDA = "jazda"; const val WYSIADKA = "wysiadka"; const val ODJAZD = "odjazd"; const val UTRUDNIENIA = "utrudnienia"
-    const val NR_JAZDY = 1; private const val NR_WYSIADKI = 2
+    const val JAZDA = "jazda"; const val WYSIADKA = "wysiadka"; const val ODJAZD = "odjazd"; const val KURS = "kurs"; const val UTRUDNIENIA = "utrudnienia"
+    const val NR_JAZDY = 1; private const val NR_WYSIADKI = 2; const val NR_KURSU = 3
     fun kanaly(c: Context) { val nm = c.getSystemService(NotificationManager::class.java) ?: return
         fun k(id: String, n: String, w: Int, f: NotificationChannel.() -> Unit = {}) = nm.createNotificationChannel(NotificationChannel(id, n, w).apply(f))
         k(JAZDA, "Przebieg jazdy (mSIP)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
+        k(KURS, "Kurs kierowcy (mKomputer)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(WYSIADKA, "Przypomnienia o wysiadaniu", NotificationManager.IMPORTANCE_HIGH) { enableVibration(true); vibrationPattern = longArrayOf(0, 400, 200, 400); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(ODJAZD, "Przypomnienia o odjazdach", NotificationManager.IMPORTANCE_HIGH) { enableVibration(true); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(UTRUDNIENIA, "Utrudnienia na ulubionych liniach", NotificationManager.IMPORTANCE_DEFAULT) }
@@ -70,37 +73,63 @@ object Powiadomienia {
         if (okragly(r)) cv.drawCircle(f / 2, f / 2, f / 2, p) else cv.drawRoundRect(0f, 0f, f, f, f * Rog.ZNAK, f * Rog.ZNAK, p); p.color = if (r.f || r.t == "rail") kolorHex(pal.text(r)).toArgb() else android.graphics.Color.WHITE; p.typeface = ResourcesCompat.getFont(c, R.font.roboto_condensed_600); p.textAlign = Paint.Align.CENTER; p.textSize = f * .6f
         val sz = p.measureText(r.n); val max = f * if (okragly(r)) .74f else .86f; if (sz > max) p.textSize *= max / sz; cv.drawText(r.n, f / 2, f / 2 - (p.ascent() + p.descent()) / 2, p); return b }
 
+    /** pasek trasy: przebyta część w kolorze linii z kropką na końcu, reszta tym samym kolorem blado; [a] 0–1 */
+    fun pasek(c: Context, r: Route, pal: Palette, a: Float): Bitmap { val g = c.resources.displayMetrics.density; val w = 300 * g; val h = 12 * g; val b = Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888); val cv = Canvas(b)
+        // linie nocne są prawie czarne – na ciemnym powiadomieniu nie byłoby ich widać
+        val kol = kolorLinii(r, pal, JASNE).let { if (r.t == "night") JASNE.grey else it }.toArgb(); val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = 4.5f * g }; val y = h / 2; val x0 = h / 2; val x1 = w - h / 2; val x = x0 + (x1 - x0) * a.coerceIn(0f, 1f)
+        p.color = (kol and 0xFFFFFF) or (0x4D shl 24); cv.drawLine(x, y, x1, y, p); p.color = kol; cv.drawLine(x0, y, x, y, p); cv.drawCircle(x, y, h / 2, p); return b }
+
     fun wysiadka(c: Context, j: Jazda, cel: Int, teraz: Double) { val s = c.stan; val m = s.jazda.m ?: return; val t = j.t(cel) + s.jazda.spoznienie(j, teraz)
         pokaz(c, NR_WYSIADKI, budowa(c, WYSIADKA).setLargeIcon(znak(c, j.r, m.pal)).setContentTitle("Wysiądź na następnym przystanku").setContentText("${j.st[cel].name}, przyjazd o ${BoardTime.clock(t)}").setCategory(NotificationCompat.CATEGORY_NAVIGATION).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).setTimeoutAfter(600000).setContentIntent(wejscie(c, "msip", NR_WYSIADKI)).build()) }
 
+    private fun trwa(c: Context, kanal: String, nr: Int, co: String, u: Class<out WTle>, przycisk: String) = budowa(c, kanal).setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false).setCategory(NotificationCompat.CATEGORY_NAVIGATION).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).setContentIntent(wejscie(c, co, nr))
+        .addAction(0, przycisk, PendingIntent.getService(c, 0, Intent(c, u).setAction(WTle.KONIEC), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+    /** własna treść: nazwa przystanku ma cały wiersz (rozwinięte – dwa), a pasek trasy jest w kolorze linii i kończy się kropką; [a] – przebyta część trasy, [krotko] – dopisek w zwiniętym */
+    private fun NotificationCompat.Builder.trasa(c: Context, r: Route, pal: Palette, a: Float, co: String, nazwa: String, krotko: String?, opis: String, dodatek: String?): Notification { val zn = znak(c, r, pal); val pas = pasek(c, r, pal, a)
+        fun tresc(l: Int, duze: Boolean) = RemoteViews(c.packageName, l).apply { setTextViewText(R.id.co, if (!duze && krotko != null) "$co ($krotko):" else "$co:"); setTextViewText(R.id.nazwa, nazwa); setImageViewBitmap(R.id.znak, zn); setImageViewBitmap(R.id.pasek, pas); if (duze) { setTextViewText(R.id.opis, opis); if (dodatek != null) { setTextViewText(R.id.cel, dodatek); setViewVisibility(R.id.cel, View.VISIBLE) } } }
+        // tytuł i tekst dla zegarka, czytnika ekranu i systemów, które własnej treści nie pokazują
+        return setContentTitle("$co: $nazwa").setContentText(opis).setStyle(NotificationCompat.DecoratedCustomViewStyle()).setCustomContentView(tresc(R.layout.pow_jazda, false)).setCustomBigContentView(tresc(R.layout.pow_jazda_duze, true)).build() }
+    private fun przystanek(rail: Boolean, stoi: Boolean, koniec: Boolean) = if (stoi && koniec) (if (rail) "Stacja końcowa" else "Przystanek końcowy") else if (stoi) (if (rail) "Stacja" else "Przystanek") else if (rail) "Następna stacja" else "Następny przystanek"
+
     /** powiadomienie o trwającej jeździe: następny przystanek, odliczanie, postęp trasy */
-    fun jazda(c: Context, s: Stan): Notification { val q = s.jazda; val j = q.k; val m = q.m; val b = budowa(c, JAZDA).setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false).setCategory(NotificationCompat.CATEGORY_NAVIGATION).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).setContentIntent(wejscie(c, "msip", NR_JAZDY))
-            .addAction(0, "Zakończ", PendingIntent.getService(c, 0, Intent(c, JazdaWTle::class.java).setAction(JazdaWTle.KONIEC), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)); if (j == null || m == null) return b.setContentTitle("mSIP").build()
-        val teraz = m.clock.nowM(); val hd = q.hd; val x = q.miejsce; val sp = q.spoznienie(j, teraz); fun za(i: Int) = (j.t(i) + sp - teraz).let { if (it < 1) "< 1 min" else "${Math.round(it)} min" }
-        val stoi = x?.cur == hd; val rail = j.r.t == "rail"
-        b.setLargeIcon(znak(c, j.r, m.pal))
-        val co = when { x == null -> "Trwa ustalanie położenia"; stoi && hd == j.last -> (if (rail) "Stacja końcowa: " else "Przystanek końcowy: ") + j.st[hd].name; stoi -> (if (rail) "Stacja: " else "Przystanek: ") + j.st[hd].name; else -> (if (rail) "Następna stacja: " else "Następny przystanek: ") + j.st[hd].name }; val opis = (if (x != null && !stoi) za(hd) + ", kierunek: " else "Kierunek: ") + j.head
-        val cel = q.cel; b.setContentTitle(co).setContentText(opis); if (cel != null) b.setStyle(NotificationCompat.BigTextStyle().bigText(opis + "\nWysiadanie: ${j.st[cel].name}, ${za(cel)}")); b.setProgress(j.last, hd, false)
-        if (Build.VERSION.SDK_INT >= 36) { b.setRequestPromotedOngoing(true); if (!stoi && x != null) b.setShortCriticalText(za(hd).replace("< ", "<")) }; return b.build() }
+    fun jazda(c: Context, s: Stan): Notification { val q = s.jazda; val j = q.k; val m = q.m; val b = trwa(c, JAZDA, NR_JAZDY, "msip", JazdaWTle::class.java, "Zakończ"); if (j == null || m == null) return b.setContentTitle("mSIP").build()
+        val teraz = m.clock.nowM(); val hd = q.hd; val x = q.miejsce; val sp = q.spoznienie(j, teraz); val za = { i: Int -> (j.t(i) + sp - teraz).let { if (it < 1) "< 1 min" else "${Math.round(it)} min" } }; val stoi = x?.cur == hd; val cel = q.cel
+        if (x == null) return b.trasa(c, j.r, m.pal, hd.toFloat() / maxOf(1, j.last), "Trwa ustalanie położenia, kierunek", j.head, null, "Pierwszy przystanek: ${j.st[0].name}", null)
+        val a = if (stoi || hd == 0) hd.toFloat() else hd - 1 + (1 - x.m / maxOf(1.0, distM(j.st[hd - 1].lat, j.st[hd - 1].lon, j.st[hd].lat, j.st[hd].lon))).coerceIn(0.0, 1.0).toFloat()
+        return b.trasa(c, j.r, m.pal, a / maxOf(1, j.last), przystanek(j.r.t == "rail", stoi, hd == j.last), j.st[hd].name, if (stoi) null else za(hd), (if (stoi) "Kierunek: " else za(hd) + ", kierunek: ") + j.head, cel?.let { "Wysiadanie: ${j.st[it].name}, ${za(it)}" }) }
+
+    /** powiadomienie o kursie prowadzonym w mKomputerze */
+    fun kurs(c: Context, s: Stan): Notification { val q = s.komputer; val x = q.b; val m = q.m; val b = trwa(c, KURS, NR_KURSU, "mkomputer", KomputerWTle::class.java, "Zakończ kurs"); if (x == null || m == null) return b.setContentTitle("mKomputer").build()
+        val sp = Meldunek.spoznienie(m.clock.nowM() - x.t(x.j)); return b.trasa(c, x.r, m.pal, x.p / 2f / maxOf(1, x.last), przystanek(x.r.t == "rail", x.stoi, x.j == x.last), x.st[x.j].name, BoardTime.clock(x.t(x.j)), "${BoardTime.clock(x.t(x.j))} ($sp), kierunek: ${q.cel(x)}", listOfNotNull(x.brygada?.let { "Brygada: $it" }, "Trasa zmieniona".takeIf { q.zmienione }, "Brak sygnału GPS".takeIf { !q.gpsOk() }).joinToString(", ").ifEmpty { null }) }
 }
 
-/** Działa tylko w czasie jazdy rozpoczętej przez użytkownika w mSIP: zapowiedzi i przypomnienie o wysiadaniu przy zgaszonym ekranie. */
-class JazdaWTle : Service() {
+/** Usługa na czas jazdy (mSIP) albo kursu (mKomputer), które użytkownik sam zaczął: położenie, zapowiedzi i powiadomienie także przy zgaszonym ekranie. Poza tym nic nie działa w tle. */
+abstract class WTle(private val u: Opis) : Service() {
+    /** [trwa] – jazda albo kurs się toczy; [potrzebna] – ma działać także poza ekranem aplikacji; [godzin] – najdłużej bez uśpienia telefonu */
+    abstract class Opis(private val nr: Int, val klasa: Class<out WTle>, val godzin: Int) { @Volatile var dziala = false; internal set
+        abstract fun trwa(s: Stan): Boolean; abstract fun potrzebna(s: Stan): Boolean; abstract fun gps(s: Stan): Boolean; abstract fun tresc(c: Context, s: Stan): Notification; abstract fun koniec(s: Stan); internal val numer get() = nr
+        /** po każdej zmianie: włączyć albo wyłączyć (włączyć można tylko, gdy aplikacja jest na ekranie) */
+        fun sprawdz(s: Stan) { val i = Intent(s.app, klasa); if (potrzebna(s)) { if (s.widac.value) runCatching { ContextCompat.startForegroundService(s.app, i) } } else if (dziala) { dziala = false; s.app.stopService(i) } }
+        fun odswiez(s: Stan) { if (dziala && trwa(s)) Powiadomienia.pokaz(s.app, nr, tresc(s.app, s)) } }
     private var wl: PowerManager.WakeLock? = null
     override fun onBind(i: Intent?): IBinder? = null
-    override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int { val s = stan
-        val typ = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or gps(s) else if (Build.VERSION.SDK_INT >= 29) gps(s) else 0
-        val ok = runCatching { ServiceCompat.startForeground(this, Powiadomienia.NR_JAZDY, Powiadomienia.jazda(this, s), typ) }.isSuccess
-        if (i?.action == KONIEC) s.jazda.koniec(); if (!ok || s.jazda.k == null) { dziala = false; stopSelf(); return START_NOT_STICKY }; dziala = true
-        if (wl == null) wl = getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zi:jazda")?.apply { setReferenceCounted(false); acquire(3 * 3600000L) }; return START_NOT_STICKY }
-    private fun gps(s: Stan) = if (Build.VERSION.SDK_INT >= 29 && s.msipTelefon && maZgode(this)) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
-    override fun onDestroy() { dziala = false; runCatching { wl?.release() }; wl = null; super.onDestroy() }
-    companion object { const val KONIEC = "zi.koniec"; @Volatile var dziala = false; private set
-        private fun potrzebna(s: Stan) = s.jazda.k != null && (s.jazda.glos || s.jazda.cel != null || s.powJazda && Powiadomienia.zgoda(s.app))
-        /** po każdej zmianie: włączyć albo wyłączyć (włączyć można tylko, gdy aplikacja jest na ekranie) */
-        fun sprawdz(s: Stan) { val i = Intent(s.app, JazdaWTle::class.java); if (potrzebna(s)) { if (s.widac.value) runCatching { ContextCompat.startForegroundService(s.app, i) } } else if (dziala) { dziala = false; s.app.stopService(i) } }
-        fun odswiez(s: Stan) { if (dziala && s.jazda.k != null) Powiadomienia.pokaz(s.app, Powiadomienia.NR_JAZDY, Powiadomienia.jazda(s.app, s)) } }
+    override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int { val s = stan; val g = if (Build.VERSION.SDK_INT >= 29 && u.gps(s) && maZgode(this)) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+        val typ = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or g else g; val ok = runCatching { ServiceCompat.startForeground(this, u.numer, u.tresc(this, s), typ) }.isSuccess
+        if (i?.action == KONIEC) u.koniec(s); if (!ok || !u.trwa(s)) { u.dziala = false; stopSelf(); return START_NOT_STICKY }; u.dziala = true
+        if (wl == null) wl = getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zi:jazda")?.apply { setReferenceCounted(false); acquire(u.godzin * 3600000L) }; return START_NOT_STICKY }
+    override fun onDestroy() { u.dziala = false; runCatching { wl?.release() }; wl = null; super.onDestroy() }
+    companion object { const val KONIEC = "zi.koniec" }
 }
+
+/** Jazda rozpoczęta w mSIP: zapowiedzi i przypomnienie o wysiadaniu. */
+class JazdaWTle : WTle(JazdaWTle) { companion object : Opis(Powiadomienia.NR_JAZDY, JazdaWTle::class.java, 3) {
+    override fun trwa(s: Stan) = s.jazda.k != null; override fun potrzebna(s: Stan) = trwa(s) && (s.jazda.glos || s.jazda.cel != null || s.powJazda && Powiadomienia.zgoda(s.app)); override fun gps(s: Stan) = s.msipTelefon
+    override fun tresc(c: Context, s: Stan) = Powiadomienia.jazda(c, s); override fun koniec(s: Stan) = s.jazda.koniec() } }
+
+/** Kurs kierowcy w mKomputerze: miejsce na trasie, zapowiedzi i meldunki – od wybrania kursu do jego zakończenia (najdłużej 90 min po przyjeździe na ostatni przystanek). */
+class KomputerWTle : WTle(KomputerWTle) { companion object : Opis(Powiadomienia.NR_KURSU, KomputerWTle::class.java, 5) {
+    override fun trwa(s: Stan) = s.komputer.b != null; override fun potrzebna(s: Stan) = trwa(s) && !s.komputer.zapomniany; override fun gps(s: Stan) = true
+    override fun tresc(c: Context, s: Stan) = Powiadomienia.kurs(c, s); override fun koniec(s: Stan) = s.komputer.zmienKurs() } }
 
 /** Przypomnienie o odjeździe: [kiedy] – odjazd według ostatnio znanych danych, [plan] – z rozkładu (ms). */
 class Przypomnienie(val id: Int, val kod: String, val r: String, val n: String, val kier: String, val st: String, val town: String?, val slup: String, val kiedy: Long, val plan: Long, val przed: Int) {

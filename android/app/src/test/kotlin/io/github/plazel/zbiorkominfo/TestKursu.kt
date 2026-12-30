@@ -13,7 +13,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.time.LocalDateTime
 import java.time.ZoneId
 
 /** Kurs na mapie, gdy mija północ, i kurs z rozkładu brygad, który teraz nie jedzie. Serwer i parametry jak w TestPowloki. */
@@ -22,9 +21,11 @@ import java.time.ZoneId
 class TestKursu {
     @get:Rule val c = createAndroidComposeRule<ComponentActivity>()
 
+    /* zegar jest wspólny dla klas testów z tego samego procesu */ private val zegar0 = ZEGAR; @org.junit.After fun przywroc() { ZEGAR = zegar0 }
+
     @Test fun polnocIBrygada() {
         val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers("w390dp-h844dp-xhdpi"); BEZ_MAPY = true; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
-        var od = LocalDateTime.parse("2026-12-29T23:58:30").atZone(ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli(); val st0 = System.currentTimeMillis(); ZEGAR = { Clock(ms = { od + System.currentTimeMillis() - st0 }) }
+        var od = java.time.LocalDate.now(ZoneId.of("Europe/Warsaw")).atTime(23, 58, 30).atZone(ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli(); val st0 = System.currentTimeMillis(); ZEGAR = { Clock(ms = { od + System.currentTimeMillis() - st0 }) }
         val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", "gda").commit()
         val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); c.setContent { Styl(false) { Powloka(s) } }; c.mainClock.autoAdvance = false
         fun czekaj(ms: Long = 700) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(20) } }
@@ -36,7 +37,7 @@ class TestKursu {
         // kurs brygady z jutrzejszego dnia: bez pojazdu, wszystkie przystanki, w nagłówku brygada i data
         val jutro = m.clock.today() + 1; val l = m.z.line(m.poNumerze("6")!!); val p = l.dirs[0].planOn(jutro); val i = (0 until p.size).first { p.t0(it) > 600 }; val rj = Run(m.poNumerze("6")!!, l, 0, p.prof(i), p.t0(i))
         s.nav.idzW(Sekcja.MAPA, Ekran.Kurs(rj, null, dzien = jutro, brygada = "6/3")); czekaj(6500); val ej = s.nav.kurs!!; assertTrue("bez pojazdu", ej.bezPojazdu(m) && ej.stan().t == null); assertEquals("minuty od dziś", rj.t0 + 1440, ej.stan().run!!.t0)
-        c.onNode(hasText("brygada 6/3 · 31.12")).assertExists(); assertEquals("bez mSIP", 0, c.onAllNodesWithContentDescription("Otwórz w mSIP").fetchSemanticsNodes().size); assertEquals("bez śledzenia", 0, c.onAllNodesWithContentDescription("Śledź pojazd").fetchSemanticsNodes().size)
+        c.onNode(hasText("brygada 6/3 · " + java.time.LocalDate.ofEpochDay(jutro.toLong()).let { "%d.%02d".format(it.dayOfMonth, it.monthValue) })).assertExists(); assertEquals("bez mSIP", 0, c.onAllNodesWithContentDescription("Otwórz w mSIP").fetchSemanticsNodes().size); assertEquals("bez śledzenia", 0, c.onAllNodesWithContentDescription("Śledź pojazd").fetchSemanticsNodes().size)
         c.onNode(hasText(m.tt.name(rj.d, rj.ps[0]))).assertExists(); c.onNode(hasText(BoardTime.clock(rj.t0.toDouble() + rj.off[0]))).assertExists(); val w = c.activity.window.decorView; val bm = android.graphics.Bitmap.createBitmap(w.width, w.height, android.graphics.Bitmap.Config.ARGB_8888); c.runOnUiThread { w.draw(android.graphics.Canvas(bm)) }; File(kat, "kursbryg.png").outputStream().use { bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         // ta sama brygada w czasie jazdy: z pojazdem
         val nowM = m.clock.nowM(); val teraz = m.bo.around(StopSel("Brama Wyżynna", "gda"), nowM - 5, nowM + 30).mapNotNull { it.run }.first { it.t0 < nowM - 2 && it.t0 + it.off.last() > nowM + 5 }; val dz = m.clock.today()

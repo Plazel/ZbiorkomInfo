@@ -80,12 +80,12 @@ fun Styl(dark: Boolean, akcent: Color? = null, content: @Composable () -> Unit) 
 /** Tekst w kroju strony. */
 @Composable
 fun T(
-    t: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, waski: Boolean = false, max: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lh: Float = 1.35f, soft: Boolean = true,
-) = BasicText(t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = if (waski) RobotoWaski else Roboto, textAlign = align, lineHeight = size * lh), overflow = TextOverflow.Ellipsis, maxLines = max, softWrap = soft)
+    t: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, waski: Boolean = false, max: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lh: Float = 1.35f, soft: Boolean = true, styl: androidx.compose.ui.text.font.FontStyle? = null, /** przekreślony */ skresl: Boolean = false,
+) = BasicText(t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = if (waski) RobotoWaski else Roboto, textAlign = align, lineHeight = size * lh, fontStyle = styl, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, softWrap = soft)
 
 @Composable
-fun T(t: AnnotatedString, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, max: Int = Int.MAX_VALUE, lh: Float = 1.4f, inline: Map<String, androidx.compose.foundation.text.InlineTextContent> = emptyMap()) =
-    BasicText(t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = Roboto, lineHeight = size * lh), overflow = TextOverflow.Ellipsis, maxLines = max, inlineContent = inline)
+fun T(t: AnnotatedString, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, max: Int = Int.MAX_VALUE, lh: Float = 1.4f, /** przekreślony */ skresl: Boolean = false, inline: Map<String, androidx.compose.foundation.text.InlineTextContent> = emptyMap()) =
+    BasicText(t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = Roboto, lineHeight = size * lh, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, inlineContent = inline)
 
 /** Tytuł ekranu (jak .boardH na stronie). */
 @Composable fun Tytul(t: String, modifier: Modifier = Modifier) = T(t, modifier.semantics { heading() }, 20.sp, FontWeight.Bold)
@@ -137,9 +137,9 @@ fun Modifier.ramka(c: Color, w: Dp = 1.dp, r: Dp = Rog.r) = drawWithContent { dr
 
 /** Przełącznik: okrągły tor i kółko. */
 @Composable
-fun Przelacznik(t: String, on: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) = Row(modifier.fillMaxWidth().dotyk(role = Role.Switch) { onChange(!on) }.semantics { contentDescription = t + if (on) ", włączone" else ", wyłączone" }.padding(vertical = 11.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+fun Przelacznik(t: String, on: Boolean, modifier: Modifier = Modifier, /** funkcja próbna */ beta: Boolean = false, onChange: (Boolean) -> Unit) = Row(modifier.fillMaxWidth().dotyk(role = Role.Switch) { onChange(!on) }.semantics { contentDescription = t + if (on) ", włączone" else ", wyłączone" }.padding(vertical = 11.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     val k = Zi.k
-    T(t, Modifier.weight(1f))
+    Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { T(t, Modifier.weight(1f, false)); if (beta) Beta(k.muted) }
     Box(Modifier.size(40.dp, 22.dp).clip(CircleShape).background(if (on) k.fg else k.bg).ramka(if (on) k.fg else k.grey, 1.5.dp, 11.dp).padding(4.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Spacer(Modifier.size(14.dp).background(if (on) k.bg else k.grey, CircleShape)) }
 }
 

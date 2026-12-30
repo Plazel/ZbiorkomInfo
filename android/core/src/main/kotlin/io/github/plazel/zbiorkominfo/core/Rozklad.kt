@@ -1,7 +1,7 @@
 package io.github.plazel.zbiorkominfo.core
 
 /** Odjazd z przystanku w rozkładzie linii. */
-class Dep(val t: Int, val pat: Int, val tn: Int, val j: Int, val pi: Int, val t0: Int, var tw: Int = -1, val lf: Int = 0, /** przyjazd pociągu kończącego bieg (stacja przesiadki S2), a nie odjazd */ val ar: Boolean = false, /** uwaga zamiast uwagi z danych */ var nt: String? = null)
+class Dep(val t: Int, val pat: Int, val tn: Int, val j: Int, val pi: Int, val t0: Int, var tw: Int = -1, val lf: Int = 0, /** przyjazd pociągu kończącego bieg (stacja przesiadki S2), a nie odjazd */ val ar: Boolean = false, /** uwaga zamiast uwagi z danych */ var nt: String? = null, /** łączenie linii: numer linii w łączeniu */ var li: Int = -1)
 
 /** Dwa słupki krańca: of – wiersz drugiego słupka → wiersz krańca, tw – wiersz krańca → wiersze drugich słupków. */
 class Twin(val of: Map<Int, Int>, val tw: Map<Int, List<Int>>)

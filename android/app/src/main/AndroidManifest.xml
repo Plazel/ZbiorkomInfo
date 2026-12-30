@@ -7,9 +7,8 @@
     <!-- aktualizacja aplikacji z jej wnętrza -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
-    <!-- jazda z zapowiedziami (mSIP) przy zgaszonym ekranie, przypomnienia o odjazdach -->
+    <!-- jazda z zapowiedziami (mSIP) i kurs kierowcy (mKomputer) przy zgaszonym ekranie, przypomnienia o odjazdach -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -40,6 +39,9 @@
         <receiver android:name=".Instalacja" android:exported="false" />
         <service android:name=".JazdaWTle" android:exported="false" android:foregroundServiceType="location|specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Zapowiedzi przystanków i przypomnienie o wysiadaniu w czasie jazdy rozpoczętej przez użytkownika" />
+        </service>
+        <service android:name=".KomputerWTle" android:exported="false" android:foregroundServiceType="location|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Zapowiedzi przystanków i miejsce na trasie w czasie kursu rozpoczętego przez kierowcę" />
         </service>
         <receiver android:name=".Budzik" android:exported="false">
             <intent-filter>

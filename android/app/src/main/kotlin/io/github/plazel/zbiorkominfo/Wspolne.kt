@@ -9,6 +9,8 @@ import android.location.Location
 import android.location.LocationManager
 import android.net.ConnectivityManager
 import android.net.Network
+import android.os.Build
+import android.os.VibrationEffect
 import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -85,10 +87,6 @@ fun Lista(opcje: List<String>, on: String, modifier: Modifier = Modifier, opis: 
 @Composable
 fun Gwiazda(on: Boolean, size: androidx.compose.ui.unit.Dp = 44.dp, f: () -> Unit) = Przycisk(if (on) "gwiazda1" else "gwiazda", if (on) "Usuń z ulubionych" else "Dodaj do ulubionych", size = size, onClick = f)
 
-/** Położenie w innym mieście niż wybrane; „Nie” – bez ponownego pytania do końca pracy aplikacji. */
-@Composable
-fun InneMiasto(s: Stan, x: String, potem: () -> Unit = {}) { if (s.miastoStale == null) Row(Modifier.fillMaxWidth().background(Zi.k.panel).padding(16.dp, 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T("Jesteś w: ${Cities.name(x)}. Zmienić miasto?", Modifier.weight(1f), 14.5.sp); PrzyciskT("Tak") { s.wybierz(x); potem() }; PrzyciskT("Nie", glowny = false) { s.nieTo += x } } }
-
 /** Pole tekstowe z ramką. */
 @Composable
 fun Pole(v: TextFieldValue, zmien: (TextFieldValue) -> Unit, podpis: String, modifier: Modifier = Modifier, fokus: FocusRequester? = null, przod: (@Composable () -> Unit)? = null, tyl: (@Composable () -> Unit)? = null, onFokus: (Boolean) -> Unit = {}, akcja: () -> Unit = {}) { val k = Zi.k; var f by remember { mutableStateOf(false) }
@@ -141,6 +139,12 @@ fun polozenia(c: Context, co: Long = 2000, /** najmniejsza zmiana w metrach; 0 �
     val f = android.location.LocationListener { daj(it) }; dost.forEach { p -> runCatching { lm.requestLocationUpdates(p, co, metry, f, Looper.getMainLooper()) } }
     awaitClose { lm.removeUpdates(f) } }.conflate()
 fun wlaczoneGps(c: Context) = c.getSystemService(LocationManager::class.java)?.let { LocationManagerCompat.isLocationEnabled(it) } == true
+
+/** delikatne stuknięcie przy przesuwaniu palcem (dolny pasek); wprost przez wibrator telefonu – `SegmentTick` systemu jest dopiero od Androida 14, a na części telefonów nic nie robi */
+@SuppressLint("MissingPermission")
+fun tik(c: Context) { runCatching { val v = (if (Build.VERSION.SDK_INT >= 31) c.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator else @Suppress("DEPRECATION") c.getSystemService(android.os.Vibrator::class.java))?.takeIf { it.hasVibrator() } ?: return
+        val e = if (Build.VERSION.SDK_INT >= 29) VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK) else VibrationEffect.createOneShot(14, if (v.hasAmplitudeControl()) 70 else VibrationEffect.DEFAULT_AMPLITUDE)
+        if (Build.VERSION.SDK_INT >= 33) v.vibrate(e, android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_TOUCH)) else v.vibrate(e) } }
 
 /** Prośba o zgodę na położenie; po zgodzie – f(true). */
 @Composable

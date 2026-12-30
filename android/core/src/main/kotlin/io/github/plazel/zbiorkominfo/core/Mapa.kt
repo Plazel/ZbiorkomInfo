@@ -49,8 +49,11 @@ class MapData(val lines: Map<String, MapLine>) {
         private inline fun JsonReader.obj(f: (String) -> Unit) { beginObject(); while (hasNext()) f(nextName()); endObject() }
         private fun JsonReader.strs(): List<String> { val l = ArrayList<String>(); arr { l.add(nextString()) }; return l }
 
-        fun read(b: ByteArray, want: (String) -> Boolean = { true }): MapData { val j = JsonReader(b.inputStream().reader()); val m = HashMap<String, MapLine>()
+        fun read(b: ByteArray, want: (String) -> Boolean = { true }): MapData { val j = JsonReader(b.inputStream().reader()); val m = LinkedHashMap<String, MapLine>()
             j.obj { k -> if (k != "routes") j.skipValue() else j.obj { id -> if (!want(id)) j.skipValue() else m[id] = line(j, id) } }; return MapData(m) }
+        /** punkty przystanków na liniach (tylko do rysowania objazdów, [RysunekObjazdu]): linia → słupek → miejsce w jednostkach mapy strony */
+        fun punkty(b: ByteArray, want: (String) -> Boolean = { true }): Map<String, Map<String, DoubleArray>> { val j = JsonReader(b.inputStream().reader()); val m = HashMap<String, Map<String, DoubleArray>>()
+            j.obj { k -> if (k != "routes") j.skipValue() else j.obj { id -> if (!want(id)) j.skipValue() else j.obj { x -> if (x != "sn") j.skipValue() else { val o = HashMap<String, DoubleArray>(); j.obj { sid -> var n = 0; val q = DoubleArray(2); j.arr { val v = j.nextDouble(); if (n < 2) q[n] = v; n++ }; o[sid] = q }; m[id] = o } } } }; return m }
         private fun line(j: JsonReader, id: String): MapLine { val g = ArrayList<Shape>(); val v = ArrayList<Shape>(); val d = ArrayList<List<String>>(); val vr = ArrayList<MapVariant>(); var lt = emptyList<String>(); var dp = emptyList<String>(); var vs = emptyList<String>(); var ve = emptyList<String>()
             j.obj { k -> when (k) { "lt" -> lt = j.strs(); "vs" -> vs = j.strs(); "ve" -> ve = j.strs(); "g" -> j.arr { g.add(shape(j)) }; "v" -> j.arr { v.add(shape(j)) }; "d" -> j.arr { d.add(j.strs()) }; "dp" -> if (j.peek() == JsonToken.BEGIN_ARRAY) dp = j.strs() else j.skipValue()
                 "vr" -> j.arr { var di = 0; var main = false; var s = emptyList<String>(); var n = 0; var l = -1; var q: Shape? = null

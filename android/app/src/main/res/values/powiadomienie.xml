@@ -1,0 +1,10 @@
+<resources>
+    <!-- krój i kolory powiadomień systemu – te same co w zwykłych powiadomieniach, w jasnym i ciemnym motywie -->
+    <style name="PowTytul" parent="@android:style/TextAppearance.Material.Notification.Title">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="PowTekst" parent="@android:style/TextAppearance.Material.Notification">
+        <item name="android:textSize">14sp</item>
+    </style>
+</resources>

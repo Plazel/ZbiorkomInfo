@@ -52,8 +52,8 @@ class Migawka(val b: Bitmap?, val lat: Double, val lon: Double, val z: Double, v
 /** Okolica: położenie i najbliższe przystanki. Zostaje w pamięci, więc powrót na Home niczego nie szuka od nowa. */
 class Okolica { private var kod: String? = null; var p by mutableStateOf<Polozenie?>(null); /** przystanki od najbliższego, z odległością; null – jeszcze nieznane */ var l by mutableStateOf<List<Pair<StopSel, Int>>?>(null); var slupki by mutableStateOf<List<SlupekMapy>>(emptyList())
     /** zespół dotknięty na mapce – zamiast najbliższego */ var wybrany by mutableStateOf<StopSel?>(null); /** słupek dotknięty w przybliżeniu – tylko jego odjazdy */ var nr by mutableStateOf<String?>(null); /** mapka przybliżona do tego zespołu */ var blisko by mutableStateOf<StopSel?>(null)
-    var inne by mutableStateOf<String?>(null); var blad by mutableStateOf<String?>(null); /** podkład okolicy i przybliżonego zespołu */ var mig by mutableStateOf<Migawka?>(null); var migB by mutableStateOf<Migawka?>(null)
-    fun dla(k: String) { if (kod != k) { kod = k; l = null; slupki = emptyList(); wybrany = null; nr = null; blisko = null; inne = null; p = null; mig = null; migB = null; blad = null } }
+    var blad by mutableStateOf<String?>(null); /** podkład okolicy i przybliżonego zespołu */ var mig by mutableStateOf<Migawka?>(null); var migB by mutableStateOf<Migawka?>(null)
+    fun dla(k: String) { if (kod != k) { kod = k; l = null; slupki = emptyList(); wybrany = null; nr = null; blisko = null; p = null; mig = null; migB = null; blad = null } }
     fun najblizszy() { wybrany = null; nr = null; blisko = null }
     fun przybliz(st: StopSel) { nr = null; wybrany = st.takeIf { it != l?.firstOrNull()?.first }; blisko = st }
     fun rodzaje(st: StopSel) = slupki.filter { it.st.name == st.name && it.st.town == st.town }.flatMap { it.rodzaje }.distinct()
@@ -61,8 +61,7 @@ class Okolica { private var kod: String? = null; var p by mutableStateOf<Polozen
     val zespoly: List<Pair<StopSel, List<SlupekMapy>>> get() { val w = slupki.groupBy { it.st }; return l.orEmpty().let { x -> x.filter { it.second <= PROMIEN }.ifEmpty { x.take(1) } }.mapNotNull { (st, _) -> w[st]?.let { st to it } } }
     suspend fun ustaw(m: Miasto, q: Polozenie) { val o = p; if (o != null && l != null && distM(o.lat, o.lon, q.lat, q.lon) < 25) { if (q.dokl < o.dokl) p = q; return }
         val n = withContext(Dispatchers.Default) { m.search.near(q.lat, q.lon, 3000.0, 40) }; val s = withContext(Dispatchers.Default) { slupki(m, n) }
-        val gdzie = if (n.isEmpty() && q.dokl < 1500) withContext(Dispatchers.IO) { m.z.file("miasta.json")?.let { b -> runCatching { Search.cityAt(b, q.lat, q.lon) }.getOrNull() }?.takeIf { it.second < 3000 && it.first != m.kod }?.first } else null
-        if (kod != m.kod) return; p = q; l = n; slupki = s; inne = gdzie; blad = null }
+        if (kod != m.kod) return; p = q; l = n; slupki = s; blad = null }
     /** po wczytaniu przebiegów linii rodzaj każdego słupka jest znany dokładnie (tramwaj i autobus pod jedną nazwą) */
     suspend fun dokladnie(m: Miasto) { withContext(Dispatchers.IO) { m.mapa }; val n = l ?: return; val s = withContext(Dispatchers.Default) { slupki(m, n) }; if (kod == m.kod && l === n) slupki = s }
     private fun slupki(m: Miasto, n: List<Pair<StopSel, Int>>) = n.flatMap { (st, _) -> m.bo.stopsNamed(st.name).filter { m.bo.accepts(st, it) && it.lat != 0.0 }.distinctBy { it.lat to it.lon }.map { SlupekMapy(st, it.id, it.lat, it.lon, m.rodzajeSlupka(it), it.pole?.ifEmpty { null }) } } }

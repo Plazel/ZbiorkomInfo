@@ -1,6 +1,7 @@
 package io.github.plazel.zbiorkominfo
 
 import android.Manifest
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,7 +59,7 @@ enum class PanelMk(val tytul: String, val wyzej: PanelMk? = null) { MENU("Menu")
 val Stan.widacMk get() = nav.okno == null && nav.sekcja == Sekcja.MKOMPUTER && nav.ekran == null && miasto != null
 fun Stan.motywMk(dark: Boolean) = when (komputer.wyglad.motyw) { "light" -> false; "dark" -> true; else -> dark }
 fun Stan.akcentMk(): Color? = komputer.wyglad.akcent.let { a -> val b = komputer.b; val m = komputer.m; if (a == "line") (if (b != null && m != null) kolorHex(kolorNaMapie(b.r, m.pal)) else konta.akcent) else if (a.startsWith("#")) kolorHex(a) else konta.akcent }
-/** napis na tle w kolorze akcentu */ private fun naTle(c: Color) = if (c.luminance() > .5f) Color.Black else Color.White
+/** napis na tle w kolorze akcentu */ internal fun naTle(c: Color) = if (c.luminance() > .5f) Color.Black else Color.White
 
 @Composable
 fun MkomputerEkran(s: Stan, m: Miasto) = Box(Modifier.fillMaxSize().semantics { paneTitle = "mKomputer" }) { val q = s.komputer; val b = q.b; val wid = LocalView.current
@@ -138,7 +139,8 @@ private fun KursyBrygady(m: Miasto, q: Komputer, b: PlanBrygad.Brygada) { val te
 private fun JazdaMk(s: Stan, m: Miasto, q: Komputer, b: Bieg) = BoxWithConstraints(Modifier.fillMaxSize()) { val k = Zi.k; val c = LocalContext.current; val poziom = maxWidth > maxHeight || maxWidth >= 840.dp; val gs = (if (poziom) minOf(maxWidth * .024f, maxHeight * .046f).coerceIn(15.dp, 40.dp) else (maxWidth * .047f).coerceIn(16.dp, 30.dp)) * q.wyglad.skala; val dn = LocalDensity.current
     fun sz(f: Float) = with(dn) { (gs * f).toSp() }
     var teraz by remember(m) { mutableDoubleStateOf(m.clock.nowM()) }; CoCzas(500, m) { teraz = m.clock.nowM() }; val na = naTle(k.accent); val panel = q.panel
-    val gps = zgodaNaPolozenie { }; val mik = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) q.mik(true) }; LaunchedEffect(Unit) { if (!maZgode(c)) gps() }
+    val pow = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { KomputerWTle.sprawdz(s) }; val oPow = { if (Build.VERSION.SDK_INT >= 33 && !Powiadomienia.zgoda(c) && !s.prefs.getBoolean("pytanoPowMk", false)) { s.prefs.edit().putBoolean("pytanoPowMk", true).apply(); pow.launch(Manifest.permission.POST_NOTIFICATIONS) } else KomputerWTle.sprawdz(s) }
+    val gps = zgodaNaPolozenie { oPow() }; val mik = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) q.mik(true) }; LaunchedEffect(Unit) { gps() }
     BackHandler(panel != null || q.pelny) { if (panel != null) q.panel = panel.wyzej else q.pelny = false }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(k.accent).padding(gs * .6f, gs * .4f), Arrangement.spacedBy(gs * .6f), Alignment.CenterVertically) { val okr = okragly(b.r) || b.r.t == "rail"; Box(Modifier.clip(if (okr) CircleShape else RoundedCornerShape(gs * 1.9f * Rog.ZNAK + 2.dp)).background(Color.White).padding(2.dp)) { Znak(b.r, m.pal, gs * 1.9f, stale = b.r.n.length <= 4) }
@@ -185,7 +187,7 @@ private fun PrzystankiMk(q: Komputer, b: Bieg, gs: Dp, modifier: Modifier) = Box
 
 @Composable
 private fun PanelKomputera(s: Stan, m: Miasto, q: Komputer, b: Bieg, p: PanelMk, mik: () -> Unit) = Column(Modifier.fillMaxSize().background(Zi.k.bg).semantics { paneTitle = p.tytul }) { val k = Zi.k
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) { T(p.tytul, Modifier.weight(1f).semantics { heading() }, 18.sp, FontWeight.Bold, max = 3); Przycisk("zamknij", "Zamknij", size = 48.dp) { q.panel = p.wyzej } }
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) { T(p.tytul, Modifier.weight(1f).semantics { heading() }, 18.sp, FontWeight.Bold, max = 3); Przycisk("zamknij", "Zamknij", size = 48.dp) { q.panel = p.wyzej } }
     @Composable fun lista(tresc: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp), content = tresc)
     @Composable fun pod(t: String) = T(t, Modifier.padding(16.dp, 14.dp, 16.dp, 8.dp), 15.5.sp, FontWeight.Medium)
     when (p) { PanelMk.MENU -> { val u = q.ust; class Kaf(val ik: String, val t: String, val on: Boolean = true, val f: () -> Unit)

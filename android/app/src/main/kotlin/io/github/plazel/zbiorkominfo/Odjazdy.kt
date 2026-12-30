@@ -73,18 +73,17 @@ fun StronaPrzystanku(s: Stan, m: Miasto, st0: StopSel) {
 /** Tablica odjazdów z najbliższego albo wybranego przystanku. */
 @Composable
 fun Odjazdy(s: Stan, m: Miasto) { val c = LocalContext.current; val k = Zi.k
-    var wyb by remember(m.kod) { mutableStateOf(s.prefs.getString("odjazdy_${m.kod}", null)?.split('|')?.let { q -> StopSel(q[0], m.kod, town = q.getOrNull(1)?.ifEmpty { null }) }?.takeIf { it.name in m.bo.stopNames }) }; var szuka by remember { mutableStateOf(maZgode(c)) }; var blad by remember { mutableStateOf<String?>(null) }; var blisko by remember(m.kod) { mutableStateOf<List<Pair<StopSel, Int>>>(emptyList()) }; var inne by remember { mutableStateOf<String?>(null) }; var reczny by remember(m.kod) { mutableStateOf(false) }
+    var wyb by remember(m.kod) { mutableStateOf(s.prefs.getString("odjazdy_${m.kod}", null)?.split('|')?.let { q -> StopSel(q[0], m.kod, town = q.getOrNull(1)?.ifEmpty { null }) }?.takeIf { it.name in m.bo.stopNames }) }; var szuka by remember { mutableStateOf(maZgode(c)) }; var blad by remember { mutableStateOf<String?>(null) }; var blisko by remember(m.kod) { mutableStateOf<List<Pair<StopSel, Int>>>(emptyList()) }; var reczny by remember(m.kod) { mutableStateOf(false) }
     val wybor = { x: StopSel, r: Boolean -> wyb = x; reczny = r; s.prefs.edit().putString("odjazdy_${m.kod}", x.name + "|" + (x.town ?: "")).apply() }
     LaunchedEffect(s.wybranyDoOdjazdow) { s.wybranyDoOdjazdow?.let { wybor(it, true); szuka = false; blad = null; s.wybranyDoOdjazdow = null } }
     val prosba = zgodaNaPolozenie { if (it) { if (wlaczoneGps(c)) { blad = null; reczny = false; szuka = true } else blad = "Włącz lokalizację w telefonie, aby znaleźć najbliższy przystanek." } else blad = "Bez dostępu do położenia przystanek można wyszukać ręcznie." }
     val o = androidx.lifecycle.compose.LocalLifecycleOwner.current
     if (szuka) LaunchedEffect(m.kod) { val job = this; o.lifecycle.let { var p0: Polozenie? = null
         kotlinx.coroutines.withTimeoutOrNull(if (wyb == null) 15000 else 60000) { polozenia(c).collect { p -> if (reczny) return@collect; val q = p0; if (q != null && distM(q.lat, q.lon, p.lat, p.lon) < 30) return@collect; p0 = p
-            val n = withContext(Dispatchers.IO) { m.search.near(p.lat, p.lon, 3000.0, 6) }; blisko = n; if (n.isNotEmpty()) { if (!reczny) wybor(n[0].first, false) } else if (p.dokl < 1500) { inne = withContext(Dispatchers.IO) { m.z.file("miasta.json")?.let { b -> Search.cityAt(b, p.lat, p.lon) }?.takeIf { it.second < 3000 && it.first != m.kod }?.first } } } }
+            val n = withContext(Dispatchers.IO) { m.search.near(p.lat, p.lon, 3000.0, 6) }; blisko = n; if (n.isNotEmpty()) { if (!reczny) wybor(n[0].first, false) } else s.inneMiasto.jest(p) } }
         if (blisko.isEmpty() && wyb == null) blad = "Nie znaleziono przystanku w pobliżu"; szuka = false } }
     val st = wyb
     Column(Modifier.fillMaxSize()) {
-        inne?.takeIf { it !in s.nieTo }?.let { x -> InneMiasto(s, x) { s.nav.wybierz(Sekcja.ODJAZDY) } }
         if (st == null) { if (szuka) Column(Modifier.fillMaxWidth().padding(top = 96.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { Kolko(46.dp); T("Trwa wyszukiwanie najbliższego przystanku", w = FontWeight.Medium) }
             else Pusto(blad ?: "Wybierz przystanek", if (blad != null) "Spróbuj wyszukać przystanek ręcznie" else null, if (blad != null) "uwaga" else "nav_dep") { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { PrzyciskT("Najbliższy") { prosba() }; PrzyciskT("Wyszukaj", glowny = false) { s.szukanie.otworz() } } }; return@Column }
         val t = tablica(m, st); val l = t.l?.let { t.nastepne() }; val kolej = remember(m, st) { m.bo.routesAt(st.name).let { r -> r.isNotEmpty() && r.all { it.t == "rail" } } }

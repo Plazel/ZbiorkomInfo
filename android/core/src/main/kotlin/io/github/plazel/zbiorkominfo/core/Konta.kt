@@ -101,6 +101,14 @@ object DaneKonta {
     fun zmianaBezTablicy(id: String) = JsonObject().apply { addProperty("z", "tx"); addProperty("id", id) }
     fun zmianaKolejnosci(ids: List<String>) = JsonObject().apply { addProperty("z", "to"); add("ids", JsonArray().apply { ids.forEach { add(it) } }) }
 
+    /** własne łączenia linii (ztm.custom): {c: miasto, l: linie}, a w najstarszych zapisach sama lista linii (Trójmiasto) */
+    fun laczenia(l: JsonArray?): List<Laczenia.Wlasne> = l.orEmpty().mapNotNull { x -> fun nr(a: JsonArray?) = a.orEmpty().filter { it.isJsonPrimitive }.map { it.asString }
+        if (x.isJsonArray) Laczenia.Wlasne("tri", nr(x.asJsonArray)) else x.takeIf { it.isJsonObject }?.asJsonObject?.let { o -> Laczenia.Wlasne(o.s("c") ?: return@let null, nr(o["l"]?.takeIf { it.isJsonArray }?.asJsonArray), o.d("u") == 1.0) } }
+    private fun JsonArray?.orEmpty(): Iterable<JsonElement> = this ?: emptyList()
+    private fun laczenie(d: JsonObject, rola: String?, w: Laczenia.Wlasne, jest: Boolean) { val l = (if (rola != null) d.obj("stM").obj(rola) else d.obj("st")).lista("ztm.custom"); val i = (0 until l.size()).filter { k -> laczenia(JsonArray().apply { add(l[k]) }).firstOrNull()?.let { it.c == w.c && it.l.sorted() == w.l.sorted() } == true }
+        if (!jest) i.reversed().forEach { l.remove(it) } else if (i.isEmpty() || w.u && laczenia(l).none { it == w }) l.add(JsonObject().apply { addProperty("c", w.c); add("l", JsonArray().apply { w.l.forEach { add(it) } }); if (w.u) addProperty("u", 1) }) }
+    fun zmiana(k: Konto?, r: Rola, w: Laczenia.Wlasne, jest: Boolean) = JsonObject().apply { addProperty("z", "c"); if (k != null && k.role.size > 1) addProperty("rola", r.kod); addProperty("m", w.c); add("l", JsonArray().apply { w.l.forEach { add(it) } }); if (w.u) addProperty("u", 1); addProperty("on", jest) }
+
     // ustawienia: klucze strony (ztm.…); konto z kilkoma rolami ma je osobno dla każdej roli
     private fun wspolne(k: String) = k == "ztm.lang"
     fun ustawienia(d: JsonObject, k: Konto, r: Rola): JsonObject? { val st = d["st"]?.takeIf { it.isJsonObject }?.asJsonObject; if (k.role.size < 2) return st; val m = d["stM"]?.takeIf { it.isJsonObject }?.asJsonObject ?: return st
@@ -112,7 +120,7 @@ object DaneKonta {
     fun zmiana(m: String, u: Ulubiony, jest: Boolean) = JsonObject().apply { addProperty("z", "r"); addProperty("m", m); addProperty("id", u.id); addProperty("di", u.di); addProperty("si", u.si); addProperty("n", u.n); addProperty("on", jest) }
     fun zmiana(m: String, u: UlubionyP, jest: Boolean) = JsonObject().apply { addProperty("z", "p"); addProperty("m", m); addProperty("n", u.n); if (u.town != null) addProperty("c", u.town); addProperty("on", jest) }
     fun zmiana(k: Konto, r: Rola, klucz: String, v: Any) = JsonObject().apply { addProperty("z", "u"); if (k.role.size > 1 && !wspolne(klucz)) addProperty("rola", r.kod); addProperty("k", klucz); add("v", when (v) { is JsonElement -> v; is Boolean -> JsonPrimitive(v); is Number -> JsonPrimitive(v); else -> JsonPrimitive(v.toString()) }) }
-    fun zastosuj(d: JsonObject, z: JsonObject) { val on = z["on"]?.asBoolean == true; when (z.s("z")) { "r" -> rozklad(d, z.s("m")!!, mini(z), on); "p" -> przystanek(d, z.s("m")!!, stop(z), on); "u" -> ustaw(d, z.s("rola"), z.s("k")!!, z["v"]); "t" -> tablica(d, z["b"].asJsonObject); "tx" -> usunTablice(d, z.s("id")!!); "to" -> kolejnosc(d, z.arr("ids").map { it.asString }) } }
+    fun zastosuj(d: JsonObject, z: JsonObject) { val on = z["on"]?.asBoolean == true; when (z.s("z")) { "r" -> rozklad(d, z.s("m")!!, mini(z), on); "p" -> przystanek(d, z.s("m")!!, stop(z), on); "u" -> ustaw(d, z.s("rola"), z.s("k")!!, z["v"]); "t" -> tablica(d, z["b"].asJsonObject); "tx" -> usunTablice(d, z.s("id")!!); "to" -> kolejnosc(d, z.arr("ids").map { it.asString }); "c" -> laczenie(d, z.s("rola"), Laczenia.Wlasne(z.s("m")!!, z.arr("l").map { it.asString }, z.d("u") == 1.0), on) } }
     fun JsonObject.tak(k: String): Boolean? = get(k)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean
     fun JsonObject.tekst(k: String): String? = s(k)
     fun JsonObject.obiekt(k: String): JsonObject? = get(k)?.takeIf { it.isJsonObject }?.asJsonObject

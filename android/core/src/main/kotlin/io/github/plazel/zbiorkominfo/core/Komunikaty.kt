@@ -3,7 +3,8 @@ package io.github.plazel.zbiorkominfo.core
 import com.google.gson.JsonObject
 
 /** Komunikat przewoźnika. info – aktualność, nie zmiana w ruchu; box – ramka nad listą linii. */
-class Alert(val title: String, val text: String, val url: String, val lines: List<String>, val from: Long?, val to: Long?, val info: Boolean, val rail: Boolean = false, val box: Boolean = false, val id: String? = null, /** kolejność w liście (Berlin: najpierw duże zmiany) */ val prio: Int = 0) {
+class Alert(val title: String, val text: String, val url: String, val lines: List<String>, val from: Long?, val to: Long?, val info: Boolean, val rail: Boolean = false, val box: Boolean = false, val id: String? = null, /** kolejność w liście (Berlin: najpierw duże zmiany) */ val prio: Int = 0,
+    /** treść przewoźnika bez tłumaczenia – z niej odczytywane są objazdy ([Objazdy]) */ val title0: String = title, val text0: String = text, /** oznaczone przez przewoźnika jako aktualność */ val info0: Boolean = false, /** Berlin: rodzaj zmiany, odcinek „A ↔ B” i stacja */ val rodzaj: String? = null, val odcinek: String? = null, val stacja: String? = null) {
     /** klucz przeczytanej aktualności – ten sam co na stronie */ val newsKey: String get() = id ?: (title + "|" + text.take(80))
     val key: String get() = title + "|" + text.length
 }
@@ -37,7 +38,7 @@ class Alerts(val feeds: Feeds, val city: String) {
         return j.arr("alerts").map { it.asJsonObject }.filter { a -> val s = isoMs(a.s("start")); val e = isoMs(a.s("end")); (s == null || s <= now + (if (grp == "ber") 0 else 3 * 86400000L)) && (e == null || e >= now) }.map { alert(it, page) }.sortedBy { it.prio } }
 
     private fun alert(o: JsonObject, page: String?): Alert { val t = o.s("title") ?: ""; val u = o.s("url")?.ifEmpty { null } ?: page ?: ""; val l = o.arr("lines").map { it.asString }
-        return Alert(if (grp == "ber") Bvg.title(t, o.s("station") ?: "", l) else t, (o.s("text") ?: "").let { if (grp == "ber") Bvg.text(it) else it }, u, l, isoMs(o.s("start")), isoMs(o.s("end")), if (grp == "ber") false else o["info"]?.takeIf { it.isJsonPrimitive }?.asBoolean == true || info(t, u, l, false), id = o.s("id")?.takeIf { grp == "tri" }, prio = if (grp != "ber") 0 else if (Regex("Haltestelle verlegt", RegexOption.IGNORE_CASE).containsMatchIn(t)) 2 else if (BIG.containsMatchIn(t) || l.any { it.matches(Regex("U\\d.*")) || it in tram }) 0 else 1) }
+        return Alert(if (grp == "ber") Bvg.title(t, o.s("station") ?: "", l) else t, (o.s("text") ?: "").let { if (grp == "ber") Bvg.text(it) else it }, u, l, isoMs(o.s("start")), isoMs(o.s("end")), if (grp == "ber") false else o["info"]?.takeIf { it.isJsonPrimitive }?.asBoolean == true || info(t, u, l, false), id = o.s("id")?.takeIf { grp == "tri" }, prio = if (grp != "ber") 0 else if (Regex("Haltestelle verlegt", RegexOption.IGNORE_CASE).containsMatchIn(t)) 2 else if (BIG.containsMatchIn(t) || l.any { it.matches(Regex("U\\d.*")) || it in tram }) 0 else 1, title0 = t, text0 = o.s("text") ?: "", info0 = o["info"]?.takeIf { it.isJsonPrimitive }?.asBoolean == true, rodzaj = o.s("kind"), odcinek = o.s("stretch"), stacja = o.s("station")) }
 
     /** ogłoszenia administratora strony; dopóki nic nie zapisał – uwaga o rozkładach Krynicy */
     private fun announcements(now: Long): List<Alert> { val cs = if (grp == "tri") listOf("gda", "sop", "gdy", "all") else listOf(grp); val j = feeds.json(Feeds.PROXY + "konto/konfig", 600000)?.takeIf { it.isJsonObject }?.asJsonObject

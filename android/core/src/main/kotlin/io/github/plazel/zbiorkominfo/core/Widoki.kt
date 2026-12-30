@@ -8,7 +8,7 @@ class DayColumn(val col: Column, val title: String, val dates: String, val xnote
 }
 class NoteRow(val key: String, val text: String)
 class NoRun(val text: String, val next: Day?)
-class TripMark(val pi: Int, val t0: Int)
+class TripMark(val pi: Int, val t0: Int, /** numer linii w łączeniu */ val li: Int = -1)
 
 /** Wiersz trasy przy rozkładzie przystanku. */
 class RouteRow(val si: Int, val name: String, val pole: String, val rail: Boolean, val mins: String, val current: Boolean, val end: Boolean, val variant: Boolean, val onRequest: Boolean, val enabled: Boolean)
@@ -17,6 +17,10 @@ class StopTimetable(
     val line: Line, val di: Int, val si: Int, val head: String, val stop: Stop, val route: List<RouteRow>, val columns: List<DayColumn>, val notes: List<NoteRow>, val twNotes: List<Pair<Int, String>>,
     val plainNotes: List<String>, val noRun: NoRun?, val span: Span?, val fan: List<FanGroup>?, val fanSel: FanGroup?,
 )
+
+/** Wspólny przystanek łączenia; [przerwa] – przed nim trasy się rozjeżdżają i łączą ponownie. */
+class WspolnyWiersz(val nazwa: String, val min: String, val zadanie: Boolean, val przerwa: Boolean)
+class WspolnyRozklad(val p: Polaczone, val ki: Int, val i: Int, val nazwa: String, val cel: String, val trasa: List<WspolnyWiersz>, val dni: List<DayColumn>, val uwagi: List<NoteRow>, val zadanie: Boolean, val brak: NoRun?, val span: Span?)
 
 /** Wiersz listy przystanków na stronie linii. */
 class LineRow(val si: Int, val name: String, val pole: String, val rail: Boolean, val end: Boolean, val variant: Boolean, val onRequest: Boolean, val enabled: Boolean, val breakAfter: String?)
@@ -80,13 +84,11 @@ class Views(val tt: Timetable) {
     }
 
     /** „Linia nie kursuje w dniach …” z datą najbliższego kursu */
-    fun noRun(l: Line, d: Dir, si: Int, week: Int): NoRun? {
-        val p = cal.span(l.dirs, week) ?: return null; val from = maxOf(p.monday, p.a); val end = ix.weeks.last().to
-        var nx: Day? = null
-        for (x in from..end) { if (x <= p.monday + 6 || x > p.b) continue; if (tt.depsTw(d, si, d.planOn(x)).isNotEmpty()) { nx = x; break } }
-        val act = cal.columns(l.dirs, week).any { !it.fromNext && tt.plan(d, it).size > 0 }; val to = minOf(p.monday + 6, p.b)
-        val t = if (act) "Brak odjazdów w tym kierunku w te dni." else if (from == to) "Linia nie kursuje w dniu ${from.dmy}." else "Linia nie kursuje w dniach ${from.dm} – ${to.dmy}."
-        return NoRun(t, nx)
+    fun noRun(l: Line, d: Dir, si: Int, week: Int): NoRun? = brakKursow(l.dirs, week, cal.columns(l.dirs, week).any { !it.fromNext && tt.plan(d, it).size > 0 }, "Linia nie kursuje") { tt.depsTw(d, si, d.planOn(it)).isNotEmpty() }
+    private fun brakKursow(ds: List<Dir>, week: Int, act: Boolean, kto: String, jezdzi: (Day) -> Boolean): NoRun? {
+        val p = cal.span(ds, week) ?: return null; val from = maxOf(p.monday, p.a); val end = ix.weeks.last().to
+        val nx = (from..end).firstOrNull { x -> x > p.monday + 6 && x <= p.b && jezdzi(x) }; val to = minOf(p.monday + 6, p.b)
+        return NoRun(if (act) "Brak odjazdów w tym kierunku w te dni." else if (from == to) "$kto w dniu ${from.dmy}." else "$kto w dniach ${from.dm} – ${to.dmy}.", nx)
     }
 
     /** metro w Warszawie: kursy co określony czas (poza pierwszą i ostatnią godziną) */
@@ -137,35 +139,62 @@ class Views(val tt: Timetable) {
             val t = tt.note(d, x); if (t.isEmpty() || t == quiet) return ""
             return noteKey.getOrPut(t) { val i = dl.indexOf(t); (letters.getOrNull(if (i >= 0) i else dl.size + noteKey.keys.count { it !in dl }) ?: '*').toString() }
         }
-        val cols = ArrayList(cols0); val deps = HashMap<Column, List<Dep>>(); cols.forEach { deps[it] = tt.depsTw(d, si, tt.plan(d, it)) }
-        fun sig(a: List<Dep>) = a.map { Triple(it.t, tt.note(d, it), it.tw) }
-        var shared = false; var noHol = false
-        val ss = cols.filter { it.t == 's' }; val hh = cols.filter { it.t == 'h' }
-        if (ss.size == 1 && hh.size == 1 && deps.getValue(ss[0]).isNotEmpty() && sig(deps.getValue(ss[0])) == sig(deps.getValue(hh[0]))) {
-            val a = ss[0]; val b = hh[0]; val n = Column(a.t, a.special, a.ids, (a.dates + b.dates).sorted().toMutableList()).also { it.until = a.until; it.est = a.est; it.estFrom = a.estFrom; it.fromNext = a.fromNext }
-            deps[n] = deps.getValue(a); cols[cols.indexOf(a)] = n; cols.remove(b); shared = true
-            val hol = (0 until 45).map { cal.today + it }.takeWhile { it <= ix.weeks.last().to }.filter { Holidays.isHoliday(it, cal.city) }
-            noHol = hol.isNotEmpty() && hol.all { x -> d.planOn(x).size == 0 && l0.dirs.isNotEmpty() && specialDay(d, x) }
-        }
-        if (cols.any { deps.getValue(it).isNotEmpty() }) cols.removeAll { deps.getValue(it).isEmpty() && !it.special }
-        val hu = hourUnion(cols.map { deps.getValue(it) }); val all = hu.real.map { it % 24 }.toSet().size == 24; val today = cal.today; val nowMin = cal.now().minuteOfDay(); var marked = false
-        val daycols = cols.map { c ->
-            val x = deps.getValue(c); val isToday = today in c.dates
-            val dt = if (c.special || c.until == null && cols.none { it !== c && it.t == c.t && deps.getValue(it).isNotEmpty() }) "" else dmList(c.dates)
-            val title = dayTitle(c, shared, noHol)
-            if (x.isEmpty()) return@map DayColumn(c, title, dt, null, emptyList(), emptyMsg(c, listOfNotNull(route?.op ?: l.op), l.dirs.any { tt.plan(it, c).size > 0 }), isToday)
-            val fq0 = freqHours(route, x); val fq = if (all) fq0.mapKeys { it.key % 24 } else fq0
-            val by = x.groupBy { if (all) it.t / 60 % 24 else it.t / 60 }.mapValues { (_, v) -> if (all) v.sortedBy { it.t % 60 } else v }
-            val lo = by.keys.min(); val hi = by.keys.max(); val nx = if (isToday) x.firstOrNull { it.t >= nowMin && !it.ar } else null
-            val hr = (if (all) (0..23).toList() else hu.hs).map { h -> HourRow(h, by[h].orEmpty().map { e -> Cell(e.t % 60, letter(e), tm[e.tw]?.first ?: 0, e).also { if (e === nx && !marked) { it.next = true; marked = true } } }, fq[h]?.let { "co ok. $it min" }).also { it.gap = h in lo..hi && h !in by } }
-            DayColumn(c, title, dt, if (c.special) (if (c.dates.size > 1) "W te dni" else "W ten dzień") + " dla linii obowiązuje specjalny rozkład jazdy" else null, hr, null, isToday)
-        }
+        val fq = { x: List<Dep> -> freqHours(route, x) }
+        val daycols = tabela(listOf(d), cols0, { tt.depsTw(d, si, tt.plan(d, it)) }, { Triple(it.t, tt.note(d, it), it.tw) }, ::letter, { tm[it.tw]?.first ?: 0 }, fq) { c -> emptyMsg(c, listOfNotNull(route?.op ?: l.op), l.dirs.any { tt.plan(it, c).size > 0 }) }
         val none = daycols.isNotEmpty() && daycols.all { it.empty != null } && daycols.none { "opublikowany" in it.empty!! }
         val nr = if (none || daycols.any { it.col.fromNext }) noRun(l, d, si, week) else null
         val used = noteKey.entries.sortedBy { it.value }.map { NoteRow(it.value, it.key) }
         val twn = LinkedHashMap<String, Int>(); tm.values.forEach { (n, t) -> twn[t] = n }
         val plain = listOf(tt.twAll(d, si, allD), tt.splitNote(d)).filter { it.isNotEmpty() }
         return StopTimetable(l, di, si, head, tt.stop(d, si), rows, if (none) emptyList() else daycols, used, twn.map { it.value to it.key }, plain, nr, cal.span(listOf(l).flatMap { it.dirs }, week), fan, fa?.first?.let { x -> fan?.firstOrNull { it.name == x.name } })
+    }
+
+    /** Kolumny dni z wierszami godzin: soboty takie jak niedziele razem, dni bez kursów pominięte, litery uwag po kolei. */
+    private fun tabela(ds: List<Dir>, cols0: List<Column>, odj: (Column) -> List<Dep>, znak: (Dep) -> Any, letter: (Dep) -> String, tlo: (Dep) -> Int, czest: (List<Dep>) -> Map<Int, String>, pusto: (Column) -> String): List<DayColumn> {
+        val cols = ArrayList(cols0); val deps = HashMap<Column, List<Dep>>(); cols.forEach { deps[it] = odj(it) }
+        fun sig(a: List<Dep>) = a.map(znak)
+        var shared = false; var noHol = false
+        val ss = cols.filter { it.t == 's' }; val hh = cols.filter { it.t == 'h' }
+        if (ss.size == 1 && hh.size == 1 && deps.getValue(ss[0]).isNotEmpty() && sig(deps.getValue(ss[0])) == sig(deps.getValue(hh[0]))) {
+            val a = ss[0]; val b = hh[0]; val n = Column(a.t, a.special, a.ids, (a.dates + b.dates).sorted().toMutableList()).also { it.until = a.until; it.est = a.est; it.estFrom = a.estFrom; it.fromNext = a.fromNext }
+            deps[n] = deps.getValue(a); cols[cols.indexOf(a)] = n; cols.remove(b); shared = true
+            val hol = (0 until 45).map { cal.today + it }.takeWhile { it <= ix.weeks.last().to }.filter { Holidays.isHoliday(it, cal.city) }
+            noHol = hol.isNotEmpty() && hol.all { x -> ds.all { d -> d.planOn(x).size == 0 && specialDay(d, x) } }
+        }
+        if (cols.any { deps.getValue(it).isNotEmpty() }) cols.removeAll { deps.getValue(it).isEmpty() && !it.special }
+        val hu = hourUnion(cols.map { deps.getValue(it) }); val all = hu.real.map { it % 24 }.toSet().size == 24; val today = cal.today; val nowMin = cal.now().minuteOfDay(); var marked = false
+        return cols.map { c ->
+            val x = deps.getValue(c); val isToday = today in c.dates
+            val dt = if (c.special || c.until == null && cols.none { it !== c && it.t == c.t && deps.getValue(it).isNotEmpty() }) "" else dmList(c.dates)
+            val title = dayTitle(c, shared, noHol)
+            if (x.isEmpty()) return@map DayColumn(c, title, dt, null, emptyList(), pusto(c), isToday)
+            val fq0 = czest(x); val fq = if (all) fq0.mapKeys { it.key % 24 } else fq0
+            val by = x.groupBy { if (all) it.t / 60 % 24 else it.t / 60 }.mapValues { (_, v) -> if (all) v.sortedBy { it.t % 60 } else v }
+            val lo = by.keys.min(); val hi = by.keys.max(); val nx = if (isToday) x.firstOrNull { it.t >= nowMin && !it.ar } else null
+            val hr = (if (all) (0..23).toList() else hu.hs).map { h -> HourRow(h, by[h].orEmpty().map { e -> Cell(e.t % 60, letter(e), tlo(e), e).also { if (e === nx && !marked) { it.next = true; marked = true } } }, fq[h]?.let { "co ok. $it min" }).also { it.gap = h in lo..hi && h !in by } }
+            DayColumn(c, title, dt, if (c.special) (if (c.dates.size > 1) "W te dni" else "W ten dzień") + " dla linii obowiązuje specjalny rozkład jazdy" else null, hr, null, isToday)
+        }
+    }
+
+    // ---- łączenie linii (renderComboStop na stronie)
+    fun naZadanie(p: Polaczone, k: WspolnyKierunek, n: String) = k.linie.any { m -> val d = p.ls[m.li].dirs[m.di]; d.stops.indices.any { d.stops[it].onRequest && tt.name(d, it) == n } }
+    /** odjazdy jednej linii łączenia: każdy kurs raz; na pętli liczy się przejazd prowadzący dalej wspólnym odcinkiem */
+    private fun odjazdy(d: Dir, m: Czlonek, n: String, plan: Plan): List<Dep> { val by = LinkedHashMap<Long, Pair<Dep, Int>>(); val pref = m.at?.get(n)
+        d.stops.indices.forEach { si -> if (tt.name(d, si) == n) tt.departures(d, si, plan).forEach { x -> val k = x.pi.toLong() shl 32 or x.t0.toLong(); val o = by[k]; if (o == null || si == pref && o.second != pref) by[k] = x to si } }
+        return by.values.map { it.first.also { x -> x.li = m.li } }.sortedBy { it.t } }
+
+    fun wspolny(p: Polaczone, ki: Int, i: Int, week: Int): WspolnyRozklad {
+        val k = p.kierunki[ki]; val n = k.przystanki[i]; val ds = p.ls.flatMap { it.dirs }
+        // minuty wzdłuż trasy podstawowej pierwszej linii
+        val m0 = k.linie[0]; val d0 = p.ls[m0.li].dirs[m0.di]; val off = tt.mainOffsets(d0, d0.stops.indices.firstOrNull { tt.name(d0, it) == n } ?: -1); val by = HashMap<String, Int>(); d0.stops.indices.forEach { s -> off[s]?.let { by.putIfAbsent(tt.name(d0, s), it) } }; val o0 = by[n]
+        val trasa = k.przystanki.mapIndexed { j, x -> val o = by[x]; WspolnyWiersz(x, if (j >= i && o != null && o0 != null && o >= o0) "${o - o0}" else "", naZadanie(p, k, x), k.przerwy[j]) }
+        val klucze = LinkedHashMap<String, String>(); fun kto(x: Dep) = k.linie.first { it.li == x.li }.let { p.ls[it.li].dirs[it.di] }
+        fun litera(x: Dep): String { val u = tt.note(kto(x), x); if (u.isEmpty()) return ""; return klucze.getOrPut(p.rs[x.li].n + ": " + u) { (letters.getOrNull(klucze.size) ?: '*').toString() } }
+        val odj = { x: Day -> k.linie.flatMap { m -> val d = p.ls[m.li].dirs[m.di]; odjazdy(d, m, n, d.planOn(x)) }.sortedBy { it.t } }
+        val dni = tabela(ds, cal.columns(ds, week), { odj(it.first) }, { Triple(it.t, p.rs[it.li].n, tt.note(kto(it), it)) }, ::litera, { 0 }, { emptyMap() }) { c -> emptyMsg(c, p.rs.map { it.op }, false).replace("Linia nie kursuje", "Linie nie kursują") }
+        // komunikat tylko, gdy każda z połączonych linii jeździ wyłącznie w dni robocze
+        val brak = if (dni.any { it.col.fromNext } && p.ls.all { l -> cal.columns(l.dirs, week).any { it.fromNext } }) brakKursow(ds, week, false, "Linie nie kursują") { odj(it).isNotEmpty() } else null
+        return WspolnyRozklad(p, ki, i, n, k.przystanki.last(), trasa, dni, klucze.map { NoteRow(it.value, it.key) }, naZadanie(p, k, n), brak, cal.span(ds, week))
     }
 
     /** dzień, w którym linia ma w danych rozkład inny niż zwykły dla tego rodzaju dnia */

@@ -32,7 +32,8 @@ class WygladMk(val o: JsonObject = JsonObject()) { val motyw = o.tekst("th") ?: 
 
 /**
  * mKomputer – komputer pokładowy kierowcy: wybrany kurs, miejsce na trasie (GPS albo dotknięcie), zapowiedzi, zmiany trasy i meldunki dla administratora.
- * Jeden na całą aplikację: kurs trwa także przy otwartej innej sekcji, a po wyjściu z aplikacji zatrzymuje się i po powrocie szuka miejsca od nowa (w tle nic nie działa).
+ * Jeden na całą aplikację: kurs trwa także przy otwartej innej sekcji, w innej aplikacji i przy zgaszonym ekranie ([KomputerWTle], powiadomienie z przebiegiem kursu) –
+ * od wybrania kursu do jego zakończenia. Gdy usługa nie działa, poza ekranem się zatrzymuje i po powrocie szuka miejsca od nowa. Mikrofon poza ekranem zawsze się wyłącza.
  */
 class Komputer(private val s: Stan) {
     var m: Miasto? = null; private set
@@ -65,23 +66,25 @@ class Komputer(private val s: Stan) {
     /** kierunek na tablicy – przy zmianie samego krańca jest nim nowy kraniec */ fun cel(x: Bieg) = zmiana?.takeIf { it.k == 2 }?.kraniec ?: x.head
     val zmienione: Boolean get() = zmiana != null
 
-    fun zacznij(m: Miasto, run: Run, br: String?) { mik(false); this.m = m; zmiana = null; b = Bieg.z(run, m.tt, br); dzien = m.clock.today(); recznie = 0; gps.odNowa(); fix = null; zapisz(); petla(); if (glos) mowa.przygotuj(jezyk()) { ok -> if (b == null) return@przygotuj; if (!ok) { bezGlosu = jezyk(); return@przygotuj }; mow() }; melduj() }
+    fun zacznij(m: Miasto, run: Run, br: String?) { mik(false); this.m = m; zmiana = null; b = Bieg.z(run, m.tt, br); dzien = m.clock.today(); recznie = 0; gps.odNowa(); fix = null; zapisz(); petla(); KomputerWTle.sprawdz(s); if (glos) mowa.przygotuj(jezyk()) { ok -> if (b == null) return@przygotuj; if (!ok) { bezGlosu = jezyk(); return@przygotuj }; mow() }; melduj() }
     /** koniec kursu i wybór następnego na tej samej linii albo brygadzie */ fun zmienKurs() { stop(); melduj(0) }
     fun wymelduj() { stop(); wpis = ""; linia = null; brygada = null; melduj(0) }
     fun koniec(meldunek: Boolean = true) { if (b == null && linia == null) return; if (meldunek) wymelduj() else { stop(); wpis = ""; linia = null; brygada = null } }
-    private fun stop() { praca?.cancel(); sluchacz?.cancel(); sluchacz = null; mik(false); mowa.zwolnij(); b = null; zmiana = null; fix = null; pelny = false; panel = null; zapisz() }
+    private fun stop() { praca?.cancel(); sluchacz?.cancel(); sluchacz = null; mik(false); mowa.zwolnij(); b = null; zmiana = null; fix = null; pelny = false; panel = null; zapisz(); KomputerWTle.sprawdz(s) }
+    /** kurs dawno się skończył, a nikt go nie zakończył – poza ekranem już go nie prowadzić */ val zapomniany: Boolean get() = b.let { x -> x == null || (m ?: return true).clock.nowM() > x.t(x.last) + 90 }
 
     /** po otwarciu sekcji: kurs sprzed zamknięcia aplikacji, jeśli jeszcze trwa */
     suspend fun wroc(m: Miasto) { if (b != null || sprawdzone === m) return; sprawdzone = m; val o = json(s.prefs.getString("mkRun", null))?.takeIf { it.tekst("c") == m.kod } ?: return
         val x = withContext(Dispatchers.IO) { runCatching { val d = o["dz"].asInt - m.clock.today(); if (d != 0) o.addProperty("t0", o["t0"].asInt + d * 1440); Bieg.z(o, m.bo) }.getOrNull() } ?: return; if (b != null || m.clock.nowM() > x.t(x.last) + 90) return
-        this.m = m; b = x; linia = x.r; dzien = m.clock.today(); gps.odNowa(); petla(); json(s.prefs.getString("mkRc", null))?.let { runCatching { zmienTrase(ZmianaTrasy.z(it), true) } }; if (glos) sprawdzGlos(); melduj() }
+        this.m = m; b = x; linia = x.r; dzien = m.clock.today(); gps.odNowa(); petla(); KomputerWTle.sprawdz(s); json(s.prefs.getString("mkRc", null))?.let { runCatching { zmienTrase(ZmianaTrasy.z(it), true) } }; if (glos) sprawdzGlos(); melduj() }
     private fun zapisz() { val x = b; val k = m; s.prefs.edit().putString("mkRun", if (x == null || k == null) null else Bieg.json(x, k.kod).apply { addProperty("dz", dzien) }.toString()).putString("mkRc", zmiana?.json()?.toString()).apply() }
 
     // ---- miejsce na trasie
     fun dotknij(q: Int) { val x = b ?: return; recznie = chwila(); val n = x.dotkniety(q); if (n !== x) na(n) else mow() }
-    private fun na(n: Bieg) { b = n; zapisz(); mow(); melduj() }
-    private fun petla() { praca?.cancel(); var ukryte = 0L; praca = s.zakres.launch { while (b != null) { val k = m ?: break; val ms = chwila(); val d = dzien - k.clock.today(); if (d != 0) { dzien -= d; b = b?.przesun(d); zapisz() }
-        if (!s.widac.value) { if (ukryte == 0L) { ukryte = ms; sluchacz?.cancel(); sluchacz = null; mik(false) } } else { if (ukryte > 0) { if (ms - ukryte > 60000) gps.odNowa(); ukryte = 0 }; sluchaj(); if (zmiana != null && ms - ostKomunikat >= 120000) komunikatTrasy(); if (ms - ostMeld >= 30000) melduj() }
+    private fun na(n: Bieg) { b = n; zapisz(); mow(); melduj(); KomputerWTle.odswiez(s) }
+    private fun petla() { praca?.cancel(); var ukryte = 0L; var pokazane = 0L; praca = s.zakres.launch { while (b != null) { val k = m ?: break; val ms = chwila(); val d = dzien - k.clock.today(); if (d != 0) { dzien -= d; b = b?.przesun(d); zapisz() }
+        if (!s.widac.value) { mik(false); if (KomputerWTle.dziala && zapomniany) KomputerWTle.sprawdz(s) }; if (KomputerWTle.dziala && ms - pokazane >= 15000) { pokazane = ms; KomputerWTle.odswiez(s) }
+        if (!s.widac.value && !KomputerWTle.dziala) { if (ukryte == 0L) { ukryte = ms; sluchacz?.cancel(); sluchacz = null } } else { if (ukryte > 0) { if (ms - ukryte > 60000) gps.odNowa(); ukryte = 0 }; sluchaj(); if (zmiana != null && ms - ostKomunikat >= 120000) komunikatTrasy(); if (ms - ostMeld >= 30000) melduj() }
         delay(1000) } } }
     private fun sluchaj() { if (sluchacz?.isActive == true || !maZgode(s.app)) return; sluchacz = s.zakres.launch { polozenia(s.app, 1000, 0f).collect { p -> val ms = chwila(); if (ms - p.kiedy > 20000) return@collect; fix = if (p.kier == null) Polozenie(p.lat, p.lon, p.dokl, p.kiedy, fix?.kier) else p; val x = b ?: return@collect; gps.krok(x, p.lat, p.lon, p.dokl, ms - recznie < 20000)?.let { na(x.na(it)) } } } }
 

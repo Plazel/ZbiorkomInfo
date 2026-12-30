@@ -97,7 +97,7 @@ class Konta(private val s: Stan, val srv: SerwerKont = SerwerKont(BuildConfig.KO
             if (t == null) { blad = when (r.st) { 401 -> if (login != null) "Nieprawidłowy login lub hasło." else "Nieprawidłowy kod."; 429 -> "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."; else -> SIEC }; return false }
             val (q, d) = io { srv.konto(t) to srv.dane(t) }; val k = q.o?.takeIf { q.ok }?.let { Konto(it) } ?: run { blad = SIEC; return false }
             if (k.zawieszone) { io { srv.wyloguj(t) }; blad = ZAWIESZONE; return false }
-            ses = t; p.edit().putString("sesja", sejf.zamknij(t)).putString("konto", k.o.toString()).apply(); zaczep(k, KontoDane(srv, t, d.o?.takeIf { d.ok })); przeniesUlubione(k); zapamietaj(); ustawieniaZKonta(); okno = false; ost = System.currentTimeMillis(); zapiszWkrotce(0); poczta(); s.sekcjeZmienione(); if (s.kierowca) s.nav.odNowa(); return true
+            ses = t; p.edit().putString("sesja", sejf.zamknij(t)).putString("konto", k.o.toString()).apply(); zaczep(k, KontoDane(srv, t, d.o?.takeIf { d.ok })); przeniesUlubione(k); zapamietaj(); ustawieniaZKonta(); przeniesLaczenia(k); okno = false; ost = System.currentTimeMillis(); zapiszWkrotce(0); poczta(); s.sekcjeZmienione(); if (s.kierowca) s.nav.odNowa(); return true
         } finally { trwa = false } }
 
     fun wyloguj(powod: String? = null) { val t = ses; val mk = s.komputer.b != null; s.komputer.koniec(false); if (t != null && powod == null) s.zakres.launch { io { if (mk) srv.status(t, Meldunek.koniec()); srv.wyloguj(t) } }; zapis?.cancel(); ses = null; kd = null; konto = null; dane = null; wiadomosci = emptyList(); rola = Rola.UZYTKOWNIK; blad = powod; okno = powod != null; s.sekcjeZmienione()
@@ -107,6 +107,10 @@ class Konta(private val s: Stan, val srv: SerwerKont = SerwerKont(BuildConfig.KO
     private fun przeniesUlubione(k: Konto) { val d = kd ?: return; if (!d.gotowe) return; val byly = p.getStringSet("przeniesione_${k.id}", emptySet())!!; val nowe = byly.toMutableSet(); val z = ArrayList<JsonObject>(); val l = s.lokalne; val hub = l["hub"]?.takeIf { it.isJsonObject }?.asJsonObject ?: return
         hub.keySet().forEach { m -> DaneKonta.rozklady(l, m).forEach { if (nowe.add("r|$m|${it.id}|${it.di}|${it.si}")) z.add(DaneKonta.zmiana(m, it, true)) }; DaneKonta.przystanki(l, m).forEach { if (nowe.add("p|$m|${it.n}|${it.town}")) z.add(DaneKonta.zmiana(m, it, true)) } }
         if (z.isNotEmpty()) { d.zmien(*z.toTypedArray()); p.edit().putStringSet("przeniesione_${k.id}", nowe).apply() } }
+
+    /** własne łączenia linii dodane przed zalogowaniem – tak samo jak ulubione */
+    private fun przeniesLaczenia(k: Konto) { val d = kd?.takeIf { it.gotowe } ?: return; val byly = p.getStringSet("przeniesione_${k.id}", emptySet())!!; val nowe = byly.toMutableSet(); val z = DaneKonta.laczenia(s.lokalne["st"]?.takeIf { it.isJsonObject }?.asJsonObject?.get("ztm.custom")?.takeIf { it.isJsonArray }?.asJsonArray).filter { nowe.add("c|${it.c}|${it.l.sorted().joinToString("+")}") }.map { DaneKonta.zmiana(k, rola, it, true) }
+        if (z.isNotEmpty()) { d.zmien(*z.toTypedArray()); zapamietaj(); p.edit().putStringSet("przeniesione_${k.id}", nowe).apply() } }
 
     fun zmien(vararg z: JsonObject) { val d = kd ?: return; d.zmien(*z); zapamietaj(); zapiszWkrotce() }
     private fun zapiszWkrotce(ms: Long = 800) { val d = kd ?: return; zapis?.cancel(); zapis = s.zakres.launch { delay(ms); if (io { d.zapisz() } && kd === d) zapamietaj() } }

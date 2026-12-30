@@ -2908,7 +2908,7 @@ function dropSameSH(days,deps,sig){const S=days.filter(k=>k[0]==='s'),H=days.fil
   const i=days.indexOf(h);if(i>=0)days.splice(i,1);delete deps[h];Object.defineProperty(deps,'_sh',{value:true,configurable:true});
   /* (linia „w soboty i niedziele oprócz świąt”: we wszystkie najbliższe święta nie jeździ – nagłówek bez „i święta”) */
   try{const W=IDX.weeks||[],D=(deps._ds||[]),X=[];for(let d=new Date(),i=0;i<45;i++,d.setDate(d.getDate()+1)){const ds=ymd(d);if(!W.length||ds>W[W.length-1].to)break;if(isHoliday(ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6)))X.push(ds)}
-    if(D.length&&X.length&&X.every(ds=>D.every(d=>(d._dt||{})['x'+ds]===ds&&!planAt(d,ds,'h').length)))Object.defineProperty(deps,'_nh',{value:true,configurable:true})}catch(e){}}
+    if(D.length&&X.length&&X.every(ds=>D.some(d=>(d._dt||{})['x'+ds]===ds)&&D.every(d=>!planAt(d,ds,'h').length)))Object.defineProperty(deps,'_nh',{value:true,configurable:true})}catch(e){}}
 const dayLbl=(k,deps)=>{const g=grpOf(k,deps);if(k[0]==='x')return g.dates.length>1?dmList(g.dates):fmtX(k.slice(1));return k[0]==='s'&&deps&&deps._sh?(deps._nh?'Soboty i niedziele':'Soboty, niedziele i święta'):DAYNAMES[k[0]]};
 const dayIsToday=(k,deps,ds)=>grpOf(k,deps).dates.includes(ds);
 /* opisy kolumn (daty, ramka) dla odjazdów z przystanku; o kolumnach decyduje rozkład całej trasy pokazywanego kierunku (wkCols), nie odjazdy z jednego przystanku */
@@ -3154,7 +3154,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798623103;
+const APP_BUILD=1798623293;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3972,7 +3972,7 @@ async function renderStop(id,di,si){
       const lt=letterFor(x);const tm=TM[x.tw];return `<span data-k="${lt}${tm?' tw'+tm[0]:''}" data-tr="${x.pi},${x.t0}" class="${tm?'tw tw'+tm[0]:''}${x.ar?' ar':''}${nx}">${String(x.t%60).padStart(2,'0')}${lt?'<sup>'+lt+'</sup>':''}</span>`}).join('')}</div></td></tr>`).join('');
     return `<div class="col${isX(day)?' xcol':''}" data-day="${day}"${dayIsToday(day,DEPS,now.ds)?' data-td="1"':''}><h3>${dayHd(day,DEPS)}${isX(day)?`<small class="xnote">${grpOf(day,DEPS).dates.length>1?'W te dni':'W ten dzień'} dla linii obowiązuje specjalny rozkład jazdy</small>`:''}</h3>${dayUn(day,DEPS)}<table><tbody>${rows}</tbody></table></div>`;
   }).join('');
-  const notes=[...used].sort().map(l=>{const tx=Object.keys(noteKey).find(k=>noteKey[k]===l);return `<p class="click" data-note="${l}" title="Pokaż kursy"><b class="k">${l}</b>${esc(tx)}</p>`}).join('');
+  const notes=Object.keys(noteKey).map(tx=>[noteKey[tx],tx]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([l,tx])=>{return `<p class="click" data-note="${l}" title="Pokaż kursy"><b class="k">${l}</b>${esc(tx)}</p>`}).join('');
   const cols2=/class="col( xcol)?">/.test(cols)?cols.replace(/<div class="col ecol( xcol)?">.*?<\/div><\/div>/g,''):cols;
   // (najdłuższy wiersz godziny w każdej kolumnie dnia na całym kierunku – liczba odjazdów i liter; szerokość kolumn tabeli ta sama
   //  na każdym przystanku linii, nie zależy od tego, na którym przystanku akurat wypadł najdłuższy wiersz)
@@ -4216,7 +4216,7 @@ async function renderComboStop(key,ci,i){
   const memb=C.rs.filter((r,k)=>cd.members.some(m=>m.li===k));
   const picks=memb.map(r=>{const el=chip(r,'small click lp',true);el.dataset.note='L'+r.n;el.setAttribute('role','button');el.tabIndex=0;
     el.title='Pokaż kursy linii '+r.n+' w kierunku '+C.Ls[C.rs.indexOf(r)].dirs[cd.members.find(m=>C.rs[m.li]===r).di].head;return el.outerHTML}).join('');
-  const notes=used.map(l=>{const tx=Object.keys(noteKey).find(k=>noteKey[k]===l);return `<p class="click" data-note="${l}" title="Pokaż kursy"><b class="k">${l}</b>${esc(tx)}</p>`}).join('');
+  const notes=Object.keys(noteKey).map(tx=>{const l=noteKey[tx];return `<p class="click" data-note="${l}" title="Pokaż kursy"><b class="k">${l}</b>${esc(tx)}</p>`}).join('');
   const cols2=/class="col( xcol)?">/.test(cols)?cols.replace(/<div class="col ecol( xcol)?">.*?<\/div><\/div>/g,''):cols;
   requestAnimationFrame(()=>eqRows());
   /* (komunikat „Linie nie kursują…” tylko, gdy KAŻDA z połączonych linii kursuje wyłącznie w dni robocze – każda sprawdzana osobno; wymaganie 26.12.2026) */
@@ -4270,7 +4270,7 @@ function lineSheet(r,L,di,si,both){const CH=chgAt(L.dirs[di],si),DP=both||CH?dep
   ps.forEach((i,j)=>{const x=d.stops[i],S=IDX.stops[x[0]];
     if(list.length&&list[list.length-1].n===S[0]&&j!==js)return;
     list.push({n:S[0],p:(both||S[5]==='rail'?twNum(d,i):stopNum(S)).replace(/<[^>]*>/g,'').trim(),cur:j===js,before:j<js,req:!!x[2],m:j>=js&&po?po[j]-po[js]:''})});
-  const notes=[...used].sort().map(l=>[l,Object.keys(noteKey).find(k=>noteKey[k]===l)]);
+  const notes=Object.keys(noteKey).map(tx=>[noteKey[tx],tx]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
   twNotes(TM).forEach(([t,n])=>notes.push(['',t,n]));const tA=both?twAll(d,si,allD):'';if(tA)notes.push(['',tA]);
   return {rs:[r],head:TB?sName(d.stops[TB.p[TB.p.length-1]][0]):d.head,name:st[0],num:(both||st[5]==='rail'?twNum(d,si):stopNum(st)).replace(/<[^>]*>/g,'').trim(),list,cols,notes,req:!!d.stops[si][2],ops:[r.op]};
 }
@@ -4291,7 +4291,7 @@ function comboSheet(C,ci,i){
     cols[day]=deps.sort((a,b)=>a.t-b.t)});
   colInfo(cols,C.Ls);dropSameSH(Object.keys(cols),cols,a=>a.map(x=>x.t+':'+x.ln+':'+x.lt).join(','));
   const rs=C.rs.filter((r,k)=>cd.members.some(m=>m.li===k));
-  return {rs,head:cd.common[cd.common.length-1],name,num:'',list,cols,notes:used.map(l=>[l,Object.keys(noteKey).find(k=>noteKey[k]===l)]),req,ops:rs.map(r=>r.op),combo:true};
+  return {rs,head:cd.common[cd.common.length-1],name,num:'',list,cols,notes:Object.keys(noteKey).map(tx=>[noteKey[tx],tx]),req,ops:rs.map(r=>r.op),combo:true};
 }
 function sheetHTML(S){
   if(S.noNotes)for(const k in S.cols)S.cols[k]=S.cols[k].filter(x=>!x.ar);   /* (bez uwag nie ma też kolorów – przyjazdy na stacji przesiadki wyglądałyby jak odjazdy) */

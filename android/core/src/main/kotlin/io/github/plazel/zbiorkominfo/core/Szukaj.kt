@@ -37,20 +37,24 @@ class Search(val bo: Boards) {
     companion object {
         private val POLE = Regex("^(.*\\D)\\s+(\\d{1,3}[a-zA-Z]?)$"); private val SEP = Regex("[\\s\\-–/.,]+")
         fun areasOf(city: String, lines: List<Route>): Set<String> { val a = lines.flatMap { it.cities }.toHashSet(); if ("gda" in a || "gdy" in a || "sop" in a) a.add("oth"); if ("km" in a) a.add("kmx"); if ("krk" in a) a.add("krkx"); if ("prg" in a) a.add("prgx"); return a }
-        /** miasto według położenia z data/miasta.json: kod i odległość do najbliższego przystanku */
-        fun cityAt(b: ByteArray, la: Double, lo: Double): Pair<String, Double>? {
-            val r = JsonReader(b.inputStream().reader()); var q = 200.0; var c: String? = null; var bd = 1e9; val tri = HashMap<String, Double>(); val cz = Math.cos(la * Math.PI / 180) * 111320
-            r.beginObject()
+        /** odległość do najbliższego przystanku każdego miasta z data/miasta.json (bez kolei; siatka co ok. 350 m) */
+        private fun miasta(b: ByteArray, la: Double, lo: Double): Map<String, Double> { val o = HashMap<String, Double>(); val cz = Math.cos(la * Math.PI / 180) * 111320; var q = 200.0
+            val r = JsonReader(b.inputStream().reader()); r.beginObject()
             while (r.hasNext()) when (r.nextName()) {
                 "q" -> q = r.nextDouble()
                 "c" -> { r.beginObject()
-                    while (r.hasNext()) { val k = r.nextName().let { if (it == "kmx") "km" else it }; if (k != "oth" && k !in Cities.names) { r.skipValue(); continue }; r.beginObject()
-                        while (r.hasNext()) { val y = r.nextName().toDouble() / q; var x = 0; r.nextString().split(' ').forEach { x += it.toInt(); val d = Math.hypot((x / q - lo) * cz, (y - la) * 110540); if (d < bd) { bd = d; c = k }; if (k in StopSel.TRI3 && d < (tri[k] ?: 1e9)) tri[k] = d } }
-                        r.endObject() }
+                    while (r.hasNext()) { val k = r.nextName().let { if (it == "kmx") "km" else it }; if (k != "oth" && k !in Cities.names) { r.skipValue(); continue }; var bd = o[k] ?: 1e12; r.beginObject()
+                        while (r.hasNext()) { val y = r.nextName().toDouble() / q; var x = 0; r.nextString().split(' ').forEach { x += it.toInt(); bd = minOf(bd, Math.hypot((x / q - lo) * cz, (y - la) * 110540)) } }
+                        r.endObject(); o[k] = bd }
                     r.endObject() }
                 else -> r.skipValue()
             }
-            return c?.let { (if (it == "oth") tri.minByOrNull { x -> x.value }?.key ?: "gda" else it) to bd }
-        }
+            return o }
+        /** miasto według położenia: kod i odległość do najbliższego przystanku */
+        fun cityAt(b: ByteArray, la: Double, lo: Double): Pair<String, Double>? = najblizsze(miasta(b, la, lo))
+        /** okolice Trójmiasta – najbliższe z trzech miast */
+        private fun najblizsze(o: Map<String, Double>) = o.minByOrNull { it.value }?.let { (k, d) -> (if (k == "oth") StopSel.TRI3.minByOrNull { o[it] ?: 1e12 } ?: "gda" else k) to d }
+        /** inne miasto, w którym jest telefon – gdy przystanki wybranego miasta [city] nie są równie blisko; null – telefon jest w wybranym mieście albo daleko od każdego */
+        fun otherCity(b: ByteArray, la: Double, lo: Double, city: String): String? { val o = miasta(b, la, lo); val (c, d) = najblizsze(o) ?: return null; val own = (if (city == "all") StopSel.TRI3 + "oth" else if (city in StopSel.TRI3) listOf(city, "oth") else listOf(city)).minOf { o[it] ?: 1e12 }; return c.takeIf { d < 3000 && c != city && own > d + 350 } }
     }
 }

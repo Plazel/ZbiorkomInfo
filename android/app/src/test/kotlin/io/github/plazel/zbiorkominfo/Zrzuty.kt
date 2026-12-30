@@ -81,10 +81,31 @@ class Zrzuty {
             "przypomnij" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY); czekaj(1500); s.przypomnij = m.bo.around(st, m.clock.nowM() + 25, m.clock.nowM() + 600).first() to null }
             "msipwybor" -> { s.jazda.koniec(); s.msipPrzystanek = st; s.nav.wybierz(Sekcja.MSIP); czekaj(2500) }
             "msip", "msipkoniec", "msipcel" -> { val t = m.clock.nowM(); val x = m.bo.around(st, t - 1, t + 600).first { it.r.id == r.id && it.run != null }.run!!; val i = if (e == "msipkoniec") x.off.size - 3 else x.off.size / 2; s.msip(m, m.bo.around(st, t - 200, t + 200).filter { it.r.id == r.id && it.run != null }.map { it.run!! }.distinctBy { it.key }.minBy { Math.abs(it.t0 + it.off[minOf(i, it.off.size - 2)] - t) }); czekaj(3500); if (e == "msipcel") s.jazda.wysiadam(s.jazda.hd + 2); czekaj(1500) }
+            "powjazda" -> { val t = m.clock.nowM(); val x = m.bo.around(st, t - 1, t + 600).first { it.r.id == r.id && it.run != null }.run!!; val i = x.off.size / 2; s.msip(m, m.bo.around(st, t - 200, t + 200).filter { it.r.id == r.id && it.run != null }.map { it.run!! }.distinctBy { it.key }.minBy { Math.abs(it.t0 + it.off[minOf(i, it.off.size - 2)] - t) }); czekaj(2500); listOf("jasne" to 0x10, "ciemne" to 0x20).forEach { (n, noc) -> powiadomienieNaObraz(Powiadomienia.jazda(app, s), app, noc, File(kat, "pow_$n.png")) }; s.jazda.k?.let { s.jazda.wysiadam(it.last) } ; czekaj(300); powiadomienieNaObraz(Powiadomienia.jazda(app, s), app, 0x10, File(kat, "pow_cel.png")) }
+            "przesuw" -> { s.nav.wybierz(Sekcja.HOME); s.okolica(m, pn); czekaj(1500); s.nav.wybierz(Sekcja.ROZKLADY); repeat(3) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeByFrame() }; org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(96); c.onAllNodes(androidx.compose.ui.test.isRoot())[0].captureRoboImage(File(kat, "przesuw1.png").path) }
+            "wiecej0" -> s.wiecej = true
+            "m32" -> s.nav.idz(Ekran.Rozklad(m.poNumerze("M32")!!.id, 0, m.z.line(m.poNumerze("M32")!!).dirs[0].pats[0][2]))
+            "laczenia" -> { s.nav.wybierz(Sekcja.ROZKLADY); czekaj(4000); przewinDo(c, hasText("Opcje łączeń"), ::czekaj); c.onAllNodes(hasScrollToIndexAction())[0].performTouchInput { swipeUp() } }
+            "laczenie" -> s.nav.idz(Ekran.Lacznie(p("razem", "3,8").split(',').map { m.poNumerze(it)!!.id }))
+            "rozkladlaczenia", "kurslaczenia" -> { s.nav.idz(Ekran.RozkladLacznie(p("razem", "3,8").split(',').map { m.poNumerze(it)!!.id }, 0, 3)); if (e == "kurslaczenia") { czekaj(1500); c.onAllNodes(hasClickActionLabel("Wyróżnij kursy linii", true))[0].performClick(); c.onAllNodes(hasContentDescription("15:", substring = true))[1].performClick() } }
+            "opcjelaczen" -> { s.laczenie(m.laczenia.nowe(listOf("6", "12")), true); s.laczenie(m.laczenia.nowe(listOf("2", "6")), true); s.nav.idz(Ekran.OpcjeLaczen) }
+            "szukane" -> { listOf(Ostatnie.Wpis(r.id), Ostatnie.Wpis(null, pn), Ostatnie.Wpis(null, "Brama Wyżynna", "01")).forEach { s.ostatnie.dodaj(kod, it) }; s.szukanie.otworz() }
+            "szukajrazem" -> { s.szukanie.otworz(); s.szukanie.q = androidx.compose.ui.text.input.TextFieldValue("3+8") }
             "szukaj" -> { s.szukanie.otworz(); s.szukanie.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
         }; zdj(e); s.szukanie.zamknij(); s.wiecej = false; s.konta.okno = false; s.przypomnij = null; s.aktualizator.s = Aktualizator.S.Nic; if (e == "ustpasek") s.ustawUklad(UkladPaska.DOMYSLNY); if (e == "haslo") s.konta.wyloguj() }
     }
 }
+
+/** własna treść powiadomienia (zwinięta i rozwinięta) narysowana na tle w kolorze panelu powiadomień */
+fun powiadomienieNaObraz(n: android.app.Notification, c: android.content.Context, noc: Int, f: File) { val cf = android.content.res.Configuration(c.resources.configuration).apply { uiMode = noc }; val cx = android.view.ContextThemeWrapper(c.createConfigurationContext(cf), if (noc == 0x20) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light); val g = c.resources.displayMetrics.density; val w = (300 * g).toInt()
+    @Suppress("DEPRECATION") val v = listOf(n.contentView, n.bigContentView).map { it.apply(cx, android.widget.FrameLayout(cx)).apply { measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED)); layout(0, 0, measuredWidth, measuredHeight) } }; val o = (16 * g).toInt()
+    val b = android.graphics.Bitmap.createBitmap(w + 2 * o, v.sumOf { it.height } + 3 * o, android.graphics.Bitmap.Config.ARGB_8888); val k = android.graphics.Canvas(b); k.drawColor(if (noc == 0x20) 0xFF2B2F36.toInt() else 0xFFC2C7CE.toInt()); var y = o; v.forEach { k.save(); k.translate(o.toFloat(), y.toFloat()); it.draw(k); k.restore(); y += it.height + o; println("  ok powiadomienie: wysokość ${(it.height / g).toInt()} dp") }; f.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+
+/** przewija pierwszą listę po jednym elemencie, aż widać [co] – performScrollToNode przy ręcznie sterowanym zegarze nigdy się nie kończy */
+fun przewinDo(c: androidx.compose.ui.test.junit4.ComposeTestRule, co: androidx.compose.ui.test.SemanticsMatcher, czekaj: (Long) -> Unit) { for (i in 0..400) { if (c.onAllNodes(co).fetchSemanticsNodes().isNotEmpty()) return; if (runCatching { c.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(i) }.isFailure) break; czekaj(30) }; error("nie ma na liście: ${co.description}") }
+
+/** element z podanym opisem dotknięcia („dotyk(\"…\")” ustawia go zamiast nazwy) */
+fun hasClickActionLabel(t: String, poczatek: Boolean = false) = SemanticsMatcher("dotknięcie: $t") { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnClick) { null }?.label?.let { if (poczatek) it.startsWith(t) else it == t } == true }
 
 /** konta tylko z lokalnego serwera (node t/android/konta.mjs), nigdy z prawdziwego */
 val SERWER_KONT = System.getProperty("zi.konta") ?: "http://127.0.0.1:8771/"

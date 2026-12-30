@@ -49,6 +49,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -71,7 +74,7 @@ class Glowna : ComponentActivity() {
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); otworz(i) }
     /** wejście z powiadomienia */
     private fun otworz(i: Intent?) { val co = i?.getStringExtra("co") ?: return; i.removeExtra("co"); val s = stan; val m = i.getStringExtra("m"); if (m != null && m != s.kod) s.wybierz(m)
-        when (co) { "msip" -> if (s.jazda.k != null) { s.nav.okno = null; if (s.nav.sekcja != Sekcja.MSIP) s.nav.wybierz(Sekcja.MSIP) }; "przystanek" -> s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(StopSel(i.getStringExtra("s") ?: return, m ?: return, town = i.getStringExtra("c")?.ifEmpty { null }))); "linia" -> s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(i.getStringExtra("l") ?: return)) } }
+        when (co) { "msip" -> if (s.jazda.k != null) { s.nav.okno = null; if (s.nav.sekcja != Sekcja.MSIP) s.nav.wybierz(Sekcja.MSIP) }; "mkomputer" -> if (s.jest(Sekcja.MKOMPUTER)) { s.nav.okno = null; if (s.nav.sekcja != Sekcja.MKOMPUTER) s.nav.wybierz(Sekcja.MKOMPUTER) }; "przystanek" -> s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(StopSel(i.getStringExtra("s") ?: return, m ?: return, town = i.getStringExtra("c")?.ifEmpty { null }))); "linia" -> s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(i.getStringExtra("l") ?: return)) } }
     override fun onStart() { super.onStart(); stan.widac.value = true }
     override fun onStop() { stan.widac.value = false; super.onStop() }
     override fun onResume() { super.onResume(); stan.aktualizator.poZgodzie(); stan.aktualizator.poOknie(); stan.powrot() }
@@ -92,23 +95,29 @@ fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; 
         // gest cofania odsuwa ekran razem z palcem (tylko przesunięcie warstwy – bez liczenia układu)
         val srodek: @Composable (Modifier) -> Unit = { m -> Box(m.graphicsLayer { val c = cofa.value; if (c > 0 && !(nav.okno == null && nav.sekcja == Sekcja.MAPA)) { translationX = c * 40.dp.toPx(); alpha = 1f - c * .35f } }) { Sekcje(s, szeroki) } }; val pasek = s.kod != null && nav.okno !is Ekran.Ustawienia && !(s.widacMk && s.komputer.pelny)
         if (szeroki) Row(Modifier.fillMaxSize()) { if (pasek) PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding((if (ime) WindowInsets.navigationBars.union(WindowInsets.ime) else WindowInsets.navigationBars).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
-        else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else if (!pasek) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier)); if (!ime && pasek) PasekSekcji(s, false) }; OknoSzukania(s, szeroki) }
-    s.przypomnij?.let { (b, t) -> s.miasto?.let { m -> OknoPrzypomnienia(s, m, b, t) { s.przypomnij = null } } }; if (s.wiecej) OknoWiecej(s); OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) OknoAktualizacji(s); CoCzas(60000, s) { s.konta.odswiez() }
+        else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else if (!pasek) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier)); if (!ime && pasek) PasekSekcji(s, false) }; if (!szeroki && pasek) OknoWiecej(s) else LaunchedEffect(Unit) { s.wiecej = false }; OknoSzukania(s, szeroki) }
+    s.przypomnij?.let { (b, t) -> s.miasto?.let { m -> OknoPrzypomnienia(s, m, b, t) { s.przypomnij = null } } }; OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) { OknoAktualizacji(s); if (s.aktualizator.s is Aktualizator.S.Nic) OknoInnegoMiasta(s) }; LaunchedEffect(s.miasto) { s.inneMiasto.sprawdz() }; CoCzas(60000, s) { s.konta.odswiez() }
 }
 
 @Composable
 private fun Sekcje(s: Stan, szeroki: Boolean) { val nav = s.nav; val holder = rememberSaveableStateHolder(); val e = nav.okno; val widMapa = e == null && nav.sekcja == Sekcja.MAPA && s.miasto != null && (nav.ekran == null || nav.ekran is Ekran.Kurs); val brzegi = Modifier.windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
     // mapa po pierwszym otwarciu zostaje w pamięci (zatrzymana i nierysowana, gdy jej nie widać) – powrót do niej jest natychmiastowy
-    var byla by remember(s.kod) { mutableStateOf(false) }; if (widMapa) byla = true; var jeszcze by remember { mutableStateOf(false) }; LaunchedEffect(widMapa) { if (!widMapa) kotlinx.coroutines.delay(220); jeszcze = widMapa }
+    var byla by remember(s.kod) { mutableStateOf(false) }; if (widMapa) byla = true; var jeszcze by remember { mutableStateOf(false) }; LaunchedEffect(widMapa) { if (!widMapa) kotlinx.coroutines.delay(PRZESUW + 60L); jeszcze = widMapa }
     if (byla) key(s.kod) { CompositionLocalProvider(LocalLifecycleOwner provides rememberLifecycleOwner(maxLifecycle = if (widMapa) Lifecycle.State.RESUMED else Lifecycle.State.CREATED)) { Box(Modifier.fillMaxSize().layout { m, c -> val p = m.measure(c); layout(p.width, p.height) { if (widMapa || jeszcze) p.place(0, 0) } }) { Mapa(s, widMapa) } } }
     val klucz = if (widMapa) "mapa" else if (e != null) (if (szeroki && e is Ekran.Ustawienia) "okno-ustawienia" else "okno-$e") else "${nav.sekcja}-${nav.stos.size}-${nav.ekran}-${s.kod}"
-    AnimatedContent(klucz, transitionSpec = { val r = nav.ruch; if (r == 0 || targetState == "mapa" || initialState == "mapa") fadeIn(tween(140)) togetherWith fadeOut(tween(80)) else (fadeIn(tween(170)) + slideInHorizontally(tween(210, easing = FastOutSlowInEasing)) { it / 9 * r }) togetherWith (fadeOut(tween(90)) + slideOutHorizontally(tween(210)) { -it / 14 * r }) }, label = "ekran") { k ->
-        if (k != "mapa") Box(Modifier.fillMaxSize().background(Zi.k.bg).then(brzegi)) { holder.SaveableStateProvider(k) { if (k == klucz) Tresc(s, e, nav.sekcja, nav.ekran) else Spacer(Modifier.fillMaxSize()) } } else Spacer(Modifier.fillMaxSize()) } }
+    val widok = Widok(klucz, e, nav.sekcja, nav.ekran, s.kod); val kol = s.uklad.tylko(s::jest).let { it.pasek + it.wiecej }
+    AnimatedContent(widok, contentKey = { it.klucz }, transitionSpec = { val r = nav.ruch; val a = initialState; val b = targetState
+        // sekcja wybrana na pasku: oba ekrany przesuwają się w bok; mapa leży pod spodem i jest tylko odsłaniana albo przykrywana
+        if (nav.zPaska && !szeroki && a.sekcja != b.sekcja && a.okno == null && b.okno == null) { val w = if (kol.indexOf(b.sekcja) > kol.indexOf(a.sekcja)) 1 else -1; val t = tween<IntOffset>(PRZESUW, easing = FastOutSlowInEasing); (if (b.klucz == "mapa") EnterTransition.None else slideInHorizontally(t) { it * w }) togetherWith (if (a.klucz == "mapa") ExitTransition.None else slideOutHorizontally(t) { -it * w }) }
+        else if (r == 0 || b.klucz == "mapa" || a.klucz == "mapa") fadeIn(tween(140)) togetherWith fadeOut(tween(80)) else (fadeIn(tween(170)) + slideInHorizontally(tween(210, easing = FastOutSlowInEasing)) { it / 9 * r }) togetherWith (fadeOut(tween(90)) + slideOutHorizontally(tween(210)) { -it / 14 * r }) }, label = "ekran") { w ->
+        if (w.klucz != "mapa") Box(Modifier.fillMaxSize().background(Zi.k.bg).then(brzegi)) { holder.SaveableStateProvider(w.klucz) { if (w.kod == s.kod) Tresc(s, w.okno, w.sekcja, w.ekran) else Spacer(Modifier.fillMaxSize()) } } else Spacer(Modifier.fillMaxSize()) } }
+/** to, co jest na ekranie – ekran odchodzący rysuje się do końca przejścia */
+private class Widok(val klucz: String, val okno: Ekran?, val sekcja: Sekcja, val ekran: Ekran?, val kod: String?) { override fun equals(other: Any?) = other is Widok && other.klucz == klucz && other.ekran == ekran && other.okno == okno; override fun hashCode() = klucz.hashCode() }
 
 @Composable
 private fun Tresc(s: Stan, okno: Ekran?, sek: Sekcja, e: Ekran?) {
     if (okno == Ekran.Miasta || s.kod == null) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno is Ekran.Ustawienia) { Ustawienia(s, okno.dzial); return }
     val m = s.miasto; if (m == null) { if (s.brak) { val ponow = { s.kod?.let { s.wczytaj(it) }; Unit }; PoPowrocieSieci(ponow); Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie", onClick = ponow) } } else Wczytywanie(); return }
-    when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Brygady -> BrygadyLinii(s, m, e); is Ekran.Kurs -> {}
+    when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Brygady -> BrygadyLinii(s, m, e); is Ekran.Lacznie -> StronaLaczenia(s, m, e); is Ekran.RozkladLacznie -> RozkladLaczenia(s, m, e); Ekran.OpcjeLaczen -> OpcjeLaczen(s, m); is Ekran.Kurs -> {}
         else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.MSIP -> MsipEkran(s, m); Sekcja.MKOMPUTER -> MkomputerEkran(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.TAKTY -> TaktyEkran(s, m); Sekcja.TABLICA -> TablicaKierunkowa(s); Sekcja.MAPA -> {} } }
 }

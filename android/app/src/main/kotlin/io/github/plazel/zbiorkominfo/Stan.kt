@@ -27,14 +27,18 @@ class Aplikacja : Application() {
         // wersja 1.0 odświeżała rozkłady w tle co 12 godzin – teraz nic nie działa, gdy aplikacja jest zamknięta
         if (stan.prefs.getInt("tlo", 0) < 1) { runCatching { androidx.work.WorkManager.getInstance(this).cancelUniqueWork("rozklady") }; stan.prefs.edit().putInt("tlo", 1).apply() } }
 }
-val Context.stan: Stan get() = (applicationContext as Aplikacja).stan
+val Context.stan: Stan get() = stanTestow ?: (applicationContext as Aplikacja).stan
+/** tylko testy: usługi i odbiorniki dostają ten stan (aplikacja w Robolectric jest zwykłą Application) */ var stanTestow: Stan? = null
 
 /** zegar rozkładów – w testach ekranów ustawiany na wybraną godzinę */ var ZEGAR: () -> Clock = { Clock() }
 
 /** Wszystko, co dotyczy wybranego miasta: dane i liczone z nich widoki. */
 class Miasto(val kod: String, val z: Source, val clock: Clock = ZEGAR()) {
     val obszar = areaOfCity(kod); val ix: Index = z.index(obszar); val bo = Boards(ix, z, clock, kod); val tt get() = bo.tt; val views = Views(bo.tt); val feeds = Feeds(z, clock); val live = Live(bo, feeds) { przebiegi(it) }
-    val pal = Palette(ix); val search = Search(bo); val planner by lazy { Planner(bo, z) }; val sekcje = Sections.of(ix, kod); val alerts = Alerts(feeds, kod)
+    val pal = Palette(ix); val search = Search(bo); val planner by lazy { Planner(bo, z) }; val laczenia by lazy { Laczenia(ix, kod) }; val laczenie by lazy { Laczenie(bo.tt, z) }; val sekcje = Sections.of(ix, kod); val alerts = Alerts(feeds, kod)
+    /** objazdy i odwołane kursy odczytane z komunikatów (BETA) */ val objazdy by lazy { Objazdy(z, bo) }; /** zbiór komunikatów miasta */ val komunikatyOd = if (kod in TRI_CITIES) "tri" else kod
+    private val punktyMapy by lazy { z.file(MapData.path(obszar))?.let { b -> runCatching { MapData.punkty(b) { id -> ix.byId[id]?.let { inCity(it, kod) } == true } }.getOrNull() } }
+    fun rysunekObjazdu(r: Route, l: Line, o: Objazd): RysunekObjazdu? { val g = mapa ?: return null; return RysunekObjazdu.z(g, punktyMapy ?: return null, ix, r, l, o) }
     /** przebiegi linii na mapie – tylko linie tego miasta */
     val mapa: MapData? get() = mapaL ?: synchronized(this) { mapaL ?: z.file(MapData.path(obszar))?.let { b -> runCatching { MapData.read(b) { id -> ix.byId[id]?.let { inCity(it, kod) } == true } }.getOrNull() }.also { mapaL = it } }; val mapaJest get() = mapaL != null
     @Volatile private var mapaL: MapData? = null
@@ -53,6 +57,9 @@ sealed interface Ekran {
     data class Rozklad(val id: String, val di: Int, val si: Int) : Ekran
     data class Przystanek(val st: StopSel) : Ekran
     /** rozkład brygad linii */ data class Brygady(val id: String) : Ekran
+    /** kilka linii razem: wspólne przystanki i wspólny rozkład */ data class Lacznie(val ids: List<String>) : Ekran
+    data class RozkladLacznie(val ids: List<String>, val ki: Int, val i: Int) : Ekran
+    /** dodawanie i usuwanie własnych łączeń */ data object OpcjeLaczen : Ekran
     /** kurs na mapie: przebieg pojazdu z listą przystanków */
     class Kurs(val run: Run?, val veh: Vehicle?, /** odjazd, z którego kurs otwarto (przypomnienie) */ val b: Board? = null, val town: String? = null, /** dzień i brygada kursu z rozkładu brygad */ val dzien: Int? = null, val brygada: String? = null) : Ekran
     /** ustawienia: lista działów albo wybrany dział */ data class Ustawienia(val dzial: Dzial? = null) : Ekran
@@ -72,6 +79,8 @@ class Nawigacja(private val start: () -> Sekcja) {
     var okno by mutableStateOf<Ekran?>(null)
     /** kierunek ostatniego przejścia: 1 – głębiej, -1 – cofnięcie, 0 – inna sekcja */
     var ruch = 0; private set
+    /** sekcja wybrana na pasku – ekrany przesuwają się w bok, w stronę wybranego przycisku */
+    var zPaska = false; private set
     val stos: SnapshotStateList<Ekran> get() = st.getValue(sekcja)
     val ekran: Ekran? get() = stos.lastOrNull()
     /** kurs otwarty na mapie – także, gdy mapy akurat nie widać */
@@ -81,17 +90,17 @@ class Nawigacja(private val start: () -> Sekcja) {
     val mozeWstecz: Boolean get() = okno != null || stos.isNotEmpty() || sekcja != start() || korzen[sekcja] != null
     private fun dodaj(e: Ekran, z: Sekcja?) { stos.add(e); skad.getValue(sekcja).add(z) }
     private fun czysc(s: Sekcja) { st.getValue(s).clear(); skad.getValue(s).clear(); korzen.remove(s) }
-    fun idz(e: Ekran) { ruch = 1; okno = null; if (stos.lastOrNull() != e) dodaj(e, null) }
-    fun zamien(e: Ekran) { ruch = 1; if (stos.isNotEmpty()) stos[stos.size - 1] = e else dodaj(e, null) }
+    fun idz(e: Ekran) { ruch = 1; zPaska = false; okno = null; if (stos.lastOrNull() != e) dodaj(e, null) }
+    fun zamien(e: Ekran) { ruch = 1; zPaska = false; if (stos.isNotEmpty()) stos[stos.size - 1] = e else dodaj(e, null) }
     /** przejście z treści do innej sekcji: cofnięcie wraca tam, skąd się przyszło */
-    fun idzW(s: Sekcja, e: Ekran?) { val z = sekcja.takeIf { it != s }; ruch = if (z == null) 1 else 0; okno = null; sekcja = s; if (e == null) { czysc(s); if (z != null) korzen[s] = z } else if (stos.lastOrNull() != e || z != null) dodaj(e, z) }
+    fun idzW(s: Sekcja, e: Ekran?) { val z = sekcja.takeIf { it != s }; ruch = if (z == null) 1 else 0; zPaska = false; okno = null; sekcja = s; if (e == null) { czysc(s); if (z != null) korzen[s] = z } else if (stos.lastOrNull() != e || z != null) dodaj(e, z) }
     /** dotknięcie sekcji na pasku: przejście, a w otwartej sekcji – powrót na jej początek */
-    fun wybierz(s: Sekcja) { ruch = 0; okno = null; if (s == sekcja) czysc(s) else sekcja = s }
-    fun wstecz(): Boolean { ruch = -1; if (okno != null) { okno = (okno as? Ekran.Ustawienia)?.takeIf { it.dzial != null }?.let { Ekran.Ustawienia() }; return true }
+    fun wybierz(s: Sekcja) { ruch = 0; zPaska = okno == null; okno = null; if (s == sekcja) czysc(s) else sekcja = s }
+    fun wstecz(): Boolean { ruch = -1; zPaska = false; if (okno != null) { okno = (okno as? Ekran.Ustawienia)?.takeIf { it.dzial != null }?.let { Ekran.Ustawienia() }; return true }
         if (stos.isNotEmpty()) { val s = sekcja; stos.removeAt(stos.size - 1); skad.getValue(s).let { it.removeAt(it.size - 1) }?.let { sekcja = it }; return true }
         korzen.remove(sekcja)?.let { sekcja = it; return true }; start().let { if (sekcja != it) { sekcja = it; return true } }; return false }
-    fun ustawienia(d: Dzial? = null, glebiej: Boolean = true) { ruch = if (glebiej) 1 else 0; okno = Ekran.Ustawienia(d) }
-    fun odNowa() { ruch = 0; Sekcja.entries.forEach { czysc(it) }; okno = null; sekcja = start() }
+    fun ustawienia(d: Dzial? = null, glebiej: Boolean = true) { ruch = if (glebiej) 1 else 0; zPaska = false; okno = Ekran.Ustawienia(d) }
+    fun odNowa() { ruch = 0; zPaska = false; Sekcja.entries.forEach { czysc(it) }; okno = null; sekcja = start() }
 }
 
 class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"), BuildConfig.DANE), val zakres: CoroutineScope = MainScope(), konta0: ((Stan) -> Konta)? = null) {
@@ -103,20 +112,19 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     /** pobieranie rozkładów miasta w tle: ile plików z ilu */
     var postep by mutableStateOf<Baza.Postep?>(null); private set
     var sprawdzono by mutableStateOf(prefs.getLong("sprawdzono", 0)); private set
-    var alerty by mutableStateOf<List<Alert>>(emptyList()); private set
+    var alerty by mutableStateOf<List<Alert>>(emptyList()); internal set
     var alertyBrak by mutableStateOf(true); private set
     /** numer odświeżenia – zmiana przerysowuje widoki po pobraniu nowych danych */
     var wersja by mutableIntStateOf(0)
     /** przystanek wybrany w wyszukiwarce dla tablicy odjazdów */
     var wybranyDoOdjazdow by mutableStateOf<StopSel?>(null); /** … i dla mSIP (null – najbliższy) */ var msipPrzystanek by mutableStateOf<StopSel?>(null)
-    /** miasta, na które użytkownik nie chciał się przełączyć */ var nieTo by mutableStateOf(emptySet<String>())
+    /** telefon w innym mieście niż wybrane: pytać, zmieniać zawsze albo nic nie robić */ var miastoAuto by Zapis("miastoAuto", InneMiasto.PYTAJ); val inneMiasto = InneMiasto(this)
     /** otwarte okno „Przypomnij o odjeździe”: odjazd i miejscowość przystanku */ var przypomnij by mutableStateOf<Pair<Board, String?>?>(null)
-    val okolica = Okolica(); /** otwarte okno „Więcej” */ var wiecej by mutableStateOf(false)
-    val szukanie = Szukanie(); val aktualizator = Aktualizator(app, zakres) { jazda.k == null }
-    /** szerokość przycisku dolnego paska w pikselach – taka sama w oknie „Więcej” */ var szerPrzycisku by mutableIntStateOf(0)
+    val okolica = Okolica(); /** otwarty panel „Więcej” */ var wiecej by mutableStateOf(false)
+    val szukanie = Szukanie(); val ostatnie = Ostatnie(prefs); val aktualizator = Aktualizator(app, zakres) { jazda.k == null }
 
     /** [klucz strony] – ustawienie wspólne z kontem */
-    var motyw by Zapis("motyw", "auto", "ztm.theme"); var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); private var brygadyZ by ZapisB("brygady")
+    var motyw by Zapis("motyw", "auto", "ztm.theme"); var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); /** objazdy z komunikatów (BETA) */ var objazdy by ZapisB("objazdy"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); private var brygadyZ by ZapisB("brygady")
     /** numer brygady obok numeru linii na mapie – tylko przy „Dla nerdów” */ var brygady: Boolean get() = nerdy && konta.konto != null && brygadyZ; set(x) { brygadyZ = x }
     /** Takty i Tablica Kierunkowa – jak na stronie tylko po zalogowaniu (wybór zostaje do następnego logowania) */ var nerdy by ZapisB("nerdy", "ztm.tools"); var tablicaAuto by ZapisB("tablicaAuto")
     var podklad by Zapis("podklad", "mapa"); var przeszle by ZapisB("przeszle")
@@ -162,6 +170,9 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     fun przelacz(p: StopSel) { zapisz(DaneKonta.zmiana(kod ?: return, UlubionyP(p.name, town = p.town), !lubi(p))) }
     val lubianeRozklady: List<Pair<Ulubiony, Route>> get() = miasto?.let { m -> DaneKonta.rozklady(dok, m.kod).mapNotNull { u -> m.ix.byId[u.id]?.let { u to it } } }.orEmpty()
     val lubianePrzystanki: List<StopSel> get() = miasto?.let { m -> DaneKonta.przystanki(dok, m.kod).filter { it.n in m.bo.stopNames }.map { StopSel(it.n, m.kod, town = it.town) } }.orEmpty()
+
+    /** własne łączenia linii – na koncie te same co na stronie */ val laczenia: List<Laczenia.Wlasne> get() = DaneKonta.laczenia((konta.konto?.let { DaneKonta.ustawienia(dok, it, konta.rola) } ?: dok["st"]?.takeIf { it.isJsonObject && konta.konto == null }?.asJsonObject)?.get("ztm.custom")?.takeIf { it.isJsonArray }?.asJsonArray)
+    fun laczenie(w: Laczenia.Wlasne, jest: Boolean) { zapisz(DaneKonta.zmiana(konta.konto, konta.rola, w, jest)) }
 
     /** identyfikatory ulubionych linii miasta – także, gdy rozkłady nie są wczytane (praca w tle) */ fun ulubioneLinie(m: String): Set<String> = DaneKonta.rozklady(dok, m).map { it.id }.toSet()
 
@@ -209,6 +220,6 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     fun utrudnienia() { val m = miasto ?: return; ap?.cancel(); ap = zakres.launch { while (true) { widac.first { it }; val l = withContext(Dispatchers.IO) { runCatching { m.alerts.load() }.getOrNull() }; if (l != null && miasto?.kod == m.kod) { alerty = l; alertyBrak = false}; delay(180000) } } }
 
     /** powrót do aplikacji: dane starsze niż godzina sprawdzane w tle */
-    fun powrot() { if (miasto != null && System.currentTimeMillis() - sprawdzono > 3600000L) zakres.launch { odswiez(reczne = false) }; aktualizator.sprawdzSamo() }
+    fun powrot() { if (miasto != null && System.currentTimeMillis() - sprawdzono > 3600000L) zakres.launch { odswiez(reczne = false) }; aktualizator.sprawdzSamo(); inneMiasto.sprawdz(); if (!KomputerWTle.dziala) KomputerWTle.sprawdz(this) }
     private companion object { val MOTYW = mapOf("auto" to "auto", "jasny" to "light", "ciemny" to "dark") }
 }

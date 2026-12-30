@@ -42,7 +42,7 @@ private fun SledzOkolice(q: Okolica, m: Miasto) { val c = LocalContext.current; 
 @Composable
 fun Home(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = "Home" }) { val c = LocalContext.current; val q = remember(m.kod) { s.okolica.apply { dla(m.kod) } }; var zgoda by remember { mutableStateOf(maZgode(c)) }; if (zgoda) SledzOkolice(q, m)
     val prosba = zgodaNaPolozenie { zgoda = it; q.blad = if (it) null else "Aplikacja nie ma dostępu do położenia" }; val st = (q.wybrany ?: q.l?.firstOrNull()?.first)?.let { x -> q.nr?.let { x.copy(poles = listOf(it)) } ?: x }; val al = Alerts.traffic(s.alerty); val sz = maxWidth; val wys = maxHeight; val ile = if (wys < 560.dp) 4 else if (wys < 700.dp) 5 else if (wys < 1000.dp) 6 else 10; val ulub = s.lubianeRozklady.isNotEmpty() || s.lubianePrzystanki.isNotEmpty()
-    val gora = @Composable { q.inne?.takeIf { it !in s.nieTo }?.let { InneMiasto(s, it) }; PasekUtrudnien(s, m, al) }
+    val gora = @Composable { PasekUtrudnien(s, m, al) }
     val brak: @Composable () -> Unit = { val bl = q.blad
         if (zgoda && bl == null && q.l == null) Column(Modifier.fillMaxWidth().padding(vertical = 56.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { Kolko(46.dp); T("Trwa wyszukiwanie najbliższego przystanku", w = FontWeight.Medium) }
         else Pusto(if (q.l != null) "Brak przystanków w pobliżu" else bl ?: "Odjazdy z najbliższego przystanku", ikona = if (q.l != null || bl != null) "uwaga" else "namierz") { if (q.l == null) PrzyciskT(if (zgoda) "Spróbuj ponownie" else "Włącz położenie") { if (zgoda && !wlaczoneGps(c)) runCatching { c.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } else { if (zgoda) { zgoda = false }; prosba() } } } }

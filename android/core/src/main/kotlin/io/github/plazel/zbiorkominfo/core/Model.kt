@@ -127,7 +127,9 @@ object Reader_ {
             }
         }
         nightTrams(routes)
-        return Index(gen, weeks, opEnd, dtEnd, stops, routes, cities, order)
+        // (kolejność jak na stronie: identyfikatory będące liczbami rosnąco, dopiero po nich pozostałe w kolejności pliku)
+        val (li, po) = order.partition { x -> x.length in 1..9 && x.all { it in '0'..'9' } && (x == "0" || x[0] != '0') }
+        return Index(gen, weeks, opEnd, dtEnd, stops, routes, cities, li.sortedBy { it.toInt() } + po)
     }
 
     private fun route(j: JsonReader): Route? {
