@@ -113,7 +113,7 @@ class Obrazki(private val c: android.content.Context, private val d: Float) {
         val m = p.fontMetrics; q.drawText(n, x, x - (m.ascent + m.descent) / 2, p); return b }
     /** numer brygady obok koła (z prawej albo z lewej); środek obrazka = środek pojazdu */
     fun brygada(n: String, kolor: Int, prawo: Boolean): Bitmap { val p = Paint(Paint.ANTI_ALIAS_FLAG); p.typeface = waski; p.textSize = 12f * d; val tw = p.measureText(n); val h = 17 * d; val w = 10.5f * d + tw + 6.5f * d; val b = Bitmap.createBitmap((2 * w).toInt() + 4, h.toInt() + 2, Bitmap.Config.ARGB_8888); val q = Canvas(b); val x = b.width / 2f; val r = if (prawo) RectF(x, 1f, x + w, h + 1) else RectF(x - w, 1f, x, h + 1)
-        p.color = kolor; q.drawRect(r, p); r.inset(1.3f * d, 1.3f * d); p.color = 0xFFFFFFFF.toInt(); q.drawRect(r, p); p.color = 0xFF1F2A37.toInt(); p.textAlign = Paint.Align.CENTER; val m = p.fontMetrics; q.drawText(n, if (prawo) x + w - 3.9f * d - tw / 2 else x - w + 3.9f * d + tw / 2, b.height / 2f - (m.ascent + m.descent) / 2, p); return b }
+        p.color = kolor; q.drawRoundRect(r, 4 * d, 4 * d, p); r.inset(1.3f * d, 1.3f * d); p.color = 0xFFFFFFFF.toInt(); q.drawRoundRect(r, 2.7f * d, 2.7f * d, p); p.color = 0xFF1F2A37.toInt(); p.textAlign = Paint.Align.CENTER; val m = p.fontMetrics; q.drawText(n, if (prawo) x + w - 3.9f * d - tw / 2 else x - w + 3.9f * d + tw / 2, b.height / 2f - (m.ascent + m.descent) / 2, p); return b }
     fun strzalka(kolor: Int): Bitmap { val s = (44 * d).toInt(); val b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888); val q = Canvas(b); val p = Paint(Paint.ANTI_ALIAS_FLAG); val x = s / 2f; fun t(o: Float, k: Int) { p.color = k; val a = android.graphics.Path(); a.moveTo(x, (1.2f - o) * d + o * d); a.lineTo(x + (7f + o) * d, (11f + o) * d); a.lineTo(x - (7f + o) * d, (11f + o) * d); a.close(); q.drawPath(a, p) }; t(1.4f, 0xFFFFFFFF.toInt()); p.color = kolor; val a = android.graphics.Path(); a.moveTo(x, 3.2f * d); a.lineTo(x + 5.6f * d, 11f * d); a.lineTo(x - 5.6f * d, 11f * d); a.close(); q.drawPath(a, p); return b }
 }
 
@@ -177,7 +177,7 @@ fun WidokMapy(modifier: Modifier, start: CameraPosition?, gotowa: (MapaZi?) -> U
         AndroidView({ view }, modifier) } }
 fun stylMapy(c: android.content.Context, dark: Boolean) = c.assets.open(if (dark) "mapa_ciemna.json" else "mapa_jasna.json").bufferedReader().use { it.readText() }.replace("https://tiles.openfreemap.org", BuildConfig.KAFELKI)
 var BEZ_MAPY = false
-/** przeciąganie po mapie należy do mapy – bez tego ruch w bok wysuwałby szufladę */
+/** przeciąganie po mapie należy do mapy – bez tego ruch w bok przejąłby ekran (Powloka) */
 @android.annotation.SuppressLint("ClickableViewAccessibility")
 private fun MapView.przesuwanie() = setOnTouchListener { v, e -> if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) v.parent?.requestDisallowInterceptTouchEvent(true); false }
 
@@ -185,7 +185,7 @@ private fun MapView.przesuwanie() = setOnTouchListener { v, e -> if (e.actionMas
 @Composable
 fun BoxScope.ZrodlaMapy(dol: androidx.compose.ui.unit.Dp, dodatek: String? = null) { var open by remember { mutableStateOf(false) }; val k = Zi.k; val uri = androidx.compose.ui.platform.LocalUriHandler.current
     Column(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = dol + 10.dp), Arrangement.spacedBy(6.dp), Alignment.End) {
-        if (open) Column(Modifier.widthIn(max = 280.dp).background(k.bg).ramka(k.line).padding(12.dp, 10.dp), Arrangement.spacedBy(6.dp)) { if (dodatek != null) T(dodatek, size = 13.sp); T("Podkład: OpenFreeMap © OpenMapTiles, dane © autorzy OpenStreetMap", Modifier.dotyk { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } }, 13.sp) }
+        if (open) Column(Modifier.widthIn(max = 280.dp).rog().background(k.bg).ramka(k.line).padding(12.dp, 10.dp), Arrangement.spacedBy(6.dp)) { if (dodatek != null) T(dodatek, size = 13.sp); T("Podkład: OpenFreeMap © OpenMapTiles, dane © autorzy OpenStreetMap", Modifier.dotyk { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } }, 13.sp) }
         Box(Modifier.size(30.dp).background(k.bg.copy(alpha = .72f)).semantics { contentDescription = "Źródła danych" }.dotyk { open = !open }, Alignment.Center) { Ikona("info", 18.dp, k.muted) } } }
 
 private fun kolorOp(d: Int?): Int = (when { d == null -> 0xFF8A9099; d > 1200 -> 0xFF111111; d > 600 -> 0xFF9B1C1C; d > 300 -> 0xFFEF4444; d > -60 -> 0xFF2E9E44; else -> 0xFF4FC3F7 }).toInt()
@@ -209,7 +209,7 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { if (s.bra
         // przyciski
         val zak = rememberCoroutineScope(); val zgoda = zgodaNaPolozenie { if (it) z?.let { q -> zak.launch { q.doMnie(c, with(dn) { panelH.roundToPx() }) } } }
         if (z != null) LaunchedEffect(z) { if (maZgode(c)) z.moje(c) }
-        if (kurs == null) Column(Modifier.align(Alignment.TopEnd).padding(top = gora).padding(10.dp).background(k.bg).ramka(k.line)) {
+        if (kurs == null) Column(Modifier.align(Alignment.TopEnd).padding(top = gora).padding(10.dp).rog().background(k.bg).ramka(k.line)) {
             if (m.live.vehiclesAny) Przycisk("bus", "Pojazdy", on = s.pojazdy) { s.pojazdy = !s.pojazdy }
             Przycisk("calosc", "Pokaż całość") { z?.let { q -> val p = if (sm.linie.isNotEmpty() && ge != null) sm.linie.flatMap { id -> ge!!.lines[id]?.shapes.orEmpty().flatMap { g -> List(g.size) { LatLng(g.lat(it), g.lon(it)) } } } else m.zasieg; q.pokaz(p, with(dn) { panelH.roundToPx() }, gora = with(dn) { gora.roundToPx() }) } }
             Przycisk("namierz", "Moje położenie", on = false) { zgoda() } }

@@ -15,7 +15,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Szuflada (gest, uchwyt, cofanie) i droga cofania między sekcjami. Serwer jak w Zrzuty.kt; -Pzrzuty musi być podane (inaczej test nic nie robi). */
+/** Wyszukiwarka (okrągła lupa na pasku), gesty i droga cofania między sekcjami. Serwer jak w Zrzuty.kt; -Pzrzuty musi być podane (inaczej test nic nie robi). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TestPowloki {
@@ -23,18 +23,22 @@ class TestPowloki {
 
     @Test fun gestyICofanie() {
         System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers("w390dp-h844dp-xhdpi"); BEZ_MAPY = true; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
-        val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", "gda").commit(); val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); val sz = s.szuflada
+        val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", "gda").commit(); val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); val sz = s.szukanie
         c.setContent { Styl(false) { Powloka(s) } }; c.mainClock.autoAdvance = false
         fun czekaj(ms: Long = 700) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(20) } }
         fun wstecz() { c.activity.runOnUiThread { c.activity.onBackPressedDispatcher.onBackPressed() }; czekaj() }
         val t0 = System.currentTimeMillis(); while (s.miasto == null && System.currentTimeMillis() - t0 < 30000) czekaj(100); val m = s.miasto!!; czekaj()
         fun ruch(x0: Float, x1: Float, y: Float = .3f) { c.onRoot().performTouchInput { swipe(Offset(width * x0, height * y), Offset(width * x1, height * y), 180) }; czekaj() }
-        ruch(.3f, .9f); assertTrue("ruch w prawo wysuwa szufladę", sz.otwarta); assertEquals(1f, sz.x.value, .01f)
-        ruch(.7f, .1f, .7f); assertTrue("ruch w lewo ją chowa", !sz.otwarta); assertEquals(0f, sz.x.value, .01f)
-        c.onRoot().performTouchInput { swipe(Offset(width * .5f, height * .7f), Offset(width * .5f, height * .3f), 180) }; czekaj(); assertTrue("przewijanie listy jej nie rusza", !sz.otwarta && sz.x.value == 0f)
-        c.onNodeWithContentDescriptionOrClick("Otwórz wyszukiwarkę"); czekaj(); assertTrue("uchwyt", sz.otwarta); wstecz(); assertTrue("cofnięcie chowa", !sz.otwarta)
-        sz.otwarta = true; czekaj(); c.onRoot().performTouchInput { click(Offset(width * .97f, height * .5f)) }; czekaj(); assertTrue("dotknięcie obok chowa", !sz.otwarta)
-        s.nav.wybierz(Sekcja.MAPA); czekaj(); c.onRoot().performTouchInput { swipe(Offset(4f, height * .5f), Offset(width * .8f, height * .5f), 180) }; czekaj(); assertTrue("na mapie: od uchwytu przy krawędzi", sz.otwarta); wstecz()
+        // wyszukiwarka: okrągła lupa na środku paska
+        val lupa = SemanticsMatcher("lupa") { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnClick) { null }?.label == "Wyszukaj" }; val pole = hasSetTextAction(); val lb = c.onNode(lupa).fetchSemanticsNode().boundsInRoot
+        assertEquals("lupa na środku ekranu", c.onRoot().fetchSemanticsNode().boundsInRoot.center.x, lb.center.x, 2f); assertEquals("i okrągła", lb.width, lb.height, .5f)
+        c.onNode(lupa).performClick(); czekaj(); assertTrue("otwarta", sz.otwarte); c.onNode(pole).assertIsFocused(); wstecz(); assertTrue("cofnięcie zamyka", !sz.otwarte); c.onAllNodes(pole).assertCountEquals(0)
+        c.onNode(lupa).performClick(); czekaj(); c.onRoot().performTouchInput { click(Offset(width * .5f, height * .2f)) }; czekaj(); assertTrue("dotknięcie obok zamyka", !sz.otwarte); assertEquals(null, s.nav.ekran)
+        c.onNode(lupa).performClick(); czekaj(); c.onNode(pole).performTextInput("127"); czekaj(1200); val wyn = c.onNode(hasContentDescription("Linia 127:", true) and hasClickAction()); assertTrue("wynik nad polem", wyn.fetchSemanticsNode().boundsInRoot.bottom <= c.onNode(pole).fetchSemanticsNode().boundsInRoot.top + 1); wyn.performClick(); czekaj(); assertEquals("linia z wyszukiwarki", Ekran.Linia(m.poNumerze("127")!!.id), s.nav.ekran); assertEquals(Sekcja.ROZKLADY, s.nav.sekcja); wstecz(); assertEquals(Sekcja.HOME, s.nav.sekcja)
+        s.nav.wybierz(Sekcja.ODJAZDY); czekaj(); c.onNode(lupa).performClick(); czekaj(); c.onNode(pole).performTextInput("brama wyz"); czekaj(1200); c.onNode(hasText("Brama Wyżynna") and hasClickAction()).performClick(); czekaj(1500); assertTrue("w Odjazdach – tablica przystanku", c.onAllNodes(hasText("Brama Wyżynna")).fetchSemanticsNodes().isNotEmpty() && c.onAllNodes(pole).fetchSemanticsNodes().isEmpty()); assertEquals(Sekcja.ODJAZDY, s.nav.sekcja); assertEquals(null, s.nav.ekran)
+        s.nav.wybierz(Sekcja.POLACZENIA); czekaj(); c.onNode(lupa).assertIsNotEnabled(); c.onNode(lupa).performClick(); czekaj(); assertTrue("w Połączeniach nie działa", !sz.otwarte)
+        // ruch palca w bok po wierszu listy nie jest jego dotknięciem
+        s.nav.wybierz(Sekcja.ROZKLADY); czekaj(); ruch(.3f, .9f); assertEquals(null, s.nav.ekran); ruch(.9f, .2f); assertEquals(null, s.nav.ekran); s.nav.odNowa(); czekaj()
         // droga cofania: linia → mapa linii → przystanek → z powrotem tą samą drogą
         val r = m.poNumerze("3")!!; val st = StopSel(r.sn[2], "gda"); s.nav.odNowa(); assertEquals("zaczyna się od Home", Sekcja.HOME, s.nav.sekcja); s.nav.wybierz(Sekcja.ROZKLADY); s.nav.idz(Ekran.Linia(r.id)); s.mapaLinii(listOf(r.id)); czekaj(); assertEquals(Sekcja.MAPA, s.nav.sekcja)
         s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(st)); czekaj(); assertEquals(Ekran.Przystanek(st), s.nav.ekran)
@@ -51,20 +55,19 @@ class TestPowloki {
         c.onNodeWithContentDescriptionOrClick("Wszystkie odjazdy z przystanku"); czekaj(); assertEquals(Ekran.Przystanek(q.l!![0].first), s.nav.ekran); wstecz(); assertEquals(null, s.nav.ekran)
         // „Więcej”: okno na środku ekranu z przyciskami tej samej wielkości co na pasku; Aktualności i ustawienia są tylko tam
         fun ramka(t: String) = c.onNode(hasText(t) and hasClickAction()).fetchSemanticsNode().size
-        val p0 = ramka("Połączenia"); c.onNode(hasText("Więcej")).performClick(); czekaj(); assertTrue("Więcej", s.wiecej && !sz.otwarta); val p1 = ramka("Ustawienia"); assertTrue("wielkość przycisków $p0 $p1", Math.abs(p0.width - p1.width) <= 2 && Math.abs(p0.height - p1.height) <= 2)
+        val p0 = ramka("Połączenia"); c.onNode(hasText("Więcej")).performClick(); czekaj(); assertTrue("Więcej", s.wiecej); val p1 = ramka("Ustawienia"); assertTrue("wielkość przycisków $p0 $p1", Math.abs(p0.width - p1.width) <= 2 && Math.abs(p0.height - p1.height) <= 2)
         if (Sekcja.AKTUALNOSCI in s.sekcje) { c.onNode(hasText("Aktualności")).performClick(); czekaj(); assertTrue(!s.wiecej); assertEquals(Sekcja.AKTUALNOSCI, s.nav.sekcja); wstecz(); assertEquals(Sekcja.HOME, s.nav.sekcja); c.onNode(hasText("Więcej")).performClick(); czekaj() }
         // ustawienia: bez dolnego paska, przycisk cofania przy nagłówku, dział → lista → sekcja
         c.onNode(hasText("Ustawienia") and hasClickAction()).performClick(); czekaj(); assertEquals(Ekran.Ustawienia(), s.nav.okno); assertEquals("dolny pasek znika", 0, c.onAllNodes(hasText("Więcej")).fetchSemanticsNodes().size)
-        ruch(.3f, .9f); assertTrue("szuflada się nie wysuwa", !sz.otwarta); c.onNode(hasText("Miasto") and hasClickAction()).performClick(); czekaj(); assertEquals(Ekran.Ustawienia(Dzial.MIASTO), s.nav.okno); c.onNode(hasText("Miasto według położenia")).assertExists(); c.onNodeWithContentDescription("Wstecz").performClick(); czekaj(); assertEquals(Ekran.Ustawienia(), s.nav.okno)
+        ruch(.3f, .9f); assertEquals("ruch w bok nic nie otwiera", Ekran.Ustawienia(), s.nav.okno); c.onNode(hasText("Miasto") and hasClickAction()).performClick(); czekaj(); assertEquals(Ekran.Ustawienia(Dzial.MIASTO), s.nav.okno); c.onNode(hasText("Miasto według położenia")).assertExists(); c.onNodeWithContentDescription("Wstecz").performClick(); czekaj(); assertEquals(Ekran.Ustawienia(), s.nav.okno)
         c.onNodeWithContentDescription("Wstecz").performClick(); czekaj(); assertEquals(null, s.nav.okno); assertEquals(Sekcja.HOME, s.nav.sekcja); c.onNode(hasText("Więcej")).assertExists()
-        sz.otwarta = true; czekaj(); listOf("Wersja web", "Ustawienia", "Aktualności", "Gdańsk").forEach { assertEquals("w szufladzie nie ma: $it", 0, c.onAllNodes(hasText(it) and hasClickAction()).fetchSemanticsNodes().size) }; wstecz()
         // układ paska: przeciągnięcie uchwytem, granice, zapis
         s.nav.ustawienia(Dzial.PASEK); czekaj(1000); val uch = c.onNodeWithContentDescription("Przenieś: Home", useUnmergedTree = true); uch.performTouchInput { down(center) }; repeat(12) { uch.performTouchInput { moveBy(Offset(0f, 10f * density)) }; czekaj(60) }; uch.performTouchInput { up() }; czekaj(); assertEquals("Home o dwa miejsca niżej", listOf(Sekcja.ROZKLADY, Sekcja.MAPA, Sekcja.HOME, Sekcja.ODJAZDY, Sekcja.POLACZENIA), s.uklad.pasek)
         assertEquals(s.uklad.zapis(), UkladPaska.z(app.getSharedPreferences("zi", 0).getString("pasek", "")!!).zapis()); s.ustawUklad(UkladPaska(listOf(Sekcja.MAPA, Sekcja.ODJAZDY), Sekcja.entries - Sekcja.MAPA - Sekcja.ODJAZDY - Sekcja.HOME, listOf(Sekcja.HOME))); assertEquals("ukryta sekcja nie otwiera się na początku", Sekcja.MAPA, s.poczatek); s.nav.okno = null; czekaj(); assertEquals(0, c.onAllNodes(hasText("Połączenia") and hasClickAction()).fetchSemanticsNodes().size)
         val za = UkladPaska.DOMYSLNY.zmieniony(UkladPaska(Sekcja.entries.take(6), emptyList(), emptyList())); assertEquals("najwyżej 5 na pasku", 5, za.pasek.size); assertEquals("nic nie ginie", Sekcja.entries.toSet(), za.grupy.flatten().toSet()); assertEquals("nowa sekcja trafia do „Więcej”", Sekcja.entries.toSet(), UkladPaska.z("HOME|MAPA|").grupy.flatten().toSet()); s.ustawUklad(UkladPaska.DOMYSLNY); s.nav.odNowa(); czekaj()
-        // przeciągnięcie po dolnym pasku: kolejne sekcje już w trakcie ruchu, bez szuflady
+        // przeciągnięcie po dolnym pasku: kolejne sekcje już w trakcie ruchu
         val pas = s.uklad.tylko(s::jest).pasek; fun pasek(od: Float, dokad: Float) { c.onRoot().performTouchInput { swipe(Offset(width * od, height - 30f), Offset(width * dokad, height - 30f), 250) }; czekaj() }
-        pasek(.1f, .22f); assertTrue("bez szuflady", !sz.otwarta); assertEquals("następna sekcja", pas[1], s.nav.sekcja); pasek(.3f, .42f); assertEquals(pas[2], s.nav.sekcja); pasek(.5f, .38f); assertEquals("i z powrotem", pas[1], s.nav.sekcja); pasek(.05f, .95f); assertEquals("dalej niż ostatnia się nie da", pas.last(), s.nav.sekcja); s.nav.odNowa(); czekaj()
+        pasek(.1f, .22f); assertEquals("następna sekcja", pas[1], s.nav.sekcja); pasek(.3f, .42f); assertEquals(pas[2], s.nav.sekcja); pasek(.5f, .38f); assertEquals("i z powrotem", pas[1], s.nav.sekcja); pasek(.05f, .95f); assertEquals("dalej niż ostatnia się nie da", pas.last(), s.nav.sekcja); s.nav.odNowa(); czekaj()
         c.onRoot().performTouchInput { down(Offset(width * .1f, height - 30f)); repeat(7) { moveBy(Offset(width * .05f, 0f)); advanceEventTime(30) } }; czekaj(300); assertEquals("sekcja zmienia się przed puszczeniem palca", pas[2], s.nav.sekcja); c.onRoot().performTouchInput { up() }; czekaj(); assertEquals(pas[2], s.nav.sekcja); s.nav.odNowa(); czekaj()
         s.start = Sekcja.ODJAZDY.name; s.nav.odNowa(); czekaj(); assertEquals(Sekcja.ODJAZDY, s.nav.sekcja); s.nav.wybierz(Sekcja.HOME); czekaj(); wstecz(); assertEquals(Sekcja.ODJAZDY, s.nav.sekcja); assertTrue(!s.nav.mozeWstecz); s.start = Sekcja.HOME.name
         println("TestPowloki: wszystko dobrze")

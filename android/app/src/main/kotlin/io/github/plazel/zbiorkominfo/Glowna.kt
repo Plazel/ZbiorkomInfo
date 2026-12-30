@@ -81,15 +81,16 @@ class Glowna : ComponentActivity() {
 @Composable
 fun Skala(tresc: @Composable () -> Unit) = BoxWithConstraints { val d = LocalDensity.current; val f = if (minOf(maxWidth, maxHeight) >= 700.dp) (maxOf(maxWidth, maxHeight).value / 1100f).coerceIn(1.05f, 1.3f) else 1f; CompositionLocalProvider(LocalDensity provides Density(d.density * f, d.fontScale), content = tresc) }
 
-/** Treść sekcji i pasek sekcji – na dole, a na szerokim ekranie z lewej; w ustawieniach paska nie ma. Bez paska górnego: cofanie jest systemowe, wyszukiwarka w szufladzie wysuwanej z lewej. */
+/** Treść sekcji i pasek sekcji – na dole, a na szerokim ekranie z lewej; w ustawieniach paska nie ma. Bez paska górnego: cofanie jest systemowe, a wyszukiwarkę otwiera okrągła lupa na środku paska (Szukaj.kt). */
 @Composable
 fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; val z = rememberCoroutineScope(); val ime = WindowInsets.isImeVisible
-    PredictiveBackHandler(nav.mozeWstecz && s.kod != null && !s.szuflada.otwarta) { p -> try { p.collect { cofa.snapTo(it.progress) }; nav.wstecz(); cofa.snapTo(0f) } catch (e: CancellationException) { z.launch { cofa.animateTo(0f, tween(120)) }; throw e } }
-    ZSzuflada(s) { BoxWithConstraints(Modifier.fillMaxSize().background(Zi.k.bg)) { val szeroki = maxWidth >= 640.dp
+    PredictiveBackHandler(nav.mozeWstecz && s.kod != null) { p -> try { p.collect { cofa.snapTo(it.progress) }; nav.wstecz(); cofa.snapTo(0f) } catch (e: CancellationException) { z.launch { cofa.animateTo(0f, tween(120)) }; throw e } }
+    // ruch palca w bok po wierszu nie jest jego dotknięciem – przejmuje go cały ekran i nic nie robi
+    BoxWithConstraints(Modifier.fillMaxSize().background(Zi.k.bg).draggable(rememberDraggableState { }, Orientation.Horizontal)) { val szeroki = maxWidth >= 640.dp
         // gest cofania odsuwa ekran razem z palcem (tylko przesunięcie warstwy – bez liczenia układu)
         val srodek: @Composable (Modifier) -> Unit = { m -> Box(m.graphicsLayer { val c = cofa.value; if (c > 0 && !(nav.okno == null && nav.sekcja == Sekcja.MAPA)) { translationX = c * 40.dp.toPx(); alpha = 1f - c * .35f } }) { Sekcje(s, szeroki) } }; val pasek = s.kod != null && nav.okno !is Ekran.Ustawienia && !(s.widacMk && s.komputer.pelny)
         if (szeroki) Row(Modifier.fillMaxSize()) { if (pasek) PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
-        else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else if (!pasek) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier)); if (!ime && pasek) PasekSekcji(s, false) } } }
+        else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else if (!pasek) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier)); if (!ime && pasek) PasekSekcji(s, false) }; OknoSzukania(s, szeroki) }
     s.przypomnij?.let { (b, t) -> s.miasto?.let { m -> OknoPrzypomnienia(s, m, b, t) { s.przypomnij = null } } }; if (s.wiecej) OknoWiecej(s); OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) OknoAktualizacji(s); CoCzas(60000, s) { s.konta.odswiez() }
 }
 

@@ -64,8 +64,9 @@ class Zrzuty {
             "wiecej" -> { nerd(); s.wiecej = true }
             "takty" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":["6","12"],"t":"l","p":[],"h":true,"w":"gt","x":8,"z":false}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
             "taktyp" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":[],"t":"s","s":"$pn","p":[],"h":true,"w":"lt","x":3,"z":true}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
-            "tablica" -> { nerd(); listOf(Tablica(line = "2", mode = "white", top = "JELITKOWO", bottom = "przez Traugutta", picto = "tram"), Tablica(line = "2", mode = "amber", top = "Ujeścisko"), Tablica(line = "168", mode = "color", color = "#1f6fb4", top = "Lawendowe Wzgórze")).forEach { s.konta.zmien(DaneKonta.zmianaTablicy(DaneKonta.nowaTablica(), it)); czekaj(50) }; s.nav.wybierz(Sekcja.TABLICA); czekaj(1500) }
-            "flipdot" -> { nerd(); s.konta.zmien(DaneKonta.zmianaTablicy(DaneKonta.nowaTablica(), Tablica(line = "168", mode = "flip", top = "LAWENDOWE WZGÓRZE", bottom = "przez Chełm"))); czekaj(100); s.nav.wybierz(Sekcja.TABLICA); czekaj(1200) }
+            "tablica", "tabwyglad", "tabzapisane", "tabplansze", "tabpelna" -> { nerd(); if (s.konta.dane?.let { DaneKonta.tablice(it) }.isNullOrEmpty()) listOf(Tablica(line = "171", mode = "flap", top = "Rumia", bottom = "Partyzantów"), Tablica(line = "127", mode = "amber", top = "Chełm Witosa", bottom = "przez Wrzeszcz PKP"), Tablica(line = "2", mode = "white", top = "JELITKOWO", bottom = "przez Traugutta", picto = "train"), Tablica(line = "6", mode = "color", color = "#d2001a", top = "Jelitkowo", bottom = "przez Wrzeszcz", case = "mixed")).forEach { s.konta.zmien(DaneKonta.zmianaTablicy(DaneKonta.nowaTablica(), it)); czekaj(50) }; s.nav.wybierz(Sekcja.TABLICA); czekaj(1500)
+                fun dotknij(t: String) { c.onAllNodes(hasText(t).or(hasContentDescription(t)) and hasClickAction())[0].performClick(); czekaj(900) }
+                when (e) { "tabwyglad" -> dotknij("Wygląd"); "tabzapisane" -> { if (c.onAllNodes(hasText("Zapisane") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) dotknij("Zapisane"); dotknij("6 → JELITKOWO / PRZEZ WRZESZCZ") }; "tabplansze" -> { dotknij("Tekst"); dotknij("Dodaj planszę") }; "tabpelna" -> dotknij("Pełny ekran") } }
             "aktualnosci" -> s.nav.wybierz(Sekcja.AKTUALNOSCI)
             "mapa" -> s.nav.wybierz(Sekcja.MAPA)
             "mapalinia" -> s.mapaLinii(listOf(r.id))
@@ -80,9 +81,8 @@ class Zrzuty {
             "przypomnij" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY); czekaj(1500); s.przypomnij = m.bo.around(st, m.clock.nowM() + 25, m.clock.nowM() + 600).first() to null }
             "msipwybor" -> { s.jazda.koniec(); s.msipPrzystanek = st; s.nav.wybierz(Sekcja.MSIP); czekaj(2500) }
             "msip", "msipkoniec", "msipcel" -> { val t = m.clock.nowM(); val x = m.bo.around(st, t - 1, t + 600).first { it.r.id == r.id && it.run != null }.run!!; val i = if (e == "msipkoniec") x.off.size - 3 else x.off.size / 2; s.msip(m, m.bo.around(st, t - 200, t + 200).filter { it.r.id == r.id && it.run != null }.map { it.run!! }.distinctBy { it.key }.minBy { Math.abs(it.t0 + it.off[minOf(i, it.off.size - 2)] - t) }); czekaj(3500); if (e == "msipcel") s.jazda.wysiadam(s.jazda.hd + 2); czekaj(1500) }
-            "szukaj" -> { s.szuflada.szukaj(); s.szuflada.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
-            "menu" -> s.szuflada.otwarta = true
-        }; zdj(e); s.szuflada.zamknij(); s.wiecej = false; s.konta.okno = false; s.przypomnij = null; s.aktualizator.s = Aktualizator.S.Nic; if (e == "ustpasek") s.ustawUklad(UkladPaska.DOMYSLNY); if (e == "haslo") s.konta.wyloguj() }
+            "szukaj" -> { s.szukanie.otworz(); s.szukanie.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
+        }; zdj(e); s.szukanie.zamknij(); s.wiecej = false; s.konta.okno = false; s.przypomnij = null; s.aktualizator.s = Aktualizator.S.Nic; if (e == "ustpasek") s.ustawUklad(UkladPaska.DOMYSLNY); if (e == "haslo") s.konta.wyloguj() }
     }
 }
 

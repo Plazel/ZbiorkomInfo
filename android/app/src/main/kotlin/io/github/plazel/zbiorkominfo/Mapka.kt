@@ -134,6 +134,6 @@ fun Mapka(s: Stan, m: Miasto, modifier: Modifier) = BoxWithConstraints(modifier.
                     listOf(obwodka, napis).forEach { pp -> pp.alpha = al; l.forEach { z -> z.nx?.let { nx -> val (x, y) = o.srodek(z, kam); val x1 = x + nx; val y1 = y + z.ny + 11f; cv.drawText(z.napis!!, x1 * dn, y1 * dn, pp); if (z.nr != null) { val x2 = if (z.dwa) x1 else x1 + mierz(z.napis) + SL_O; val y2 = if (z.dwa) y1 + WIERSZ else y1; cv.drawText(z.nr, (x2 + SL_W + SL_N) * dn, y2 * dn, pp); znakSlupka(cv, pp, x2 * dn, (y2 - 10.4f) * dn, dn) } } } } }
                 warstwa(okolica, 1 - u * 2); zblizenie?.let { warstwa(it, u * 2 - 1) }
                 val x0 = kam.x(p.lon) * dn; val y0 = kam.y(p.lat) * dn; drawCircle(Color(0xFF1A73E8).copy(alpha = .16f), (p.dokl.coerceAtMost(400f) / (40075016.7 * cos(p.lat * PI / 180) / (512 * 2.0.pow(kam.z)))).toFloat().coerceAtLeast(12f) * dn, Offset(x0, y0)); drawCircle(Color.White, 8 * dn, Offset(x0, y0)); drawCircle(Color(0xFF1A73E8), 5.8f * dn, Offset(x0, y0)) } })
-    if (bl != null) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).background(k.bg)) { Przycisk("calosc", "Pokaż okolicę", size = 38.dp, ic = 19.dp) { q.blisko = null; q.nr = null } }
+    if (bl != null) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).rog().background(k.bg)) { Przycisk("calosc", "Pokaż okolicę", size = 38.dp, ic = 19.dp) { q.blisko = null; q.nr = null } }
     BackHandler(bl != null) { q.blisko = null; q.nr = null }
     ZrodlaMapy(0.dp) }

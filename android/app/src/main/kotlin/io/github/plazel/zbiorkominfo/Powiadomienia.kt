@@ -67,7 +67,7 @@ object Powiadomienia {
 
     /** znak linii jako obrazek powiadomienia */
     fun znak(c: Context, r: Route, pal: Palette): Bitmap { val w = 192; val b = Bitmap.createBitmap(w, w, Bitmap.Config.ARGB_8888); val cv = Canvas(b); val f = w.toFloat(); val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = kolorLinii(r, pal, JASNE).toArgb() }
-        if (okragly(r)) cv.drawCircle(f / 2, f / 2, f / 2, p) else cv.drawRect(0f, 0f, f, f, p); p.color = if (r.f || r.t == "rail") kolorHex(pal.text(r)).toArgb() else android.graphics.Color.WHITE; p.typeface = ResourcesCompat.getFont(c, R.font.roboto_condensed_600); p.textAlign = Paint.Align.CENTER; p.textSize = f * .6f
+        if (okragly(r)) cv.drawCircle(f / 2, f / 2, f / 2, p) else cv.drawRoundRect(0f, 0f, f, f, f * Rog.ZNAK, f * Rog.ZNAK, p); p.color = if (r.f || r.t == "rail") kolorHex(pal.text(r)).toArgb() else android.graphics.Color.WHITE; p.typeface = ResourcesCompat.getFont(c, R.font.roboto_condensed_600); p.textAlign = Paint.Align.CENTER; p.textSize = f * .6f
         val sz = p.measureText(r.n); val max = f * if (okragly(r)) .74f else .86f; if (sz > max) p.textSize *= max / sz; cv.drawText(r.n, f / 2, f / 2 - (p.ascent() + p.descent()) / 2, p); return b }
 
     fun wysiadka(c: Context, j: Jazda, cel: Int, teraz: Double) { val s = c.stan; val m = s.jazda.m ?: return; val t = j.t(cel) + s.jazda.spoznienie(j, teraz)

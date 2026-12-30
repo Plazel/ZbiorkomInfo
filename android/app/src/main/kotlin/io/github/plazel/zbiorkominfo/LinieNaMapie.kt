@@ -52,7 +52,7 @@ class ZnakiLinii(c: android.content.Context, private val d: Float, private val d
     private fun linia(q: Canvas, r: Route, x: Float, y: Float, s: Float, wariant: Boolean) { val p = Paint(Paint.ANTI_ALIAS_FLAG); val k = (if (r.f || r.t == "rail") kolorHex(kolorNaMapie(r, pal)).toArgb() else if (r.t == "night") 0xFF22262B.toInt() else 0xFF8A929B.toInt()); val okr = LinieMapy.okragly(r); val tx = if (wariant) k else if (r.f || r.t == "rail") kolorHex(pal.text(r)).toArgb() else -1
         val o = if (wariant) 1.1f else 0f; val rr = RectF(x + o, y + o, x + s - o, y + 25 - o); val rog = if (okr || r.t == "rail") 12.5f else ROG_ZNAKU; p.color = if (wariant) -1 else k; q.drawRoundRect(rr, rog, rog, p); if (wariant) { p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.color = k; q.drawRoundRect(rr, rog, rog, p); p.style = Paint.Style.FILL }
         p.color = tx; p.typeface = waska; p.textAlign = Paint.Align.CENTER; p.textSize = if (r.n.length <= 2) 14.5f else 13f; val tw = p.measureText(r.n); val miejsce = s - 5; if (tw > miejsce) p.textScaleX = miejsce / tw; val m = p.fontMetrics; q.drawText(r.n, x + s / 2, y + 12.5f - (m.ascent + m.descent) / 2, p) }
-    companion object { const val ZAPAS = 4f; const val ROG_ZNAKU = 0f }
+    companion object { const val ZAPAS = 4f; const val ROG_ZNAKU = 25 * Rog.ZNAK }
 }
 
 /** Linie zaznaczone na mapie: jedna obok drugiej, dokładnie przylegające, z przystankami na nich. Układ zależy od powiększenia: w trakcie gestu skaluje się razem z mapą i jest liczony w tle od nowa co kilka procent, a po zatrzymaniu – dokładnie dla skali na ekranie. */

@@ -112,7 +112,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     /** miasta, na które użytkownik nie chciał się przełączyć */ var nieTo by mutableStateOf(emptySet<String>())
     /** otwarte okno „Przypomnij o odjeździe”: odjazd i miejscowość przystanku */ var przypomnij by mutableStateOf<Pair<Board, String?>?>(null)
     val okolica = Okolica(); /** otwarte okno „Więcej” */ var wiecej by mutableStateOf(false)
-    val szuflada = Szuflada(); val aktualizator = Aktualizator(app, zakres) { jazda.k == null }
+    val szukanie = Szukanie(); val aktualizator = Aktualizator(app, zakres) { jazda.k == null }
     /** szerokość przycisku dolnego paska w pikselach – taka sama w oknie „Więcej” */ var szerPrzycisku by mutableIntStateOf(0)
 
     /** [klucz strony] – ustawienie wspólne z kontem */

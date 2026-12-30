@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,10 +32,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -99,7 +105,7 @@ fun Modifier.dotyk(opis: String? = null, enabled: Boolean = true, role: Role? = 
 @Composable
 fun Przycisk(ikona: String, opis: String, modifier: Modifier = Modifier, on: Boolean = false, enabled: Boolean = true, size: Dp = 44.dp, ic: Dp = 22.dp, color: Color = Color.Unspecified, onClick: () -> Unit) {
     val k = Zi.k; var tip by remember { mutableStateOf(false) }
-    Box(modifier.size(size).semantics { contentDescription = opis }.background(if (on) k.fg else Color.Transparent).dotyk(null, enabled, onLong = { tip = true }, onClick = onClick), Alignment.Center) {
+    Box(modifier.size(size).semantics { contentDescription = opis }.rog().background(if (on) k.fg else Color.Transparent).dotyk(null, enabled, onLong = { tip = true }, onClick = onClick), Alignment.Center) {
         Ikona(ikona, ic, if (on) k.bg else if (!enabled) k.fg.copy(alpha = .3f) else if (color != Color.Unspecified) color else k.fg)
         if (tip) Podpowiedz(opis) { tip = false }
     }
@@ -108,31 +114,38 @@ fun Przycisk(ikona: String, opis: String, modifier: Modifier = Modifier, on: Boo
 @Composable
 fun Podpowiedz(t: String, onEnd: () -> Unit) {
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(1600); onEnd() }
-    Popup(Alignment.BottomCenter, IntOffset(0, 90), onDismissRequest = onEnd) { Box(Modifier.background(Zi.k.fg).padding(10.dp, 6.dp)) { T(t, size = 13.sp, color = Zi.k.bg) } }
+    Popup(Alignment.BottomCenter, IntOffset(0, 90), onDismissRequest = onEnd) { Box(Modifier.background(Zi.k.fg, RoundedCornerShape(Rog.r)).padding(10.dp, 6.dp)) { T(t, size = 13.sp, color = Zi.k.bg) } }
 }
 
 /** Przycisk z napisem: główny – ciemny, pozostałe – jasne z ramką. */
 @Composable
 fun PrzyciskT(t: String, modifier: Modifier = Modifier, glowny: Boolean = true, enabled: Boolean = true, onClick: () -> Unit) {
     val k = Zi.k; val bg = if (glowny) k.fg else k.bg
-    Box(modifier.sizeIn(minHeight = 44.dp).background(if (enabled) bg else k.line).ramka(if (glowny && enabled) bg else if (enabled) k.fg else k.line).dotyk(null, enabled, tlo = if (glowny) k.bg.copy(alpha = .18f) else k.fg.copy(alpha = .08f), onClick = onClick).padding(16.dp, 10.dp), Alignment.Center) {
+    Box(modifier.sizeIn(minHeight = 44.dp).rog().background(if (enabled) bg else k.line).ramka(if (glowny && enabled) bg else if (enabled) k.fg else k.line).dotyk(null, enabled, tlo = if (glowny) k.bg.copy(alpha = .18f) else k.fg.copy(alpha = .08f), onClick = onClick).padding(16.dp, 10.dp), Alignment.Center) {
         T(t, size = 15.sp, w = FontWeight.Medium, color = if (!enabled) k.muted else if (glowny) k.bg else k.fg, align = TextAlign.Center)
     }
 }
 
-fun Modifier.ramka(c: Color, w: Dp = 1.dp) = drawBehind { val s = w.toPx(); drawRect(c, Offset(0f, 0f), Size(size.width, s)); drawRect(c, Offset(0f, size.height - s), Size(size.width, s)); drawRect(c, Offset(0f, 0f), Size(s, size.height)); drawRect(c, Offset(size.width - s, 0f), Size(s, size.height)) }
+/** Zaokrąglenia (średnie – wybór użytkownika 30.12.2026, tylko w aplikacji): wszystkie promienie biorą się stąd. */
+object Rog { /** przyciski, pola i karty */ val r = 8.dp; /** okna */ val okno = 14.dp; /** małe pola wyboru */ val maly = 5.dp; /** kwadratowy znak linii: ułamek boku */ const val ZNAK = .19f }
+fun Modifier.rog(r: Dp = Rog.r) = clip(RoundedCornerShape(r))
+/** panel wysuwany z dołu: tło i ramka z zaokrąglonymi górnymi rogami */
+@Composable
+fun Modifier.arkusz(): Modifier { val k = Zi.k; return clip(RoundedCornerShape(topStart = Rog.okno, topEnd = Rog.okno)).background(k.bg).drawWithContent { drawContent(); val s = 1.dp.toPx(); val r = Rog.okno.toPx(); drawRoundRect(k.line, Offset(s / 2, s / 2), Size(size.width - s, size.height + 2 * r), CornerRadius(r - s / 2), Stroke(s)) } }
+/** ramka z tym samym promieniem co [rog] */
+fun Modifier.ramka(c: Color, w: Dp = 1.dp, r: Dp = Rog.r) = drawBehind { val s = w.toPx(); val q = (minOf(r.toPx(), size.minDimension / 2) - s / 2).coerceAtLeast(0f); drawRoundRect(c, Offset(s / 2, s / 2), Size(size.width - s, size.height - s), CornerRadius(q), Stroke(s)) }
 
-/** Przełącznik jak na stronie: prostokątny tor i kwadrat. */
+/** Przełącznik: okrągły tor i kółko. */
 @Composable
 fun Przelacznik(t: String, on: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) = Row(modifier.fillMaxWidth().dotyk(role = Role.Switch) { onChange(!on) }.semantics { contentDescription = t + if (on) ", włączone" else ", wyłączone" }.padding(vertical = 11.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     val k = Zi.k
     T(t, Modifier.weight(1f))
-    Box(Modifier.size(40.dp, 22.dp).background(if (on) k.fg else k.bg).ramka(if (on) k.fg else k.grey, 1.5.dp).padding(4.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Spacer(Modifier.size(14.dp).background(if (on) k.bg else k.grey)) }
+    Box(Modifier.size(40.dp, 22.dp).clip(CircleShape).background(if (on) k.fg else k.bg).ramka(if (on) k.fg else k.grey, 1.5.dp, 11.dp).padding(4.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Spacer(Modifier.size(14.dp).background(if (on) k.bg else k.grey, CircleShape)) }
 }
 
 /** Wybór jednej z kilku wartości: przyciski obok siebie, wybrany ciemny. */
 @Composable
-fun <V> Wybor(opcje: List<Pair<V, String>>, on: V, modifier: Modifier = Modifier, onPick: (V) -> Unit) = Row(modifier.fillMaxWidth().ramka(Zi.k.line)) {
+fun <V> Wybor(opcje: List<Pair<V, String>>, on: V, modifier: Modifier = Modifier, onPick: (V) -> Unit) = Row(modifier.fillMaxWidth().rog().ramka(Zi.k.line)) {
     opcje.forEach { (v, t) -> val s = v == on; Box(Modifier.weight(1f).background(if (s) Zi.k.fg else Color.Transparent).dotyk { onPick(v) }.padding(6.dp, 11.dp), Alignment.Center) { T(t, size = 14.sp, w = FontWeight.Medium, color = if (s) Zi.k.bg else Zi.k.fg, align = TextAlign.Center, max = 2) } }
 }
 

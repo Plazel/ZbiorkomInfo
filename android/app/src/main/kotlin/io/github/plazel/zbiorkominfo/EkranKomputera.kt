@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,7 +27,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -69,9 +69,9 @@ fun MkomputerEkran(s: Stan, m: Miasto) = Box(Modifier.fillMaxSize().semantics { 
 /** duży przycisk mKomputera w kolorze akcentu: ikona, a na kafelkach menu także podpis; [on] = false – jasny (opcja wyłączona) */
 @Composable
 private fun PrzyciskMk(ikona: String, opis: String, modifier: Modifier = Modifier, podpis: String? = null, on: Boolean = true, enabled: Boolean = true, nowe: Int = 0, ic: Dp = 26.dp, naIkonie: (@Composable BoxScope.(Color) -> Unit)? = null, f: () -> Unit) { val k = Zi.k; val fg = if (!enabled) k.muted.copy(alpha = .5f) else if (on) naTle(k.accent) else k.fg
-    Box(modifier.background(if (on && enabled) k.accent else k.panel).dotyk(null, enabled, tlo = Color.Black.copy(alpha = .22f), onClick = f).semantics { contentDescription = opis + if (nowe > 0) ", nowe: $nowe" else "" }, Alignment.Center) {
+    Box(modifier.rog().background(if (on && enabled) k.accent else k.panel).dotyk(null, enabled, tlo = Color.Black.copy(alpha = .22f), onClick = f).semantics { contentDescription = opis + if (nowe > 0) ", nowe: $nowe" else "" }, Alignment.Center) {
         Column(Modifier.padding(6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) { Box { Ikona(ikona, ic, fg); naIkonie?.invoke(this, fg) }; if (podpis != null) T(podpis, size = 13.5.sp, w = FontWeight.Medium, color = fg, align = TextAlign.Center, max = 2, lh = 1.2f) }
-        if (nowe > 0) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).background(Color(0xFFC62828)).padding(5.dp, 1.dp)) { T("$nowe", size = 11.5.sp, w = FontWeight.Bold, color = Color.White, lh = 1.2f) } } }
+        if (nowe > 0) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).rog(Rog.maly).background(Color(0xFFC62828)).padding(5.dp, 1.dp)) { T("$nowe", size = 11.5.sp, w = FontWeight.Bold, color = Color.White, lh = 1.2f) } } }
 
 // ---- wybór kursu
 
@@ -85,26 +85,26 @@ private fun Miasto.pasuje(t0: String): Pasuje { val t = t0.trim(); if (t.isEmpty
 @Composable
 private fun WyborMk(s: Stan, m: Miasto, q: Komputer) = BoxWithConstraints(Modifier.fillMaxSize()) { val poziom = maxWidth > maxHeight; val lin = q.linia?.takeIf { m.ix.byId[it.id] != null }; val br = q.brygada; val dzis = m.clock.today(); var bezBr by rememberSaveable(lin?.id) { mutableStateOf(false) }
     val brygady by liczone(m, lin?.id, dzis) { lin?.let { m.brygady(it, dzis)?.linii(it.n) }.orEmpty() }; val lb = brygady?.getOrNull(); val wolno = q.ust.free; val krok = if (lin == null) 0 else if (br != null) 2 else if (lb == null) -1 else if (lb.isNotEmpty() && !bezBr) 1 else 2
-    val wstecz = { if (br != null) { q.brygada = null; if ('/' in q.wpis) q.linia = null } else if (krok == 2 && bezBr) bezBr = false else q.linia = null }; BackHandler(lin != null && !s.szuflada.otwarta) { wstecz() }
+    val wstecz = { if (br != null) { q.brygada = null; if ('/' in q.wpis) q.linia = null } else if (krok == 2 && bezBr) bezBr = false else q.linia = null }; BackHandler(lin != null) { wstecz() }
     val tresc: @Composable (Modifier) -> Unit = { mod -> Column(mod) { when (krok) { 0 -> WynikiLinii(m, q); 1 -> Brygady(q, lb.orEmpty(), wolno) { bezBr = true }; 2 -> if (br != null) KursyBrygady(m, q, br) else KursyLinii(m, q, lin!!); else -> Wczytywanie() } } }
     val naglowek: @Composable () -> Unit = { Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp).heightIn(min = 56.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { if (lin != null && br == null) Znak(lin, m.pal, 34.dp, stale = lin.n.length <= 4); Tytul(when { lin == null -> "mKomputer"; br != null -> "Brygada ${br.nazwa}"; krok == 1 -> "Wybierz brygadę"; else -> "Wybierz kurs" }, Modifier.weight(1f)); Przycisk(if (q.pelny) "pelny0" else "pelny", "Pełny ekran", on = q.pelny) { q.pelny = !q.pelny } } }
     if (poziom) Row(Modifier.fillMaxSize()) { Column(Modifier.weight(1.15f).fillMaxHeight()) { naglowek(); tresc(Modifier.weight(1f)) }; Spacer(Modifier.width(1.dp).fillMaxHeight().background(Zi.k.line)); Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(16.dp), Alignment.Center) { Column(Modifier.widthIn(max = 380.dp), Arrangement.spacedBy(8.dp)) { PoleNumeru(q); Klawiatura(q) } } }
     else Column(Modifier.fillMaxSize()) { naglowek(); if (lin != null) Box(Modifier.padding(16.dp, 0.dp, 16.dp, 10.dp)) { PoleNumeru(q) }; tresc(Modifier.weight(1f)); if (lin == null) Column(Modifier.padding(16.dp, 8.dp, 16.dp, 12.dp).widthIn(max = 420.dp).align(Alignment.CenterHorizontally), Arrangement.spacedBy(8.dp)) { PoleNumeru(q); Klawiatura(q) } } }
 
 @Composable
-private fun PoleNumeru(q: Komputer) { val k = Zi.k; Box(Modifier.fillMaxWidth().height(52.dp).background(k.bg).ramka(if (q.linia == null) k.accent else k.line, if (q.linia == null) 2.dp else 1.dp).then(if (q.linia != null) Modifier.dotyk("Zmień numer") { q.linia = null; q.brygada = null } else Modifier).semantics { contentDescription = "Numer linii lub brygady: ${q.wpis}" }, Alignment.Center) { if (q.wpis.isEmpty()) T("Linia lub brygada", size = 17.sp, color = k.muted) else T(q.wpis, size = 22.sp, w = FontWeight.Bold) } }
+private fun PoleNumeru(q: Komputer) { val k = Zi.k; Box(Modifier.fillMaxWidth().height(52.dp).rog().background(k.bg).ramka(if (q.linia == null) k.accent else k.line, if (q.linia == null) 2.dp else 1.dp).then(if (q.linia != null) Modifier.dotyk("Zmień numer") { q.linia = null; q.brygada = null } else Modifier).semantics { contentDescription = "Numer linii lub brygady: ${q.wpis}" }, Alignment.Center) { if (q.wpis.isEmpty()) T("Linia lub brygada", size = 17.sp, color = k.muted) else T(q.wpis, size = 22.sp, w = FontWeight.Bold) } }
 
 /** klawisze ekranowe: duże, do obsługi w pojeździe */
 @Composable
 private fun Klawiatura(q: Komputer) { val k = Zi.k; var abc by rememberSaveable { mutableStateOf(false) }; val o = 5.dp
     fun pisz(t: String) { q.linia = null; q.brygada = null; q.wpis = t.take(10) }
-    @Composable fun RowScope.klawisz(t: String?, ikona: String?, opis: String, g: Boolean, f: () -> Unit) = Box(Modifier.weight(1f).height(if (abc) 46.dp else 54.dp).background(if (g) k.accent else k.panel).dotyk(opis, tlo = Color.Black.copy(alpha = .2f), onClick = f).semantics { contentDescription = opis }, Alignment.Center) { val c = if (g) naTle(k.accent) else k.fg; if (ikona != null) Ikona(ikona, 26.dp, c) else T(t!!, size = if (abc && !g) 18.sp else 22.sp, w = FontWeight.Bold, color = c) }
+    @Composable fun RowScope.klawisz(t: String?, ikona: String?, opis: String, g: Boolean, f: () -> Unit) = Box(Modifier.weight(1f).height(if (abc) 46.dp else 54.dp).rog().background(if (g) k.accent else k.panel).dotyk(opis, tlo = Color.Black.copy(alpha = .2f), onClick = f).semantics { contentDescription = opis }, Alignment.Center) { val c = if (g) naTle(k.accent) else k.fg; if (ikona != null) Ikona(ikona, 26.dp, c) else T(t!!, size = if (abc && !g) 18.sp else 22.sp, w = FontWeight.Bold, color = c) }
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(o)) { (if (abc) listOf("1234567890", "QWERTYUIOP", "ASDFGHJKL/", "ZXCVBNM-") else listOf("123", "456", "789", "-0/")).forEach { w -> Row(horizontalArrangement = Arrangement.spacedBy(if (abc) 3.dp else o)) { w.forEach { z -> klawisz("$z", null, "$z", false) { pisz(q.wpis + z) } } } }
         Row(horizontalArrangement = Arrangement.spacedBy(o)) { klawisz(if (abc) "123" else "ABC", null, if (abc) "Cyfry" else "Litery", true) { abc = !abc }; klawisz(null, "usun", "Wyczyść", true) { pisz("") }; klawisz(null, "cofnij", "Usuń znak", true) { pisz(q.wpis.dropLast(1)) } } } }
 
 /** wiersz do wyboru: szare tło, duże pole dotyku; najbliższy – z paskiem w kolorze akcentu */
 @Composable
-private fun WierszMk(modifier: Modifier = Modifier, przygas: Boolean = false, blisko: Boolean = false, tresc: @Composable RowScope.() -> Unit, f: () -> Unit) { val k = Zi.k; Row(modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().background(k.panel).drawBehind { if (blisko) drawRect(k.accent, Offset.Zero, Size(4.dp.toPx(), size.height)) }.dotyk(onClick = f).heightIn(min = 54.dp).graphicsLayer { alpha = if (przygas) .5f else 1f }.padding(14.dp, 7.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically, tresc) }
+private fun WierszMk(modifier: Modifier = Modifier, przygas: Boolean = false, blisko: Boolean = false, tresc: @Composable RowScope.() -> Unit, f: () -> Unit) { val k = Zi.k; Row(modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().rog().background(k.panel).drawBehind { if (blisko) drawRect(k.accent, Offset.Zero, Size(4.dp.toPx(), size.height)) }.dotyk(onClick = f).heightIn(min = 54.dp).graphicsLayer { alpha = if (przygas) .5f else 1f }.padding(14.dp, 7.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically, tresc) }
 
 @Composable
 private fun WynikiLinii(m: Miasto, q: Komputer) { val w by liczone(m, q.wpis) { m.pasuje(q.wpis) }; var ost by remember { mutableStateOf(Pasuje()) }; w?.getOrNull()?.let { ost = it }; val x = if (q.wpis.isBlank()) Pasuje() else ost
@@ -115,7 +115,7 @@ private fun godziny(b: PlanBrygad.Brygada) = BoardTime.clock(b.od.toDouble()) + 
 
 @Composable
 private fun Brygady(q: Komputer, l: List<PlanBrygad.Brygada>, wolno: Boolean, bez: () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) { val k = Zi.k; val n = (maxWidth / 124.dp).toInt().coerceIn(2, 6)
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { items(l.chunked(n)) { w -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { w.forEach { b -> Column(Modifier.weight(1f).background(k.panel).dotyk { q.brygada = b }.padding(6.dp, 11.dp), Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally) { T(b.nazwa, size = 18.sp, w = FontWeight.Bold, max = 1); T(godziny(b), size = 14.sp, max = 1) } }; repeat(n - w.size) { Spacer(Modifier.weight(1f)) } } }
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { items(l.chunked(n)) { w -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { w.forEach { b -> Column(Modifier.weight(1f).rog().background(k.panel).dotyk { q.brygada = b }.padding(6.dp, 11.dp), Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally) { T(b.nazwa, size = 18.sp, w = FontWeight.Bold, max = 1); T(godziny(b), size = 14.sp, max = 1) } }; repeat(n - w.size) { Spacer(Modifier.weight(1f)) } } }
         if (wolno) item { PrzyciskT("Kursy bez brygady", Modifier.padding(top = 10.dp).fillMaxWidth(), glowny = false, onClick = bez) } } }
 
 /** lista od razu przewinięta do najbliższego kursu */
@@ -139,11 +139,11 @@ private fun JazdaMk(s: Stan, m: Miasto, q: Komputer, b: Bieg) = BoxWithConstrain
     fun sz(f: Float) = with(dn) { (gs * f).toSp() }
     var teraz by remember(m) { mutableDoubleStateOf(m.clock.nowM()) }; CoCzas(500, m) { teraz = m.clock.nowM() }; val na = naTle(k.accent); val panel = q.panel
     val gps = zgodaNaPolozenie { }; val mik = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) q.mik(true) }; LaunchedEffect(Unit) { if (!maZgode(c)) gps() }
-    BackHandler(!s.szuflada.otwarta && (panel != null || q.pelny)) { if (panel != null) q.panel = panel.wyzej else q.pelny = false }
+    BackHandler(panel != null || q.pelny) { if (panel != null) q.panel = panel.wyzej else q.pelny = false }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().background(k.accent).padding(gs * .6f, gs * .4f), Arrangement.spacedBy(gs * .6f), Alignment.CenterVertically) { val okr = okragly(b.r) || b.r.t == "rail"; Box(Modifier.clip(if (okr) CircleShape else RectangleShape).background(Color.White).padding(2.dp)) { Znak(b.r, m.pal, gs * 1.9f, stale = b.r.n.length <= 4) }
+        Row(Modifier.fillMaxWidth().background(k.accent).padding(gs * .6f, gs * .4f), Arrangement.spacedBy(gs * .6f), Alignment.CenterVertically) { val okr = okragly(b.r) || b.r.t == "rail"; Box(Modifier.clip(if (okr) CircleShape else RoundedCornerShape(gs * 1.9f * Rog.ZNAK + 2.dp)).background(Color.White).padding(2.dp)) { Znak(b.r, m.pal, gs * 1.9f, stale = b.r.n.length <= 4) }
             T(q.cel(b).uppercase(), Modifier.weight(1f).semantics { heading(); contentDescription = "Kierunek: ${q.cel(b)}" }, sz(1.08f), FontWeight.Bold, na, max = 2, lh = 1.15f); if (q.zmienione) Ikona("objazd", gs * 1.4f, na, opis = "Zmiana trasy"); val nr = "${b.j + 1}/${b.last + 1}"; val d = m.clock.today().let { java.time.LocalDate.ofEpochDay(it.toLong()) }
-            if (poziom) T(nr, Modifier.ramka(na).padding(gs * .4f, gs * .2f).semantics { contentDescription = "Przystanek ${b.j + 1} z ${b.last + 1}" }, sz(.75f), FontWeight.Bold, na, max = 1); Column(horizontalAlignment = Alignment.End) { T(zegar(teraz), size = sz(.92f), w = FontWeight.Bold, color = na, max = 1, lh = 1.2f); T(if (poziom) "%02d.%02d.%d".format(d.dayOfMonth, d.monthValue, d.year) else nr, size = sz(if (poziom) .58f else .75f), w = FontWeight.Medium, color = na, max = 1, lh = 1.2f) } }
+            if (poziom) T(nr, Modifier.rog().ramka(na).padding(gs * .4f, gs * .2f).semantics { contentDescription = "Przystanek ${b.j + 1} z ${b.last + 1}" }, sz(.75f), FontWeight.Bold, na, max = 1); Column(horizontalAlignment = Alignment.End) { T(zegar(teraz), size = sz(.92f), w = FontWeight.Bold, color = na, max = 1, lh = 1.2f); T(if (poziom) "%02d.%02d.%d".format(d.dayOfMonth, d.monthValue, d.year) else nr, size = sz(if (poziom) .58f else .75f), w = FontWeight.Medium, color = na, max = 1, lh = 1.2f) } }
         Box(Modifier.fillMaxWidth().padding(top = 3.dp).height(4.dp).background(k.line)) { Box(Modifier.fillMaxHeight().fillMaxWidth(if (b.last > 0) b.p / (2f * b.last) else 1f).background(k.accent)) }
         Box(Modifier.weight(1f).fillMaxWidth()) { if (panel != null) PanelKomputera(s, m, q, b, panel, { if (q.mikrofon) q.mik(false) else if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) q.mik(true) else mik.launch(Manifest.permission.RECORD_AUDIO) })
             else if (poziom) Row(Modifier.fillMaxSize()) { MapkaMk(m, q, b, teraz, Modifier.weight(1f).fillMaxHeight()); PrzystankiMk(q, b, gs, Modifier.weight(2f).fillMaxHeight()) }
@@ -159,7 +159,7 @@ private fun Stopka(s: Stan, q: Komputer, b: Bieg, m: Miasto, teraz: Double, pozi
     val przyciski: @Composable (Modifier) -> Unit = { mod -> val panel = q.panel
         fun otworz(p: PanelMk) { q.panel = if (panel == p) null else p }
         PrzyciskMk("mk_menu", "Menu", mod) { otworz(PanelMk.MENU) }; PrzyciskMk("wiadomosci", "Wiadomości od administratora", mod, nowe = s.konta.nowe) { otworz(PanelMk.WIADOMOSCI) }
-        PrzyciskMk("mk_linia", "Zapowiedź linii i kierunku", mod, naIkonie = { f -> Box(Modifier.align(Alignment.BottomEnd).offset(5.dp, 4.dp).background(k.accent).ramka(f, 1.2.dp).padding(3.dp, 0.dp)) { T(b.r.n.takeIf { it.length <= 3 } ?: b.r.n.take(2), size = 8.5.sp, w = FontWeight.Bold, color = f, lh = 1.25f) } }) { q.zapowiedzLinie() }
+        PrzyciskMk("mk_linia", "Zapowiedź linii i kierunku", mod, naIkonie = { f -> Box(Modifier.align(Alignment.BottomEnd).offset(5.dp, 4.dp).rog(3.dp).background(k.accent).ramka(f, 1.2.dp, 3.dp).padding(3.dp, 0.dp)) { T(b.r.n.takeIf { it.length <= 3 } ?: b.r.n.take(2), size = 8.5.sp, w = FontWeight.Bold, color = f, lh = 1.25f) } }) { q.zapowiedzLinie() }
         PrzyciskMk("mk_komunikat", "Komunikaty specjalne", mod, enabled = q.ust.spec) { otworz(PanelMk.KOMUNIKATY) }; if (q.mikrofon) PrzyciskMk("mikrofon", "Wyłącz mikrofon", mod) { q.mik(false) } }
     val sat: @Composable () -> Unit = { val ok = q.gpsOk(); var tip by remember { mutableStateOf(false) }; val op = if (ok) "GPS ±${Math.round(q.fix!!.dokl)} m" else "Brak sygnału GPS"; Box(Modifier.size(52.dp).semantics { contentDescription = op }.dotyk { if (!maZgode(c)) gps() else tip = true }, Alignment.Center) { Ikona("satelita", 24.dp); Box(Modifier.align(Alignment.BottomEnd).padding(9.dp).size(10.dp).clip(CircleShape).background(if (ok) Color(0xFF2E9E44) else Color(0xFFD32F2F))); if (tip) Podpowiedz(op) { tip = false } } }
     if (poziom) Row(Modifier.fillMaxWidth().padding(6.dp).height(54.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { przyciski(Modifier.width(62.dp).fillMaxHeight()); sat(); dane(Modifier.weight(1f)); opoz() }
@@ -194,7 +194,7 @@ private fun PanelKomputera(s: Stan, m: Miasto, q: Komputer, b: Bieg, p: PanelMk,
         PanelMk.WIADOMOSCI -> TrescWiadomosci(s)
         PanelMk.KOMUNIKATY -> lista { q.ust.komunikaty.forEach { t -> WierszMk(tresc = { T(q.tresc(t), Modifier.weight(1f), 16.sp) }) { q.komunikat(t); q.panel = null } } }
         PanelMk.TRASA -> lista { val adm = q.trasaAdm; listOf(1 to "Zmiana trasy", 2 to PanelMk.KRANIEC.tytul, 4 to PanelMk.OBJAZD4.tytul, 5 to PanelMk.OBJAZD5.tytul, 3 to "Zmiana trasy ze zmianą zapowiedzi").forEach { (nr, t) -> if (nr == 3 && adm == null) return@forEach; val on = q.zmiana?.k == nr
-            WierszMk(Modifier.semantics { selected = on }, blisko = on, tresc = { Box(Modifier.size(22.dp).background(if (on) k.accent else k.bg).ramka(if (on) k.accent else k.grey, 1.5.dp), Alignment.Center) { if (on) Ikona("zaznacz", 14.dp, naTle(k.accent)) }; Column(Modifier.weight(1f)) { T(t, size = 16.sp, w = if (on) FontWeight.Medium else FontWeight.Normal); if (on) q.zmiana?.kraniec?.let { T("Nowy kraniec: $it", size = 15.sp) } } }) { if (on) q.zmienTrase(null) else when (nr) { 2 -> q.panel = PanelMk.KRANIEC; 4 -> q.panel = PanelMk.OBJAZD4; 5 -> q.panel = PanelMk.OBJAZD5; else -> q.zmienTrase(ZmianaTrasy(nr)) } } } }
+            WierszMk(Modifier.semantics { selected = on }, blisko = on, tresc = { Box(Modifier.size(22.dp).rog(Rog.maly).background(if (on) k.accent else k.bg).ramka(if (on) k.accent else k.grey, 1.5.dp, Rog.maly), Alignment.Center) { if (on) Ikona("zaznacz", 14.dp, naTle(k.accent)) }; Column(Modifier.weight(1f)) { T(t, size = 16.sp, w = if (on) FontWeight.Medium else FontWeight.Normal); if (on) q.zmiana?.kraniec?.let { T("Nowy kraniec: $it", size = 15.sp) } } }) { if (on) q.zmienTrase(null) else when (nr) { 2 -> q.panel = PanelMk.KRANIEC; 4 -> q.panel = PanelMk.OBJAZD4; 5 -> q.panel = PanelMk.OBJAZD5; else -> q.zmienTrase(ZmianaTrasy(nr)) } } } }
         PanelMk.KRANIEC -> { val x = b.orig ?: b; val l = remember(x.ids) { val z = x.st[0]; m.ix.stops.values.filter { Math.abs(it.lat - z.lat) < .3 && Math.abs(it.lon - z.lon) < .5 && it.name.isNotEmpty() }.map { it.name }.distinct().sortedWith(PO_POLSKU) }; Wyszukaj(l, "Przystanek") { q.zmienTrase(ZmianaTrasy(2, it)); q.panel = PanelMk.TRASA } }
         PanelMk.OBJAZD4, PanelMk.OBJAZD5 -> Objazd(m, q, b.orig ?: b, b, p == PanelMk.OBJAZD4)
         PanelMk.POJAZD -> Column(Modifier.padding(16.dp, 4.dp).widthIn(max = 420.dp), Arrangement.spacedBy(8.dp)) { var v by remember { mutableStateOf(TextFieldValue(q.pojazd)) }; val f = LocalFocusManager.current; T("Numer pojazdu", size = 15.5.sp, w = FontWeight.Medium); PoleT(v, { if (it.text.length <= 12) { v = it; q.pojazd = it.text } }, "Numer pojazdu", Modifier.fillMaxWidth(), KeyboardType.Number); PrzyciskT("Gotowe", Modifier.fillMaxWidth()) { f.clearFocus(); q.panel = null } }

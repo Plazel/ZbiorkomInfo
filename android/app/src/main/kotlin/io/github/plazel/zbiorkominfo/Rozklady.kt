@@ -80,7 +80,7 @@ fun Tygodnie(span: Span?, ustaw: (Int) -> Unit) { if (span == null) return
 
 /** Zakładki na ciemnym pasku (dni, kierunki). */
 @Composable
-fun Zakladki(t: List<Triple<String, String?, Boolean>>, on: Int, wybierz: (Int) -> Unit) = Row(Modifier.fillMaxWidth().background(Zi.k.head).then(if (t.size > 3) Modifier.horizontalScroll(rememberScrollState()) else Modifier).height(IntrinsicSize.Min)) { val k = Zi.k
+fun Zakladki(t: List<Triple<String, String?, Boolean>>, on: Int, wybierz: (Int) -> Unit) = Row(Modifier.fillMaxWidth().rog().background(Zi.k.head).then(if (t.size > 3) Modifier.horizontalScroll(rememberScrollState()) else Modifier).height(IntrinsicSize.Min)) { val k = Zi.k
     t.forEachIndexed { i, (a, b, szczeg) -> val z = i == on
         Column((if (t.size > 3) Modifier.widthIn(min = 104.dp) else Modifier.weight(1f)).fillMaxHeight().drawBehind { if (z && t.size > 1) drawRect(if (szczeg) k.mark else k.headFg, Offset(0f, size.height - 3.dp.toPx()), androidx.compose.ui.geometry.Size(size.width, 3.dp.toPx())) }.dotyk(enabled = t.size > 1, tlo = Color.White.copy(alpha = .12f)) { wybierz(i) }.padding(8.dp, 11.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             T(a, size = 14.sp, w = FontWeight.Medium, color = if (szczeg) Color(0xFFFFE27A) else if (z) k.headFg else k.headFg.copy(alpha = .68f), align = TextAlign.Center); if (!b.isNullOrEmpty()) T(b, size = 12.sp, color = k.headFg.copy(alpha = .75f), align = TextAlign.Center) } } }
@@ -142,14 +142,14 @@ fun RozkladPrzystanku(s: Stan, m: Miasto, e: Ekran.Rozklad) {
                 Tygodnie(w.span) { wk = it }; Przycisk("nav_map", "Pokaż linię na mapie", size = 42.dp) { s.mapaLinii(listOf(r.id), w.stop.id) }; Gwiazda(s.lubi(Ulubiony(e.id, w.di, w.si)), 42.dp) { s.przelacz(Ulubiony(e.id, w.di, w.si, w.stop.name)) } }
     }
     val godziny = @Composable { obok: Boolean -> Column {
-            w.noRun?.let { q -> Column(Modifier.fillMaxWidth().padding(bottom = 12.dp).background(k.panel).dotyk(enabled = q.next != null) { q.next?.let { n -> w.span?.let { sp -> wk = sp.mondays.indexOfFirst { it == n.monday }.coerceAtLeast(0) } } }.padding(14.dp), Arrangement.spacedBy(3.dp)) { T(q.text, w = FontWeight.Medium); q.next?.let { T("Najbliższy kurs w dniu ${it.dmy}", color = k.muted) } } }
+            w.noRun?.let { q -> Column(Modifier.fillMaxWidth().padding(bottom = 12.dp).rog().background(k.panel).dotyk(enabled = q.next != null) { q.next?.let { n -> w.span?.let { sp -> wk = sp.mondays.indexOfFirst { it == n.monday }.coerceAtLeast(0) } } }.padding(14.dp), Arrangement.spacedBy(3.dp)) { T(q.text, w = FontWeight.Medium); q.next?.let { T("Najbliższy kurs w dniu ${it.dmy}", color = k.muted) } } }
             if (w.columns.isNotEmpty()) { val nag = w.columns.map { Triple(it.title, it.dates, it.col.special) }
                 if (obok) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) { w.columns.forEachIndexed { i, c -> Column(Modifier.weight(1f)) { Zakladki(listOf(nag[i]), 0) {}; Godziny(c, kurs, wybor) } } }
                 else { Zakladki(nag, t) { zak.launch { dni.animateScrollToPage(it) } }; HorizontalPager(dni, Modifier.fillMaxWidth().animateContentSize(tween(160)), verticalAlignment = Alignment.Top) { i -> Column(Modifier.fillMaxWidth()) { w.columns.getOrNull(i)?.let { Godziny(it, kurs, wybor) } } } } }
             val pokaz = if (obok) w.columns else listOfNotNull(w.columns.getOrNull(t)); val lit = pokaz.flatMap { c -> c.rows.flatMap { h -> h.cells.map { it.letter } } }.toHashSet(); val tla = pokaz.flatMap { c -> c.rows.flatMap { h -> h.cells.map { it.tw } } }.toHashSet()
             Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(5.dp)) {
                 w.notes.filter { it.key in lit }.forEach { n -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { T(n.key, Modifier.width(16.dp), 14.sp, FontWeight.Medium, k.alert); T(n.text, size = 14.sp) } }
-                w.twNotes.filter { it.first in tla }.forEach { (i, x) -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Spacer(Modifier.size(16.dp).background(if (i == 1) k.tw1 else k.tw2)); T(x, size = 14.sp) } }
+                w.twNotes.filter { it.first in tla }.forEach { (i, x) -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Spacer(Modifier.size(16.dp).rog(Rog.maly).background(if (i == 1) k.tw1 else k.tw2)); T(x, size = 14.sp) } }
                 w.plainNotes.forEach { val (x, i) = zeZnakami(it, m, listOf(r.n)); T(x, size = 14.sp, inline = i, lh = 1.5f) } }
     } }
     val trasa = @Composable { Column {
@@ -172,11 +172,11 @@ fun Miasto.wPrzeciwna(l: Line, di: Int, si: Int): Pair<Int, Int>? { if (l.dirs.s
 
 @Composable
 fun Godziny(c: DayColumn, kurs: TripMark? = null, wybierz: ((Cell) -> Unit)? = null) { val k = Zi.k
-    c.col.note?.let { T(it, Modifier.fillMaxWidth().padding(top = 8.dp).ramka(k.line).padding(10.dp, 8.dp), 13.5.sp) }; c.xnote?.let { T(it, Modifier.fillMaxWidth().padding(top = 8.dp), 13.5.sp) }
+    c.col.note?.let { T(it, Modifier.fillMaxWidth().padding(top = 8.dp).rog().ramka(k.line).padding(10.dp, 8.dp), 13.5.sp) }; c.xnote?.let { T(it, Modifier.fillMaxWidth().padding(top = 8.dp), 13.5.sp) }
     if (c.empty != null) { T(c.empty!!, Modifier.padding(vertical = 18.dp), color = k.muted); return }
     val rows = c.rows.filter { it.cells.isNotEmpty() || it.gap || it.about != null }
     rows.forEachIndexed { i, h -> Row(Modifier.fillMaxWidth().background(if (i % 2 == 1) k.stripe else k.bg).padding(start = 6.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)) {
         T((h.h % 24).toString(), Modifier.width(32.dp).padding(vertical = 2.dp), 15.5.sp, FontWeight.Bold, align = TextAlign.Center); Spacer(Modifier.width(8.dp))
-        if (h.about != null) T(h.about!!, size = 15.sp) else FlowRow(Modifier.weight(1f)) { h.cells.forEach { x -> val mm = "%02d".format(x.min); val on = kurs != null && kurs.pi == x.dep.pi && kurs.t0 == x.dep.t0; Box(Modifier.widthIn(min = 28.dp).background(if (on) k.fg else if (x.next) k.now else if (x.tw == 1) k.tw1 else if (x.tw == 2) k.tw2 else Color.Transparent).then(if (wybierz != null) Modifier.dotyk { wybierz(x) } else Modifier).padding(3.dp, 2.dp).semantics { selected = on; contentDescription = "${h.h % 24}:$mm${if (x.letter.isNotEmpty()) " " + x.letter else ""}" }) {
+        if (h.about != null) T(h.about!!, size = 15.sp) else FlowRow(Modifier.weight(1f)) { h.cells.forEach { x -> val mm = "%02d".format(x.min); val on = kurs != null && kurs.pi == x.dep.pi && kurs.t0 == x.dep.t0; Box(Modifier.widthIn(min = 28.dp).rog(Rog.maly).background(if (on) k.fg else if (x.next) k.now else if (x.tw == 1) k.tw1 else if (x.tw == 2) k.tw2 else Color.Transparent).then(if (wybierz != null) Modifier.dotyk { wybierz(x) } else Modifier).padding(3.dp, 2.dp).semantics { selected = on; contentDescription = "${h.h % 24}:$mm${if (x.letter.isNotEmpty()) " " + x.letter else ""}" }) {
             T(buildAnnotatedString { append(mm); if (x.letter.isNotEmpty()) withStyle(SpanStyle(if (on) k.bg else k.alert, .72.em, FontWeight.Medium, baselineShift = BaselineShift(.1f))) { append(x.letter) } }, size = 15.5.sp, w = if (x.next || on) FontWeight.Medium else FontWeight.Normal, color = if (on) k.bg else k.fg, max = 1) } } } } }
 }

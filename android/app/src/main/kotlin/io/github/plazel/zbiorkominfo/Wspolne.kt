@@ -73,14 +73,14 @@ fun PoPowrocieSieci(ponow: () -> Unit) { val c = LocalContext.current; val f by 
 /** Okno na środku ekranu: tło przyciemnione, bez zaokrągleń. */
 @Composable
 fun Okno(onEnd: () -> Unit, zamykane: Boolean = true, tresc: @Composable ColumnScope.() -> Unit) = Dialog(onEnd, DialogProperties(dismissOnBackPress = zamykane, dismissOnClickOutside = zamykane, usePlatformDefaultWidth = false)) {
-    Column(Modifier.padding(16.dp).widthIn(max = 460.dp).fillMaxWidth().background(Zi.k.bg).ramka(Zi.k.line).padding(20.dp), Arrangement.spacedBy(12.dp), content = tresc) }
+    Column(Modifier.padding(16.dp).widthIn(max = 460.dp).fillMaxWidth().rog(Rog.okno).background(Zi.k.bg).ramka(Zi.k.line, r = Rog.okno).padding(20.dp), Arrangement.spacedBy(12.dp), content = tresc) }
 
 /** Lista rozwijana: wybrana wartość ze strzałką, po dotknięciu lista. */
 @Composable
 fun Lista(opcje: List<String>, on: String, modifier: Modifier = Modifier, opis: String = "", wybierz: (String) -> Unit) { val k = Zi.k; var open by remember { mutableStateOf(false) }
     BoxWithConstraints(modifier) { val w = maxWidth
-        Row(Modifier.fillMaxWidth().ramka(k.line).dotyk { open = true }.semantics { contentDescription = "$opis $on" }.padding(12.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { T(on, Modifier.weight(1f), max = 1); Ikona("dol", 15.dp) }
-        if (open) Popup(Alignment.TopStart, androidx.compose.ui.unit.IntOffset.Zero, { open = false }, PopupProperties(focusable = true)) { LazyColumn(Modifier.width(w).heightIn(max = 380.dp).background(k.bg).ramka(k.line).padding(1.dp)) { items(opcje) { o -> Row(Modifier.fillMaxWidth().background(if (o == on) k.panel else k.bg).dotyk { open = false; wybierz(o) }.padding(12.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) { T(o, Modifier.weight(1f), w = if (o == on) FontWeight.Medium else FontWeight.Normal); if (o == on) Ikona("zaznacz", 15.dp) } } } } } }
+        Row(Modifier.fillMaxWidth().rog().ramka(k.line).dotyk { open = true }.semantics { contentDescription = "$opis $on" }.padding(12.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { T(on, Modifier.weight(1f), max = 1); Ikona("dol", 15.dp) }
+        if (open) Popup(Alignment.TopStart, androidx.compose.ui.unit.IntOffset.Zero, { open = false }, PopupProperties(focusable = true)) { LazyColumn(Modifier.width(w).heightIn(max = 380.dp).rog().background(k.bg).ramka(k.line).padding(1.dp)) { items(opcje) { o -> Row(Modifier.fillMaxWidth().background(if (o == on) k.panel else k.bg).dotyk { open = false; wybierz(o) }.padding(12.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) { T(o, Modifier.weight(1f), w = if (o == on) FontWeight.Medium else FontWeight.Normal); if (o == on) Ikona("zaznacz", 15.dp) } } } } } }
 
 @Composable
 fun Gwiazda(on: Boolean, size: androidx.compose.ui.unit.Dp = 44.dp, f: () -> Unit) = Przycisk(if (on) "gwiazda1" else "gwiazda", if (on) "Usuń z ulubionych" else "Dodaj do ulubionych", size = size, onClick = f)
@@ -92,7 +92,7 @@ fun InneMiasto(s: Stan, x: String, potem: () -> Unit = {}) { if (s.miastoStale =
 /** Pole tekstowe z ramką. */
 @Composable
 fun Pole(v: TextFieldValue, zmien: (TextFieldValue) -> Unit, podpis: String, modifier: Modifier = Modifier, fokus: FocusRequester? = null, przod: (@Composable () -> Unit)? = null, tyl: (@Composable () -> Unit)? = null, onFokus: (Boolean) -> Unit = {}, akcja: () -> Unit = {}) { val k = Zi.k; var f by remember { mutableStateOf(false) }
-    Row(modifier.fillMaxWidth().heightIn(min = 46.dp).background(k.bg).ramka(if (f) k.fg else k.line).padding(start = 12.dp, end = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { przod?.invoke()
+    Row(modifier.fillMaxWidth().heightIn(min = 46.dp).rog().background(k.bg).ramka(if (f) k.fg else k.line).padding(start = 12.dp, end = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { przod?.invoke()
         BasicTextField(v, zmien, Modifier.weight(1f).padding(vertical = 10.dp).then(if (fokus != null) Modifier.focusRequester(fokus) else Modifier).onFocusChanged { f = it.isFocused; onFokus(it.isFocused) }.semantics { contentDescription = podpis }, textStyle = TextStyle(k.fg, 15.sp, fontFamily = Roboto), singleLine = true, cursorBrush = SolidColor(k.fg), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { akcja() }),
             decorationBox = { i -> Box(contentAlignment = Alignment.CenterStart) { if (v.text.isEmpty()) T(podpis, color = k.muted, max = 1); i() } })
         if (v.text.isNotEmpty()) Przycisk("zamknij", "Wyczyść", size = 38.dp, ic = 15.dp) { zmien(TextFieldValue("")) }; tyl?.invoke() } }
@@ -100,7 +100,7 @@ fun Pole(v: TextFieldValue, zmien: (TextFieldValue) -> Unit, podpis: String, mod
 /** Małe pole bez podpowiedzi: numer linii, liczba minut. */
 @Composable
 fun PoleT(v: TextFieldValue, zmien: (TextFieldValue) -> Unit, opis: String, modifier: Modifier = Modifier, klawiatura: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text, align: androidx.compose.ui.text.style.TextAlign = androidx.compose.ui.text.style.TextAlign.Start, podpowiedz: String = "", enabled: Boolean = true, onFokus: (Boolean) -> Unit = {}) { val k = Zi.k; var f by remember { mutableStateOf(false) }
-    BasicTextField(v, zmien, modifier.heightIn(min = 44.dp).background(k.bg).ramka(if (f) k.fg else k.line).onFocusChanged { f = it.isFocused; onFokus(it.isFocused) }.semantics { contentDescription = opis }.padding(12.dp, 11.dp), enabled, textStyle = TextStyle(if (enabled) k.fg else k.muted, 15.5.sp, fontFamily = Roboto, textAlign = align), singleLine = true, cursorBrush = SolidColor(k.fg), keyboardOptions = KeyboardOptions(keyboardType = klawiatura, imeAction = ImeAction.Done), decorationBox = { i -> Box(contentAlignment = Alignment.CenterStart) { if (v.text.isEmpty() && podpowiedz.isNotEmpty()) T(podpowiedz, color = k.muted, max = 1); i() } }) }
+    BasicTextField(v, zmien, modifier.heightIn(min = 44.dp).rog().background(k.bg).ramka(if (f) k.fg else k.line).onFocusChanged { f = it.isFocused; onFokus(it.isFocused) }.semantics { contentDescription = opis }.padding(12.dp, 11.dp), enabled, textStyle = TextStyle(if (enabled) k.fg else k.muted, 15.5.sp, fontFamily = Roboto, textAlign = align), singleLine = true, cursorBrush = SolidColor(k.fg), keyboardOptions = KeyboardOptions(keyboardType = klawiatura, imeAction = ImeAction.Done), decorationBox = { i -> Box(contentAlignment = Alignment.CenterStart) { if (v.text.isEmpty() && podpowiedz.isNotEmpty()) T(podpowiedz, color = k.muted, max = 1); i() } }) }
 
 // ---- utrudnienia
 

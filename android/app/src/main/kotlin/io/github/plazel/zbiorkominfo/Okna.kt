@@ -64,7 +64,7 @@ fun Aktualnosci(s: Stan, m: Miasto) { val l = Alerts.news(s.alerty, m.kod); val 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { item { Tytul("Aktualności") }
         if (l.isEmpty()) item { if (s.alertyBrak) Wczytywanie() else Pusto("Brak aktualności", "Przewoźnik nie opublikował teraz żadnych aktualności.") }
         items(l) { a -> var open by androidx.compose.runtime.saveable.rememberSaveable(a.key) { mutableStateOf(false) }; val uri = androidx.compose.ui.platform.LocalUriHandler.current; val rs = a.lines.mapNotNull { m.poNumerze(it) }
-            Column(Modifier.fillMaxWidth().ramka(k.line).dotyk { open = !open }.padding(16.dp, 14.dp), Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.fillMaxWidth().rog().ramka(k.line).dotyk { open = !open }.padding(16.dp, 14.dp), Arrangement.spacedBy(9.dp)) {
                 val strona: @Composable () -> Unit = { if (a.url.startsWith("http")) Przycisk("okno", "Szczegóły na stronie przewoźnika", size = 32.dp, ic = 17.dp) { runCatching { uri.openUri(a.url) } } }
                 val tyt: @Composable (Modifier) -> Unit = { mo -> val (t, i) = zeZnakami(if (rs.isEmpty()) a.title else Alerts.title(a), m, a.lines, true); T(t, mo, 16.sp, inline = i, lh = 1.5f) }
                 if (rs.isEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { tyt(Modifier.weight(1f)); strona() }

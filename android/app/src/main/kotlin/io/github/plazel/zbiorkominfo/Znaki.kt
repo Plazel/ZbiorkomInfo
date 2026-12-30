@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -15,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,10 +48,10 @@ fun okragly(r: Route) = r.t == "tram" || r.nt || r.n == "S22" || r.t == "rail" &
 /** Znak linii: tramwaj – koło, autobus i trolejbus – kwadrat, kolej – zaokrąglony; dłuższe oznaczenia poszerzają znak. */
 @Composable
 fun Znak(r: Route, p: Palette, size: Dp = 42.dp, modifier: Modifier = Modifier, przygas: Boolean = false, stale: Boolean = false, onClick: (() -> Unit)? = null) {
-    val k = Zi.k; val bg = kolorLinii(r, p, k); val fg = if (r.f || r.t == "rail") kolorHex(p.text(r)) else Color.White; val okr = okragly(r); val sh = if (okr || r.t == "rail") CircleShape else RectangleShape
+    val k = Zi.k; val bg = kolorLinii(r, p, k); val fg = if (r.f || r.t == "rail") kolorHex(p.text(r)) else Color.White; val okr = okragly(r); val sh = if (okr || r.t == "rail") CircleShape else RoundedCornerShape(size * Rog.ZNAK)
     val n = r.n; val f = size.value * .42f * when { !okr && r.t != "rail" && n.length <= 3 -> 1f; n.length <= 2 -> 1f; n.length == 3 && (okr || stale) -> .88f; stale || okr -> if (n.length == 4) .72f else .6f; else -> .95f }; val szeroki = !okr && !stale && n.length > 3 || r.t == "rail" && !stale && n.length > 2
     val opis = "Linia " + n + if (r.ends.isNotEmpty()) ": " + r.ends.joinToString(" – ") else ""
-    Box(modifier.then(if (szeroki) Modifier.height(size).defaultMinSize(minWidth = size) else Modifier.size(size)).clip(sh).background(if (przygas) bg.copy(alpha = .35f) else bg).then(if (k.dark && r.t == "night" && !okr) Modifier.ramka(k.line) else Modifier).semantics { contentDescription = opis }
+    Box(modifier.then(if (szeroki) Modifier.height(size).defaultMinSize(minWidth = size) else Modifier.size(size)).clip(sh).background(if (przygas) bg.copy(alpha = .35f) else bg).then(if (k.dark && r.t == "night" && !okr) Modifier.ramka(k.line, r = size * Rog.ZNAK) else Modifier).semantics { contentDescription = opis }
         .then(if (onClick != null) Modifier.dotyk(tlo = Color.Black.copy(alpha = .25f), onClick = onClick) else Modifier).padding(horizontal = if (szeroki) size * .16f else 0.dp), Alignment.Center) {
         if (n == "❄") Ikona("sniezynka", size * .6f, fg) else BasicText(n, style = TextStyle(fg, with(LocalDensity.current) { f.dp.toSp() }, FontWeight.SemiBold, fontFamily = RobotoWaski, textAlign = TextAlign.Center, letterSpacing = (-.02).em), maxLines = 1, softWrap = false)
     }
