@@ -1,6 +1,5 @@
 package io.github.plazel.zbiorkominfo
 
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
@@ -66,13 +65,13 @@ private fun MapChoice.podpis(v: Int, d: Int?): Pair<String, String> = if (poczat
 
 /** Lista linii pod mapą: dotknięcie zaznacza linię, zaznaczone są na mapie; przy jednej – wybór kierunku i wariantu trasy. */
 @Composable
-fun BoxScope.PanelLinii(s: Stan, m: Miasto, h: Dp, ge: MapData?, wys: (Dp) -> Unit) { val sm = s.mapa; val k = Zi.k; val stan = remember(m.kod) { StanPanelu(0) }; val lista = rememberLazyListState(); val zak = rememberCoroutineScope(); val jedna = sm.linie.singleOrNull(); val trasa = remember(ge, jedna, s.nerdy, s.bezZajezdni) { jedna?.let { wyborTrasy(s, m, ge, it) }?.takeIf { it.kierunki.size > 1 || it.warianty.isNotEmpty() || it.poczatki.isNotEmpty() } }
+fun BoxScope.PanelLinii(s: Stan, m: Miasto, h: Dp, ge: MapData?, /** linie, których nie ma na schemacie – przygaszone */ poza: (Route) -> Boolean = { false }, wys: (Dp) -> Unit) { val sm = s.mapa; val k = Zi.k; val stan = remember(m.kod) { StanPanelu(0) }; val lista = rememberLazyListState(); val zak = rememberCoroutineScope(); val jedna = sm.linie.singleOrNull(); val trasa = remember(ge, jedna, s.nerdy, s.bezZajezdni) { jedna?.let { wyborTrasy(s, m, ge, it) }?.takeIf { it.kierunki.size > 1 || it.warianty.isNotEmpty() || it.poczatki.isNotEmpty() } }
     Panel(h, m.kod, .5f, if (trasa != null) 56.dp else 48.dp, wysokosc = wys, stan = stan, naglowek = { Row(Modifier.fillMaxWidth().height(if (sm.linie.isEmpty()) 28.dp else if (trasa != null) 40.dp else 36.dp).padding(start = 16.dp, end = 6.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (sm.linie.isEmpty()) T("Linie", Modifier.weight(1f), 15.5.sp, FontWeight.Medium) else { if (jedna != null && trasa != null) { val r = m.ix.byId[jedna]; if (r != null) Znak(r, m.pal, 28.dp); val (a, b) = trasa.podpis(sm.wariant, sm.kierunek)
         Row(Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "Wybierz trasę: $a, $b" }.dotyk { zak.launch { lista.scrollToItem(0) }; stan.ustaw(if (stan.stopien == 0) 1 else 0) }.padding(horizontal = 5.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Column(Modifier.weight(1f)) { T(a, size = 14.5.sp, w = FontWeight.Medium, max = 1, lh = 1.15f); T(b, size = 13.sp, color = k.muted, max = 1, lh = 1.15f) }; Ikona(if (stan.stopien == 0) "gora" else "dol", 14.dp, k.muted) } } else Row(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) { sm.linie.take(7).mapNotNull { m.ix.byId[it] }.forEach { r -> Znak(r, m.pal, 28.dp) }; if (sm.linie.size > 7) T("+${sm.linie.size - 7}", Modifier.align(Alignment.CenterVertically), 14.sp, color = k.muted) }
         sm.linie.singleOrNull()?.let { id -> Przycisk("nav_tt", "Rozkład linii", size = 36.dp, ic = 20.dp) { s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(id)) } }; Przycisk("zamknij", "Odznacz linie", size = 36.dp, ic = 17.dp) { sm.linie = emptyList() } } } }) {
         BoxWithConstraints { val w = maxWidth.value - 32; val rows = remember(m, w) { m.sekcje.map { it to wiersze(it.lines, w) } }
             LazyColumn(state = lista, contentPadding = PaddingValues(16.dp, 10.dp, 16.dp, 20.dp)) { item("trasa") { if (trasa != null) WyborTrasy(sm, trasa) }; rows.forEach { (sec, l) -> item(sec.name) { val ids = sec.lines.map { it.id }; val on = ids.all { it in sm.linie }; Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { T(sec.name, Modifier.weight(1f), 15.sp, FontWeight.Medium); Przycisk(if (on) "usun" else "zaznacz", if (on) "Odznacz wszystkie" else "Zaznacz wszystkie", size = 34.dp, ic = 16.dp) { sm.linie = if (on) sm.linie - ids.toSet() else (sm.linie + ids).distinct() } } }
-                items(l) { row -> Row(Modifier.padding(bottom = 9.dp), Arrangement.spacedBy(9.dp)) { row.forEach { r -> val on = r.id in sm.linie; Znak(r, m.pal, przygas = sm.linie.isNotEmpty() && !on) { if (on) sm.linie = sm.linie - r.id else { sm.linie = sm.linie + r.id } } } } } } } } } }
+                items(l) { row -> Row(Modifier.padding(bottom = 9.dp), Arrangement.spacedBy(9.dp)) { row.forEach { r -> val on = r.id in sm.linie; Znak(r, m.pal, przygas = sm.linie.isNotEmpty() && !on || poza(r)) { if (on) sm.linie = sm.linie - r.id else { sm.linie = sm.linie + r.id } } } } } } } } } }
 
 /** Tablica przystanku dotkniętego na mapie. */
 @Composable

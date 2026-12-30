@@ -1,0 +1,402 @@
+# Teksty aplikacji na Androida, których nie ma na stronie (reszta – ze słowników strony: i18n_src.py, i18n_nlno.py). Kolejność: pl | en | de | sk | cs | nl | no
+# W miejsce {} wchodzi dowolny tekst (nazwa przystanku, numer linii; sam też jest tłumaczony), {n} – liczba, {d} – data, {g} – godzina. Po zmianie: python3 build_i18n.py
+Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem.|Could not check for updates. Check your internet connection.|Die Suche nach Updates ist fehlgeschlagen. Internetverbindung prüfen.|Aktualizácie sa nepodarilo skontrolovať. Skontrolujte pripojenie na internet.|Aktualizace se nepodařilo zkontrolovat. Zkontrolujte připojení k internetu.|Controleren op updates is mislukt. Controleer de internetverbinding.|Kunne ikke se etter oppdateringer. Kontroller internettforbindelsen.
+Nie udało się pobrać aktualizacji. Sprawdź połączenie z internetem.|Could not download the update. Check your internet connection.|Das Update konnte nicht geladen werden. Internetverbindung prüfen.|Aktualizáciu sa nepodarilo stiahnuť. Skontrolujte pripojenie na internet.|Aktualizaci se nepodařilo stáhnout. Zkontrolujte připojení k internetu.|De update kon niet worden gedownload. Controleer de internetverbinding.|Kunne ikke laste ned oppdateringen. Kontroller internettforbindelsen.
+Pobrany plik jest uszkodzony. Spróbuj ponownie.|The downloaded file is damaged. Try again.|Die geladene Datei ist beschädigt. Erneut versuchen.|Stiahnutý súbor je poškodený. Skúste to znova.|Stažený soubor je poškozený. Zkuste to znovu.|Het gedownloade bestand is beschadigd. Probeer het opnieuw.|Den nedlastede filen er skadet. Prøv igjen.
+Pobrany plik nie jest aplikacją.|The downloaded file is not an app.|Die geladene Datei ist keine App.|Stiahnutý súbor nie je aplikácia.|Stažený soubor není aplikace.|Het gedownloade bestand is geen app.|Den nedlastede filen er ikke en app.
+Pobrany plik to inna aplikacja.|The downloaded file is a different app.|Die geladene Datei ist eine andere App.|Stiahnutý súbor je iná aplikácia.|Stažený soubor je jiná aplikace.|Het gedownloade bestand is een andere app.|Den nedlastede filen er en annen app.
+Pobrany plik nie jest nowszą wersją aplikacji.|The downloaded file is not a newer version of the app.|Die geladene Datei ist keine neuere Version der App.|Stiahnutý súbor nie je novšia verzia aplikácie.|Stažený soubor není novější verze aplikace.|Het gedownloade bestand is geen nieuwere versie van de app.|Den nedlastede filen er ikke en nyere versjon av appen.
+Pobrany plik ma inny podpis niż zainstalowana aplikacja.|The downloaded file has a different signature than the installed app.|Die geladene Datei hat eine andere Signatur als die installierte App.|Stiahnutý súbor má iný podpis ako nainštalovaná aplikácia.|Stažený soubor má jiný podpis než nainstalovaná aplikace.|Het gedownloade bestand heeft een andere handtekening dan de geïnstalleerde app.|Den nedlastede filen har en annen signatur enn den installerte appen.
+Brak miejsca w pamięci telefonu.|There is not enough storage on the phone.|Der Speicher des Telefons reicht nicht aus.|V pamäti telefónu nie je dosť miesta.|V paměti telefonu není dost místa.|Er is onvoldoende opslagruimte op de telefoon.|Det er ikke nok lagringsplass på telefonen.
+Tej wersji nie można zainstalować na tym telefonie.|This version cannot be installed on this phone.|Diese Version kann auf diesem Telefon nicht installiert werden.|Túto verziu nemožno na tomto telefóne nainštalovať.|Tuto verzi nelze na tomto telefonu nainstalovat.|Deze versie kan niet op deze telefoon worden geïnstalleerd.|Denne versjonen kan ikke installeres på denne telefonen.
+Instalacja się nie udała|Installation failed|Installation fehlgeschlagen|Inštalácia zlyhala|Instalace se nezdařila|Installatie mislukt|Installasjonen mislyktes
+{n} kurs|{n} trip|{n} Fahrt|{n} spoj|{n} spoj|{n} rit|{n} avgang
+{n} kursy|{n} trips|{n} Fahrten|{n} spoje|{n} spoje|{n} ritten|{n} avganger
+{n} kursów|{n} trips|{n} Fahrten|{n} spojov|{n} spojů|{n} ritten|{n} avganger
+{n} brygada|{n} duty|{n} Umlauf|{n} turnus|{n} turnus|{n} dienst|{n} vognløp
+{n} brygady|{n} duties|{n} Umläufe|{n} turnusy|{n} turnusy|{n} diensten|{n} vognløp
+{n} brygad|{n} duties|{n} Umläufe|{n} turnusov|{n} turnusů|{n} diensten|{n} vognløp
+Rozkład linii|Line timetable|Linienfahrplan|Cestovný poriadok linky|Jízdní řád linky|Dienstregeling van de lijn|Rutetabell for linjen
+Rozkład brygad|Duty timetable|Umlaufplan|Rozpis turnusov|Rozpis turnusů|Dienstenoverzicht|Vognløpsplan
+Brak danych o brygadach|No duty data|Keine Umlaufdaten|Údaje o turnusoch nie sú k dispozícii|Údaje o turnusech nejsou k dispozici|Geen gegevens over diensten|Ingen vognløpsdata
+Linia nie kursuje w wybranym tygodniu.|The line does not run in the selected week.|Die Linie verkehrt in der gewählten Woche nicht.|Linka vo vybranom týždni nepremáva.|Linka ve vybraném týdnu nejezdí.|De lijn rijdt niet in de gekozen week.|Linjen går ikke i den valgte uken.
+Przewoźnik nie podał brygad na ten dzień.|The operator has not published duties for this day.|Der Betreiber hat für diesen Tag keine Umläufe veröffentlicht.|Dopravca na tento deň nezverejnil turnusy.|Dopravce na tento den nezveřejnil turnusy.|De vervoerder heeft voor deze dag geen diensten gepubliceerd.|Operatøren har ikke publisert vognløp for denne dagen.
+Linia nie kursuje tego dnia|The line does not run on this day|Die Linie verkehrt an diesem Tag nicht|Linka v tento deň nepremáva|Linka tento den nejezdí|De lijn rijdt niet op deze dag|Linjen går ikke denne dagen
+Linia nie kursuje dzisiaj.|The line does not run today.|Die Linie verkehrt heute nicht.|Linka dnes nepremáva.|Linka dnes nejezdí.|De lijn rijdt vandaag niet.|Linjen går ikke i dag.
+Pokaż pojazd na mapie: {}|Show vehicle on the map: {}|Fahrzeug auf der Karte zeigen: {}|Zobraziť vozidlo na mape: {}|Zobrazit vozidlo na mapě: {}|Voertuig op de kaart tonen: {}|Vis kjøretøyet på kartet: {}
+Tego kursu nie ma w rozkładzie linii.|This trip is not in the line's timetable.|Diese Fahrt steht nicht im Linienfahrplan.|Tento spoj nie je v cestovnom poriadku linky.|Tento spoj není v jízdním řádu linky.|Deze rit staat niet in de dienstregeling van de lijn.|Denne avgangen står ikke i linjens rutetabell.
+Brygada {}|Duty {}|Umlauf {}|Turnus {}|Turnus {}|Dienst {}|Vognløp {}
+Brygada: {}|Duty: {}|Umlauf: {}|Turnus: {}|Turnus: {}|Dienst: {}|Vognløp: {}
+brygada {}|duty {}|Umlauf {}|turnus {}|turnus {}|dienst {}|vognløp {}
+Zmień numer|Change number|Nummer ändern|Zmeniť číslo|Změnit číslo|Nummer wijzigen|Endre nummer
+Numer linii lub brygady: {}|Line or duty number: {}|Linien- oder Umlaufnummer: {}|Číslo linky alebo turnusu: {}|Číslo linky nebo turnusu: {}|Lijn- of dienstnummer: {}|Linje- eller vognløpsnummer: {}
+Linia lub brygada|Line or duty|Linie oder Umlauf|Linka alebo turnus|Linka nebo turnus|Lijn of dienst|Linje eller vognløp
+Litery|Letters|Buchstaben|Písmená|Písmena|Letters|Bokstaver
+Brak połączenia z internetem|No internet connection|Keine Internetverbindung|Bez pripojenia na internet|Bez připojení k internetu|Geen internetverbinding|Ingen internettforbindelse
+Tego rozkładu nie ma jeszcze w telefonie.|This timetable is not on the phone yet.|Dieser Fahrplan ist noch nicht auf dem Telefon.|Tento cestovný poriadok ešte nie je v telefóne.|Tento jízdní řád ještě není v telefonu.|Deze dienstregeling staat nog niet op de telefoon.|Denne rutetabellen er ikke på telefonen ennå.
+Kierunek: {}|Direction: {}|Richtung: {}|Smer: {}|Směr: {}|Richting: {}|Retning: {}
+Przystanek {n} z {n}|Stop {n} of {n}|Haltestelle {n} von {n}|Zastávka {n} z {n}|Zastávka {n} z {n}|Halte {n} van {n}|Holdeplass {n} av {n}
+Opóźnienie {}|Delay {}|Verspätung {}|Meškanie {}|Zpoždění {}|Vertraging {}|Forsinkelse {}
+Przed czasem {}|Ahead of schedule {}|Zu früh {}|Pred časom {}|Předčasně {}|Te vroeg {}|Før tiden {}
+Wyłącz mikrofon|Turn off the microphone|Mikrofon ausschalten|Vypnúť mikrofón|Vypnout mikrofon|Microfoon uitschakelen|Slå av mikrofonen
+Trasa kursu|Trip route|Fahrtverlauf|Trasa spoja|Trasa spoje|Route van de rit|Avgangens trasé
+{}, obecny przystanek|{}, current stop|{}, aktuelle Haltestelle|{}, aktuálna zastávka|{}, aktuální zastávka|{}, huidige halte|{}, gjeldende holdeplass
+{}, następny przystanek|{}, next stop|{}, nächste Haltestelle|{}, nasledujúca zastávka|{}, příští zastávka|{}, volgende halte|{}, neste holdeplass
+Na żądanie|On request|Bedarfshalt|Na znamenie|Na znamení|Op verzoek|På signal
+Nowy kraniec: {}|New terminus: {}|Neue Endhaltestelle: {}|Nová konečná: {}|Nová konečná: {}|Nieuw eindpunt: {}|Ny endeholdeplass: {}
+Ustawienia zapowiedzi określa administrator.|Announcement settings are defined by the administrator.|Die Ansageeinstellungen legt der Administrator fest.|Nastavenia hlásení určuje administrátor.|Nastavení hlášení určuje administrátor.|De omroepinstellingen worden door de beheerder bepaald.|Innstillingene for meldinger bestemmes av administratoren.
+Dworce, stacje i lotnisko także po angielsku|Main stations, stations and the airport also in English|Bahnhöfe, Stationen und Flughafen auch auf Englisch|Hlavné stanice, stanice a letisko aj po anglicky|Nádraží, stanice a letiště také anglicky|Stations en de luchthaven ook in het Engels|Stasjoner og flyplassen også på engelsk
+Jak aplikacja|Same as the app|Wie die App|Ako aplikácia|Jako aplikace|Zoals de app|Som appen
+Ulica|Street|Straße|Ulica|Ulice|Straat|Gate
+Usuń ulicę: {}|Remove street: {}|Straße entfernen: {}|Odstrániť ulicu: {}|Odstranit ulici: {}|Straat verwijderen: {}|Fjern gate: {}
+Następna ulica|Next street|Nächste Straße|Ďalšia ulica|Další ulice|Volgende straat|Neste gate
+Trwa wyznaczanie trasy|Calculating the route|Route wird berechnet|Vyhľadáva sa trasa|Vyhledává se trasa|Route wordt berekend|Beregner traseen
+Zmieniono trasę|Route changed|Strecke geändert|Trasa zmenená|Trasa změněna|Route gewijzigd|Traseen er endret
+Rozkłady tego miasta nie są jeszcze zapisane w telefonie.|This city's timetables are not saved on the phone yet.|Die Fahrpläne dieser Stadt sind noch nicht auf dem Telefon gespeichert.|Cestovné poriadky tohto mesta ešte nie sú uložené v telefóne.|Jízdní řády tohoto města ještě nejsou uloženy v telefonu.|De dienstregelingen van deze stad zijn nog niet op de telefoon opgeslagen.|Rutetabellene for denne byen er ikke lagret på telefonen ennå.
+Lokalizacja w telefonie jest wyłączona|Location is turned off on the phone|Der Standort ist auf dem Telefon ausgeschaltet|Poloha je v telefóne vypnutá|Poloha je v telefonu vypnutá|Locatie staat uit op de telefoon|Posisjon er slått av på telefonen
+Lokalizacja w telefonie jest wyłączona.|Location is turned off on the phone.|Der Standort ist auf dem Telefon ausgeschaltet.|Poloha je v telefóne vypnutá.|Poloha je v telefonu vypnutá.|Locatie staat uit op de telefoon.|Posisjon er slått av på telefonen.
+Nie udało się ustalić położenia|Could not determine your location|Standort konnte nicht ermittelt werden|Polohu sa nepodarilo zistiť|Polohu se nepodařilo zjistit|Locatie kon niet worden bepaald|Kunne ikke fastslå posisjonen
+Nie udało się ustalić położenia.|Could not determine your location.|Der Standort konnte nicht ermittelt werden.|Polohu sa nepodarilo zistiť.|Polohu se nepodařilo zjistit.|De locatie kon niet worden bepaald.|Kunne ikke fastslå posisjonen.
+Aplikacja nie ma dostępu do położenia|The app has no access to your location|Die App hat keinen Zugriff auf den Standort|Aplikácia nemá prístup k polohe|Aplikace nemá přístup k poloze|De app heeft geen toegang tot je locatie|Appen har ikke tilgang til posisjonen
+Trwa wyszukiwanie najbliższego przystanku|Finding the nearest stop|Nächste Haltestelle wird gesucht|Hľadá sa najbližšia zastávka|Hledá se nejbližší zastávka|Dichtstbijzijnde halte wordt gezocht|Søker etter nærmeste holdeplass
+Brak przystanków w pobliżu|No stops nearby|Keine Haltestellen in der Nähe|V okolí nie sú zastávky|V okolí nejsou zastávky|Geen haltes in de buurt|Ingen holdeplasser i nærheten
+Włącz położenie|Turn on location|Standort einschalten|Zapnúť polohu|Zapnout polohu|Locatie inschakelen|Slå på posisjon
+Wszystkie odjazdy z przystanku|All departures from the stop|Alle Abfahrten der Haltestelle|Všetky odchody zo zastávky|Všechny odjezdy ze zastávky|Alle vertrektijden van de halte|Alle avganger fra holdeplassen
+Najbliższy przystanek|Nearest stop|Nächste Haltestelle|Najbližšia zastávka|Nejbližší zastávka|Dichtstbijzijnde halte|Nærmeste holdeplass
+Trwa wczytywanie|Loading|Wird geladen|Načítava sa|Načítá se|Laden|Laster inn
+Miasto: {}|City: {}|Stadt: {}|Mesto: {}|Město: {}|Stad: {}|By: {}
+Pytaj|Ask|Nachfragen|Opýtať sa|Zeptat se|Vragen|Spør
+Zmieniaj zawsze|Always switch|Immer wechseln|Vždy zmeniť|Vždy změnit|Altijd wijzigen|Bytt alltid
+Nie zmieniaj|Do not switch|Nicht wechseln|Nemeniť|Neměnit|Niet wijzigen|Ikke bytt
+Zmienić miasto?|Switch city?|Stadt wechseln?|Zmeniť mesto?|Změnit město?|Van stad wisselen?|Bytte by?
+Położenie telefonu|Phone location|Standort des Telefons|Poloha telefónu|Poloha telefonu|Locatie van de telefoon|Telefonens posisjon
+Wybrane miasto|Selected city|Gewählte Stadt|Vybrané mesto|Vybrané město|Gekozen stad|Valgt by
+Zawsze zmieniaj automatycznie|Always switch automatically|Immer automatisch wechseln|Vždy zmeniť automaticky|Vždy změnit automaticky|Altijd automatisch wisselen|Bytt alltid automatisk
+Zmień miasto|Switch city|Stadt wechseln|Zmeniť mesto|Změnit město|Van stad wisselen|Bytt by
+Mapa okolicy|Area map|Umgebungskarte|Mapa okolia|Mapa okolí|Kaart van de omgeving|Kart over området
+Przybliż: {}|Zoom in: {}|Vergrößern: {}|Priblížiť: {}|Přiblížit: {}|Inzoomen: {}|Zoom inn: {}
+Pokaż okolicę|Show the area|Umgebung zeigen|Zobraziť okolie|Zobrazit okolí|Omgeving tonen|Vis området
+Mapa trasy|Route map|Streckenkarte|Mapa trasy|Mapa trasy|Routekaart|Trasékart
+Schemat sieci|Network diagram|Netzplan|Schéma siete|Schéma sítě|Netschema|Linjekart
+Mapa: © autorzy OpenStreetMap|Map: © OpenStreetMap contributors|Karte: © OpenStreetMap-Mitwirkende|Mapa: © prispievatelia OpenStreetMap|Mapa: © přispěvatelé OpenStreetMap|Kaart: © OpenStreetMap-auteurs|Kart: © OpenStreetMap-bidragsytere
+Podkład: OpenFreeMap © OpenMapTiles, dane © autorzy OpenStreetMap|Base map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors|Karte: OpenFreeMap © OpenMapTiles, Daten © OpenStreetMap-Mitwirkende|Podklad: OpenFreeMap © OpenMapTiles, dáta © prispievatelia OpenStreetMap|Podklad: OpenFreeMap © OpenMapTiles, data © přispěvatelé OpenStreetMap|Achtergrondkaart: OpenFreeMap © OpenMapTiles, gegevens © OpenStreetMap-auteurs|Bakgrunnskart: OpenFreeMap © OpenMapTiles, data © OpenStreetMap-bidragsytere
+Moje położenie|My location|Mein Standort|Moja poloha|Moje poloha|Mijn locatie|Min posisjon
+Położenia pojazdów są szacowane na podstawie rozkładu jazdy.|Vehicle positions are estimated from the timetable.|Die Fahrzeugpositionen werden anhand des Fahrplans geschätzt.|Polohy vozidiel sú odhadnuté podľa cestovného poriadku.|Polohy vozidel jsou odhadnuty podle jízdního řádu.|De posities van de voertuigen worden geschat op basis van de dienstregeling.|Kjøretøyenes posisjoner er beregnet ut fra rutetabellen.
+Położenia pojazdów: {}|Vehicle positions: {}|Fahrzeugpositionen: {}|Polohy vozidiel: {}|Polohy vozidel: {}|Voertuigposities: {}|Kjøretøyposisjoner: {}
+otwarte dane przewoźnika|open data of the operator|offene Daten des Betreibers|otvorené dáta dopravcu|otevřená data dopravce|open data van de vervoerder|operatørens åpne data
+Brak polskiego głosu|No Polish voice|Keine polnische Stimme|Chýba poľský hlas|Chybí polský hlas|Geen Poolse stem|Ingen polsk stemme
+Brak głosu do zapowiedzi|No voice for announcements|Keine Stimme für Ansagen|Chýba hlas na hlásenia|Chybí hlas pro hlášení|Geen stem voor omroepen|Ingen stemme for meldinger
+Zapowiedzi czyta głos zapisany w telefonie. W tym telefonie nie ma polskiego głosu – można go pobrać w ustawieniach syntezatora mowy.|Announcements are read by a voice stored on the phone. This phone has no Polish voice – it can be downloaded in the text-to-speech settings.|Die Ansagen liest eine auf dem Telefon gespeicherte Stimme. Auf diesem Telefon fehlt eine polnische Stimme – sie kann in den Einstellungen der Sprachausgabe geladen werden.|Hlásenia číta hlas uložený v telefóne. V tomto telefóne nie je poľský hlas – možno ho stiahnuť v nastaveniach syntézy reči.|Hlášení čte hlas uložený v telefonu. V tomto telefonu není polský hlas – lze ho stáhnout v nastavení syntézy řeči.|Omroepen worden voorgelezen door een stem op de telefoon. Op deze telefoon ontbreekt een Poolse stem – die kan worden gedownload in de instellingen voor tekst-naar-spraak.|Meldingene leses av en stemme som er lagret på telefonen. Denne telefonen har ingen polsk stemme – den kan lastes ned i innstillingene for tekst til tale.
+Zapowiedzi czyta głos zapisany w telefonie. Brakuje w nim języka: {}. Głos można pobrać w ustawieniach syntezatora mowy.|Announcements are read by a voice stored on the phone. Missing language: {}. The voice can be downloaded in the text-to-speech settings.|Die Ansagen liest eine auf dem Telefon gespeicherte Stimme. Fehlende Sprache: {}. Die Stimme kann in den Einstellungen der Sprachausgabe geladen werden.|Hlásenia číta hlas uložený v telefóne. Chýbajúci jazyk: {}. Hlas možno stiahnuť v nastaveniach syntézy reči.|Hlášení čte hlas uložený v telefonu. Chybějící jazyk: {}. Hlas lze stáhnout v nastavení syntézy řeči.|Omroepen worden voorgelezen door een stem op de telefoon. Ontbrekende taal: {}. De stem kan worden gedownload in de instellingen voor tekst-naar-spraak.|Meldingene leses av en stemme som er lagret på telefonen. Manglende språk: {}. Stemmen kan lastes ned i innstillingene for tekst til tale.
+Pobierz głos|Download voice|Stimme laden|Stiahnuť hlas|Stáhnout hlas|Stem downloaden|Last ned stemme
+Ustawienia mSIP|mPIS settings|mFIS-Einstellungen|Nastavenia mISC|Nastavení mISC|mRIS-instellingen|mPIS-innstillinger
+Najbliższy|Nearest|Nächste|Najbližšia|Nejbližší|Dichtstbijzijnde|Nærmeste
+Najbliższe|Nearest|Nächste|Najbližšie|Nejbližší|Dichtstbijzijnde|Nærmeste
+Wyszukaj|Search|Suchen|Vyhľadať|Vyhledat|Zoeken|Søk
+Trwa ustalanie położenia|Finding your location|Standort wird ermittelt|Zisťuje sa poloha|Zjišťuje se poloha|Locatie wordt bepaald|Finner posisjonen
+Trwa ustalanie położenia…|Finding your location…|Standort wird ermittelt…|Zisťuje sa poloha…|Zjišťuje se poloha…|Locatie wordt bepaald…|Finner posisjonen…
+Trwa ustalanie położenia, kierunek|Finding the location, direction|Standort wird ermittelt, Richtung|Zisťuje sa poloha, smer|Zjišťuje se poloha, směr|Locatie wordt bepaald, richting|Finner posisjonen, retning
+Trwa wczytywanie odjazdów|Loading departures|Abfahrten werden geladen|Načítavajú sa odchody|Načítají se odjezdy|Vertrektijden worden geladen|Laster inn avganger
+Wybierz inny kurs|Choose another trip|Andere Fahrt wählen|Vybrať iný spoj|Vybrat jiný spoj|Andere rit kiezen|Velg en annen avgang
+Przypomnij o wysiadaniu|Remind me to get off|An den Ausstieg erinnern|Pripomenúť vystúpenie|Připomenout výstup|Herinner me aan het uitstappen|Påminn om avstigning
+Wyłącz przypomnienie|Turn off the reminder|Erinnerung ausschalten|Vypnúť pripomienku|Vypnout připomenutí|Herinnering uitschakelen|Slå av påminnelsen
+nieobsługiwany w związku z objazdem|not served due to a diversion|wegen einer Umleitung nicht bedient|neobsluhovaná z dôvodu obchádzky|neobsluhována z důvodu objížďky|niet bediend vanwege een omleiding|betjenes ikke på grunn av omkjøring
+Przystanek nieobsługiwany w związku z objazdem|Stop not served due to a diversion|Haltestelle wegen einer Umleitung nicht bedient|Zastávka neobsluhovaná z dôvodu obchádzky|Zastávka neobsluhována z důvodu objížďky|Halte niet bediend vanwege een omleiding|Holdeplassen betjenes ikke på grunn av omkjøring
+tu wysiadasz|you get off here|hier aussteigen|tu vystupujete|zde vystupujete|hier stap je uit|her går du av
+teraz|now|jetzt|teraz|teď|nu|nå
+Teraz|Now|Jetzt|Teraz|Teď|Nu|Nå
+{n} min|{n} min|{n} Min.|{n} min|{n} min|{n} min|{n} min
+{n} godz. {n} min|{n} h {n} min|{n} Std. {n} Min.|{n} h {n} min|{n} h {n} min|{n} u {n} min|{n} t {n} min
+{n} godz.|{n} h|{n} Std.|{n} h|{n} h|{n} u|{n} t
+za {n} min|in {n} min|in {n} Min.|o {n} min|za {n} min|over {n} min|om {n} min
+Wszystkie słupki|All platforms|Alle Steige|Všetky stanovištia|Všechna stanoviště|Alle perrons|Alle plattformer
+Słupek|Platform|Steig|Stanovište|Stanoviště|Perron|Plattform
+słupek {}|platform {}|Steig {}|stanovište {}|stanoviště {}|perron {}|plattform {}
+peron {}|platform {}|Gleis {}|nástupište {}|nástupiště {}|spoor {}|spor {}
+Jutro|Tomorrow|Morgen|Zajtra|Zítra|Morgen|I morgen
+Dzisiaj|Today|Heute|Dnes|Dnes|Vandaag|I dag
+Włącz lokalizację w telefonie, aby znaleźć najbliższy przystanek.|Turn on location on the phone to find the nearest stop.|Standort auf dem Telefon einschalten, um die nächste Haltestelle zu finden.|Zapnite polohu v telefóne a nájdite najbližšiu zastávku.|Zapněte polohu v telefonu a najděte nejbližší zastávku.|Schakel locatie in op de telefoon om de dichtstbijzijnde halte te vinden.|Slå på posisjon på telefonen for å finne nærmeste holdeplass.
+Bez dostępu do położenia przystanek można wyszukać ręcznie.|Without access to your location, a stop can be searched for manually.|Ohne Zugriff auf den Standort kann eine Haltestelle manuell gesucht werden.|Bez prístupu k polohe možno zastávku vyhľadať ručne.|Bez přístupu k poloze lze zastávku vyhledat ručně.|Zonder toegang tot je locatie kan een halte handmatig worden gezocht.|Uten tilgang til posisjonen kan en holdeplass søkes opp manuelt.
+Bez dostępu do położenia wybierz miasto z listy.|Without access to your location, choose a city from the list.|Ohne Zugriff auf den Standort eine Stadt aus der Liste wählen.|Bez prístupu k polohe vyberte mesto zo zoznamu.|Bez přístupu k poloze vyberte město ze seznamu.|Kies een stad uit de lijst als er geen toegang tot je locatie is.|Velg en by fra listen når appen ikke har tilgang til posisjonen.
+W pobliżu nie ma miasta z rozkładami.|There is no city with timetables nearby.|In der Nähe gibt es keine Stadt mit Fahrplänen.|V okolí nie je mesto s cestovnými poriadkami.|V okolí není město s jízdními řády.|Er is geen stad met dienstregelingen in de buurt.|Det er ingen by med rutetabeller i nærheten.
+Miasto według położenia|City by location|Stadt nach Standort|Mesto podľa polohy|Město podle polohy|Stad op basis van locatie|By etter posisjon
+Położenie w innym mieście|Location in another city|Standort in einer anderen Stadt|Poloha v inom meste|Poloha v jiném městě|Locatie in een andere stad|Posisjon i en annen by
+Trwa sprawdzanie aktualizacji…|Checking for updates…|Suche nach Updates…|Kontrolujú sa aktualizácie…|Kontrolují se aktualizace…|Controleren op updates…|Ser etter oppdateringer…
+Aplikacja jest aktualna|The app is up to date|Die App ist aktuell|Aplikácia je aktuálna|Aplikace je aktuální|De app is up-to-date|Appen er oppdatert
+Nowa wersja aplikacji|New version of the app|Neue Version der App|Nová verzia aplikácie|Nová verze aplikace|Nieuwe versie van de app|Ny versjon av appen
+Zainstalowana wersja|Installed version|Installierte Version|Nainštalovaná verzia|Nainstalovaná verze|Geïnstalleerde versie|Installert versjon
+Nowa wersja|New version|Neue Version|Nová verzia|Nová verze|Nieuwe versie|Ny versjon
+Nowa wersja {}|New version {}|Neue Version {}|Nová verzia {}|Nová verze {}|Nieuwe versie {}|Ny versjon {}
+Do pobrania|To download|Zu laden|Na stiahnutie|Ke stažení|Te downloaden|Skal lastes ned
+Później|Later|Später|Neskôr|Později|Later|Senere
+Aktualizuj|Update|Aktualisieren|Aktualizovať|Aktualizovat|Bijwerken|Oppdater
+Zaktualizuj|Update|Aktualisieren|Aktualizovať|Aktualizovat|Bijwerken|Oppdater
+Wersja|Version|Version|Verzia|Verze|Versie|Versjon
+Potrzebna zgoda systemu|System permission needed|Systemberechtigung erforderlich|Potrebné povolenie systému|Je potřeba povolení systému|Systeemtoestemming nodig|Systemtillatelse kreves
+Android musi pozwolić aplikacji ZbiorkomInfo na instalowanie aktualizacji. W ustawieniach włącz „Zezwalaj z tego źródła” i wróć tutaj.|Android must allow the ZbiorkomInfo app to install updates. Turn on “Allow from this source” in the settings and come back here.|Android muss der App ZbiorkomInfo das Installieren von Updates erlauben. In den Einstellungen „Dieser Quelle vertrauen“ einschalten und hierher zurückkehren.|Android musí aplikácii ZbiorkomInfo povoliť inštaláciu aktualizácií. V nastaveniach zapnite „Povoliť z tohto zdroja“ a vráťte sa sem.|Android musí aplikaci ZbiorkomInfo povolit instalaci aktualizací. V nastavení zapněte „Povolit z tohoto zdroje“ a vraťte se sem.|Android moet de app ZbiorkomInfo toestaan updates te installeren. Schakel in de instellingen ‘Toestaan van deze bron’ in en kom hier terug.|Android må tillate at appen ZbiorkomInfo installerer oppdateringer. Slå på «Tillat fra denne kilden» i innstillingene og gå tilbake hit.
+Otwórz ustawienia|Open settings|Einstellungen öffnen|Otvoriť nastavenia|Otevřít nastavení|Instellingen openen|Åpne innstillingene
+Trwa pobieranie wersji {}…|Downloading version {}…|Version {} wird geladen…|Sťahuje sa verzia {}…|Stahuje se verze {}…|Versie {} wordt gedownload…|Laster ned versjon {}…
+Trwa instalowanie wersji {}…|Installing version {}…|Version {} wird installiert…|Inštaluje sa verzia {}…|Instaluje se verze {}…|Versie {} wordt geïnstalleerd…|Installerer versjon {}…
+Po zakończeniu aplikacja się zamknie. Otwórz ją ponownie.|The app will close when finished. Open it again.|Nach Abschluss wird die App geschlossen. Bitte erneut öffnen.|Po dokončení sa aplikácia zatvorí. Otvorte ju znova.|Po dokončení se aplikace zavře. Otevřete ji znovu.|Na afloop wordt de app gesloten. Open de app opnieuw.|Appen lukkes når dette er ferdig. Åpne den igjen.
+Aktualizacja się nie udała|The update failed|Update fehlgeschlagen|Aktualizácia zlyhala|Aktualizace se nezdařila|Update mislukt|Oppdateringen mislyktes
+Zmień wysokość panelu|Change panel height|Höhe des Bereichs ändern|Zmeniť výšku panela|Změnit výšku panelu|Hoogte van het paneel wijzigen|Endre panelhøyden
+Wszystkie warianty|All variants|Alle Varianten|Všetky varianty|Všechny varianty|Alle varianten|Alle varianter
+Wybierz trasę: {}|Choose route: {}|Strecke wählen: {}|Vybrať trasu: {}|Vybrat trasu: {}|Route kiezen: {}|Velg trasé: {}
+Odznacz linie|Deselect lines|Linien abwählen|Zrušiť výber liniek|Zrušit výběr linek|Selectie van lijnen opheffen|Fjern valgte linjer
+Odznacz wszystkie|Deselect all|Alle abwählen|Zrušiť výber všetkých|Zrušit výběr všech|Alles deselecteren|Fjern alle valg
+Zaznacz wszystkie|Select all|Alle auswählen|Vybrať všetky|Vybrat všechny|Alles selecteren|Velg alle
+pojazd {}|vehicle {}|Fahrzeug {}|vozidlo {}|vozidlo {}|voertuig {}|kjøretøy {}
+według rozkładu|according to the timetable|laut Fahrplan|podľa cestovného poriadku|podle jízdního řádu|volgens de dienstregeling|ifølge rutetabellen
+{n} min opóźnienia|{n} min late|{n} Min. Verspätung|{n} min meškanie|{n} min zpoždění|{n} min vertraging|{n} min forsinket
+{n} min przed czasem|{n} min early|{n} Min. zu früh|{n} min pred časom|{n} min předčasně|{n} min te vroeg|{n} min før tiden
+Przypomnij o odjeździe|Remind me of the departure|An die Abfahrt erinnern|Pripomenúť odchod|Připomenout odjezd|Herinner me aan het vertrek|Påminn om avgangen
+Śledź pojazd|Follow the vehicle|Fahrzeug verfolgen|Sledovať vozidlo|Sledovat vozidlo|Voertuig volgen|Følg kjøretøyet
+Wcześniejsze przystanki ({n})|Earlier stops ({n})|Frühere Haltestellen ({n})|Predchádzajúce zastávky ({n})|Předchozí zastávky ({n})|Eerdere haltes ({n})|Tidligere holdeplasser ({n})
+Na pasku|On the bar|Auf der Leiste|Na paneli|Na liště|Op de balk|På linjen
+Ukryte|Hidden|Ausgeblendet|Skryté|Skryté|Verborgen|Skjult
+W menu „Więcej”|In the “More” menu|Im Menü „Mehr“|V ponuke „Viac“|V nabídce „Více“|In het menu ‘Meer’|I menyen «Mer»
+Układ paska|Bar layout|Anordnung der Leiste|Usporiadanie panela|Uspořádání lišty|Indeling van de balk|Oppsett av linjen
+Przenieś wyżej|Move up|Nach oben|Posunúť vyššie|Posunout výš|Omhoog verplaatsen|Flytt opp
+Przenieś niżej|Move down|Nach unten|Posunúť nižšie|Posunout níž|Omlaag verplaatsen|Flytt ned
+Przenieś: {}|Move: {}|Verschieben: {}|Presunúť: {}|Přesunout: {}|Verplaatsen: {}|Flytt: {}
+Przywróć domyślny układ|Restore the default layout|Standardanordnung wiederherstellen|Obnoviť predvolené usporiadanie|Obnovit výchozí uspořádání|Standaardindeling herstellen|Gjenopprett standardoppsettet
+Pasek z sekcjami|Section bar|Leiste mit Bereichen|Panel so sekciami|Lišta se sekcemi|Balk met onderdelen|Seksjonslinje
+Dolny pasek|Bottom bar|Untere Leiste|Dolný panel|Dolní lišta|Onderste balk|Nederste linje
+Przebieg jazdy (mSIP)|Trip progress (mPIS)|Fahrtverlauf (mFIS)|Priebeh jazdy (mISC)|Průběh jízdy (mISC)|Verloop van de rit (mRIS)|Reisens forløp (mPIS)
+Kurs kierowcy (mKomputer)|Driver's trip (mComputer)|Fahrt des Fahrers (mBordcomputer)|Spoj vodiča (mPočítač)|Spoj řidiče (mPočítač)|Rit van de bestuurder (mBoordcomputer)|Førerens tur (mKomputer)
+Przypomnienia o wysiadaniu|Reminders to get off|Ausstiegserinnerungen|Pripomienky vystúpenia|Připomenutí výstupu|Uitstapherinneringen|Påminnelser om avstigning
+Przypomnienia o odjazdach|Departure reminders|Abfahrtserinnerungen|Pripomienky odchodov|Připomenutí odjezdů|Vertrekherinneringen|Påminnelser om avganger
+Utrudnienia na ulubionych liniach|Disruptions on favourite lines|Störungen auf Lieblingslinien|Obmedzenia na obľúbených linkách|Omezení na oblíbených linkách|Verstoringen op favoriete lijnen|Avvik på favorittlinjer
+Wysiądź na następnym przystanku|Get off at the next stop|An der nächsten Haltestelle aussteigen|Vystúpte na nasledujúcej zastávke|Vystupte na příští zastávce|Stap uit bij de volgende halte|Gå av på neste holdeplass
+{}, przyjazd o {g}|{}, arrival at {g}|{}, Ankunft um {g}|{}, príchod o {g}|{}, příjezd v {g}|{}, aankomst om {g}|{}, ankomst kl. {g}
+Zakończ|Finish|Beenden|Ukončiť|Ukončit|Beëindigen|Avslutt
+Zakończ kurs|Finish the trip|Fahrt beenden|Ukončiť spoj|Ukončit spoj|Rit beëindigen|Avslutt turen
+Pierwszy przystanek: {}|First stop: {}|Erste Haltestelle: {}|Prvá zastávka: {}|První zastávka: {}|Eerste halte: {}|Første holdeplass: {}
+Następny przystanek|Next stop|Nächste Haltestelle|Nasledujúca zastávka|Příští zastávka|Volgende halte|Neste holdeplass
+Stacja|Station|Station|Stanica|Stanice|Station|Stasjon
+Wysiadanie: {}, {}|Get off: {}, {}|Ausstieg: {}, {}|Vystúpenie: {}, {}|Výstup: {}, {}|Uitstappen: {}, {}|Avstigning: {}, {}
+Odjazd teraz, linia {}|Departing now, line {}|Abfahrt jetzt, Linie {}|Odchod teraz, linka {}|Odjezd teď, linka {}|Vertrekt nu, lijn {}|Avgang nå, linje {}
+Odjazd teraz|Departing now|Abfahrt jetzt|Odchod teraz|Odjezd teď|Vertrekt nu|Avgang nå
+Odjazd za {n} min, linia {}|Departs in {n} min, line {}|Abfahrt in {n} Min., Linie {}|Odchod o {n} min, linka {}|Odjezd za {n} min, linka {}|Vertrekt over {n} min, lijn {}|Avgang om {n} min, linje {}
+Odjazd za {n} min|Departs in {n} min|Abfahrt in {n} Min.|Odchod o {n} min|Odjezd za {n} min|Vertrekt over {n} min|Avgang om {n} min
+{}, opóźnienie {n} min|{}, {n} min late|{}, {n} Min. Verspätung|{}, meškanie {n} min|{}, zpoždění {n} min|{}, {n} min vertraging|{}, {n} min forsinket
+Przystanek: {}|Stop: {}|Haltestelle: {}|Zastávka: {}|Zastávka: {}|Halte: {}|Holdeplass: {}
+Odjazd: {}|Departure: {}|Abfahrt: {}|Odchod: {}|Odjezd: {}|Vertrek: {}|Avgang: {}
+Do odjazdu zostało za mało czasu.|There is too little time left before the departure.|Bis zur Abfahrt bleibt zu wenig Zeit.|Do odchodu zostáva príliš málo času.|Do odjezdu zbývá příliš málo času.|Er is te weinig tijd tot het vertrek.|Det er for kort tid igjen til avgangen.
+Minut przed odjazdem|Minutes before departure|Minuten vor der Abfahrt|Minút pred odchodom|Minut před odjezdem|Minuten voor vertrek|Minutter før avgang
+Wyłącz|Turn off|Ausschalten|Vypnúť|Vypnout|Uitschakelen|Slå av
+Powiadomienia aplikacji są wyłączone w telefonie.|Notifications of the app are turned off on the phone.|Die Benachrichtigungen der App sind auf dem Telefon ausgeschaltet.|Upozornenia aplikácie sú v telefóne vypnuté.|Oznámení aplikace jsou v telefonu vypnutá.|Meldingen van de app staan uit op de telefoon.|Appens varsler er slått av på telefonen.
+Włącz powiadomienia|Turn on notifications|Benachrichtigungen einschalten|Zapnúť upozornenia|Zapnout oznámení|Meldingen inschakelen|Slå på varsler
+Powiadomienia|Notifications|Benachrichtigungen|Upozornenia|Oznámení|Meldingen|Varsler
+Przebieg jazdy na ekranie blokady (mSIP)|Trip progress on the lock screen (mPIS)|Fahrtverlauf auf dem Sperrbildschirm (mFIS)|Priebeh jazdy na uzamknutej obrazovke (mISC)|Průběh jízdy na zamčené obrazovce (mISC)|Verloop van de rit op het vergrendelscherm (mRIS)|Reisens forløp på låseskjermen (mPIS)
+Utrudnienia na ulubionych liniach (sprawdzane co godzinę, od 5:00 do 23:00)|Disruptions on favourite lines (checked every hour, from 5:00 to 23:00)|Störungen auf Lieblingslinien (stündlich geprüft, 5:00 bis 23:00 Uhr)|Obmedzenia na obľúbených linkách (kontrolované každú hodinu, od 5:00 do 23:00)|Omezení na oblíbených linkách (kontrolováno každou hodinu, od 5:00 do 23:00)|Verstoringen op favoriete lijnen (elk uur gecontroleerd, van 5:00 tot 23:00)|Avvik på favorittlinjer (sjekkes hver time, fra 5:00 til 23:00)
+Dźwięki i wibracje|Sounds and vibration|Töne und Vibration|Zvuky a vibrácie|Zvuky a vibrace|Geluiden en trillingen|Lyder og vibrasjon
+Przypomnienie: ile minut przed odjazdem|Reminder: how many minutes before departure|Erinnerung: Minuten vor der Abfahrt|Pripomienka: koľko minút pred odchodom|Připomenutí: kolik minut před odjezdem|Herinnering: hoeveel minuten voor vertrek|Påminnelse: antall minutter før avgang
+Brak przypomnień|No reminders|Keine Erinnerungen|Žiadne pripomienky|Žádná připomenutí|Geen herinneringen|Ingen påminnelser
+{n} min wcześniej|{n} min before|{n} Min. vorher|{n} min vopred|{n} min předem|{n} min van tevoren|{n} min før
+Telefon nie pozwala na dokładne budziki – przypomnienie może przyjść kilka minut później.|The phone does not allow exact alarms – the reminder may come a few minutes late.|Das Telefon erlaubt keine exakten Wecker – die Erinnerung kann einige Minuten später kommen.|Telefón nepovoľuje presné budíky – pripomienka môže prísť o niekoľko minút neskôr.|Telefon nepovoluje přesné budíky – připomenutí může přijít o několik minut později.|De telefoon staat geen exacte wekkers toe – de herinnering kan enkele minuten later komen.|Telefonen tillater ikke nøyaktige alarmer – påminnelsen kan komme noen minutter for sent.
+Źródło: {}|Source: {}|Quelle: {}|Zdroj: {}|Zdroj: {}|Bron: {}|Kilde: {}
+Trasa od|Route from|Strecke ab|Trasa od|Trasa od|Route vanaf|Trasé fra
+Pokaż czas przejazdu|Show travel time|Fahrzeit zeigen|Zobraziť čas jazdy|Zobrazit dobu jízdy|Reistijd tonen|Vis reisetid
+Najbliższy kurs w dniu {d}|Next trip on {d}|Nächste Fahrt am {d}|Najbližší spoj dňa {d}|Nejbližší spoj dne {d}|Eerstvolgende rit op {d}|Neste avgang {d}
+{}, włączone|{}, on|{}, ein|{}, zapnuté|{}, zapnuto|{}, aan|{}, på
+{}, wyłączone|{}, off|{}, aus|{}, vypnuté|{}, vypnuto|{}, uit|{}, av
+Pominięto nieobsługiwane znaki: {}|Unsupported characters skipped: {}|Nicht unterstützte Zeichen übersprungen: {}|Vynechané nepodporované znaky: {}|Vynechány nepodporované znaky: {}|Niet-ondersteunde tekens overgeslagen: {}|Tegn som ikke støttes, er utelatt: {}
+Plansza {n}|Page {n}|Seite {n}|Strana {n}|Strana {n}|Pagina {n}|Side {n}
+Dodaj planszę|Add page|Seite hinzufügen|Pridať stranu|Přidat stranu|Pagina toevoegen|Legg til side
+Usuń planszę {n}|Delete page {n}|Seite {n} löschen|Odstrániť stranu {n}|Odstranit stranu {n}|Pagina {n} verwijderen|Fjern side {n}
+Symbol przed tekstem|Symbol before the text|Symbol vor dem Text|Symbol pred textom|Symbol před textem|Symbool voor de tekst|Symbol foran teksten
+Żółty|Yellow|Gelb|Žltá|Žlutá|Geel|Gul
+Brązowy|Brown|Braun|Hnedá|Hnědá|Bruin|Brun
+Błękitny|Light blue|Hellblau|Bledomodrá|Světle modrá|Lichtblauw|Lyseblå
+Śliwkowy|Plum|Pflaume|Slivková|Švestková|Pruim|Plomme
+Różowy|Pink|Rosa|Ružová|Růžová|Roze|Rosa
+Jasnobrązowy|Light brown|Hellbraun|Svetlohnedá|Světle hnědá|Lichtbruin|Lysebrun
+Biała|White|Weiß|Biela|Bílá|Wit|Hvit
+Bordowy|Maroon|Bordeaux|Bordová|Vínová|Bordeaux|Vinrød
+Bursztynowa|Amber|Bernstein|Jantárová|Jantarová|Amber|Ravgul
+Ceglasty|Brick red|Ziegelrot|Tehlová|Cihlová|Steenrood|Teglrød
+Czarny|Black|Schwarz|Čierna|Černá|Zwart|Svart
+Czerwony|Red|Rot|Červená|Červená|Rood|Rød
+Fioletowy|Purple|Violett|Fialová|Fialová|Paars|Lilla
+Granatowy|Navy|Dunkelblau|Tmavomodrá|Tmavě modrá|Donkerblauw|Marineblå
+Limonkowy|Lime|Limette|Limetková|Limetková|Limoen|Limegrønn
+Morski|Teal|Petrol|Tyrkysová|Tyrkysová|Blauwgroen|Blågrønn
+Niebieski|Blue|Blau|Modrá|Modrá|Blauw|Blå
+Oliwkowy|Olive|Oliv|Olivová|Olivová|Olijfgroen|Oliven
+Pomarańczowy|Orange|Orange|Oranžová|Oranžová|Oranje|Oransje
+Szary|Grey|Grau|Sivá|Šedá|Grijs|Grå
+Turkusowy|Turquoise|Türkis|Tyrkysová|Tyrkysová|Turkoois|Turkis
+Zielony|Green|Grün|Zelená|Zelená|Groen|Grønn
+Ciemnozielony|Dark green|Dunkelgrün|Tmavozelená|Tmavě zelená|Donkergroen|Mørkegrønn
+Jasnozielony|Light green|Hellgrün|Svetlozelená|Světle zelená|Lichtgroen|Lysegrønn
+Rodzaj tablicy|Display type|Art der Anzeige|Typ tabule|Typ tabule|Soort bord|Type skilt
+Zwykły|Regular|Normal|Obyčajný|Obyčejný|Normaal|Vanlig
+Taki jak górny|Same as the top one|Wie der obere|Rovnaký ako horný|Stejný jako horní|Zoals de bovenste|Som den øvre
+Wyrównanie|Alignment|Ausrichtung|Zarovnanie|Zarovnání|Uitlijning|Justering
+Do lewej|Left|Links|Vľavo|Vlevo|Links|Venstre
+Do środka|Centre|Mitte|Na stred|Na střed|Midden|Midten
+małe|small|klein|malé|malá|klein|små
+Kod koloru|Colour code|Farbcode|Kód farby|Kód barvy|Kleurcode|Fargekode
+Usuń tablicę|Delete display|Anzeige löschen|Odstrániť tabuľu|Odstranit tabuli|Bord verwijderen|Fjern skiltet
+Usunąć tablicę?|Delete the display?|Anzeige löschen?|Odstrániť tabuľu?|Odstranit tabuli?|Bord verwijderen?|Fjerne skiltet?
+Wygląd i start|Appearance and start|Darstellung und Start|Vzhľad a spustenie|Vzhled a spuštění|Weergave en start|Utseende og start
+Język|Language|Sprache|Jazyk|Jazyk|Taal|Språk
+Rozkłady w telefonie|Timetables on the phone|Fahrpläne auf dem Telefon|Cestovné poriadky v telefóne|Jízdní řády v telefonu|Dienstregelingen op de telefoon|Rutetabeller på telefonen
+Narzędzia|Tools|Werkzeuge|Nástroje|Nástroje|Hulpmiddelen|Verktøy
+Aplikacja|App|App|Aplikácia|Aplikace|App|App
+Pokazuj objazdy|Show diversions|Umleitungen anzeigen|Zobrazovať obchádzky|Zobrazovat objížďky|Omleidingen tonen|Vis omkjøringer
+Tymczasowa zmiana trasy, funkcja próbna|Temporary route change, experimental feature|Vorübergehend geänderter Linienweg, Testfunktion|Dočasná zmena trasy, skúšobná funkcia|Dočasná změna trasy, zkušební funkce|Tijdelijke routewijziging, proeffunctie|Midlertidig endret trasé, prøvefunksjon
+Pokazuj przeszłe kursy na stronie przystanku|Show past trips on the stop page|Vergangene Fahrten auf der Haltestellenseite zeigen|Zobrazovať minulé spoje na stránke zastávky|Zobrazovat minulé spoje na stránce zastávky|Eerdere ritten tonen op de haltepagina|Vis tidligere avganger på holdeplassiden
+Numer brygady przy numerze linii|Duty number next to the line number|Umlaufnummer neben der Liniennummer|Číslo turnusu pri čísle linky|Číslo turnusu u čísla linky|Dienstnummer naast het lijnnummer|Vognløpsnummer ved linjenummeret
+Autozapis tablic kierunkowych|Autosave destination displays|Zielanzeigen automatisch speichern|Automatické ukladanie smerových tabúľ|Automatické ukládání směrových tabulí|Bestemmingsborden automatisch opslaan|Lagre destinasjonsskilt automatisk
+Sprawdź aktualizacje|Check for updates|Nach Updates suchen|Skontrolovať aktualizácie|Zkontrolovat aktualizace|Controleren op updates|Se etter oppdateringer
+Rozkłady z dnia|Timetables of|Fahrpläne vom|Cestovné poriadky zo dňa|Jízdní řády ze dne|Dienstregelingen van|Rutetabeller fra
+Ostatnie sprawdzenie|Last checked|Letzte Prüfung|Posledná kontrola|Poslední kontrola|Laatst gecontroleerd|Sist sjekket
+Nowsze rozkłady|Newer timetables|Neuere Fahrpläne|Novšie cestovné poriadky|Novější jízdní řády|Nieuwere dienstregelingen|Nyere rutetabeller
+Pobranie przez Wi‑Fi|Download over Wi‑Fi|Laden über WLAN|Stiahnutie cez Wi‑Fi|Stažení přes Wi‑Fi|Downloaden via wifi|Nedlasting via Wi‑Fi
+Zajęte miejsce|Storage used|Belegter Speicher|Obsadené miesto|Obsazené místo|Gebruikte opslag|Brukt lagringsplass
+Sprawdź rozkłady|Check timetables|Fahrpläne prüfen|Skontrolovať cestovné poriadky|Zkontrolovat jízdní řády|Dienstregelingen controleren|Sjekk rutetabeller
+Trwa sprawdzanie rozkładów|Checking timetables|Fahrpläne werden geprüft|Kontrolujú sa cestovné poriadky|Kontrolují se jízdní řády|Dienstregelingen worden gecontroleerd|Sjekker rutetabeller
+Trwa sprawdzanie rozkładów {}|Checking timetables {}|Fahrpläne werden geprüft {}|Kontrolujú sa cestovné poriadky {}|Kontrolují se jízdní řády {}|Dienstregelingen worden gecontroleerd {}|Sjekker rutetabeller {}
+Pobrano nowsze rozkłady|Newer timetables downloaded|Neuere Fahrpläne geladen|Stiahnuté novšie cestovné poriadky|Staženy novější jízdní řády|Nieuwere dienstregelingen gedownload|Nyere rutetabeller lastet ned
+Rozkłady są aktualne|Timetables are up to date|Die Fahrpläne sind aktuell|Cestovné poriadky sú aktuálne|Jízdní řády jsou aktuální|De dienstregelingen zijn up-to-date|Rutetabellene er oppdatert
+Pobieraj tylko przez Wi‑Fi|Download only over Wi‑Fi|Nur über WLAN laden|Sťahovať iba cez Wi‑Fi|Stahovat pouze přes Wi‑Fi|Alleen via wifi downloaden|Last ned bare via Wi‑Fi
+{}, zapisane w telefonie|{}, saved on the phone|{}, auf dem Telefon gespeichert|{}, uložené v telefóne|{}, uloženo v telefonu|{}, opgeslagen op de telefoon|{}, lagret på telefonen
+{}, niezapisane|{}, not saved|{}, nicht gespeichert|{}, neuložené|{}, neuloženo|{}, niet opgeslagen|{}, ikke lagret
+Usuń z ulubionych|Remove from favourites|Aus Favoriten entfernen|Odstrániť z obľúbených|Odebrat z oblíbených|Uit favorieten verwijderen|Fjern fra favoritter
+Dodaj do ulubionych|Add to favourites|Zu Favoriten hinzufügen|Pridať do obľúbených|Přidat do oblíbených|Aan favorieten toevoegen|Legg til i favoritter
+Pokaż wszystkie utrudnienia ({n})|Show all disruptions ({n})|Alle Störungen zeigen ({n})|Zobraziť všetky obmedzenia ({n})|Zobrazit všechna omezení ({n})|Alle verstoringen tonen ({n})|Vis alle avvik ({n})
+Sesja wygasła. Zaloguj się ponownie.|The session has expired. Sign in again.|Die Sitzung ist abgelaufen. Bitte erneut anmelden.|Relácia vypršala. Prihláste sa znova.|Relace vypršela. Přihlaste se znovu.|De sessie is verlopen. Log opnieuw in.|Økten er utløpt. Logg inn på nytt.
+Ukryj hasło|Hide password|Passwort verbergen|Skryť heslo|Skrýt heslo|Wachtwoord verbergen|Skjul passordet
+Pokaż hasło|Show password|Passwort anzeigen|Zobraziť heslo|Zobrazit heslo|Wachtwoord tonen|Vis passordet
+Ulubione rozkłady i przystanki oraz ustawienia są po zalogowaniu wspólne z ZbiorkomInfo w przeglądarce.|After signing in, favourite timetables and stops and the settings are shared with ZbiorkomInfo in the browser.|Nach dem Anmelden sind Lieblingsfahrpläne, Haltestellen und Einstellungen mit ZbiorkomInfo im Browser gemeinsam.|Po prihlásení sú obľúbené cestovné poriadky, zastávky a nastavenia spoločné so ZbiorkomInfo v prehliadači.|Po přihlášení jsou oblíbené jízdní řády, zastávky a nastavení společné se ZbiorkomInfo v prohlížeči.|Na het inloggen worden favoriete dienstregelingen, haltes en instellingen gedeeld met ZbiorkomInfo in de browser.|Etter innlogging er favoritter og innstillinger felles med ZbiorkomInfo i nettleseren.
+Wyloguj się|Log out|Abmelden|Odhlásiť sa|Odhlásit se|Uitloggen|Logg ut
+Minimalna liczba znaków: {n}|Minimum number of characters: {n}|Mindestanzahl der Zeichen: {n}|Minimálny počet znakov: {n}|Minimální počet znaků: {n}|Minimaal aantal tekens: {n}|Minste antall tegn: {n}
+Łączenie linii {}|Line combination {}|Linienkombination {}|Kombinácia liniek {}|Kombinace linek {}|Lijncombinatie {}|Linjekombinasjon {}
+Pokaż linie na mapie|Show the lines on the map|Linien auf der Karte zeigen|Zobraziť linky na mape|Zobrazit linky na mapě|Lijnen op de kaart tonen|Vis linjene på kartet
+Wspólny odcinek to co najmniej dwa kolejne wspólne przystanki.|A shared section means at least two consecutive shared stops.|Ein gemeinsamer Abschnitt umfasst mindestens zwei aufeinanderfolgende gemeinsame Haltestellen.|Spoločný úsek tvoria aspoň dve po sebe idúce spoločné zastávky.|Společný úsek tvoří nejméně dvě po sobě jdoucí společné zastávky.|Een gemeenschappelijk traject bestaat uit minstens twee opeenvolgende gemeenschappelijke haltes.|En felles strekning består av minst to felles holdeplasser etter hverandre.
+Wyróżnij kursy linii {}|Highlight trips of line {}|Fahrten der Linie {} hervorheben|Zvýrazniť spoje linky {}|Zvýraznit spoje linky {}|Ritten van lijn {} markeren|Uthev avganger på linje {}
+Na tym przystanku część linii zatrzymuje się na żądanie|Some lines stop here on request|Einige Linien halten hier nur bei Bedarf|Niektoré linky tu zastavujú na znamenie|Některé linky zde zastavují na znamení|Sommige lijnen stoppen hier op verzoek|Noen linjer stopper her bare på signal
+Pokaż wspólne przystanki|Show shared stops|Gemeinsame Haltestellen zeigen|Zobraziť spoločné zastávky|Zobrazit společné zastávky|Gemeenschappelijke haltes tonen|Vis felles holdeplasser
+To łączenie już jest na liście|This combination is already on the list|Diese Kombination ist bereits in der Liste|Táto kombinácia už je v zozname|Tato kombinace už je v seznamu|Deze combinatie staat al in de lijst|Denne kombinasjonen er allerede på listen
+Dodaj łączenie|Add combination|Kombination hinzufügen|Pridať kombináciu|Přidat kombinaci|Combinatie toevoegen|Legg til kombinasjon
+Wszystkie linie między przystankami|All lines between stops|Alle Linien zwischen Haltestellen|Všetky linky medzi zastávkami|Všechny linky mezi zastávkami|Alle lijnen tussen haltes|Alle linjer mellom holdeplasser
+Przystanki muszą być różne.|The stops must be different.|Die Haltestellen müssen verschieden sein.|Zastávky musia byť rôzne.|Zastávky musí být různé.|De haltes moeten verschillend zijn.|Holdeplassene må være forskjellige.
+Nie udało się wczytać rozkładów. Sprawdź połączenie z internetem.|Could not load the timetables. Check your internet connection.|Die Fahrpläne konnten nicht geladen werden. Internetverbindung prüfen.|Cestovné poriadky sa nepodarilo načítať. Skontrolujte pripojenie na internet.|Jízdní řády se nepodařilo načíst. Zkontrolujte připojení k internetu.|De dienstregelingen konden niet worden geladen. Controleer de internetverbinding.|Kunne ikke laste inn rutetabellene. Kontroller internettforbindelsen.
+Żadna linia nie jedzie między tymi przystankami.|No line runs between these stops.|Zwischen diesen Haltestellen verkehrt keine Linie.|Medzi týmito zastávkami nepremáva žiadna linka.|Mezi těmito zastávkami nejezdí žádná linka.|Er rijdt geen lijn tussen deze haltes.|Ingen linje går mellom disse holdeplassene.
+Między tymi przystankami jeździ tylko jedna linia. Łączenie wymaga co najmniej dwóch linii.|Only one line runs between these stops. A combination needs at least two lines.|Zwischen diesen Haltestellen verkehrt nur eine Linie. Eine Kombination braucht mindestens zwei Linien.|Medzi týmito zastávkami premáva iba jedna linka. Kombinácia vyžaduje aspoň dve linky.|Mezi těmito zastávkami jezdí jen jedna linka. Kombinace vyžaduje nejméně dvě linky.|Tussen deze haltes rijdt slechts één lijn. Voor een combinatie zijn minstens twee lijnen nodig.|Bare én linje går mellom disse holdeplassene. En kombinasjon krever minst to linjer.
+Pokaż łączenie|Show combination|Kombination zeigen|Zobraziť kombináciu|Zobrazit kombinaci|Combinatie tonen|Vis kombinasjonen
+Usuń łączenie {}|Delete combination {}|Kombination {} löschen|Odstrániť kombináciu {}|Odstranit kombinaci {}|Combinatie {} verwijderen|Fjern kombinasjonen {}
+Przeciwny kierunek|Opposite direction|Gegenrichtung|Opačný smer|Opačný směr|Tegenovergestelde richting|Motsatt retning
+Brak wspólnego odcinka|No shared section|Kein gemeinsamer Abschnitt|Žiadny spoločný úsek|Žádný společný úsek|Geen gemeenschappelijk traject|Ingen felles strekning
+Te linie nie mają co najmniej dwóch kolejnych wspólnych przystanków.|These lines do not share at least two consecutive stops.|Diese Linien haben keine zwei aufeinanderfolgenden gemeinsamen Haltestellen.|Tieto linky nemajú aspoň dve po sebe idúce spoločné zastávky.|Tyto linky nemají alespoň dvě po sobě jdoucí společné zastávky.|Deze lijnen hebben geen twee opeenvolgende gemeenschappelijke haltes.|Disse linjene har ikke minst to felles holdeplasser etter hverandre.
+Nie znaleziono połączenia w najbliższych dniach.|No journey found in the coming days.|In den nächsten Tagen wurde keine Verbindung gefunden.|V najbližších dňoch sa nenašlo žiadne spojenie.|V nejbližších dnech nebylo nalezeno žádné spojení.|Geen reis gevonden in de komende dagen.|Fant ingen reise de nærmeste dagene.
+Najbliższe możliwe połączenie: {}|Next possible journey: {}|Nächste mögliche Verbindung: {}|Najbližšie možné spojenie: {}|Nejbližší možné spojení: {}|Eerstvolgende mogelijke reis: {}|Neste mulige reise: {}
+Brak połączenia z internetem – rozkłady tego miasta nie są jeszcze w telefonie.|No internet connection – this city's timetables are not on the phone yet.|Keine Internetverbindung – die Fahrpläne dieser Stadt sind noch nicht auf dem Telefon.|Bez pripojenia na internet – cestovné poriadky tohto mesta ešte nie sú v telefóne.|Bez připojení k internetu – jízdní řády tohoto města ještě nejsou v telefonu.|Geen internetverbinding – de dienstregelingen van deze stad staan nog niet op de telefoon.|Ingen internettforbindelse – rutetabellene for denne byen er ikke på telefonen ennå.
+Zamień miejscami|Swap|Tauschen|Vymeniť|Prohodit|Omwisselen|Bytt om
+Wyszukiwanie adresów jest teraz niedostępne|Address search is not available now|Die Adresssuche ist derzeit nicht verfügbar|Vyhľadávanie adries teraz nie je dostupné|Vyhledávání adres teď není dostupné|Zoeken op adres is nu niet beschikbaar|Adressesøk er ikke tilgjengelig nå
+Nie znaleziono adresu|Address not found|Adresse nicht gefunden|Adresa sa nenašla|Adresa nenalezena|Adres niet gevonden|Fant ikke adressen
+Skąd? Przystanek lub adres|From? Stop or address|Von? Haltestelle oder Adresse|Odkiaľ? Zastávka alebo adresa|Odkud? Zastávka nebo adresa|Van? Halte of adres|Fra? Holdeplass eller adresse
+Dokąd? Przystanek lub adres|To? Stop or address|Nach? Haltestelle oder Adresse|Kam? Zastávka alebo adresa|Kam? Zastávka nebo adresa|Naar? Halte of adres|Til? Holdeplass eller adresse
+Szukaj adresu „{}”|Search for the address “{}”|Adresse „{}“ suchen|Hľadať adresu „{}“|Hledat adresu „{}“|Adres ‘{}’ zoeken|Søk etter adressen «{}»
+Przyjazd jutro {g}|Arrive tomorrow {g}|Ankunft morgen {g}|Príchod zajtra {g}|Příjezd zítra {g}|Aankomst morgen {g}|Ankomst i morgen {g}
+Odjazd jutro {g}|Leave tomorrow {g}|Abfahrt morgen {g}|Odchod zajtra {g}|Odjezd zítra {g}|Vertrek morgen {g}|Avreise i morgen {g}
+Przyjazd {g}|Arrive {g}|Ankunft {g}|Príchod {g}|Příjezd {g}|Aankomst {g}|Ankomst {g}
+Odjazd {g}|Leave {g}|Abfahrt {g}|Odchod {g}|Odjezd {g}|Vertrek {g}|Avreise {g}
+Przyjazd {} {g}|Arrive {} {g}|Ankunft {} {g}|Príchod {} {g}|Příjezd {} {g}|Aankomst {} {g}|Ankomst {} {g}
+Odjazd {} {g}|Leave {} {g}|Abfahrt {} {g}|Odchod {} {g}|Odjezd {} {g}|Vertrek {} {g}|Avreise {} {g}
+Trwa wyszukiwanie połączeń…|Searching for journeys…|Verbindungen werden gesucht…|Vyhľadávajú sa spojenia…|Vyhledávají se spojení…|Reizen worden gezocht…|Søker etter reiser…
+Pieszo: około {n} min ({} km)|On foot: about {n} min ({} km)|Zu Fuß: etwa {n} Min. ({} km)|Pešo: približne {n} min ({} km)|Pěšky: přibližně {n} min ({} km)|Te voet: ongeveer {n} min ({} km)|Til fots: ca. {n} min ({} km)
+Pieszo|On foot|Zu Fuß|Pešo|Pěšky|Te voet|Til fots
+Dopuszczaj krótkie przesiadki|Allow short changes|Kurze Umstiege zulassen|Povoliť krátke prestupy|Povolit krátké přestupy|Korte overstappen toestaan|Tillat korte bytter
+Najmniej przesiadek|Fewest changes|Wenigste Umstiege|Najmenej prestupov|Nejméně přestupů|Minste overstappen|Færrest bytter
+Najmniej chodzenia|Least walking|Wenigste Fußwege|Najmenej chôdze|Nejméně chůze|Minste lopen|Minst gange
+Pociąg i metro|Train and metro|Bahn und U-Bahn|Vlak a metro|Vlak a metro|Trein en metro|Tog og T-bane
+{} – więcej|{} – more|{} – mehr|{} – viac|{} – více|{} – meer|{} – mer
+{} – mniej|{} – less|{} – weniger|{} – menej|{} – méně|{} – minder|{} – mindre
+{} · {n} min pieszo|{} · {n} min on foot|{} · {n} Min. zu Fuß|{} · {n} min pešo|{} · {n} min pěšky|{} · {n} min lopen|{} · {n} min til fots
+{n} min pieszo i {n} min oczekiwania|{n} min on foot and {n} min waiting|{n} Min. zu Fuß und {n} Min. Wartezeit|{n} min pešo a {n} min čakanie|{n} min pěšky a {n} min čekání|{n} min lopen en {n} min wachten|{n} min til fots og {n} min venting
+{n} min pieszo|{n} min on foot|{n} Min. zu Fuß|{n} min pešo|{n} min pěšky|{n} min lopen|{n} min til fots
+Wyszukaj linię lub przystanek|Search for a line or stop|Linie oder Haltestelle suchen|Vyhľadať linku alebo zastávku|Vyhledat linku nebo zastávku|Lijn of halte zoeken|Søk etter linje eller holdeplass
+Wyszukaj przystanek|Search for a stop|Haltestelle suchen|Vyhľadať zastávku|Vyhledat zastávku|Halte zoeken|Søk etter holdeplass
+Usuń z ostatnio wyszukiwanych|Remove from recent searches|Aus letzten Suchen entfernen|Odstrániť z naposledy hľadaných|Odebrat z naposledy hledaných|Uit recente zoekopdrachten verwijderen|Fjern fra siste søk
+Ostatnio wyszukiwane|Recent searches|Letzte Suchen|Naposledy hľadané|Naposledy hledané|Recent gezocht|Siste søk
+cały dzień|all day|ganztägig|celý deň|celý den|hele dag|hele dagen
+Tego dnia nie ma odjazdów.|There are no departures on this day.|An diesem Tag gibt es keine Abfahrten.|V tento deň nie sú žiadne odchody.|Tento den nejsou žádné odjezdy.|Op deze dag zijn er geen vertrektijden.|Det er ingen avganger denne dagen.
+Usuń linię {}|Remove line {}|Linie {} entfernen|Odstrániť linku {}|Odstranit linku {}|Lijn {} verwijderen|Fjern linje {}
+odjazdów w tych godzinach|departures in these hours|Abfahrten in diesem Zeitraum|odchodov v tomto čase|odjezdů v této době|vertrekken in deze uren|avganger i dette tidsrommet
+średnie oczekiwanie|average wait|mittlere Wartezeit|priemerné čakanie|průměrné čekání|gemiddelde wachttijd|gjennomsnittlig ventetid
+najdłuższa przerwa|longest gap|längste Lücke|najdlhšia prestávka|nejdelší mezera|langste onderbreking|lengste opphold
+kursów spełnia warunek|trips meet the condition|Fahrten erfüllen die Bedingung|spojov spĺňa podmienku|spojů splňuje podmínku|ritten voldoen aan de voorwaarde|avganger oppfyller kravet
+Przesiadka na przystanku {}|Change at stop {}|Umstieg an der Haltestelle {}|Prestup na zastávke {}|Přestup na zastávce {}|Overstap bij halte {}|Bytte på holdeplass {}
+Komunikacja zastępcza: {}|Replacement service: {}|Ersatzverkehr: {}|Náhradná doprava: {}|Náhradní doprava: {}|Vervangend vervoer: {}|Erstatningstransport: {}
+Dni robocze wolne od szkoły|Weekdays without school|Werktage in den Ferien|Pracovné dni počas prázdnin|Pracovní dny o prázdninách|Werkdagen in de vakantie|Hverdager uten skole
+Brak odjazdów w tym kierunku|No departures in this direction|Keine Abfahrten in dieser Richtung|Žiadne odchody v tomto smere|Žádné odjezdy v tomto směru|Geen vertrekken in deze richting|Ingen avganger i denne retningen
+Brak odjazdów w tym kierunku w te dni.|No departures in this direction on these days.|An diesen Tagen keine Abfahrten in dieser Richtung.|V tieto dni žiadne odchody v tomto smere.|V tyto dny žádné odjezdy v tomto směru.|Op deze dagen geen vertrekken in deze richting.|Ingen avganger i denne retningen disse dagene.
+Linia nie kursuje w dniu {d}.|The line does not run on {d}.|Die Linie verkehrt am {d} nicht.|Linka dňa {d} nepremáva.|Linka dne {d} nejezdí.|De lijn rijdt niet op {d}.|Linjen går ikke {d}.
+Linie nie kursują w dniu {d}.|The lines do not run on {d}.|Die Linien verkehren am {d} nicht.|Linky dňa {d} nepremávajú.|Linky dne {d} nejezdí.|De lijnen rijden niet op {d}.|Linjene går ikke {d}.
+Linia nie kursuje w dniach {d} – {d}.|The line does not run from {d} to {d}.|Die Linie verkehrt vom {d} bis {d} nicht.|Linka v dňoch {d} – {d} nepremáva.|Linka ve dnech {d} – {d} nejezdí.|De lijn rijdt niet van {d} tot en met {d}.|Linjen går ikke {d} – {d}.
+Linie nie kursują w dniach {d} – {d}.|The lines do not run from {d} to {d}.|Die Linien verkehren vom {d} bis {d} nicht.|Linky v dňoch {d} – {d} nepremávajú.|Linky ve dnech {d} – {d} nejezdí.|De lijnen rijden niet van {d} tot en met {d}.|Linjene går ikke {d} – {d}.
+Rozkład {} nie został jeszcze opublikowany.|The timetable {} has not been published yet.|Der Fahrplan {} ist noch nicht veröffentlicht.|Cestovný poriadok {} ešte nebol zverejnený.|Jízdní řád {} ještě nebyl zveřejněn.|De dienstregeling {} is nog niet gepubliceerd.|Rutetabellen {} er ikke publisert ennå.
+Rozkład przewidywany|Expected timetable|Voraussichtlicher Fahrplan|Predpokladaný cestovný poriadok|Předpokládaný jízdní řád|Verwachte dienstregeling|Forventet rutetabell
+co ok. {n} min|approx. every {n} min|etwa alle {n} Min.|približne každých {n} min|přibližně každých {n} min|ongeveer elke {n} min|ca. hvert {n}. min
+W te dni dla linii obowiązuje specjalny rozkład jazdy|A special timetable applies on these days|An diesen Tagen gilt ein Sonderfahrplan|V tieto dni platí osobitný cestovný poriadok|V tyto dny platí zvláštní jízdní řád|Op deze dagen geldt een speciale dienstregeling|Disse dagene gjelder en spesiell rutetabell
+W ten dzień dla linii obowiązuje specjalny rozkład jazdy|A special timetable applies on this day|An diesem Tag gilt ein Sonderfahrplan|V tento deň platí osobitný cestovný poriadok|Tento den platí zvláštní jízdní řád|Op deze dag geldt een speciale dienstregeling|Denne dagen gjelder en spesiell rutetabell
+w poniedziałek {d}|for Monday {d}|für Montag, {d},|na pondelok {d}|na pondělí {d}|voor maandag {d}|for mandag {d}
+we wtorek {d}|for Tuesday {d}|für Dienstag, {d},|na utorok {d}|na úterý {d}|voor dinsdag {d}|for tirsdag {d}
+w środę {d}|for Wednesday {d}|für Mittwoch, {d},|na stredu {d}|na středu {d}|voor woensdag {d}|for onsdag {d}
+w czwartek {d}|for Thursday {d}|für Donnerstag, {d},|na štvrtok {d}|na čtvrtek {d}|voor donderdag {d}|for torsdag {d}
+w piątek {d}|for Friday {d}|für Freitag, {d},|na piatok {d}|na pátek {d}|voor vrijdag {d}|for fredag {d}
+w sobotę {d}|for Saturday {d}|für Samstag, {d},|na sobotu {d}|na sobotu {d}|voor zaterdag {d}|for lørdag {d}
+w niedzielę {d}|for Sunday {d}|für Sonntag, {d},|na nedeľu {d}|na neděli {d}|voor zondag {d}|for søndag {d}
+Przyjazd pociągu z: {}|Train arriving from: {}|Ankunft des Zuges aus: {}|Príchod vlaku zo stanice: {}|Příjezd vlaku ze stanice: {}|Aankomst van de trein uit: {}|Tog ankommer fra: {}
+Odjazd pociągu w kierunku: {}|Train departing towards: {}|Abfahrt des Zuges Richtung: {}|Odchod vlaku smer: {}|Odjezd vlaku směr: {}|Vertrek van de trein richting: {}|Tog avgår mot: {}
+Odjazd z przystanku {}|Departure from stop {}|Abfahrt von der Haltestelle {}|Odchod zo zastávky {}|Odjezd ze zastávky {}|Vertrek vanaf halte {}|Avgang fra holdeplass {}
+Kurs przez: {}|Via: {}|Über: {}|Cez: {}|Přes: {}|Via: {}|Via: {}
+Brak połączenia|No connection|Keine Verbindung|Bez pripojenia|Bez připojení|Geen verbinding|Ingen forbindelse
+Brak rozkładu linii {}|No timetable for line {}|Kein Fahrplan für Linie {}|Chýba cestovný poriadok linky {}|Chybí jízdní řád linky {}|Geen dienstregeling voor lijn {}|Ingen rutetabell for linje {}
+Linia {}, kierunek: {}|Line {}, direction: {}|Linie {}, Richtung: {}|Linka {}, smer: {}|Linka {}, směr: {}|Lijn {}, richting: {}|Linje {}, retning: {}
+Linia {}|Line {}|Linie {}|Linka {}|Linka {}|Lijn {}|Linje {}
+przez {}|via {}|über {}|cez {}|přes {}|via {}|via {}
+< {n} min|< {n} min|< {n} Min.|< {n} min|< {n} min|< {n} min|< {n} min
++{n} min|+{n} min|+{n} Min.|+{n} min|+{n} min|+{n} min|+{n} min
+Purpurowy|Magenta|Purpur|Purpurová|Purpurová|Magenta|Magenta
+Ciemnoszary|Dark grey|Dunkelgrau|Tmavosivá|Tmavě šedá|Donkergrijs|Mørkegrå
+Ciemnoniebieski|Dark blue|Dunkelblau|Tmavomodrá|Tmavě modrá|Donkerblauw|Mørkeblå
+Kolorowa|Colour|Farbig|Farebná|Barevná|Kleur|Farger
+Kontrastowy|Contrasting|Kontrastreich|Kontrastná|Kontrastní|Contrasterend|Kontrast
+Zmniejszany|Shrunk|Verkleinert|Zmenšený|Zmenšený|Verkleind|Forminsket
+Przewijany|Scrolling|Laufend|Rolujúci|Rolující|Scrollend|Rullende
+Tekst|Text|Text|Text|Text|Tekst|Tekst
+Wygląd|Appearance|Aussehen|Vzhľad|Vzhled|Weergave|Utseende
+Zapisane|Saved|Gespeichert|Uložené|Uložené|Opgeslagen|Lagret
+Wybierz|Choose|Wählen|Vybrať|Vybrat|Kiezen|Velg
+Warunek|Condition|Bedingung|Podmienka|Podmínka|Voorwaarde|Krav
+Wczoraj|Yesterday|Gestern|Včera|Včera|Gisteren|I går
+Niepobrane|Not downloaded|Nicht geladen|Nestiahnuté|Nestaženo|Niet gedownload|Ikke lastet ned
+Przypomnij|Remind me|Erinnern|Pripomenúť|Připomenout|Herinner me|Påminn meg
+Wyszukiwarka|Search|Suche|Vyhľadávanie|Vyhledávání|Zoeken|Søk
+{}, nowe: {n}|{}, new: {n}|{}, neu: {n}|{}, nové: {n}|{}, nové: {n}|{}, nieuw: {n}|{}, nye: {n}
+Linia {}, {g} {} – {g} {}|Line {}, {g} {} – {g} {}|Linie {}, {g} {} – {g} {}|Linka {}, {g} {} – {g} {}|Linka {}, {g} {} – {g} {}|Lijn {}, {g} {} – {g} {}|Linje {}, {g} {} – {g} {}
+{g}, linia {}|{g}, line {}|{g}, Linie {}|{g}, linka {}|{g}, linka {}|{g}, lijn {}|{g}, linje {}
+Rozkład obowiązuje tylko do {}|Timetable valid only until {}|Fahrplan gültig nur bis {}|Koniec platnosti cestovného poriadku: {}|Konec platnosti jízdního řádu: {}|Dienstregeling alleen geldig tot en met {}|Rutetabellen gjelder bare til og med {}
+Rozkład przewidywany – opublikowano do {}|Expected timetable – published until {}|Voraussichtlicher Fahrplan – veröffentlicht bis {}|Predpokladaný poriadok – zverejnený do: {}|Předpokládaný řád – zveřejněn do: {}|Verwachte dienstregeling – gepubliceerd tot en met {}|Forventet rutetabell – publisert til og med {}
+{}; pociąg bezpośredni, bez przesiadki|{}; direct train, no change|{}; durchgehender Zug, ohne Umstieg|{}; priamy vlak, bez prestupu|{}; přímý vlak, bez přestupu|{}; rechtstreekse trein, zonder overstap|{}; direktetog, uten bytte
+Kurs do: {} przez: {}|To: {} via: {}|Nach: {} über: {}|Do: {} cez: {}|Do: {} přes: {}|Naar: {} via: {}|Til: {} via: {}
+Kurs do: {}|To: {}|Nach: {}|Do: {}|Do: {}|Naar: {}|Til: {}
+Nie kursuje przez: {}|Does not call at: {}|Hält nicht in: {}|Nezastavuje na: {}|Nezastavuje v: {}|Stopt niet bij: {}|Stopper ikke ved: {}
+Dalej jako linia {} do: {}|Continues as line {} to: {}|Weiter als Linie {} nach: {}|Ďalej ako linka {} do: {}|Dále jako linka {} do: {}|Rijdt verder als lijn {} naar: {}|Fortsetter som linje {} til: {}
+od {d}|from {d}|ab {d}|od {d}|od {d}|vanaf {d}|fra {d}
+{}, kierunek: {}|{}, direction: {}|{}, Richtung: {}|{}, smer: {}|{}, směr: {}|{}, richting: {}|{}, retning: {}
+Wysiadanie: {}, {n} min|Get off: {}, {n} min|Ausstieg: {}, {n} Min.|Vystúpenie: {}, {n} min|Výstup: {}, {n} min|Uitstappen: {}, {n} min|Avstigning: {}, {n} min
+Wysiadanie: {}, < {n} min|Get off: {}, < {n} min|Ausstieg: {}, < {n} Min.|Vystúpenie: {}, < {n} min|Výstup: {}, < {n} min|Uitstappen: {}, < {n} min|Avstigning: {}, < {n} min
+Automatyczny|Automatic|Automatisch|Automatický|Automatický|Automatisch|Automatisk
+Utrudnienia|Disruptions|Störungen|Obmedzenia|Omezení|Verstoringen|Avvik
+Dzisiaj, {g}|Today, {g}|Heute, {g}|Dnes, {g}|Dnes, {g}|Vandaag, {g}|I dag, {g}
+Wczoraj, {g}|Yesterday, {g}|Gestern, {g}|Včera, {g}|Včera, {g}|Gisteren, {g}|I går, {g}
+{n} przystanek, {}|{n} stop, {}|{n} Haltestelle, {}|{n} zastávka, {}|{n} zastávka, {}|{n} halte, {}|{n} holdeplass, {}
+{n} przystanki, {}|{n} stops, {}|{n} Haltestellen, {}|{n} zastávky, {}|{n} zastávky, {}|{n} haltes, {}|{n} holdeplasser, {}
+{n} przystanków, {}|{n} stops, {}|{n} Haltestellen, {}|{n} zastávok, {}|{n} zastávek, {}|{n} haltes, {}|{n} holdeplasser, {}
+Nazwa|Name|Name|Názov|Název|Naam|Navn
+{n},{n} min|{n}.{n} min|{n},{n} Min.|{n},{n} min|{n},{n} min|{n},{n} min|{n},{n} min

@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import io.github.plazel.zbiorkominfo.core.*
@@ -36,7 +35,7 @@ fun WyborMiasta(s: Stan, bok: Boolean = false) { val c = LocalContext.current; v
         if (!bok) item { Tytul("Wybierz miasto", Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
         item { Row(Modifier.fillMaxWidth().dotyk(enabled = stan != "") { znajdz() }.semantics { liveRegion = LiveRegionMode.Polite }.heightIn(min = 54.dp).padding(16.dp, 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { if (stan == "") Kolko(22.dp) else Ikona(if (stan == null) "namierz" else "uwaga", 22.dp); T(stan?.ifEmpty { "Trwa ustalanie położenia…" } ?: "Miasto według położenia", Modifier.weight(1f), 16.sp) }; Kreska() }
         if (bok && s.miastoStale == null) item { val zg = zgodaNaPolozenie { }; Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp)) { T("Położenie w innym mieście", Modifier.padding(bottom = 8.dp), 15.5.sp, FontWeight.Medium); Wybor(InneMiasto.WYBOR, s.miastoAuto) { s.miastoAuto = it; if (it != InneMiasto.NIE) zg() } } }
-        KRAJE.forEach { (n, l) -> item(n) { T(n, Modifier.padding(start = 16.dp, top = 20.dp, bottom = 6.dp), 15.5.sp, FontWeight.Medium) }; items(l, { it }) { x -> WierszWyboru(Cities.name(x), x == s.kod) { s.inneMiasto.wybrano(); s.wybierz(x) }; Kreska() } }
+        KRAJE.forEach { (n, l) -> item(n) { T(slowo(n), Modifier.padding(start = 16.dp, top = 20.dp, bottom = 6.dp), 15.5.sp, FontWeight.Medium) }; items(l, { it }) { x -> WierszWyboru(Cities.name(x), x == s.kod) { s.inneMiasto.wybrano(); s.wybierz(x) }; Kreska() } }
     } }
 suspend fun <V> kotlinx.coroutines.flow.Flow<V>.collectUntil(f: (V) -> Boolean) { try { collect { if (f(it)) throw Koniec() } } catch (e: Koniec) { } }
 private class Koniec : kotlinx.coroutines.CancellationException()

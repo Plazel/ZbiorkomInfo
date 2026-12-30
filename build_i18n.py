@@ -30,3 +30,6 @@ s = open(p, encoding='utf-8').read()
 s = re.sub(r'/\*I18N\*/.*?/\*/I18N\*/', lambda m: '/*I18N*/' + js + '/*/I18N*/', s, flags=re.S)
 open(p, 'w', encoding='utf-8').write(s)
 print('I18N:', len(ROWS), 'phrases')
+# te same słowniki z tekstami aplikacji na Androida (i18n_app.txt)
+import i18n_app
+i18n_app.main()

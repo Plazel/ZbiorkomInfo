@@ -1,0 +1,62 @@
+package io.github.plazel.zbiorkominfo
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
+import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import io.github.plazel.zbiorkominfo.core.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Schemat sieci w miejscu podkładu mapy: wczytanie, gesty, dotknięcie przystanku i linii, wybór zestawu, „Pokaż całość”, linia i przystanek z innych sekcji, powrót do mapy. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class TestSchematu {
+    @get:Rule val c = createAndroidComposeRule<ComponentActivity>()
+
+    @Test fun schemat() {
+        val kat = System.getProperty("zi.zrzuty") ?: return; val okno = System.getProperty("zi.okno")?.ifEmpty { null } ?: "w390dp-h844dp-xhdpi"; val ciemny = System.getProperty("zi.motyw") == "ciemny"; val miasto = System.getProperty("zi.miasto")?.ifEmpty { null } ?: "gda"; RuntimeEnvironment.setQualifiers(okno); BEZ_MAPY = true; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
+        val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", miasto).putString("podklad", "schemat").commit(); val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) })
+        c.setContent { Styl(ciemny) { Powloka(s) } }; c.mainClock.autoAdvance = false; val st = s.mapa.schemat; val zn = okno.take(6) + (if (ciemny) "c" else "") + "_" + miasto
+        fun czekaj(ms: Long = 500) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(15) } }
+        fun az(co: String, ms: Long = 30000, f: () -> Boolean) { val k = System.currentTimeMillis() + ms; while (!f()) { assertTrue("za długo: $co", System.currentTimeMillis() < k); czekaj(60) } }
+        fun zrzut(n: String) { czekaj(900); val l = c.onAllNodes(isRoot()); l[l.fetchSemanticsNodes().size - 1].captureRoboImage(File(kat, "sch_${zn}_$n.png").path) }
+        val pole = { c.onNode(hasContentDescription("Schemat sieci")) }; fun w() = st.widok!!
+        az("miasto") { s.miasto != null }; val m = s.miasto!!; s.nav.wybierz(Sekcja.MAPA); az("schemat") { c.onAllNodes(hasContentDescription("Schemat sieci")).fetchSemanticsNodes().isNotEmpty() && st.widok != null }; czekaj(1500); zrzut("start")
+        assertEquals("pierwszy zestaw miasta", m.spisSchematow!!.zestawy(miasto).first(), st.klucz!!.removePrefix("${miasto}_").removeSuffix("-o")); c.onAllNodes(hasContentDescription("Moje położenie")).assertCountEquals(0)
+        val sch = m.schematy[st.klucz!!]!!; println("  ok wczytany ${st.klucz}, linii ${sch.linie.size}, przystanków ${sch.przystanki.size}, skala ${"%.2f".format(w().k)}")
+
+        // przesunięcie: punkt pod palcem jedzie razem z nim; po puszczeniu bez rozpędu widok stoi
+        val a = w(); pole().performTouchInput { down(center); moveBy(Offset(-40f, -40f)); repeat(6) { advanceEventTime(40); moveBy(Offset(-20f, -30f)) }; advanceEventTime(400); moveBy(Offset(0.1f, 0f)); up() }; czekaj(300); val b = w(); assertTrue("przesunięcie", b.x > a.x && b.y > a.y); assertEquals("skala bez zmian", a.k, b.k, 1e-9)
+        // dwa palce: przybliżenie wokół środka
+        pole().performTouchInput { val p = center; down(0, p - Offset(60f, 0f)); down(1, p + Offset(60f, 0f)); repeat(12) { advanceEventTime(16); updatePointerBy(0, Offset(-10f, 0f)); updatePointerBy(1, Offset(10f, 0f)); move() }; up(0); up(1) }; czekaj(300); val z = w(); assertTrue("przybliżenie ${b.k} → ${z.k}", z.k < b.k / 2); assertEquals("środek zostaje", b.x, z.x, 12 * b.k); assertTrue("koniec ruchu", !st.ruch); zrzut("blisko")
+        // podwójne dotknięcie: dwa razy bliżej
+        pole().performTouchInput { doubleClick(center) }; czekaj(900); assertEquals("podwójne dotknięcie", maxOf(.3, z.k / 2), w().k, 1e-6); assertEquals("bez wyboru", null, s.mapa.przystanek)
+        // „Pokaż całość”
+        c.onNode(hasContentDescription("Pokaż całość")).performClick(); czekaj(900); assertTrue("całość", w().k >= minOf(a.k, 3.0) * .7); println("  ok gesty")
+
+        // dotknięcie przystanku: okienko, zaznaczone jego linie
+        val p = sch.wazne.first { it.id != null && !it.dalej }; st.widok = WidokSch(p.cx, p.cy, 1.0); czekaj(400); pole().performTouchInput { click(center) }; czekaj(700); assertNotNull("przystanek", s.mapa.przystanek); val nazwa = m.ix.stops[p.id!!]!!.name; assertEquals(nazwa, s.mapa.przystanek!!.name); zrzut("przystanek"); val zest = st.zestaw
+        c.activity.onBackPressedDispatcher.onBackPressed(); czekaj(500); assertEquals("cofnięcie zamyka przystanek", null, s.mapa.przystanek); assertEquals("ten sam zestaw", zest, st.zestaw)
+        // dotknięcie linii poza przystankami
+        val l = sch.linie.first { x -> x.k.isNotEmpty() && m.ix.byId.containsKey(x.id) && x.k.any { q -> q.r == 0.0 && Math.hypot(q.x2 - q.x, q.y2 - q.y) > 600 } }; val q = l.k.filter { it.r == 0.0 }.maxBy { Math.hypot(it.x2 - it.x, it.y2 - it.y) }; val sr = doubleArrayOf((q.x + q.x2) / 20, (q.y + q.y2) / 20)
+        val wolne = (1..19).map { t -> doubleArrayOf((q.x + (q.x2 - q.x) * t / 20) / 10, (q.y + (q.y2 - q.y) * t / 20) / 10) }.maxByOrNull { x -> sch.przystanki.minOf { Math.hypot(it.cx - x[0], it.cy - x[1]) } } ?: sr; st.widok = WidokSch(wolne[0], wolne[1], .5); czekaj(700); pole().performTouchInput { click(center) }; czekaj(700); assertTrue("linia ${l.id}: ${s.mapa.linie}", l.id in s.mapa.linie); zrzut("linia"); println("  ok przystanek $nazwa, linia ${m.ix.byId[l.id]!!.n}")
+
+        // linia z innego zestawu: schemat sam zmienia zestaw i ją pokazuje; „Pokaż na mapie” – cała linia na ekranie
+        val sp = m.spisSchematow!!; val inna = m.ix.routes.firstOrNull { inCity(it, miasto) && sp.zestawDla(miasto, listOf(it)).let { z0 -> z0 != null && z0 != sch.zestaw } && m.schemat(sp.klucz(miasto, sp.zestawDla(miasto, listOf(it))!!), sp.zestawDla(miasto, listOf(it))!!)?.poLinii?.containsKey(it.id) == true }
+        if (inna != null) { s.mapaLinii(listOf(inna.id)); val z1 = sp.zestawDla(miasto, listOf(inna))!!; az("zestaw $z1") { st.klucz == sp.klucz(miasto, z1) }; czekaj(1200); val s2 = m.schematy[st.klucz!!]!!; val r = s2.ramkaLinii(listOf(inna.id))!!; val v = w(); assertTrue("cała linia ${inna.n}", v.x in r[0]..r[2] || r[2] - r[0] < 400); zrzut("zestaw"); println("  ok zestaw $z1 dla linii ${inna.n}") }
+        // przystanek z wyszukiwarki; coś, czego nie ma na schematach – zwykła mapa
+        val ost = sch.przystanki.first { it.id != null && !it.dalej && it !== p && m.ix.stops[it.id!!] != null }; s.mapaPrzystanku(StopSel(m.ix.stops[ost.id!!]!!.name, miasto)); az("przystanek na środku") { s.mapa.pokazane == s.mapa.pokaz }; czekaj(900); assertEquals("schemat", s.podklad); val s3 = m.schematy[st.klucz!!]!!; val px = s3.przystanek(m.ix.stops[ost.id!!]!!.name)!!; assertTrue("szukany przystanek na ekranie", kotlin.math.abs(px.cx - w().x) < 200 * w().k && kotlin.math.abs(px.cy - w().y) < 420 * w().k); zrzut("szukany")
+        s.mapaMiejsca(m.srodek[0], m.srodek[1]); czekaj(500); assertEquals("miejsce z mapki Home – na mapie", "mapa", s.podklad); c.onAllNodes(hasContentDescription("Schemat sieci")).assertCountEquals(0)
+        s.nav.ustawienia(Dzial.MAPA); czekaj(400); zrzut("ustawienia"); c.onNode(hasText("Schemat") and hasClickAction()).performClick(); czekaj(300); assertEquals("schemat", s.podklad); s.nav.okno = null; s.nav.wybierz(Sekcja.MAPA); czekaj(1200); c.onNode(hasContentDescription("Schemat sieci")).assertExists(); println("  ok wyszukiwarka, ustawienia; wszystko dobrze")
+    }
+}

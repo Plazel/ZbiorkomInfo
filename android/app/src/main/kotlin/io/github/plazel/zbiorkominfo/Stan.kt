@@ -42,6 +42,8 @@ class Miasto(val kod: String, val z: Source, val clock: Clock = ZEGAR()) {
     /** przebiegi linii na mapie – tylko linie tego miasta */
     val mapa: MapData? get() = mapaL ?: synchronized(this) { mapaL ?: z.file(MapData.path(obszar))?.let { b -> runCatching { MapData.read(b) { id -> ix.byId[id]?.let { inCity(it, kod) } == true } }.getOrNull() }.also { mapaL = it } }; val mapaJest get() = mapaL != null
     @Volatile private var mapaL: MapData? = null
+    /** schematy sieci miasta */ val spisSchematow: SpisSchematow? get() = spisS ?: z.file("schemat/spis.json")?.let { b -> runCatching { SpisSchematow(com.google.gson.JsonParser.parseString(String(b)).asJsonObject) }.getOrNull() }.also { spisS = it }; @Volatile private var spisS: SpisSchematow? = null; val schematy = java.util.concurrent.ConcurrentHashMap<String, Schemat>()
+    fun schemat(klucz: String, zestaw: String): Schemat? = schematy[klucz] ?: synchronized(schematy) { schematy[klucz] ?: z.file("schemat/$klucz.json")?.let { b -> runCatching { Schemat(com.google.gson.JsonParser.parseString(String(b)).asJsonObject, klucz, zestaw) }.getOrNull() }?.also { schematy[klucz] = it } }
     /** linia z przebiegami wariantów */ fun przebiegi(id: String) = mapa?.lines?.get(id)
     /** spisy liczone raz, poza wątkiem ekranu – inaczej pierwsze dotknięcie przystanku albo mapy czekałoby na nie */
     fun rozgrzej() = apply { bo.stopNames.size; bo.stopsNamed(""); srodek; zasieg; search.find("a") }
@@ -124,7 +126,9 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     val szukanie = Szukanie(); val ostatnie = Ostatnie(prefs); val aktualizator = Aktualizator(app, zakres) { jazda.k == null }
 
     /** [klucz strony] – ustawienie wspólne z kontem */
-    var motyw by Zapis("motyw", "auto", "ztm.theme"); var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); /** objazdy z komunikatów (BETA) */ var objazdy by ZapisB("objazdy"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); private var brygadyZ by ZapisB("brygady")
+    var motyw by Zapis("motyw", "auto", "ztm.theme"); private var jezykZ by Zapis("jezyk", "pl", "ztm.lang"); /** język tekstów – te same co na stronie */ var jezyk: String get() = jezykZ; set(x) { if (x == jezykZ || x !in Jezyk.NAZWY) return; jezykZ = x; Slowa.wczytaj(app, x); Powiadomienia.kanaly(app) }
+    init { Slowa.wczytaj(app, jezykZ) }
+    var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); /** objazdy z komunikatów (BETA) */ var objazdy by ZapisB("objazdy"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); private var brygadyZ by ZapisB("brygady")
     /** numer brygady obok numeru linii na mapie – tylko przy „Dla nerdów” */ var brygady: Boolean get() = nerdy && konta.konto != null && brygadyZ; set(x) { brygadyZ = x }
     /** Takty i Tablica Kierunkowa – jak na stronie tylko po zalogowaniu (wybór zostaje do następnego logowania) */ var nerdy by ZapisB("nerdy", "ztm.tools"); var tablicaAuto by ZapisB("tablicaAuto")
     var podklad by Zapis("podklad", "mapa"); var przeszle by ZapisB("przeszle")
@@ -149,9 +153,9 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     /** trwająca jazda (mSIP) */ val jazda = Prowadzenie(this); /** kurs prowadzony przez kierowcę */ val komputer = Komputer(this); val przypomnienia = Przypomnienia(this)
     val nav = Nawigacja { poczatek }   // po ustawieniach i koncie: od nich zależy sekcja, od której się zaczyna
     /** ustawienia wspólne z kontem, w zapisie strony */
-    fun ustawieniaKonta(): Map<String, Any> = mapOf("ztm.theme" to MOTYW.getValue(motyw), "ztm.hideVar" to bezWariantow, "ztm.hideDepot" to bezZajezdni, "ztm.tools" to nerdy, "ztm.gdVoice" to msipGlos, "ztm.gdGong" to msipGong, "ztm.gdSrc" to msipZrodlo, "ztm.gdAuto" to msipAuto, "ztm.gdChips" to msipLinie, "ztm.gdExtra" to msipDodatkowe) + if (jest(Sekcja.MKOMPUTER)) komputer.naKonto() else emptyMap()
+    fun ustawieniaKonta(): Map<String, Any> = mapOf("ztm.theme" to MOTYW.getValue(motyw), "ztm.lang" to jezyk, "ztm.hideVar" to bezWariantow, "ztm.hideDepot" to bezZajezdni, "ztm.tools" to nerdy, "ztm.gdVoice" to msipGlos, "ztm.gdGong" to msipGong, "ztm.gdSrc" to msipZrodlo, "ztm.gdAuto" to msipAuto, "ztm.gdChips" to msipLinie, "ztm.gdExtra" to msipDodatkowe) + if (jest(Sekcja.MKOMPUTER)) komputer.naKonto() else emptyMap()
     /** ustawienia z konta; [domyslne] – zmiana roli: czego rola nie ma zapisanego, wraca do domyślnych */
-    fun zKonta(tak: (String) -> Boolean?, tekst: (String) -> String?, domyslne: Boolean, obiekt: (String) -> com.google.gson.JsonObject? = { null }) { komputer.zKonta(tak("ztm.mkVoice"), obiekt("ztm.mkLook"), domyslne); (tekst("ztm.theme")?.let { t -> MOTYW.entries.firstOrNull { it.value == t }?.key } ?: "auto".takeIf { domyslne })?.let { motyw = it }; (tak("ztm.hideVar") ?: false.takeIf { domyslne })?.let { bezWariantow = it }; (tak("ztm.hideDepot") ?: false.takeIf { domyslne })?.let { bezZajezdni = it }; (tak("ztm.tools") ?: false.takeIf { domyslne })?.let { nerdy = it; sekcjeZmienione() }
+    fun zKonta(tak: (String) -> Boolean?, tekst: (String) -> String?, domyslne: Boolean, obiekt: (String) -> com.google.gson.JsonObject? = { null }) { komputer.zKonta(tak("ztm.mkVoice"), obiekt("ztm.mkLook"), domyslne); (tekst("ztm.theme")?.let { t -> MOTYW.entries.firstOrNull { it.value == t }?.key } ?: "auto".takeIf { domyslne })?.let { motyw = it }; tekst("ztm.lang")?.let { jezyk = it }; (tak("ztm.hideVar") ?: false.takeIf { domyslne })?.let { bezWariantow = it }; (tak("ztm.hideDepot") ?: false.takeIf { domyslne })?.let { bezZajezdni = it }; (tak("ztm.tools") ?: false.takeIf { domyslne })?.let { nerdy = it; sekcjeZmienione() }
         (tekst("ztm.gdVoice")?.takeIf { it == "m" || it == "f" } ?: "f".takeIf { domyslne })?.let { msipGlos = it }; (tekst("ztm.gdGong")?.takeIf { it == "off" || it == "word" || it in Glos.GONGI } ?: "poz".takeIf { domyslne })?.let { msipGong = it }; (tekst("ztm.gdSrc")?.takeIf { it == "veh" || it == "phone" } ?: "veh".takeIf { domyslne })?.let { msipZrodlo = it }
         (tak("ztm.gdAuto") ?: false.takeIf { domyslne })?.let { msipAuto = it }; (tak("ztm.gdChips") ?: true.takeIf { domyslne })?.let { msipLinie = it }; (tak("ztm.gdExtra") ?: true.takeIf { domyslne })?.let { msipDodatkowe = it } }
     /** sekcje na pasku i w oknie „Więcej” */
@@ -188,7 +192,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
             val m = withContext(Dispatchers.IO) { runCatching { (baza.local(areaOfCity(k)) ?: baza.first(areaOfCity(k)))?.let { Miasto(k, it).rozgrzej() } }.getOrNull() }
             wczytuje = false; if (m == null) { brak = true; return@launch }
             if (wPamieci.isEmpty()) wPamieci = setOf(areaOfCity(k))   // pierwsze wybrane miasto; pozostałe – w ustawieniach
-            miasto = m; utrudnienia(); zakres.launch(Dispatchers.Default) { m.mapa }; withContext(Dispatchers.IO) { baza.keepOnly(wPamieci + areaOfCity(k)) }; odswiez(false, reczne = false)
+            miasto = m; Slowa.nazwy = m.bo.stopNames; utrudnienia(); zakres.launch(Dispatchers.Default) { m.mapa }; withContext(Dispatchers.IO) { baza.keepOnly(wPamieci + areaOfCity(k)) }; odswiez(false, reczne = false)
         }
     }
 
@@ -198,7 +202,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
         val sp = withContext(Dispatchers.IO) { runCatching { baza.nowySpis() }.getOrNull() }; val w = pobierz(a, sp)
         zakres.launch { (wPamieci - a).forEach { pobierz(it, sp) } }
         if (w != Baza.Wynik.BRAK_SIECI) { sprawdzono = System.currentTimeMillis(); prefs.edit().putLong("sprawdzono", sprawdzono).apply() }
-        if (w == Baza.Wynik.NOWE && kod == k) { val m = withContext(Dispatchers.IO) { runCatching { Miasto(k, baza.local(a)!!).rozgrzej() }.getOrNull() }; if (m != null && kod == k) { miasto = m; wersja++ } }
+        if (w == Baza.Wynik.NOWE && kod == k) { val m = withContext(Dispatchers.IO) { runCatching { Miasto(k, baza.local(a)!!).rozgrzej() }.getOrNull() }; if (m != null && kod == k) { miasto = m; Slowa.nazwy = m.bo.stopNames; wersja++ } }
         if (pokaz) utrudnienia(); return w != Baza.Wynik.BRAK_SIECI
     }
 

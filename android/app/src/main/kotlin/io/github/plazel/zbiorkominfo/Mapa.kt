@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -80,13 +79,14 @@ import kotlin.math.pow
 class StanMapy { private var l by mutableStateOf<List<String>>(emptyList()); /** zaznaczone linie; inny wybór = znów trasa podstawowa w obu kierunkach */ var linie: List<String> get() = l; set(v) { if (v != l) { l = v; wariant = MapChoice.MAIN; kierunek = null } }
     /** trasa jednej zaznaczonej linii: wariant i kierunek (null – oba) */ var wariant by mutableIntStateOf(MapChoice.MAIN); var kierunek by mutableStateOf<Int?>(null); var przystanek by mutableStateOf<StopSel?>(null); var kamera: CameraPosition? = null; var miasto: String? = null
     /** prośba o pokazanie: linie albo przystanek w całości na ekranie */
-    var pokaz by mutableIntStateOf(0); var doPrzystanku by mutableStateOf<StopSel?>(null); /** miejsce do pokazania z bliska */ var miejsce: LatLng? = null; var caly by mutableStateOf(false) }
+    var pokaz by mutableIntStateOf(0); var doPrzystanku by mutableStateOf<StopSel?>(null); /** miejsce do pokazania z bliska */ var miejsce: LatLng? = null; var caly by mutableStateOf(false)
+    /** schemat w miejscu podkładu: jego położenie; spełniona prośba o pokazanie; „Pokaż całość” */ val schemat = StanSchematu(); var pokazane = 0; var calosc by mutableIntStateOf(0); var caloscZ = 0 }
 val Stan.mapa: StanMapy get() = MAPY.getOrPut(this) { StanMapy() }
 private val MAPY = java.util.WeakHashMap<Stan, StanMapy>()
 
 /** mapa należy do wybranego miasta: po zmianie miasta zaczyna się od nowa (także przed pierwszym otwarciem – prośba o pokazanie linii nie może przepaść) */
-fun Stan.mapaMiasta() { val sm = mapa; if (sm.miasto != kod) { sm.miasto = kod; sm.linie = emptyList(); sm.przystanek = null; sm.doPrzystanku = null; sm.kamera = null; sm.miejsce = null } }
-fun Stan.mapaMiejsca(la: Double, lo: Double) { mapaMiasta(); mapa.przystanek = null; mapa.linie = emptyList(); mapa.doPrzystanku = null; mapa.miejsce = LatLng(la, lo); mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
+fun Stan.mapaMiasta() { val sm = mapa; if (sm.miasto != kod) { sm.miasto = kod; sm.schemat.zestaw = null; sm.linie = emptyList(); sm.przystanek = null; sm.doPrzystanku = null; sm.kamera = null; sm.miejsce = null } }
+fun Stan.mapaMiejsca(la: Double, lo: Double) { mapaMiasta(); mapa.przystanek = null; mapa.linie = emptyList(); mapa.doPrzystanku = null; mapa.miejsce = LatLng(la, lo); podklad = "mapa"; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
 fun Stan.mapaLinii(ids: List<String>, przystanek: String? = null) { mapaMiasta(); mapa.linie = ids; mapa.przystanek = null; mapa.doPrzystanku = null; mapa.caly = false; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
 fun Stan.mapaPrzystanku(st: StopSel) { mapaMiasta(); mapa.przystanek = st.copy(poles = emptyList()); mapa.linie = emptyList(); mapa.doPrzystanku = st; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
 
@@ -190,9 +190,9 @@ private fun MapView.przesuwanie() = setOnTouchListener { v, e -> if (e.actionMas
 
 /** Źródła mapy pod szarym „i” w prawym dolnym rogu. */
 @Composable
-fun BoxScope.ZrodlaMapy(dol: androidx.compose.ui.unit.Dp, dodatek: String? = null) { var open by remember { mutableStateOf(false) }; val k = Zi.k; val uri = androidx.compose.ui.platform.LocalUriHandler.current
+fun BoxScope.ZrodlaMapy(dol: androidx.compose.ui.unit.Dp, dodatek: String? = null, zrodlo: String = "Podkład: OpenFreeMap © OpenMapTiles, dane © autorzy OpenStreetMap") { var open by remember { mutableStateOf(false) }; val k = Zi.k; val uri = androidx.compose.ui.platform.LocalUriHandler.current
     Column(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = dol + 10.dp), Arrangement.spacedBy(6.dp), Alignment.End) {
-        if (open) Column(Modifier.widthIn(max = 280.dp).rog().background(k.bg).ramka(k.line).padding(12.dp, 10.dp), Arrangement.spacedBy(6.dp)) { if (dodatek != null) T(dodatek, size = 13.sp); T("Podkład: OpenFreeMap © OpenMapTiles, dane © autorzy OpenStreetMap", Modifier.dotyk { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } }, 13.sp) }
+        if (open) Column(Modifier.widthIn(max = 280.dp).rog().background(k.bg).ramka(k.line).padding(12.dp, 10.dp), Arrangement.spacedBy(6.dp)) { if (dodatek != null) T(dodatek, size = 13.sp); T(zrodlo, Modifier.dotyk { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } }, 13.sp) }
         Box(Modifier.size(30.dp).rog().background(k.bg.copy(alpha = .72f)).semantics { contentDescription = "Źródła danych" }.dotyk { open = !open }, Alignment.Center) { Ikona("info", 18.dp, k.muted) } } }
 
 private fun kolorOp(d: Int?): Int = (when { d == null -> 0xFF8A9099; d > 1200 -> 0xFF111111; d > 600 -> 0xFF9B1C1C; d > 300 -> 0xFFEF4444; d > -60 -> 0xFF2E9E44; else -> 0xFF4FC3F7 }).toInt()
@@ -204,11 +204,14 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { if (s.bra
     val dn = LocalDensity.current
     val gora = WindowInsets.statusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding(); BackHandler(widac && kurs == null && sm.przystanek != null && !s.nav.zTresci) { sm.przystanek = null }
     BoxWithConstraints(Modifier.fillMaxSize()) { val h = maxHeight - gora; var panelH by remember { mutableStateOf(56.dp) }; val bok = maxWidth >= SZEROKO; val szer = minOf(maxWidth * .38f, 390.dp)
+      val sch = if (kurs == null) wybranySchemat(s, m) else null
       Box(Modifier.fillMaxSize().padding(start = if (bok) szer else 0.dp)) {
         val srodek = m.srodek
-        WidokMapy(Modifier.fillMaxSize(), sm.kamera ?: CameraPosition.Builder().target(LatLng(srodek[0], srodek[1])).zoom(11.2).build()) { mz = it }
+        var mapaByla by remember { mutableStateOf(false) }; if (sch == null) mapaByla = true   // (mapa pod schematem zostaje, jeśli już była – powrót do niej od razu)
+        if (mapaByla) WidokMapy(Modifier.fillMaxSize(), sm.kamera ?: CameraPosition.Builder().target(LatLng(srodek[0], srodek[1])).zoom(11.2).build()) { mz = it }
         if (kurs != null) DaneKursu(m, kurs); val z = mz
-        if (z != null) { DisposableEffect(z) { val l = MapLibreMap.OnCameraIdleListener { sm.kamera = z.map.cameraPosition }; z.map.addOnCameraIdleListener(l); onDispose { sm.kamera = runCatching { z.map.cameraPosition }.getOrNull() ?: sm.kamera; z.map.removeOnCameraIdleListener(l) } }
+        if (sch != null) { if (sch.sch == null) Box(Modifier.fillMaxSize().background(k.bg)) { Wczytywanie() } else WidokSchematu(s, m, sch.sch, sm.schemat, sch.zmiana, panelH.value, gora.value) }
+        else if (z != null) { DisposableEffect(z) { val l = MapLibreMap.OnCameraIdleListener { sm.kamera = z.map.cameraPosition }; z.map.addOnCameraIdleListener(l); onDispose { sm.kamera = runCatching { z.map.cameraPosition }.getOrNull() ?: sm.kamera; z.map.removeOnCameraIdleListener(l) } }
             Tresc(s, m, z, ge, kurs, with(dn) { panelH.roundToPx() }) }
         if (z != null) LaunchedEffect(z, gora) { with(dn) { val g = 12.dp.roundToPx(); z.map.uiSettings.setCompassMargins(g, g + gora.roundToPx(), 0, 0) } }
         // pod zegarem i ikonami systemu mapa przygaszona, żeby były czytelne
@@ -217,12 +220,12 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { if (s.bra
         val zak = rememberCoroutineScope(); val zgoda = zgodaNaPolozenie { if (it) z?.let { q -> zak.launch { q.doMnie(c, with(dn) { panelH.roundToPx() }) } } }
         if (z != null) LaunchedEffect(z) { if (maZgode(c)) z.moje(c) }
         if (kurs == null) Column(Modifier.align(Alignment.TopEnd).padding(top = gora).padding(10.dp).rog().background(k.bg).ramka(k.line)) {
-            if (m.live.vehiclesAny) Przycisk("bus", "Pojazdy", on = s.pojazdy) { s.pojazdy = !s.pojazdy }
-            Przycisk("calosc", "Pokaż całość") { z?.let { q -> val p = if (sm.linie.isNotEmpty() && ge != null) sm.linie.flatMap { id -> ge!!.lines[id]?.shapes.orEmpty().flatMap { g -> List(g.size) { LatLng(g.lat(it), g.lon(it)) } } } else m.zasieg; q.pokaz(p, with(dn) { panelH.roundToPx() }, gora = with(dn) { gora.roundToPx() }) } }
-            Przycisk("namierz", "Moje położenie", on = false) { zgoda() } }
-        ZrodlaMapy(panelH, if (s.pojazdy && !m.live.vehiclesLive || kurs?.veh?.est == true) "Położenia pojazdów są szacowane na podstawie rozkładu jazdy." else if (s.pojazdy) "Położenia pojazdów: ${zrodloPojazdow(m.kod)}" else null)
+            if (m.live.vehiclesAny) Przycisk("bus", "Pojazdy", on = s.pojazdy && sch == null, enabled = sch == null) { s.pojazdy = !s.pojazdy }
+            Przycisk("calosc", "Pokaż całość") { if (sch != null) sm.calosc++ else z?.let { q -> val p = if (sm.linie.isNotEmpty() && ge != null) sm.linie.flatMap { id -> ge!!.lines[id]?.shapes.orEmpty().flatMap { g -> List(g.size) { LatLng(g.lat(it), g.lon(it)) } } } else m.zasieg; q.pokaz(p, with(dn) { panelH.roundToPx() }, gora = with(dn) { gora.roundToPx() }) } }
+            if (sch == null) Przycisk("namierz", "Moje położenie", on = false) { zgoda() } }
+        if (sch != null) ZrodlaMapy(panelH, zrodlo = "Mapa: © autorzy OpenStreetMap") else ZrodlaMapy(panelH, if (s.pojazdy && !m.live.vehiclesLive || kurs?.veh?.est == true) "Położenia pojazdów są szacowane na podstawie rozkładu jazdy." else if (s.pojazdy) "Położenia pojazdów: ${zrodloPojazdow(m.kod)}" else null)
       }
-      CompositionLocalProvider(LocalBok provides bok) { Box(if (bok) Modifier.width(szer).fillMaxHeight().background(k.bg).padding(top = gora) else Modifier.fillMaxSize()) { when { kurs != null -> PanelKursu(s, m, kurs, h) { panelH = it }; sm.przystanek != null -> PanelPrzystanku(s, m, sm.przystanek!!, h) { panelH = it }; else -> PanelLinii(s, m, h, ge) { panelH = it } } } }
+      CompositionLocalProvider(LocalBok provides bok) { Box(if (bok) Modifier.width(szer).fillMaxHeight().background(k.bg).padding(top = gora) else Modifier.fillMaxSize()) { when { kurs != null -> PanelKursu(s, m, kurs, h) { panelH = it }; sm.przystanek != null -> PanelPrzystanku(s, m, sm.przystanek!!, h) { panelH = it }; else -> PanelLinii(s, m, h, if (sch != null) null else ge, { r -> sch?.sch != null && !sch.jest(r) }) { panelH = it } } } }
     } }
 
 private fun zrodloPojazdow(c: String) = when (c) { in TRI_CITIES -> "ZTM Gdańsk (ckan.multimediagdansk.pl), zbiorkom.live"; in Feeds.ZB -> "zbiorkom.live"; else -> "otwarte dane przewoźnika" }

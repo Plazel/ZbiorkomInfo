@@ -53,7 +53,7 @@ object Powiadomienia {
     const val JAZDA = "jazda"; const val WYSIADKA = "wysiadka"; const val ODJAZD = "odjazd"; const val KURS = "kurs"; const val UTRUDNIENIA = "utrudnienia"
     const val NR_JAZDY = 1; private const val NR_WYSIADKI = 2; const val NR_KURSU = 3
     fun kanaly(c: Context) { val nm = c.getSystemService(NotificationManager::class.java) ?: return
-        fun k(id: String, n: String, w: Int, f: NotificationChannel.() -> Unit = {}) = nm.createNotificationChannel(NotificationChannel(id, n, w).apply(f))
+        fun k(id: String, n: String, w: Int, f: NotificationChannel.() -> Unit = {}) = nm.createNotificationChannel(NotificationChannel(id, tr(n), w).apply(f))
         k(JAZDA, "Przebieg jazdy (mSIP)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(KURS, "Kurs kierowcy (mKomputer)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(WYSIADKA, "Przypomnienia o wysiadaniu", NotificationManager.IMPORTANCE_HIGH) { enableVibration(true); vibrationPattern = longArrayOf(0, 400, 200, 400); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
@@ -80,12 +80,12 @@ object Powiadomienia {
         p.color = (kol and 0xFFFFFF) or (0x4D shl 24); cv.drawLine(x, y, x1, y, p); p.color = kol; cv.drawLine(x0, y, x, y, p); cv.drawCircle(x, y, h / 2, p); return b }
 
     fun wysiadka(c: Context, j: Jazda, cel: Int, teraz: Double) { val s = c.stan; val m = s.jazda.m ?: return; val t = j.t(cel) + s.jazda.spoznienie(j, teraz)
-        pokaz(c, NR_WYSIADKI, budowa(c, WYSIADKA).setLargeIcon(znak(c, j.r, m.pal)).setContentTitle("Wysiądź na następnym przystanku").setContentText("${j.st[cel].name}, przyjazd o ${BoardTime.clock(t)}").setCategory(NotificationCompat.CATEGORY_NAVIGATION).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).setTimeoutAfter(600000).setContentIntent(wejscie(c, "msip", NR_WYSIADKI)).build()) }
+        pokaz(c, NR_WYSIADKI, budowa(c, WYSIADKA).setLargeIcon(znak(c, j.r, m.pal)).setContentTitle(tr("Wysiądź na następnym przystanku")).setContentText(tr("${j.st[cel].name}, przyjazd o ${BoardTime.clock(t)}")).setCategory(NotificationCompat.CATEGORY_NAVIGATION).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).setTimeoutAfter(600000).setContentIntent(wejscie(c, "msip", NR_WYSIADKI)).build()) }
 
     private fun trwa(c: Context, kanal: String, nr: Int, co: String, u: Class<out WTle>, przycisk: String) = budowa(c, kanal).setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false).setCategory(NotificationCompat.CATEGORY_NAVIGATION).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).setContentIntent(wejscie(c, co, nr))
-        .addAction(0, przycisk, PendingIntent.getService(c, 0, Intent(c, u).setAction(WTle.KONIEC), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        .addAction(0, tr(przycisk), PendingIntent.getService(c, 0, Intent(c, u).setAction(WTle.KONIEC), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     /** własna treść: nazwa przystanku ma cały wiersz (rozwinięte – dwa), a pasek trasy jest w kolorze linii i kończy się kropką; [a] – przebyta część trasy, [krotko] – dopisek w zwiniętym */
-    private fun NotificationCompat.Builder.trasa(c: Context, r: Route, pal: Palette, a: Float, co: String, nazwa: String, krotko: String?, opis: String, dodatek: String?): Notification { val zn = znak(c, r, pal); val pas = pasek(c, r, pal, a)
+    private fun NotificationCompat.Builder.trasa(c: Context, r: Route, pal: Palette, a: Float, co0: String, nazwa: String, krotko: String?, opis0: String, dodatek0: String?): Notification { val co = tr(co0); val opis = tr(opis0); val dodatek = dodatek0?.let(::tr); val zn = znak(c, r, pal); val pas = pasek(c, r, pal, a)
         fun tresc(l: Int, duze: Boolean) = RemoteViews(c.packageName, l).apply { setTextViewText(R.id.co, if (!duze && krotko != null) "$co ($krotko):" else "$co:"); setTextViewText(R.id.nazwa, nazwa); setImageViewBitmap(R.id.znak, zn); setImageViewBitmap(R.id.pasek, pas); if (duze) { setTextViewText(R.id.opis, opis); if (dodatek != null) { setTextViewText(R.id.cel, dodatek); setViewVisibility(R.id.cel, View.VISIBLE) } } }
         // tytuł i tekst dla zegarka, czytnika ekranu i systemów, które własnej treści nie pokazują
         return setContentTitle("$co: $nazwa").setContentText(opis).setStyle(NotificationCompat.DecoratedCustomViewStyle()).setCustomContentView(tresc(R.layout.pow_jazda, false)).setCustomBigContentView(tresc(R.layout.pow_jazda_duze, true)).build() }
@@ -100,7 +100,7 @@ object Powiadomienia {
 
     /** powiadomienie o kursie prowadzonym w mKomputerze */
     fun kurs(c: Context, s: Stan): Notification { val q = s.komputer; val x = q.b; val m = q.m; val b = trwa(c, KURS, NR_KURSU, "mkomputer", KomputerWTle::class.java, "Zakończ kurs"); if (x == null || m == null) return b.setContentTitle("mKomputer").build()
-        val sp = Meldunek.spoznienie(m.clock.nowM() - x.t(x.j)); return b.trasa(c, x.r, m.pal, x.p / 2f / maxOf(1, x.last), przystanek(x.r.t == "rail", x.stoi, x.j == x.last), x.st[x.j].name, BoardTime.clock(x.t(x.j)), "${BoardTime.clock(x.t(x.j))} ($sp), kierunek: ${q.cel(x)}", listOfNotNull(x.brygada?.let { "Brygada: $it" }, "Trasa zmieniona".takeIf { q.zmienione }, "Brak sygnału GPS".takeIf { !q.gpsOk() }).joinToString(", ").ifEmpty { null }) }
+        val sp = Meldunek.spoznienie(m.clock.nowM() - x.t(x.j)); return b.trasa(c, x.r, m.pal, x.p / 2f / maxOf(1, x.last), przystanek(x.r.t == "rail", x.stoi, x.j == x.last), x.st[x.j].name, BoardTime.clock(x.t(x.j)), "${BoardTime.clock(x.t(x.j))} ($sp), kierunek: ${q.cel(x)}", listOfNotNull(x.brygada?.let { tr("Brygada: $it") }, tr("Trasa zmieniona").takeIf { q.zmienione }, tr("Brak sygnału GPS").takeIf { !q.gpsOk() }).joinToString(", ").ifEmpty { null }) }
 }
 
 /** Usługa na czas jazdy (mSIP) albo kursu (mKomputer), które użytkownik sam zaczął: położenie, zapowiedzi i powiadomienie także przy zgaszonym ekranie. Poza tym nic nie działa w tle. */
@@ -161,8 +161,8 @@ class Przypomnienia(private val s: Stan) {
         if (p.kiedy - p.przed * 60000L > ms + 75000) { zapisz(l.map { if (it.id == id) p else it }); nastaw(p); return }
         usun(listOf(p)); val min = Math.round((p.kiedy - ms) / 60000.0).toInt(); if (min < -1) return; val r = s.miasto?.takeIf { it.kod == p.kod }?.let { m -> m.ix.byId[p.r]?.let { it to m.pal } }; val op = Math.round((p.kiedy - p.plan) / 60000.0).toInt()
         val g = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(p.kiedy), ZEGAR().zone).let { "%02d:%02d".format(it.hour, it.minute) }
-        val b = Powiadomienia.budowa(c, Powiadomienia.ODJAZD).setContentTitle((if (min < 1) "Odjazd teraz" else "Odjazd za $min min") + (if (r == null) ", linia ${p.n}" else "")).setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).setTimeoutAfter(maxOf(60000, p.kiedy - ms + 60000)).setContentIntent(Powiadomienia.wejscie(c, "przystanek", p.id, mapOf("m" to p.kod, "s" to p.st, "c" to (p.town ?: ""))))
-        val tekst = "Przystanek: ${p.st}" + (if (p.slup.isNotEmpty()) " ${p.slup}" else ""); b.setContentText("Kierunek: ${p.kier}").setStyle(NotificationCompat.BigTextStyle().bigText("Kierunek: ${p.kier}\n$tekst\nOdjazd: $g" + if (op > 0) ", opóźnienie $op min" else "")); r?.let { (x, pal) -> b.setLargeIcon(Powiadomienia.znak(c, x, pal)) }
+        val b = Powiadomienia.budowa(c, Powiadomienia.ODJAZD).setContentTitle(tr((if (min < 1) "Odjazd teraz" else "Odjazd za $min min") + (if (r == null) ", linia ${p.n}" else ""))).setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).setTimeoutAfter(maxOf(60000, p.kiedy - ms + 60000)).setContentIntent(Powiadomienia.wejscie(c, "przystanek", p.id, mapOf("m" to p.kod, "s" to p.st, "c" to (p.town ?: ""))))
+        val tekst = "Przystanek: ${p.st}" + (if (p.slup.isNotEmpty()) " ${p.slup}" else ""); b.setContentText(tr("Kierunek: ${p.kier}")).setStyle(NotificationCompat.BigTextStyle().bigText(tr("Kierunek: ${p.kier}\n$tekst\nOdjazd: $g" + if (op > 0) ", opóźnienie $op min" else ""))); r?.let { (x, pal) -> b.setLargeIcon(Powiadomienia.znak(c, x, pal)) }
         Powiadomienia.pokaz(c, p.id, b.build()) }
     private fun naZywo(p: Przypomnienie): Long? { val m = s.miasto?.takeIf { it.kod == p.kod } ?: s.baza.local(areaOfCity(p.kod))?.let { Miasto(p.kod, it) } ?: return null; val nowM = m.clock.nowM(); val st = StopSel(p.st, p.kod, town = p.town); val plan = m.clock.minutes(p.plan)
         return m.live.departures(st, m.bo.around(st, nowM - 30, nowM + 120))?.firstOrNull { it.live && it.r.n == p.n && (p.slup.isEmpty() || it.pole == p.slup) && Math.abs(it.sch - plan) <= 1.5 }?.let { p.plan + Math.round((it.t - it.sch) * 60000) } }

@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /** Zrzuty ekranów na prawdziwych danych strony. Uruchamianie: serwer w katalogu repozytorium (python3 -m http.server 8765), potem
- *  gradle :app:testDebugUnitTest --tests '*Zrzuty*' -Pzrzuty=KATALOG [-Pekrany=lista,linia] [-Pmotyw=ciemny] [-Pmiasto=gda] [-Pokno=w390dp-h844dp-xhdpi]. */
+ *  gradle :app:testDebugUnitTest --tests '*Zrzuty*' -Pzrzuty=KATALOG [-Pekrany=lista,linia] [-Pmotyw=ciemny] [-Pjezyk=de] [-Pmiasto=gda] [-Pokno=w390dp-h844dp-xhdpi]. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Zrzuty {
@@ -30,9 +30,10 @@ class Zrzuty {
 
     @Test fun ekrany() {
         val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers(p("okno", "w390dp-h844dp-xhdpi")); BEZ_MAPY = true; Feeds.RELAY = false; ADRES_KAFELKOW = "http://127.0.0.1:8770"   // t/android/serwer.py
-        val app = androidx.compose.ui.platform.LocalContext.let { org.robolectric.RuntimeEnvironment.getApplication()!! }; val kod = p("miasto", "gda"); app.getSharedPreferences("zi", 0).edit().putString("miasto", kod).putString("motyw", p("motyw", "jasny")).commit()
+        val app = androidx.compose.ui.platform.LocalContext.let { org.robolectric.RuntimeEnvironment.getApplication()!! }; val kod = p("miasto", "gda"); app.getSharedPreferences("zi", 0).edit().putString("miasto", kod).putString("motyw", p("motyw", "jasny")).putString("jezyk", p("jezyk", "pl")).commit()
         System.getProperty("zi.teraz")?.let { g -> val st0 = System.currentTimeMillis(); val od = java.time.LocalDateTime.parse(g).atZone(java.time.ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli(); ZEGAR = { Clock(ms = { od + System.currentTimeMillis() - st0 }) } }
         val s = Stan(app, Baza(File(p("dane", "/tmp/zi-dane")), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); val m0 = System.currentTimeMillis(); val ek = p("ekrany", "home,lista,linia,przystanek,stop,odjazdy,polaczenia,aktualnosci,mapa,miasta,ustawienia,szukaj").split(',')
+        if (p("jezyk", "pl") != "pl") Slowa.brak = java.util.Collections.synchronizedSet(HashSet())
         c.setContent { Styl(s.motyw == "ciemny", s.konta.akcent) { Box(Modifier.fillMaxSize().background(Zi.k.bg)) { Skala { Powloka(s) } } } }
         fun czekaj(ms: Long = 1500) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(25) } }
         c.mainClock.autoAdvance = false; while (s.miasto == null && System.currentTimeMillis() - m0 < 30000) czekaj(100); val m = s.miasto ?: error("miasto nie wczytane"); czekaj(1000)
@@ -40,7 +41,7 @@ class Zrzuty {
         fun zdj(n: String) { czekaj(); val l = c.onAllNodes(androidx.compose.ui.test.isRoot()); l[l.fetchSemanticsNodes().size - 1].captureRoboImage(File(kat, "$n.png").path) }
         fun nerd() { if (s.konta.konto == null) { val q = proba(); s.zakres.launch { s.konta.zaloguj(q("kier"), q("kierH")) }; czekaj(2500) }; s.nerdy = true; czekaj(200) }
         val r = m.poNumerze(p("linia", "3")) ?: m.ix.routes.first(); val pn = p("nazwa", r.sn[r.sn.size / 2]); val st = StopSel(pn, kod)
-        ek.forEach { e -> s.nav.odNowa(); s.nav.okno = null; when (e) {
+        ek.forEach { e -> s.nav.odNowa(); s.nav.okno = null; val blad = runCatching { when (e) {
             "lista" -> s.nav.wybierz(Sekcja.ROZKLADY)
             "home" -> s.okolica(m, pn)
             "homeblisko" -> { s.okolica(m, pn); czekaj(800); s.okolica.przybliz(s.okolica.l!![0].first); czekaj(800) }
@@ -55,7 +56,7 @@ class Zrzuty {
             "przystanek" -> s.nav.idz(Ekran.Rozklad(r.id, 0, m.tt.let { val d = m.z.line(r)!!.dirs[0]; val n = p("nazwa", ""); d.pats[0].firstOrNull { i -> m.tt.name(d, i) == n } ?: d.pats[0][d.pats[0].size / 2] }))
             "godzinykursu" -> { s.nav.idz(Ekran.Rozklad(r.id, 0, m.z.line(r).dirs[0].let { d -> d.pats[0].firstOrNull { i -> m.tt.name(d, i) == pn } ?: d.pats[0][d.pats[0].size / 2] })); czekaj(1500); c.onAllNodes(hasContentDescription("14:", substring = true))[0].performClick(); czekaj(800) }
             "brygady" -> { s.nav.idz(Ekran.Linia(r.id)); s.nav.idz(Ekran.Brygady(r.id)); czekaj(4500); c.onAllNodes(hasText("kurs", substring = true)).let { q -> if (q.fetchSemanticsNodes().isNotEmpty()) q[1].performClick() } }
-            "mapawariant" -> { m.mapa; s.mapaLinii(listOf(r.id)); czekaj(3000); c.onNode(hasContentDescription("Wybierz trasę", substring = true)).performClick(); czekaj(600); c.onAllNodes(hasText("Kurs", substring = true) and hasClickAction())[0].performClick() }
+            "mapawariant" -> { m.mapa; s.mapaLinii(listOf(r.id)); czekaj(3000); c.onNode(hasContentDescription(tr("Wybierz trasę"), substring = true)).performClick(); czekaj(600); c.onAllNodes(hasText(tr("Kurs"), substring = true) and hasClickAction())[0].performClick() }
             "stop" -> s.nav.idz(Ekran.Przystanek(st))
             "odjazdy" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY) }
             "polaczenia" -> { s.nav.wybierz(Sekcja.POLACZENIA); czekaj(300); s.pol.miejsce(0, m.miejscePrzystanku(r.sn[1])); s.pol.miejsce(1, m.miejscePrzystanku(r.sn[r.sn.size - 2])); s.szukajPolaczen(m); val t0 = System.currentTimeMillis(); do czekaj(200) while (s.pol.trwa && System.currentTimeMillis() - t0 < 40000) }
@@ -65,8 +66,8 @@ class Zrzuty {
             "takty" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":["6","12"],"t":"l","p":[],"h":true,"w":"gt","x":8,"z":false}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
             "taktyp" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":[],"t":"s","s":"$pn","p":[],"h":true,"w":"lt","x":3,"z":true}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
             "tablica", "tabwyglad", "tabzapisane", "tabplansze", "tabpelna" -> { nerd(); if (s.konta.dane?.let { DaneKonta.tablice(it) }.isNullOrEmpty()) listOf(Tablica(line = "171", mode = "flap", top = "Rumia", bottom = "Partyzantów"), Tablica(line = "127", mode = "amber", top = "Chełm Witosa", bottom = "przez Wrzeszcz PKP"), Tablica(line = "2", mode = "white", top = "JELITKOWO", bottom = "przez Traugutta", picto = "train"), Tablica(line = "6", mode = "color", color = "#d2001a", top = "Jelitkowo", bottom = "przez Wrzeszcz", case = "mixed")).forEach { s.konta.zmien(DaneKonta.zmianaTablicy(DaneKonta.nowaTablica(), it)); czekaj(50) }; s.nav.wybierz(Sekcja.TABLICA); czekaj(1500)
-                fun dotknij(t: String) { c.onAllNodes(hasText(t).or(hasContentDescription(t)) and hasClickAction())[0].performClick(); czekaj(900) }
-                when (e) { "tabwyglad" -> dotknij("Wygląd"); "tabzapisane" -> { if (c.onAllNodes(hasText("Zapisane") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) dotknij("Zapisane"); dotknij("6 → JELITKOWO / PRZEZ WRZESZCZ") }; "tabplansze" -> { dotknij("Tekst"); dotknij("Dodaj planszę") }; "tabpelna" -> dotknij("Pełny ekran") } }
+                fun dotknij(t: String) { c.onAllNodes(hasText(tr(t)).or(hasContentDescription(tr(t))) and hasClickAction())[0].performClick(); czekaj(900) }
+                when (e) { "tabwyglad" -> dotknij("Wygląd"); "tabzapisane" -> { if (c.onAllNodes(hasText(tr("Zapisane")) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) dotknij("Zapisane"); dotknij("6 → JELITKOWO / PRZEZ WRZESZCZ") }; "tabplansze" -> { dotknij("Tekst"); dotknij("Dodaj planszę") }; "tabpelna" -> dotknij("Pełny ekran") } }
             "aktualnosci" -> s.nav.wybierz(Sekcja.AKTUALNOSCI)
             "mapa" -> s.nav.wybierz(Sekcja.MAPA)
             "mapalinia" -> s.mapaLinii(listOf(r.id))
@@ -85,14 +86,16 @@ class Zrzuty {
             "przesuw" -> { s.nav.wybierz(Sekcja.HOME); s.okolica(m, pn); czekaj(1500); s.nav.wybierz(Sekcja.ROZKLADY); repeat(3) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeByFrame() }; org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(96); c.onAllNodes(androidx.compose.ui.test.isRoot())[0].captureRoboImage(File(kat, "przesuw1.png").path) }
             "wiecej0" -> s.wiecej = true
             "m32" -> s.nav.idz(Ekran.Rozklad(m.poNumerze("M32")!!.id, 0, m.z.line(m.poNumerze("M32")!!).dirs[0].pats[0][2]))
-            "laczenia" -> { s.nav.wybierz(Sekcja.ROZKLADY); czekaj(4000); przewinDo(c, hasText("Opcje łączeń"), ::czekaj); c.onAllNodes(hasScrollToIndexAction())[0].performTouchInput { swipeUp() } }
+            "laczenia" -> { s.nav.wybierz(Sekcja.ROZKLADY); czekaj(4000); przewinDo(c, hasText(tr("Opcje łączeń")), ::czekaj); c.onAllNodes(hasScrollToIndexAction())[0].performTouchInput { swipeUp() } }
             "laczenie" -> s.nav.idz(Ekran.Lacznie(p("razem", "3,8").split(',').map { m.poNumerze(it)!!.id }))
             "rozkladlaczenia", "kurslaczenia" -> { s.nav.idz(Ekran.RozkladLacznie(p("razem", "3,8").split(',').map { m.poNumerze(it)!!.id }, 0, 3)); if (e == "kurslaczenia") { czekaj(1500); c.onAllNodes(hasClickActionLabel("Wyróżnij kursy linii", true))[0].performClick(); c.onAllNodes(hasContentDescription("15:", substring = true))[1].performClick() } }
             "opcjelaczen" -> { s.laczenie(m.laczenia.nowe(listOf("6", "12")), true); s.laczenie(m.laczenia.nowe(listOf("2", "6")), true); s.nav.idz(Ekran.OpcjeLaczen) }
             "szukane" -> { listOf(Ostatnie.Wpis(r.id), Ostatnie.Wpis(null, pn), Ostatnie.Wpis(null, "Brama Wyżynna", "01")).forEach { s.ostatnie.dodaj(kod, it) }; s.szukanie.otworz() }
             "szukajrazem" -> { s.szukanie.otworz(); s.szukanie.q = androidx.compose.ui.text.input.TextFieldValue("3+8") }
             "szukaj" -> { s.szukanie.otworz(); s.szukanie.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
-        }; zdj(e); s.szukanie.zamknij(); s.wiecej = false; s.konta.okno = false; s.przypomnij = null; s.aktualizator.s = Aktualizator.S.Nic; if (e == "ustpasek") s.ustawUklad(UkladPaska.DOMYSLNY); if (e == "haslo") s.konta.wyloguj() }
+        } }.exceptionOrNull(); if (blad != null) { if (p("jezyk", "pl") == "pl") throw blad; println("BŁĄD $e: ${blad.message?.take(160)}") }; zdj(e); s.szukanie.zamknij(); s.wiecej = false; s.konta.okno = false; s.przypomnij = null; s.aktualizator.s = Aktualizator.S.Nic; if (e == "ustpasek") s.ustawUklad(UkladPaska.DOMYSLNY); if (e == "haslo") s.konta.wyloguj() }
+        // inny język (-Pjezyk=de): teksty, które zostały po polsku, bez nazw przystanków i numerów
+        Slowa.brak?.let { b -> val nazwy = m.bo.stopNames; File(kat, "brak_${p("jezyk", "pl")}.txt").writeText(b.filter { x -> x !in nazwy && x.any { it.isLetter() } && !x.matches(Regex("[A-Z]{0,3}\\d+[A-Z]?|[A-Z]{1,4}")) }.sorted().joinToString("\n") { it.replace("\n", "⏎") } + "\n") }
     }
 }
 

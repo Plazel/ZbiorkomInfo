@@ -42,7 +42,7 @@ class InneMiasto(private val s: Stan) {
         val x = withContext(Dispatchers.IO) { (s.miasto?.z?.file("miasta.json"))?.let { b -> runCatching { Search.otherCity(b, p.lat, p.lon, k) }.getOrNull() } }; if (s.kod != k || !mozna) return
         if (x == null) { pytanie = null; reczne = false; return }; if (reczne) { reczne = false; odmow(x); return }; if (odmowa(x)) return; if (s.miastoAuto == ZAWSZE) zmien(x) else pytanie = x }
 
-    fun zmien(x: String) { val q = s.nav.sekcja; pytanie = null; s.wybierz(x); s.nav.wybierz(q); reczne = false; if (s.miastoAuto == ZAWSZE) Toast.makeText(s.app, "Miasto: ${Cities.name(x)}", Toast.LENGTH_LONG).show() }
+    fun zmien(x: String) { val q = s.nav.sekcja; pytanie = null; s.wybierz(x); s.nav.wybierz(q); reczne = false; if (s.miastoAuto == ZAWSZE) Toast.makeText(s.app, tr("Miasto: ${Cities.name(x)}"), Toast.LENGTH_LONG).show() }
     fun nie() { pytanie?.let(::odmow); pytanie = null }
 
     companion object { const val PYTAJ = "pytaj"; const val ZAWSZE = "zawsze"; const val NIE = "nie"; val WYBOR = listOf(PYTAJ to "Pytaj", ZAWSZE to "Zmieniaj zawsze", NIE to "Nie zmieniaj") }

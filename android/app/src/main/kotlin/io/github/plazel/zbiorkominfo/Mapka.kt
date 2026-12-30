@@ -23,7 +23,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -120,7 +119,7 @@ fun Mapka(s: Stan, m: Miasto, modifier: Modifier) = BoxWithConstraints(modifier.
         while (true) { val b = podklad(c, k.dark, o.g, dn, o.zajete(p, mierz)); if (b != null) { val g = o.g; daj(Migawka(b, g.lat, g.lon, g.z, w, h, k.dark)); break }; kotlinx.coroutines.delay(20000) } } }
     obraz(okolica, q.mig) { q.mig = it }; obraz(zblizenie, q.migB) { q.migB = it }
     val st = q.wybrany ?: q.l?.firstOrNull()?.first
-    Spacer(Modifier.fillMaxSize().semantics { contentDescription = "Mapa okolicy"; customActions = okolica.znaki.map { z -> CustomAccessibilityAction("Przybliż: ${z.st.name}") { q.przybliz(z.st); true } } }
+    Spacer(Modifier.fillMaxSize().semantics { contentDescription = "Mapa okolicy"; customActions = okolica.znaki.map { z -> CustomAccessibilityAction(tr("Przybliż: ${z.st.name}")) { q.przybliz(z.st); true } } }
         .pointerInput(okolica, zblizenie, bl) { detectTapGestures { a -> val o = (if (bl != null) zblizenie else okolica) ?: return@detectTapGestures; val x = o.znaki.map { z -> val (x, y) = o.srodek(z); z to maxOf(Math.abs(a.x / dn - x) - z.w / 2, Math.abs(a.y / dn - y) - BOK / 2) }.minByOrNull { it.second }?.takeIf { it.second < 14 }?.first ?: return@detectTapGestures
             if (bl == null || x.st != bl) q.przybliz(x.st) else x.s?.nr?.let { q.nr = if (q.nr == it) null else it } } }
         .drawWithCache { val napis = Paint(pn).apply { color = k.fg.toArgb() }; val obwodka = Paint(pn).apply { style = Paint.Style.STROKE; strokeWidth = 3.4f * dn; strokeJoin = Paint.Join.ROUND; color = k.bg.toArgb() }; val f = Paint(Paint.FILTER_BITMAP_FLAG); val r = Paint()

@@ -35,7 +35,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -81,7 +80,7 @@ fun Okno(onEnd: () -> Unit, zamykane: Boolean = true, tresc: @Composable ColumnS
 @Composable
 fun Lista(opcje: List<String>, on: String, modifier: Modifier = Modifier, opis: String = "", wybierz: (String) -> Unit) { val k = Zi.k; var open by remember { mutableStateOf(false) }
     BoxWithConstraints(modifier) { val w = maxWidth
-        Row(Modifier.fillMaxWidth().rog().ramka(k.line).dotyk { open = true }.semantics { contentDescription = "$opis $on" }.padding(12.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { T(on, Modifier.weight(1f), max = 1); Ikona("dol", 15.dp) }
+        Row(Modifier.fillMaxWidth().rog().ramka(k.line).dotyk { open = true }.semantics { contentDescription = if (opis.isEmpty()) on else tr(opis) + ": " + tr(on) }.padding(12.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { T(on, Modifier.weight(1f), max = 1); Ikona("dol", 15.dp) }
         if (open) Popup(Alignment.TopStart, androidx.compose.ui.unit.IntOffset.Zero, { open = false }, PopupProperties(focusable = true)) { LazyColumn(Modifier.width(w).heightIn(max = 380.dp).rog().background(k.bg).ramka(k.line).padding(1.dp)) { items(opcje) { o -> Row(Modifier.fillMaxWidth().background(if (o == on) k.panel else k.bg).dotyk { open = false; wybierz(o) }.padding(12.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) { T(o, Modifier.weight(1f), w = if (o == on) FontWeight.Medium else FontWeight.Normal); if (o == on) Ikona("zaznacz", 15.dp) } } } } } }
 
 @Composable

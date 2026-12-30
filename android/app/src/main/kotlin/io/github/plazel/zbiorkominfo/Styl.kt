@@ -1,5 +1,10 @@
 package io.github.plazel.zbiorkominfo
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -41,7 +46,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -81,11 +85,11 @@ fun Styl(dark: Boolean, akcent: Color? = null, content: @Composable () -> Unit) 
 @Composable
 fun T(
     t: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, waski: Boolean = false, max: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lh: Float = 1.35f, soft: Boolean = true, styl: androidx.compose.ui.text.font.FontStyle? = null, /** przekreślony */ skresl: Boolean = false,
-) = BasicText(t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = if (waski) RobotoWaski else Roboto, textAlign = align, lineHeight = size * lh, fontStyle = styl, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, softWrap = soft)
+) = BasicText(tr(t), modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = if (waski) RobotoWaski else Roboto, textAlign = align, lineHeight = size * lh, fontStyle = styl, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, softWrap = soft)
 
 @Composable
 fun T(t: AnnotatedString, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, max: Int = Int.MAX_VALUE, lh: Float = 1.4f, /** przekreślony */ skresl: Boolean = false, inline: Map<String, androidx.compose.foundation.text.InlineTextContent> = emptyMap()) =
-    BasicText(t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = Roboto, lineHeight = size * lh, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, inlineContent = inline)
+    BasicText(if (inline.isEmpty() && t.spanStyles.isEmpty()) AnnotatedString(tr(t.text)) else t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = Roboto, lineHeight = size * lh, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, inlineContent = inline)
 
 /** Tytuł ekranu (jak .boardH na stronie). */
 @Composable fun Tytul(t: String, modifier: Modifier = Modifier) = T(t, modifier.semantics { heading() }, 20.sp, FontWeight.Bold)
@@ -98,7 +102,7 @@ fun T(t: AnnotatedString, modifier: Modifier = Modifier, size: TextUnit = 15.sp,
 fun Modifier.dotyk(opis: String? = null, enabled: Boolean = true, role: Role? = Role.Button, tlo: Color = Zi.k.fg.copy(alpha = .08f), onLong: (() -> Unit)? = null, onClick: () -> Unit): Modifier {
     val s = remember { MutableInteractionSource() }; val on by s.collectIsPressedAsState()
     val m = (if (on) this.background(tlo) else this)
-    return m.combinedClickable(s, null, enabled, opis, role, onLongClick = onLong, onClick = onClick)
+    return m.combinedClickable(s, null, enabled, opis?.let(::tr), role, onLongClick = onLong, onClick = onClick)
 }
 
 /** Przycisk z samą ikoną; podpis po przytrzymaniu i dla czytnika ekranu. */
@@ -143,10 +147,12 @@ fun Przelacznik(t: String, on: Boolean, modifier: Modifier = Modifier, /** funkc
     Box(Modifier.size(40.dp, 22.dp).clip(CircleShape).background(if (on) k.fg else k.bg).ramka(if (on) k.fg else k.grey, 1.5.dp, 11.dp).padding(4.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Spacer(Modifier.size(14.dp).background(if (on) k.bg else k.grey, CircleShape)) }
 }
 
-/** Wybór jednej z kilku wartości: przyciski obok siebie, wybrany ciemny. */
+/** Wybór jednej z kilku wartości: przyciski obok siebie, wybrany ciemny. Równe, a gdy najdłuższe słowo się nie mieści (inne języki) – szerokość według słów. */
 @Composable
-fun <V> Wybor(opcje: List<Pair<V, String>>, on: V, modifier: Modifier = Modifier, onPick: (V) -> Unit) = Row(modifier.fillMaxWidth().rog().ramka(Zi.k.line)) {
-    opcje.forEach { (v, t) -> val s = v == on; Box(Modifier.weight(1f).background(if (s) Zi.k.fg else Color.Transparent).dotyk { onPick(v) }.padding(6.dp, 11.dp), Alignment.Center) { T(t, size = 14.sp, w = FontWeight.Medium, color = if (s) Zi.k.bg else Zi.k.fg, align = TextAlign.Center, max = 2) } }
+fun <V> Wybor(opcje: List<Pair<V, String>>, on: V, modifier: Modifier = Modifier, onPick: (V) -> Unit) = BoxWithConstraints(modifier.fillMaxWidth().rog().ramka(Zi.k.line)) {
+    val mt = rememberTextMeasurer(); val st = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, fontFamily = Roboto); val napisy = opcje.map { tr(it.second) }; val w = constraints.maxWidth; val zapas = with(LocalDensity.current) { 14.dp.toPx() }
+    val wagi = remember(napisy, w) { val sl = napisy.map { n -> n.split(' ').maxOf { mt.measure(it, st).size.width } + zapas }; val cale = napisy.map { mt.measure(it, st).size.width + zapas }; if (sl.all { it <= w.toFloat() / sl.size }) sl.map { 1f } else if (cale.sum() <= w) cale else sl }
+    Row(Modifier.height(IntrinsicSize.Min)) { opcje.forEachIndexed { i, (v, t) -> val s = v == on; Box(Modifier.weight(wagi[i]).fillMaxHeight().background(if (s) Zi.k.fg else Color.Transparent).dotyk { onPick(v) }.padding(6.dp, 11.dp), Alignment.Center) { T(t, size = 14.sp, w = FontWeight.Medium, color = if (s) Zi.k.bg else Zi.k.fg, align = TextAlign.Center, max = 2) } } }
 }
 
 /** Komunikat na środku: ikona, tytuł, wyjaśnienie. */

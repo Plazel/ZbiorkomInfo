@@ -57,15 +57,17 @@ class Baza(val dir: File, val base: String) {
         return runCatching { val p = HashMap<String, Plik>(); val j = JsonReader(ByteArrayInputStream(r.body).reader()); j.beginObject(); while (j.hasNext()) if (j.nextName() == "pliki") { j.beginObject(); while (j.hasNext()) { val n = j.nextName(); j.beginArray(); p[n] = Plik(j.nextString(), j.nextLong()); j.endArray() }; j.endObject() } else j.skipValue(); Spis(p) }.getOrDefault(Spis(emptyMap())).also { spis = it } }
 
     /** sieć dróg i chodników obszaru (trasy piesze w Połączeniach) */ private fun piesze(a: String, k: String) = k == "walk/$a.json" || k.startsWith("walk/${a}_")
+    /** schematy miast obszaru – w układzie, w którym każda linia ma własny pas, jeśli taki jest */
+    private fun schemat(a: String, k: String, m: Map<String, Plik>) = k.startsWith("schemat/") && k != "schemat/spis.json" && (if (a == "tri") TRI else listOf(a)).any { k.startsWith("schemat/${it}_") } && (k.endsWith("-o.json") || k.removeSuffix(".json") + "-o.json" !in m)
     /** pliki potrzebne do pracy bez internetu: rozkłady wszystkich linii, mapa, trasy piesze, kursy na żywo; [pelny] = false – tylko te, które już są w telefonie */
     private fun lista(a: String, ix: Index, o: Zestaw?, m: Spis, pelny: Boolean): List<String> { val rp = ix.routes.mapNotNull { it.rp }.distinct().map { "rp/$it.json" }; val e = o?.extra().orEmpty()
-        return if (!pelny) (rp.filter { o != null && o.has(it) } + e).filter { it in m.pliki } else (rp + (listOf(MapData.path(a), "rt/$a.json") + (if (a == "byd") listOf("byd_live.json") else emptyList()) + e).filter { it in m.pliki } + m.pliki.keys.filter { piesze(a, it) }.sorted()).distinct() }
+        return if (!pelny) (rp.filter { o != null && o.has(it) } + e).filter { it in m.pliki } else (rp + (listOf(MapData.path(a), "rt/$a.json") + (if (a == "byd") listOf("byd_live.json") else emptyList()) + e).filter { it in m.pliki } + m.pliki.keys.filter { piesze(a, it) || schemat(a, it, m.pliki) }.sorted()).distinct() }
     /** czy obszar jest w telefonie w całości */
     fun pelny(a: String): Boolean = local(a)?.let { z -> z.index(a).routes.all { it.rp == null || z.has("rp/${it.rp}.json") } && z.has(MapData.path(a)) } ?: false
     /** miejsce zajęte przez obszar, w bajtach */
     fun rozmiar(a: String): Long = local(a)?.dir?.walkTopDown()?.filter { it.isFile }?.sumOf { it.length() } ?: 0
     /** ile miejsca zajmie obszar pobrany w całości (rozkłady wg spisu; bez spisu 0) */
-    fun wielkosc(a: String): Long = spis?.pliki?.let { m -> val rp = (if (a == "tri") TRI else listOf(a)).map { "rp/${it}_" }; m.entries.filter { (k, _) -> k == "ix/$a.json" || k == MapData.path(a) || k == "rt/$a.json" || piesze(a, k) || rp.any { k.startsWith(it) } }.sumOf { it.value.b } } ?: 0
+    fun wielkosc(a: String): Long = spis?.pliki?.let { m -> val rp = (if (a == "tri") TRI else listOf(a)).map { "rp/${it}_" }; m.entries.filter { (k, _) -> k == "ix/$a.json" || k == MapData.path(a) || k == "rt/$a.json" || piesze(a, k) || schemat(a, k, m) || rp.any { k.startsWith(it) } }.sumOf { it.value.b } } ?: 0
 
     private fun activate(z: Zestaw): Zestaw { val old = local(z.area); val key = "z" + java.lang.Long.toString(System.currentTimeMillis(), 36); val d = File(area(z.area), key)
         if (!z.dir.renameTo(d)) throw IOException("zapis danych"); val n = Zestaw(this, z.area, d); val f = File(area(z.area), "biezacy"); val t = File(area(z.area), "biezacy.tmp"); t.writeText(key); if (!t.renameTo(f)) { f.delete(); t.renameTo(f) }; cur[z.area] = n
@@ -110,7 +112,7 @@ class Baza(val dir: File, val base: String) {
         synchronized(p.intern()) { if (f.exists() && now - f.lastModified() in 0 until ttl) return f.readBytes(); val r = Http.get(base + p, etag = if (f.exists() && e.exists()) e.readText() else null)
             if (r != null && r.ok) { f.parentFile!!.mkdirs(); f.writeBytes(r.body); if (r.etag != null) e.writeText(r.etag) else e.delete(); return r.body }; if (r != null && r.same) f.setLastModified(now); return if (f.exists()) f.readBytes() else null } }
 
-    companion object { /** przerwa przed ponowieniem, gdy na serwerze akurat zmieniają się dane */ var PAUZA = 4000L; private val TRI = listOf("gda", "gdy", "sop", "tri")
+    companion object { /** przerwa przed ponowieniem, gdy na serwerze akurat zmieniają się dane */ var PAUZA = 4000L; private val TRI = listOf("gda", "gdy", "sop", "tri", "all")
         fun sha(b: ByteArray): String = java.security.MessageDigest.getInstance("SHA-1").digest(b).joinToString("") { "%02x".format(it) }.take(12) }
     /** miejsce zajęte przez dane, w bajtach */
     fun size(): Long = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
@@ -129,14 +131,14 @@ class Zestaw(private val baza: Baza, val area: String, val dir: File) : Source {
     /** odcisk pliku jak w data/pliki.json (dla plików z wersji 1.0 liczony przy pierwszym pytaniu) */
     fun odcisk(p: String): String? { val h = File(tags, p.replace('/', '_') + ".h"); if (h.exists()) return h.readText(); val f = File(dir, p); if (!f.exists()) return null; return Baza.sha(f.readBytes()).also { tags.mkdirs(); h.writeText(it) } }
     /** dodatkowe pliki kompletu (mapa, ulice, kursy na żywo), które były już potrzebne */
-    fun extra(): List<String> = ((dir.listFiles() ?: emptyArray()).filter { it.isFile && it.name.endsWith(".json") && it.name != "ix.json" }.map { it.name } + (File(dir, "rt").listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }.map { "rt/" + it.name } + (File(dir, "walk").listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }.map { "walk/" + it.name })
+    fun extra(): List<String> = ((dir.listFiles() ?: emptyArray()).filter { it.isFile && it.name.endsWith(".json") && it.name != "ix.json" }.map { it.name } + (File(dir, "rt").listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }.map { "rt/" + it.name } + (File(dir, "walk").listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }.map { "walk/" + it.name } + (File(dir, "schemat").listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }.map { "schemat/" + it.name })
 
     fun put(p: String, b: ByteArray, etag: String?) { val f = File(dir, p); f.parentFile!!.mkdirs(); val t = File(dir, "$p.tmp"); t.writeBytes(b); if (p.startsWith("rp/")) File(dir, "$p.poz").writeText(split(b).entries.joinToString("\n") { "${it.key}\t${it.value[0]}\t${it.value[1]}" })
         if (!t.renameTo(f)) throw IOException("zapis $p"); tags.mkdirs(); val e = File(tags, p.replace('/', '_')); if (etag != null) e.writeText(etag) else e.delete(); File(tags, p.replace('/', '_') + ".h").writeText(Baza.sha(b)) }
     fun take(p: String, o: Zestaw) { for (x in listOf(p, "$p.poz")) File(o.dir, x).takeIf { it.exists() }?.copyTo(File(dir, x).also { it.parentFile!!.mkdirs() }, true); o.etag(p)?.let { tags.mkdirs(); File(tags, p.replace('/', '_')).writeText(it) }; o.odcisk(p)?.let { tags.mkdirs(); File(tags, p.replace('/', '_') + ".h").writeText(it) } }
 
     private fun need(p: String): File? = synchronized(locks.getOrPut(p) { Any() }) { val f = File(dir, p); if (has(p)) f else { val r = Http.get(baza.base + p, 30000); if (r != null && r.ok) { put(p, r.body, r.etag); f } else null } }
-    override fun file(path: String): ByteArray? = if (path.startsWith("alerts_")) baza.fresh(path, 5 * 60000L) else if (path == "miasta.json") baza.fresh(path, 7 * 86400000L) else need(path)?.readBytes()
+    override fun file(path: String): ByteArray? = if (path.startsWith("alerts_")) baza.fresh(path, 5 * 60000L) else if (path == "miasta.json") baza.fresh(path, 7 * 86400000L) else if (path == "schemat/spis.json") baza.fresh(path, 6 * 3600000L) else need(path)?.readBytes()
     override fun fetch(url: String, timeoutMs: Int): ByteArray? = Http.get(url, timeoutMs)?.takeIf { it.ok && it.body.isNotEmpty() }?.body
     @Synchronized override fun index(area: String): Index = ix ?: File(dir, "ix.json").inputStream().bufferedReader().use { Reader_.index(it) }.also { require(it.routes.isNotEmpty()) { "pusty spis linii" }; ix = it }
 

@@ -32,7 +32,7 @@ class TestKursu {
         val t0 = System.currentTimeMillis(); while (s.miasto == null && System.currentTimeMillis() - t0 < 30000) czekaj(100); val m = s.miasto!!; val dzis = m.clock.today()
         // kurs, który o północy jest w trasie
         val b = m.bo.around(StopSel("Brama Wyżynna", "gda"), m.clock.nowM() - 5, m.clock.nowM() + 30).first { val r = it.run; r != null && r.t0 < 1438 && r.t0 + r.off.last() > 1450 }; val r0 = b.run!!
-        s.otworzKurs(b); czekaj(1500); val e = s.nav.kurs!!; val q = e.stan(); assertEquals(r0.t0, q.run!!.t0); val n0 = q.t!!.next; val zost0 = r0.t0 + r0.off.last() - m.clock.nowM()
+        s.otworzKurs(b); czekaj(1500); val e = s.nav.kurs!!; val q = e.stan(); /* obok innych testów pierwsze liczenie trwa dłużej */ val t1 = System.currentTimeMillis(); while (q.t == null && System.currentTimeMillis() - t1 < 15000) czekaj(100); assertEquals(r0.t0, q.run!!.t0); val n0 = q.t!!.next; val zost0 = r0.t0 + r0.off.last() - m.clock.nowM()
         od += 150_000; czekaj(6500); assertEquals("minuty od nowego dnia", r0.t0 - 1440, q.run!!.t0); val zost1 = q.run!!.t0 + q.run!!.off.last() - m.clock.nowM(); assertTrue("do końca kursu $zost0 $zost1", zost0 - zost1 in 2.3..3.0); assertTrue("następny przystanek $n0 ${q.t!!.next}", q.t!!.next in n0..n0 + 4); assertTrue("dzień +1", m.clock.today() == dzis + 1)
         // kurs brygady z jutrzejszego dnia: bez pojazdu, wszystkie przystanki, w nagłówku brygada i data
         val jutro = m.clock.today() + 1; val l = m.z.line(m.poNumerze("6")!!); val p = l.dirs[0].planOn(jutro); val i = (0 until p.size).first { p.t0(it) > 600 }; val rj = Run(m.poNumerze("6")!!, l, 0, p.prof(i), p.t0(i))

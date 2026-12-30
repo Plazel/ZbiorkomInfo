@@ -93,7 +93,7 @@ private fun WyborMk(s: Stan, m: Miasto, q: Komputer) = BoxWithConstraints(Modifi
     else Column(Modifier.fillMaxSize()) { naglowek(); if (lin != null) Box(Modifier.padding(16.dp, 0.dp, 16.dp, 10.dp)) { PoleNumeru(q) }; tresc(Modifier.weight(1f)); if (lin == null) Column(Modifier.padding(16.dp, 8.dp, 16.dp, 12.dp).widthIn(max = 420.dp).align(Alignment.CenterHorizontally), Arrangement.spacedBy(8.dp)) { PoleNumeru(q); Klawiatura(q) } } }
 
 @Composable
-private fun PoleNumeru(q: Komputer) { val k = Zi.k; Box(Modifier.fillMaxWidth().height(52.dp).rog().background(k.bg).ramka(if (q.linia == null) k.accent else k.line, if (q.linia == null) 2.dp else 1.dp).then(if (q.linia != null) Modifier.dotyk("Zmień numer") { q.linia = null; q.brygada = null } else Modifier).semantics { contentDescription = "Numer linii lub brygady: ${q.wpis}" }, Alignment.Center) { if (q.wpis.isEmpty()) T("Linia lub brygada", size = 17.sp, color = k.muted) else T(q.wpis, size = 22.sp, w = FontWeight.Bold) } }
+private fun PoleNumeru(q: Komputer) { val k = Zi.k; Box(Modifier.fillMaxWidth().height(52.dp).rog().background(k.bg).ramka(if (q.linia == null) k.accent else k.line, if (q.linia == null) 2.dp else 1.dp).then(if (q.linia != null) Modifier.dotyk("Zmień numer") { q.linia = null; q.brygada = null } else Modifier).semantics { contentDescription = if (q.wpis.isEmpty()) "Linia lub brygada" else "Numer linii lub brygady: ${q.wpis}" }, Alignment.Center) { if (q.wpis.isEmpty()) T("Linia lub brygada", size = 17.sp, color = k.muted) else T(q.wpis, size = 22.sp, w = FontWeight.Bold) } }
 
 /** klawisze ekranowe: duże, do obsługi w pojeździe */
 @Composable
