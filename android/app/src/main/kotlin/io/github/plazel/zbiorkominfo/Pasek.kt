@@ -61,9 +61,9 @@ class UkladPaska(val pasek: List<Sekcja>, val wiecej: List<Sekcja>, val ukryte: 
 
 /** Jeden przycisk paska: ikona i podpis; taki sam na dolnym pasku, na pasku z boku i w oknie „Więcej”. */
 @Composable
-fun PozycjaPaska(ikona: String, tytul: String, on: Boolean, m: Modifier, bok: Boolean = false, kropka: Boolean = false, podpis: Podpis = Podpis(false, 11.2f), ic: Dp = 21.dp, /** podświetlenie rysuje sam pasek */ tlo: Boolean = true, f: (() -> Unit)?) { val k = Zi.k; /* nazwa z dwóch wyrazów – w dwóch wierszach, także po przetłumaczeniu */ val wiersze = if (' ' in tr(tytul)) 2 else 1; val kolor by animateColorAsState(if (on) Color.White else k.railFg, tween(160), label = "przycisk")
-    Column(m.rog(12.dp).drawBehind { if (on && tlo) zaznaczenie(k, 0f, size.width, bok) }.then(if (f != null) Modifier.dotyk(tlo = Color.White.copy(alpha = .12f)) { f() }.semantics { selected = on } else Modifier).padding(1.dp, if (bok) 13.dp else if (wiersze > 1) 2.dp else 8.dp), Arrangement.spacedBy(if (ic > 24.dp) 7.dp else 3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        Box { Ikona(ikona, ic, kolor, bg = k.rail); if (kropka) Spacer(Modifier.align(Alignment.TopEnd).offset(4.dp, (-2).dp).size(6.dp).background(k.accent, CircleShape)) }; T(tytul, size = podpis.sp.sp, w = FontWeight.Medium, waski = podpis.waski, color = kolor, max = if (bok) 2 else wiersze, soft = bok || wiersze > 1, align = TextAlign.Center, lh = 1.2f) } }
+fun PozycjaPaska(ikona: String, tytul: String, on: Boolean, m: Modifier, bok: Boolean = false, kropka: Boolean = false, podpis: Podpis = Podpis(false, 11.2f), /** podświetlenie rysuje sam pasek */ tlo: Boolean = true, f: (() -> Unit)?) { val k = Zi.k; /* nazwa z dwóch wyrazów – w dwóch wierszach, także po przetłumaczeniu */ val wiersze = if (' ' in tr(tytul)) 2 else 1; val kolor by animateColorAsState(if (on) Color.White else k.railFg, tween(160), label = "przycisk")
+    Column(m.rog(12.dp).drawBehind { if (on && tlo) zaznaczenie(k, 0f, size.width, bok) }.then(if (f != null) Modifier.dotyk(tlo = Color.White.copy(alpha = .12f)) { f() }.semantics { selected = on } else Modifier).padding(1.dp, if (bok) 13.dp else if (wiersze > 1) 2.dp else 8.dp), Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        Box { Ikona(ikona, 21.dp, kolor, bg = k.rail); if (kropka) Spacer(Modifier.align(Alignment.TopEnd).offset(4.dp, (-2).dp).size(6.dp).background(k.accent, CircleShape)) }; T(tytul, size = podpis.sp.sp, w = FontWeight.Medium, waski = podpis.waski, color = kolor, max = if (bok) 2 else wiersze, soft = bok || wiersze > 1, align = TextAlign.Center, lh = 1.2f) } }
 
 private fun DrawScope.zaznaczenie(k: Kolory, x: Float, w: Float, bok: Boolean = false) { val z = 2.5.dp.toPx(); val g = 3.dp.toPx(); drawRoundRect(k.railOn, Offset(x + z, z), Size(w - 2 * z, size.height - 2 * z), CornerRadius(10.dp.toPx())); val o = CornerRadius(g); if (bok) drawRoundRect(k.accent, Offset(x + z, size.height * .3f), Size(g, size.height * .4f), o) else drawRoundRect(k.accent, Offset(x + w * .3f, size.height - z - g), Size(w * .4f, g), o) }
 
@@ -76,6 +76,9 @@ fun podpisDla(l: List<String>, szer: Dp, najw: Float = 12f): Podpis { val tm = r
 
 /** środki [n] przycisków paska i szerokość jednego (piksele): lupa zawsze dokładnie na środku, przyciski po obu jej stronach tej samej szerokości */
 fun srodkiPaska(n: Int, szer: Float, lupa: Float): Pair<List<Float>, Float> { val pol = (n + 1) / 2; val bok = (szer - lupa) / 2; val w = bok / pol; fun strona(x0: Float, ile: Int): List<Float> { val g = (bok - ile * w) / (ile + 1); return List(ile) { x0 + g * (it + 1) + w * (it + .5f) } }; return strona(0f, pol) + strona((szer + lupa) / 2, n - pol) to w }
+
+/** pięć kolumn okna „Więcej” – dokładnie nad pozycjami pełnego paska, środkowa nad lupą: środki i szerokość przycisku */
+fun kolumnyWiecej(szer: Dp): Pair<List<Dp>, Dp> { val (s, w) = srodkiPaska(UkladPaska.MAX + 1, szer.value, LUPA.value); val pol = s.size / 2; return (s.take(pol) + szer.value / 2 + s.drop(pol)).map { it.dp } to minOf(w, (LUPA.value + w) / 2).dp }
 
 /** Przyciski dolnego paska z obu stron okrągłej lupy. */
 @Composable

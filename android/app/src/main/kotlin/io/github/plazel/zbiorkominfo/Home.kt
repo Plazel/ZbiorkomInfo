@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
@@ -57,13 +58,13 @@ fun Home(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize().semanti
 
 /** Tablica przystanku: [ile] wierszy albo (null) lista na całą wysokość. Zajmuje zawsze tyle samo miejsca – niezależnie od długości nazwy, liczby odjazdów i wczytywania (wymaganie użytkownika). */
 @Composable
-private fun Tablica(s: Stan, m: Miasto, st: StopSel, ile: Int?, modifier: Modifier) { val k = Zi.k; val q = s.okolica; val t = tablica(m, st); val l = t.l?.let { t.nastepne() }; val skala = LocalDensity.current.fontScale.coerceIn(1f, 1.6f); val wiersz = 46.dp * skala; val dluga = st.name.length > 21
+private fun Tablica(s: Stan, m: Miasto, st: StopSel, ile: Int?, modifier: Modifier) { val k = Zi.k; val q = s.okolica; val t = tablica(m, st); val l = t.l?.let { t.nastepne() }; val skala = LocalDensity.current.fontScale.coerceIn(1f, 1.6f); val wiersz = 46.dp * skala; val wysPx = with(LocalDensity.current) { wiersz.roundToPx() }; val dluga = st.name.length > 21
     Column(modifier) { Row(Modifier.fillMaxWidth().height(58.dp * skala).padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).fillMaxHeight().dotyk("Wszystkie odjazdy z przystanku") { s.nav.idz(Ekran.Przystanek(st.copy(poles = emptyList()))) }.padding(start = 16.dp, end = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T(st.name + (st.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f, false).semantics { heading() }, if (dluga) 16.5.sp else 20.sp, FontWeight.Bold, max = 2, lh = 1.2f); st.poles.singleOrNull()?.let { Slupek(it, "R" in q.rodzaje(st), size = 15f) } ?: q.l?.firstOrNull { it.first == st }?.let { T("${it.second} m", size = 13.5.sp, color = k.muted, max = 1) } }
             if (q.wybrany != null) Przycisk("namierz", "Najbliższy przystanek") { q.najblizszy() }; st.copy(poles = emptyList()).let { x -> Gwiazda(s.lubi(x)) { s.przelacz(x) } } }
         @Composable fun stany(): Boolean { if (l == null && t.brak) BrakPolaczenia { s.wczytaj(m.kod) } else if (l == null) Box(Modifier.fillMaxWidth().height(wiersz * (ile ?: 6)), Alignment.Center) { Kolko() } else if (l.isEmpty()) Pusto("Brak odjazdów", ikona = "nav_dep") else return false; return true }
-        if (ile != null) Box(Modifier.fillMaxWidth().height(wiersz * ile), if (l.isNullOrEmpty()) Alignment.Center else Alignment.TopCenter) { if (!stany()) Column { l!!.take(ile).forEachIndexed { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0, wys = wiersz, onLong = { s.przypomnij = b to st.town }, dzwonek = s.przypomnienia.dla(b, m.kod) != null) { s.otworzKurs(b, st.town) } } } }
-        else if (!stany()) { Powieksz(Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) { itemsIndexed(l!!) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0, onLong = { s.przypomnij = b to st.town }, dzwonek = s.przypomnienia.dla(b, m.kod) != null) { s.otworzKurs(b, st.town) } } } } } } }
+        if (ile != null) Box(Modifier.fillMaxWidth().height(wiersz * ile), if (l.isNullOrEmpty()) Alignment.Center else Alignment.TopCenter) { if (!stany()) Column(Modifier.podgladTablicy(s) { p -> l?.take(ile)?.getOrNull((p.y / wysPx).toInt())?.run }) { l!!.take(ile).forEachIndexed { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0, wys = wiersz, podglad = s::podejrzyj, dzwonek = s.przypomnienia.dla(b, m.kod) != null) { s.otworzKurs(b, st.town) } } } }
+        else if (!stany()) { Powieksz(Modifier.weight(1f)) { val lista = rememberLazyListState(); LazyColumn(Modifier.fillMaxSize().podgladTablicy(s) { p -> lista.wiersz(p)?.let { l?.getOrNull(it)?.run } }, lista, contentPadding = PaddingValues(bottom = 20.dp)) { itemsIndexed(l!!) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0, podglad = s::podejrzyj, dzwonek = s.przypomnienia.dla(b, m.kod) != null) { s.otworzKurs(b, st.town) } } } } } } }
 
 /** Ulubione rozkłady (z najbliższymi godzinami) i przystanki. */
 @Composable

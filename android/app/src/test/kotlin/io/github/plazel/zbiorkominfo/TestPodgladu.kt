@@ -36,7 +36,7 @@ class TestPodgladu {
         val wiersze = SemanticsMatcher("wiersz przesiadki") { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnLongClick) { null }?.label == "Pokaż pojazd na mapie" }
         assertTrue("lista przesiadek", az { c.onAllNodes(wiersze).fetchSemanticsNodes().isNotEmpty() }); czekaj(); val l = c.onAllNodes(wiersze).fetchSemanticsNodes(); val p = l[minOf(1, l.size - 1)].boundsInRoot.center; val j = s.jazda.k!!
         // samo dotknięcie: ten sam kurs, bez podglądu
-        c.onRoot().performTouchInput { down(p) }; czekaj(80); c.onRoot().performTouchInput { up() }; czekaj(); assertTrue("dotknięcie nie zmienia kursu", s.jazda.k?.run?.key == j.run?.key); assertFalse(widac())
+        c.onRoot().performTouchInput { click(p) }; czekaj(); assertTrue("dotknięcie nie zmienia kursu", s.jazda.k?.run?.key == j.run?.key); assertFalse(widac())
         repeat(2) { nr -> c.onRoot().performTouchInput { down(p) }; czekaj(900); assertTrue("przytrzymanie ${nr + 1}: jest podgląd", widac())
             // palec może się ruszyć – także poza wiersz – i lista nie przewija się pod nim
             c.onRoot().performTouchInput { moveTo(p + Offset(0f, 60f)) }; czekaj(200); c.onRoot().performTouchInput { moveTo(p + Offset(30f, -220f)) }; czekaj(300); assertTrue("palec poza wierszem: nadal podgląd", widac()); assertEquals("lista stoi", l[0].boundsInRoot.top, c.onAllNodes(wiersze).fetchSemanticsNodes()[0].boundsInRoot.top, .5f)
