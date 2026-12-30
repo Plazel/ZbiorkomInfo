@@ -1300,6 +1300,7 @@ NLNO = {
     'Trwa wczytywanie najnowszej wersji strony': ('De nieuwste versie van de pagina wordt geladen', 'Laster inn den nyeste versjonen av siden'),
     'Wyszukaj przystanek': ('Halte zoeken', 'Søk etter holdeplass'),
     'Skaluj wydruki': ('Afdrukken schalen', 'Skaler utskrifter'),
+    "Wszystkie": ("Alle", "Alle"),
     "Przejdź do przystanku": ("Ga naar halte", "Gå til holdeplass"),
     "Rozkład na cały dzień": ("Dienstregeling voor de hele dag", "Rutetabell for hele dagen"),
     'Wybrany punkt': ('Gekozen punt', 'Valgt punkt'),

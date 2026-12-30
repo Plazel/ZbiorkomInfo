@@ -77,7 +77,7 @@ import kotlin.math.pow
 
 /** Widok mapy zapamiętany między przejściami: zaznaczone linie, przystanek, położenie widoku. */
 class StanMapy { private var l by mutableStateOf<List<String>>(emptyList()); /** zaznaczone linie; inny wybór = znów trasa podstawowa w obu kierunkach */ var linie: List<String> get() = l; set(v) { if (v != l) { l = v; wariant = MapChoice.MAIN; kierunek = null } }
-    /** trasa jednej zaznaczonej linii: wariant i kierunek (null – oba) */ var wariant by mutableIntStateOf(MapChoice.MAIN); var kierunek by mutableStateOf<Int?>(null); var przystanek by mutableStateOf<StopSel?>(null); var kamera: CameraPosition? = null; var miasto: String? = null
+    /** trasa jednej zaznaczonej linii: wariant i kierunek (null – oba) */ var wariant by mutableIntStateOf(MapChoice.MAIN); var kierunek by mutableStateOf<Int?>(null); private var p by mutableStateOf<StopSel?>(null); var przystanek: StopSel? get() = p; set(v) { if (v != p) { p = v; zWezla = null } }; /** przystanek węzła ze schematu, z którego są odjazdy w okienku (null – ze wszystkich) */ var zWezla by mutableStateOf<String?>(null); var kamera: CameraPosition? = null; var miasto: String? = null
     /** prośba o pokazanie: linie albo przystanek w całości na ekranie */
     var pokaz by mutableIntStateOf(0); var doPrzystanku by mutableStateOf<StopSel?>(null); /** miejsce do pokazania z bliska */ var miejsce: LatLng? = null; var caly by mutableStateOf(false)
     /** schemat w miejscu podkładu: jego położenie; spełniona prośba o pokazanie; „Pokaż całość” */ val schemat = StanSchematu(); var pokazane = 0; var calosc by mutableIntStateOf(0); var caloscZ = 0
@@ -308,6 +308,9 @@ fun Miasto.rodzajSlupka(x: io.github.plazel.zbiorkominfo.core.Stop): String { va
 /** wszystkie przystanki węzła, którym przystanek [p] jest na schemacie (on pierwszy); na mapie i dla zwykłego przystanku – tylko on */
 fun Miasto.wezel(sch: Schemat?, p: StopSel): List<StopSel> { val l = sch?.znak(slupki(p), p.name)?.wezel.orEmpty().mapNotNull { ix.stops[it] }.distinctBy { it.name }; return if (l.size < 2) listOf(p) else listOf(p) + l.filter { it.name != p.name }.map { q -> StopSel(q.name, kod, town = q.area.takeIf { it in StopSel.TRI3 && kod == "all" }) } }
 fun Miasto.slupki(p: StopSel): Set<String> = bo.stopsNamed(p.name).filter { bo.accepts(p, it) }.map { it.id }.toHashSet()
+
+/** rodzaje pojazdów z przystanku o tej nazwie (wszystkie słupki), od najważniejszego */
+fun Miasto.rodzajePrzystanku(n: String): List<String> { val l = bo.routesAt(n); return l.filter { inCity(it, kod) }.ifEmpty { l }.map(::rodzaj).distinct().sortedBy { WAGA.indexOf(it) }.ifEmpty { listOf("A") } }
 
 private fun Miasto.przystankiMapy(ge: MapData?): List<Feature> { val o = mapOf("R" to 1, "M" to 0, "T" to 2, "F" to 3, "A" to 4); val w = HashMap<String, String>(); ix.routes.forEach { r -> if (inCity(r, kod)) { val k = rodzaj(r); ge?.lines?.get(r.id)?.stopIds?.forEach { id -> val x = w[id]; if (x == null || o.getValue(k) < o.getValue(x)) w[id] = k } } }
     return w.entries.sortedByDescending { o[it.value] }.mapNotNull { (id, k) -> ix.stops[id]?.takeIf { it.lat != 0.0 }?.let { it to k } }.distinctBy { (x, k) -> listOf(x.name, x.lat, x.lon, k) }.map { (x, k) -> Feature.fromGeometry(point(x.lat, x.lon), props("n" to x.name, "nn" to x.zNumerem, "id" to x.id, "k" to k, "c" to "#%06x".format(KOL.getValue(k) and 0xFFFFFF))) } }

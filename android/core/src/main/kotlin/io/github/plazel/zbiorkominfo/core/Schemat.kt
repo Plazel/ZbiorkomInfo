@@ -143,7 +143,12 @@ class Schemat(o: JsonObject, val klucz: String, val zestaw: String) {
     fun odpowiednik(o: Przystanek) = przystanek(o.n) ?: o.n.split(" / ").firstNotNullOfOrNull { przystanek(it) }
     fun przystanek(nazwa: String) = przystanki.firstOrNull { it.n == nazwa } ?: przystanki.firstOrNull { nazwa in it.n.split(" / ") }
 
-    companion object { /** najmniejsza wielkość nazwy na ekranie i wysokość znaku linii przy krańcu (jak ZN w schematy.mjs) */ const val FPX = 10.5; const val BH = 20.0; private const val MX = 7000
+    companion object {
+        /** napis przystanku węzła na przełączniku odjazdów: pusty, gdy żaden inny nie ma tych samych ikon ([l] – nazwy przystanków o tych samych ikonach, razem z nim); inaczej nazwa bez początku wspólnego z innym (jak mpShort na stronie) */
+        fun krotko(n: String, l: List<String>): String { fun kon(s: String, i: Int) = i == s.length || s[i].isWhitespace() || s[i] in "/(,-"
+            fun f(x: String): String { var b = 0; for (g in l) if (g != x) { var i = 1; while (i <= x.length && i <= g.length && x[i - 1] == g[i - 1]) { if (kon(x, i) && kon(g, i)) b = max(b, i); i++ } }; return x.substring(b).trimStart(' ', '-', '–', '/', '(', ',').trimEnd(' ', ')') }
+            val t = f(n); return if (l.size < 2) "" else if (l.any { it != n && f(it) == t }) n else t }
+        /** najmniejsza wielkość nazwy na ekranie i wysokość znaku linii przy krańcu (jak ZN w schematy.mjs) */ const val FPX = 10.5; const val BH = 20.0; private const val MX = 7000
         fun odcinek(x: Double, y: Double, a: Double, b: Double, c: Double, d: Double): Double { val dx = c - a; val dy = d - b; val l = dx * dx + dy * dy; val t = if (l > 0) (((x - a) * dx + (y - b) * dy) / l).coerceIn(0.0, 1.0) else 0.0; return hypot(x - a - t * dx, y - b - t * dy) }
         private val ZETON = Regex("[Mla]|-?[0-9]+")
         /** przebieg „M..l..a..” → punkty (łuki: środek i koniec) i kawałki */

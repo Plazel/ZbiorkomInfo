@@ -1,6 +1,9 @@
 package io.github.plazel.zbiorkominfo
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
@@ -12,6 +15,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -25,7 +29,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -74,12 +80,26 @@ fun BoxScope.PanelLinii(s: Stan, m: Miasto, h: Dp, ge: MapData?, /** linie, któ
             LazyColumn(state = lista, contentPadding = PaddingValues(8.dp, 10.dp, 8.dp, 20.dp)) { item("trasa") { if (trasa != null) Box(Modifier.padding(horizontal = 8.dp)) { WyborTrasy(sm, trasa) } }; rows.forEach { (sec, l) -> item(sec.name) { val ids = sec.lines.map { it.id }; val on = ids.all { it in sm.linie }; /* cały nagłówek zaznacza i odznacza linie kategorii */ Box(Modifier.fillMaxWidth().padding(vertical = 3.dp).rog().dotyk(if (on) "Odznacz wszystkie" else "Zaznacz wszystkie") { sm.linie = if (on) sm.linie - ids.toSet() else (sm.linie + ids).distinct() }.semantics { heading(); selected = on }.heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 6.dp), Alignment.CenterStart) { T(sec.name, size = 15.sp, w = FontWeight.Medium) } }
                 items(l) { row -> Row(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 9.dp), Arrangement.spacedBy(9.dp)) { row.forEach { r -> val on = r.id in sm.linie; Znak(r, m.pal, przygas = sm.linie.isNotEmpty() && !on || poza(r)) { if (on) sm.linie = sm.linie - r.id else { sm.linie = sm.linie + r.id } } } } } } } } } }
 
-/** Tablica przystanku dotkniętego na mapie; węzeł ze schematu ([w] – kilka przystanków): wspólne odjazdy, a w nagłówku każdy przystanek w swoim wierszu. */
+/** Tablica przystanku dotkniętego na mapie; węzeł ze schematu ([w] – kilka przystanków): odjazdy wszystkich albo jednego z nich, wybór pod nazwą. */
 @Composable
-fun BoxScope.PanelPrzystanku(s: Stan, m: Miasto, w: List<StopSel>, h: Dp, wys: (Dp) -> Unit) { val tt = w.map { key(it) { tablica(m, it) } }; val k = Zi.k; val teraz = tt.maxOf { it.teraz }
-    val l = if (tt.all { it.l == null }) null else tt.flatMapIndexed { i, t -> t.nastepne().map { it to w[i] } }.let { x -> if (w.size == 1) x else x.sortedBy { it.first.t }.take(NAJBLIZSZE) }
-    Panel(h, w, .44f, zamknij = { s.mapa.przystanek = null }, wysokosc = wys, naglowek = { Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { w.forEach { st -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { T(st.name, Modifier.weight(1f), if (w.size == 1) 17.sp else 16.sp, FontWeight.Bold, max = 2); Przycisk("slupek", if (w.size == 1) "Przejdź do przystanku" else "Przejdź do przystanku: ${st.name}", size = if (w.size == 1) 40.dp else 36.dp, ic = 20.dp) { s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(st)) } } } }; Przycisk("zamknij", "Zamknij", size = 40.dp, ic = 17.dp) { s.mapa.przystanek = null } } }) {
-        LazyColumn { when { l == null && tt.any { it.brak } -> item { T("Brak połączenia z internetem", Modifier.padding(16.dp), color = k.muted) }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { T("Brak odjazdów", Modifier.padding(16.dp), color = k.muted) }; else -> itemsIndexed(l) { i, (b, st) -> WierszOdjazdu(b, m, teraz, i % 2 == 0, onLong = { s.przypomnij = b to st.town }, dzwonek = s.przypomnienia.dla(b, m.kod) != null) { b.run?.let { s.nav.idz(Ekran.Kurs(it, null, b, st.town)) } } } } } } }
+fun BoxScope.PanelPrzystanku(s: Stan, m: Miasto, w: List<StopSel>, h: Dp, wys: (Dp) -> Unit) { val sm = s.mapa; val tt = w.map { key(it) { tablica(m, it) } }; val k = Zi.k; val teraz = tt.maxOf { it.teraz }; val on = if (w.size == 1) 0 else w.indexOfFirst { it.name == sm.zWezla }; val st = w.getOrNull(on)
+    val tu = if (st == null) w.indices.toList() else listOf(on); val l = if (tu.all { tt[it].l == null }) null else tu.flatMap { i -> tt[i].nastepne().map { it to w[i] } }.let { x -> if (tu.size == 1) x else x.sortedBy { it.first.t }.take(NAJBLIZSZE) }
+    Panel(h, w, .44f, zamknij = { sm.przystanek = null }, wysokosc = wys, naglowek = { Column(Modifier.fillMaxWidth().padding(bottom = if (w.size == 1) 4.dp else 10.dp)) { Row(Modifier.fillMaxWidth().heightIn(min = if (w.size == 1) 40.dp else 46.dp).padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (st != null) T(st.name, Modifier.weight(1f), 17.sp, FontWeight.Bold, max = 2, lh = 1.25f) else Column(Modifier.weight(1f)) { T(w[0].name, size = 17.sp, w = FontWeight.Bold, max = 1, lh = 1.25f); T(w.drop(1).joinToString { it.name }, size = 13.5.sp, color = k.muted, max = 1, lh = 1.25f) }
+        if (st != null) Przycisk("slupek", if (w.size == 1) "Przejdź do przystanku" else "Przejdź do przystanku: ${st.name}", size = 40.dp, ic = 20.dp) { s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(st)) }; Przycisk("zamknij", "Zamknij", size = 40.dp, ic = 17.dp) { sm.przystanek = null } }
+        if (w.size > 1) WyborZWezla(m, w, on, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) { sm.zWezla = w.getOrNull(it)?.name } } }) {
+        LazyColumn(state = remember(w, on) { LazyListState() }) { when { l == null && tu.any { tt[it].brak } -> item { T("Brak połączenia z internetem", Modifier.padding(16.dp), color = k.muted) }; l == null -> item { Wczytywanie() }; l.isEmpty() -> item { T("Brak odjazdów", Modifier.padding(16.dp), color = k.muted) }; else -> itemsIndexed(l) { i, (b, q) -> WierszOdjazdu(b, m, teraz, i % 2 == 0, onLong = { s.przypomnij = b to q.town }, dzwonek = s.przypomnienia.dla(b, m.kod) != null) { b.run?.let { s.nav.idz(Ekran.Kurs(it, null, b, q.town)) } } } } } } }
+
+/** Przełącznik odjazdów węzła: „Wszystkie” i każdy przystanek – ikony jego pojazdów, a przy dwóch takich samych także to, czym różni się nazwa. Wygląd jak [Wybor]; [on] – numer przystanku, −1 – wszystkie. */
+@Composable
+private fun WyborZWezla(m: Miasto, w: List<StopSel>, on: Int, modifier: Modifier, ustaw: (Int) -> Unit) = BoxWithConstraints(modifier.fillMaxWidth()) { val k = Zi.k; val mt = rememberTextMeasurer(); val d = LocalDensity.current; val st = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, fontFamily = Roboto); val wsz = tr("Wszystkie")
+    class Pole(val i: Int, val ikony: List<String>, val tekst: String) { val ik = if (ikony.isEmpty()) 0f else ikony.size * 21f + (ikony.size - 1) * 6f + (if (tekst.isEmpty()) 0f else 6f); val txt = if (tekst.isEmpty()) 0f else mt.measure(tekst, st).size.width / d.density + 1; val pelna = ik + txt + 20; val min = ik + (if (ikony.isEmpty()) txt else minOf(txt, 60f)) + 20 }
+    val pola = remember(m, w, wsz, d) { val r = w.map { q -> m.rodzajePrzystanku(q.name).mapNotNull { IKONA[it] } }; listOf(Pole(-1, emptyList(), wsz)) + w.mapIndexed { i, q -> Pole(i, r[i], Schemat.krotko(q.name, w.indices.filter { r[it] == r[i] }.map { w[it].name })) } }
+    /* w jednym rzędzie, a gdy się nie mieszczą (węzeł z wieloma przystankami) – w kilku; równe, o ile najdłuższy napis na to pozwala */
+    val rzedy = remember(pola, maxWidth) { val o = ArrayList<List<Pair<Pole, Float>>>(); var r = ArrayList<Pole>(); val W = maxWidth.value; fun koniec() { if (r.isEmpty()) return; val c = W - (r.size - 1); val a = r.sumOf { it.pelna.toDouble() }.toFloat(); val b = r.sumOf { it.min.toDouble() }.toFloat(); o += if (r.all { it.pelna <= c / r.size }) r.map { it to 1f } else if (a <= c) r.map { it to it.pelna + (c - a) / r.size } else r.map { it to it.min + (it.pelna - it.min) * ((c - b) / (a - b)).coerceIn(0f, 1f) }; r = ArrayList() }
+        pola.forEach { p -> if (r.isNotEmpty() && r.sumOf { it.min.toDouble() } + p.min + r.size > W) koniec(); r += p }; koniec(); o }
+    Column(Modifier.fillMaxWidth().rog().ramka(k.line)) { rzedy.forEachIndexed { j, r -> if (j > 0) Kreska(); Row(Modifier.fillMaxWidth().height(40.dp)) { r.forEachIndexed { x, (p, waga) -> val jest = p.i == on; val c = if (jest) k.bg else k.fg; if (x > 0) Spacer(Modifier.width(1.dp).fillMaxHeight().background(k.line))
+        Row(Modifier.weight(waga).fillMaxHeight().background(if (jest) k.fg else Color.Transparent).dotyk(role = Role.Tab) { ustaw(p.i) }.clearAndSetSemantics { contentDescription = if (p.i < 0) wsz else w[p.i].name; selected = jest; role = Role.Tab; onClick { ustaw(p.i); true } }.padding(horizontal = 6.dp), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { p.ikony.forEach { Ikona(it, 21.dp, c, bg = if (jest) k.fg else k.bg) }; if (p.tekst.isNotEmpty()) T(p.tekst, Modifier.weight(1f, false), 14.sp, FontWeight.Medium, c, max = 1) } } } } } }
 
 /** Kurs: linia i kierunek, opóźnienie, przystanki z godzinami – od ostatniego minionego. */
 @Composable
