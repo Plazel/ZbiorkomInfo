@@ -1,5 +1,6 @@
 package io.github.plazel.zbiorkominfo
 
+import androidx.compose.ui.test.*
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,14 +50,17 @@ class Zrzuty {
             "homeulub" -> { s.okolica(m, pn); val d = m.z.line(r).dirs[0]; listOf(0, d.pats[0].size / 2).forEach { i -> val u = Ulubiony(r.id, 0, d.pats[0][i], m.tt.name(d, d.pats[0][i])); if (!s.lubi(u)) s.przelacz(u) }; if (!s.lubi(st)) s.przelacz(st) }
             "logowanie" -> s.konta.okno = true
             "haslo" -> kotlinx.coroutines.runBlocking { val q = proba(); s.konta.zaloguj(q("login"), q("tymczasowe")) }.also { czekaj(300) }
-            "konto" -> { if ((s.konta.konto?.role?.size ?: 0) < 3) { val q = proba(); s.konta.wyloguj(); s.zakres.launch { s.konta.zaloguj(q("szef"), q("szefH")) }; czekaj(2500) }; s.szuflada.otwarta = true; s.szuflada.konto = true }
+            "konto" -> { if ((s.konta.konto?.role?.size ?: 0) < 3) { val q = proba(); s.konta.wyloguj(); s.zakres.launch { s.konta.zaloguj(q("szef"), q("szefH")) }; czekaj(2500) }; s.nav.ustawienia(Dzial.KONTO) }
             "linia" -> s.nav.idz(Ekran.Linia(r.id))
             "przystanek" -> s.nav.idz(Ekran.Rozklad(r.id, 0, m.tt.let { val d = m.z.line(r)!!.dirs[0]; val n = p("nazwa", ""); d.pats[0].firstOrNull { i -> m.tt.name(d, i) == n } ?: d.pats[0][d.pats[0].size / 2] }))
+            "godzinykursu" -> { s.nav.idz(Ekran.Rozklad(r.id, 0, m.z.line(r).dirs[0].let { d -> d.pats[0].firstOrNull { i -> m.tt.name(d, i) == pn } ?: d.pats[0][d.pats[0].size / 2] })); czekaj(1500); c.onAllNodes(hasContentDescription("14:", substring = true))[0].performClick(); czekaj(800) }
+            "brygady" -> { s.nav.idz(Ekran.Linia(r.id)); s.nav.idz(Ekran.Brygady(r.id)); czekaj(4500); c.onAllNodes(hasText("kurs", substring = true)).let { q -> if (q.fetchSemanticsNodes().isNotEmpty()) q[1].performClick() } }
+            "mapawariant" -> { m.mapa; s.mapaLinii(listOf(r.id)); czekaj(3000); c.onNode(hasContentDescription("Wybierz trasę", substring = true)).performClick(); czekaj(600); c.onAllNodes(hasText("Kurs", substring = true) and hasClickAction())[0].performClick() }
             "stop" -> s.nav.idz(Ekran.Przystanek(st))
             "odjazdy" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY) }
             "polaczenia" -> { s.nav.wybierz(Sekcja.POLACZENIA); czekaj(300); s.pol.miejsce(0, m.miejscePrzystanku(r.sn[1])); s.pol.miejsce(1, m.miejscePrzystanku(r.sn[r.sn.size - 2])); s.szukajPolaczen(m); val t0 = System.currentTimeMillis(); do czekaj(200) while (s.pol.trwa && System.currentTimeMillis() - t0 < 40000) }
             "polzwin" -> { s.nav.wybierz(Sekcja.POLACZENIA); s.pol.panel.ustaw(0) }
-            "pamiec" -> { s.nav.okno = Ekran.Ustawienia; s.nav.okno = Ekran.Pamiec; s.wPamieci("ns", true); czekaj(4000) }
+            "pamiec" -> { s.nav.ustawienia(Dzial.PAMIEC); s.wPamieci("ns", true); czekaj(4000) }
             "wiecej" -> { nerd(); s.wiecej = true }
             "takty" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":["6","12"],"t":"l","p":[],"h":true,"w":"gt","x":8,"z":false}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
             "taktyp" -> { nerd(); s.prefs.edit().putString("takty_$kod", """{"l":[],"t":"s","s":"$pn","p":[],"h":true,"w":"lt","x":3,"z":true}""").commit(); s.nav.wybierz(Sekcja.TAKTY); czekaj(2500) }
@@ -68,15 +72,17 @@ class Zrzuty {
             "mapastop" -> s.mapaPrzystanku(st)
             "kurs" -> m.bo.around(st, m.clock.nowM(), m.clock.nowM() + 600).firstOrNull()?.let { s.otworzKurs(it) }
             "miasta" -> s.nav.okno = Ekran.Miasta
-            "ustawienia" -> s.nav.okno = Ekran.Ustawienia
-            "powiadomienia" -> { m.bo.around(st, m.clock.nowM() + 30, m.clock.nowM() + 600).take(2).forEach { s.przypomnienia.dodaj(m, it, null, 10) }; s.nav.okno = Ekran.Powiadomienia }
+            "ustawienia" -> s.nav.ustawienia()
+            "ustpasek" -> { nerd(); s.ustawUklad(UkladPaska.z("HOME,ROZKLADY,ODJAZDY,MSIP|MAPA,POLACZENIA,AKTUALNOSCI,TAKTY|TABLICA")); s.nav.ustawienia(Dzial.PASEK) }
+            "ustmiasto", "ustkonto", "ustwyglad", "ustrozklady", "ustmapa", "ustmsip", "ustnarzedzia", "ustaplikacja" -> s.nav.ustawienia(Dzial.valueOf(e.drop(3).uppercase()))
+            "nowawersja" -> s.aktualizator.s = Aktualizator.S.Jest(Wydanie(99, "1.6", "", "", 8_600_000, listOf("x")))
+            "powiadomienia" -> { m.bo.around(st, m.clock.nowM() + 30, m.clock.nowM() + 600).take(2).forEach { s.przypomnienia.dodaj(m, it, null, 10) }; s.nav.ustawienia(Dzial.POWIADOMIENIA) }
             "przypomnij" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY); czekaj(1500); s.przypomnij = m.bo.around(st, m.clock.nowM() + 25, m.clock.nowM() + 600).first() to null }
             "msipwybor" -> { s.jazda.koniec(); s.msipPrzystanek = st; s.nav.wybierz(Sekcja.MSIP); czekaj(2500) }
             "msip", "msipkoniec", "msipcel" -> { val t = m.clock.nowM(); val x = m.bo.around(st, t - 1, t + 600).first { it.r.id == r.id && it.run != null }.run!!; val i = if (e == "msipkoniec") x.off.size - 3 else x.off.size / 2; s.msip(m, m.bo.around(st, t - 200, t + 200).filter { it.r.id == r.id && it.run != null }.map { it.run!! }.distinctBy { it.key }.minBy { Math.abs(it.t0 + it.off[minOf(i, it.off.size - 2)] - t) }); czekaj(3500); if (e == "msipcel") s.jazda.wysiadam(s.jazda.hd + 2); czekaj(1500) }
             "szukaj" -> { s.szuflada.szukaj(); s.szuflada.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
             "menu" -> s.szuflada.otwarta = true
-            "menumiasta" -> { s.szuflada.otwarta = true; s.szuflada.miasta = true }
-        }; zdj(e); s.szuflada.zamknij(); s.wiecej = false; s.konta.okno = false; s.przypomnij = null; if (e == "haslo") s.konta.wyloguj() }
+        }; zdj(e); s.szuflada.zamknij(); s.wiecej = false; s.konta.okno = false; s.przypomnij = null; s.aktualizator.s = Aktualizator.S.Nic; if (e == "ustpasek") s.ustawUklad(UkladPaska.DOMYSLNY); if (e == "haslo") s.konta.wyloguj() }
     }
 }
 

@@ -23,6 +23,26 @@ private const val CHG_DIR = "Pociąg bezpośredni, bez przesiadki"
 /** Opis linii w dwóch częściach pod rozkładem każdej stacji, według miasta, z którego jedzie pociąg (na stronie SPLIT_AT); numer linii pokazywany jako jej znak. */
 private val SPLIT_AT = mapOf("kS2" to listOf("Gdańsk" to "z Gdańska do Gdyni", "Gdynia" to "z Gdyni do Gdańska").associate { (m, k) -> m to "Linia S2 kursuje na dwóch odcinkach: Gdańsk Główny – Gdańsk Osowa oraz Gdańsk Osowa – Gdynia Główna. Celem kontynuowania podróży $k konieczna jest zmiana składu na stacji Gdańsk Osowa." })
 
+/** Trasy linii zbiorczej według przystanku początkowego; wejście: numer przebiegu, nazwy przystanków, liczba kursów. Jedna trasa – pusta lista. */
+fun fanGroups(q: List<Triple<Int, List<String>, Int>>): List<FanGroup> {
+    class G(val names: List<String>, val ks: ArrayList<IntArray>, var n: Int)
+    val m = LinkedHashMap<String, G>()
+    q.forEach { (i, l, c) ->
+        val nm = ArrayList<String>(); l.forEach { z -> if (nm.lastOrNull() != z) nm.add(z) }
+        val g = m.getOrPut(nm.joinToString("|")) { G(nm, ArrayList(), 0) }; g.ks.add(intArrayOf(i, c)); g.n += c
+    }
+    val gs = m.values.toList()
+    val out = gs.map { g ->
+        val same = gs.filter { it !== g && it.names[0] == g.names[0] }; var via = ""
+        if (same.isNotEmpty()) {
+            val mid = g.names.drop(1).dropLast(1); val own = mid.filter { n -> same.all { n !in it.names } }; val part = own.ifEmpty { mid.filter { n -> same.any { n !in it.names } } }
+            if (part.isNotEmpty()) via = part[part.size / 2]
+        }
+        FanGroup(g.names[0], via, g.ks.sortedBy { -it[1] }.map { it[0] }, g.n)
+    }.sortedWith { a, b -> Natural.compare(a.from, b.from).let { if (it != 0) it else Natural.compare(a.via, b.via) } }
+    return if (out.size > 1) out else emptyList()
+}
+
 /** Obliczenia rozkładu linii – odpowiednik funkcji strony (departures, endTw, perMain, mainOff, fanOf…). */
 class Timetable(val ix: Index, val cal: Calendar) {
     fun stop(d: Dir, i: Int): Stop = ix.stops[d.stops[i].id] ?: Stop(d.stops[i].id, "", "", 0.0, 0.0, "", false)
@@ -210,28 +230,13 @@ class Timetable(val ix: Index, val cal: Calendar) {
     }
 
     // ---- linie zbiorcze (Gdynia 7xx): trasa osobno dla każdego przystanku początkowego
-    private val fan = Regex("^y7\\d\\d$")
+    companion object { val fan = Regex("^y7\\d\\d$") }
     fun fanOf(l: Line, week: Int): List<FanGroup>? {
         if (!fan.matches(l.id) || l.dirs.size != 1) return null
         val d = l.dirs[0]; val c = IntArray(d.pats.size)
         cal.columns(listOf(d), week).forEach { col -> val p = plan(d, col); for (i in 0 until p.size) c[d.prof[p.prof(i)].pat]++ }
         val any = c.any { it > 0 }
-        class G(val names: List<String>, val ks: ArrayList<IntArray>, var n: Int)
-        val m = LinkedHashMap<String, G>()
-        d.pats.indices.filter { !any || c[it] > 0 }.forEach { i ->
-            val nm = ArrayList<String>(); d.pats[i].forEach { x -> val z = name(d, x); if (nm.lastOrNull() != z) nm.add(z) }
-            val g = m.getOrPut(nm.joinToString("|")) { G(nm, ArrayList(), 0) }; g.ks.add(intArrayOf(i, c[i])); g.n += c[i]
-        }
-        val gs = m.values.toList()
-        val out = gs.map { g ->
-            val same = gs.filter { it !== g && it.names[0] == g.names[0] }; var via = ""
-            if (same.isNotEmpty()) {
-                val mid = g.names.drop(1).dropLast(1); val own = mid.filter { n -> same.all { n !in it.names } }; val part = own.ifEmpty { mid.filter { n -> same.any { n !in it.names } } }
-                if (part.isNotEmpty()) via = part[part.size / 2]
-            }
-            FanGroup(g.names[0], via, g.ks.sortedBy { -it[1] }.map { it[0] }, g.n)
-        }.sortedWith { a, b -> Natural.compare(a.from, b.from).let { if (it != 0) it else Natural.compare(a.via, b.via) } }
-        return if (out.size > 1) out else null
+        return fanGroups(d.pats.indices.filter { !any || c[it] > 0 }.map { i -> Triple(i, d.pats[i].map { x -> name(d, x) }, c[i]) }).ifEmpty { null }
     }
     /** przebieg do pokazania przy przystanku si: z wybranej trasy, a gdy jej tam nie ma – najczęstszy */
     fun fanAt(l: Line, si: Int, week: Int, chosen: String?): Pair<FanGroup, Int>? {

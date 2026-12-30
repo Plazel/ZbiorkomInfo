@@ -52,11 +52,10 @@ sealed interface Ekran {
     data class Linia(val id: String) : Ekran
     data class Rozklad(val id: String, val di: Int, val si: Int) : Ekran
     data class Przystanek(val st: StopSel) : Ekran
+    /** rozkład brygad linii */ data class Brygady(val id: String) : Ekran
     /** kurs na mapie: przebieg pojazdu z listą przystanków */
-    class Kurs(val run: Run?, val veh: Vehicle?, /** odjazd, z którego kurs otwarto (przypomnienie) */ val b: Board? = null, val town: String? = null) : Ekran
-    data object Ustawienia : Ekran
-    /** miasta zapisane w telefonie */ data object Pamiec : Ekran
-    data object Powiadomienia : Ekran
+    class Kurs(val run: Run?, val veh: Vehicle?, /** odjazd, z którego kurs otwarto (przypomnienie) */ val b: Board? = null, val town: String? = null, /** dzień i brygada kursu z rozkładu brygad */ val dzien: Int? = null, val brygada: String? = null) : Ekran
+    /** ustawienia: lista działów albo wybrany dział */ data class Ustawienia(val dzial: Dzial? = null) : Ekran
     data object Miasta : Ekran
     data object Wiadomosci : Ekran
 }
@@ -88,9 +87,10 @@ class Nawigacja(private val start: () -> Sekcja) {
     fun idzW(s: Sekcja, e: Ekran?) { val z = sekcja.takeIf { it != s }; ruch = if (z == null) 1 else 0; okno = null; sekcja = s; if (e == null) { czysc(s); if (z != null) korzen[s] = z } else if (stos.lastOrNull() != e || z != null) dodaj(e, z) }
     /** dotknięcie sekcji na pasku: przejście, a w otwartej sekcji – powrót na jej początek */
     fun wybierz(s: Sekcja) { ruch = 0; okno = null; if (s == sekcja) czysc(s) else sekcja = s }
-    fun wstecz(): Boolean { ruch = -1; if (okno != null) { okno = if (okno == Ekran.Pamiec || okno == Ekran.Powiadomienia) Ekran.Ustawienia else null; return true }
+    fun wstecz(): Boolean { ruch = -1; if (okno != null) { okno = (okno as? Ekran.Ustawienia)?.takeIf { it.dzial != null }?.let { Ekran.Ustawienia() }; return true }
         if (stos.isNotEmpty()) { val s = sekcja; stos.removeAt(stos.size - 1); skad.getValue(s).let { it.removeAt(it.size - 1) }?.let { sekcja = it }; return true }
         korzen.remove(sekcja)?.let { sekcja = it; return true }; start().let { if (sekcja != it) { sekcja = it; return true } }; return false }
+    fun ustawienia(d: Dzial? = null, glebiej: Boolean = true) { ruch = if (glebiej) 1 else 0; okno = Ekran.Ustawienia(d) }
     fun odNowa() { ruch = 0; Sekcja.entries.forEach { czysc(it) }; okno = null; sekcja = start() }
 }
 
@@ -112,7 +112,8 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     /** miasta, na które użytkownik nie chciał się przełączyć */ var nieTo by mutableStateOf(emptySet<String>())
     /** otwarte okno „Przypomnij o odjeździe”: odjazd i miejscowość przystanku */ var przypomnij by mutableStateOf<Pair<Board, String?>?>(null)
     val okolica = Okolica(); /** otwarte okno „Więcej” */ var wiecej by mutableStateOf(false)
-    val szuflada = Szuflada(); val aktualizator = Aktualizator(app, zakres)
+    val szuflada = Szuflada(); val aktualizator = Aktualizator(app, zakres) { jazda.k == null }
+    /** szerokość przycisku dolnego paska w pikselach – taka sama w oknie „Więcej” */ var szerPrzycisku by mutableIntStateOf(0)
 
     /** [klucz strony] – ustawienie wspólne z kontem */
     var motyw by Zapis("motyw", "auto", "ztm.theme"); var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); private var brygadyZ by ZapisB("brygady")
@@ -126,7 +127,9 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     var powJazda by ZapisB("powJazda", d = true); var powUtrudnienia by ZapisB("powUtrudnienia"); private var przedZ by Zapis("przedMin", "5"); /** ile minut przed odjazdem przypominać */ var przedMin: Int get() = przedZ.toIntOrNull() ?: 5; set(x) { przedZ = x.toString() }
     /** „Widok domyślny” – sekcja po uruchomieniu; wyłączona przez administratora – Rozkłady */
     var start by Zapis("start", Sekcja.HOME.name)
-    val poczatek: Sekcja get() = Sekcja.entries.firstOrNull { it.name == start && jest(it) } ?: Sekcja.ROZKLADY
+    val poczatek: Sekcja get() { val u = uklad.tylko(::jest); return (u.pasek + u.wiecej).let { w -> w.firstOrNull { it.name == start } ?: w.firstOrNull() } ?: Sekcja.ROZKLADY }
+    private var ukladZ by Zapis("pasek", ""); /** które sekcje są na dolnym pasku, w oknie „Więcej” i ukryte (tylko w tym telefonie – pasek strony jest inny) */ val uklad: UkladPaska get() = UkladPaska.z(ukladZ)
+    fun ustawUklad(u: UkladPaska) { ukladZ = if (u.zapis() == UkladPaska.DOMYSLNY.zapis()) "" else u.zapis() }
     fun jest(x: Sekcja) = (!x.nerd || nerdy && konta.konto != null) && (x.klucz == null || !konta.wylaczone(x.klucz))
 
     inner class Zapis(private val k: String, d: String, private val konto: String? = null) { private var v by mutableStateOf(prefs.getString(k, d) ?: d); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: String) { if (v == x) return; v = x; prefs.edit().putString(k, x).apply(); if (konto != null) konta.ustawiono(konto, if (konto == "ztm.theme") MOTYW.getValue(x) else x) } }
@@ -204,6 +207,6 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     fun utrudnienia() { val m = miasto ?: return; ap?.cancel(); ap = zakres.launch { while (true) { widac.first { it }; val l = withContext(Dispatchers.IO) { runCatching { m.alerts.load() }.getOrNull() }; if (l != null && miasto?.kod == m.kod) { alerty = l; alertyBrak = false}; delay(180000) } } }
 
     /** powrót do aplikacji: dane starsze niż godzina sprawdzane w tle */
-    fun powrot() { if (miasto != null && System.currentTimeMillis() - sprawdzono > 3600000L) zakres.launch { odswiez(reczne = false) }; aktualizator.sprawdzCicho() }
+    fun powrot() { if (miasto != null && System.currentTimeMillis() - sprawdzono > 3600000L) zakres.launch { odswiez(reczne = false) }; aktualizator.sprawdzSamo() }
     private companion object { val MOTYW = mapOf("auto" to "auto", "jasny" to "light", "ciemny" to "dark") }
 }

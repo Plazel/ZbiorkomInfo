@@ -14,6 +14,30 @@ class MapLine(val id: String, val shapes: List<Shape>, val variants: List<Shape>
     val stopIds: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) { LinkedHashSet<String>().apply { dirs.forEach { addAll(it) }; vr.forEach { addAll(it.stops) } } }
 }
 
+/** Trasa linii wybrana na mapie: przebiegi, przystanki i to, co widać bladym kolorem pod nią. */
+class MapRoute(val shapes: List<Shape>, val stops: List<String>, val pale: List<Shape>)
+
+/**
+ * Wybór trasy linii na mapie: kierunek ([d], null – oba) i wariant ([v]: MAIN – trasa podstawowa, ALL – wszystkie, 0… – wariant z listy uwag).
+ * Linie zbiorcze (Gdynia 7xx) zamiast wariantów mają przystanki początkowe ([poczatki]); wtedy [v] to numer początku, a ALL – wszystkie trasy.
+ */
+class MapChoice(val l: MapLine, private val name: (String) -> String, private val bezZajezdni: Boolean, private val techniczne: Boolean) {
+    private val vr = l.vr.filter { it.shape.size > 1 && it.stops.size > 1 }
+    private val glowne = vr.filter { it.main }
+    /** kierunki trasy podstawowej */ val kierunki: List<Int> = glowne.map { it.d }.distinct().sorted()
+    val poczatki: List<FanGroup> = if (!Timetable.fan.matches(l.id) || vr.map { it.d }.distinct().size != 1) emptyList() else fanGroups(vr.mapIndexed { i, v -> Triple(i, v.stops.map(name), if (v.main) 1 else 0) })
+    /** numery wariantów do wyboru; przejazdy techniczne (tylko pierwszy i ostatni przystanek) – z „Dla nerdów” */
+    val warianty: List<Int> = if (poczatki.isNotEmpty()) emptyList() else vr.filter { it.note >= 0 && !(bezZajezdni && it.depot) && (techniczne || it.main || it.stops.size > 2) }.map { it.note }.distinct().sorted()
+    fun krance(d: Int?): Pair<String, String>? = (glowne.firstOrNull { it.d == (d ?: kierunki.firstOrNull()) })?.let { name(it.stops.first()) to name(it.stops.last()) }
+    /** kierunek, w którym wariant jeździ: wybrany, a gdy tam nie jeździ – jego własny */
+    fun kierunekWariantu(v: Int, d: Int?): Int? = if (d == null || v < 0 || poczatki.isNotEmpty()) d else vr.filter { it.note == v }.map { it.d }.let { if (d in it) d else it.firstOrNull() ?: d }
+    fun opis(v: Int): String = l.notes.getOrElse(v) { "" }
+    fun trasa(v: Int, d: Int?): MapRoute { val q = if (poczatki.isNotEmpty()) (if (v in poczatki.indices) poczatki[v].pats.map { vr[it] } else vr) else if (v == ALL) vr.filter { !(bezZajezdni && it.depot) && (techniczne || it.main || it.stops.size > 2) && (d == null || it.d == d) } else if (v >= 0) vr.filter { it.note == v && !(bezZajezdni && it.depot) }.let { x -> x.filter { d == null || it.d == d }.ifEmpty { x } } else glowne.filter { d == null || it.d == d }
+        val s = LinkedHashSet<String>().apply { q.forEach { addAll(it.stops) } }.toList(); val cala = v == MAIN && d == null && poczatki.isEmpty()
+        return MapRoute(if (cala || q.isEmpty()) l.shapes else q.map { it.shape }, if (q.isEmpty()) l.dirs.flatten() else s, if (cala) l.variants else if (v == ALL || v in poczatki.indices) emptyList() else l.shapes) }
+    companion object { const val MAIN = -1; const val ALL = -2 }
+}
+
 /** Linie narysowane na mapie miasta (data/map*.json). */
 class MapData(val lines: Map<String, MapLine>) {
     companion object {

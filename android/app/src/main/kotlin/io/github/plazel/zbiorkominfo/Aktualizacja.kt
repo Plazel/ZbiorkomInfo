@@ -34,12 +34,12 @@ class Wydanie(val kod: Int, val nazwa: String, val plik: String, val sha256: Str
  * Aktualizacja aplikacji z jej wnętrza: sprawdzenie wersja.json, pobranie APK, kontrola sumy SHA-256, nazwy pakietu, numeru i podpisu, instalacja przez systemowy instalator.
  * Android i tak odrzuci plik podpisany innym kluczem – kontrola tutaj daje zrozumiały komunikat, zanim pojawi się okno systemu.
  */
-class Aktualizator(private val app: Application, private val zakres: CoroutineScope, private val adres: String = BuildConfig.AKTUALIZACJE) {
+class Aktualizator(private val app: Application, private val zakres: CoroutineScope, private val adres: String = BuildConfig.AKTUALIZACJE, /** czy można teraz otworzyć okno (nie w trakcie prowadzenia przejazdu) */ private val wolnoPokazac: () -> Boolean = { true }) {
     sealed interface S { data object Nic : S; data object Sprawdzam : S; data object Aktualna : S; class Jest(val w: Wydanie) : S; class Pobieram(val w: Wydanie, val ile: Long, val z: Long) : S; class Zgoda(val w: Wydanie) : S; class Instaluje(val w: Wydanie) : S; class Blad(val t: String, val w: Wydanie? = null) : S }
 
     private val prefs = app.getSharedPreferences("aktualizacja", Context.MODE_PRIVATE)
     var s by mutableStateOf<S>(S.Nic)
-    /** jest nowsza wersja – kropka przy menu */
+    /** jest nowsza wersja – kropka przy „Więcej” i ustawieniach */
     var nowa by mutableStateOf(prefs.getString("wydanie", null)?.let { runCatching { Wydanie.z(it) }.getOrNull() }?.takeIf { it.kod > BuildConfig.VERSION_CODE }); private set
     private var praca: Job? = null
 
@@ -47,8 +47,13 @@ class Aktualizator(private val app: Application, private val zakres: CoroutineSc
     private suspend fun pobierzOpis(): Wydanie? = withContext(Dispatchers.IO) { Http.get(adres + "wersja.json?t=" + System.currentTimeMillis() / 60000, 12000)?.also { brakWydan = it.code == 404 }?.takeIf { it.ok }?.let { val t = String(it.body, Charsets.UTF_8); Wydanie.z(t).also { w -> prefs.edit().putString("wydanie", t).putLong("kiedy", System.currentTimeMillis()).apply(); require(w.kod > 0) } } }
 
     fun sprawdz() { if (zajety) return; s = S.Sprawdzam; brakWydan = false; praca = zakres.launch { val w = runCatching { pobierzOpis() }.getOrNull(); if (w == null && brakWydan) s = S.Aktualna else if (w == null) s = S.Blad("Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem.") else { nowa = w.takeIf { it.kod > BuildConfig.VERSION_CODE }; s = nowa?.let { S.Jest(it) } ?: S.Aktualna } } }
-    /** w tle, najwyżej co 6 godzin: tylko kropka przy menu, bez okien */
-    fun sprawdzCicho() { if (zajety || System.currentTimeMillis() - prefs.getLong("kiedy", 0) < 6 * 3600000L) return; zakres.launch { runCatching { pobierzOpis() }.getOrNull()?.let { w -> nowa = w.takeIf { it.kod > BuildConfig.VERSION_CODE } } } }
+    private var pierwsze = true
+    /** po uruchomieniu i po powrocie (najwyżej raz na godzinę): nowsza wersja od razu otwiera okno; po „Później” – najwcześniej po dobie albo przy następnej wersji */
+    fun sprawdzSamo() { if (zajety || !pierwsze && System.currentTimeMillis() - prefs.getLong("kiedy", 0) < 3600000L) return; pierwsze = false
+        zakres.launch { val w = runCatching { pobierzOpis() }.getOrNull() ?: return@launch; nowa = w.takeIf { it.kod > BuildConfig.VERSION_CODE }; zglos() } }
+    /** okno z nową wersją, jeśli nikt go nie odłożył */
+    fun zglos() { val w = nowa ?: return; if (s != S.Nic || !wolnoPokazac() || prefs.getInt("odlozone", 0) == w.kod && System.currentTimeMillis() - prefs.getLong("odlozoneO", 0) < 24 * 3600000L) return; s = S.Jest(w) }
+    fun pozniej(w: Wydanie) { prefs.edit().putInt("odlozone", w.kod).putLong("odlozoneO", System.currentTimeMillis()).apply(); s = S.Nic }
     val zajety: Boolean get() = s is S.Sprawdzam || s is S.Pobieram || s is S.Instaluje
 
     /** Android 8+: zgoda użytkownika na instalowanie aplikacji z tego źródła */

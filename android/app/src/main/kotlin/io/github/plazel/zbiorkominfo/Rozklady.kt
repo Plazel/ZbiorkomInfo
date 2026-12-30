@@ -1,5 +1,16 @@
 package io.github.plazel.zbiorkominfo
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import kotlinx.coroutines.launch
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateContentSize
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -58,7 +69,9 @@ fun ListaLinii(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize()) 
 @Composable
 fun NaglowekLinii(m: Miasto, r: Route, od: String, dokad: String) = Row(Modifier.fillMaxWidth().padding(top = 18.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) { val k = Zi.k
     Ikona(Sections.icon(r, m.kod), 40.dp); Znak(r, m.pal, 52.dp)
-    Column(Modifier.weight(1f).drawBehind { val x = 6.dp.toPx(); val a = 12.dp.toPx(); val b = size.height - 13.dp.toPx(); drawCircle(k.muted, 4.2.dp.toPx(), Offset(x, a), style = Stroke(1.8.dp.toPx())); var y = a + 9.dp.toPx(); while (y < b - 8.dp.toPx()) { drawCircle(k.fg, .9.dp.toPx(), Offset(x, y)); y += 4.dp.toPx() }; drawCircle(k.fg, 5.8.dp.toPx(), Offset(x, b)) }.padding(start = 22.dp), Arrangement.spacedBy(3.dp)) {
+    Column(Modifier.weight(1f).drawBehind { val x = 6.dp.toPx(); val a = 10.5f.dp.toPx(); val b = size.height - 12.5f.dp.toPx(); drawCircle(k.muted, 4.2.dp.toPx(), Offset(x, a), style = Stroke(1.8.dp.toPx())); drawCircle(k.fg, 5.8.dp.toPx(), Offset(x, b))
+        // łącznik: kropki w równych odstępach między krawędziami obu kółek
+        val y0 = a + 5.1f.dp.toPx(); val y1 = b - 5.8f.dp.toPx(); val n = maxOf(2, Math.round((y1 - y0) / 4.4f.dp.toPx())); for (i in 0 until n) drawCircle(k.muted, 1.dp.toPx(), Offset(x, y0 + (y1 - y0) * (i + .5f) / n)) }.padding(start = 22.dp), Arrangement.spacedBy(7.dp)) {
         T(od, size = 15.5.sp, color = k.muted, max = 2); T(dokad, size = 18.sp, w = FontWeight.Medium, max = 3, modifier = Modifier.semantics { heading() }) } }
 
 @Composable
@@ -83,7 +96,7 @@ fun StronaLinii(s: Stan, m: Miasto, e: Ekran.Linia) {
     BoxWithConstraints { val obok = maxWidth >= SZEROKO && w.dirs.size > 1 && w.fan == null
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 28.dp)) {
         item { NaglowekLinii(m, r, if (kier == 1 && w.dirs.size > 1) w.to else w.from, if (kier == 1 && w.dirs.size > 1) w.dirs[1].head else w.to); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true, Modifier.pelnaSzerokosc())
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.Center, Alignment.CenterVertically) { Tygodnie(w.span) { wk = it }; Przycisk("nav_map", "Pokaż linię na mapie") { s.mapaLinii(listOf(r.id)) } } }
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.Center, Alignment.CenterVertically) { if (PlanBrygad.ZRODLA[r.op] != null) Przycisk("brygady", "Rozkład brygad") { s.nav.idz(Ekran.Brygady(r.id)) }; Tygodnie(w.span) { wk = it }; Przycisk("nav_map", "Pokaż linię na mapie") { s.mapaLinii(listOf(r.id)) } } }
         val f = w.fan
         if (f != null) { item { Zakladki(listOf(Triple(w.to, null, false)), 0) {} }; f.forEachIndexed { gi, g -> item("f$gi") { Column { Row(Modifier.fillMaxWidth().background(if (gi % 2 == 0) k.stripe else k.bg).dotyk { fan = if (fan == g.name) null else g.name }.padding(12.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) { T(g.name, Modifier.weight(1f), w = FontWeight.Medium); Ikona(if (fan == g.name) "gora" else "dol", 16.dp, k.muted) }
                 if (fan == g.name) { val d = w.line.dirs[0]; val p = d.pats[g.pats[0]]; p.forEachIndexed { j, si -> val st = m.tt.stop(d, si); WierszTrasy(st.name, st.pole, st.rail, lc, j == 0, j == p.size - 1, j == 0 || j == p.size - 1, false, d.stops[si].onRequest, j % 2 == 0, on = j < p.size - 1) { s.nav.idz(Ekran.Rozklad(r.id, 0, si)) } } } } } } }
@@ -97,23 +110,31 @@ fun StronaLinii(s: Stan, m: Miasto, e: Ekran.Linia) {
 @Composable
 fun Zrodlo(ops: List<String>) { val l = ops.mapNotNull { Sources.of(it) }.distinct(); if (l.isNotEmpty()) { val uri = androidx.compose.ui.platform.LocalUriHandler.current; Row(Modifier.padding(top = 14.dp).dotyk { runCatching { l[0].second.takeIf { it.isNotEmpty() }?.let(uri::openUri) } }.padding(vertical = 6.dp)) { T("Źródło: " + l.joinToString(", ") { it.first }, size = 12.5.sp, color = Zi.k.muted) } } }
 
-/** Wiersz przystanku z kolorową linią trasy. */
+/** o ile w bok od trasy stoi przystanek wariantu */ private val ODNOGA = 24.dp
+
+/** Wiersz przystanku z kolorową linią trasy; [min] – minuty przejazdu albo godzina wybranego kursu. */
 @Composable
 fun WierszTrasy(n: String, pole: String, rail: Boolean, lc: Color, first: Boolean, last: Boolean, end: Boolean, variant: Boolean, req: Boolean, pas: Boolean, min: String? = null, teraz: Boolean = false, on: Boolean = true, onClick: () -> Unit) { val k = Zi.k; val bg = if (pas) k.stripe else k.bg
-    Row(Modifier.fillMaxWidth().heightIn(min = 42.dp).background(bg).drawBehind { val x = 20.dp.toPx(); val y = size.height / 2; val z = 2.dp.toPx(); if (!variant) drawLine(lc, Offset(x, if (first) y else -0.5f), Offset(x, if (last) y else size.height + .5f), z) else drawLine(lc.copy(alpha = .4f), Offset(x, if (first) y else 0f), Offset(x, if (last) y else size.height), z)
-        val c = Offset(if (variant) x + 8.dp.toPx() else x, y); if (variant) drawLine(lc.copy(alpha = .4f), Offset(x, y), c, z); if (end || teraz) drawCircle(lc, 6.5.dp.toPx(), c) else { drawCircle(k.bg, 5.dp.toPx(), c); drawCircle(if (variant) lc.copy(alpha = .55f) else lc, 5.dp.toPx(), c, style = Stroke(z)) } }.dotyk(enabled = on, onClick = onClick).padding(start = if (variant) 48.dp else 40.dp, end = 10.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (min != null) T(min, Modifier.width(34.dp), 14.sp, color = k.muted, align = TextAlign.End); if (min != null) Spacer(Modifier.width(12.dp))
+    Row(Modifier.fillMaxWidth().heightIn(min = 42.dp).background(bg).drawBehind { val x = 20.dp.toPx(); val y = size.height / 2; val z = 2.dp.toPx(); drawLine(lc, Offset(x, if (first) y - (if (variant) z / 2 else 0f) else -0.5f), Offset(x, if (last) y + (if (variant) z / 2 else 0f) else size.height + .5f), z)
+        // przystanek wariantu na odnodze w bok od trasy – jak na stronie
+        val c = Offset(if (variant) x + ODNOGA.toPx() else x, y); if (variant) drawLine(lc, Offset(x, y), Offset(c.x - 5.dp.toPx(), y), z); if (end || teraz) drawCircle(lc, 6.5.dp.toPx(), c) else { drawCircle(k.bg, 5.dp.toPx(), c); drawCircle(lc, 5.dp.toPx(), c, style = Stroke(z)) } }.dotyk(enabled = on, onClick = onClick).padding(start = if (variant) 40.dp + ODNOGA else 40.dp, end = 10.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (min != null) { val godz = ':' in min; T(min, Modifier.width(if (godz) 42.dp else 34.dp), 14.sp, if (godz) FontWeight.Medium else FontWeight.Normal, if (godz) k.fg else k.muted, align = TextAlign.End, max = 1); Spacer(Modifier.width(12.dp)) }
         Row(Modifier.weight(1f), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { T(n, Modifier.weight(1f, false), 15.5.sp, if (end || teraz) FontWeight.Bold else FontWeight.Normal, if (variant) k.muted else k.fg); if (req) Ikona("zadanie", 15.dp, k.muted, opis = "na żądanie") }
         Spacer(Modifier.width(8.dp)); Slupek(pole, rail) } }
 
 @Composable
 fun RozkladPrzystanku(s: Stan, m: Miasto, e: Ekran.Rozklad) {
-    val r = m.ix.byId[e.id] ?: run { Pusto("Nie znaleziono linii"); return }; var wk by rememberSaveable(e.id) { mutableIntStateOf(0) }; var fan by rememberSaveable(e.id, e.si) { mutableStateOf<String?>(null) }; var pon by remember { mutableIntStateOf(0) }; var tab by rememberSaveable(e.id, e.di, wk) { mutableIntStateOf(-1) }
+    val r = m.ix.byId[e.id] ?: run { Pusto("Nie znaleziono linii"); return }; var wk by rememberSaveable(e.id) { mutableIntStateOf(0) }; var fan by rememberSaveable(e.id, e.si) { mutableStateOf<String?>(null) }; var pon by remember { mutableIntStateOf(0) }
     val minuta by produceState(0) { while (true) { kotlinx.coroutines.delay(30000); value = value + 1 } }
     val v by liczone(m, e, wk, s.bezWariantow, s.bezZajezdni, fan, pon, minuta) { m.views.stop(m.z.line(r), e.di, e.si, wk, r, s.bezWariantow, s.bezZajezdni, fan) }
     var ost by remember { mutableStateOf<StopTimetable?>(null) }; v?.getOrNull()?.let { ost = it }; val w = ost; val k = Zi.k
     if (v?.isFailure == true) { BrakPolaczenia { pon++ }; return }; if (w == null) { Column(Modifier.padding(horizontal = 16.dp)) { NaglowekLinii(m, r, "", ""); Wczytywanie() }; return }
-    val lc = kolorLinii(r, m.pal, k).let { if (r.t == "night" && k.dark) k.grey else it }; val dzis = w.columns.indexOfFirst { it.today }; val t = (if (tab < 0) maxOf(0, dzis) else tab).coerceIn(0, maxOf(0, w.columns.size - 1))
+    val lc = kolorLinii(r, m.pal, k).let { if (r.t == "night" && k.dark) k.grey else it }; val dzis = w.columns.indexOfFirst { it.today }; val dni = key(e.id, e.di, wk, w.columns.size) { rememberPagerState(maxOf(0, dzis)) { w.columns.size } }; val t = dni.currentPage.coerceIn(0, maxOf(0, w.columns.size - 1)); val zak = rememberCoroutineScope()
+    // dotknięty kurs: trasa pokazuje jego przystanki i godziny; ponowne dotknięcie – z powrotem minuty przejazdu
+    var kurs by remember(e.id, e.di, e.si, wk, fan) { mutableStateOf<TripMark?>(null) }; val przew = rememberScrollState(); val skad = remember { intArrayOf(0) }; val tuJest = remember { BringIntoViewRequester() }; val gest = LocalDensity.current; val wybor = { c: Cell -> val x = TripMark(c.dep.pi, c.dep.t0); kurs = if (kurs?.pi == x.pi && kurs?.t0 == x.t0) null else x }
+    BackHandler(kurs != null) { kurs = null }
+    // tabela bywa dłuższa od ekranu: po wybraniu kursu widać go na trasie – od tego przystanku dalej
+    var bylKurs by remember { mutableStateOf(false) }; LaunchedEffect(kurs) { val x = bylKurs; bylKurs = kurs != null; if (kurs != null) { if (!x) skad[0] = przew.value; withFrameNanos { }; with(gest) { tuJest.bringIntoView(Rect(0f, -48.dp.toPx(), 1f, 260.dp.toPx())) } } else if (x) przew.animateScrollTo(skad[0]) }
     val przyciski = @Composable {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.Center, Alignment.CenterVertically) {
                 val odwr = remember(w) { m.wPrzeciwna(w.line, w.di, w.si) }; if (odwr != null) Przycisk("kierunek", "Przeciwny kierunek", size = 42.dp) { s.nav.zamien(Ekran.Rozklad(e.id, odwr.first, odwr.second)) }
@@ -123,8 +144,8 @@ fun RozkladPrzystanku(s: Stan, m: Miasto, e: Ekran.Rozklad) {
     val godziny = @Composable { obok: Boolean -> Column {
             w.noRun?.let { q -> Column(Modifier.fillMaxWidth().padding(bottom = 12.dp).background(k.panel).dotyk(enabled = q.next != null) { q.next?.let { n -> w.span?.let { sp -> wk = sp.mondays.indexOfFirst { it == n.monday }.coerceAtLeast(0) } } }.padding(14.dp), Arrangement.spacedBy(3.dp)) { T(q.text, w = FontWeight.Medium); q.next?.let { T("Najbliższy kurs w dniu ${it.dmy}", color = k.muted) } } }
             if (w.columns.isNotEmpty()) { val nag = w.columns.map { Triple(it.title, it.dates, it.col.special) }
-                if (obok) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) { w.columns.forEachIndexed { i, c -> Column(Modifier.weight(1f)) { Zakladki(listOf(nag[i]), 0) {}; Godziny(c) } } }
-                else { Zakladki(nag, t) { tab = it }; Godziny(w.columns[t]) } }
+                if (obok) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) { w.columns.forEachIndexed { i, c -> Column(Modifier.weight(1f)) { Zakladki(listOf(nag[i]), 0) {}; Godziny(c, kurs, wybor) } } }
+                else { Zakladki(nag, t) { zak.launch { dni.animateScrollToPage(it) } }; HorizontalPager(dni, Modifier.fillMaxWidth().animateContentSize(tween(160)), verticalAlignment = Alignment.Top) { i -> Column(Modifier.fillMaxWidth()) { w.columns.getOrNull(i)?.let { Godziny(it, kurs, wybor) } } } } }
             val pokaz = if (obok) w.columns else listOfNotNull(w.columns.getOrNull(t)); val lit = pokaz.flatMap { c -> c.rows.flatMap { h -> h.cells.map { it.letter } } }.toHashSet(); val tla = pokaz.flatMap { c -> c.rows.flatMap { h -> h.cells.map { it.tw } } }.toHashSet()
             Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(5.dp)) {
                 w.notes.filter { it.key in lit }.forEach { n -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { T(n.key, Modifier.width(16.dp), 14.sp, FontWeight.Medium, k.alert); T(n.text, size = 14.sp) } }
@@ -133,8 +154,9 @@ fun RozkladPrzystanku(s: Stan, m: Miasto, e: Ekran.Rozklad) {
     } }
     val trasa = @Composable { Column {
             if (w.fan != null && w.fan!!.size > 1) { T("Trasa od", Modifier.padding(top = 18.dp, bottom = 6.dp), 14.sp, color = k.muted); Lista(w.fan!!.map { it.name }, w.fanSel?.name ?: "") { fan = it } }
-            Podtytul("Trasa", Modifier.padding(top = 22.dp, bottom = 8.dp))
-            w.route.forEachIndexed { i, x -> WierszTrasy(x.name, x.pole, x.rail, lc, i == 0, i == w.route.size - 1, x.end, x.variant, x.onRequest, i % 2 == 0, x.mins, x.current, x.enabled && !x.current) { s.nav.zamien(Ekran.Rozklad(e.id, w.di, x.si)) } }
+            val x = kurs?.let { q -> w.line.dirs.getOrNull(w.di)?.takeIf { q.pi in it.prof.indices } }; Row(Modifier.padding(top = 14.dp, bottom = 2.dp).heightIn(min = 42.dp), verticalAlignment = Alignment.CenterVertically) { Podtytul(if (x == null) "Trasa" else "Trasa kursu", Modifier.weight(1f)); if (x != null) Przycisk("zamknij", "Pokaż czas przejazdu", size = 42.dp, ic = 16.dp) { kurs = null } }
+            if (x != null) { val q = kurs!!; val p = x.pats[x.prof[q.pi].pat]; val o = x.prof[q.pi].off; p.forEachIndexed { j, si -> val st = m.ix.stops[m.tt.stopOf(x, q.pi, j)] ?: m.tt.stop(x, si); Box(if (si == w.si) Modifier.bringIntoViewRequester(tuJest) else Modifier) { WierszTrasy(st.name, st.pole, st.rail, lc, j == 0, j == p.size - 1, j == 0 || j == p.size - 1, false, x.stops[si].onRequest, j % 2 == 0, BoardTime.clock((q.t0 + o[j]).toDouble()), si == w.si, j < p.size - 1 && si != w.si) { s.nav.zamien(Ekran.Rozklad(e.id, w.di, si)) } } } }
+            else w.route.forEachIndexed { i, x -> WierszTrasy(x.name, x.pole, x.rail, lc, i == 0, i == w.route.size - 1, x.end, x.variant, x.onRequest, i % 2 == 0, x.mins, x.current, x.enabled && !x.current) { s.nav.zamien(Ekran.Rozklad(e.id, w.di, x.si)) } }
     } }
     val odstep = Modifier.padding(horizontal = 16.dp)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -142,19 +164,19 @@ fun RozkladPrzystanku(s: Stan, m: Miasto, e: Ekran.Rozklad) {
         val szer = maxWidth; if (szer >= SZEROKO) { Column(odstep) { NaglowekLinii(m, r, w.stop.name, w.head); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true, Modifier.pelnaSzerokosc())
             Row(Modifier.weight(1f).padding(top = 8.dp), Arrangement.spacedBy(20.dp)) { Column(Modifier.width(minOf(szer * .34f, 360.dp)).fillMaxHeight().verticalScroll(rememberScrollState())) { trasa(); Spacer(Modifier.height(20.dp)) }
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { przyciski(); godziny(w.columns.size > 1 && szer * .66f / w.columns.size > 150.dp); Zrodlo(listOf(w.line.op)); Spacer(Modifier.height(20.dp)) } } } }
-        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(odstep)) { NaglowekLinii(m, r, w.stop.name, w.head); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true, Modifier.pelnaSzerokosc()); przyciski(); godziny(szer >= 620.dp && w.columns.size > 1); trasa(); Zrodlo(listOf(w.line.op)); Spacer(Modifier.height(28.dp)) } }
+        else Column(Modifier.fillMaxSize().verticalScroll(przew).then(odstep)) { NaglowekLinii(m, r, w.stop.name, w.head); PasekUtrudnien(s, m, Alerts.forLine(r, s.alerty), true, Modifier.pelnaSzerokosc()); przyciski(); godziny(szer >= 620.dp && w.columns.size > 1); trasa(); Zrodlo(listOf(w.line.op)); Spacer(Modifier.height(28.dp)) } }
 }
 
 /** ten sam przystanek w przeciwnym kierunku: numer kierunku i wiersza */
 fun Miasto.wPrzeciwna(l: Line, di: Int, si: Int): Pair<Int, Int>? { if (l.dirs.size < 2) return null; val n = tt.name(l.dirs[di], si); val d2 = (di + 1) % l.dirs.size; val d = l.dirs[d2]; val i = d.pats[0].firstOrNull { tt.name(d, it) == n && it != d.pats[0].last() } ?: d.stops.indices.firstOrNull { tt.name(d, it) == n } ?: return d2 to d.pats[0][0]; return d2 to i }
 
 @Composable
-fun Godziny(c: DayColumn) { val k = Zi.k
+fun Godziny(c: DayColumn, kurs: TripMark? = null, wybierz: ((Cell) -> Unit)? = null) { val k = Zi.k
     c.col.note?.let { T(it, Modifier.fillMaxWidth().padding(top = 8.dp).ramka(k.line).padding(10.dp, 8.dp), 13.5.sp) }; c.xnote?.let { T(it, Modifier.fillMaxWidth().padding(top = 8.dp), 13.5.sp) }
     if (c.empty != null) { T(c.empty!!, Modifier.padding(vertical = 18.dp), color = k.muted); return }
     val rows = c.rows.filter { it.cells.isNotEmpty() || it.gap || it.about != null }
-    rows.forEachIndexed { i, h -> Row(Modifier.fillMaxWidth().background(if (i % 2 == 1) k.stripe else k.bg).padding(start = 6.dp, end = 4.dp, top = 5.dp, bottom = 5.dp)) {
-        T((h.h % 24).toString(), Modifier.width(32.dp), 15.5.sp, FontWeight.Bold, align = TextAlign.Center); Spacer(Modifier.width(8.dp))
-        if (h.about != null) T(h.about!!, size = 15.sp) else FlowRow(Modifier.weight(1f)) { h.cells.forEach { x -> val mm = "%02d".format(x.min); Box(Modifier.widthIn(min = 27.dp).background(if (x.next) k.now else if (x.tw == 1) k.tw1 else if (x.tw == 2) k.tw2 else Color.Transparent).padding(start = 3.dp, end = 3.dp).semantics { contentDescription = "${h.h % 24}:$mm${if (x.letter.isNotEmpty()) " " + x.letter else ""}" }) {
-            T(buildAnnotatedString { append(mm); if (x.letter.isNotEmpty()) withStyle(SpanStyle(k.alert, .72.em, FontWeight.Medium, baselineShift = BaselineShift(.1f))) { append(x.letter) } }, size = 15.5.sp, w = if (x.next) FontWeight.Medium else FontWeight.Normal, max = 1) } } } } }
+    rows.forEachIndexed { i, h -> Row(Modifier.fillMaxWidth().background(if (i % 2 == 1) k.stripe else k.bg).padding(start = 6.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)) {
+        T((h.h % 24).toString(), Modifier.width(32.dp).padding(vertical = 2.dp), 15.5.sp, FontWeight.Bold, align = TextAlign.Center); Spacer(Modifier.width(8.dp))
+        if (h.about != null) T(h.about!!, size = 15.sp) else FlowRow(Modifier.weight(1f)) { h.cells.forEach { x -> val mm = "%02d".format(x.min); val on = kurs != null && kurs.pi == x.dep.pi && kurs.t0 == x.dep.t0; Box(Modifier.widthIn(min = 28.dp).background(if (on) k.fg else if (x.next) k.now else if (x.tw == 1) k.tw1 else if (x.tw == 2) k.tw2 else Color.Transparent).then(if (wybierz != null) Modifier.dotyk { wybierz(x) } else Modifier).padding(3.dp, 2.dp).semantics { selected = on; contentDescription = "${h.h % 24}:$mm${if (x.letter.isNotEmpty()) " " + x.letter else ""}" }) {
+            T(buildAnnotatedString { append(mm); if (x.letter.isNotEmpty()) withStyle(SpanStyle(if (on) k.bg else k.alert, .72.em, FontWeight.Medium, baselineShift = BaselineShift(.1f))) { append(x.letter) } }, size = 15.5.sp, w = if (x.next || on) FontWeight.Medium else FontWeight.Normal, color = if (on) k.bg else k.fg, max = 1) } } } } }
 }

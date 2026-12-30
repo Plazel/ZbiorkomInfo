@@ -56,6 +56,9 @@ class Views(val tt: Timetable) {
     private val letters = "abcdefghijklmnoprstuwxyz"
 
     private val DAYNAMES = mapOf('w' to "Dni robocze", 'f' to "Dni robocze wolne od szkoły", 'p' to "Piątki", 's' to "Soboty", 'h' to "Niedziele i święta")
+    /** rodzaje dni wybranego tygodnia, w które linia jeździ */
+    fun dni(l: Line, week: Int): List<Column> { val c = cal.columns(l.dirs, week); return c.filter { x -> l.dirs.any { it.planOn(x.first).size > 0 } } }
+    fun nazwaDnia(c: Column) = dayTitle(c, false, false)
     private fun dayTitle(c: Column, shared: Boolean, noHol: Boolean) = when {
         c.special -> if (c.dates.size > 1) dmList(c.dates) else dayNameDm(c.first)
         c.t == 's' && shared -> if (noHol) "Soboty i niedziele" else "Soboty, niedziele i święta"

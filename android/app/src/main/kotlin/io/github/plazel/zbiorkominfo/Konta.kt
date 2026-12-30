@@ -167,18 +167,12 @@ private fun NoweHaslo(q: Konta) = Okno({}, false) { val k = Zi.k; val z = rememb
         if (gen) Przycisk("kopiuj", "Kopiuj hasło", size = 40.dp, ic = 18.dp) { c.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", a).apply { description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) } }); bl = null }
         PrzyciskT("Wygeneruj hasło", glowny = false, enabled = !trwa) { a = zas.nowe(); b = a; gen = true; bl = null }; PrzyciskT("Zapisz", enabled = !trwa, onClick = idz) } }
 
-/** Przycisk konta w nagłówku szuflady (na wysokości logo, z prawej): logowanie albo rozwinięcie konta. */
+/** Konto w ustawieniach: kto jest zalogowany, wybór roli, wylogowanie. */
 @Composable
-fun PrzyciskKonta(s: Stan, otwarte: Boolean, przelacz: () -> Unit) { val q = s.konta; val o = q.konto; val k = Zi.k
-    Box { Przycisk(if (o == null) "konto" else "konto1", if (o == null) "Zaloguj się" else "Konto: ${o.nazwa}", on = otwarte) { if (o == null) { s.szuflada.zamknij(); q.okno = true } else przelacz() }; if (q.nowe > 0 && s.szuflada.pasek) Spacer(Modifier.align(Alignment.TopEnd).padding(7.dp).size(8.dp).background(k.accent)) } }
-
-/** Konto pod nagłówkiem szuflady: kto jest zalogowany, wybór roli, wylogowanie. */
-@Composable
-fun KontoSzuflady(s: Stan) { val q = s.konta; val o = q.konto ?: return; val k = Zi.k
-    @Composable fun poz(ik: String, t: String, kropka: Boolean = false, f: () -> Unit) = Row(Modifier.fillMaxWidth().dotyk(onClick = f).padding(16.dp, 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Ikona(ik, 20.dp); T(t, Modifier.weight(1f)); if (kropka) Spacer(Modifier.size(8.dp).background(k.accent)) }
-    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).background(k.panel).padding(vertical = 6.dp)) { Column(Modifier.padding(16.dp, 8.dp)) { T(o.nazwa, size = 15.5.sp, w = FontWeight.Medium, max = 2); if (o.role.size < 2) T(q.rola.nazwa, size = 13.sp, color = k.muted, max = 1) }
-        if (o.role.size > 1) o.role.forEach { r -> Row(Modifier.fillMaxWidth().dotyk { q.zmienRole(r) }.padding(16.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { T(r.nazwa, Modifier.weight(1f), w = if (r == q.rola) FontWeight.Medium else FontWeight.Normal, color = if (r == q.rola) k.fg else k.muted); if (r == q.rola) Ikona("zaznacz", 16.dp) } }
-        if (s.szuflada.pasek && q.wiadomosci.isNotEmpty()) poz("wiadomosci", "Wiadomości", q.nowe > 0) { s.szuflada.zamknij(); s.nav.okno = Ekran.Wiadomosci }; poz("wyloguj", "Wyloguj") { q.wyloguj() } } }
+fun KontoUstawienia(s: Stan) { val q = s.konta; val o = q.konto; val k = Zi.k
+    if (o == null) { T("Ulubione rozkłady i przystanki oraz ustawienia są po zalogowaniu wspólne z ZbiorkomInfo w przeglądarce."); PrzyciskT("Zaloguj się", Modifier.padding(top = 18.dp).fillMaxWidth()) { q.okno = true }; return }
+    Dana("Nazwa", o.nazwa); Kreska(); if (o.role.size < 2) { Dana("Rola", q.rola.nazwa); Kreska() } else { T("Rola", Modifier.padding(top = 20.dp, bottom = 8.dp), 15.5.sp, FontWeight.Medium); Column(Modifier.ramka(k.line).padding(1.dp)) { o.role.forEach { r -> WierszWyboru(r.nazwa, r == q.rola) { q.zmienRole(r) } } } }
+    PrzyciskT("Wyloguj się", Modifier.padding(top = 22.dp).fillMaxWidth(), glowny = false) { q.wyloguj() } }
 
 @Composable
 fun Wiadomosci(s: Stan) { val q = s.konta; val k = Zi.k

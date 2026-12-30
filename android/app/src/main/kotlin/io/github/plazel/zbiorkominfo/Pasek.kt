@@ -1,0 +1,93 @@
+package io.github.plazel.zbiorkominfo
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import kotlinx.coroutines.launch
+
+/** Układ sekcji wybrany przez użytkownika: na dolnym pasku (najwyżej [MAX]), w oknie „Więcej” i ukryte – w kolejności. */
+class UkladPaska(val pasek: List<Sekcja>, val wiecej: List<Sekcja>, val ukryte: List<Sekcja>) {
+    val grupy get() = listOf(pasek, wiecej, ukryte)
+    fun zapis() = grupy.joinToString("|") { g -> g.joinToString(",") { it.name } }
+    fun tylko(f: (Sekcja) -> Boolean) = UkladPaska(pasek.filter(f), wiecej.filter(f), ukryte.filter(f))
+    /** zmiana widocznego układu; sekcje teraz niedostępne (wyłączone, bez konta) zostają w swoich grupach */
+    fun zmieniony(n: UkladPaska): UkladPaska { val w = n.grupy.flatten().toSet(); val r = grupy.map { g -> g.filter { it !in w } }; return UkladPaska(n.pasek + r[0], n.wiecej + r[1], n.ukryte + r[2]).wGranicach() }
+    /** nadmiar z paska przechodzi na początek okna „Więcej” */
+    fun wGranicach() = if (pasek.size <= MAX) this else UkladPaska(pasek.take(MAX), pasek.drop(MAX) + wiecej, ukryte)
+    companion object { const val MAX = 5
+        val DOMYSLNY = UkladPaska(Sekcja.entries.filter { it.pasek }, Sekcja.entries.filter { !it.pasek }, emptyList())
+        /** zapisany układ; sekcje, których w nim nie ma (nowe w tej wersji), na końcu okna „Więcej” */
+        fun z(t: String): UkladPaska { if (t.isEmpty()) return DOMYSLNY; val byly = HashSet<Sekcja>(); val g = t.split('|').map { x -> x.split(',').mapNotNull { n -> Sekcja.entries.firstOrNull { it.name == n && byly.add(it) } } }; return UkladPaska(g.getOrElse(0) { emptyList() }, g.getOrElse(1) { emptyList() } + Sekcja.entries.filter { it !in byly }.filter { x -> g.getOrElse(2) { emptyList() }.none { it == x } }, g.getOrElse(2) { emptyList() }).wGranicach() } } }
+
+/** Jeden przycisk paska: ikona i podpis; taki sam na dolnym pasku, na pasku z boku i w oknie „Więcej”. */
+@Composable
+fun PozycjaPaska(ikona: String, tytul: String, on: Boolean, m: Modifier, bok: Boolean = false, kropka: Boolean = false, wiersze: Int = 1, f: (() -> Unit)?) { val k = Zi.k
+    Column(m.background(if (on) k.railOn else Color.Transparent).drawBehind { if (on) { val g = 3.dp.toPx(); if (bok) drawRect(k.accent, Offset.Zero, Size(g, size.height)) else drawRect(k.accent, Offset(size.width * .2f, 0f), Size(size.width * .6f, g)) } }.then(if (f != null) Modifier.dotyk(tlo = Color.White.copy(alpha = .12f)) { f() }.semantics { selected = on } else Modifier).padding(1.dp, if (bok) 12.dp else if (wiersze > 1) 3.dp else 8.dp), Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        Box { Ikona(ikona, 21.dp, if (on) Color.White else k.railFg, bg = k.rail); if (kropka) Spacer(Modifier.align(Alignment.TopEnd).offset(4.dp, (-2).dp).size(6.dp).background(k.accent)) }; T(tytul, size = 11.2.sp, w = FontWeight.Medium, color = if (on) Color.White else k.railFg, max = if (bok) 2 else wiersze, soft = bok || wiersze > 1, align = TextAlign.Center, lh = 1.2f) } }
+
+/** Sekcje na dole ekranu, a na szerokim ekranie z lewej. */
+@Composable
+fun PasekSekcji(s: Stan, bok: Boolean) { val k = Zi.k; val nav = s.nav; val u = s.uklad.tylko(s::jest); val ust = { nav.ustawienia() }; val nowa = s.aktualizator.nowa != null
+    if (bok) Column(Modifier.fillMaxHeight().background(k.rail).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)).width(92.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { (u.pasek + u.wiecej).forEach { x -> PozycjaPaska(x.ikona, x.tytul, nav.sekcja == x && nav.okno == null, Modifier.fillMaxWidth(), true) { nav.wybierz(x) } }
+            if (s.konta.wiadomosci.isNotEmpty()) PozycjaPaska("wiadomosci", "Wiadomości", nav.okno == Ekran.Wiadomosci, Modifier.fillMaxWidth(), true, s.konta.nowe > 0) { nav.okno = Ekran.Wiadomosci } }
+        PozycjaPaska("ustawienia", "Ustawienia", nav.okno is Ekran.Ustawienia, Modifier.fillMaxWidth(), true, nowa, f = ust) }
+    else { val p = u.pasek; val dr = LocalHapticFeedback.current; var szer by remember { mutableIntStateOf(1) }; var na by remember { mutableStateOf<Int?>(null) }; val gest = remember { floatArrayOf(0f, 0f) }
+        // przeciągnięcie palcem po pasku przełącza kolejne sekcje: pierwsza po 24 dp, każda następna po szerokości jednego przycisku; sekcja otwiera się od razu, w trakcie ruchu
+        val prog = with(LocalDensity.current) { 24.dp.toPx() }; val pc by rememberUpdatedState(p); val przesun = rememberDraggableState { d -> if (pc.isEmpty()) return@rememberDraggableState; gest[0] += d; val n = if (Math.abs(gest[0]) < prog) 0 else ((Math.abs(gest[0]) - prog) / (szer / (pc.size + 1f))).toInt() + 1; val x = (gest[1].toInt() + if (gest[0] > 0) n else -n).coerceIn(0, pc.size - 1)
+            if (n > 0 || na != null) { if (x != (na ?: gest[1].toInt())) { dr.performHapticFeedback(HapticFeedbackType.SegmentTick); if (pc[x] != nav.sekcja || nav.okno != null) nav.wybierz(pc[x]) }; na = x } }
+        Row(Modifier.fillMaxWidth().background(k.rail).windowInsetsPadding(WindowInsets.navigationBars).height(58.dp).onSizeChanged { szer = it.width; s.szerPrzycisku = it.width / (p.size + 1) }.draggable(przesun, Orientation.Horizontal, onDragStarted = { gest[0] = 0f; na = null; gest[1] = pc.indexOf(nav.sekcja).let { if (it < 0 || nav.okno != null) pc.size else it }.toFloat() }, onDragStopped = { na = null })) {
+            p.forEach { x -> PozycjaPaska(x.ikona, x.tytul, nav.sekcja == x && nav.okno == null, Modifier.weight(1f).fillMaxHeight()) { nav.wybierz(x) } }
+            PozycjaPaska("wiecej", "Więcej", s.wiecej || nav.sekcja !in p && nav.okno == null || nav.okno == Ekran.Wiadomosci, Modifier.weight(1f).fillMaxHeight(), kropka = s.konta.nowe > 0 || nowa) { s.wiecej = true } } } }
+
+private sealed interface Element { val klucz: String; class Grupa(val nr: Int, val t: String) : Element { override val klucz get() = "g$nr" }; class Pozycja(val x: Sekcja) : Element { override val klucz get() = x.name } }
+
+/** Dolny pasek po swojemu: sekcje przeciągane uchwytem między paskiem, oknem „Więcej” i ukrytymi. Na szerokim ekranie pasek jest z boku i mieści wszystko, więc grupy są dwie. */
+@Composable
+fun UstawieniaPaska(s: Stan, bok: Boolean, naglowek: @Composable () -> Unit) { val k = Zi.k; val z = rememberCoroutineScope(); val st = rememberLazyListState(); val dr = LocalHapticFeedback.current; val u = s.uklad.tylko(s::jest); val granica = remember { u.pasek.size }
+    fun lista(u: UkladPaska): List<Element> { val g = if (bok) listOf("Na pasku" to u.pasek + u.wiecej, "Ukryte" to u.ukryte) else listOf("Na pasku" to u.pasek, "W oknie „Więcej”" to u.wiecej, "Ukryte" to u.ukryte); return g.flatMapIndexed { i, (t, l) -> listOf(Element.Grupa(i, t)) + l.map { Element.Pozycja(it) } } }
+    fun uklad(l: List<Element>): UkladPaska { val g = Array(3) { ArrayList<Sekcja>() }; var i = 0; l.forEach { if (it is Element.Grupa) i = it.nr else g[i].add((it as Element.Pozycja).x) }; return if (bok) UkladPaska(g[0].take(granica), g[0].drop(granica), g[1]) else UkladPaska(g[0], g[1], g[2]) }
+    var l by remember(s.uklad.zapis()) { mutableStateOf(lista(u)) }; var niesie by remember { mutableStateOf<String?>(null) }; val dy = remember { Animatable(0f) }; val palec = remember { floatArrayOf(0f) }
+    /** pusty pasek nie ma sensu: ostatnia sekcja na nim zostaje */
+    fun zapisz(n: List<Element>) { val q = uklad(n); if (q.pasek.isEmpty()) l = lista(u) else { val w = s.uklad.zmieniony(q); s.ustawUklad(w); l = lista(w.tylko(s::jest)) } }
+    fun zamien(a: Int, b: Int): List<Element> = l.toMutableList().apply { add(b, removeAt(a)) }
+    fun przesun(kl: String, d: Float) { palec[0] += d; z.launch { dy.snapTo(palec[0]) }; val w = st.layoutInfo.visibleItemsInfo; val ja = w.firstOrNull { it.key == kl } ?: return; val a = l.indexOfFirst { it.klucz == kl }; val p0 = ja.index - a; val sr = ja.offset + ja.size / 2f + palec[0]
+        if (w.any { v -> l.getOrNull(v.index - p0)?.klucz?.let { it != v.key } == true }) return   // lista jeszcze się układa po poprzedniej zamianie
+        val cel = w.firstOrNull { v -> v.key != kl && v.index - p0 in 1 until l.size && (if (v.index > ja.index) sr > v.offset + v.size / 2f else sr < v.offset + v.size / 2f) && Math.abs(v.index - ja.index) == 1 } ?: return
+        l = zamien(a, cel.index - p0); palec[0] += if (cel.index > ja.index) -cel.size.toFloat() else cel.size.toFloat(); z.launch { dy.snapTo(palec[0]) }; dr.performHapticFeedback(HapticFeedbackType.SegmentTick) }
+    LazyColumn(Modifier.fillMaxSize().semantics { contentDescription = "Układ paska" }, st, PaddingValues(bottom = 28.dp)) { item("naglowek") { Column { naglowek(); if (!bok) Row(Modifier.padding(16.dp, 4.dp, 16.dp, 6.dp).fillMaxWidth().height(58.dp).background(k.rail)) { val p = uklad(l).pasek.take(UkladPaska.MAX); p.forEachIndexed { i, x -> PozycjaPaska(x.ikona, x.tytul, i == 0, Modifier.weight(1f).fillMaxHeight(), f = null) }; PozycjaPaska("wiecej", "Więcej", false, Modifier.weight(1f).fillMaxHeight(), f = null) } } }
+        items(l, { it.klucz }) { e -> val ten = niesie == e.klucz
+            if (e is Element.Grupa) Column((if (niesie != null) Modifier.animateItem() else Modifier).widthIn(max = 640.dp).padding(horizontal = 16.dp).fillMaxWidth().height(44.dp), Arrangement.Bottom) { T(e.t, Modifier.semantics { heading() }.padding(bottom = 7.dp), 15.5.sp, FontWeight.Medium); Kreska() }
+            else { val x = (e as Element.Pozycja).x; val i = l.indexOf(e); Row((if (ten) Modifier.zIndex(1f).graphicsLayer { translationY = dy.value } else Modifier.animateItem()).widthIn(max = 640.dp).padding(horizontal = 16.dp).fillMaxWidth().height(50.dp).background(if (ten) k.panel else k.bg).semantics(true) { customActions = listOfNotNull(if (i > 1) CustomAccessibilityAction("Przenieś wyżej") { zapisz(zamien(i, i - 1)); true } else null, if (i < l.size - 1) CustomAccessibilityAction("Przenieś niżej") { zapisz(zamien(i, i + 1)); true } else null) }.padding(start = 6.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                Ikona(x.ikona, 22.dp, bg = if (ten) k.panel else k.bg); T(x.tytul, Modifier.weight(1f), 16.sp, max = 1)
+                Box(Modifier.size(50.dp).pointerInput(x, bok) { detectDragGestures({ palec[0] = 0f; niesie = x.name; z.launch { dy.snapTo(0f) }; dr.performHapticFeedback(HapticFeedbackType.LongPress) }, { z.launch { dy.animateTo(0f, tween(120)); niesie = null; zapisz(l) } }, { z.launch { dy.snapTo(0f); niesie = null; zapisz(l) } }) { ch, d -> ch.consume(); przesun(x.name, d.y) } }.semantics { contentDescription = "Przenieś: ${x.tytul}" }, Alignment.Center) { Ikona("uchwyt", 20.dp, k.muted) } } } }
+        if (s.uklad.zapis() != UkladPaska.DOMYSLNY.zapis()) item("domyslny") { PrzyciskT("Przywróć domyślny układ", Modifier.padding(16.dp, 24.dp, 16.dp, 0.dp).widthIn(max = 640.dp).fillMaxWidth(), glowny = false) { s.ustawUklad(UkladPaska.DOMYSLNY) } } } }

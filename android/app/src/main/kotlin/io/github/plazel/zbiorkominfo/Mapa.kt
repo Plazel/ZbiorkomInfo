@@ -76,7 +76,8 @@ import org.maplibre.geojson.Point
 import kotlin.math.pow
 
 /** Widok mapy zapamiętany między przejściami: zaznaczone linie, przystanek, położenie widoku. */
-class StanMapy { var linie by mutableStateOf<List<String>>(emptyList()); var przystanek by mutableStateOf<StopSel?>(null); var kamera: CameraPosition? = null; var miasto: String? = null
+class StanMapy { private var l by mutableStateOf<List<String>>(emptyList()); /** zaznaczone linie; inny wybór = znów trasa podstawowa w obu kierunkach */ var linie: List<String> get() = l; set(v) { if (v != l) { l = v; wariant = MapChoice.MAIN; kierunek = null } }
+    /** trasa jednej zaznaczonej linii: wariant i kierunek (null – oba) */ var wariant by mutableIntStateOf(MapChoice.MAIN); var kierunek by mutableStateOf<Int?>(null); var przystanek by mutableStateOf<StopSel?>(null); var kamera: CameraPosition? = null; var miasto: String? = null
     /** prośba o pokazanie: linie albo przystanek w całości na ekranie */
     var pokaz by mutableIntStateOf(0); var doPrzystanku by mutableStateOf<StopSel?>(null); /** miejsce do pokazania z bliska */ var miejsce: LatLng? = null; var caly by mutableStateOf(false) }
 val Stan.mapa: StanMapy get() = MAPY.getOrPut(this) { StanMapy() }
@@ -101,8 +102,9 @@ private val PUSTE: FeatureCollection = FeatureCollection.fromFeatures(emptyList<
 class Obrazki(private val c: android.content.Context, private val d: Float) {
     private val waski = ResourcesCompat.getFont(c, R.font.roboto_condensed_600)
     private val PR = HashMap<String, Bitmap>()
+    companion object { /** promień rogu symbolu przystanku względem boku: lekkie zaokrąglenie, symbol zostaje kwadratem */ const val ROG = .16f }
     fun przystanek(k: String, bok: Float = 21f): Bitmap = PR.getOrPut("$k$bok") { rysuj(k, bok) }
-    private fun rysuj(k: String, bok: Float): Bitmap { val s = (bok * d).toInt(); val b = ImageBitmap(s, s); CanvasDrawScope().draw(Density(d), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(b), androidx.compose.ui.geometry.Size(s.toFloat(), s.toFloat())) { drawRect(Color.White); val o = 1.2f * d; val kol = KOL[k]?.let { Color(it) } ?: Color(0xFF8A929B); drawRect(kol, Offset(o, o), androidx.compose.ui.geometry.Size(s - 2 * o, s - 2 * o)); IKONA[k]?.let { ik -> with(Rysunek.of(c, ik)) { rysuj(Color.White, kol, 3 * d, 3 * d, s - 6 * d, 1.25f) } } }; return b.asAndroidBitmap() }
+    private fun rysuj(k: String, bok: Float): Bitmap { val s = (bok * d).toInt(); val b = ImageBitmap(s, s); CanvasDrawScope().draw(Density(d), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(b), androidx.compose.ui.geometry.Size(s.toFloat(), s.toFloat())) { val rog = ROG * s; drawRoundRect(Color.White, cornerRadius = androidx.compose.ui.geometry.CornerRadius(rog)); val o = 1.2f * d; val kol = KOL[k]?.let { Color(it) } ?: Color(0xFF8A929B); drawRoundRect(kol, Offset(o, o), androidx.compose.ui.geometry.Size(s - 2 * o, s - 2 * o), androidx.compose.ui.geometry.CornerRadius(rog - o * .6f)); IKONA[k]?.let { ik -> with(Rysunek.of(c, ik)) { rysuj(Color.White, kol, 3 * d, 3 * d, s - 6 * d, 1.25f) } } }; return b.asAndroidBitmap() }
     /** pojazd: koło w kolorze linii z jej numerem; dłuższy numer – mniejszymi i węższymi cyframi */
     fun pojazd(n: String, kolor: Int, tekst: Int): Bitmap { val h = 25 * d; val b = Bitmap.createBitmap(h.toInt() + 2, h.toInt() + 2, Bitmap.Config.ARGB_8888); val q = Canvas(b); val p = Paint(Paint.ANTI_ALIAS_FLAG); val x = h / 2 + 1; p.color = 0xFFFFFFFF.toInt(); q.drawCircle(x, x, h / 2, p); p.color = kolor; q.drawCircle(x, x, h / 2 - 1.6f * d, p)
         p.color = tekst; p.typeface = waski; p.textAlign = Paint.Align.CENTER; p.textSize = (if (n.length <= 2) 14f else if (n.length == 3) 12.5f else 11f) * d; val miejsce = h - (if (n.length <= 3) 4.6f else 5.4f) * d; val tw = p.measureText(n); if (tw > miejsce) { p.textScaleX = maxOf(.8f, miejsce / tw); val t2 = tw * p.textScaleX; if (t2 > miejsce) p.textSize *= miejsce / t2 }
@@ -202,10 +204,13 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { if (s.bra
             Przycisk("namierz", "Moje położenie", on = false) { zgoda() } }
         ZrodlaMapy(panelH, if (s.pojazdy && !m.live.vehiclesLive || kurs?.veh?.est == true) "Położenia pojazdów są szacowane na podstawie rozkładu jazdy." else if (s.pojazdy) "Położenia pojazdów: ${zrodloPojazdow(m.kod)}" else null)
       }
-      CompositionLocalProvider(LocalBok provides bok) { Box(if (bok) Modifier.width(szer).fillMaxHeight().background(k.bg).padding(top = gora) else Modifier.fillMaxSize()) { when { kurs != null -> PanelKursu(s, m, kurs, h) { panelH = it }; sm.przystanek != null -> PanelPrzystanku(s, m, sm.przystanek!!, h) { panelH = it }; else -> PanelLinii(s, m, h) { panelH = it } } } }
+      CompositionLocalProvider(LocalBok provides bok) { Box(if (bok) Modifier.width(szer).fillMaxHeight().background(k.bg).padding(top = gora) else Modifier.fillMaxSize()) { when { kurs != null -> PanelKursu(s, m, kurs, h) { panelH = it }; sm.przystanek != null -> PanelPrzystanku(s, m, sm.przystanek!!, h) { panelH = it }; else -> PanelLinii(s, m, h, ge) { panelH = it } } } }
     } }
 
 private fun zrodloPojazdow(c: String) = when (c) { in TRI_CITIES -> "ZTM Gdańsk (ckan.multimediagdansk.pl), zbiorkom.live"; in Feeds.ZB -> "zbiorkom.live"; else -> "otwarte dane przewoźnika" }
+
+/** kierunki i warianty linii do wyboru na mapie */
+fun wyborTrasy(s: Stan, m: Miasto, ge: MapData?, id: String): MapChoice? = ge?.lines?.get(id)?.let { MapChoice(it, { x -> m.ix.stops[x]?.name ?: "?" }, s.bezZajezdni, s.nerdy) }
 
 /** środek miasta: mediana położeń przystanków miejskich */
 fun Miasto.liczZasieg(): List<LatLng> { val a = if (kod == "all") setOf("gda", "sop", "gdy") else setOf(kod); val l = ix.stops.values.filter { it.area in a && it.lat != 0.0 }; if (l.isEmpty()) return emptyList(); val la = l.map { it.lat }.sorted(); val lo = l.map { it.lon }.sorted(); 
@@ -228,10 +233,11 @@ internal fun przecina(o: DoubleArray, x1: Double, y1: Double, x2: Double, y2: Do
 private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?, dol: Int) { val sm = s.mapa; val dark = Zi.k.dark
     // linie zaznaczone albo przejeżdżające przez dotknięty przystanek
     val linie = remember(sm.linie, sm.przystanek, m, kurs, ge) { if (kurs != null) emptyList() else if (sm.linie.isNotEmpty()) sm.linie.mapNotNull { m.ix.byId[it] } else sm.przystanek?.let { p -> val ids = m.slupki(p); m.bo.routesAt(p.name).filter { r -> ge?.lines?.get(r.id)?.stopIds?.any { it in ids } == true } }.orEmpty() }
-    LaunchedEffect(z, ge, linie, sm.pokaz) { val g = ge ?: return@LaunchedEffect; val jedna = linie.singleOrNull()
-        val (a, b) = withContext(Dispatchers.Default) { Bundles.of(linie.mapNotNull { r -> g.lines[r.id]?.let { kolorNaMapie(r, m.pal) to it.shapes } }).map { Feature.fromGeometry(it.shape.line(), props("c" to it.key, "o" to it.off)) } to linie.filter { jedna != null }.flatMap { r -> g.lines[r.id]?.variants.orEmpty().map { Feature.fromGeometry(it.line(), props("c" to kolorNaMapie(r, m.pal))) } } }
-        z.set("linie", a); z.set("blade", if (s.bezWariantow) emptyList() else b) }
-    LaunchedEffect(z, linie, m, kurs, ge) { val (p, l) = withContext(Dispatchers.Default) { if (kurs != null) emptyList<Feature>() to emptyList() else if (linie.isEmpty()) m.przystankiMapy(ge) to emptyList() else { val w = HashMap<String, String>(); linie.forEach { r -> val kol = kolorNaMapie(r, m.pal); (ge?.lines?.get(r.id)?.let { x -> if (linie.size == 1 && !s.bezWariantow) x.stopIds else x.dirs.flatten() }.orEmpty()).forEach { id -> w[id] = if (id in w && w[id] != kol) "#1f2a37" else kol } }
+    val trasa = remember(ge, linie, sm.wariant, sm.kierunek, s.nerdy, s.bezZajezdni) { linie.singleOrNull()?.takeIf { sm.linie.isNotEmpty() }?.let { r -> wyborTrasy(s, m, ge, r.id)?.let { if (it.kierunki.size < 2 && it.poczatki.isEmpty() && it.warianty.isEmpty()) null else it.trasa(sm.wariant, sm.kierunek) } } }
+    LaunchedEffect(z, ge, linie, sm.pokaz, trasa) { val g = ge ?: return@LaunchedEffect; val jedna = linie.singleOrNull()
+        val (a, b) = withContext(Dispatchers.Default) { Bundles.of(linie.mapNotNull { r -> g.lines[r.id]?.let { kolorNaMapie(r, m.pal) to (trasa?.shapes ?: it.shapes) } }).map { Feature.fromGeometry(it.shape.line(), props("c" to it.key, "o" to it.off)) } to linie.filter { jedna != null }.flatMap { r -> (trasa?.pale ?: g.lines[r.id]?.variants).orEmpty().map { Feature.fromGeometry(it.line(), props("c" to kolorNaMapie(r, m.pal))) } } }
+        z.set("linie", a); z.set("blade", if (s.bezWariantow && sm.wariant == MapChoice.MAIN && sm.kierunek == null) emptyList() else b) }
+    LaunchedEffect(z, linie, m, kurs, ge, trasa) { val (p, l) = withContext(Dispatchers.Default) { if (kurs != null) emptyList<Feature>() to emptyList() else if (linie.isEmpty()) m.przystankiMapy(ge) to emptyList() else { val w = HashMap<String, String>(); linie.forEach { r -> val kol = kolorNaMapie(r, m.pal); (ge?.lines?.get(r.id)?.let { x -> if (trasa != null && (sm.wariant != MapChoice.MAIN || sm.kierunek != null)) trasa.stops else if (linie.size == 1 && !s.bezWariantow) x.stopIds else x.dirs.flatten() }.orEmpty()).forEach { id -> w[id] = if (id in w && w[id] != kol) "#1f2a37" else kol } }
             emptyList<Feature>() to w.entries.mapNotNull { (id, kol) -> m.ix.stops[id]?.takeIf { it.lat != 0.0 }?.let { it to kol } }.distinctBy { (x, kol) -> listOf(x.name, x.lat, x.lon, kol) }.map { (x, kol) -> Feature.fromGeometry(point(x.lat, x.lon), props("n" to x.name, "nn" to x.zNumerem, "id" to x.id, "c" to kol)) } } }; z.set("przyst", p); z.set("przystL", l) }
     LaunchedEffect(z, sm.przystanek, kurs) { z.set("wyb", if (kurs != null) emptyList() else sm.przystanek?.let { p -> m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }.map { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.pole)) } }.orEmpty()) }
     // linie zaznaczone na liście: mapa rusza tylko wtedy, gdy żadnej z nich nie widać (jak mapFitIfOut na stronie)
@@ -239,6 +245,10 @@ private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?
     LaunchedEffect(z, ge, sm.linie) { val g = ge ?: return@LaunchedEffect; val nowe = sm.linie - byly.toSet(); byly = sm.linie; if (nowe.isEmpty() || z.pokazano != sm.pokaz && sm.pokaz > 0) return@LaunchedEffect
         val q = nowe.flatMap { g.lines[it]?.shapes.orEmpty() }; val o = z.widok(dol); if (withContext(Dispatchers.Default) { q.any { w -> (1 until w.size).any { i -> przecina(o, w.lon(i - 1), w.lat(i - 1), w.lon(i), w.lat(i)) } } }) return@LaunchedEffect
         z.pokaz(q.flatMap { w -> List(w.size) { LatLng(w.lat(it), w.lon(it)) } }, dol) }
+    // wybrany wariant albo kierunek poza widokiem: mapa pokazuje go w całości
+    var bylaTrasa by remember(z) { mutableStateOf(trasa) }
+    LaunchedEffect(z, trasa) { val t = trasa; val p = bylaTrasa; bylaTrasa = t; if (t == null || p == null || t === p || sm.wariant == MapChoice.MAIN && sm.kierunek == null) return@LaunchedEffect; val o = z.widok(dol)
+        if (t.shapes.none { w -> (1 until w.size).any { i -> przecina(o, w.lon(i - 1), w.lat(i - 1), w.lon(i), w.lat(i)) } }) z.pokaz(t.shapes.flatMap { w -> List(w.size) { LatLng(w.lat(it), w.lon(it)) } }, dol) }
     LaunchedEffect(z, ge, sm.pokaz) { if (sm.pokaz == 0 || z.pokazano == sm.pokaz) return@LaunchedEffect; val p = sm.doPrzystanku; sm.miejsce?.let { q -> z.pokazano = sm.pokaz; sm.miejsce = null; z.pokaz(listOf(q), dol, maxZ = 15.5); return@LaunchedEffect }
         if (p != null) { z.pokazano = sm.pokaz; val l = m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }; z.pokaz(l.map { LatLng(it.lat, it.lon) }, dol, maxZ = 16.0) }
         else if (sm.linie.isNotEmpty()) { val g = ge ?: return@LaunchedEffect; z.pokazano = sm.pokaz; z.pokaz(sm.linie.flatMap { id -> g.lines[id]?.shapes.orEmpty().flatMap { q -> List(q.size) { LatLng(q.lat(it), q.lon(it)) } } }, dol) } }
@@ -283,19 +293,23 @@ private suspend fun MapaZi.pojazdy(l: List<Triple<Vehicle, Route?, Int>>, m: Mia
     else { l.forEachIndexed { i, (v) -> polozenia[v.id] = gdzie[i] }; rysuj() } }
 
 /** Śledzony kurs: przebieg, przystanki i pojazd; mapa jedzie razem z nim, dopóki nikt jej nie przesunie. */
-class StanKursu { var run by mutableStateOf<Run?>(null); var t by mutableStateOf<Live.Track?>(null); var brak by mutableStateOf(false); var sledz by mutableStateOf(true); var veh by mutableStateOf<Vehicle?>(null) }
-private val KURSY = java.util.WeakHashMap<Ekran.Kurs, StanKursu>(); fun Ekran.Kurs.stan() = KURSY.getOrPut(this) { StanKursu().also { it.run = run; it.veh = veh } }
+class StanKursu { /** dzień, od którego północy liczone są minuty kursu */ var dz: Int? = null; var run by mutableStateOf<Run?>(null); var t by mutableStateOf<Live.Track?>(null); var brak by mutableStateOf(false); var sledz by mutableStateOf(true); var veh by mutableStateOf<Vehicle?>(null) }
+private val KURSY = java.util.WeakHashMap<Ekran.Kurs, StanKursu>(); fun Ekran.Kurs.stan() = KURSY.getOrPut(this) { StanKursu().also { it.run = run; it.veh = veh; it.dz = dzien } }
+/** kurs z rozkładu brygad, który teraz nie jedzie (inna godzina albo dzień): sama trasa i godziny, bez pojazdu */
+fun Ekran.Kurs.bezPojazdu(m: Miasto): Boolean { val q = stan(); val r = q.run ?: return false; if (dzien == null || q.t != null) return false; val n = m.clock.nowM() + (m.clock.today() - (q.dz ?: dzien)) * 1440; return n < r.t0 - 3 || n > r.t0 + r.off.last() + 5 }
 
 /** Dane śledzonego kursu: kurs pojazdu, godziny na przystankach, położenie – także zanim wczyta się mapa. */
 @Composable
 private fun DaneKursu(m: Miasto, e: Ekran.Kurs) { val q = e.stan(); val run = q.run
     LaunchedEffect(e) { if (q.run == null && e.veh != null) { val r = withContext(Dispatchers.IO) { runCatching { m.live.runOf(e.veh) }.getOrNull() }; if (r != null) q.run = r else q.brak = true } }
-    CoCzas(5000, e, run) { val v0 = q.veh; if (run == null) { if (v0 != null) withContext(Dispatchers.IO) { runCatching { m.live.vehicles() }.getOrNull() }?.firstOrNull { it.id == v0.id }?.let { q.veh = it }; return@CoCzas }
+    CoCzas(5000, e, run) { val v0 = q.veh; val dzis = m.clock.today(); val dz = q.dz ?: dzis; q.dz = dzis; if (dz != dzis && run != null) { q.run = run.przesun(dz - dzis); return@CoCzas }; if (e.bezPojazdu(m)) return@CoCzas
+        if (run == null) { if (v0 != null) withContext(Dispatchers.IO) { runCatching { m.live.vehicles() }.getOrNull() }?.firstOrNull { it.id == v0.id }?.let { q.veh = it }; return@CoCzas }
         withContext(Dispatchers.IO) { runCatching { m.live.track(run, v0?.id ?: q.t?.veh?.id, if (m.live.vehiclesLive) m.live.vehicles() else null) }.getOrNull() }?.let { q.t = it } } }
 
 @Composable
 private fun SledzKurs(s: Stan, m: Miasto, z: MapaZi, e: Ekran.Kurs, dol: Int) { val q = e.stan(); var pierwszy by remember(e, z) { mutableStateOf(true) }; val run = q.run; val t = q.t; val v = q.veh
-    LaunchedEffect(z, run) { if (run == null) { z.set("kurs", emptyList()); return@LaunchedEffect }; val (l, p) = withContext(Dispatchers.Default) { val c = Course.of(run, m.ix, m.przebiegi(run.r.id)); val kol = kolorNaMapie(run.r, m.pal); listOf(Feature.fromGeometry(LineString.fromLngLats(List(c.lat.size) { Point.fromLngLat(c.lon[it], c.lat[it]) }), props("c" to kol))) to run.ps.indices.mapNotNull { j -> m.ix.stops[m.tt.stopOf(run.d, run.pi, j)]?.let { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.name, "id" to it.id, "c" to kol)) } } }; z.set("kurs", l); z.set("przystL", p) }
+    LaunchedEffect(z, run) { if (run == null) { z.set("kurs", emptyList()); return@LaunchedEffect }; val (l, p) = withContext(Dispatchers.Default) { val c = Course.of(run, m.ix, m.przebiegi(run.r.id)); val kol = kolorNaMapie(run.r, m.pal); listOf(Feature.fromGeometry(LineString.fromLngLats(List(c.lat.size) { Point.fromLngLat(c.lon[it], c.lat[it]) }), props("c" to kol))) to run.ps.indices.mapNotNull { j -> m.ix.stops[m.tt.stopOf(run.d, run.pi, j)]?.let { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.name, "id" to it.id, "c" to kol)) } } }; z.set("kurs", l); z.set("przystL", p)
+        if (pierwszy && e.bezPojazdu(m)) { pierwszy = false; q.sledz = false; z.pokaz(run.ps.indices.mapNotNull { j -> m.ix.stops[m.tt.stopOf(run.d, run.pi, j)]?.let { LatLng(it.lat, it.lon) } }, dol) } }
     LaunchedEffect(z, t, v, run, q.sledz, s.brygady) { val r = run?.r ?: v?.let { m.live.routeOf(it) }; val x = if (run != null) t?.takeIf { it.lat != 0.0 }?.let { Vehicle("s", "", run.r.n, "", it.lat, it.lon, it.bearing, 0, it.delay, brigade = (it.veh ?: v)?.brigade ?: "", route = run.r) } else v; if (x == null) return@LaunchedEffect
         z.pojazdy(listOf(Triple(x, r, r?.let { kolorHex(kolorNaMapie(it, m.pal)).toArgb() } ?: 0xFF7D858E.toInt())), m, false, s.brygady)
         if (pierwszy || q.sledz) { z.najedz(LatLng(x.lat, x.lon), if (pierwszy) maxOf(z.map.cameraPosition.zoom, 14.2) else z.map.cameraPosition.zoom, dol, if (pierwszy) 700 else 1200); pierwszy = false } }
