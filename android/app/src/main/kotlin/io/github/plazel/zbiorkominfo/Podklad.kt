@@ -25,10 +25,12 @@ private val B_JASNE = Barwy(0xFFF2F3F0.toInt(), 0xFFE6E9E5.toInt(), 0xFFEDEEEA.t
 private val B_CIEMNE = Barwy(0xFF0C0C0C.toInt(), 0xFF161616.toInt(), 0xFF0D0D0D.toInt(), 0xFF141414.toInt(), 0xFF1B1B1D.toInt(), 0xFF0A0A0A.toInt(), 0xFF1B1B1D.toInt(), 0xFF1B1B1D.toInt(), 0xFF181818.toInt(), 0xFF323232.toInt(), 0xFF121212.toInt(), 0xFF232323.toInt(), 0xFF0C0C0C.toInt(), 0xFF7F8994.toInt())
 private val DUZE = setOf("motorway", "trunk", "primary", "secondary", "tertiary")
 
-/** [zajete] – prostokąty (w dp) nazw i symboli przystanków, na których nie ma być nazw ulic; null – brak kafelków (bez połączenia) */
-suspend fun podklad(c: Context, dark: Boolean, g: Migawka, d: Float, zajete: List<FloatArray>, /** obrót, z jakim obraz będzie pokazany – nazwy ulic mają być wtedy do góry nogami jak najrzadziej */ obrot: Float = 0f): Bitmap? = withContext(Dispatchers.IO) { if (g.w < 1 || g.h < 1) return@withContext null; val swiat = 512 * 2.0.pow(g.z); val sk = Kafelki(File(c.cacheDir, "mapka"), ADRES_KAFELKOW)
+/** [zajete] – prostokąty (w dp) nazw i symboli przystanków, na których nie ma być nazw ulic; null – brak kafelków (bez połączenia). [Podklad.caly] = false: części kafelków nie udało się pobrać – trzeba spróbować jeszcze raz */
+class Podklad(val b: Bitmap, val caly: Boolean)
+
+suspend fun podklad(c: Context, dark: Boolean, g: Migawka, d: Float, zajete: List<FloatArray>, /** obrót, z jakim obraz będzie pokazany – nazwy ulic mają być wtedy do góry nogami jak najrzadziej */ obrot: Float = 0f): Podklad? = withContext(Dispatchers.IO) { if (g.w < 1 || g.h < 1) return@withContext null; val swiat = 512 * 2.0.pow(g.z); val sk = Kafelki(File(c.cacheDir, "mapka"), ADRES_KAFELKOW)
     val l = coroutineScope { Kafelki.zakres(g.lat, g.lon, g.w / swiat, g.h / swiat).map { (x, y) -> async { sk.kafelek(14, x, y) } }.awaitAll() }; if (l.all { it == null }) return@withContext null; sk.porzadek()
-    withContext(Dispatchers.Default) { rysuj(c, l.filterNotNull(), if (dark) B_CIEMNE else B_JASNE, g, d, swiat, zajete, obrot) } }
+    withContext(Dispatchers.Default) { Podklad(rysuj(c, l.filterNotNull(), if (dark) B_CIEMNE else B_JASNE, g, d, swiat, zajete, obrot), l.none { it == null }) } }
 var ADRES_KAFELKOW = BuildConfig.KAFELKI
 
 private fun rysuj(c: Context, l: List<Kafelki.Kaf>, b: Barwy, g: Migawka, d: Float, swiat: Double, zajete: List<FloatArray>, obrot: Float): Bitmap { val o = Bitmap.createBitmap((g.w * d).toInt(), (g.h * d).toInt(), Bitmap.Config.ARGB_8888); val q = Canvas(o); q.drawColor(b.tlo)

@@ -52,17 +52,20 @@ class Kafelki(private val dir: File, private val adres: String) {
     class Kaf(val x: Int, val y: Int, val k: Kafelek)
 
     /** adres kafelków zmienia się z każdym wydaniem mapy; bez połączenia – ostatni znany */
-    private fun wzor(): String? { val f = File(dir, "adres"); val stary = runCatching { f.readText() }.getOrNull(); if (stary != null && System.currentTimeMillis() - f.lastModified() < 86400000L) return stary
-        val n = Http.get("$adres/planet")?.takeIf { it.ok }?.let { r -> Regex("\"tiles\"\\s*:\\s*\\[\\s*\"([^\"]+)\"").find(String(r.body))?.groupValues?.get(1)?.replace("\\/", "/") } ?: return stary; dir.mkdirs(); f.writeText(n); return n }
+    private fun wzor(): String? = synchronized(ZAMEK) { val f = File(dir, "adres"); val stary = runCatching { f.readText() }.getOrNull()?.takeIf { it.isNotBlank() }; if (stary != null && System.currentTimeMillis() - f.lastModified() < 86400000L || System.currentTimeMillis() - blad < 2000) return stary
+        val n = Http.get("$adres/planet")?.takeIf { it.ok }?.let { r -> Regex("\"tiles\"\\s*:\\s*\\[\\s*\"([^\"]+)\"").find(String(r.body))?.groupValues?.get(1)?.replace("\\/", "/") } ?: run { blad = System.currentTimeMillis(); return stary }; zapisz(f, n.toByteArray()); return n }
+    /** zapis w całości albo wcale – obok może czytać druga mapka */ private fun zapisz(f: File, b: ByteArray) { dir.mkdirs(); val t = File.createTempFile("nowy", null, dir); t.writeBytes(b); if (!t.renameTo(f)) t.delete() }
 
     /** null – brak połączenia */
-    fun kafelek(z: Int, x: Int, y: Int): Kaf? { val f = File(dir, "$z-$x-$y"); val b = if (f.exists() && System.currentTimeMillis() - f.lastModified() < 30 * 86400000L) f.readBytes() else {
-            val r = wzor()?.let { Http.get(it.replace("{z}", "$z").replace("{x}", "$x").replace("{y}", "$y")) }; if (r?.ok == true) { dir.mkdirs(); val t = File(dir, "$z-$x-$y.tmp"); t.writeBytes(r.body); t.renameTo(f); r.body } else if (f.exists()) f.readBytes() else return null }
+    fun kafelek(z: Int, x: Int, y: Int): Kaf? = synchronized(ZAMKI[Math.floorMod(x * 31 + y, ZAMKI.size)]) { runCatching { wez(z, x, y) }.getOrNull() }
+    private fun wez(z: Int, x: Int, y: Int): Kaf? { val f = File(dir, "$z-$x-$y"); val b = if (f.exists() && System.currentTimeMillis() - f.lastModified() < 30 * 86400000L) f.readBytes() else {
+            val r = wzor()?.let { Http.get(it.replace("{z}", "$z").replace("{x}", "$x").replace("{y}", "$y")) }; if (r?.code == 404) File(dir, "adres").delete(); if (r?.ok == true) { runCatching { zapisz(f, r.body) }; r.body } else if (f.exists()) f.readBytes() else return null }
         return runCatching { Kaf(x, y, Kafelek.czytaj(b)) }.getOrElse { f.delete(); null } }
 
-    fun porzadek(ile: Int = 80) { val l = dir.listFiles()?.filter { it.name[0].isDigit() }.orEmpty(); if (l.size > ile) l.sortedBy { it.lastModified() }.take(l.size - ile).forEach { it.delete() } }
+    fun porzadek(ile: Int = 80) { val l = dir.listFiles()?.filter { it.name[0].isDigit() || it.name.startsWith("nowy") && System.currentTimeMillis() - it.lastModified() > 600000 }.orEmpty(); if (l.size > ile) l.sortedBy { it.lastModified() }.take(l.size - ile).forEach { it.delete() } }
 
-    companion object { /** kafelki zakrywające prostokąt o środku ([la], [lo]) i wielkości w ułamkach świata */
+    companion object { private val ZAMEK = Any(); private val ZAMKI = Array(16) { Any() }; /** ostatnia nieudana próba poznania adresu – kafelki pobierane razem nie czekają każdy osobno */ @Volatile private var blad = 0L
+        /** kafelki zakrywające prostokąt o środku ([la], [lo]) i wielkości w ułamkach świata */
         fun zakres(la: Double, lo: Double, w: Double, h: Double, z: Int = 14): List<Pair<Int, Int>> { val n = 2.0.pow(z); val x = Kafelek.mx(lo); val y = Kafelek.my(la)
             fun q(v: Double) = floor(v * n).toInt()
             return (q(y - h / 2)..q(y + h / 2)).flatMap { b -> (q(x - w / 2)..q(x + w / 2)).map { a -> a to b } } } }
