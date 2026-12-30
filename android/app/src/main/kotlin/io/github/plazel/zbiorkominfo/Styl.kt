@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -147,7 +148,7 @@ fun Modifier.ramka(c: Color, w: Dp = 1.dp, r: Dp = Rog.r) = drawWithContent { dr
 
 /** Przełącznik: okrągły tor i kółko. */
 @Composable
-fun Przelacznik(t: String, on: Boolean, modifier: Modifier = Modifier, /** funkcja próbna */ beta: Boolean = false, onChange: (Boolean) -> Unit) = Row(modifier.fillMaxWidth().dotyk(role = Role.Switch) { onChange(!on) }.semantics { contentDescription = t + if (on) ", włączone" else ", wyłączone" }.padding(vertical = 11.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+fun Przelacznik(t: String, on: Boolean, modifier: Modifier = Modifier, /** funkcja próbna */ beta: Boolean = false, enabled: Boolean = true, onChange: (Boolean) -> Unit) = Row(modifier.fillMaxWidth().dotyk(enabled = enabled, role = Role.Switch) { onChange(!on) }.semantics { contentDescription = t + if (on) ", włączone" else ", wyłączone" }.alpha(if (enabled) 1f else .4f).padding(vertical = 11.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     val k = Zi.k
     Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { T(t, Modifier.weight(1f, false)); if (beta) Beta(k.muted) }
     Box(Modifier.size(40.dp, 22.dp).clip(CircleShape).background(if (on) k.fg else k.bg).ramka(if (on) k.fg else k.grey, 1.5.dp, 11.dp).padding(4.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Spacer(Modifier.size(14.dp).background(if (on) k.bg else k.grey, CircleShape)) }

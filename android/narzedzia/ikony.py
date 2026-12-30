@@ -31,6 +31,7 @@ for n, (w, d) in {
     'shift': (2, '<path d="M12 4 4 12.5h4.5V20h7v-7.5H20z"/>'), 'folder': (2, '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'), 'kolumny': (2, '<rect x="3" y="4" width="18" height="16"/><path d="M9 4v16M15 4v16"/>'),
     'wiersz2': (2, '<path d="M4 7h16M4 12h16M4 17h16"/>'), 'wiersz1': (2, '<path d="M4 8h16M4 13h16"/><path d="M8 17.5h8" stroke-width="1.4"/>'), 'dolewej': (2, '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'), 'wysrodkuj': (2, '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>'),
     'zmniejsz': (2, '<path d="M3 12h6M6 9l3 3-3 3M21 12h-6M18 9l-3 3 3 3"/>'), 'przewijaj': (2, '<path d="M3 12h14M13 8l4 4-4 4M21 6v12"/>'),
+    'okulary': (1.8, '<circle cx="6.5" cy="14" r="3.8"/><circle cx="17.5" cy="14" r="3.8"/><path d="M10.3 13.4c1-.9 2.4-.9 3.4 0M2.7 13.5L5 6.5h1.6M21.3 13.5L19 6.5h-1.6"/>'),
     'dzwonek': (1.8, '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2.3H4.2zM10 21.3h4"/>'), 'dzwonek1': (1.8, '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2.3H4.2z" fill="currentColor"/><path d="M10 21.3h4"/>'), 'wysiadka': (1.9, '<path d="M4 3.5h9v17H4zM13 12h8M17.5 8.5L21 12l-3.5 3.5"/>'), 'pobierz': (2, '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
 }.items(): W[n] = L % (w, d)
 for n, t in W.items():

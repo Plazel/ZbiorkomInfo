@@ -98,7 +98,7 @@ class Nawigacja(private val start: () -> Sekcja) {
     fun idzW(s: Sekcja, e: Ekran?) { val z = sekcja.takeIf { it != s }; ruch = if (z == null) 1 else 0; zPaska = false; okno = null; sekcja = s; if (e == null) { czysc(s); if (z != null) korzen[s] = z } else if (stos.lastOrNull() != e || z != null) dodaj(e, z) }
     /** dotknięcie sekcji na pasku: przejście, a w otwartej sekcji – powrót na jej początek */
     fun wybierz(s: Sekcja) { ruch = 0; zPaska = okno == null; okno = null; if (s == sekcja) czysc(s) else sekcja = s }
-    fun wstecz(): Boolean { ruch = -1; zPaska = false; if (okno != null) { okno = (okno as? Ekran.Ustawienia)?.takeIf { it.dzial != null }?.let { Ekran.Ustawienia() }; return true }
+    fun wstecz(): Boolean { ruch = -1; zPaska = false; if (okno != null) { okno = (okno as? Ekran.Ustawienia)?.dzial?.let { Ekran.Ustawienia(it.rodzic) }; return true }
         if (stos.isNotEmpty()) { val s = sekcja; stos.removeAt(stos.size - 1); skad.getValue(s).let { it.removeAt(it.size - 1) }?.let { sekcja = it }; return true }
         korzen.remove(sekcja)?.let { sekcja = it; return true }; start().let { if (sekcja != it) { sekcja = it; return true } }; return false }
     fun ustawienia(d: Dzial? = null, glebiej: Boolean = true) { ruch = if (glebiej) 1 else 0; zPaska = false; okno = Ekran.Ustawienia(d) }
@@ -134,7 +134,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     /** język telefonu zmieniony w trakcie działania aplikacji */ fun jezykTelefonu(l: android.os.LocaleList) { val p = jezyk; jezykT = Slowa.telefonu(l); nowyJezyk(p) }
     private fun nowyJezyk(byl: String) { if (jezyk == byl) return; Slowa.wczytaj(app, jezyk); Powiadomienia.kanaly(app) }
     init { Slowa.wczytaj(app, jezyk) }
-    var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); /** objazdy z komunikatów (BETA) */ var objazdy by ZapisB("objazdy"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); private var brygadyZ by ZapisB("brygady")
+    var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); /** objazdy z komunikatów (BETA) */ var objazdy by ZapisB("objazdy"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); /** zapamiętany wybór, także przy wyłączonym „Dla nerdów” */ var brygadyZ by ZapisB("brygady")
     /** numer brygady obok numeru linii na mapie – tylko przy „Dla nerdów” */ var brygady: Boolean get() = nerdy && konta.konto != null && brygadyZ; set(x) { brygadyZ = x }
     /** Takty i Tablica Kierunkowa – jak na stronie tylko po zalogowaniu (wybór zostaje do następnego logowania) */ var nerdy by ZapisB("nerdy", "ztm.tools"); var tablicaAuto by ZapisB("tablicaAuto")
     var podklad by Zapis("podklad", "mapa"); var przeszle by ZapisB("przeszle")
