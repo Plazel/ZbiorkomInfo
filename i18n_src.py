@@ -17,6 +17,10 @@ ROWS = [
     ('Dodaj jako łączenie', 'Add as combination', 'Als Kombination hinzufügen', 'Pridať ako kombináciu', 'Přidat jako kombinaci'),
     ('Nie masz jeszcze własnych łączeń.', 'You have no combinations of your own yet.', 'Sie haben noch keine eigenen Kombinationen.', 'Zatiaľ nemáte vlastné kombinácie.', 'Zatím nemáte vlastní kombinace.'),
     ('Szukanie linii…', 'Searching for lines…', 'Linien werden gesucht…', 'Hľadajú sa linky…', 'Hledají se linky…'),
+    ('Żadna linia nie jedzie między tymi przystankami.', 'No line runs between these stops.', 'Zwischen diesen Haltestellen verkehrt keine Linie.', 'Medzi týmito zastávkami nepremáva žiadna linka.', 'Mezi těmito zastávkami nejezdí žádná linka.'),
+    ('Między tymi przystankami jeździ tylko jedna linia. Łączenie wymaga co najmniej dwóch linii.', 'Only one line runs between these stops. A combination needs at least two lines.', 'Zwischen diesen Haltestellen verkehrt nur eine Linie. Eine Kombination braucht mindestens zwei Linien.', 'Medzi týmito zastávkami premáva iba jedna linka. Kombinácia vyžaduje aspoň dve linky.', 'Mezi těmito zastávkami jezdí jen jedna linka. Kombinace vyžaduje nejméně dvě linky.'),
+    ('Linie kursujące między tymi przystankami:', 'Lines running between these stops:', 'Linien zwischen diesen Haltestellen:', 'Linky medzi týmito zastávkami:', 'Linky mezi těmito zastávkami:'),
+    ("Stacja", "Station", "Station", "Stanica", "Stanice"),
     ('Wybierz oba przystanki z listy.', 'Choose both stops from the list.', 'Wählen Sie beide Haltestellen aus der Liste.', 'Vyberte obe zastávky zo zoznamu.', 'Vyberte obě zastávky ze seznamu.'),
     ('To łączenie już jest na liście.', 'This combination is already on the list.', 'Diese Kombination steht schon in der Liste.', 'Táto kombinácia už je v zozname.', 'Tato kombinace už je v seznamu.'),
 
@@ -1401,7 +1405,7 @@ WEEKDAYS = {
 }
 
 # pieces of longer sentences (the timetable's source notes), swapped inside the text
-PHRASES = [
+PHRASES = [   # tylko kilkuwyrazowe – pojedyncze słowo psuło nazwy przystanków („Głosków” → „Voiceków”); pilnuje tego build_i18n.py
 ('Do końca tego dnia nie ma już połączenia – pokazano najbliższe możliwe,', 'There are no more journeys that day – showing the nearest possible one,', 'An diesem Tag gibt es keine Verbindung mehr – die nächstmögliche wird gezeigt,', 'Do konca dňa už nie je spojenie – zobrazené najbližšie možné,', 'Do konce dne už není spojení – zobrazeno nejbližší možné,'),
 ('Wcześniej tego dnia nie ma połączenia – pokazano najbliższe możliwe,', 'There is no earlier journey that day – showing the nearest possible one,', 'Früher an diesem Tag gibt es keine Verbindung – die nächstmögliche wird gezeigt,', 'Skôr v ten deň nie je spojenie – zobrazené najbližšie možné,', 'Dříve v ten den není spojení – zobrazeno nejbližší možné,'),
 ('Nie znaleziono połączenia w najbliższych dniach. Dopuść więcej środków transportu w ustawieniach.', 'No journey found in the next few days. Allow more means of transport in the settings.', 'In den nächsten Tagen wurde keine Verbindung gefunden. Lassen Sie in den Einstellungen mehr Verkehrsmittel zu.', 'V najbližších dňoch sa nenašlo spojenie. Povoľte v nastaveniach viac dopravných prostriedkov.', 'V nejbližších dnech nebylo nalezeno spojení. Povolte v nastavení více dopravních prostředků.'),
@@ -1437,7 +1441,6 @@ PHRASES = [
 ("Rozkład linii transgranicznej wg krynica.org.pl/bardejow; nie kursuje od Wielkiego Czwartku do wtorku po Wielkanocy oraz od 24.12 do 1.01.", "Cross-border line timetable from krynica.org.pl/bardejow; no service from Maundy Thursday to the Tuesday after Easter and from 24.12 to 1.01.", "Fahrplan der grenzüberschreitenden Linie nach krynica.org.pl/bardejow; kein Betrieb von Gründonnerstag bis Dienstag nach Ostern und vom 24.12. bis 1.01.", "Cestovný poriadok cezhraničnej linky podľa krynica.org.pl/bardejow; nepremáva od Zeleného štvrtka do utorka po Veľkej noci a od 24.12 do 1.01.", "Jízdní řád přeshraniční linky podle krynica.org.pl/bardejow; nejezdí od Zeleného čtvrtka do úterý po Velikonocích a od 24.12 do 1.01."),
 ("Wyszukaj przystanek", "Search for a stop", "Haltestelle suchen", "Vyhľadať zastávku", "Vyhledat zastávku"),
 ("Zapowiedzi głosowe", "Voice announcements", "Sprachansagen", "Hlasové hlásenia", "Hlasová hlášení"),
-("Pojazd", "Vehicle", "Fahrzeug", "Vozidlo", "Vozidlo"),
 ("Koniec trasy", "Last stop", "Endstation", "Konečná zastávka", "Konečná zastávka"),
 ("Następny przystanek", "Next stop", "Nächste Haltestelle", "Nasledujúca zastávka", "Příští zastávka"),
 ("Ustalanie położenia… Możesz też wyszukać przystanek.", "Finding your position… You can also search for a stop.", "Standort wird ermittelt… Sie können auch eine Haltestelle suchen.", "Zisťuje sa poloha… Môžete aj vyhľadať zastávku.", "Zjišťuje se poloha… Můžete také vyhledat zastávku."),
@@ -1445,10 +1448,8 @@ PHRASES = [
 ("Wyszukaj przystanek lub pojazd", "Search for a stop or vehicle", "Haltestelle oder Fahrzeug suchen", "Vyhľadať zastávku alebo vozidlo", "Vyhledat zastávku nebo vozidlo"),
 ("Nazwa przystanku lub numer pojazdu", "Stop name or vehicle number", "Haltestellenname oder Fahrzeugnummer", "Názov zastávky alebo číslo vozidla", "Název zastávky nebo číslo vozidla"),
 ("Ustawienia mSIP", "mPIS settings", "Einstellungen des mFIS", "Nastavenia mISC", "Nastavení mISC"),
-("Wkrótce.", "Coming soon.", "Demnächst.", "Čoskoro.", "Brzy."),
 ("Ustalanie kursu pojazdu…", "Finding the vehicle's trip…", "Fahrt des Fahrzeugs wird ermittelt…", "Zisťuje sa spoj vozidla…", "Zjišťuje se spoj vozidla…"),
 ("Nie udało się ustalić kursu tego pojazdu.", "The trip of this vehicle could not be found.", "Die Fahrt dieses Fahrzeugs konnte nicht ermittelt werden.", "Spoj tohto vozidla sa nepodarilo zistiť.", "Spoj tohoto vozidla se nepodařilo zjistit."),
-("linia", "line", "Linie", "linka", "linka"),
 ("pobieranie głosu", "downloading the voice", "Stimme wird geladen", "sťahovanie hlasu", "stahování hlasu"),
 ("Trasa linii", "Line route", "Linienverlauf", "Trasa linky", "Trasa linky"),
 ("Dodatkowe komunikaty", "Additional messages", "Zusätzliche Ansagen", "Doplňujúce hlásenia", "Doplňující hlášení"),
@@ -1460,12 +1461,8 @@ PHRASES = [
 ("Położenie pojazdu na żywo (GTFS-RT)", "Live vehicle position (GTFS-RT)", "Live-Fahrzeugposition (GTFS-RT)", "Poloha vozidla naživo (GTFS-RT)", "Poloha vozidla živě (GTFS-RT)"),
 ("Położenie według GPS telefonu", "Position from the phone's GPS", "Position nach dem GPS des Telefons", "Poloha podľa GPS telefónu", "Poloha podle GPS telefonu"),
 ("Stacja końcowa", "Last station", "Endstation", "Konečná stanica", "Konečná stanice"),
-("Stacja", "Station", "Station", "Stanica", "Stanice"),
 ("Następna stacja", "Next station", "Nächster Halt", "Nasledujúca stanica", "Příští stanice"),
 ("Głos zapowiedzi", "Announcement voice", "Stimme der Ansagen", "Hlas hlásení", "Hlas hlášení"),
-("Żeński", "Female", "Weiblich", "Ženský", "Ženský"),
-("Męski", "Male", "Männlich", "Mužský", "Mužský"),
-("Głos", "Voice", "Stimme", "Hlas", "Hlas"),
 ("Tłumaczenia nazw przystanków", "Translations of stop names", "Übersetzungen der Haltestellennamen", "Preklady názvov zastávok", "Překlady názvů zastávek"),
 ("na język strony, np. „Dworzec Główny – Hauptbahnhof”", "into the page language, e.g. “Dworzec Główny – Main Station”", "in die Sprache der Seite, z. B. „Dworzec Główny – Hauptbahnhof“", "do jazyka stránky, napr. „Dworzec Główny – Hlavná stanica“", "do jazyka stránky, např. „Dworzec Główny – Hlavní nádraží“"),
 ("Tablica przesiadek", "Change board", "Umsteigetafel", "Tabuľa prestupov", "Tabule přestupů"),
@@ -1473,7 +1470,6 @@ PHRASES = [
 ("Numery linii przy przystankach", "Line numbers at stops", "Liniennummern an den Haltestellen", "Čísla liniek pri zastávkach", "Čísla linek u zastávek"),
 ("Automatyczne odtwarzanie zapowiedzi", "Play announcements automatically", "Ansagen automatisch abspielen", "Automatické prehrávanie hlásení", "Automatické přehrávání hlášení"),
 ("zapowiedzi włączają się same po wybraniu kursu", "announcements switch on by themselves when a trip is chosen", "Ansagen schalten sich nach Auswahl einer Fahrt von selbst ein", "hlásenia sa zapnú samy po výbere spoja", "hlášení se zapnou sama po výběru spoje"),
-("Animacja", "Animation", "Animation", "Animácia", "Animace"),
 ("przystanek, z którego pojazd odjechał, znika, a kolejne płynnie zjeżdżają w dół", "the stop just left fades away and the next ones slide smoothly down", "die verlassene Haltestelle verschwindet und die folgenden gleiten sanft nach unten", "zastávka, z ktorej vozidlo odišlo, zmizne a ďalšie plynulo zídu nadol", "zastávka, ze které vozidlo odjelo, zmizí a další plynule sjedou dolů"),
 ("← Wybór kursu", "← Trip choice", "← Fahrtauswahl", "← Výber spoja", "← Výběr spoje"),
 ("Pokaż pojazd na mapie", "Show the vehicle on the map", "Fahrzeug auf der Karte zeigen", "Zobraziť vozidlo na mape", "Zobrazit vozidlo na mapě"),

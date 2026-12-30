@@ -3010,9 +3010,15 @@ function trS(t){
   if(r===undefined&&I18N_EN_FB&&I18N.d.en&&I18N.d.en[c]!==undefined)r=I18N.d.en[c];
   return r===undefined?t:m[1]+r+m[3]}
 const TR_ATTR=['title','placeholder','aria-label'];
-function trNode(n){const v=n.nodeValue;const o=(n.__tr!==undefined&&v===n.__tr)?n.__pl:v;n.__pl=o;const t=trS(o);n.__tr=t;if(t!==v)n.nodeValue=t}
+function trNode(n){const v=n.nodeValue;const o=(n.__tr!==undefined&&v===n.__tr)?n.__pl:v;n.__pl=o;const t=trEl(o,n.parentElement);n.__tr=t;if(t!==v)n.nodeValue=t}
 function trAttrs(el){if(!el.getAttribute)return;let A=el.__ta;for(const a of TR_ATTR){const v=el.getAttribute(a);if(v==null)continue;A=A||(el.__ta={});const s=A[a];
-  const o=(s&&v===s[1])?s[0]:v;const t=trS(o);A[a]=[o,t];if(t!==v)el.setAttribute(a,t)}}
+  const o=(s&&v===s[1])?s[0]:v;const t=trEl(o,el);A[a]=[o,t];if(t!==v)el.setAttribute(a,t)}}
+/* Nazwy przystanków zostają w oryginale. Kilka z nich jest też słowem interfejsu („Zamek”, „Polska”, „Koło”, „Nowy Sącz”) – takie słowo tłumaczone jest
+   tylko w elementach z listy TR_UI (wybór i nazwa miasta, ustawienia tablicy) i tam, gdzie kod woła trS() wprost. */
+const TR_UI='#cityMenu,#cityBtn,#cityName,#depCity,#depLinesB,#depStat,.permCityL,#permCity,.ct,.spTown,[data-dbin]';
+let TR_NM=null,TR_NMo=null;   /* (nazwy z wczytanych indeksów miast; idxJoin zeruje TR_NMo) */
+function trStop(t){try{if(!IDX||!IDX.stops)return false;if(TR_NMo!==IDX.stops){TR_NM=new Set();for(const i in IDX.stops)TR_NM.add(IDX.stops[i][0]);TR_NMo=IDX.stops}return TR_NM.has(t.trim())}catch(e){return false}}
+const trEl=(o,el)=>{const t=trS(o);return t!==o&&trStop(o)&&!(el&&el.closest&&el.closest(TR_UI))?o:t};
 const trSkip=el=>el&&el.closest&&el.closest('svg,script,style,#mapSvg,[contenteditable],textarea,.admMsgP');   /* (pola edycji: wpisywany i zapisany tekst nie jest tłumaczony – „linia” zmieniało się w „Linie”, polski tytuł komunikatu po niemiecku) */
 function trTree(root){if(LANG==='pl')return;
   if(root.nodeType===3){if(!trSkip(root.parentElement))trNode(root);return}
@@ -3154,7 +3160,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798623293;
+const APP_BUILD=1798638113;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3223,7 +3229,7 @@ const cityArea=c=>SEP_AREAS.includes(c)?c:'tri';
 // przystanków dopasowanych do przystanków z rozkładów), bo osobnego podkładu „nm” nie ma
 const baseArea=()=>{const a=areaNow();if(a!=='nm')return a;const ac=(typeof NM!=='undefined'&&NM.ac)||{};const b=Object.entries(ac).sort((x,y)=>y[1]-x[1])[0];return b&&b[0]!=='nm'?b[0]:'tri'};
 const idxHas=a=>IDX_HAS.has('*')||IDX_HAS.has(a);
-function idxJoin(j){NMBN=null;setTimeout(()=>{try{autoColors()}catch(e){}},0);const ids=new Set(IDX.routes.map(r=>r.id));(j.routes||[]).forEach(r=>{if(!ids.has(r.id))IDX.routes.push(r)});Object.assign(IDX.stops,j.stops||{});
+function idxJoin(j){NMBN=null;TR_NMo=null;setTimeout(()=>{try{autoColors()}catch(e){}},0);const ids=new Set(IDX.routes.map(r=>r.id));(j.routes||[]).forEach(r=>{if(!ids.has(r.id))IDX.routes.push(r)});Object.assign(IDX.stops,j.stops||{});
   hideRoutes();nightTrams();setByName();setCorridors();if(typeof DEP!=='undefined')DEP.cache={};if(typeof GUIDE!=='undefined')GUIDE._nt=null}
 function idxArea(a){if(!IDX||idxHas(a))return Promise.resolve();
   return IDX_BUSY[a]||(IDX_BUSY[a]=(async()=>{try{const r=a==='nm'?null:await fetch('data/ix/'+a+'.json',{cache:'no-cache'});if(!r||!r.ok)throw 0;idxJoin(await r.json());IDX_HAS.add(a)}
@@ -3409,8 +3415,8 @@ function openComboDlg(){let d=document.getElementById('coDlg');if(d)d.remove();
     await Promise.all(rs.map(r=>loadRoute(r.id).catch(()=>null)));btnSt(fb);
     const hit=rs.filter(r=>{const L=CACHE[r.id];return L&&L.dirs.some(dd=>(dd.pats||[]).some(pt=>{const nm=pt.map(i=>(IDX.stops[dd.stops[i][0]]||[])[0]);const a=nm.indexOf(A);return a>=0&&nm.indexOf(B,a+1)>a}))}).map(r=>r.n).sort(lineAsc);
     const uniq=[...new Set(hit)];
-    if(uniq.length<2){no(uniq.length?'Z '+A+' do '+B+' jeździ tylko linia '+uniq[0]+' – łączenie wymaga co najmniej dwóch linii.':'Żadna linia nie jedzie z '+A+' do '+B+'.');return}
-    res.innerHTML='';const p0=document.createElement('p');p0.className='hint';p0.textContent='Z '+A+' do '+B+' jeżdżą linie:';res.appendChild(p0);
+    if(uniq.length<2){no(uniq.length?'Między tymi przystankami jeździ tylko jedna linia. Łączenie wymaga co najmniej dwóch linii.':'Żadna linia nie jedzie między tymi przystankami.');return}
+    res.innerHTML='';const p0=document.createElement('p');p0.className='hint';p0.textContent=trS('Linie kursujące między tymi przystankami:');res.appendChild(p0);
     const row=document.createElement('div');row.className='frow';uniq.forEach(n=>row.appendChild(chip(n,'small',true)));
     const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Dodaj jako łączenie';const m2=document.createElement('p');m2.className='accMsg';
     b.onclick=()=>save(uniq,m2,b);row.appendChild(b);res.append(row,m2)};

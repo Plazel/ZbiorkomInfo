@@ -12,6 +12,9 @@ for row in ROWS:
     pl = row[0]
     for i, l in enumerate(LANGS):
         D[l][pl] = row[i + 1]
+zle = [p[0] for p in PHRASES if ' ' not in p[0].strip()]
+if zle:
+    raise SystemExit('PHRASES tylko kilkuwyrazowe, pojedyncze słowa do ROWS: %s' % zle)
 PH = {l: [[p[0], p[i + 1]] for p in PHRASES] for i, l in enumerate(LANGS)}
 # Dutch and Norwegian from i18n_nlno.py (a phrase missing there: English on the page)
 for j, l in enumerate(('nl', 'no')):
