@@ -1001,6 +1001,12 @@ def build_routes(groups, meta_of):
                         if c_: wk[tuple(x[0] for x in rows)] += c_
                 elif day[0] in ('w', 'x'): wk[tuple(x[0] for x in rows)] += _wk_days(m.get('dates') or {}, day)
             base_c = wk or pat_count
+            # trasa podstawowa ze zwykłych kursów, nie z wyjazdów z zajezdni i zjazdów (Gdańsk 4 w rozkładzie świątecznym: 44 wyjazdy
+            # Strzyża PKM – Lawendowe Wzgórze i 33 kursy z Jelitkowa – podstawową zostawał wyjazd). Gdy zwykłych kursów prawie nie ma,
+            # oznaczenie przewoźnika nic nie mówi (Gdańsk 11 – prawie wszystkie „z zajezdni”, bo kończy przy niej) – liczą się wszystkie
+            zwykle = {tuple(x[0] for x in rows) for _, dep, rows, _t in tl if not dep}
+            if sum(c for q, c in base_c.items() if q in zwykle) >= .25 * sum(base_c.values()):
+                base_c = collections.Counter({q: c for q, c in base_c.items() if q in zwykle})
             ends = collections.Counter(); starts = collections.Counter()
             for q, c in base_c.items(): ends[lname(q[-1])] += c; starts[lname(q[0])] += c
             top_end = ends.most_common(1)[0][0]; top_start = starts.most_common(1)[0][0]

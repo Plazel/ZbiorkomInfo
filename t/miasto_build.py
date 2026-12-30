@@ -12,6 +12,7 @@ for k in ('XAREAS', 'DE_AREAS'): exec(re.search(r'^%s = .*$' % k, src, re.M)[0],
 hd = cut('# representative days', "# ---------------- ZTM Gdańsk ----------------")
 if T: hd = hd.replace('TODAY = datetime.date.today()', "TODAY = datetime.datetime.strptime('%s', '%%Y%%m%%d').date()" % T)
 g['_REG'] = 0; exec(hd, g); street_shapes = lambda *a, **k: None
+uwaga = lambda *a, **k: print('uwaga:', *a)
 _c = choose; BY = {}
 def choose(by, *a, **k):
     for x, v in by.items(): BY[x] = list(v)
