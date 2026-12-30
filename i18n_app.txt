@@ -25,6 +25,7 @@ Linia nie kursuje tego dnia|The line does not run on this day|Die Linie verkehrt
 Linia nie kursuje dzisiaj.|The line does not run today.|Die Linie verkehrt heute nicht.|Linka dnes nepremáva.|Linka dnes nejezdí.|De lijn rijdt vandaag niet.|Linjen går ikke i dag.
 Pokaż pojazd na mapie: {}|Show vehicle on the map: {}|Fahrzeug auf der Karte zeigen: {}|Zobraziť vozidlo na mape: {}|Zobrazit vozidlo na mapě: {}|Voertuig op de kaart tonen: {}|Vis kjøretøyet på kartet: {}
 Tego kursu nie ma w rozkładzie linii.|This trip is not in the line's timetable.|Diese Fahrt steht nicht im Linienfahrplan.|Tento spoj nie je v cestovnom poriadku linky.|Tento spoj není v jízdním řádu linky.|Deze rit staat niet in de dienstregeling van de lijn.|Denne avgangen står ikke i linjens rutetabell.
+Przejdź do przystanku: {}|Go to stop: {}|Zur Haltestelle: {}|Prejsť na zastávku: {}|Přejít na zastávku: {}|Ga naar halte: {}|Gå til holdeplass: {}
 Brygada {}|Duty {}|Umlauf {}|Turnus {}|Turnus {}|Dienst {}|Vognløp {}
 Brygada: {}|Duty: {}|Umlauf: {}|Turnus: {}|Turnus: {}|Dienst: {}|Vognløp: {}
 brygada {}|duty {}|Umlauf {}|turnus {}|turnus {}|dienst {}|vognløp {}
@@ -183,6 +184,10 @@ Odjazd za {n} min|Departs in {n} min|Abfahrt in {n} Min.|Odchod o {n} min|Odjezd
 Przystanek: {}|Stop: {}|Haltestelle: {}|Zastávka: {}|Zastávka: {}|Halte: {}|Holdeplass: {}
 Odjazd: {}|Departure: {}|Abfahrt: {}|Odchod: {}|Odjezd: {}|Vertrek: {}|Avgang: {}
 Do odjazdu zostało za mało czasu.|There is too little time left before the departure.|Bis zur Abfahrt bleibt zu wenig Zeit.|Do odchodu zostáva príliš málo času.|Do odjezdu zbývá příliš málo času.|Er is te weinig tijd tot het vertrek.|Det er for kort tid igjen til avgangen.
+Mniej minut|Fewer minutes|Weniger Minuten|Menej minút|Méně minut|Minder minuten|Færre minutter
+Więcej minut|More minutes|Mehr Minuten|Viac minút|Více minut|Meer minuten|Flere minutter
+Podaj liczbę minut od 1 do {n}.|Enter a number of minutes from 1 to {n}.|Geben Sie eine Minutenzahl von 1 bis {n} ein.|Zadajte počet minút od 1 do {n}.|Zadejte počet minut od 1 do {n}.|Voer een aantal minuten in van 1 tot {n}.|Oppgi antall minutter fra 1 til {n}.
+Powiadomienie o {g}|Notification at {g}|Benachrichtigung um {g}|Upozornenie o {g}|Upozornění v {g}|Melding om {g}|Varsel kl. {g}
 Minut przed odjazdem|Minutes before departure|Minuten vor der Abfahrt|Minút pred odchodom|Minut před odjezdem|Minuten voor vertrek|Minutter før avgang
 Wyłącz|Turn off|Ausschalten|Vypnúť|Vypnout|Uitschakelen|Slå av
 Powiadomienia aplikacji są wyłączone w telefonie.|Notifications of the app are turned off on the phone.|Die Benachrichtigungen der App sind auf dem Telefon ausgeschaltet.|Upozornenia aplikácie sú v telefóne vypnuté.|Oznámení aplikace jsou v telefonu vypnutá.|Meldingen van de app staan uit op de telefoon.|Appens varsler er slått av på telefonen.

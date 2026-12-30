@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
+import kotlin.math.pow
 
 /**
  * Przytrzymanie wiersza listy: [pokaz] dostaje kurs spod palca, a po puszczeniu – null. Gest jest na całej liście, a nie na wierszu, bo lista odświeża się w trakcie
@@ -60,10 +61,10 @@ fun PodgladKursu(s: Stan, m: Miasto, run: Run, h: Dp, modifier: Modifier = Modif
 private fun MapkaKursu(m: Miasto, j: Jazda, t: Live.Track?, hd: Int, modifier: Modifier) = BoxWithConstraints(modifier.clipToBounds().background(if (Zi.k.dark) Color(0xFF0C0C0C) else Color(0xFFF2F3F0)).semantics { contentDescription = "Położenie pojazdu na mapie" }) { val k = Zi.k; val c = LocalContext.current; val dn = LocalDensity.current.density; val w = maxWidth.value; val h = maxHeight.value; val run = j.run ?: return@BoxWithConstraints
     val trasa by produceState<Course?>(null, m, run) { value = withContext(Dispatchers.Default) { runCatching { Course.of(run, m.ix, m.przebiegi(run.r.id)) }.getOrNull() }; withContext(Dispatchers.IO) { runCatching { m.mapa; Course.of(run, m.ix, m.przebiegi(run.r.id)) }.getOrNull() }?.let { value = it } }
     var g by remember(run, w, h, k.dark) { mutableStateOf<Migawka?>(null) }; var obraz by remember(run, w, h, k.dark) { mutableStateOf<Migawka?>(null) }; val v = t?.takeIf { it.lat != 0.0 }; val pkt = remember(hd, j) { (hd..minOf(j.last, hd + 2)).map { j.st[it] }.filter { it.lat != 0.0 } }
-    if (v != null) { val o = g; if (o == null || o.x(v.lon) !in 26f..w - 26 || o.y(v.lat) !in 26f..h - 26) SideEffect { g = kadrKursu(v.lat, v.lon, pkt, w, h, k.dark) } }
-    LaunchedEffect(g) { val o = g ?: return@LaunchedEffect; val b = podklad(c, k.dark, o, dn, listOf(floatArrayOf(w / 2 - 20, h / 2 - 20, w / 2 + 20, h / 2 + 20))); if (b != null) obraz = Migawka(b, o.lat, o.lon, o.z, o.w, o.h, o.dark) }
+    if (v != null) { val o = g; if (o == null || pozaKadrem(o, v.lat, v.lon)) SideEffect { g = kadrKursu(v.lat, v.lon, pkt, w, h, k.dark) } }
+    LaunchedEffect(g) { val o = g ?: return@LaunchedEffect; var ile = 0; while (true) { val b = podklad(c, k.dark, o, dn, listOf(floatArrayOf(w / 2 - 20, h / 2 - 20, w / 2 + 20, h / 2 + 20))); if (b != null) { obraz = Migawka(b.b, o.lat, o.lon, o.z, o.w, o.h, o.dark); if (b.caly) break }; delay(minOf(10000L, 1500L * ++ile)) } }
     val kol = kolorHex(kolorNaMapie(j.r, m.pal)); val ob = remember(dn) { Obrazki(c, dn) }; val znak = remember(j.r, kol) { ob.pojazd(j.r.n, kol.toArgb(), if (j.r.f || j.r.t == "rail") kolorHex(m.pal.text(j.r)).toArgb() else -1) }; val strz = remember(kol) { ob.strzalka(kol.toArgb()) }; val f = remember { android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG) }
-    Spacer(Modifier.fillMaxSize().drawBehind { val o = g ?: return@drawBehind; val q = drawContext.canvas.nativeCanvas; obraz?.takeIf { it.ten(o) }?.let { q.drawBitmap(it.b!!, null, android.graphics.RectF(0f, 0f, size.width, size.height), null) }
+    Spacer(Modifier.fillMaxSize().drawBehind { val o = g ?: return@drawBehind; val q = drawContext.canvas.nativeCanvas; /* poprzedni obraz zostaje na swoim miejscu, aż będzie gotowy nowy */ obraz?.let { b -> val e = 2.0.pow(o.z - b.z).toFloat() * dn; val x = o.x(b.lon) * dn; val y = o.y(b.lat) * dn; q.drawBitmap(b.b!!, null, android.graphics.RectF(x - b.w / 2 * e, y - b.h / 2 * e, x + b.w / 2 * e, y + b.h / 2 * e), f) }
         fun p(la: Double, lo: Double) = Offset(o.x(lo) * dn, o.y(la) * dn)
         trasa?.let { z -> val s = Path(); var ost: Offset? = null; var rys = false; for (i in z.lat.indices) { val a = p(z.lat[i], z.lon[i]); val b = ost; if (b != null && maxOf(a.x, b.x) > -40 && minOf(a.x, b.x) < size.width + 40 && maxOf(a.y, b.y) > -40 && minOf(a.y, b.y) < size.height + 40) { if (!rys) s.moveTo(b.x, b.y); s.lineTo(a.x, a.y); rys = true } else rys = false; ost = a }
             drawPath(s, if (k.dark) Color.Black.copy(alpha = .6f) else Color.White.copy(alpha = .9f), style = Stroke(7.5f * dn, cap = StrokeCap.Round, join = StrokeJoin.Round)); drawPath(s, kol, style = Stroke(4.5f * dn, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
@@ -73,6 +74,9 @@ private fun MapkaKursu(m: Miasto, j: Jazda, t: Live.Track?, hd: Int, modifier: M
     ZrodlaMapy(0.dp) }
 
 /** Kadr z pojazdem i najbliższymi przystankami; gdy są daleko (pociąg, linia pozamiejska) – sama okolica pojazdu. */
-private fun kadrKursu(la: Double, lo: Double, l: List<Stop>, w: Float, h: Float, dark: Boolean): Migawka { val min = 13.2; val max = 15.6
+internal fun kadrKursu(la: Double, lo: Double, l: List<Stop>, w: Float, h: Float, dark: Boolean): Migawka { val min = 13.2; val max = 15.6
     for (n in l.size downTo 1) { val g = kadr(l.take(n).map { it.lat to it.lon } + (la to lo), w, h, dark, 34f, 24f, max); if (g.z >= min) return g }
     return Migawka(null, la, lo, min, w, h, dark) }
+/** Pojazd przy brzegu – czas na nowy kadr. Zapas musi być mniejszy niż wolny brzeg w [kadrKursu]: inaczej nowy kadr od razu znów jest za ciasny, wyznacza się w kółko i co chwilę przerywa pobieranie podkładu. */
+internal fun pozaKadrem(g: Migawka, la: Double, lo: Double) = g.x(lo) !in ZAPAS..g.w - ZAPAS || g.y(la) !in ZAPAS..g.h - ZAPAS
+private const val ZAPAS = 12f

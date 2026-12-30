@@ -116,7 +116,7 @@ fun Mapka(s: Stan, m: Miasto, modifier: Modifier) = BoxWithConstraints(modifier.
     LaunchedEffect(bl) { if (bl != null && t.value > .99f && z0 != null) t.snapTo(0f); t.animateTo(if (bl != null) 1f else 0f, tween(420, easing = FastOutSlowInEasing)); z0 = if (bl != null) zblizenie?.g else null }
     /** nowy obraz po zmianie wielkości, motywu albo miejsca; znaki są od razu, a bez połączenia podkład dochodzi, gdy sieć wróci */
     @Composable fun obraz(o: WarstwaMapki?, jest: Migawka?, daj: (Migawka) -> Unit) = LaunchedEffect(o?.g?.let { listOf(it.lat, it.lon, it.z, it.w, it.h, it.dark) }) { if (o != null) zycie.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { if (jest?.b != null && jest.ten(o.g)) return@repeatOnLifecycle
-        while (true) { val b = podklad(c, k.dark, o.g, dn, o.zajete(p, mierz)); if (b != null) { val g = o.g; daj(Migawka(b, g.lat, g.lon, g.z, w, h, k.dark)); break }; kotlinx.coroutines.delay(20000) } } }
+        while (true) { val b = podklad(c, k.dark, o.g, dn, o.zajete(p, mierz)); if (b != null) { val g = o.g; daj(Migawka(b.b, g.lat, g.lon, g.z, w, h, k.dark)); if (b.caly) break }; kotlinx.coroutines.delay(20000) } } }
     obraz(okolica, q.mig) { q.mig = it }; obraz(zblizenie, q.migB) { q.migB = it }
     val st = q.wybrany ?: q.l?.firstOrNull()?.first
     Spacer(Modifier.fillMaxSize().semantics { contentDescription = "Mapa okolicy"; customActions = okolica.znaki.map { z -> CustomAccessibilityAction(tr("Przybliż: ${z.st.name}")) { q.przybliz(z.st); true } } }
