@@ -85,7 +85,7 @@ fun Skala(tresc: @Composable () -> Unit) = BoxWithConstraints { val d = LocalDen
 
 /** Treść sekcji i pasek sekcji – na dole, a na szerokim ekranie z lewej; w ustawieniach paska nie ma. Bez paska górnego: cofanie jest systemowe, a wyszukiwarkę otwiera okrągła lupa na środku paska (Szukaj.kt). */
 @Composable
-fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; val z = rememberCoroutineScope()
+fun Powloka(s: Stan) { val jt = androidx.compose.ui.platform.LocalConfiguration.current.locales; LaunchedEffect(jt) { s.jezykTelefonu(jt) }; val nav = s.nav; val cofa = remember { Animatable(0f) }; val z = rememberCoroutineScope()
     // klawiatura wyszukiwarki przykrywa ekran, ale go nie ściska – układ pod nią się nie zmienia
     val klaw = WindowInsets.isImeVisible; var szuka by remember { mutableStateOf(false) }; if (s.szukanie.otwarte && !szuka) szuka = true; LaunchedEffect(klaw, s.szukanie.otwarte) { if (!klaw && !s.szukanie.otwarte) szuka = false }; val ime = klaw && !szuka
     PredictiveBackHandler(nav.mozeWstecz && s.kod != null) { p -> try { p.collect { cofa.snapTo(it.progress) }; nav.wstecz(); cofa.snapTo(0f) } catch (e: CancellationException) { z.launch { cofa.animateTo(0f, tween(120)) }; throw e } }
@@ -116,7 +116,7 @@ private class Widok(val klucz: String, val okno: Ekran?, val sekcja: Sekcja, val
 @Composable
 private fun Tresc(s: Stan, okno: Ekran?, sek: Sekcja, e: Ekran?) {
     if (okno == Ekran.Miasta || s.kod == null) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno is Ekran.Ustawienia) { Ustawienia(s, okno.dzial); return }
-    val m = s.miasto; if (m == null) { if (s.brak) { val ponow = { s.kod?.let { s.wczytaj(it) }; Unit }; PoPowrocieSieci(ponow); Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie", onClick = ponow) } } else Wczytywanie(); return }
+    val m = s.miasto; if (m == null) { if (s.brak) { val ponow = { s.kod?.let { s.wczytaj(it) }; Unit }; PoPowrocieSieci(ponow); Srodek { Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie", onClick = ponow) } } } else Srodek { Wczytywanie() }; return }
     when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Brygady -> BrygadyLinii(s, m, e); is Ekran.Lacznie -> StronaLaczenia(s, m, e); is Ekran.RozkladLacznie -> RozkladLaczenia(s, m, e); Ekran.OpcjeLaczen -> OpcjeLaczen(s, m); is Ekran.Kurs -> {}
         else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.MSIP -> MsipEkran(s, m); Sekcja.MKOMPUTER -> MkomputerEkran(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.TAKTY -> TaktyEkran(s, m); Sekcja.TABLICA -> TablicaKierunkowa(s); Sekcja.MAPA -> {} } }
 }

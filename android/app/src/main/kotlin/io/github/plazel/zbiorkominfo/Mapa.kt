@@ -80,12 +80,14 @@ class StanMapy { private var l by mutableStateOf<List<String>>(emptyList()); /**
     /** trasa jednej zaznaczonej linii: wariant i kierunek (null – oba) */ var wariant by mutableIntStateOf(MapChoice.MAIN); var kierunek by mutableStateOf<Int?>(null); var przystanek by mutableStateOf<StopSel?>(null); var kamera: CameraPosition? = null; var miasto: String? = null
     /** prośba o pokazanie: linie albo przystanek w całości na ekranie */
     var pokaz by mutableIntStateOf(0); var doPrzystanku by mutableStateOf<StopSel?>(null); /** miejsce do pokazania z bliska */ var miejsce: LatLng? = null; var caly by mutableStateOf(false)
-    /** schemat w miejscu podkładu: jego położenie; spełniona prośba o pokazanie; „Pokaż całość” */ val schemat = StanSchematu(); var pokazane = 0; var calosc by mutableIntStateOf(0); var caloscZ = 0 }
+    /** schemat w miejscu podkładu: jego położenie; spełniona prośba o pokazanie; „Pokaż całość” */ val schemat = StanSchematu(); var pokazane = 0; var calosc by mutableIntStateOf(0); var caloscZ = 0
+    /** podkład „Schemat”, ale włączone pojazdy: chwilowo mapa z pojazdami, po ich wyłączeniu znów schemat (samego ustawienia podkładu to nie zmienia) */ var zamiast by mutableStateOf(false); /** okolica, którą było widać na schemacie – do pokazania na mapie; widok mapy tuż po tym (nieprzesunięta mapa = schemat wraca dokładnie tam, gdzie był) */ var okolica by mutableStateOf<List<LatLng>?>(null); var poSchemacie: CameraPosition? = null }
+/** czy na mapie widać pojazdy */ val Stan.widacPojazdy: Boolean get() = if (podklad == "schemat" && mapa.zamiast) true else pojazdy
 val Stan.mapa: StanMapy get() = MAPY.getOrPut(this) { StanMapy() }
 private val MAPY = java.util.WeakHashMap<Stan, StanMapy>()
 
 /** mapa należy do wybranego miasta: po zmianie miasta zaczyna się od nowa (także przed pierwszym otwarciem – prośba o pokazanie linii nie może przepaść) */
-fun Stan.mapaMiasta() { val sm = mapa; if (sm.miasto != kod) { sm.miasto = kod; sm.schemat.zestaw = null; sm.linie = emptyList(); sm.przystanek = null; sm.doPrzystanku = null; sm.kamera = null; sm.miejsce = null } }
+fun Stan.mapaMiasta() { val sm = mapa; if (sm.miasto != kod) { sm.miasto = kod; sm.schemat.zestaw = null; sm.linie = emptyList(); sm.przystanek = null; sm.doPrzystanku = null; sm.kamera = null; sm.miejsce = null; sm.zamiast = false; sm.okolica = null; sm.poSchemacie = null } }
 fun Stan.mapaMiejsca(la: Double, lo: Double) { mapaMiasta(); mapa.przystanek = null; mapa.linie = emptyList(); mapa.doPrzystanku = null; mapa.miejsce = LatLng(la, lo); podklad = "mapa"; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
 fun Stan.mapaLinii(ids: List<String>, przystanek: String? = null) { mapaMiasta(); mapa.linie = ids; mapa.przystanek = null; mapa.doPrzystanku = null; mapa.caly = false; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
 fun Stan.mapaPrzystanku(st: StopSel) { mapaMiasta(); mapa.przystanek = st.copy(poles = emptyList()); mapa.linie = emptyList(); mapa.doPrzystanku = st; mapa.pokaz++; nav.idzW(Sekcja.MAPA, null) }
@@ -190,15 +192,15 @@ private fun MapView.przesuwanie() = setOnTouchListener { v, e -> if (e.actionMas
 
 /** Źródła mapy pod szarym „i” w prawym dolnym rogu. */
 @Composable
-fun BoxScope.ZrodlaMapy(dol: androidx.compose.ui.unit.Dp, dodatek: String? = null, zrodlo: String = "Podkład: OpenFreeMap © OpenMapTiles, dane © autorzy OpenStreetMap") { var open by remember { mutableStateOf(false) }; val k = Zi.k; val uri = androidx.compose.ui.platform.LocalUriHandler.current
-    Column(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = dol + 10.dp), Arrangement.spacedBy(6.dp), Alignment.End) {
+fun BoxScope.ZrodlaMapy(dol: androidx.compose.ui.unit.Dp, dodatek: String? = null, zrodlo: String = "Podkład: OpenFreeMap © OpenMapTiles, dane © autorzy OpenStreetMap", /** odsunięcie od prawej krawędzi, gdy panel sięga pod przyciski mapy */ bok: androidx.compose.ui.unit.Dp = 10.dp) { var open by remember { mutableStateOf(false) }; val k = Zi.k; val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    Column(Modifier.align(Alignment.BottomEnd).padding(end = bok, bottom = dol + 10.dp), Arrangement.spacedBy(6.dp), Alignment.End) {
         if (open) Column(Modifier.widthIn(max = 280.dp).rog().background(k.bg).ramka(k.line).padding(12.dp, 10.dp), Arrangement.spacedBy(6.dp)) { if (dodatek != null) T(dodatek, size = 13.sp); T(zrodlo, Modifier.dotyk { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } }, 13.sp) }
         Box(Modifier.size(30.dp).rog().background(k.bg.copy(alpha = .72f)).semantics { contentDescription = "Źródła danych" }.dotyk { open = !open }, Alignment.Center) { Ikona("info", 18.dp, k.muted) } } }
 
 private fun kolorOp(d: Int?): Int = (when { d == null -> 0xFF8A9099; d > 1200 -> 0xFF111111; d > 600 -> 0xFF9B1C1C; d > 300 -> 0xFFEF4444; d > -60 -> 0xFF2E9E44; else -> 0xFF4FC3F7 }).toInt()
 
 @Composable
-fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { if (s.brak) Pusto("Brak połączenia z internetem", ikona = "uwaga") else Wczytywanie(); return }
+fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { Srodek { if (s.brak) Pusto("Brak połączenia z internetem", ikona = "uwaga") else Wczytywanie() }; return }
     val sm = s.mapa; s.mapaMiasta()
     val kurs = s.nav.kurs; val c = LocalContext.current; val k = Zi.k; var mz by remember { mutableStateOf<MapaZi?>(null) }; val ge by produceState<MapData?>(null, m) { value = withContext(Dispatchers.IO) { m.mapa } }
     val dn = LocalDensity.current
@@ -210,7 +212,7 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { if (s.bra
         var mapaByla by remember { mutableStateOf(false) }; if (sch == null) mapaByla = true   // (mapa pod schematem zostaje, jeśli już była – powrót do niej od razu)
         if (mapaByla) WidokMapy(Modifier.fillMaxSize(), sm.kamera ?: CameraPosition.Builder().target(LatLng(srodek[0], srodek[1])).zoom(11.2).build()) { mz = it }
         if (kurs != null) DaneKursu(m, kurs); val z = mz
-        if (sch != null) { if (sch.sch == null) Box(Modifier.fillMaxSize().background(k.bg)) { Wczytywanie() } else WidokSchematu(s, m, sch.sch, sm.schemat, sch.zmiana, panelH.value, gora.value) }
+        if (sch != null) { if (sch.sch == null) Srodek(Modifier.fillMaxSize().background(k.bg)) { Wczytywanie() } else WidokSchematu(s, m, sch.sch, sm.schemat, sch.zmiana, panelH.value, gora.value) }
         else if (z != null) { DisposableEffect(z) { val l = MapLibreMap.OnCameraIdleListener { sm.kamera = z.map.cameraPosition }; z.map.addOnCameraIdleListener(l); onDispose { sm.kamera = runCatching { z.map.cameraPosition }.getOrNull() ?: sm.kamera; z.map.removeOnCameraIdleListener(l) } }
             Tresc(s, m, z, ge, kurs, with(dn) { panelH.roundToPx() }) }
         if (z != null) LaunchedEffect(z, gora) { with(dn) { val g = 12.dp.roundToPx(); z.map.uiSettings.setCompassMargins(g, g + gora.roundToPx(), 0, 0) } }
@@ -220,10 +222,11 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { if (s.bra
         val zak = rememberCoroutineScope(); val zgoda = zgodaNaPolozenie { if (it) z?.let { q -> zak.launch { q.doMnie(c, with(dn) { panelH.roundToPx() }) } } }
         if (z != null) LaunchedEffect(z) { if (maZgode(c)) z.moje(c) }
         if (kurs == null) Column(Modifier.align(Alignment.TopEnd).padding(top = gora).padding(10.dp).rog().background(k.bg).ramka(k.line)) {
-            if (m.live.vehiclesAny) Przycisk("bus", "Pojazdy", on = s.pojazdy && sch == null, enabled = sch == null) { s.pojazdy = !s.pojazdy }
+            if (m.live.vehiclesAny) Przycisk("bus", "Pojazdy", on = s.widacPojazdy && sch == null) { if (sch != null) { sm.okolica = sch.sch?.let { x -> sm.schemat.okolica(x, m, (if (bok) this@BoxWithConstraints.maxWidth - szer else this@BoxWithConstraints.maxWidth).value, this@BoxWithConstraints.maxHeight.value, panelH.value, gora.value) }; sm.zamiast = true } else if (sm.zamiast && s.podklad == "schemat") sm.zamiast = false else s.pojazdy = !s.pojazdy }
             Przycisk("calosc", "Pokaż całość") { if (sch != null) sm.calosc++ else z?.let { q -> val p = if (sm.linie.isNotEmpty() && ge != null) sm.linie.flatMap { id -> ge!!.lines[id]?.shapes.orEmpty().flatMap { g -> List(g.size) { LatLng(g.lat(it), g.lon(it)) } } } else m.zasieg; q.pokaz(p, with(dn) { panelH.roundToPx() }, gora = with(dn) { gora.roundToPx() }) } }
             if (sch == null) Przycisk("namierz", "Moje położenie", on = false) { zgoda() } }
-        if (sch != null) ZrodlaMapy(panelH, zrodlo = "Mapa: © autorzy OpenStreetMap") else ZrodlaMapy(panelH, if (s.pojazdy && !m.live.vehiclesLive || kurs?.veh?.est == true) "Położenia pojazdów są szacowane na podstawie rozkładu jazdy." else if (s.pojazdy) "Położenia pojazdów: ${zrodloPojazdow(m.kod)}" else null)
+        val zb = if (kurs == null && this@BoxWithConstraints.maxHeight - gora - panelH < 200.dp) 64.dp else 10.dp
+        if (sch != null) ZrodlaMapy(panelH, zrodlo = "Mapa: © autorzy OpenStreetMap", bok = zb) else ZrodlaMapy(panelH, bok = zb, dodatek = if (s.widacPojazdy && !m.live.vehiclesLive || kurs?.veh?.est == true) "Położenia pojazdów są szacowane na podstawie rozkładu jazdy." else if (s.widacPojazdy) "Położenia pojazdów: ${zrodloPojazdow(m.kod)}" else null)
       }
       CompositionLocalProvider(LocalBok provides bok) { Box(if (bok) Modifier.width(szer).fillMaxHeight().background(k.bg).padding(top = gora) else Modifier.fillMaxSize()) { when { kurs != null -> PanelKursu(s, m, kurs, h) { panelH = it }; sm.przystanek != null -> PanelPrzystanku(s, m, sm.przystanek!!, h) { panelH = it }; else -> PanelLinii(s, m, h, if (sch != null) null else ge, { r -> sch?.sch != null && !sch.jest(r) }) { panelH = it } } } }
     } }
@@ -260,7 +263,7 @@ private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?
     val lm by produceState<LinieMapy?>(null, ge, linie, trasa, dotkniety, s.bezWariantow, s.bezZajezdni, s.nerdy, dark, m) { val g = ge; value = if (g == null || linie.isEmpty()) null else withContext(Dispatchers.Default) { val st = { id: String -> m.ix.stops[id] }
         LinieMapy(linie.filter { it.id in g.lines }.map { r -> g.linia(r, kolorTrasy(r, m.pal, dark), trasa, s.bezWariantow, s.bezZajezdni, s.nerdy, st) }, Rzut(m.srodek[0]), st, dotkniety?.let { m.slupki(it) }.orEmpty()) } }
     var narysowane by remember(z) { mutableStateOf(false) }
-    LinieZaznaczone(z, lm.takeIf { linie.isNotEmpty() }, m.pal, dark, s.pojazdy, kurs != null) { narysowane = it }   // (zwykłe przystanki zostają, dopóki linie nie są gotowe)
+    LinieZaznaczone(z, lm.takeIf { linie.isNotEmpty() }, m.pal, dark, s.widacPojazdy, kurs != null) { narysowane = it }   // (zwykłe przystanki zostają, dopóki linie nie są gotowe)
     // przystanek dotknięty w miejscu, które zasłonił panel: mapa odsuwa się tak, by było go widać
     val dolT by rememberUpdatedState(dol)
     LaunchedEffect(z, sm.przystanek, kurs) { val p = sm.przystanek ?: return@LaunchedEffect; if (kurs != null || sm.pokaz != z.pokazano) return@LaunchedEffect; kotlinx.coroutines.delay(380); val l = m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }; if (l.isEmpty()) return@LaunchedEffect; val o = z.widok(dolT + z.dp(26)); val la = l.map { it.lat }.average(); val lo = l.map { it.lon }.average()
@@ -277,11 +280,13 @@ private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?
     var bylaTrasa by remember(z) { mutableStateOf(trasa) }
     LaunchedEffect(z, trasa) { val t = trasa; val p = bylaTrasa; bylaTrasa = t; if (t == null || p == null || t === p || sm.wariant == MapChoice.MAIN && sm.kierunek == null) return@LaunchedEffect; val o = z.widok(dol)
         if (t.shapes.none { w -> (1 until w.size).any { i -> przecina(o, w.lon(i - 1), w.lat(i - 1), w.lon(i), w.lat(i)) } }) z.pokaz(t.shapes.flatMap { w -> List(w.size) { LatLng(w.lat(it), w.lon(it)) } }, dol) }
+    // pojazdy włączone na schemacie: mapa pokazuje to samo miejsce
+    LaunchedEffect(z, sm.okolica) { val p = sm.okolica ?: return@LaunchedEffect; sm.okolica = null; if (sm.pokazane == sm.pokaz) z.pokazano = sm.pokaz; z.pokaz(p, dol, animuj = false, maxZ = 15.0); sm.kamera = z.map.cameraPosition; sm.poSchemacie = sm.kamera }
     LaunchedEffect(z, ge, sm.pokaz) { if (sm.pokaz == 0 || z.pokazano == sm.pokaz) return@LaunchedEffect; val p = sm.doPrzystanku; sm.miejsce?.let { q -> z.pokazano = sm.pokaz; sm.miejsce = null; z.pokaz(listOf(q), dol, maxZ = 15.5); return@LaunchedEffect }
         if (p != null) { z.pokazano = sm.pokaz; val l = m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }; z.pokaz(l.map { LatLng(it.lat, it.lon) }, dol, maxZ = 16.0) }
         else if (sm.linie.isNotEmpty()) { val g = ge ?: return@LaunchedEffect; z.pokazano = sm.pokaz; z.pokaz(sm.linie.flatMap { id -> g.lines[id]?.shapes.orEmpty().flatMap { q -> List(q.size) { LatLng(q.lat(it), q.lon(it)) } } }, dol) } }
     // pojazdy
-    var poj by remember { mutableStateOf<List<Vehicle>>(emptyList()) }; val pokazPoj = s.pojazdy && kurs == null
+    var poj by remember { mutableStateOf<List<Vehicle>>(emptyList()) }; val pokazPoj = s.widacPojazdy && kurs == null
     if (pokazPoj) CoCzas(if (m.live.vehiclesLive) 8000 else 5000, z, m) { withContext(Dispatchers.IO) { runCatching { m.live.vehicles() }.getOrNull() }?.let { poj = it } } else LaunchedEffect(z) { poj = emptyList() }
     LaunchedEffect(z, poj, linie, s.opoznieniaKolor, s.brygady, pokazPoj) { val ids = linie.map { it.id }.toHashSet(); val l = withContext(Dispatchers.Default) { if (!pokazPoj) emptyList() else poj.mapNotNull { v -> val r = m.live.routeOf(v); if (ids.isNotEmpty() && r?.id !in ids) null else Triple(v, r, r?.let { kolorHex(kolorNaMapie(it, m.pal)).toArgb() } ?: 0xFF7D858E.toInt()) } }; z.pojazdy(l, m, s.opoznieniaKolor, s.brygady) }
     if (kurs != null) SledzKurs(s, m, z, kurs, dol) else LaunchedEffect(z) { z.set("kurs", emptyList()); z.set("trasa", emptyList()) }

@@ -43,14 +43,16 @@ fun Home(s: Stan, m: Miasto) = BoxWithConstraints(Modifier.fillMaxSize().semanti
     val prosba = zgodaNaPolozenie { zgoda = it; q.blad = if (it) null else "Aplikacja nie ma dostępu do położenia" }; val st = (q.wybrany ?: q.l?.firstOrNull()?.first)?.let { x -> q.nr?.let { x.copy(poles = listOf(it)) } ?: x }; val al = Alerts.traffic(s.alerty); val sz = maxWidth; val wys = maxHeight; val ile = if (wys < 560.dp) 4 else if (wys < 700.dp) 5 else if (wys < 1000.dp) 6 else 10; val ulub = s.lubianeRozklady.isNotEmpty() || s.lubianePrzystanki.isNotEmpty()
     val gora = @Composable { PasekUtrudnien(s, m, al) }
     val brak: @Composable () -> Unit = { val bl = q.blad
-        if (zgoda && bl == null && q.l == null) Column(Modifier.fillMaxWidth().padding(vertical = 56.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { Kolko(46.dp); T("Trwa wyszukiwanie najbliższego przystanku", w = FontWeight.Medium) }
+        if (zgoda && bl == null && q.l == null) Trwa("Trwa wyszukiwanie najbliższego przystanku")
         else Pusto(if (q.l != null) "Brak przystanków w pobliżu" else bl ?: "Odjazdy z najbliższego przystanku", ikona = if (q.l != null || bl != null) "uwaga" else "namierz") { if (q.l == null) PrzyciskT(if (zgoda) "Spróbuj ponownie" else "Włącz położenie") { if (zgoda && !wlaczoneGps(c)) runCatching { c.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } else { if (zgoda) { zgoda = false }; prosba() } } } }
     if (sz >= SZEROKO) Column(Modifier.fillMaxSize()) { gora(); Row(Modifier.weight(1f), Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1.1f).fillMaxHeight()) { if (st == null) brak() else Tablica(s, m, st, null, Modifier.weight(1f)) }
+        Column(Modifier.weight(1.1f).fillMaxHeight()) { if (st == null) Srodek { brak() } else Tablica(s, m, st, null, Modifier.weight(1f)) }
         if (st != null || ulub) Column(Modifier.weight(1f).fillMaxHeight().padding(top = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(14.dp)) { if (st != null) Mapka(s, m, Modifier.weight(1f).fillMaxWidth()); if (ulub) Column(Modifier.heightIn(max = wys * (if (st != null) .46f else 1f)).verticalScroll(rememberScrollState())) { Ulubione(s, m) } } } }
+    else if (st == null && !ulub) Column(Modifier.fillMaxSize()) { gora(); Srodek(Modifier.weight(1f).fillMaxWidth()) { brak() } }
     else if (st != null && !ulub && wys >= 480.dp) Column(Modifier.fillMaxSize()) { gora(); Tablica(s, m, st, ile, Modifier); Mapka(s, m, Modifier.padding(top = 14.dp).weight(1f).fillMaxWidth()) }
     else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) { gora()
-        if (st == null) brak() else { Tablica(s, m, st, ile, Modifier); Mapka(s, m, Modifier.padding(16.dp, 14.dp, 16.dp, 4.dp).fillMaxWidth().height((wys * .3f).coerceIn(180.dp, 400.dp))) }
+        /* z ulubionymi pod spodem: na środku miejsca, które za chwilę zajmie tablica i mapka – nic się wtedy nie przesuwa */
+        if (st == null) Box(Modifier.fillMaxWidth().heightIn(min = (58.dp + 46.dp * ile) * LocalDensity.current.fontScale.coerceIn(1f, 1.6f) + (wys * .3f).coerceIn(180.dp, 400.dp) + 18.dp), Alignment.Center) { brak() } else { Tablica(s, m, st, ile, Modifier); Mapka(s, m, Modifier.padding(16.dp, 14.dp, 16.dp, 4.dp).fillMaxWidth().height((wys * .3f).coerceIn(180.dp, 400.dp))) }
         if (ulub) Column(Modifier.padding(horizontal = 16.dp)) { Ulubione(s, m) } } }
 
 /** Tablica przystanku: [ile] wierszy albo (null) lista na całą wysokość. Zajmuje zawsze tyle samo miejsca – niezależnie od długości nazwy, liczby odjazdów i wczytywania (wymaganie użytkownika). */

@@ -29,7 +29,7 @@ class Zrzuty {
     private fun p(k: String, d: String) = System.getProperty("zi.$k")?.ifEmpty { null } ?: d
 
     @Test fun ekrany() {
-        val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers(p("okno", "w390dp-h844dp-xhdpi")); BEZ_MAPY = true; Feeds.RELAY = false; ADRES_KAFELKOW = "http://127.0.0.1:8770"   // t/android/serwer.py
+        val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers(p("okno", "w390dp-h844dp-xhdpi")); BEZ_MAPY = true; Slowa.telefon = "pl"; Feeds.RELAY = false; ADRES_KAFELKOW = "http://127.0.0.1:8770"   // t/android/serwer.py
         val app = androidx.compose.ui.platform.LocalContext.let { org.robolectric.RuntimeEnvironment.getApplication()!! }; val kod = p("miasto", "gda"); app.getSharedPreferences("zi", 0).edit().putString("miasto", kod).putString("motyw", p("motyw", "jasny")).putString("jezyk", p("jezyk", "pl")).commit()
         System.getProperty("zi.teraz")?.let { g -> val st0 = System.currentTimeMillis(); val od = java.time.LocalDateTime.parse(g).atZone(java.time.ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli(); ZEGAR = { Clock(ms = { od + System.currentTimeMillis() - st0 }) } }
         val s = Stan(app, Baza(File(p("dane", "/tmp/zi-dane")), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); val m0 = System.currentTimeMillis(); val ek = p("ekrany", "home,lista,linia,przystanek,stop,odjazdy,polaczenia,aktualnosci,mapa,miasta,ustawienia,szukaj").split(',')

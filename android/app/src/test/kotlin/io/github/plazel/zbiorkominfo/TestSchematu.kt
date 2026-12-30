@@ -24,7 +24,7 @@ class TestSchematu {
     @get:Rule val c = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun schemat() {
-        val kat = System.getProperty("zi.zrzuty") ?: return; val okno = System.getProperty("zi.okno")?.ifEmpty { null } ?: "w390dp-h844dp-xhdpi"; val ciemny = System.getProperty("zi.motyw") == "ciemny"; val miasto = System.getProperty("zi.miasto")?.ifEmpty { null } ?: "gda"; RuntimeEnvironment.setQualifiers(okno); BEZ_MAPY = true; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
+        val kat = System.getProperty("zi.zrzuty") ?: return; val okno = System.getProperty("zi.okno")?.ifEmpty { null } ?: "w390dp-h844dp-xhdpi"; val ciemny = System.getProperty("zi.motyw") == "ciemny"; val miasto = System.getProperty("zi.miasto")?.ifEmpty { null } ?: "gda"; RuntimeEnvironment.setQualifiers(okno); BEZ_MAPY = true; Slowa.telefon = "pl"; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
         val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", miasto).putString("podklad", "schemat").commit(); val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) })
         c.setContent { Styl(ciemny) { Powloka(s) } }; c.mainClock.autoAdvance = false; val st = s.mapa.schemat; val zn = okno.take(6) + (if (ciemny) "c" else "") + "_" + miasto
         fun czekaj(ms: Long = 500) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(15) } }
@@ -43,6 +43,13 @@ class TestSchematu {
         pole().performTouchInput { doubleClick(center) }; czekaj(900); assertEquals("podwójne dotknięcie", maxOf(.3, z.k / 2), w().k, 1e-6); assertEquals("bez wyboru", null, s.mapa.przystanek)
         // „Pokaż całość”
         c.onNode(hasContentDescription("Pokaż całość")).performClick(); czekaj(900); assertTrue("całość", w().k >= minOf(a.k, 3.0) * .7); println("  ok gesty")
+
+        // przycisk pojazdów: mapa z pojazdami w miejscu schematu, po wyłączeniu – ten sam schemat w tym samym miejscu; ustawienie podkładu bez zmian
+        if (m.live.vehiclesAny) { val q = { c.onNode(hasContentDescription("Pojazdy")) }; q().assertIsEnabled(); val zm = sch.wazne.first { it.id != null && !it.dalej }; st.widok = WidokSch(zm.cx, zm.cy, 1.0); czekaj(500); val w0 = w(); val ok = st.okolica(sch, m, 390f, 800f, 56f, 24f)!!; val x0 = m.ix.stops[zm.id!!]!!; assertTrue("okolica na mapie obejmuje środek schematu", ok.size > 1 && ok.minOf { it.latitude } <= x0.lat + 1e-6 && ok.maxOf { it.latitude } >= x0.lat - 1e-6)
+            q().performClick(); czekaj(700); assertTrue("pojazdy", s.widacPojazdy); assertEquals("schemat", s.podklad); c.onAllNodes(hasContentDescription("Schemat sieci")).assertCountEquals(0); c.onNode(hasContentDescription("Moje położenie")).assertExists(); assertTrue("okolica do pokazania", s.mapa.okolica != null); zrzut("pojazdy")
+            q().performClick(); czekaj(900); assertTrue("bez pojazdów", !s.widacPojazdy && !s.pojazdy); pole().assertExists(); assertEquals("to samo miejsce", w0, w()); zrzut("poPojazdach")
+            // wybór „Schemat” w ustawieniach zawsze pokazuje schemat; pojazdy na zwykłej mapie to osobne ustawienie
+            q().performClick(); czekaj(300); s.nav.ustawienia(Dzial.MAPA); czekaj(400); c.onNode(hasText("Schemat") and hasClickAction()).performClick(); s.nav.okno = null; czekaj(900); pole().assertExists(); s.podklad = "mapa"; czekaj(300); assertTrue(!s.widacPojazdy); q().performClick(); czekaj(200); assertTrue(s.pojazdy && s.widacPojazdy); s.podklad = "schemat"; czekaj(900); assertTrue(!s.widacPojazdy || c.onAllNodes(hasContentDescription("Schemat sieci")).fetchSemanticsNodes().isNotEmpty()); pole().assertExists(); s.pojazdy = false; s.mapa.okolica = null; println("  ok pojazdy przy schemacie") }
 
         // dotknięcie przystanku: okienko, zaznaczone jego linie
         val p = sch.wazne.first { it.id != null && !it.dalej }; st.widok = WidokSch(p.cx, p.cy, 1.0); czekaj(400); pole().performTouchInput { click(center) }; czekaj(700); assertNotNull("przystanek", s.mapa.przystanek); val nazwa = m.ix.stops[p.id!!]!!.name; assertEquals(nazwa, s.mapa.przystanek!!.name); zrzut("przystanek"); val zest = st.zestaw

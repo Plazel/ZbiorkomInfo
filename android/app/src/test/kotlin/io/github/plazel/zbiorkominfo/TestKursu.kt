@@ -24,7 +24,7 @@ class TestKursu {
     /* zegar jest wspólny dla klas testów z tego samego procesu */ private val zegar0 = ZEGAR; @org.junit.After fun przywroc() { ZEGAR = zegar0 }
 
     @Test fun polnocIBrygada() {
-        val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers("w390dp-h844dp-xhdpi"); BEZ_MAPY = true; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
+        val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers("w390dp-h844dp-xhdpi"); BEZ_MAPY = true; Slowa.telefon = "pl"; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
         var od = java.time.LocalDate.now(ZoneId.of("Europe/Warsaw")).atTime(23, 58, 30).atZone(ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli(); val st0 = System.currentTimeMillis(); ZEGAR = { Clock(ms = { od + System.currentTimeMillis() - st0 }) }
         val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", "gda").commit()
         val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); c.setContent { Styl(false) { Powloka(s) } }; c.mainClock.autoAdvance = false

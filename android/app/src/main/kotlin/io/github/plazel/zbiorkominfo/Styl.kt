@@ -1,10 +1,6 @@
 package io.github.plazel.zbiorkominfo
 
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -13,19 +9,25 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -45,14 +47,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -155,9 +161,17 @@ fun <V> Wybor(opcje: List<Pair<V, String>>, on: V, modifier: Modifier = Modifier
     Row(Modifier.height(IntrinsicSize.Min)) { opcje.forEachIndexed { i, (v, t) -> val s = v == on; Box(Modifier.weight(wagi[i]).fillMaxHeight().background(if (s) Zi.k.fg else Color.Transparent).dotyk { onPick(v) }.padding(6.dp, 11.dp), Alignment.Center) { T(t, size = 14.sp, w = FontWeight.Medium, color = if (s) Zi.k.bg else Zi.k.fg, align = TextAlign.Center, max = 2) } } }
 }
 
+/** Wczytywanie, wyszukiwanie i komunikaty zamiast treści: na środku wolnego miejsca, nigdy przy górze (wymaganie użytkownika 30.12.2026). Gdy się nie mieszczą – przewijane. */
+@Composable
+fun Srodek(modifier: Modifier = Modifier.fillMaxSize(), tresc: @Composable () -> Unit) = BoxWithConstraints(modifier) { val h = maxHeight; Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = if (constraints.hasBoundedHeight) h else 0.dp), Arrangement.Center, Alignment.CenterHorizontally) { tresc() } }
+
+/** Trwające wyszukiwanie: kółko i podpis. */
+@Composable
+fun Trwa(tekst: String) = Column(Modifier.fillMaxWidth().padding(24.dp).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { Kolko(46.dp); T(tekst, w = FontWeight.Medium, align = TextAlign.Center) }
+
 /** Komunikat na środku: ikona, tytuł, wyjaśnienie. */
 @Composable
-fun Pusto(tytul: String, opis: String? = null, ikona: String = "info", modifier: Modifier = Modifier, dalej: (@Composable () -> Unit)? = null) = Column(modifier.fillMaxWidth().padding(24.dp, 56.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+fun Pusto(tytul: String, opis: String? = null, ikona: String = "info", modifier: Modifier = Modifier, dalej: (@Composable () -> Unit)? = null) = Column(modifier.fillMaxWidth().padding(24.dp, 56.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
     Ikona(ikona, 62.dp, Zi.k.muted); Spacer(Modifier.height(6.dp)); T(tytul, size = 18.sp, w = FontWeight.Bold, align = TextAlign.Center)
     if (opis != null) T(opis, color = Zi.k.muted, align = TextAlign.Center)
     if (dalej != null) { Spacer(Modifier.height(10.dp)); dalej() }

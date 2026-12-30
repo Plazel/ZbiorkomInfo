@@ -99,9 +99,9 @@ fun Zakladki(t: List<Triple<String, String?, Boolean>>, on: Int, wybierz: (Int) 
 
 @Composable
 fun StronaLinii(s: Stan, m: Miasto, e: Ekran.Linia) {
-    val r = m.ix.byId[e.id] ?: run { Pusto("Nie znaleziono linii"); return }; var wk by rememberSaveable(e.id) { mutableIntStateOf(0) }; var kier by rememberSaveable(e.id) { mutableIntStateOf(0) }; var pon by remember { mutableIntStateOf(0) }
+    val r = m.ix.byId[e.id] ?: run { Srodek { Pusto("Nie znaleziono linii") }; return }; var wk by rememberSaveable(e.id) { mutableIntStateOf(0) }; var kier by rememberSaveable(e.id) { mutableIntStateOf(0) }; var pon by remember { mutableIntStateOf(0) }
     val v by liczone(m, e.id, wk, s.bezWariantow, s.bezZajezdni, pon) { m.views.line(m.z.line(r), wk, s.bezWariantow, s.bezZajezdni) }
-    val w = v?.getOrNull(); if (v != null && w == null) { BrakPolaczenia { pon++ }; return }
+    val w = v?.getOrNull(); if (v != null && w == null) { Srodek { BrakPolaczenia { pon++ } }; return }
     if (w == null) { Column(Modifier.padding(horizontal = 16.dp)) { NaglowekLinii(m, r, r.ends.firstOrNull() ?: "", r.ends.lastOrNull() ?: ""); Wczytywanie() }; return }
     val k = Zi.k; val lc = kolorLinii(r, m.pal, k).let { if (r.t == "night" && k.dark) k.grey else it }; val dir = w.dirs.getOrNull(kier) ?: w.dirs.firstOrNull(); var fan by rememberSaveable(e.id) { mutableStateOf<String?>(null) }; val obj = objazdyLinii(s, m, r.takeIf { wk == 0 })
     @Composable fun wiersz(d: LineDir, i: Int, x: LineRow) = Column { val o = obj?.get(d.di); WierszTrasy(x.name, x.pole, x.rail, lc, i == 0, i == d.rows.size - 1, x.end, x.variant, x.onRequest, i % 2 == 0, on = x.enabled, pom = o != null && x.si in o.pominiete) { s.nav.idz(Ekran.Rozklad(r.id, d.di, x.si)) }; if (o != null && o.kotwica(d.rows.map { it.si }) == x.si) PrzystankiObjazdu(m, o, lc); x.breakAfter?.let { T(it, Modifier.padding(40.dp, 8.dp), 13.5.sp, color = k.muted) } }
@@ -136,11 +136,11 @@ fun WierszTrasy(n: String, pole: String, rail: Boolean, lc: Color, first: Boolea
 
 @Composable
 fun RozkladPrzystanku(s: Stan, m: Miasto, e: Ekran.Rozklad) {
-    val r = m.ix.byId[e.id] ?: run { Pusto("Nie znaleziono linii"); return }; var wk by rememberSaveable(e.id) { mutableIntStateOf(0) }; var fan by rememberSaveable(e.id, e.si) { mutableStateOf<String?>(null) }; var pon by remember { mutableIntStateOf(0) }
+    val r = m.ix.byId[e.id] ?: run { Srodek { Pusto("Nie znaleziono linii") }; return }; var wk by rememberSaveable(e.id) { mutableIntStateOf(0) }; var fan by rememberSaveable(e.id, e.si) { mutableStateOf<String?>(null) }; var pon by remember { mutableIntStateOf(0) }
     val minuta by produceState(0) { while (true) { kotlinx.coroutines.delay(30000); value = value + 1 } }
     val v by liczone(m, e, wk, s.bezWariantow, s.bezZajezdni, fan, pon, minuta) { m.views.stop(m.z.line(r), e.di, e.si, wk, r, s.bezWariantow, s.bezZajezdni, fan) }
     var ost by remember { mutableStateOf<StopTimetable?>(null) }; v?.getOrNull()?.let { ost = it }; val w = ost; val k = Zi.k
-    if (v?.isFailure == true) { BrakPolaczenia { pon++ }; return }; if (w == null) { Column(Modifier.padding(horizontal = 16.dp)) { NaglowekLinii(m, r, "", ""); Wczytywanie() }; return }
+    if (v?.isFailure == true) { Srodek { BrakPolaczenia { pon++ } }; return }; if (w == null) { Column(Modifier.padding(horizontal = 16.dp)) { NaglowekLinii(m, r, "", ""); Wczytywanie() }; return }
     val lc = kolorLinii(r, m.pal, k).let { if (r.t == "night" && k.dark) k.grey else it }; val dzis = w.columns.indexOfFirst { it.today }; val dni = key(e.id, e.di, wk, w.columns.size) { rememberPagerState(maxOf(0, dzis)) { w.columns.size } }; val t = dni.currentPage.coerceIn(0, maxOf(0, w.columns.size - 1)); val zak = rememberCoroutineScope()
     // dotknięty kurs: trasa pokazuje jego przystanki i godziny; ponowne dotknięcie – z powrotem minuty przejazdu
     var kurs by remember(e.id, e.di, e.si, wk, fan) { mutableStateOf<TripMark?>(null) }; val przew = rememberScrollState(); val skad = remember { intArrayOf(0) }; val tuJest = remember { BringIntoViewRequester() }; val gest = LocalDensity.current; val wybor = { c: Cell -> val x = TripMark(c.dep.pi, c.dep.t0); kurs = if (kurs?.pi == x.pi && kurs?.t0 == x.t0) null else x }

@@ -63,8 +63,8 @@ private fun Przerwa(lc: Color) = Spacer(Modifier.fillMaxWidth().height(26.dp).dr
 private fun NaglowekL(rs: List<Route>, m: Miasto, od: String?, dokad: String?) = Column(Modifier.fillMaxWidth().padding(top = 18.dp), Arrangement.spacedBy(12.dp)) { ZnakiLaczenia(rs, m, if (rs.size > 5) 38.dp else 46.dp); if (od != null && dokad != null) SkadDokad(od, dokad) }
 
 @Composable
-fun StronaLaczenia(s: Stan, m: Miasto, e: Ekran.Lacznie) { val rs = remember(m, e) { e.ids.mapNotNull { m.ix.byId[it] } }; if (rs.size < 2) { Pusto("Nie znaleziono linii"); return }; var kier by rememberSaveable(e.ids) { mutableIntStateOf(0) }; var pon by remember { mutableIntStateOf(0) }
-    val v by liczone(m, e.ids, pon) { m.laczenie.polacz(rs) }; if (v?.isFailure == true) { BrakPolaczenia { pon++ }; return }; val p = v?.getOrNull(); val k = Zi.k; val lc = kolorTrasy(rs, m)
+fun StronaLaczenia(s: Stan, m: Miasto, e: Ekran.Lacznie) { val rs = remember(m, e) { e.ids.mapNotNull { m.ix.byId[it] } }; if (rs.size < 2) { Srodek { Pusto("Nie znaleziono linii") }; return }; var kier by rememberSaveable(e.ids) { mutableIntStateOf(0) }; var pon by remember { mutableIntStateOf(0) }
+    val v by liczone(m, e.ids, pon) { m.laczenie.polacz(rs) }; if (v?.isFailure == true) { Srodek { BrakPolaczenia { pon++ } }; return }; val p = v?.getOrNull(); val k = Zi.k; val lc = kolorTrasy(rs, m)
     BoxWithConstraints { val kk = p?.kierunki.orEmpty(); val ki = kier.coerceIn(0, maxOf(0, kk.size - 1)); val obok = maxWidth >= SZEROKO && kk.size == 2
         fun LazyListScopeWiersz(q: Int, i: Int): @Composable () -> Unit = { val d = kk[q]; val o = d.przystanki.size - 1; val n = d.przystanki[i]; Column { if (d.przerwy[i]) Przerwa(lc); WierszTrasy(n, "", false, lc, i == 0, i == o, i == 0 || i == o, false, m.views.naZadanie(p!!, d, n), i % 2 == 0, on = i < o) { s.nav.idz(Ekran.RozkladLacznie(e.ids, q, i)) } } }
         // odcinkiem w tę stronę nie jeżdżą wszystkie linie – znaki tych, które jeżdżą
@@ -78,10 +78,10 @@ fun StronaLaczenia(s: Stan, m: Miasto, e: Ekran.Lacznie) { val rs = remember(m, 
             item { Zrodlo(rs.map { it.op }) } } } }
 
 @Composable
-fun RozkladLaczenia(s: Stan, m: Miasto, e: Ekran.RozkladLacznie) { val rs = remember(m, e.ids) { e.ids.mapNotNull { m.ix.byId[it] } }; if (rs.size < 2) { Pusto("Nie znaleziono linii"); return }; var wk by rememberSaveable(e.ids) { mutableIntStateOf(0) }; var pon by remember { mutableIntStateOf(0) }; val k = Zi.k
+fun RozkladLaczenia(s: Stan, m: Miasto, e: Ekran.RozkladLacznie) { val rs = remember(m, e.ids) { e.ids.mapNotNull { m.ix.byId[it] } }; if (rs.size < 2) { Srodek { Pusto("Nie znaleziono linii") }; return }; var wk by rememberSaveable(e.ids) { mutableIntStateOf(0) }; var pon by remember { mutableIntStateOf(0) }; val k = Zi.k
     val minuta by produceState(0) { while (true) { kotlinx.coroutines.delay(30000); value = value + 1 } }
     val v by liczone(m, e, wk, pon, minuta) { val p = m.laczenie.polacz(rs); p.kierunki.getOrNull(e.ki)?.let { if (e.i in it.przystanki.indices) m.views.wspolny(p, e.ki, e.i, wk) else null } }
-    var ost by remember { mutableStateOf<WspolnyRozklad?>(null) }; v?.getOrNull()?.let { ost = it }; val w = ost; if (v?.isFailure == true) { BrakPolaczenia { pon++ }; return }; if (v != null && w == null) { Pusto("Nie znaleziono przystanku"); return }
+    var ost by remember { mutableStateOf<WspolnyRozklad?>(null) }; v?.getOrNull()?.let { ost = it }; val w = ost; if (v?.isFailure == true) { Srodek { BrakPolaczenia { pon++ } }; return }; if (v != null && w == null) { Srodek { Pusto("Nie znaleziono przystanku") }; return }
     if (w == null) { Column(Modifier.padding(horizontal = 16.dp)) { NaglowekL(rs, m, "", ""); Wczytywanie() }; return }
     val lc = kolorTrasy(rs, m); val dni = key(e.ids, e.ki, wk, w.dni.size) { rememberPagerState(maxOf(0, w.dni.indexOfFirst { it.today })) { w.dni.size } }; val t = dni.currentPage.coerceIn(0, maxOf(0, w.dni.size - 1)); val zak = rememberCoroutineScope()
     var li by rememberSaveable(e.ids) { mutableStateOf<Int?>(null) }; var kurs by remember(e.ids, e.ki, e.i, wk) { mutableStateOf<TripMark?>(null) }; val przew = rememberScrollState(); BackHandler(kurs != null) { kurs = null }

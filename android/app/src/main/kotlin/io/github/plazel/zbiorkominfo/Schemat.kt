@@ -54,12 +54,6 @@ import io.github.plazel.zbiorkominfo.core.Route
 import io.github.plazel.zbiorkominfo.core.Schemat
 import io.github.plazel.zbiorkominfo.core.SpisSchematow
 import io.github.plazel.zbiorkominfo.core.StopSel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -70,12 +64,27 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.geometry.LatLng
 
 /** Położenie schematu na ekranie: środek (jednostki schematu) i skala – jednostki na dp. */
 class WidokSch(val x: Double, val y: Double, val k: Double)
 
 /** Schemat wybrany w miejscu mapy: zestaw linii i położenie zostają przy przejściu do kursu i do innej sekcji. */
 class StanSchematu { var widok by mutableStateOf<WidokSch?>(null); var miasto: String? = null; var klucz: String? = null; /** zestaw zostający bez zaznaczonych linii (przystanek z wyszukiwarki albo dotknięty) */ var zestaw by mutableStateOf<String?>(null); /** trwa gest albo przejazd */ var ruch by mutableStateOf(false); /** prośba o pokazanie, dla której wybrano już zestaw */ var wybrana by mutableIntStateOf(0); /** położenie mapy, z którego przeszło się na schemat */ var zMapy: String? = null }
+
+/** położenia przystanków widocznych na schemacie nad panelem – to samo miejsce na mapie; widać prawie całą sieć – całe miasto. [vw], [vh], [dol], [gora] w dp */
+fun StanSchematu.okolica(sch: Schemat, m: Miasto, vw: Float, vh: Float, dol: Float, gora: Float): List<LatLng>? { val w = widok ?: return null; val x0 = w.x - vw * w.k / 2; val x1 = w.x + vw * w.k / 2; val y0 = w.y - (vh / 2 - gora) * w.k; val y1 = w.y + (vh / 2 - minOf(dol, vh * .7f)) * w.k
+    val q = sch.przystanki.mapNotNull { p -> if (p.dalej) null else p.id?.let { m.ix.stops[it] }?.takeIf { it.lat != 0.0 }?.let { p to LatLng(it.lat, it.lon) } }; val tu = q.filter { (p, _) -> p.cx in x0..x1 && p.cy in y0..y1 }.map { it.second }
+    if (tu.size > q.size * .7) return m.zasieg; if (tu.size < 2) return q.minByOrNull { (p, _) -> hypot(p.cx - (x0 + x1) / 2, p.cy - (y0 + y1) / 2) }?.let { listOf(it.second) }
+    /* pojedyncze dalekie przystanki (kolej) nie oddalają mapy */ if (tu.size < 25) return tu; val la = tu.map { it.latitude }.sorted(); val lo = tu.map { it.longitude }.sorted(); val a = (tu.size * .04).toInt(); return listOf(LatLng(la[a], lo[a]), LatLng(la[tu.size - 1 - a], lo[tu.size - 1 - a])) }
+private fun tenSam(a: CameraPosition?, b: CameraPosition?): Boolean { val p = a?.target ?: return false; val q = b?.target ?: return false; return abs(p.latitude - q.latitude) < 1e-4 && abs(p.longitude - q.longitude) < 1e-4 && abs(a.zoom - b.zoom) < .02 }
 
 /** kreska do narysowania: t = 0 linia, 1 obwódka, 2 przystanki, 3 znaczki kierunku */
 private class Kreska(val t: Int, val p: Path, val b: DoubleArray, val kolor: Int, val w: Float, val on: Boolean = true)
@@ -138,7 +147,7 @@ fun WidokSchematu(s: Stan, m: Miasto, sch: Schemat, st: StanSchematu, /** wczytu
         /* położenie: takie jak na mapie, z której się przechodzi; inny zestaw – ten sam przystanek w środku (przejazd w układzie poprzedniego schematu jest przerywany) */
         remember(sch) { jazda?.cancel(); val w = st.widok; val g = sm.kamera?.let { q -> val t = q.target ?: return@let null; val lon = vw / (512 * Math.pow(2.0, q.zoom)) * 360; val lat = lon * vh / vw * cos(Math.toRadians(t.latitude)); doubleArrayOf(t.longitude - lon / 2, t.latitude - lat / 2, t.longitude + lon / 2, t.latitude + lat / 2) }; val zM = g?.joinToString { "%.4f".format(it) }
             val nowy = if (w != null && st.miasto == m.kod && st.klucz != null && st.klucz != sch.klucz && STARE[m]?.klucz == st.klucz) { val o = STARE[m]!!; val b = o.przystanki.filter { sch.przystanek(it.n) != null }.minByOrNull { hypot(it.cx - w.x, it.cy - w.y) }?.let { sch.przystanek(it.n) }; sch.widok(vw, vh, b?.let { doubleArrayOf(it.cx, it.cy, w.k) }, w.k * vw > o.ramka[2] * .75 || w.k * vh > o.ramka[3] * .75) }
-                else if (w != null && st.miasto == m.kod && st.klucz == sch.klucz && (st.zMapy == zM || g == null)) null else sch.widok(vw, vh, if (g != null && m.zasieg.let { z -> z.size > 1 && g[3] - g[1] < (z[1].latitude - z[0].latitude) * .75 }) sch.miejsce(g, { m.ix.stops[it] }, sm.linie.takeIf { it.isNotEmpty() }?.toSet(), vw, vh) else null)
+                else if (w != null && st.miasto == m.kod && st.klucz == sch.klucz && (st.zMapy == zM || g == null || tenSam(sm.poSchemacie, sm.kamera))) null else sch.widok(vw, vh, if (g != null && m.zasieg.let { z -> z.size > 1 && g[3] - g[1] < (z[1].latitude - z[0].latitude) * .75 }) sch.miejsce(g, { m.ix.stops[it] }, sm.linie.takeIf { it.isNotEmpty() }?.toSet(), vw, vh) else null)
             if (nowy != null) st.widok = granice(WidokSch(nowy[0] + vw * nowy[2] / 2, nowy[1] + vh * nowy[2] / 2, nowy[2])); st.miasto = m.kod; st.klucz = sch.klucz; st.zMapy = zM; STARE[m] = sch; true }
         var rys by remember { mutableStateOf<RysunekSch?>(null) }; val wejscie = remember(sch) { Animatable(0f) }; var takt by remember { mutableLongStateOf(0L) }
         LaunchedEffect(sch, zazn, cur, k.dark, m) { val r = withContext(Dispatchers.Default) { RysunekSch(sch, zazn, cur, m, k, f) }; rys?.takeIf { it.sch === sch }?.let { o -> val a = o.podpisy.associate { it.klucz to it.al }; r.podpisy.forEach { p -> p.al = a[p.klucz]?.coerceAtLeast(0.0) ?: 0.0 } }
@@ -218,10 +227,10 @@ class PokazanySchemat(val sch: Schemat?, /** wczytuje się inny zestaw */ val zm
 /** Schemat wybrany w ustawieniach (Mapa → Podkład); null – mapa: nie wybrano go, miasto nie ma schematu albo nie dało się go pobrać. Zestaw linii wybiera zaznaczenie: najprostszy z zaznaczonymi liniami, bez zaznaczenia – pierwszy zestaw miasta. */
 @Composable
 fun wybranySchemat(s: Stan, m: Miasto): PokazanySchemat? { if (s.podklad != "schemat") return null; val sm = s.mapa; val st = sm.schemat
-    val spis by produceState<Pair<Miasto, SpisSchematow?>?>(null, m) { value = m to withContext(Dispatchers.IO) { m.spisSchematow } }; val sp = spis?.takeIf { it.first === m } ?: return PokazanySchemat(null, true, SpisSchematow.PUSTY, m.kod); val sc = sp.second?.takeIf { it.zestawy(m.kod).isNotEmpty() } ?: return null
+    val spis by produceState<Pair<Miasto, SpisSchematow?>?>(null, m) { value = m to withContext(Dispatchers.IO) { m.spisSchematow } }; val sp = spis?.takeIf { it.first === m } ?: return if (sm.zamiast) null else PokazanySchemat(null, true, SpisSchematow.PUSTY, m.kod); val sc = sp.second?.takeIf { it.zestawy(m.kod).isNotEmpty() } ?: return null
     val zest = sc.zestawDla(m.kod, sm.linie.mapNotNull { m.ix.byId[it] }) ?: st.zestaw?.takeIf { it in sc.zestawy(m.kod) } ?: sc.zestawy(m.kod).first(); val klucz = sc.klucz(m.kod, zest)
     var sch by remember(m) { mutableStateOf(m.schematy[klucz]) }; var brak by remember(m) { mutableStateOf<String?>(null) }
     LaunchedEffect(m, klucz) { if (sch?.klucz != klucz) withContext(Dispatchers.IO) { m.schemat(klucz, zest) }.let { if (it != null) sch = it else brak = klucz } }
     // „Pokaż na mapie” i wyszukiwarka: przystanek na pierwszym zestawie, który go ma; czego nie ma na żadnym schemacie – na zwykłej mapie
-    LaunchedEffect(m, sm.pokaz) { if (sm.pokaz == 0 || sm.pokazane == sm.pokaz) return@LaunchedEffect; val p = sm.doPrzystanku; if (p != null) { val ids = m.slupki(p); val z = (listOf(zest) + sc.zestawy(m.kod)).distinct().firstOrNull { q -> withContext(Dispatchers.IO) { m.schemat(sc.klucz(m.kod, q), q) }?.let { x -> x.przystanki.any { it.id in ids } || x.przystanek(p.name) != null } == true }; if (z == null) s.podklad = "mapa" else st.zestaw = z } else if (sm.linie.isNotEmpty() && sc.zestawDla(m.kod, sm.linie.mapNotNull { m.ix.byId[it] }) == null) s.podklad = "mapa"; st.wybrana = sm.pokaz }
-    return if (brak == klucz) null else PokazanySchemat(sch, sch?.klucz != klucz, sc, m.kod) }
+    LaunchedEffect(m, sm.pokaz, sm.zamiast) { if (sm.zamiast || sm.pokaz == 0 || sm.pokazane == sm.pokaz) return@LaunchedEffect; val p = sm.doPrzystanku; if (p != null) { val ids = m.slupki(p); val z = (listOf(zest) + sc.zestawy(m.kod)).distinct().firstOrNull { q -> withContext(Dispatchers.IO) { m.schemat(sc.klucz(m.kod, q), q) }?.let { x -> x.przystanki.any { it.id in ids } || x.przystanek(p.name) != null } == true }; if (z == null) s.podklad = "mapa" else st.zestaw = z } else if (sm.linie.isNotEmpty() && sc.zestawDla(m.kod, sm.linie.mapNotNull { m.ix.byId[it] }) == null) s.podklad = "mapa"; st.wybrana = sm.pokaz }
+    return if (brak == klucz || sm.zamiast) null else PokazanySchemat(sch, sch?.klucz != klucz, sc, m.kod) }
