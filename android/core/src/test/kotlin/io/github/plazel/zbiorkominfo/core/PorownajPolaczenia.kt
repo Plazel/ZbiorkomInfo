@@ -16,6 +16,7 @@ fun main(args: Array<String>) {
             val pal = Palette(ix); v["col"].asJsonObject.entrySet().forEach { (id, x) -> val r = ix.byId.getValue(id); diff("kolor ${r.n} $id", x.asString.lowercase(), full(pal.of(r)) + full(pal.text(r))) }
             val s = Sections.of(ix, c); diff("sekcje", v["sec"].asJsonArray.joinToString { it.asJsonArray[0].asString }, s.joinToString { it.name })
             v["sec"].asJsonArray.map { it.asJsonArray }.forEach { x -> diff("sekcja ${x[0].asString}", x[1].asJsonArray.joinToString { it.asString }, s.firstOrNull { it.name == x[0].asString }?.lines.orEmpty().joinToString { it.id }) }
+            v["kol"]?.let { x -> diff("kolejność znaków przy krańcach", x.asJsonArray.joinToString { it.asString }, ix.routes.filter { inCity(it, c) }.sortedWith(Sections.kolejnosc(ix, c)).joinToString { it.id }) }
             val se = Search(bo); v["q"].asJsonObject.entrySet().forEach { (q, x) -> diff("szukaj „$q”", x.asJsonArray.joinToString { it.asString }, se.find(q).joinToString { (if (it.route != null) "l|${it.route.id}" else "s|${it.stop}") + "|${it.pole ?: ""}|${it.town ?: ""}" }) }
             val pl = Planner(bo, src)
             v["res"].asJsonArray.map { it.asJsonObject }.forEach { o ->

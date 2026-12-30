@@ -35,6 +35,11 @@ class TestSchematu {
         assertEquals("pierwszy zestaw miasta", m.spisSchematow!!.zestawy(miasto).first(), st.klucz!!.removePrefix("${miasto}_").removeSuffix("-o")); c.onAllNodes(hasContentDescription("Moje położenie")).assertCountEquals(0)
         val sch = m.schematy[st.klucz!!]!!; println("  ok wczytany ${st.klucz}, linii ${sch.linie.size}, przystanków ${sch.przystanki.size}, skala ${"%.2f".format(w().k)}")
 
+        // znaki linii przy krańcach: w kolejności sekcji Rozkłady; linia z wieloma kursami skróconymi ma przy ich krańcu znak odwrócony
+        sch.przystanki.filter { it.znaki.size > 1 }.forEach { q -> val l = q.znaki.sortedWith(compareBy({ it.y }, { it.x })).mapNotNull { m.ix.byId[sch.linie[it.li].id] }; assertEquals("kolejność znaków: ${q.n}", l.sortedWith(m.kolejnosc).map { it.n }, l.map { it.n }) }
+        val odwr = sch.przystanki.flatMap { q -> q.znaki.filter { it.czesc }.map { q.n to m.ix.byId.getValue(sch.linie[it.li].id).n } }; println("  ok znaki przy krańcach, odwrócone: $odwr")
+        if (miasto == "gda") { assertTrue("12 kończy część kursów na Strzyży", odwr.any { it.first.startsWith("Strzyża PKM") && it.second == "12" }); val q = sch.przystanki.first { it.n.startsWith("Strzyża PKM") }; val w0 = w(); st.widok = WidokSch(q.cx, q.cy, .6); zrzut("krance"); st.widok = w0; czekaj(300) }
+
         // przesunięcie: punkt pod palcem jedzie razem z nim; po puszczeniu bez rozpędu widok stoi
         val a = w(); pole().performTouchInput { down(center); moveBy(Offset(-40f, -40f)); repeat(6) { advanceEventTime(40); moveBy(Offset(-20f, -30f)) }; advanceEventTime(400); moveBy(Offset(0.1f, 0f)); up() }; czekaj(300); val b = w(); assertTrue("przesunięcie", b.x > a.x && b.y > a.y); assertEquals("skala bez zmian", a.k, b.k, 1e-9)
         // dwa palce: przybliżenie wokół środka

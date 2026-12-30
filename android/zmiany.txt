@@ -1,3 +1,7 @@
+# 1.17
+Schemat i mapa: numery linii przy krańcach są w tej samej kolejności co w Rozkładach.
+Schemat: linia, której część kursów kończy się wcześniej, ma przy tym przystanku odwrócony znak – np. 12 przy Strzyży PKM w Gdańsku.
+Schemat: linie dochodzą prosto do znaku przystanku także tam, gdzie obok zaczyna się albo kończy inna linia.
 # 1.16
 Schemat: w okienku węzła przesiadkowego można wybrać, z którego przystanku pokazywać odjazdy – ze wszystkich razem albo tylko z jednego, np. kolejowego albo tramwajowego i autobusowego. Na schemacie zaznaczone są wtedy linie wybranego przystanku.
 # 1.15
