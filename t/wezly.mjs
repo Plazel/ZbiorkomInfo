@@ -11,7 +11,7 @@ for(const f of F){const D=js(K+'/'+f+'.json'),c=f.split('_')[0],N=new Map();D.S.
  for(const s of D.S){if(!s.w)continue;ile++;const P=s.w.map(i=>I.stops[i]);if(P.some(p=>!p)){blad(f,s.n,'nieznany słupek',s.w);continue}if(s.w.length<2)blad(f,s.n,'węzeł z jednego przystanku');
   const n=s.t[5].join(' ');if(!s.n.split(' / ')[0].length||s.n.split(' / ').length<2&&new Set(P.map(p=>p[0])).size>1)blad(f,s.n,'nazwa bez przystanków');
   P.forEach((p,i)=>P.forEach((q,j)=>{if(j>i&&m(p,q)>900)blad(f,s.n,Math.round(m(p,q))+' m między '+p[0]+' i '+q[0])}));
-  /* ten sam przystanek osobno w pobliżu */P.forEach(p=>(N.get(p[0])||[]).forEach(q=>{if(q===s)return;const o=I.stops[(q.w||[q.id])[0]];if(o&&m(o,p)<400)blad(f,p[0],'narysowany także osobno, poza węzłem',s.n)}));
+  /* ten sam przystanek osobno w pobliżu */P.forEach(p=>(N.get(p[0])||[]).forEach(q=>{if(q===s||q.l.some(l=>s.l.some(z=>D.L[z][0]===D.L[l][0])))return;/* (ta sama linia staje w obu miejscach po kolei: Metro Wawrzyszew 184, Rødtvet T 25 – dwa miejsca są prawdziwe) */const o=I.stops[(q.w||[q.id])[0]];if(o&&m(o,p)<400)blad(f,p[0],'narysowany także osobno, poza węzłem',s.n)}));
   const k=c+' '+s.n.split(' / ')[0];if(!Z.has(k))Z.set(k,[n,...new Set(P.map(p=>p[0]))])}
  (MUSI[f.replace(/-o$/,'')]||[]).forEach(n=>{if(!D.S.some(s=>s.w&&s.n.split(' / ')[0]===n))blad(f,'brak węzła',n)})}
 if(V)[...Z].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([k,a])=>console.log('  ',k.split(' ')[0],a[0],'=',a.slice(1).join(' + ')));
