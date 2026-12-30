@@ -61,11 +61,12 @@ import kotlinx.coroutines.launch
 class Glowna : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); if (savedInstanceState == null) otworz(intent)
-        setContent { val s = stan; val dark = when (s.motyw) { "ciemny" -> true; "jasny" -> false; else -> isSystemInDarkTheme() }
+        setContent { val s = stan; val mk = s.widacMk; val dark = when (s.motyw) { "ciemny" -> true; "jasny" -> false; else -> isSystemInDarkTheme() }.let { if (mk) s.motywMk(it) else it }
             // ikony systemu na dole: jasne na ciemnym pasku sekcji, ciemne tam, gdzie paska nie ma (ustawienia, szeroki ekran, wybór pierwszego miasta)
-            val dol = !dark && (s.kod == null || s.nav.okno is Ekran.Ustawienia || LocalConfiguration.current.screenWidthDp >= 640); fun styl(ciemny: Boolean) = if (ciemny) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, 0x66000000)
+            val dol = !dark && (s.kod == null || s.nav.okno is Ekran.Ustawienia || mk && s.komputer.pelny || LocalConfiguration.current.screenWidthDp >= 640); fun styl(ciemny: Boolean) = if (ciemny) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, 0x66000000)
             LaunchedEffect(dark, dol) { enableEdgeToEdge(styl(dark), styl(!dol)) }
-            Styl(dark, s.konta.akcent) { Skala { Powloka(s) } } }
+            val pelny = mk && s.komputer.pelny; LaunchedEffect(pelny) { androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).run { systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; val co = androidx.core.view.WindowInsetsCompat.Type.systemBars(); if (pelny) hide(co) else show(co) } }
+            Styl(dark, if (mk) s.akcentMk() else s.konta.akcent) { Skala { Powloka(s) } } }
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); otworz(i) }
     /** wejście z powiadomienia */
@@ -86,7 +87,7 @@ fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; 
     PredictiveBackHandler(nav.mozeWstecz && s.kod != null && !s.szuflada.otwarta) { p -> try { p.collect { cofa.snapTo(it.progress) }; nav.wstecz(); cofa.snapTo(0f) } catch (e: CancellationException) { z.launch { cofa.animateTo(0f, tween(120)) }; throw e } }
     ZSzuflada(s) { BoxWithConstraints(Modifier.fillMaxSize().background(Zi.k.bg)) { val szeroki = maxWidth >= 640.dp
         // gest cofania odsuwa ekran razem z palcem (tylko przesunięcie warstwy – bez liczenia układu)
-        val srodek: @Composable (Modifier) -> Unit = { m -> Box(m.graphicsLayer { val c = cofa.value; if (c > 0 && !(nav.okno == null && nav.sekcja == Sekcja.MAPA)) { translationX = c * 40.dp.toPx(); alpha = 1f - c * .35f } }) { Sekcje(s, szeroki) } }; val pasek = s.kod != null && nav.okno !is Ekran.Ustawienia
+        val srodek: @Composable (Modifier) -> Unit = { m -> Box(m.graphicsLayer { val c = cofa.value; if (c > 0 && !(nav.okno == null && nav.sekcja == Sekcja.MAPA)) { translationX = c * 40.dp.toPx(); alpha = 1f - c * .35f } }) { Sekcje(s, szeroki) } }; val pasek = s.kod != null && nav.okno !is Ekran.Ustawienia && !(s.widacMk && s.komputer.pelny)
         if (szeroki) Row(Modifier.fillMaxSize()) { if (pasek) PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
         else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else if (!pasek) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier)); if (!ime && pasek) PasekSekcji(s, false) } } }
     s.przypomnij?.let { (b, t) -> s.miasto?.let { m -> OknoPrzypomnienia(s, m, b, t) { s.przypomnij = null } } }; if (s.wiecej) OknoWiecej(s); OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) OknoAktualizacji(s); CoCzas(60000, s) { s.konta.odswiez() }
@@ -106,7 +107,7 @@ private fun Tresc(s: Stan, okno: Ekran?, sek: Sekcja, e: Ekran?) {
     if (okno == Ekran.Miasta || s.kod == null) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno is Ekran.Ustawienia) { Ustawienia(s, okno.dzial); return }
     val m = s.miasto; if (m == null) { if (s.brak) { val ponow = { s.kod?.let { s.wczytaj(it) }; Unit }; PoPowrocieSieci(ponow); Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie", onClick = ponow) } } else Wczytywanie(); return }
     when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Brygady -> BrygadyLinii(s, m, e); is Ekran.Kurs -> {}
-        else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.MSIP -> MsipEkran(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.TAKTY -> TaktyEkran(s, m); Sekcja.TABLICA -> TablicaKierunkowa(s); Sekcja.MAPA -> {} } }
+        else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.MSIP -> MsipEkran(s, m); Sekcja.MKOMPUTER -> MkomputerEkran(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.TAKTY -> TaktyEkran(s, m); Sekcja.TABLICA -> TablicaKierunkowa(s); Sekcja.MAPA -> {} } }
 }
 
 @Composable

@@ -48,7 +48,8 @@ class Przewodnik(private val live: Live) {
     // strefy: słupki na granicy stref albo strefa każdego słupka (strefy.json)
     private val strefy: Pair<Set<String>, Map<String, String>> by lazy { runCatching { val o = JsonParser.parseString(String(bo.src.file("strefy.json")!!, Charsets.UTF_8)).asJsonObject
         o.getAsJsonArray("b").mapTo(HashSet()) { it.asString } to o.getAsJsonObject("z").entrySet().associate { it.key to it.value.asString } }.getOrDefault(emptySet<String>() to emptyMap()) }
-    fun zmianaStrefy(k: Jazda, j: Int): Boolean { if (j < 1 || j > k.last) return false; val (b, z) = strefy; if (k.ids[j] in b) return true; val p = z[k.ids[j - 1]]; val q = z[k.ids[j]]; return p != null && q != null && p != q }
+    fun zmianaStrefy(k: Jazda, j: Int) = zmianaStrefy(k.ids, j)
+    fun zmianaStrefy(ids: List<String>, j: Int): Boolean { if (j < 1 || j >= ids.size) return false; val (b, z) = strefy; if (ids[j] in b) return true; val p = z[ids[j - 1]]; val q = z[ids[j]]; return p != null && q != null && p != q }
     fun zapowiedz(k: Jazda, z: Zapowiedz, o: OpcjeMowy): List<Czesc> = mowa.segs(z.next, k.st[z.j].name, z.j == k.last, z.next && z.j in k.zadanie, z.next && zmianaStrefy(k, z.j), k.r.t == "rail", k.r.n, o)
 
     /** „przez …” przy kierunku – z uwagi przebiegu w rozkładzie („Kurs przez: …”) */

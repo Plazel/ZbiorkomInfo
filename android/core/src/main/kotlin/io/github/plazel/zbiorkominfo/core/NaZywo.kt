@@ -377,15 +377,15 @@ class Live(val bo: Boards, val feeds: Feeds, private val przebiegi: (String) -> 
 /** Przebieg kursu po ulicach i torach z położeniami przystanków wzdłuż niego. */
 class Course(val lat: DoubleArray, val lon: DoubleArray, val stops: DoubleArray?, private val pts: List<Stop>) {
     val cum = DoubleArray(lat.size).also { c -> for (i in 1 until c.size) c[i] = c[i - 1] + distM(lat[i - 1], lon[i - 1], lat[i], lon[i]) }
-    internal fun atS(s: Double): DoubleArray { var i = cum.binarySearch(s).let { if (it < 0) -it - 1 else it }.coerceIn(1, cum.size - 1); while (i > 1 && cum[i] == cum[i - 1]) i--
+    /** punkt w odległości [s] od początku: szerokość, długość, kierunek */ fun atS(s: Double): DoubleArray { var i = cum.binarySearch(s).let { if (it < 0) -it - 1 else it }.coerceIn(1, cum.size - 1); while (i > 1 && cum[i] == cum[i - 1]) i--
         val l = cum[i] - cum[i - 1]; val u = if (l > 0) ((s - cum[i - 1]) / l).coerceIn(0.0, 1.0) else 0.0; return doubleArrayOf(lat[i - 1] + (lat[i] - lat[i - 1]) * u, lon[i - 1] + (lon[i] - lon[i - 1]) * u, brg(lat[i - 1], lon[i - 1], lat[i], lon[i])) }
     /** położenie w części f odcinka za przystankiem j: szerokość, długość, kierunek jazdy */
     fun at(j: Int, f: Double): DoubleArray? { val g = f.coerceIn(0.0, 1.0); val s = stops
         if (s != null) return atS(s[j] + (s[j + 1] - s[j]) * g)
         val a = pts.getOrNull(j) ?: return null; val b = pts.getOrNull(j + 1) ?: return null; return doubleArrayOf(a.lat + (b.lat - a.lat) * g, a.lon + (b.lon - a.lon) * g, brg(a.lat, a.lon, b.lat, b.lon)) }
-    /** najbliższy punkt przebiegu (do 300 m): szerokość, długość, kierunek, droga od początku */
-    fun snap(la: Double, lo: Double): DoubleArray? { var b = 300.0; var s = -1.0; val cs = Math.cos(la * Math.PI / 180)
-        for (i in 1 until lat.size) { val ax = (lon[i - 1] - lo) * cs * 111320; val ay = (lat[i - 1] - la) * 110540; val dx = (lon[i] - lo) * cs * 111320 - ax; val dy = (lat[i] - la) * 110540 - ay; val l2 = dx * dx + dy * dy
+    /** najbliższy punkt przebiegu (do 300 m), najchętniej tylko między odległościami [od] i [do_]: szerokość, długość, kierunek, droga od początku */
+    fun snap(la: Double, lo: Double, od: Double = -1.0, do_: Double = 1e18): DoubleArray? { var b = 300.0; var s = -1.0; val cs = Math.cos(la * Math.PI / 180)
+        for (i in 1 until lat.size) { if (cum[i] < od || cum[i - 1] > do_) continue; val ax = (lon[i - 1] - lo) * cs * 111320; val ay = (lat[i - 1] - la) * 110540; val dx = (lon[i] - lo) * cs * 111320 - ax; val dy = (lat[i] - la) * 110540 - ay; val l2 = dx * dx + dy * dy
             val u = if (l2 > 0) (-(ax * dx + ay * dy) / l2).coerceIn(0.0, 1.0) else 0.0; val q = Math.hypot(ax + u * dx, ay + u * dy); if (q < b) { b = q; s = cum[i - 1] + u * (cum[i] - cum[i - 1]) } }
         return if (s < 0) null else atS(s).let { doubleArrayOf(it[0], it[1], it[2], s) } }
     /** punkty przebiegu między dwiema odległościami od początku */
@@ -424,6 +424,12 @@ class Course(val lat: DoubleArray, val lon: DoubleArray, val stops: DoubleArray?
                     val c = Course(la.toDoubleArray(), lo.toDoubleArray(), null, p); return Course(c.lat, c.lon, DoubleArray(p.size) { c.cum[nr[it]] }, p) } }
             val c = Course(DoubleArray(z.size) { z[it].lat }, DoubleArray(z.size) { z[it].lon }, null, p); return if (z.size == p.size) Course(c.lat, c.lon, c.cum, p) else c
         }
+        /** przebieg zmienionej trasy: każdy odcinek z najkrótszego przebiegu linii, która jedzie z jednego przystanku prosto do drugiego; prosto tylko tam, gdzie żadna nie jedzie */
+        fun odcinkami(ids: List<String>, p: List<Stop>, linie: Collection<MapLine>): Course { val la = arrayListOf(p[0].lat); val lo = arrayListOf(p[0].lon); val nr = IntArray(p.size); val chce = HashMap<String, ArrayList<Pair<Course, Int>>>(); val pary = (1 until ids.size).mapTo(HashSet()) { ids[it - 1] + ">" + ids[it] }
+            linie.forEach { l -> l.vr.forEach { v -> if (v.shape.size > 1) { var c: Course? = null; for (i in 1 until v.stops.size) { val k = v.stops[i - 1] + ">" + v.stops[i]; if (k in pary) chce.getOrPut(k) { ArrayList() }.add((c ?: course(v.shape, emptyList()).also { c = it }) to i) } } } }
+            for (q in 1 until p.size) { val para = listOf(p[q - 1], p[q]); chce[ids[q - 1] + ">" + ids[q]]?.mapNotNull { (c, _) -> pary(c, para).minByOrNull { it[1] - it[0] }?.let { c to it } }?.minByOrNull { (_, x) -> x[1] - x[0] }?.let { (c, x) -> val a = c.atS(x[0]); val b = c.atS(x[1]); if (q == 1) { la[0] = a[0]; lo[0] = a[1] } else { la.add(a[0]); lo.add(a[1]) }; c.between(x[0], x[1]).forEach { i -> la.add(c.lat[i]); lo.add(c.lon[i]) }; la.add(b[0]); lo.add(b[1]) } ?: run { la.add(p[q].lat); lo.add(p[q].lon) }
+                nr[q] = la.size - 1 }
+            val c = Course(la.toDoubleArray(), lo.toDoubleArray(), null, p); return Course(c.lat, c.lon, DoubleArray(p.size) { c.cum[nr[it]] }, p) }
         /** miejsca na przebiegu, w których są kolejno oba przystanki (do 80 m od niego): od, do, odległości przystanków */
         private fun pary(c: Course, p: List<Stop>): List<DoubleArray> { val m = p.map { x -> val o = ArrayList<DoubleArray>(); val cs = Math.cos(x.lat * Math.PI / 180); var bd = 1e9; var bs = 0.0
                 for (i in 1 until c.lat.size) { val ax = (c.lon[i - 1] - x.lon) * cs * 111320; val ay = (c.lat[i - 1] - x.lat) * 110540; val dx = (c.lon[i] - x.lon) * cs * 111320 - ax; val dy = (c.lat[i] - x.lat) * 110540 - ay; val l2 = dx * dx + dy * dy

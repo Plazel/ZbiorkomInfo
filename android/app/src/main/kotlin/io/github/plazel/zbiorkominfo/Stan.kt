@@ -46,7 +46,7 @@ class Miasto(val kod: String, val z: Source, val clock: Clock = ZEGAR()) {
 }
 
 /** [klucz] – nazwa w „Dostępnych komponentach” strony; bez klucza sekcja jest zawsze. [pasek] – na dolnym pasku telefonu (pozostałe w oknie „Więcej”) */
-enum class Sekcja(val tytul: String, val ikona: String, val klucz: String? = null, val pasek: Boolean = true, /** tylko z „Dla nerdów” */ val nerd: Boolean = false) { HOME("Home", "nav_home"), ROZKLADY("Rozkłady", "nav_tt"), MAPA("Mapa", "nav_map", "map"), ODJAZDY("Odjazdy", "nav_dep", "dep"), POLACZENIA("Połączenia", "nav_jp", "jp"), MSIP("mSIP", "nav_guide", "guide", false), AKTUALNOSCI("Aktualności", "nav_news", "news", false), TAKTY("Takty", "nav_takt", "takt", false, true), TABLICA("Tablica Kierunkowa", "nav_dbd", "dbd", false, true) }
+enum class Sekcja(val tytul: String, val ikona: String, val klucz: String? = null, val pasek: Boolean = true, /** tylko z „Dla nerdów” */ val nerd: Boolean = false) { HOME("Home", "nav_home"), ROZKLADY("Rozkłady", "nav_tt"), MAPA("Mapa", "nav_map", "map"), ODJAZDY("Odjazdy", "nav_dep", "dep"), POLACZENIA("Połączenia", "nav_jp", "jp"), MSIP("mSIP", "nav_guide", "guide", false), /** komputer pokładowy – kierowca i administrator */ MKOMPUTER("mKomputer", "nav_mk", "mk", false), AKTUALNOSCI("Aktualności", "nav_news", "news", false), TAKTY("Takty", "nav_takt", "takt", false, true), TABLICA("Tablica Kierunkowa", "nav_dbd", "dbd", false, true) }
 
 sealed interface Ekran {
     data class Linia(val id: String) : Ekran
@@ -125,29 +125,31 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     /** miejsce na trasie z położenia telefonu, a nie pojazdu */ var msipTelefon: Boolean get() = msipZrodlo == "phone"; set(x) { msipZrodlo = if (x) "phone" else "veh" }
     // powiadomienia
     var powJazda by ZapisB("powJazda", d = true); var powUtrudnienia by ZapisB("powUtrudnienia"); private var przedZ by Zapis("przedMin", "5"); /** ile minut przed odjazdem przypominać */ var przedMin: Int get() = przedZ.toIntOrNull() ?: 5; set(x) { przedZ = x.toString() }
-    /** „Widok domyślny” – sekcja po uruchomieniu; wyłączona przez administratora – Rozkłady */
+    /** „Widok domyślny” – sekcja po uruchomieniu; wyłączona przez administratora – Rozkłady; kierowca zaczyna od mKomputera */
     var start by Zapis("start", Sekcja.HOME.name)
-    val poczatek: Sekcja get() { val u = uklad.tylko(::jest); return (u.pasek + u.wiecej).let { w -> w.firstOrNull { it.name == start } ?: w.firstOrNull() } ?: Sekcja.ROZKLADY }
-    private var ukladZ by Zapis("pasek", ""); /** które sekcje są na dolnym pasku, w oknie „Więcej” i ukryte (tylko w tym telefonie – pasek strony jest inny) */ val uklad: UkladPaska get() = UkladPaska.z(ukladZ)
-    fun ustawUklad(u: UkladPaska) { ukladZ = if (u.zapis() == UkladPaska.DOMYSLNY.zapis()) "" else u.zapis() }
-    fun jest(x: Sekcja) = (!x.nerd || nerdy && konta.konto != null) && (x.klucz == null || !konta.wylaczone(x.klucz))
+    val poczatek: Sekcja get() { if (kierowca && jest(Sekcja.MKOMPUTER)) return Sekcja.MKOMPUTER; val u = uklad.tylko(::jest); return (u.pasek + u.wiecej).let { w -> w.firstOrNull { it.name == start } ?: w.firstOrNull() } ?: Sekcja.ROZKLADY }
+    private var ukladZ by Zapis("pasek", ""); /** które sekcje są na dolnym pasku, w oknie „Więcej” i ukryte (tylko w tym telefonie – pasek strony jest inny) */ val uklad: UkladPaska get() = UkladPaska.z(ukladZ, kierowca)
+    fun ustawUklad(u: UkladPaska) { ukladZ = if (u.zapis() == UkladPaska.domyslny(kierowca).zapis()) "" else u.zapis() }
+    /** zalogowany kierowca: mKomputer zamiast mSIP, bez Odjazdów i Połączeń – jak na stronie */ val kierowca: Boolean get() = konta.konto != null && konta.rola == Rola.KIEROWCA
+    /** miasto przypisane kierowcy bez prawa zmiany miasta */ val miastoStale: String? get() = if (kierowca) MkUstawienia(konta.konto?.mk).let { u -> u.cityId?.takeIf { !u.city && it in Cities.names } } else null
+    fun jest(x: Sekcja) = (x != Sekcja.MKOMPUTER || konta.konto != null) && !(kierowca && (x == Sekcja.MSIP || x == Sekcja.ODJAZDY || x == Sekcja.POLACZENIA)) && (!x.nerd || nerdy && konta.konto != null) && (x.klucz == null || !konta.wylaczone(x.klucz))
 
     inner class Zapis(private val k: String, d: String, private val konto: String? = null) { private var v by mutableStateOf(prefs.getString(k, d) ?: d); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: String) { if (v == x) return; v = x; prefs.edit().putString(k, x).apply(); if (konto != null) konta.ustawiono(konto, if (konto == "ztm.theme") MOTYW.getValue(x) else x) } }
     inner class ZapisB(private val k: String, private val konto: String? = null, d: Boolean = false) { private var v by mutableStateOf(prefs.getBoolean(k, d)); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: Boolean) { if (v == x) return; v = x; prefs.edit().putBoolean(k, x).apply(); if (konto != null) konta.ustawiono(konto, x) } }
 
     val konta: Konta = konta0?.invoke(this) ?: Konta(this)
-    /** trwająca jazda (mSIP) */ val jazda = Prowadzenie(this); val przypomnienia = Przypomnienia(this)
+    /** trwająca jazda (mSIP) */ val jazda = Prowadzenie(this); /** kurs prowadzony przez kierowcę */ val komputer = Komputer(this); val przypomnienia = Przypomnienia(this)
     val nav = Nawigacja { poczatek }   // po ustawieniach i koncie: od nich zależy sekcja, od której się zaczyna
     /** ustawienia wspólne z kontem, w zapisie strony */
-    fun ustawieniaKonta(): Map<String, Any> = mapOf("ztm.theme" to MOTYW.getValue(motyw), "ztm.hideVar" to bezWariantow, "ztm.hideDepot" to bezZajezdni, "ztm.tools" to nerdy, "ztm.gdVoice" to msipGlos, "ztm.gdGong" to msipGong, "ztm.gdSrc" to msipZrodlo, "ztm.gdAuto" to msipAuto, "ztm.gdChips" to msipLinie, "ztm.gdExtra" to msipDodatkowe)
+    fun ustawieniaKonta(): Map<String, Any> = mapOf("ztm.theme" to MOTYW.getValue(motyw), "ztm.hideVar" to bezWariantow, "ztm.hideDepot" to bezZajezdni, "ztm.tools" to nerdy, "ztm.gdVoice" to msipGlos, "ztm.gdGong" to msipGong, "ztm.gdSrc" to msipZrodlo, "ztm.gdAuto" to msipAuto, "ztm.gdChips" to msipLinie, "ztm.gdExtra" to msipDodatkowe) + if (jest(Sekcja.MKOMPUTER)) komputer.naKonto() else emptyMap()
     /** ustawienia z konta; [domyslne] – zmiana roli: czego rola nie ma zapisanego, wraca do domyślnych */
-    fun zKonta(tak: (String) -> Boolean?, tekst: (String) -> String?, domyslne: Boolean) { (tekst("ztm.theme")?.let { t -> MOTYW.entries.firstOrNull { it.value == t }?.key } ?: "auto".takeIf { domyslne })?.let { motyw = it }; (tak("ztm.hideVar") ?: false.takeIf { domyslne })?.let { bezWariantow = it }; (tak("ztm.hideDepot") ?: false.takeIf { domyslne })?.let { bezZajezdni = it }; (tak("ztm.tools") ?: false.takeIf { domyslne })?.let { nerdy = it; sekcjeZmienione() }
+    fun zKonta(tak: (String) -> Boolean?, tekst: (String) -> String?, domyslne: Boolean, obiekt: (String) -> com.google.gson.JsonObject? = { null }) { komputer.zKonta(tak("ztm.mkVoice"), obiekt("ztm.mkLook"), domyslne); (tekst("ztm.theme")?.let { t -> MOTYW.entries.firstOrNull { it.value == t }?.key } ?: "auto".takeIf { domyslne })?.let { motyw = it }; (tak("ztm.hideVar") ?: false.takeIf { domyslne })?.let { bezWariantow = it }; (tak("ztm.hideDepot") ?: false.takeIf { domyslne })?.let { bezZajezdni = it }; (tak("ztm.tools") ?: false.takeIf { domyslne })?.let { nerdy = it; sekcjeZmienione() }
         (tekst("ztm.gdVoice")?.takeIf { it == "m" || it == "f" } ?: "f".takeIf { domyslne })?.let { msipGlos = it }; (tekst("ztm.gdGong")?.takeIf { it == "off" || it == "word" || it in Glos.GONGI } ?: "poz".takeIf { domyslne })?.let { msipGong = it }; (tekst("ztm.gdSrc")?.takeIf { it == "veh" || it == "phone" } ?: "veh".takeIf { domyslne })?.let { msipZrodlo = it }
         (tak("ztm.gdAuto") ?: false.takeIf { domyslne })?.let { msipAuto = it }; (tak("ztm.gdChips") ?: true.takeIf { domyslne })?.let { msipLinie = it }; (tak("ztm.gdExtra") ?: true.takeIf { domyslne })?.let { msipDodatkowe = it } }
     /** sekcje na pasku i w oknie „Więcej” */
     val sekcje: List<Sekcja> get() = Sekcja.entries.filter { jest(it) }
     /** po zmianie roli albo uprawnień: otwarta sekcja mogła zostać wyłączona */
-    fun sekcjeZmienione() { if (!jest(nav.sekcja)) nav.odNowa() }
+    fun sekcjeZmienione() { if (!jest(Sekcja.MKOMPUTER)) komputer.koniec(); miastoStale?.let { if (it != kod) wybierz(it) }; if (!jest(nav.sekcja)) nav.odNowa() }
 
     // ulubione rozkłady i przystanki: bez konta w telefonie, po zalogowaniu – na koncie, te same co na stronie
     private var bezKonta by mutableStateOf(prefs.getString("ulubione", null)?.let { t -> runCatching { com.google.gson.JsonParser.parseString(t).asJsonObject }.getOrNull() } ?: com.google.gson.JsonObject())
@@ -167,7 +169,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     init { kod?.let { wczytaj(it) } ?: run { nav.okno = Ekran.Miasta } }
 
     /** wybór miasta: aplikacja zaczyna się od początku */
-    fun wybierz(k: String) { val to = k == kod && miasto != null; nav.odNowa(); if (to) return; jazda.koniec(); msipPrzystanek = null; kod = k; prefs.edit().putString("miasto", k).apply(); wczytaj(k) }
+    fun wybierz(k: String) { if (miastoStale.let { it != null && it != k }) return; val to = k == kod && miasto != null; nav.odNowa(); if (to) return; jazda.koniec(); komputer.koniec(); msipPrzystanek = null; kod = k; prefs.edit().putString("miasto", k).apply(); wczytaj(k) }
 
     fun wczytaj(k: String) {
         praca?.cancel(); brak = false; wczytuje = true; if (miasto?.kod != k) { miasto = null; alerty = emptyList(); alertyBrak = true }

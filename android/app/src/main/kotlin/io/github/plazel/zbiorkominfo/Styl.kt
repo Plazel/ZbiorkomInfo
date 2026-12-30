@@ -106,7 +106,7 @@ fun Przycisk(ikona: String, opis: String, modifier: Modifier = Modifier, on: Boo
 }
 
 @Composable
-private fun Podpowiedz(t: String, onEnd: () -> Unit) {
+fun Podpowiedz(t: String, onEnd: () -> Unit) {
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(1600); onEnd() }
     Popup(Alignment.BottomCenter, IntOffset(0, 90), onDismissRequest = onEnd) { Box(Modifier.background(Zi.k.fg).padding(10.dp, 6.dp)) { T(t, size = 13.sp, color = Zi.k.bg) } }
 }

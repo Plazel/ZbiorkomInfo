@@ -87,7 +87,7 @@ fun Gwiazda(on: Boolean, size: androidx.compose.ui.unit.Dp = 44.dp, f: () -> Uni
 
 /** Położenie w innym mieście niż wybrane; „Nie” – bez ponownego pytania do końca pracy aplikacji. */
 @Composable
-fun InneMiasto(s: Stan, x: String, potem: () -> Unit = {}) = Row(Modifier.fillMaxWidth().background(Zi.k.panel).padding(16.dp, 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T("Jesteś w: ${Cities.name(x)}. Zmienić miasto?", Modifier.weight(1f), 14.5.sp); PrzyciskT("Tak") { s.wybierz(x); potem() }; PrzyciskT("Nie", glowny = false) { s.nieTo += x } }
+fun InneMiasto(s: Stan, x: String, potem: () -> Unit = {}) { if (s.miastoStale == null) Row(Modifier.fillMaxWidth().background(Zi.k.panel).padding(16.dp, 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T("Jesteś w: ${Cities.name(x)}. Zmienić miasto?", Modifier.weight(1f), 14.5.sp); PrzyciskT("Tak") { s.wybierz(x); potem() }; PrzyciskT("Nie", glowny = false) { s.nieTo += x } } }
 
 /** Pole tekstowe z ramką. */
 @Composable
@@ -128,17 +128,17 @@ private fun okres(a: Alert): String { fun f(t: Long) = java.time.LocalDateTime.o
 
 // ---- położenie
 
-class Polozenie(val lat: Double, val lon: Double, val dokl: Float, val kiedy: Long)
+class Polozenie(val lat: Double, val lon: Double, val dokl: Float, val kiedy: Long, /** kierunek jazdy – tylko w ruchu */ val kier: Float? = null)
 fun maZgode(c: Context) = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED || c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
 /** Położenie telefonu: od razu ostatnie znane (do 10 minut), potem kolejne odczyty – sieć i GPS. */
 @SuppressLint("MissingPermission")
-fun polozenia(c: Context, co: Long = 2000) = callbackFlow<Polozenie> {
+fun polozenia(c: Context, co: Long = 2000, /** najmniejsza zmiana w metrach; 0 – także w miejscu */ metry: Float = 3f) = callbackFlow<Polozenie> {
     val lm = c.getSystemService(LocationManager::class.java); if (lm == null || !maZgode(c)) { close(); return@callbackFlow }; var ost: Location? = null
-    fun daj(l: Location) { val o = ost; if (o != null && l.accuracy > o.accuracy * 1.6f && l.time - o.time < 15000) return; ost = l; trySend(Polozenie(l.latitude, l.longitude, l.accuracy, l.time)) }
+    fun daj(l: Location) { val o = ost; if (o != null && l.accuracy > o.accuracy * 1.6f && l.time - o.time < 15000) return; ost = l; trySend(Polozenie(l.latitude, l.longitude, l.accuracy, l.time, if (l.hasBearing() && l.hasSpeed() && l.speed > 1) l.bearing else null)) }
     val dost = lm.getProviders(true).filter { it != LocationManager.PASSIVE_PROVIDER }
     dost.mapNotNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }.filter { System.currentTimeMillis() - it.time < 600000 }.minByOrNull { it.accuracy + (System.currentTimeMillis() - it.time) / 1000f }?.let { daj(it) }
-    val f = android.location.LocationListener { daj(it) }; dost.forEach { p -> runCatching { lm.requestLocationUpdates(p, co, 3f, f, Looper.getMainLooper()) } }
+    val f = android.location.LocationListener { daj(it) }; dost.forEach { p -> runCatching { lm.requestLocationUpdates(p, co, metry, f, Looper.getMainLooper()) } }
     awaitClose { lm.removeUpdates(f) } }.conflate()
 fun wlaczoneGps(c: Context) = c.getSystemService(LocationManager::class.java)?.let { LocationManagerCompat.isLocationEnabled(it) } == true
 

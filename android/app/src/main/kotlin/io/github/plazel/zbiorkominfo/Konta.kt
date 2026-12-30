@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.github.plazel.zbiorkominfo.core.*
+import io.github.plazel.zbiorkominfo.core.DaneKonta.obiekt
 import io.github.plazel.zbiorkominfo.core.DaneKonta.tak
 import io.github.plazel.zbiorkominfo.core.DaneKonta.tekst
 import kotlinx.coroutines.Dispatchers
@@ -96,10 +97,10 @@ class Konta(private val s: Stan, val srv: SerwerKont = SerwerKont(BuildConfig.KO
             if (t == null) { blad = when (r.st) { 401 -> if (login != null) "Nieprawidłowy login lub hasło." else "Nieprawidłowy kod."; 429 -> "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."; else -> SIEC }; return false }
             val (q, d) = io { srv.konto(t) to srv.dane(t) }; val k = q.o?.takeIf { q.ok }?.let { Konto(it) } ?: run { blad = SIEC; return false }
             if (k.zawieszone) { io { srv.wyloguj(t) }; blad = ZAWIESZONE; return false }
-            ses = t; p.edit().putString("sesja", sejf.zamknij(t)).putString("konto", k.o.toString()).apply(); zaczep(k, KontoDane(srv, t, d.o?.takeIf { d.ok })); przeniesUlubione(k); zapamietaj(); ustawieniaZKonta(); okno = false; ost = System.currentTimeMillis(); zapiszWkrotce(0); poczta(); return true
+            ses = t; p.edit().putString("sesja", sejf.zamknij(t)).putString("konto", k.o.toString()).apply(); zaczep(k, KontoDane(srv, t, d.o?.takeIf { d.ok })); przeniesUlubione(k); zapamietaj(); ustawieniaZKonta(); okno = false; ost = System.currentTimeMillis(); zapiszWkrotce(0); poczta(); s.sekcjeZmienione(); if (s.kierowca) s.nav.odNowa(); return true
         } finally { trwa = false } }
 
-    fun wyloguj(powod: String? = null) { val t = ses; if (t != null && powod == null) s.zakres.launch { io { srv.wyloguj(t) } }; zapis?.cancel(); ses = null; kd = null; konto = null; dane = null; wiadomosci = emptyList(); rola = Rola.UZYTKOWNIK; blad = powod; okno = powod != null; s.sekcjeZmienione()
+    fun wyloguj(powod: String? = null) { val t = ses; val mk = s.komputer.b != null; s.komputer.koniec(false); if (t != null && powod == null) s.zakres.launch { io { if (mk) srv.status(t, Meldunek.koniec()); srv.wyloguj(t) } }; zapis?.cancel(); ses = null; kd = null; konto = null; dane = null; wiadomosci = emptyList(); rola = Rola.UZYTKOWNIK; blad = powod; okno = powod != null; s.sekcjeZmienione()
         p.edit().remove("sesja").remove("konto").remove("dane").remove("czeka").apply() }
 
     /** ulubione dodane w telefonie przed zalogowaniem trafiają na konto (raz – usunięte potem na koncie nie wracają) */
@@ -114,9 +115,9 @@ class Konta(private val s: Stan, val srv: SerwerKont = SerwerKont(BuildConfig.KO
     fun ustawiono(klucz: String, v: Any) { val k = konto ?: return; if (!zKonta) zmien(DaneKonta.zmiana(k, rola, klucz, v)) }
     private fun ustawieniaZKonta(domyslne: Boolean = false) { val k = konto ?: return; val d = kd?.takeIf { it.gotowe }?.d ?: return; val u = DaneKonta.ustawienia(d, k, rola)
         if (u == null) { zmien(*s.ustawieniaKonta().map { (n, v) -> DaneKonta.zmiana(k, rola, n, v) }.toTypedArray()); return }
-        zKonta = true; try { s.zKonta({ u.tak(it) }, { u.tekst(it) }, domyslne) } finally { zKonta = false } }
+        zKonta = true; try { s.zKonta({ u.tak(it) }, { u.tekst(it) }, domyslne) { u.obiekt(it) } } finally { zKonta = false } }
 
-    fun zmienRole(r: Rola) { val k = konto ?: return; if (r == rola || r !in k.role) return; rola = r; p.edit().putString("rola_${k.id}", r.kod).apply(); ustawieniaZKonta(true); s.sekcjeZmienione() }
+    fun zmienRole(r: Rola) { val k = konto ?: return; if (r == rola || r !in k.role) return; rola = r; p.edit().putString("rola_${k.id}", r.kod).apply(); ustawieniaZKonta(true); s.sekcjeZmienione(); if (r == Rola.KIEROWCA) s.nav.odNowa() }
 
     /** konto, dane i uprawnienia z serwera: przy powrocie do aplikacji i co minutę, gdy jest na ekranie */
     suspend fun odswiez(zaraz: Boolean = false) { if (!zaraz && System.currentTimeMillis() - ost < 50000) return; ost = System.currentTimeMillis()
@@ -125,6 +126,11 @@ class Konta(private val s: Stan, val srv: SerwerKont = SerwerKont(BuildConfig.KO
         if (q.st == 401) { wyloguj("Sesja wygasła. Zaloguj się ponownie."); return }; val k = q.o?.takeIf { q.ok }?.let { Konto(it) }; if (k?.zawieszone == true || q.st == 423) { wyloguj(ZAWIESZONE); return }
         if (k != null && k.o != konto?.o) { konto = k; if (rola !in k.role) rola = k.rola; p.edit().putString("konto", k.o.toString()).apply() }
         if (d.doZapisu.isNotEmpty()) zapiszWkrotce(0) else if (io { d.odswiez() } && kd === d) { zapamietaj(); ustawieniaZKonta() }; s.sekcjeZmienione(); poczta() }
+
+    /** mKomputer otwarty: ustawienia i zmiany tras od administratora co 15 s – samo konto, bez reszty danych */
+    suspend fun odswiezMk() { val t = ses ?: return; val o = io { srv.konto(t) }.takeIf { it.ok }?.o ?: return; if (ses == t && o != konto?.o) { konto = Konto(o); p.edit().putString("konto", o.toString()).apply(); s.sekcjeZmienione() } }
+    /** meldunek mKomputera; false – nie udało się wysłać */
+    suspend fun melduj(o: JsonObject): Boolean { val t = ses ?: return true; return io { srv.status(t, o) }.let { it.ok || it.st in 400..499 } }
 
     private fun poczta() { val t = ses ?: return; s.zakres.launch { val r = io { srv.komunikaty(t) }; if (r.ok && ses == t) wiadomosci = r.j?.takeIf { it.isJsonArray }?.asJsonArray?.map { KomunikatKonta(it.asJsonObject) }.orEmpty() } }
     fun odczytano(w: KomunikatKonta, c: Boolean) { val t = ses ?: return; s.zakres.launch { val r = io { srv.odczytany(t, w.id, c) }; r.o?.takeIf { r.ok }?.let { o -> wiadomosci = wiadomosci.map { if (it.id == w.id) KomunikatKonta(o) else it } } } }
@@ -175,8 +181,11 @@ fun KontoUstawienia(s: Stan) { val q = s.konta; val o = q.konto; val k = Zi.k
     PrzyciskT("Wyloguj się", Modifier.padding(top = 22.dp).fillMaxWidth(), glowny = false) { q.wyloguj() } }
 
 @Composable
-fun Wiadomosci(s: Stan) { val q = s.konta; val k = Zi.k
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { item { Tytul("Wiadomości") }; if (q.wiadomosci.isEmpty()) item { Pusto("Brak wiadomości", ikona = "wiadomosci") }
+fun Wiadomosci(s: Stan) = TrescWiadomosci(s, true)
+/** ta sama lista na ekranie wiadomości i w mKomputerze */
+@Composable
+fun TrescWiadomosci(s: Stan, tytul: Boolean = false) { val q = s.konta; val k = Zi.k
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, if (tytul) 16.dp else 4.dp, 16.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { if (tytul) item { Tytul("Wiadomości") }; if (q.wiadomosci.isEmpty()) item { Pusto("Brak wiadomości", ikona = "wiadomosci") }
         items(q.wiadomosci, { it.id }) { w -> LaunchedEffect(w.id) { if (!w.odczytany) q.odczytano(w, false) }
             Column(Modifier.fillMaxWidth().ramka(k.line).padding(16.dp, 14.dp), Arrangement.spacedBy(8.dp)) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { T(w.od, Modifier.weight(1f), 14.sp, FontWeight.Medium); T(kiedyWyslano(w.t), size = 13.sp, color = k.muted) }; T(w.text, lh = 1.5f); if (w.potwierdzic) { if (w.potwierdzony) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { Ikona("zaznacz", 15.dp, k.muted); T("Potwierdzono", size = 13.5.sp, color = k.muted) } else PrzyciskT("Potwierdź") { q.odczytano(w, true) } } } } } }
 private fun kiedyWyslano(t: Long): String { val d = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(t), java.time.ZoneId.systemDefault()); return "%d.%02d, %d:%02d".format(d.dayOfMonth, d.monthValue, d.hour, d.minute) }

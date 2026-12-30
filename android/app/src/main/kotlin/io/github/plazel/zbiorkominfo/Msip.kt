@@ -53,15 +53,15 @@ import kotlinx.coroutines.withContext
 
 /** mSIP: wybór kursu z najbliższego przystanku, potem wyświetlacz jak w pojeździe – kierunek, kolejne przystanki, przesiadki, zapowiedzi. */
 @Composable
-fun MsipEkran(s: Stan, m: Miasto) = Box(Modifier.fillMaxSize().semantics { paneTitle = "mSIP" }) { val j = s.jazda.k; if (j == null) WyborKursu(s, m) else Wyswietlacz(s, s.jazda.m ?: m, j); if (s.jazda.bezGlosu) BrakGlosu(s) }
+fun MsipEkran(s: Stan, m: Miasto) = Box(Modifier.fillMaxSize().semantics { paneTitle = "mSIP" }) { val j = s.jazda.k; if (j == null) WyborKursu(s, m) else Wyswietlacz(s, s.jazda.m ?: m, j); if (s.jazda.bezGlosu) BrakGlosu("pl", { s.jazda.bezGlosu = false }) { s.jazda.mowa.zwolnij() } }
 
 /** otwarcie mSIP z wybranym kursem (mapa, tablica) */
 fun Stan.msip(m: Miasto, run: Run) { jazda.zacznij(m, run); nav.idzW(Sekcja.MSIP, null) }
 
 @Composable
-private fun BrakGlosu(s: Stan) { val c = LocalContext.current; val zamknij = { s.jazda.bezGlosu = false }
-    Okno(zamknij) { T("Brak polskiego głosu", size = 17.sp, w = FontWeight.Bold); T("Zapowiedzi czyta głos zapisany w telefonie. W tym telefonie nie ma polskiego głosu – można go pobrać w ustawieniach syntezatora mowy."); Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp, Alignment.End)) { PrzyciskT("Zamknij", glowny = false, onClick = zamknij)
-        PrzyciskT("Pobierz głos") { zamknij(); s.jazda.mowa.zwolnij(); if (runCatching { c.startActivity(Glos.instalacja().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure) runCatching { c.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } } } }
+fun BrakGlosu(l: String, zamknij: () -> Unit, zwolnij: () -> Unit) { val c = LocalContext.current; val jez = remember(l) { java.util.Locale.forLanguageTag(l).getDisplayLanguage(java.util.Locale.forLanguageTag("pl")) }
+    Okno(zamknij) { T(if (l == "pl") "Brak polskiego głosu" else "Brak głosu do zapowiedzi", size = 17.sp, w = FontWeight.Bold); T(if (l == "pl") "Zapowiedzi czyta głos zapisany w telefonie. W tym telefonie nie ma polskiego głosu – można go pobrać w ustawieniach syntezatora mowy." else "Zapowiedzi czyta głos zapisany w telefonie. Brakuje w nim języka: $jez. Głos można pobrać w ustawieniach syntezatora mowy."); Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp, Alignment.End)) { PrzyciskT("Zamknij", glowny = false, onClick = zamknij)
+        PrzyciskT("Pobierz głos") { zamknij(); zwolnij(); if (runCatching { c.startActivity(Glos.instalacja().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure) runCatching { c.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } } } }
 
 // ---- wybór kursu
 
@@ -158,9 +158,12 @@ private fun Wysiadanie(s: Stan, j: Jazda, hd: Int, sp: Double, zamknij: () -> Un
 @Composable
 fun UstawieniaMsipOkno(s: Stan, zamknij: () -> Unit) = Okno(zamknij) { Row(verticalAlignment = Alignment.CenterVertically) { T("Ustawienia mSIP", Modifier.weight(1f), 17.sp, FontWeight.Bold); Przycisk("zamknij", "Zamknij", size = 40.dp, ic = 17.dp, onClick = zamknij) }; Column(Modifier.weight(1f, false).verticalScroll(rememberScrollState())) { UstawieniaMsip(s) } }
 
+/** gongi do wyboru – alfabetycznie, na początku brak */
+fun gongi() = listOf("off" to "Brak") + (Glos.GONGI.map { it.key to it.value.first } + ("word" to "Przystanek")).sortedWith(compareBy(java.text.Collator.getInstance(java.util.Locale.forLanguageTag("pl"))) { it.second })
+
 /** te same ustawienia co na stronie; głosy i gong wspólne z mKomputerem */
 @Composable
-fun UstawieniaMsip(s: Stan) { val q = s.jazda; val zywe = s.miasto?.live?.vehiclesLive == true; val prosba = zgodaNaPolozenie { if (it) { s.msipTelefon = true; q.zrodlo(); JazdaWTle.sprawdz(s) } }; val gongi = remember { listOf("off" to "Brak") + (Glos.GONGI.map { it.key to it.value.first } + ("word" to "Przystanek")).sortedWith(compareBy(java.text.Collator.getInstance(java.util.Locale.forLanguageTag("pl"))) { it.second }) }
+fun UstawieniaMsip(s: Stan) { val q = s.jazda; val zywe = s.miasto?.live?.vehiclesLive == true; val prosba = zgodaNaPolozenie { if (it) { s.msipTelefon = true; q.zrodlo(); JazdaWTle.sprawdz(s) } }; val gongi = remember { gongi() }
     T("Głos", Modifier.padding(bottom = 8.dp), 15.5.sp, FontWeight.Medium); Wybor(listOf("m" to "Męski", "f" to "Żeński"), s.msipGlos) { s.msipGlos = it }
     T("Gong", Modifier.padding(top = 18.dp, bottom = 8.dp), 15.5.sp, FontWeight.Medium); Lista(gongi.map { it.second }, gongi.firstOrNull { it.first == s.msipGong }?.second ?: "Poznań", Modifier.fillMaxWidth(), "Gong") { n -> gongi.first { it.second == n }.first.let { x -> s.msipGong = x; if (x in Glos.GONGI) q.mowa.przygotuj("pl") { q.mowa.gong(x) } } }
     T("Położenie", Modifier.padding(top = 18.dp, bottom = 8.dp), 15.5.sp, FontWeight.Medium); Wybor(listOf(false to if (zywe) "Pozycja pojazdu" else "Rozkład", true to "Pozycja telefonu"), s.msipTelefon) { if (it) prosba() else { s.msipTelefon = false; q.zrodlo(); JazdaWTle.sprawdz(s) } }

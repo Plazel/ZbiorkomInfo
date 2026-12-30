@@ -26,12 +26,12 @@ private val B_CIEMNE = Barwy(0xFF0C0C0C.toInt(), 0xFF161616.toInt(), 0xFF0D0D0D.
 private val DUZE = setOf("motorway", "trunk", "primary", "secondary", "tertiary")
 
 /** [zajete] – prostokąty (w dp) nazw i symboli przystanków, na których nie ma być nazw ulic; null – brak kafelków (bez połączenia) */
-suspend fun podklad(c: Context, dark: Boolean, g: Migawka, d: Float, zajete: List<FloatArray>): Bitmap? = withContext(Dispatchers.IO) { if (g.w < 1 || g.h < 1) return@withContext null; val swiat = 512 * 2.0.pow(g.z); val sk = Kafelki(File(c.cacheDir, "mapka"), ADRES_KAFELKOW)
+suspend fun podklad(c: Context, dark: Boolean, g: Migawka, d: Float, zajete: List<FloatArray>, /** obrót, z jakim obraz będzie pokazany – nazwy ulic mają być wtedy do góry nogami jak najrzadziej */ obrot: Float = 0f): Bitmap? = withContext(Dispatchers.IO) { if (g.w < 1 || g.h < 1) return@withContext null; val swiat = 512 * 2.0.pow(g.z); val sk = Kafelki(File(c.cacheDir, "mapka"), ADRES_KAFELKOW)
     val l = coroutineScope { Kafelki.zakres(g.lat, g.lon, g.w / swiat, g.h / swiat).map { (x, y) -> async { sk.kafelek(14, x, y) } }.awaitAll() }; if (l.all { it == null }) return@withContext null; sk.porzadek()
-    withContext(Dispatchers.Default) { rysuj(c, l.filterNotNull(), if (dark) B_CIEMNE else B_JASNE, g, d, swiat, zajete) } }
+    withContext(Dispatchers.Default) { rysuj(c, l.filterNotNull(), if (dark) B_CIEMNE else B_JASNE, g, d, swiat, zajete, obrot) } }
 var ADRES_KAFELKOW = BuildConfig.KAFELKI
 
-private fun rysuj(c: Context, l: List<Kafelki.Kaf>, b: Barwy, g: Migawka, d: Float, swiat: Double, zajete: List<FloatArray>): Bitmap { val o = Bitmap.createBitmap((g.w * d).toInt(), (g.h * d).toInt(), Bitmap.Config.ARGB_8888); val q = Canvas(o); q.drawColor(b.tlo)
+private fun rysuj(c: Context, l: List<Kafelki.Kaf>, b: Barwy, g: Migawka, d: Float, swiat: Double, zajete: List<FloatArray>, obrot: Float): Bitmap { val o = Bitmap.createBitmap((g.w * d).toInt(), (g.h * d).toInt(), Bitmap.Config.ARGB_8888); val q = Canvas(o); q.drawColor(b.tlo)
     val bok = (swiat / 16384 * d).toFloat(); val f = Paint(Paint.ANTI_ALIAS_FLAG); val s = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     fun x0(k: Kafelki.Kaf) = ((k.x / 16384.0 - Kafelek.mx(g.lon)) * swiat * d + o.width / 2.0).toFloat()
     fun y0(k: Kafelki.Kaf) = ((k.y / 16384.0 - Kafelek.my(g.lat)) * swiat * d + o.height / 2.0).toFloat()
@@ -47,7 +47,7 @@ private fun rysuj(c: Context, l: List<Kafelki.Kaf>, b: Barwy, g: Migawka, d: Flo
     class Kaw(val n: String, val x: Float, val y: Float, val k: Float, val dl: Float, val w: Int); val kaw = ArrayList<Kaw>(); val caly = RectF(4 * d, 4 * d, o.width - 4 * d, o.height - 4 * d)
     l.forEach { k -> val e = bok / k.k.bok; k.k.warstwy["transportation_name"].orEmpty().forEach { w -> val n = w.nazwa ?: return@forEach; if (w.typ != 2 || w.klasa == "path" || w.klasa == "rail") return@forEach
         w.czesci.forEach { a -> var i = 0; while (i < a.size - 2) { val kat = atan2((a[i + 3] - a[i + 1]).toFloat(), (a[i + 2] - a[i]).toFloat()); var j = i + 2; while (j < a.size - 2 && Math.abs(Math.IEEEremainder((atan2((a[j + 3] - a[j + 1]).toFloat(), (a[j + 2] - a[j]).toFloat()) - kat).toDouble(), 2 * Math.PI)) < .16) j += 2
-            val xa = x0(k) + a[i] * e; val ya = y0(k) + a[i + 1] * e; val xb = x0(k) + a[j] * e; val yb = y0(k) + a[j + 1] * e; var kk = Math.toDegrees(atan2(yb - ya, xb - xa).toDouble()).toFloat(); if (kk > 90) kk -= 180 else if (kk < -90) kk += 180; kaw.add(Kaw(n, (xa + xb) / 2, (ya + yb) / 2, kk, hypot(xb - xa, yb - ya), if (w.klasa in DUZE) 0 else 1)); i = j } } } }
+            val xa = x0(k) + a[i] * e; val ya = y0(k) + a[i + 1] * e; val xb = x0(k) + a[j] * e; val yb = y0(k) + a[j + 1] * e; var kk = Math.toDegrees(atan2(yb - ya, xb - xa).toDouble()).toFloat(); kk -= obrot; while (kk > 90) kk -= 180; while (kk < -90) kk += 180; kk += obrot; kaw.add(Kaw(n, (xa + xb) / 2, (ya + yb) / 2, kk, hypot(xb - xa, yb - ya), if (w.klasa in DUZE) 0 else 1)); i = j } } } }
     val byly = HashSet<String>(); kaw.sortedWith(compareBy({ it.w }, { -it.dl })).forEach { w -> if (w.n in byly) return@forEach; val tw = p.measureText(w.n); if (tw > w.dl * 1.05f) return@forEach; val r = Math.toRadians(w.k.toDouble()); val hx = (tw / 2 * Math.abs(Math.cos(r)) + 6 * d * Math.abs(Math.sin(r))).toFloat(); val hy = (tw / 2 * Math.abs(Math.sin(r)) + 6 * d * Math.abs(Math.cos(r))).toFloat(); val m = RectF(w.x - hx, w.y - hy, w.x + hx, w.y + hy)
         if (!caly.contains(m) || zaj.any { RectF.intersects(it, m) }) return@forEach; byly.add(w.n); zaj.add(m); q.save(); q.rotate(w.k, w.x, w.y); q.drawText(w.n, w.x, w.y + 3.6f * d, ob); q.drawText(w.n, w.x, w.y + 3.6f * d, p); q.restore() }
     return o }

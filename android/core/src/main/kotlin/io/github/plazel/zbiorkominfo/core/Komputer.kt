@@ -71,6 +71,9 @@ class Bieg(val r: Route, val ids: List<String>, val st: List<Stop>, val off: Dou
         val nowy = trasa(ps, sst, DoubleArray(ps.size) { o[it]!! }, if (ps.last() != ids.last()) sst.last().name else head); return przenies(nowy).z(this.z(null)) }
     /** z powrotem na trasę z rozkładu */ fun zwykly(): Bieg = orig?.let { przenies(it) } ?: this
 
+    /** przebieg po ulicach i torach; [mapa] – plik mapy miasta (null – jeszcze niewczytany) */
+    fun przebieg(ix: Index, mapa: MapData?): Course = if (run != null) Course.of(run, ix, mapa?.lines?.get(r.id)) else Course.odcinkami(ids, st, mapa?.lines?.values.orEmpty())
+
     companion object {
         /** słupki z trasy linii (po nich dobierane są zmiany trasy), a do pokazania – z peronem tego kursu */
         fun z(x: Run, tt: Timetable, brygada: String?): Bieg { val ids = x.ps.map { x.d.stops[it].id }; val st = x.ps.mapIndexed { i, p -> tt.ix.stops[tt.stopOf(x.d, x.pi, i)] ?: tt.stop(x.d, p) }
@@ -117,6 +120,25 @@ class MkMowa(private val mowa: Mowa, private val ust: MkUstawienia, lang: String
             fun dodaj(t: String, j: String) { val x = t.trim(); if (x.isEmpty()) return; if (ZNAKI.matches(x) && out.isNotEmpty()) out[out.size - 1] = Czesc(out.last().t + x, out.last().l) else out.add(Czesc(x, j)) }
             re.findAll(c.t).forEach { m -> dodaj(c.t.substring(i, m.range.first), c.l); dodaj(m.value, miasta); i = m.range.last + 1 }; dodaj(c.t.substring(i), c.l) }; return out }
     private companion object { val ZNAKI = Regex("^[.,;:!?]+$"); val LINIA = mapOf("pl" to ("Linia" to "kierunek"), "en" to ("Line" to "destination"), "de" to ("Linie" to "Richtung"), "cs" to ("Linka" to "směr"), "sk" to ("Linka" to "smer"), "nl" to ("Lijn" to "richting"), "no" to ("Linje" to "retning")) }
+}
+
+/** Meldunek kierowcy dla administratora (tabela „Statusy” na stronie): kurs, przerwa albo wylogowanie. */
+object Meldunek {
+    fun kurs(b: Bieg, cel: String, kolor: String, miasto: String, pojazd: String, lat: Double?, lon: Double?, gps: Boolean, spoznienie: String, kursy: List<String>?) = JsonObject().apply { addProperty("s", "run"); addProperty("l", b.r.n); addProperty("rid", b.r.id); addProperty("t", b.r.t); addProperty("c", kolor); addProperty("dest", cel); addProperty("duty", b.brygada); addProperty("city", miasto); addProperty("veh", pojazd)
+        add("st", JsonArray().apply { for (q in maxOf(0, b.j - 1)..minOf(b.last, b.j + 4)) add(JsonArray().apply { add(BoardTime.clock(b.t(q))); add(b.st[q].name); add(if (q == b.j) 1 else if (q < b.j) -1 else 0) }) })
+        addProperty("lat", lat?.let { Math.round(it * 1e5) / 1e5 }); addProperty("lon", lon?.let { Math.round(it * 1e5) / 1e5 }); addProperty("gps", gps); addProperty("late", spoznienie); if (kursy != null) add("trips", kursy.tab()) }
+    fun przerwa(brygada: String, linia: String?, miasto: String, pojazd: String, kursy: List<String>?) = JsonObject().apply { addProperty("s", "break"); addProperty("duty", brygada); addProperty("l", linia); addProperty("city", miasto); addProperty("veh", pojazd); if (kursy != null) add("trips", kursy.tab()) }
+    fun koniec() = JsonObject().apply { addProperty("s", "off") }
+    private fun List<String>.tab() = JsonArray().also { a -> take(60).forEach { a.add(it) } }
+
+    /** Kiedy wysłać: po zmianie (minięty przystanek, nowy kurs) nie częściej niż co 20 s, a w trakcie kursu dla samego położenia – co 3 minuty. */
+    class Kiedy { private var ost = ""; private var ms = 0L
+        fun teraz(o: JsonObject, t: Long): Boolean { val k = klucz(o); val dt = t - ms; if (if (k == ost) o.s("s") == "off" || dt < 180000 else ost.isNotEmpty() && dt < 20000) return false; ost = k; ms = t; return true }
+        /** nic się nie zmieniło od ostatniego meldunku */ fun taSama(o: JsonObject) = klucz(o) == ost
+        private fun klucz(o: JsonObject) = o.deepCopy().apply { listOf("lat", "lon", "late").forEach { remove(it) } }.toString()
+        /** nie udało się wysłać: następna próba od razu */ fun odNowa() { ost = "" } }
+    /** „+1:20” – opóźnienie, „−0:40” – przed czasem */
+    fun spoznienie(min: Double): String { val s = Math.round(min * 60); val a = Math.abs(s); return (if (s > 0) "+" else if (s < 0) "−" else "") + a / 60 + ":" + "%02d".format(a % 60) }
 }
 
 /** Sieć połączeń między przystankami (data/net_*.json): objazd wyznaczany po ulicach, którymi jeżdżą linie tego rodzaju. */

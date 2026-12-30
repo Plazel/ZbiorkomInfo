@@ -30,6 +30,8 @@ class SerwerKont(val base: String) {
     fun komunikaty(ses: String) = pytaj("GET", "konto/komunikaty", ses)
     /** odczytany (c = false) albo potwierdzony (c = true) */
     fun odczytany(ses: String, id: String, c: Boolean) = pytaj("POST", "konto/komunikaty/$id", ses, JsonObject().apply { addProperty("c", c) })
+    /** mKomputer: kurs, przerwa, wylogowanie ([Meldunek]) */
+    fun status(ses: String, d: JsonObject) = pytaj("POST", "konto/status", ses, d)
     fun konfig() = pytaj("GET", "konto/konfig", null)
     private companion object { val KOD = Regex("[A-Za-z0-9_\\-+/=]{8,200}") }
 }
@@ -109,10 +111,11 @@ object DaneKonta {
     // zmiana jako mały zapis JSON: przetrwa zamknięcie aplikacji, a powtórzona drugi raz niczego nie psuje
     fun zmiana(m: String, u: Ulubiony, jest: Boolean) = JsonObject().apply { addProperty("z", "r"); addProperty("m", m); addProperty("id", u.id); addProperty("di", u.di); addProperty("si", u.si); addProperty("n", u.n); addProperty("on", jest) }
     fun zmiana(m: String, u: UlubionyP, jest: Boolean) = JsonObject().apply { addProperty("z", "p"); addProperty("m", m); addProperty("n", u.n); if (u.town != null) addProperty("c", u.town); addProperty("on", jest) }
-    fun zmiana(k: Konto, r: Rola, klucz: String, v: Any) = JsonObject().apply { addProperty("z", "u"); if (k.role.size > 1 && !wspolne(klucz)) addProperty("rola", r.kod); addProperty("k", klucz); add("v", when (v) { is Boolean -> JsonPrimitive(v); is Number -> JsonPrimitive(v); else -> JsonPrimitive(v.toString()) }) }
+    fun zmiana(k: Konto, r: Rola, klucz: String, v: Any) = JsonObject().apply { addProperty("z", "u"); if (k.role.size > 1 && !wspolne(klucz)) addProperty("rola", r.kod); addProperty("k", klucz); add("v", when (v) { is JsonElement -> v; is Boolean -> JsonPrimitive(v); is Number -> JsonPrimitive(v); else -> JsonPrimitive(v.toString()) }) }
     fun zastosuj(d: JsonObject, z: JsonObject) { val on = z["on"]?.asBoolean == true; when (z.s("z")) { "r" -> rozklad(d, z.s("m")!!, mini(z), on); "p" -> przystanek(d, z.s("m")!!, stop(z), on); "u" -> ustaw(d, z.s("rola"), z.s("k")!!, z["v"]); "t" -> tablica(d, z["b"].asJsonObject); "tx" -> usunTablice(d, z.s("id")!!); "to" -> kolejnosc(d, z.arr("ids").map { it.asString }) } }
     fun JsonObject.tak(k: String): Boolean? = get(k)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean
     fun JsonObject.tekst(k: String): String? = s(k)
+    fun JsonObject.obiekt(k: String): JsonObject? = get(k)?.takeIf { it.isJsonObject }?.asJsonObject
 }
 
 /** Komunikat od administratora dla konta. */
