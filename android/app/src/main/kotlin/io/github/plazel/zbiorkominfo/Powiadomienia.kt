@@ -57,7 +57,7 @@ object Powiadomienia {
         k(JAZDA, "Przebieg jazdy (mSIP)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(KURS, "Kurs kierowcy (mKomputer)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(WYSIADKA, "Przypomnienia o wysiadaniu", NotificationManager.IMPORTANCE_HIGH) { enableVibration(true); vibrationPattern = longArrayOf(0, 400, 200, 400); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
-        k(ODJAZD, "Przypomnienia o odjazdach", NotificationManager.IMPORTANCE_HIGH) { enableVibration(true); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
+        if (!PRZYPOMNIENIA_ODJAZDU) nm.deleteNotificationChannel(ODJAZD) else k(ODJAZD, "Przypomnienia o odjazdach", NotificationManager.IMPORTANCE_HIGH) { enableVibration(true); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(UTRUDNIENIA, "Utrudnienia na ulubionych liniach", NotificationManager.IMPORTANCE_DEFAULT) }
     fun zgoda(c: Context) = Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     fun wlaczone(c: Context) = NotificationManagerCompat.from(c).areNotificationsEnabled()
@@ -131,6 +131,9 @@ class KomputerWTle : WTle(KomputerWTle) { companion object : Opis(Powiadomienia.
     override fun trwa(s: Stan) = s.komputer.b != null; override fun potrzebna(s: Stan) = trwa(s) && !s.komputer.zapomniany; override fun gps(s: Stan) = true
     override fun tresc(c: Context, s: Stan) = Powiadomienia.kurs(c, s); override fun koniec(s: Stan) = s.komputer.zmienKurs() } }
 
+/** Przypomnienia o odjeździe wyłączone (wymaganie użytkownika 30.12.2026) – cały kod zostaje; true przywraca dzwonek w panelu kursu i na tablicach, okno, listę w Ustawieniach i budziki. */
+const val PRZYPOMNIENIA_ODJAZDU = false
+
 /** Przypomnienie o odjeździe: [kiedy] – odjazd według ostatnio znanych danych, [plan] – z rozkładu (ms). */
 class Przypomnienie(val id: Int, val kod: String, val r: String, val n: String, val kier: String, val st: String, val town: String?, val slup: String, val kiedy: Long, val plan: Long, val przed: Int) {
     fun json() = JsonObject().apply { addProperty("i", id); addProperty("m", kod); addProperty("r", r); addProperty("n", n); addProperty("h", kier); addProperty("s", st); if (town != null) addProperty("c", town); addProperty("p", slup); addProperty("t", kiedy); addProperty("t0", plan); addProperty("w", przed) }
@@ -146,17 +149,17 @@ class Przypomnienia(private val s: Stan) {
     private fun budzik(p: Przypomnienie) = PendingIntent.getBroadcast(s.app, p.id, Intent(s.app, Budzik::class.java).setAction(Budzik.ODJAZD).putExtra("id", p.id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     fun mozna() = Build.VERSION.SDK_INT < 31 || am?.canScheduleExactAlarms() == true
     private fun nastaw(p: Przypomnienie) { val t = maxOf(p.kiedy - p.przed * 60000L, System.currentTimeMillis() + 1000); runCatching { if (mozna()) am?.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, budzik(p)) else am?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, budzik(p)) } }
-    fun dla(b: Board, kod: String): Przypomnienie? { val pl = czas(s.miasto ?: return null, b.sch); return l.firstOrNull { it.kod == kod && it.r == b.r.id && it.st == b.stop && it.slup == b.pole && it.plan == pl } }
-    fun dodaj(m: Miasto, b: Board, town: String?, przed: Int) { val pl = czas(m, b.sch); usun(l.filter { it.kod == m.kod && it.r == b.r.id && it.st == b.stop && it.slup == b.pole && it.plan == pl }); val id = (l.maxOfOrNull { it.id } ?: 99) + 1
+    fun dla(b: Board, kod: String): Przypomnienie? { if (!PRZYPOMNIENIA_ODJAZDU) return null; val pl = czas(s.miasto ?: return null, b.sch); return l.firstOrNull { it.kod == kod && it.r == b.r.id && it.st == b.stop && it.slup == b.pole && it.plan == pl } }
+    fun dodaj(m: Miasto, b: Board, town: String?, przed: Int) { if (!PRZYPOMNIENIA_ODJAZDU) return; val pl = czas(m, b.sch); usun(l.filter { it.kod == m.kod && it.r == b.r.id && it.st == b.stop && it.slup == b.pole && it.plan == pl }); val id = (l.maxOfOrNull { it.id } ?: 99) + 1
         val p = Przypomnienie(id, m.kod, b.r.id, b.r.n, b.head, b.stop, town, b.pole, pl + Math.round((b.t - b.sch) * 60000), pl, przed); zapisz(l + p); nastaw(p) }
     fun usun(x: List<Przypomnienie>) { if (x.isEmpty()) return; x.forEach { am?.cancel(budzik(it)) }; val id = x.map { it.id }.toSet(); zapisz(l.filter { it.id !in id }) }
     /** po uruchomieniu telefonu, aktualizacji aplikacji i zmianie godziny budziki trzeba nastawić od nowa */
-    fun przywroc() { val ms = System.currentTimeMillis(); val (stare, akt) = l.partition { it.kiedy < ms - 60000 }; usun(stare); akt.forEach { nastaw(it) } }
+    fun przywroc() { if (!PRZYPOMNIENIA_ODJAZDU) { usun(l); return }; val ms = System.currentTimeMillis(); val (stare, akt) = l.partition { it.kiedy < ms - 60000 }; usun(stare); akt.forEach { nastaw(it) } }
 
     /** minuta dnia (z zegara) → chwila */
     private fun czas(m: Miasto, min: Double): Long = m.clock.now().toLocalDate().atStartOfDay().plusMinutes(Math.round(min)).atZone(m.clock.zone).toInstant().toEpochMilli()
     /** budzik zadzwonił: gdy pojazd jest opóźniony, przypomnienie przesuwa się razem z nim */
-    suspend fun dzwoni(id: Int) { var p = l.firstOrNull { it.id == id } ?: return; val c = s.app
+    suspend fun dzwoni(id: Int) { if (!PRZYPOMNIENIA_ODJAZDU) { usun(l); return }; var p = l.firstOrNull { it.id == id } ?: return; val c = s.app
         val t = withTimeoutOrNull(8000) { withContext(Dispatchers.IO) { runCatching { naZywo(p) }.getOrNull() } }; if (t != null) p = p.na(t); val ms = System.currentTimeMillis()
         if (p.kiedy - p.przed * 60000L > ms + 75000) { zapisz(l.map { if (it.id == id) p else it }); nastaw(p); return }
         usun(listOf(p)); val min = Math.round((p.kiedy - ms) / 60000.0).toInt(); if (min < -1) return; val r = s.miasto?.takeIf { it.kod == p.kod }?.let { m -> m.ix.byId[p.r]?.let { it to m.pal } }; val op = Math.round((p.kiedy - p.plan) / 60000.0).toInt()
