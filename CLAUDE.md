@@ -37,7 +37,7 @@
   ZAWSZE ciemne jak pasek; pasek utrudnień na całą szerokość; tablica na Home stałej wysokości, mapka 500 m z jednym symbolem na zespół, dotknięcie zespołu przybliża (przy KAŻDYM słupku nazwa przystanku, znak słupka i numer), a pustego miejsca nic nie robi; Odjazdy – najwyżej 20 najbliższych; panele Połączeń i Linii zwijane w dół.
   Wymagania z 30.12.2026 (zastępują sprzeczne wcześniejsze): Ustawienia pod „Więcej”, podzielone na działy (`Ustawienia.kt`, `Dzial`; miasto i konto są tam), bez dolnego paska, z przyciskiem cofania przy nagłówku – tylko tam; bez „Wersja web”; sekcje zmieniają się JUŻ w trakcie
   przesuwania palca po pasku; pasek układa użytkownik (`Pasek.kt`: na pasku najwyżej 5 / w „Więcej” / ukryte – zapis tylko w telefonie); kafelki „Więcej” wielkości przycisków paska; nowa wersja zgłasza się sama po uruchomieniu i powrocie (`sprawdzSamo`; „Później” = doba), okno
-  aktualizacji BEZ listy zmian; symbole przystanków lekko zaokrąglone, nadal kwadratowe (`Obrazki.ROG`); zaokrąglenia „średnie” TYLKO w aplikacji (wybór użytkownika, strona zostaje bez nich): `Rog` w Styl.kt – przyciski i pola 8 dp, okna 14 dp, znaki linii lekko, każdy nowy element z `.rog()` przed `background` i `ramka`; dotknięcie minuty w rozkładzie = godziny na trasie; przesunięcie tabeli = następny dzień; rozkład brygad (`Brygady.kt`); wybór kierunku
+  aktualizacji BEZ listy zmian; symbole przystanków lekko zaokrąglone, nadal kwadratowe (`Obrazki.ROG`); zaokrąglenia „średnie” (od 30.12.2026 takie same na stronie: `--r`, `--rOk`, `--rM`): `Rog` w Styl.kt – przyciski i pola 8 dp, okna 14 dp, znaki linii lekko, każdy nowy element z `.rog()` przed `background` i `ramka`; dotknięcie minuty w rozkładzie = godziny na trasie; przesunięcie tabeli = następny dzień; rozkład brygad (`Brygady.kt`); wybór kierunku
   i wariantu linii na mapie (`WyborTrasy`, `core/Mapa.kt` MapChoice). NIE dawać obok przycisku komunikatu drobnym szarym krojem (wygląda fatalnie) – stan pokazuje sam przycisk na całą szerokość (`PrzyciskZeStanem`), a dane są w wierszach nazwa – wartość tej samej wielkości (`Dana`, `Wartosc`).
 - mSIP (`Msip.kt`, `Prowadzenie.kt`, `Glos.kt`, `core/Mowa.kt`): zapowiedzi czyta głos telefonu (TTS), teksty jak na stronie. Powiadomienia (`Powiadomienia.kt`, `Przypomnienia.kt`): przebieg jazdy, przypomnienie o odjeździe (budzik) i – tylko gdy użytkownik sam włączy – utrudnienia
   na ulubionych liniach raz na godzinę; poza tym nic nie działa w tle.
@@ -84,7 +84,9 @@
 - Po każdej zmianie w build.py: `W=1 python3 t/miasto_build.py <miasto> <plik>` – „identyczne” = „kursy” (każdy przystanek, słupek i minuta każdego kursu); wyjątki: Gdynia (podział), warszawskie M1/M2 (częstotliwości).
 
 ## Wymagania użytkownika dotyczące wyglądu (stałe)
-- Styl ZbiorkomInfo w każdym nowym elemencie, bez przypominania: szarości, bez zaokrąglonych rogów, minimalizm.
+- Styl ZbiorkomInfo w każdym nowym elemencie, bez przypominania: szarości, minimalizm, zaokrąglenia „średnie” jak w aplikacji (wymaganie 30.12.2026 – zastępuje dawne „bez zaokrąglonych rogów”; strona i NetworkMaker).
+  Tylko ze zmiennych: `--r` (8 px – przyciski, pola, karty, listy, menu), `--rOk` (14 px – okna, panele wysuwane z dołu: same górne rogi), `--rM` (5 px – pola wyboru, małe znaczki i próbki); znaki linii 19 % (długie `.43em`), symbole przystanków `SYM_ROG`.
+  Proste zostają: paski na całą szerokość ekranu, wiersze tabel, tablice pełnoekranowe (Odjazdy, mSIP), tablica diodowa i wydruki. Nowy element – sprawdzić t/rogi.js.
 - Przyciski jak najmniejsze, same ikony bez widocznych podpisów; podpis tylko po najechaniu kursorem (także w NetworkMakerze).
 - Żadnych szarych dopisków-instrukcji w interfejsie („kliknij X, aby…”).
 - Mapy (każda obecna i przyszła, także w NetworkMakerze): autorzy i źródła ZAWSZE pod szarym „i” w prawym dolnym rogu, nigdy jako napis na mapie (`srcBtn()`; wymaganie 26.12.2026).
@@ -1525,3 +1527,11 @@
 - **Komunikaty przy przyciskach na stronie (30.12.2026; `btnSt`, `msgErr`, `errAt`, `okTick`)** – ok. 25 miejsc miało własny `<span class="accMsg">` obok przycisku; zasada w „Wymagania użytkownika”. `put(zmiana, element, bez ✓)` w Zarządzaniu sam pokazuje wynik przy elemencie (`put.e` = treść błędu).
   PUŁAPKI: `order:-1` tylko w wierszu przycisków (`.accRow>.accMsg`) – w tabelach i kolumnach flex błąd lądował na samej górze; ramka błędu musi wygrać z ramką zaznaczonego pola (`:not(#_)`); widok rysowany od nowa po zapisie gubi stan przycisku – `btnSt` wołać na NOWYM przycisku;
   logowanie rysowało okno od nowa i kasowało wpisany login – `accRender` przenosi wpisane wartości, a po zalogowaniu czyści okno (hasło nie zostaje w dokumencie). Test: t/stany.js (VP=390x844 TH=dark LG=de).
+- **Zaokrąglenia na stronie i w NetworkMakerze (30.12.2026)** – blok „ZAOKRĄGLENIA” na końcu `<style id="fx2612">` i na końcu arkusza NetworkMakera. Pułapki:
+  - `overflow:clip` na elemencie, który się przewija, wyłącza przewijanie (tabela w „Dodaj konto” – wykrył to dopiero t/oknaciete.js). `overflow:auto` też przycina do zaokrąglenia, więc `clip` tylko tam, gdzie nic się nie przewija; `hidden` tworzy kontener przewijania i psuje przyklejone nagłówki.
+  - Kolorowa kreska z lewej (komunikaty) jako `border-left` przy zaokrągleniu wygina się w łuk – jest tłem (`background-image` z `--kr`, `background-origin:border-box`). W regułach tych elementów pisać `background-color`, nie `background` – skrót kasuje kreskę.
+  - Przycisk doklejony do pola albo panel leżący na mapie zasłania zaokrąglony róg – zaokrąglać oba. Rząd stykających się przycisków: tylko końce rzędu.
+  - Migawka przeładowania (`snapTake`) kopiuje elementy bez rodziców – przycięcie do zaokrąglonego przodka przez `clip-path` (`rgs`, `c.k`); bez tego przy odświeżaniu wracały ostre rogi. Test: t/przelad.js.
+  - Schematy: numery linii w `schCore` bez zmian, zaokrąglany jest tylko rysunek (odcisk rdzenia ten sam – nic się nie przelicza).
+  - Przy okazji: „i” na mapce mKomputera było widoczne nad otwartym panelem (Menu, Komunikaty) – `.mkMap{isolation:isolate}`.
+  Test: t/rogi.js (VP=, TH=dark, ADM=1, F=stany – „ostre: 0”; działa kilka minut, dzielić przez VP i F) i t/nm/rogi.js.

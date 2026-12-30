@@ -4,8 +4,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');con
 (async()=>{const b=await chromium.launch(),tile=fs.readFileSync(path.join(__dirname,'zoom/tile.png'));let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log((v?'ok  ':'ŹLE ')+n+'  '+JSON.stringify(x))};
  const c=await b.newContext({viewport:{width:W,height:H},hasTouch:tel,isMobile:tel,deviceScaleFactor:2,timezoneId:'Europe/Warsaw',serviceWorkers:'block'});await c.route(/cartocdn/,r=>r.fulfill({status:200,contentType:'image/png',body:tile}));await c.route(/workers\.dev|allorigins|multimediagdansk|ztm\.gda|zbiorkom|corsproxy/,r=>r.abort());
  const p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));p.setDefaultTimeout(40000);
- /* poniedziałek 28.12.2026, 10:00 – zegar przesuwany zmienną __off */
- await p.addInitScript(()=>{const D=Date,t0=D.UTC(2026,11,28,9,0,0),r0=performance.now();window.__off=0;const now=()=>t0+performance.now()-r0+window.__off*60000;window.Date=class extends D{constructor(...a){a.length?super(...a):super(now())}static now(){return now()}}});
+ /* dziś, 10:00 – zegar przesuwany zmienną __off (data wpisana na stałe wypadała z danych) */
+ await p.addInitScript(()=>{const D=Date,q=new D(),t0=D.UTC(q.getFullYear(),q.getMonth(),q.getDate(),9,0,0),r0=performance.now();window.__off=0;const now=()=>t0+performance.now()-r0+window.__off*60000;window.Date=class extends D{constructor(...a){a.length?super(...a):super(now())}static now(){return now()}}});
  await p.goto('http://localhost:8765/?miasto=gda#mapa');await p.waitForFunction(()=>{try{return MAP.vb&&MAP.drawn&&!document.documentElement.classList.contains('booting')}catch(e){return false}});await p.waitForTimeout(800);
  await p.evaluate(()=>{window.gdVehicles=async()=>window.__V||(window.__V=await estVehicles())});
  await p.evaluate(()=>{if(!VEH.on)document.querySelector('[data-mv=veh]').click()});await p.waitForFunction(()=>VEH.list.length>20);

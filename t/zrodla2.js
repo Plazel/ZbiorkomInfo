@@ -16,7 +16,7 @@ const {chromium}=require('playwright');const {ctxOf}=require('./audyt/audyt.js')
   await click();await W(150);await p.keyboard.press('Escape');await W(300);g=await G();T(name+': Esc zamyka tylko okienko',g&&!g.widac,g);
   return {c,p,E,W,S,G,click}};
  const fin=async(o,n)=>{T(n+': błędy strony',!o.E.length,o.E.slice(0,3));await o.c.close()};
- const cz=[];cz.push((async()=>{const o=await run('?miasto=gda#polaczenia',0,'polaczenia','#jpMap',()=>{if(!JP.open)return openJP()},w<=760?'12,12':'16,16');
+ const cz=[];cz.push((async()=>{const o=await run('?miasto=gda#polaczenia',0,'polaczenia','#jpMap',()=>{if(!JP.open)return openJP()},w<=760?'12,24':'16,16');   /* (telefon: panel zachodzi 14 px na mapę) */
   for(const [k,re] of [['orto',/GUGiK|Esri/],['tosm',/^((?!CARTO|GUGiK).)*$/],['carto',/CARTO$/]]){await o.p.evaluate(k=>mapSetBase(k),k);await o.W(500);await o.click();await o.W(200);const g=await o.G();T('polaczenia: podkład '+k,g.widac&&g.miesci&&re.test(g.tekst)&&/OpenStreetMap/.test(g.tekst),g);if(k==='orto')await o.S('orto');await o.p.keyboard.press('Escape');await o.W(150)}
   await o.click();await o.W(150);await o.p.evaluate(()=>closeJP());await o.W(200);T('polaczenia: wyjście zamyka okienko',await o.p.evaluate(()=>document.getElementById('jpSrc').hidden));await fin(o,'polaczenia')})());
  cz.push((async()=>{const o=await run('?miasto=gda#konta',0,'kurs','.admMap',()=>{const a=ACC.admin[1];const st=({s:'run',at:new Date().toISOString(),lat:54.3722,lon:18.6386,l:'6',c:'#d32f2f',t:'tram',dest:'Jelitkowo',st:[['12:00','Strzyża PKM',1],['12:03','Zamenhofa',0]],trips:['6 Jelitkowo 12:00'],duty:'6-1',veh:'1011',gps:true});Object.defineProperty(ADM,'stat',{get:()=>({[a.id]:st}),set(){}});admStatusDlg(a)},'9,9');
