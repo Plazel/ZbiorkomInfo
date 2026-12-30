@@ -93,7 +93,7 @@ class LinieMapy(val linie: List<LiniaMapy>, val rzut: Rzut, private val stop: (S
 
 private fun Shape.blisko(la: Double, lo: Double, m: Double): Boolean { val mx = 111320 * cos(la * PI / 180); val my = 110540.0; for (i in 1 until size) { val ax = (lon(i - 1) - lo) * mx; val ay = (lat(i - 1) - la) * my; val dx = (lon(i) - lo) * mx - ax; val dy = (lat(i) - la) * my - ay; val l = dx * dx + dy * dy; val t = if (l > 0) (-(ax * dx + ay * dy) / l).coerceIn(0.0, 1.0) else 0.0; if (hypot(ax + t * dx, ay + t * dy) < m) return true }; return false }
 /** Zaznaczona linia do narysowania: cała ([trasa] = null) albo wybrany kierunek i wariant. Odnogi zjazdów do zajezdni i przejazdów technicznych pomijane jak na stronie (depPiece). */
-fun MapData.linia(r: Route, kolor: String, trasa: MapRoute?, bezWariantow: Boolean, bezZajezdni: Boolean, nerdy: Boolean = false, stop: (String) -> Stop? = { null }): LiniaMapy { val l = lines.getValue(r.id)
+fun MapData.linia(r: Route, kolor: String, trasa: MapRoute?, bezWariantow: Boolean, bezZajezdni: Boolean, nerdy: Boolean = false, /** „Scalaj kierunki”: oba kierunki trasy podstawowej jedną linią */ scal: Rzut? = null, stop: (String) -> Stop? = { null }): LiniaMapy { val l = lines.getValue(r.id)
     if (trasa != null && trasa.trasy.isNotEmpty()) return LiniaMapy(r, kolor, trasa.shapes, trasa.pale, trasa.trasy.map { it.stops }, zwrot = trasa.trasy.map { it.d }.distinct().size == 1)
     fun p(id: String) = stop(id)?.takeIf { it.lat != 0.0 }
     fun sr(s: Shape, e: List<MapVariant>) = e.any { it.shape.blisko(s.lat(s.size / 2), s.lon(s.size / 2), 44.0) }
@@ -101,4 +101,6 @@ fun MapData.linia(r: Route, kolor: String, trasa: MapRoute?, bezWariantow: Boole
     fun blizej(a: Stop?, la: Double, lo: Double) = a != null && hypot((a.lat - la) * 110540, (a.lon - lo) * 111320 * cos(la * PI / 180)) < 67
     val od = if (bezWariantow) emptyList() else l.variants.filter { s -> val zaj = bezZajezdni && (l.dp.any { id -> p(id)?.let { s.blisko(it.lat, it.lon, 44.0) } == true } || zj.isNotEmpty() && sr(s, zj) && !sr(s, nz))
         val n = s.size - 1; val te = !nerdy && tech.any { e -> val a = p(e.stops[0]); val b = p(e.stops[1]); blizej(a, s.lat(0), s.lon(0)) && blizej(b, s.lat(n), s.lon(n)) || blizej(b, s.lat(0), s.lon(0)) && blizej(a, s.lat(n), s.lon(n)) }; !zaj && !te }
-    val bez = if (bezZajezdni) l.dp.toHashSet() else emptySet(); return LiniaMapy(r, kolor, l.shapes, od, l.dirs, if (bezWariantow) emptySet() else l.vs.filter { it !in bez }.toSet(), if (bezWariantow) emptySet() else l.ve.filter { it !in bez }.toSet()) }
+    val bez = if (bezZajezdni) l.dp.toHashSet() else emptySet(); val gl = l.vr.filter { it.main && it.shape.size > 1 }
+    val trzon = if (scal == null || gl.map { it.d }.distinct().size < 2) l.shapes else Scalanie.kierunki(gl.map { scal.punkty(it.shape) }).map { p -> Shape(DoubleArray(p.size) { i -> if (i % 2 == 0) scal.lat(p[i + 1]) else scal.lon(p[i - 1]) }) }
+    return LiniaMapy(r, kolor, trzon, od, l.dirs, if (bezWariantow) emptySet() else l.vs.filter { it !in bez }.toSet(), if (bezWariantow) emptySet() else l.ve.filter { it !in bez }.toSet()) }

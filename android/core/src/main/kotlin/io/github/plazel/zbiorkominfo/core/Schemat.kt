@@ -17,8 +17,8 @@ import kotlin.math.sqrt
 /** Spis schematów: zestawy linii każdego miasta i pliki (data/schemat/spis.json). */
 class SpisSchematow(o: JsonObject) { private val m = o["m"].asJsonObject; private val w = o["w"].asJsonObject
     fun zestawy(miasto: String): List<String> = m.arr(miasto).map { it.asString }
-    /** układ, w którym każda linia ma własny pas („-o”); nie ma go, gdy w zestawie nie ma linii jednego koloru */
-    fun klucz(miasto: String, z: String) = "${miasto}_$z".let { if (w.has("$it-o")) "$it-o" else it }
+    /** układ, w którym każda linia ma własny pas („-o”); nie ma go, gdy w zestawie nie ma linii jednego koloru. [scal] – linie jednego koloru wspólnym pasem („Scalaj kierunki”) */
+    fun klucz(miasto: String, z: String, scal: Boolean = false) = "${miasto}_$z".let { if (!scal && w.has("$it-o")) "$it-o" else it }
     companion object { val PUSTY = SpisSchematow(JsonObject().apply { add("m", JsonObject()); add("w", JsonObject()) }); private fun szyny(r: Route) = r.t in setOf("tram", "trol", "rail") && !r.nt; private fun nocna(r: Route) = r.t == "night" || r.nt
         /** czy linia należy do zestawu: szyny · dzienne albo częste (największe miasta) · nocne */
         fun wZestawie(r: Route, z: String) = if (z == "nocne") nocna(r) else !nocna(r) && (z == "dzienne" || szyny(r) || z == "czeste" && r.f) }

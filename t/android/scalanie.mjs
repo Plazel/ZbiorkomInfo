@@ -1,0 +1,6 @@
+// Wzorzec „Scalaj kierunki” ze strony (mergeDirs wycięte z index.html) dla linii z dwoma kierunkami. node t/android/scalanie.mjs wynik.json [co która linia], potem android/uruchom.sh PorownajScalanie wynik.json („różnic 0”)
+import fs from 'node:fs';import {fileURLToPath} from 'node:url';const H=fileURLToPath(new URL('../..',import.meta.url)),s=fs.readFileSync(H+'index.html','utf8'),w=(a,b)=>{const i=s.indexOf(a);if(i<0||s.indexOf(a,i+1)>=0)throw new Error(a);return s.slice(i,s.indexOf(b,i))};
+const merge=new Function(w('function densPts(','/* „Scalaj kierunki” (próbnie')+w('const MG_D=60;','function layoutHL(){')+';return mergeDirs')(),dec=g=>{let x=0,y=0;const o=[];for(let i=0;i<g.length;i+=2){x+=g[i];y+=g[i+1];o.push([x/100,y/100])}return o},O=[],co=+process.argv[3]||6;
+/* (jednostki pliku map*.json: 1/100000 stopnia ≈ 1,11 m) */
+for(const f of fs.readdirSync(H+'data').filter(f=>/^map(_\w+)?\.json$/.test(f))){const R=JSON.parse(fs.readFileSync(H+'data/'+f)).routes;Object.keys(R).forEach((id,i)=>{if(i%co)return;const C=(R[id].vr||[]).filter(e=>e.m&&e.g&&e.g.length>4).map(e=>dec(e.g));if(C.length<2)return;O.push({id,in:C.map(c=>c.flat()),out:merge(C).map(c=>c.flat())})})}
+fs.writeFileSync(process.argv[2],JSON.stringify(O));console.log('linii',O.length);
