@@ -68,6 +68,7 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.*
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
@@ -96,6 +97,7 @@ fun rodzaj(r: Route) = when { r.cat == "metro" -> "M"; r.t == "rail" -> "R"; r.t
 fun point(la: Double, lo: Double) = Point.fromLngLat(lo, la)
 fun Shape.line(): LineString = LineString.fromLngLats(List(size) { Point.fromLngLat(lon(it), lat(it)) })
 fun props(vararg p: Pair<String, Any>) = JsonObject().apply { p.forEach { (k, v) -> when (v) { is Number -> addProperty(k, v); is Boolean -> addProperty(k, v); else -> addProperty(k, v.toString()) } } }
+/** źródła rysowane punkt w punkt (bez upraszczania) – linie obok siebie */ private val DOKLADNE = setOf("linie", "blade", "belka")
 private val PUSTE: FeatureCollection = FeatureCollection.fromFeatures(emptyList<Feature>())
 
 /** Symbole na mapie rysowane raz na rodzaj i kolor. */
@@ -121,20 +123,28 @@ class MapaZi(val view: MapView, val map: MapLibreMap, val style: Style, val ob: 
     private val src = HashMap<String, GeoJsonSource>(); private val obr = HashSet<String>()
     fun set(n: String, l: List<Feature>) { src[n]?.setGeoJson(if (l.isEmpty()) PUSTE else FeatureCollection.fromFeatures(l)) }
     fun obrazek(n: String, f: () -> Bitmap) { if (obr.add(n)) style.addImage(n, f()) }
-    init { listOf("linie", "blade", "kurs", "przyst", "przystL", "poj", "wyb", "punkty", "trasa").forEach { val s = GeoJsonSource(it, PUSTE); style.addSource(s); src[it] = s }; KOL.keys.forEach { k -> obrazek("s$k") { ob.przystanek(k) } }
+    init { listOf("linie", "blade", "belka", "bloki", "kurs", "przyst", "przystL", "poj", "wyb", "punkty", "trasa").forEach { val s = GeoJsonSource(it, PUSTE, GeoJsonOptions().withTolerance(if (it in DOKLADNE) 0f else .375f)); style.addSource(s); src[it] = s }; KOL.keys.forEach { k -> obrazek("s$k") { ob.przystanek(k) } }
         val napis = if (dark) "#e7ebf0" else "#1f2a37"; val tlo = if (dark) "#14181d" else "#ffffff"
         fun w(k: Float) = interpolate(linear(), zoom(), stop(9, literal(1.6f * k)), stop(12, literal(3.6f * k)), stop(15, literal(5f * k)))
-        fun off() = interpolate(linear(), zoom(), stop(9, product(get("o"), literal(1.6f))), stop(12, product(get("o"), literal(3.6f))), stop(15, product(get("o"), literal(5f))))
+        /* linie ułożone obok siebie: szerokość zapisana dla powiększenia układu, w trakcie gestu rośnie razem z mapą (do 2×); gdy nowy układ nie nadąża za przybliżaniem o kilka poziomów, dawny blednie. Wartości w całych poziomach – w takich liczy je silnik mapy. */
+        val poziomy = 3..22; fun razy(z: Int) = product(get("w"), literal(2f.pow(z)))
+        fun sk(k: Float) = interpolate(exponential(2f), zoom(), *Array(poziomy.count()) { val z = poziomy.first + it; stop(z, product(literal(k), max(literal(2.5f), min(literal(10f), razy(z))))) })
+        fun kryje(k: Float) = interpolate(linear(), zoom(), *Array(poziomy.count()) { val z = poziomy.first + it; stop(z, product(literal(k), max(literal(0f), min(literal(1f), division(subtract(literal(40f), razy(z)), literal(30f)))))) })
         fun linia(n: String, s: String, vararg p: org.maplibre.android.style.layers.PropertyValue<*>) = style.addLayer(LineLayer(n, s).withProperties(lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), *p))
-        linia("blade", "blade", lineColor(toColor(get("c"))), lineWidth(w(.9f)), lineOpacity(.38f)); linia("linie0", "linie", lineColor(tlo), lineWidth(w(1.35f)), lineOffset(off()), lineOpacity(.75f)); linia("linie", "linie", lineColor(toColor(get("c"))), lineWidth(w(1.02f)), lineOffset(off()))
+        linia("blade", "blade", lineColor(toColor(get("c"))), lineWidth(sk(1f)), lineOpacity(kryje(.38f)))
+        // pod wiązką te same linie odrobinę szersze: na styku dwóch linii nie prześwituje tło
+        style.addLayer(LineLayer("linie0", "linie").withProperties(lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineColor(toColor(get("c"))), lineWidth(sk(1.16f)), lineOpacity(kryje(1f))).withFilter(has("u"))); linia("linie", "linie", lineColor(toColor(get("c"))), lineWidth(sk(1f)), lineOpacity(kryje(1f)))
+        linia("belka0", "belka", lineColor("#1f2a37"), lineWidth(sk(2.4f)), lineOpacity(kryje(1f))); linia("belka", "belka", lineColor("#ffffff"), lineWidth(sk(1.4f)), lineOpacity(kryje(1f)))
         linia("trasa0", "trasa", lineColor(tlo), lineWidth(8f)); style.addLayer(LineLayer("trasaP", "trasa").withProperties(lineColor(if (dark) "#c3cad3" else "#5d6977"), lineWidth(3.5f), lineDasharray(arrayOf(.1f, 1.8f)), lineCap(Property.LINE_CAP_ROUND)).withFilter(eq(get("p"), literal(1)))); style.addLayer(LineLayer("trasa", "trasa").withProperties(lineColor(toColor(get("c"))), lineWidth(5.5f), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND)).withFilter(neq(get("p"), literal(1))))
         linia("kurs0", "kurs", lineColor(tlo), lineWidth(w(1.6f))); linia("kurs", "kurs", lineColor(toColor(get("c"))), lineWidth(w(1.15f)))
         // przystanki: z daleka kropki, z bliska kwadraty z rysunkiem pojazdu; przejście jest płynne
         style.addLayer(CircleLayer("kropki", "przyst").withProperties(circleColor(toColor(get("c"))), circleRadius(interpolate(linear(), zoom(), stop(9, literal(1f)), stop(12, literal(2.2f)), stop(14.2f, literal(4.6f)))), circleStrokeColor(tlo), circleStrokeWidth(interpolate(linear(), zoom(), stop(11, literal(0f)), stop(13, literal(1f)))), circleOpacity(interpolate(linear(), zoom(), stop(14.2f, literal(1f)), stop(14.7f, literal(0f)))), circleStrokeOpacity(interpolate(linear(), zoom(), stop(14.2f, literal(1f)), stop(14.7f, literal(0f))))))
-        style.addLayer(CircleLayer("przystL", "przystL").withProperties(circleColor(tlo), circleRadius(interpolate(linear(), zoom(), stop(9, literal(1.2f)), stop(12, literal(2.6f)), stop(15, literal(5f)))), circleStrokeColor(toColor(get("c"))), circleStrokeWidth(interpolate(linear(), zoom(), stop(9, literal(.8f)), stop(12, literal(1.6f)), stop(15, literal(2.4f))))))
         style.addLayer(CircleLayer("wyb", "wyb").withProperties(circleColor("#ffe27a"), circleRadius(9f), circleStrokeColor("#1f2a37"), circleStrokeWidth(2.4f)))
         fun nazwy(n: String, s: String, od: Float) = style.addLayer(SymbolLayer(n, s).withProperties(textField(step(zoom(), get("n"), stop(15.4f, coalesce(get("nn"), get("n"))))), textFont(arrayOf("Noto Sans Regular")), textSize(interpolate(linear(), zoom(), stop(13, literal(11.5f)), stop(16, literal(14f)))), textVariableAnchor(arrayOf(Property.TEXT_ANCHOR_LEFT, Property.TEXT_ANCHOR_RIGHT, Property.TEXT_ANCHOR_TOP, Property.TEXT_ANCHOR_BOTTOM)), textRadialOffset(1.05f), textJustify(Property.TEXT_JUSTIFY_AUTO), textMaxWidth(9f), textColor(napis), textHaloColor(tlo), textHaloWidth(1.6f), textOptional(true)).apply { minZoom = od })
-        nazwy("nazwy", "przyst", 14.6f); nazwy("nazwyL", "przystL", 12.6f); nazwy("nazwyW", "wyb", 3f)
+        nazwy("nazwy", "przyst", 14.6f); nazwy("nazwyL", "przystL", 10.5f); nazwy("nazwyW", "wyb", 3f)
+        // przystanki na liniach: kółka i strzałki, nad nimi krańce z nazwą i znakami linii – w trakcie gestu znikają tam, gdzie zachodziłyby na siebie (nazwy omijają jedne i drugie)
+        style.addLayer(SymbolLayer("przystL", "przystL").withProperties(iconImage(get("i")), iconRotate(coalesce(get("a"), literal(0f))), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconAllowOverlap(true), iconSize(interpolate(linear(), zoom(), stop(9, literal(.4f)), stop(11.5f, literal(.72f)), stop(13, literal(1f))))))
+        style.addLayer(SymbolLayer("bloki", "bloki").withProperties(iconImage(get("i")), iconAnchor(Property.ICON_ANCHOR_TOP_LEFT), iconOffset(get("o")), iconPadding(0f), symbolSortKey(get("w"))))
         // symbole nad nazwami: miejsca przydzielane są od najwyższej warstwy, więc nazwa nie stanie na symbolu sąsiedniego przystanku
         style.addLayer(SymbolLayer("symbole", "przyst").withProperties(iconImage(concat(literal("s"), get("k"))), iconAllowOverlap(true), iconSize(interpolate(linear(), zoom(), stop(14, literal(.45f)), stop(15.5f, literal(1f)))), iconOpacity(interpolate(linear(), zoom(), stop(14.1f, literal(0f)), stop(14.5f, literal(1f))))).apply { minZoom = 14f })
         style.addLayer(SymbolLayer("strz", "poj").withProperties(iconImage(get("a")), iconRotate(get("b")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconAllowOverlap(true), iconIgnorePlacement(true), iconSize(interpolate(linear(), zoom(), stop(10.5f, literal(.4f)), stop(13.5f, literal(1f))))).withFilter(has("b")))
@@ -143,6 +153,7 @@ class MapaZi(val view: MapView, val map: MapLibreMap, val style: Style, val ob: 
         style.addLayer(CircleLayer("punkty", "punkty").withProperties(circleColor(toColor(get("c"))), circleRadius(get("r")), circleStrokeColor("#ffffff"), circleStrokeWidth(2f))); style.addLayer(SymbolLayer("punktyN", "punkty").withProperties(textField(get("t")), textFont(arrayOf("Noto Sans Bold")), textSize(12f), textColor("#ffffff"), textAllowOverlap(true), textIgnorePlacement(true)))
     }
     private val d = view.resources.displayMetrics.density
+    fun dp(x: Int) = (x * d).toInt()
     fun pokaz(pts: List<LatLng>, dol: Int = 0, animuj: Boolean = true, maxZ: Double = 15.5, gora: Int = 0) { if (pts.isEmpty()) return; val m = (34 * d).toInt(); if (pts.distinct().size < 2) return najedz(pts[0], maxZ, dol, if (animuj) 550 else 0)
         val b = LatLngBounds.Builder().includes(pts).build(); val q = map.getCameraForLatLngBounds(b, intArrayOf(m, m + gora, m, m + dol)) ?: return; if (q.zoom > maxZ) return najedz(b.center, maxZ, dol, if (animuj) 550 else 0); val u = CameraUpdateFactory.newCameraPosition(q)
         if (animuj) map.animateCamera(u, 550) else map.moveCamera(u) }
@@ -234,12 +245,18 @@ private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?
     // linie zaznaczone albo przejeżdżające przez dotknięty przystanek
     val linie = remember(sm.linie, sm.przystanek, m, kurs, ge) { if (kurs != null) emptyList() else if (sm.linie.isNotEmpty()) sm.linie.mapNotNull { m.ix.byId[it] } else sm.przystanek?.let { p -> val ids = m.slupki(p); m.bo.routesAt(p.name).filter { r -> ge?.lines?.get(r.id)?.stopIds?.any { it in ids } == true } }.orEmpty() }
     val trasa = remember(ge, linie, sm.wariant, sm.kierunek, s.nerdy, s.bezZajezdni) { linie.singleOrNull()?.takeIf { sm.linie.isNotEmpty() }?.let { r -> wyborTrasy(s, m, ge, r.id)?.let { if (it.kierunki.size < 2 && it.poczatki.isEmpty() && it.warianty.isEmpty()) null else it.trasa(sm.wariant, sm.kierunek) } } }
-    LaunchedEffect(z, ge, linie, sm.pokaz, trasa) { val g = ge ?: return@LaunchedEffect; val jedna = linie.singleOrNull()
-        val (a, b) = withContext(Dispatchers.Default) { Bundles.of(linie.mapNotNull { r -> g.lines[r.id]?.let { kolorNaMapie(r, m.pal) to (trasa?.shapes ?: it.shapes) } }).map { Feature.fromGeometry(it.shape.line(), props("c" to it.key, "o" to it.off)) } to linie.filter { jedna != null }.flatMap { r -> (trasa?.pale ?: g.lines[r.id]?.variants).orEmpty().map { Feature.fromGeometry(it.line(), props("c" to kolorNaMapie(r, m.pal))) } } }
-        z.set("linie", a); z.set("blade", if (s.bezWariantow && sm.wariant == MapChoice.MAIN && sm.kierunek == null) emptyList() else b) }
-    LaunchedEffect(z, linie, m, kurs, ge, trasa) { val (p, l) = withContext(Dispatchers.Default) { if (kurs != null) emptyList<Feature>() to emptyList() else if (linie.isEmpty()) m.przystankiMapy(ge) to emptyList() else { val w = HashMap<String, String>(); linie.forEach { r -> val kol = kolorNaMapie(r, m.pal); (ge?.lines?.get(r.id)?.let { x -> if (trasa != null && (sm.wariant != MapChoice.MAIN || sm.kierunek != null)) trasa.stops else if (linie.size == 1 && !s.bezWariantow) x.stopIds else x.dirs.flatten() }.orEmpty()).forEach { id -> w[id] = if (id in w && w[id] != kol) "#1f2a37" else kol } }
-            emptyList<Feature>() to w.entries.mapNotNull { (id, kol) -> m.ix.stops[id]?.takeIf { it.lat != 0.0 }?.let { it to kol } }.distinctBy { (x, kol) -> listOf(x.name, x.lat, x.lon, kol) }.map { (x, kol) -> Feature.fromGeometry(point(x.lat, x.lon), props("n" to x.name, "nn" to x.zNumerem, "id" to x.id, "c" to kol)) } } }; z.set("przyst", p); z.set("przystL", l) }
-    LaunchedEffect(z, sm.przystanek, kurs) { z.set("wyb", if (kurs != null) emptyList() else sm.przystanek?.let { p -> m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }.map { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.pole)) } }.orEmpty()) }
+    // linie obok siebie z przystankami na nich (LinieNaMapie.kt); zwykłe przystanki tylko wtedy, gdy nic nie jest zaznaczone
+    val dotkniety = if (sm.linie.isEmpty()) sm.przystanek else null
+    val lm by produceState<LinieMapy?>(null, ge, linie, trasa, dotkniety, s.bezWariantow, s.bezZajezdni, s.nerdy, dark, m) { val g = ge; value = if (g == null || linie.isEmpty()) null else withContext(Dispatchers.Default) { val st = { id: String -> m.ix.stops[id] }
+        LinieMapy(linie.filter { it.id in g.lines }.map { r -> g.linia(r, kolorTrasy(r, m.pal, dark), trasa, s.bezWariantow, s.bezZajezdni, s.nerdy, st) }, Rzut(m.srodek[0]), st, dotkniety?.let { m.slupki(it) }.orEmpty()) } }
+    var narysowane by remember(z) { mutableStateOf(false) }
+    LinieZaznaczone(z, lm.takeIf { linie.isNotEmpty() }, m.pal, dark, s.pojazdy, kurs != null) { narysowane = it }   // (zwykłe przystanki zostają, dopóki linie nie są gotowe)
+    // przystanek dotknięty w miejscu, które zasłonił panel: mapa odsuwa się tak, by było go widać
+    val dolT by rememberUpdatedState(dol)
+    LaunchedEffect(z, sm.przystanek, kurs) { val p = sm.przystanek ?: return@LaunchedEffect; if (kurs != null || sm.pokaz != z.pokazano) return@LaunchedEffect; kotlinx.coroutines.delay(380); val l = m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }; if (l.isEmpty()) return@LaunchedEffect; val o = z.widok(dolT + z.dp(26)); val la = l.map { it.lat }.average(); val lo = l.map { it.lon }.average()
+        if (la < o[1] || la > o[3] || lo < o[0] || lo > o[2]) z.najedz(LatLng(la, lo), z.map.cameraPosition.zoom, dolT, 450) }
+    LaunchedEffect(z, narysowane, m, kurs, ge) { z.set("przyst", withContext(Dispatchers.Default) { if (kurs != null || narysowane) emptyList() else m.przystankiMapy(ge) }) }
+    LaunchedEffect(z, sm.przystanek, kurs, linie.isEmpty()) { z.set("wyb", if (kurs != null || linie.isNotEmpty()) emptyList() else sm.przystanek?.let { p -> m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }.map { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.pole)) } }.orEmpty()) }
     // linie zaznaczone na liście: mapa rusza tylko wtedy, gdy żadnej z nich nie widać (jak mapFitIfOut na stronie)
     var byly by remember(z) { mutableStateOf(sm.linie) }
     LaunchedEffect(z, ge, sm.linie) { val g = ge ?: return@LaunchedEffect; val nowe = sm.linie - byly.toSet(); byly = sm.linie; if (nowe.isEmpty() || z.pokazano != sm.pokaz && sm.pokaz > 0) return@LaunchedEffect
@@ -261,7 +278,7 @@ private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?
     DisposableEffect(z, m, kurs, poj) { val f = MapLibreMap.OnMapClickListener { ll -> val p = z.map.projection.toScreenLocation(ll); if (kurs != null) return@OnMapClickListener false
             val v = z.trafione(p, 14f, "poj", "bryg").firstOrNull()?.getStringProperty("v")?.let { id -> poj.firstOrNull { it.id == id } }
             if (v != null) { s.nav.idz(Ekran.Kurs(v.run, v)); return@OnMapClickListener true }
-            val q = z.trafione(p, 16f, "symbole", "kropki", "przystL", "wyb").mapNotNull { x -> (x.geometry() as? Point)?.let { g -> x to ll.distanceTo(LatLng(g.latitude(), g.longitude())) } }.minByOrNull { it.second }?.first?.takeIf { it.hasProperty("id") }?.getStringProperty("id")?.let { m.ix.stops[it] }
+            val q = z.trafione(p, 16f, "symbole", "kropki", "przystL", "bloki", "wyb").mapNotNull { x -> (x.geometry() as? Point)?.let { g -> x to ll.distanceTo(LatLng(g.latitude(), g.longitude())) } }.minByOrNull { it.second }?.first?.takeIf { it.hasProperty("id") }?.getStringProperty("id")?.let { m.ix.stops[it] }
             if (q != null) { sm.linie = emptyList(); sm.przystanek = StopSel(q.name, m.kod, town = q.area.takeIf { it in StopSel.TRI3 && m.kod == "all" }); return@OnMapClickListener true }
             if (sm.przystanek != null) { sm.przystanek = null; return@OnMapClickListener true }; false }
         z.map.addOnMapClickListener(f); onDispose { z.map.removeOnMapClickListener(f) } }
@@ -307,8 +324,8 @@ private fun DaneKursu(m: Miasto, e: Ekran.Kurs) { val q = e.stan(); val run = q.
         withContext(Dispatchers.IO) { runCatching { m.live.track(run, v0?.id ?: q.t?.veh?.id, if (m.live.vehiclesLive) m.live.vehicles() else null) }.getOrNull() }?.let { q.t = it } } }
 
 @Composable
-private fun SledzKurs(s: Stan, m: Miasto, z: MapaZi, e: Ekran.Kurs, dol: Int) { val q = e.stan(); var pierwszy by remember(e, z) { mutableStateOf(true) }; val run = q.run; val t = q.t; val v = q.veh
-    LaunchedEffect(z, run) { if (run == null) { z.set("kurs", emptyList()); return@LaunchedEffect }; val (l, p) = withContext(Dispatchers.Default) { val c = Course.of(run, m.ix, m.przebiegi(run.r.id)); val kol = kolorNaMapie(run.r, m.pal); listOf(Feature.fromGeometry(LineString.fromLngLats(List(c.lat.size) { Point.fromLngLat(c.lon[it], c.lat[it]) }), props("c" to kol))) to run.ps.indices.mapNotNull { j -> m.ix.stops[m.tt.stopOf(run.d, run.pi, j)]?.let { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.name, "id" to it.id, "c" to kol)) } } }; z.set("kurs", l); z.set("przystL", p)
+private fun SledzKurs(s: Stan, m: Miasto, z: MapaZi, e: Ekran.Kurs, dol: Int) { val q = e.stan(); var pierwszy by remember(e, z) { mutableStateOf(true) }; val run = q.run; val t = q.t; val v = q.veh; val dark = Zi.k.dark
+    LaunchedEffect(z, run) { if (run == null) { z.set("kurs", emptyList()); return@LaunchedEffect }; val (l, p) = withContext(Dispatchers.Default) { val c = Course.of(run, m.ix, m.przebiegi(run.r.id)); val kol = kolorNaMapie(run.r, m.pal); listOf(Feature.fromGeometry(LineString.fromLngLats(List(c.lat.size) { Point.fromLngLat(c.lon[it], c.lat[it]) }), props("c" to kol))) to run.ps.indices.mapNotNull { j -> m.ix.stops[m.tt.stopOf(run.d, run.pi, j)]?.let { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.name, "id" to it.id, "i" to nazwaKropki(kol, false, false))) } } }; val kk = kolorNaMapie(run.r, m.pal); z.obrazek(nazwaKropki(kk, false, false)) { ZnakiLinii(z.view.context, z.view.resources.displayMetrics.density, dark, m.pal).znak(kk, false, false) }; z.set("kurs", l); z.set("przystL", p)
         if (pierwszy && e.bezPojazdu(m)) { pierwszy = false; q.sledz = false; z.pokaz(run.ps.indices.mapNotNull { j -> m.ix.stops[m.tt.stopOf(run.d, run.pi, j)]?.let { LatLng(it.lat, it.lon) } }, dol) } }
     LaunchedEffect(z, t, v, run, q.sledz, s.brygady) { val r = run?.r ?: v?.let { m.live.routeOf(it) }; val x = if (run != null) t?.takeIf { it.lat != 0.0 }?.let { Vehicle("s", "", run.r.n, "", it.lat, it.lon, it.bearing, 0, it.delay, brigade = (it.veh ?: v)?.brigade ?: "", route = run.r) } else v; if (x == null) return@LaunchedEffect
         z.pojazdy(listOf(Triple(x, r, r?.let { kolorHex(kolorNaMapie(it, m.pal)).toArgb() } ?: 0xFF7D858E.toInt())), m, false, s.brygady)
