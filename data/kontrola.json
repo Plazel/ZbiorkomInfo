@@ -1,6 +1,10 @@
 {
- "data": "2026-12-29 11:41",
+ "data": "2026-12-30 00:57",
  "uwagi": [
+  [
+   "zkm",
+   "ze źródła zapasowego (https://files.mobilitydatabase.org/mdb-2094/latest.zip) – źródło przewoźnika: URLError: <urlopen error [Errno 110] Connection timed out>"
+  ],
   [
    "ham",
    "ValueError: plik nieaktualny – rozkład tylko do 20261212"
@@ -12,6 +16,14 @@
   [
    "MPK Nowy Sącz",
    "od 20270101 linie 19, 33, 39, 49 zlikwidowane, a 24, 34, 42, 46 z rozkładem przewidywanym – przewoźnik nie uruchomił jeszcze nowego rozkładu"
+  ],
+  [
+   "MPGK Krynica-Zdrój",
+   "strona z rozkładami nie została sprawdzona (HTTP Error 403: Forbidden)"
+  ],
+  [
+   "MPK Nowy Sącz",
+   "przygotowany nowy rozkład (nr 87, od 2026-12-29) – strona weźmie go, gdy przewoźnik go uruchomi"
   ]
  ],
  "zmiany": [],
@@ -24,11 +36,11 @@
     "20261229",
     "20270131"
    ],
-   "w pliku": 909685,
-   "na stronie": 909685,
-   "zgodne": 909685,
+   "w pliku": 913604,
+   "na stronie": 913604,
+   "zgodne": 913604,
    "tydzien": {
-    "w pliku": 192315
+    "w pliku": 192461
    },
    "przewidywane": [
     "20270129",
@@ -601,24 +613,6 @@
    "rozne": {},
    "przyklady": []
   },
-  "GVB Amsterdam": {
-   "linie": 73,
-   "dni": [
-    "20261229",
-    "20270207"
-   ],
-   "w pliku": 397954,
-   "na stronie": 397954,
-   "zgodne": 397954,
-   "tydzien": {
-    "w pliku": 64164
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
   "MVG München": {
    "linie": 131,
    "dni": [
@@ -630,6 +624,24 @@
    "zgodne": 675115,
    "tydzien": {
     "w pliku": 107002
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
+  "GVB Amsterdam": {
+   "linie": 73,
+   "dni": [
+    "20261229",
+    "20270207"
+   ],
+   "w pliku": 397954,
+   "na stronie": 397954,
+   "zgodne": 397954,
+   "tydzien": {
+    "w pliku": 64164
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -703,24 +715,6 @@
    "rozne": {},
    "przyklady": []
   },
-  "HTM Den Haag": {
-   "linie": 30,
-   "dni": [
-    "20261229",
-    "20270131"
-   ],
-   "w pliku": 117605,
-   "na stronie": 117605,
-   "zgodne": 117605,
-   "tydzien": {
-    "w pliku": 21636
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
   "MPK Wrocław": {
    "linie": 136,
    "dni": [
@@ -732,6 +726,24 @@
    "zgodne": 137873,
    "tydzien": {
     "w pliku": 74340
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
+  "HTM Den Haag": {
+   "linie": 30,
+   "dni": [
+    "20261229",
+    "20270131"
+   ],
+   "w pliku": 117605,
+   "na stronie": 117605,
+   "zgodne": 117605,
+   "tydzien": {
+    "w pliku": 21636
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
