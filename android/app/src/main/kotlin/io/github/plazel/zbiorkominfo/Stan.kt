@@ -35,7 +35,7 @@ val Context.stan: Stan get() = stanTestow ?: (applicationContext as Aplikacja).s
 /** Wszystko, co dotyczy wybranego miasta: dane i liczone z nich widoki. */
 class Miasto(val kod: String, val z: Source, val clock: Clock = ZEGAR()) {
     val obszar = areaOfCity(kod); val ix: Index = z.index(obszar); val bo = Boards(ix, z, clock, kod); val tt get() = bo.tt; val views = Views(bo.tt); val feeds = Feeds(z, clock); val live = Live(bo, feeds) { przebiegi(it) }
-    val pal = Palette(ix); val search = Search(bo); val planner by lazy { Planner(bo, z) }; val laczenia by lazy { Laczenia(ix, kod) }; val laczenie by lazy { Laczenie(bo.tt, z) }; val sekcje = Sections.of(ix, kod); val alerts = Alerts(feeds, kod)
+    val pal = Palette(ix); val search = Search(bo); val planner by lazy { Planner(bo, z) }; val laczenia by lazy { Laczenia(ix, kod) }; val laczenie by lazy { Laczenie(bo.tt, z) }; val sekcje = Sections.of(ix, kod); /** kolejność znaków linii przy krańcu */ val kolejnosc by lazy { Sections.kolejnosc(ix, kod) }; val alerts = Alerts(feeds, kod)
     /** objazdy i odwołane kursy odczytane z komunikatów (BETA) */ val objazdy by lazy { Objazdy(z, bo) }; /** zbiór komunikatów miasta */ val komunikatyOd = if (kod in TRI_CITIES) "tri" else kod
     private val punktyMapy by lazy { z.file(MapData.path(obszar))?.let { b -> runCatching { MapData.punkty(b) { id -> ix.byId[id]?.let { inCity(it, kod) } == true } }.getOrNull() } }
     fun rysunekObjazdu(r: Route, l: Line, o: Objazd): RysunekObjazdu? { val g = mapa ?: return null; return RysunekObjazdu.z(g, punktyMapy ?: return null, ix, r, l, o) }

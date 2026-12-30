@@ -26,6 +26,18 @@ const dec=(g,kx)=>{const o=[];let x=0,y=0;for(let i=0;i+1<g.length;i+=2){x+=g[i]
 export function kolory(I){const s=fs.readFileSync(path.join(TU,'index.html'),'utf8'),w=(a,b,o)=>{const i=s.indexOf(a),j=i<0?-1:s.indexOf(b,i+a.length);if(i<0||j<0||s.indexOf(a,i+1)>=0)throw new Error('kolory: nie znaleziono w index.html: '+a);return s.slice(i,o?j+b.length:j)},R=I.routes.map(r=>({...r}));
  const kod=[w('const NUM_COL=','\n'),w("const PALETTE={'4'",'\n// the text on a coloured symbol'),w('const SEP_AREAS=','\n'),w('const areaOf=','\n'),w('function nightTrams(){','\nfunction setCorridor('),w('function lineColor(r){','\n')].join('\n');
  const {of,A}=new Function('IDX',kod+';nightTrams();autoColors();return {of:lineColor,A:AUTO_COL}')({...I,routes:R}),K=new Map(R.map(r=>[r.id,String(of(r)).toLowerCase()]));return {K,A}}
+/* kolejność linii jak w sekcji Rozkłady (funkcja sections z index.html – jedno źródło): rodzaje po kolei, S-Bahn/SKM przed innymi pociągami, dalej numery rosnąco. Krynica i Nowy Sącz mają sekcje według przewoźników –
+   przy krańcu nie widać, czyja to linia, więc autobusy razem, po numerach */
+const KOL=new Map();function kolejnosc(I,miasto){const k0=KOL.get(miasto);if(k0)return k0;const s=fs.readFileSync(path.join(TU,'index.html'),'utf8'),w=(a,b)=>{const i=s.indexOf(a),j=i<0?-1:s.indexOf(b,i+a.length);if(i<0||j<0||s.indexOf(a,i+1)>=0)throw new Error('kolejność: nie znaleziono w index.html: '+a);return s.slice(i,j)};
+ const S=new Function('IDX','city',[w('const NUM_COL=','\n'),w('const SEP_AREAS=','\n'),w('const areaOf=','\n'),w('const inCity=','\n'),w('function sections(){','\n// an example of lines to join')].join('\n')+';return sections().map(q=>({icon:q.icon,lines:q.lines.map(r=>r.id),n:q.lines.map(r=>r.n)}))')(I,miasto);
+ let L=S.flatMap(q=>q.lines);if(['km','ns'].includes(miasto)){const C=new Intl.Collator('pl',{numeric:true}),A=S.flatMap(q=>q.lines.map((id,i)=>[id,q.n[i],['bus','night','rail'].indexOf(q.icon),/^\p{Lu}\p{Ll}{3,}/u.test(q.n[i])?1:0]));A.sort((a,b)=>a[2]-b[2]||a[2]<2&&(a[3]-b[3]||C.compare(a[1],b[1])));L=A.map(a=>a[0])}
+ const m=new Map(L.map((id,i)=>[id,i]));KOL.set(miasto,m);return m}
+/* Kursy skrócone: przystanki na trasie linii (nie jej krańce), na których kończy co najmniej SKR kursów jednego kierunku i nie mniej niż pięć dziennie (12 – Strzyża PKM: co piąty). Tylko prawdziwe kursy skrócone: bez zjazdów
+   do zajezdni (dp) i bez stacji, na której pociąg kończy, a linia jedzie dalej innym składem (Gdańsk Osowa – nie ma jej w `ve`). Miejsce już pokazane (P0: „linia|przystanek”) znika dopiero poniżej SKR0 – przy zmianach
+   o jeden kurs schemat nie jest liczony od nowa co kilka dni */
+const SKR=.18,SKR0=.13;
+export function skrocone(m,nz,P0,id){const o=new Set(),dp=new Set(m.dp||[]),ve=new Set((m.ve||[]).map(nz));for(const d of[0,1]){const V=m.vr.filter(v=>v.d===d&&v.n&&!v.s.some(x=>dp.has(x))),t=V.reduce((a,v)=>a+v.n,0),c=new Map();if(t<8)continue;
+  V.forEach(v=>{if(v.m)return;const n=nz(v.s[v.s.length-1]);c.set(n,(c.get(n)||0)+v.n)});c.forEach((k,n)=>{if(ve.has(n)&&k>=5&&k/t>=(P0&&P0.has(id+'|'+n)?SKR0:SKR))o.add(n)})}return[...o].sort()}
 const ZN=20;   /* (wysokość znaku linii przy krańcu; nazwy krańców – pogrubione, tej samej wielkości co pozostałe: większe, wielkimi literami, przytłaczały rysunek) */
 const isRail=r=>r.t==='rail',szyny=r=>['tram','trol','rail'].includes(r.t)&&!r.nt;
 /* rodzaj drogi: 0 – ulica (także tory tramwajowe), 1 – kolej, 2 – metro, 3 – woda; tylko linie tej samej drogi mogą jechać na schemacie tą samą ulicą */
@@ -34,7 +46,7 @@ const CROP=new Set(['reg','xb','priv']),daleka=r=>isRail(r)&&r.cat!=='metro'||CR
 const ZEST={szyny:{f:szyny},czeste:{f:r=>r.t!=='night'&&!r.nt&&(szyny(r)||r.f)},dzienne:{f:r=>r.t!=='night'&&!r.nt},nocne:{f:r=>r.t==='night'||r.nt}};
 
 /* linie miasta → wejście rdzenia; linie jednego koloru jednym wspólnym pasem („Scalaj kierunki” włączone) albo każda własnym (osobno) */
-export function wejscie(I,M,CW,miasto,set,osobno=false){
+export function wejscie(I,M,CW,miasto,set,osobno=false,P0=null){
  if(!I.kol)I.kol=kolory(I);
  const inC=r=>miasto==='all'?(r.c||[]).some(c=>TRI.includes(c)||c==='oth')&&!(r.c||[]).includes('nm'):(r.c||[]).includes(miasto),aIn=a=>miasto==='all'?TRI.includes(a):a===miasto;
  const L=I.routes.filter(r=>inC(r)&&ZEST[set].f(r)&&M[r.id]&&r.cat!=='cable').sort((a,b)=>a.id<b.id?-1:1);
@@ -77,13 +89,16 @@ export function wejscie(I,M,CW,miasto,set,osobno=false){
    const n=String(r.n).length,okr=r.t==='tram'||isRail(r)||r.nt;
    lines.push({g:pas,g0,tr:tor(r),w:sz?7:8,num:String(r.n),color:kl,bw:n>3?10+6*n:okr&&n>2?ZN+5.5*(n-2):n>2?ZN+2:ZN,pts:g.map(sh),st,loop:false,b,v:false,ow:false,tu:[...new Set([st[0][0],st[st.length-1][0]])]});ids.push(r.id);OPIS.push({st:sn,pts:g,d:k})});
  if(!lines.some(l=>l.st.length>1))return null;
+ /* kolejność znaków przy krańcach i miejsca kursów skróconych (sk – zespoły na narysowanej trasie linii, poza jej krańcami) */
+ const KO=kolejnosc(I,miasto),SK=[];lines.forEach((l,li)=>{l.o=KO.get(ids[li])??1e5+li;if(l.g0!==li)return;const id=ids[li],R_=lines.flatMap((m,j)=>m.g0===li?[j]:[]),na=new Map(),kr=new Set(R_.flatMap(j=>[lines[j].st[0][0],lines[j].st[lines[j].st.length-1][0]])),kn=new Set(M[id].vr.filter(v=>v.m).flatMap(v=>[v.s[0],v.s[v.s.length-1]].map(x=>(I.stops[x]||[])[0])));
+  R_.forEach(j=>OPIS[j].st.forEach((q,i)=>{if(!na.has(q[0]))na.set(q[0],lines[j].st[i][0])}));const u=[];skrocone(M[id],x=>(I.stops[x]||[])[0],P0,id).forEach(n=>{const z=na.get(n);if(z===undefined||kr.has(z)||kn.has(n)||UN[z].dal)return;SK.push(id+'|'+n);if(!u.includes(z))u.push(z)});if(u.length)l.sk=u});
  if(!osobno){const m=new Map();lines.forEach(l=>m.set(l.g,Math.min(m.get(l.g)||9,l.w)));lines.forEach(l=>{l.w=m.get(l.g)})}   /* (jeden pas – jedna grubość) */
  /* odcinki, którymi linia jeździ też w drugą stronę (znaczki kierunku): drugi kierunek nienarysowany (bez własnych przystanków) i warianty; drugi kierunek narysowany – porównuje rysunek (schOne) */
  const dwie=schTw=>lines.map((l,li)=>{const A=OPIS[li],para=lines.some((m,j)=>j!==li&&m.g0===l.g0),O=M[ids[li]].vr.filter(v=>!para||!v.m).map(v=>{const s=v.s.filter(x=>I.stops[x]),wl=v.m&&v.d===A.d;return{st:s.map(x=>[I.stops[x][0],...P(x)]),pts:dec(v.g,kx),g:para||wl}}).filter(o=>o.st.length>1);O.push({...A,g:true});   /* (własna trasa zawsze też: dojazd i powrót tą samą ulicą – N65 do Dębogórza) */const t=schTw(A,O);return t.every(Boolean)?true:t.some(Boolean)?t:false}),
   /* linia li staje w zespole u w obu kierunkach, a przy nim jeździ tam i z powrotem tą samą ulicą */dwukier=tw=>(li,l,u)=>{const t=tw[li],T=i=>t===true||!!t&&!!t[i],K=l.st.flatMap((x,i)=>x===u?[i]:[]);if(K.some(k=>T(k)&&k+1<l.st.length&&K.some(j=>j>0&&l.st[j-1]===l.st[k+1])))return true;   /* (jedna trasa: dojazd i powrót przez ten sam przystanek) */
    const k=K.find(k=>T(k-1)||T(k));if(k===undefined)return false;const n=OPIS[li].st[k]&&OPIS[li].st[k][0],V=M[ids[li]].vr,ma=d=>V.some(v=>v.d===d&&v.s.some(x=>I.stops[x]&&I.stops[x][0]===n)),PR=new Set(V.flatMap(v=>v.s.slice(1).map((x,i)=>(I.stops[v.s[i]]||[])[0]+'|'+(I.stops[x]||[])[0])));if([...PR].some(z=>{const [a,b]=z.split('|');return a===n&&b!==n&&PR.has(b+'|'+a)}))return true;return ma(OPIS[li].d)&&V.some(v=>v.d!==OPIS[li].d)&&ma(1-OPIS[li].d)},
   obie=()=>lines.map((l,li)=>{if(lines.some((m,j)=>j!==li&&m.g0===l.g0))return null;const A=OPIS[li],V=M[ids[li]].vr.filter(v=>v.d!==A.d);if(!V.length)return null;const n=new Set(V.flatMap(v=>v.s.map(x=>I.stops[x]&&I.stops[x][0])));return new Set(l.st.filter((q,i)=>/^[<>]$/.test(A.st[i][0])||n.has(A.st[i][0])).map(q=>q[0]))});
- return{ids,dwie,dwukier,obie,uz:UN.map((u,i)=>({id:u.w?u.w[0].ids[0]:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal,...(u.w?{w:u.w.map(g=>g.ids[0]),nn:u.w.map(g=>g.n)}:{})})),D:{style:'cur',fst:17,low:1,bh:ZN,tm:4,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y,...(u.p&&u.p.length>1?{p:u.p}:{}),...(u.dal?{d:1}:{}),...(u.w?{w:1}:{})})),cw:CW}}}
+ return{ids,sk:SK,dwie,dwukier,obie,uz:UN.map((u,i)=>({id:u.w?u.w[0].ids[0]:[...UX].find(q=>q[1]===i)?.[0]||null,dal:u.dal,...(u.w?{w:u.w.map(g=>g.ids[0]),nn:u.w.map(g=>g.n)}:{})})),D:{style:'cur',fst:17,low:1,bh:ZN,tm:4,lines,units:UN.map(u=>({name:u.name,x:u.x,y:u.y,...(u.p&&u.p.length>1?{p:u.p}:{}),...(u.dal?{d:1}:{}),...(u.w?{w:1}:{})})),cw:CW}}}
 /* Węzły przesiadkowe: stacja kolei (metra) i przystanki o innej nazwie, które do niej należą – „Gdańsk Brętowo” i „Brętowo PKM”, „Gdynia Główna” i „Gdynia Dworzec Gł. PKP”, „Warszawa Gdańska”,
    „Dworzec Gdański” i „Dworzec Gdański A17”. Decyduje nazwa (ta sama po odjęciu miasta i słów oznaczających dworzec) i odległość; przystanek, który sam mówi, że jest przy stacji (PKP, SKM, Dworzec, Bf…), może być
    dalej i mieć nazwę niepełną. Przystanki, na których staje ta sama linia, to zawsze dwa miejsca (Gdynia Dworzec Gł. PKP – Hala, Morska): przy stacji zostaje jeden, pozostałe osobno */
@@ -122,7 +137,8 @@ export function zapis(R,w){const f1=v=>Math.round(v*10)/10;
     o={n:z.nn?[...new Set([q.n,...z.nn])].join(' / '):q.n,   /* (węzeł: nazwa na schemacie i nazwy wszystkich jego przystanków – po każdej da się go znaleźć) */
      l:q.ls,b:q.S.map(b=>b.flat().map(f1)),r:f1(q.r),t:[q.L.an==='start'?0:q.L.an==='end'?2:1,f1(q.L.x),f1(q.L.y),q.L.rot,q.L.fs,q.L.tl]};
    if(z.id)o.id=z.id;if(z.w)o.w=z.w;   /* (w – po jednym słupku każdego przystanku węzła) */
-   if(z.dal)o.d=1;if(q.T)o.T=1;if(q.od!=null)o.od=Math.round(q.od*100)/100;if(q.bg.length)o.g=q.bg.map(b=>[b.g,b.w,f1(b.x),f1(b.y)]);return o});
+   if(z.dal)o.d=1;if(q.T)o.T=1;if(q.od!=null)o.od=Math.round(q.od*100)/100;/* g – znaki linii kończących tu trasę, gs – linii, których część kursów tu kończy (znak odwrócony; osobne pole – starsze wersje aplikacji go nie znają i nie pokażą krańca, którego nie ma) */
+   for(const [k,vo] of[['g',false],['gs',true]]){const a=q.bg.filter(b=>!!b.vo===vo);if(a.length)o[k]=a.map(b=>[b.g,b.w,f1(b.x),f1(b.y)])}return o});
  return{box:R.box.map(Math.round),L,S,N:R.nums.map(e=>e.map(b=>[b.g,b.w,f1(b.x),f1(b.y)]))}}
 /* linie, które cofają się po własnym śladzie dalej niż PR jednostek od znaku przystanku (dwa zakręty wciśnięte w za krótki odcinek): [„linia przystanek odległość”], n – wszystkie zawrotki */
 export function czubki(D,PR=6){const pts=(p,q,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p-a[0])*dx+(q-a[1])*dy)/L:0;t=t<0?0:t>1?1:t;return Math.hypot(a[0]+dx*t-p,a[1]+dy*t-q)};
@@ -157,10 +173,10 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
  fs.mkdirSync(OUT,{recursive:true});const FO=path.join(OUT,'odcisk.json');let OD={};try{OD=js(FO)}catch(e){}
  if(OPT.przepisz){let n=0;for(const o of Object.values(OD))if(o.r===OPT.przepisz){o.r=RD;n++}fs.writeFileSync(FO,JSON.stringify(OD,null,0).replace(/\},/g,'},\n'));console.log(`odcisk rdzenia ${OPT.przepisz} → ${RD}: ${n} z ${Object.keys(OD).length}`);return}
  const JOB=[],SP={},SO=new Set();let DOP=0;
- for(const c of mia){SP[c]=[];for(const z of zestawy(I,c))for(const o of [0,1]){let w=null;try{w=wejscie(I,M,CW,c,z,!!o)}catch(e){console.log(`schemat ${c} ${z}: ${e&&e.stack||e}`)}if(!w)break;const k=c+'_'+z+(o?'-o':'');
+ for(const c of mia){SP[c]=[];for(const z of zestawy(I,c))for(const o of [0,1]){let w=null;try{w=wejscie(I,M,CW,c,z,!!o,new Set(OD[c+'_'+z+(o?'-o':'')]?.sk||[]))}catch(e){console.log(`schemat ${c} ${z}: ${e&&e.stack||e}`)}if(!w)break;const k=c+'_'+z+(o?'-o':'');
    if(!o)SP[c].push(z);else{if(!wspolne(w.D.lines))break;SO.add(k)}
    /* odcisk: sama sieć (linie, przystanki, przebiegi co ok. 50 m) – drobna różnica położeń nie liczy schematu od nowa */
-   const hs=crypto.createHash('sha1').update(JSON.stringify([w.ids,w.D.lines.map(l=>[l.g,l.g0,l.tr,l.num,l.w,l.st.map(q=>q[0]),l.pts.length>1?przeb(l.pts):0]),w.D.units.map(u=>[u.name,Math.round(u.x/50),Math.round(u.y/50),u.w||0])])).digest('hex').slice(0,16);
+   const hs=crypto.createHash('sha1').update(JSON.stringify([w.ids,w.D.lines.map(l=>[l.g,l.g0,l.tr,l.num,l.w,l.st.map(q=>q[0]),l.pts.length>1?przeb(l.pts):0]),w.D.units.map(u=>[u.name,Math.round(u.x/50),Math.round(u.y/50),u.w||0]),w.sk])).digest('hex').slice(0,16);
    if(wyb&&!wyb.has(c)&&!wyb.has(c+'_'+z)&&!wyb.has(k))continue;const old=OD[k];if(!OPT.wszystko&&old&&old.h===hs&&old.r===RD&&fs.existsSync(path.join(OUT,k+'.json'))){   /* (układ bez zmian: same znaczki i kolory – zapis tylko, gdy coś się w nich zmieniło) */
     try{const f=path.join(OUT,k+'.json'),t=fs.readFileSync(f,'utf8'),n=JSON.stringify(dodaj(JSON.parse(t),w,I,!!o));if(n!==t){fs.writeFileSync(f,n);DOP++}}catch(e){console.log(`schemat ${k}, znaczki: ${e&&e.stack||e}`)}continue}
    JOB.push({k,w,hs,nowy:!old||!fs.existsSync(path.join(OUT,k+'.json')),n:w.D.units.length})}}
@@ -175,7 +191,7 @@ async function glowny(){const t0=Date.now(),I=js(path.join(DATA,'index.json')),M
   const start=()=>{W=new Worker(fileURLToPath(import.meta.url));W.on('message',m=>{clearTimeout(tm);const J=cur;if(m.err||!m.R){bl++;console.log(`schemat ${J.k}: ${m.err||'pusty'}`)}
      /* odcinki ulic leżące na sobie (więcej niż --powtorz, zwykle 2) albo linia cofająca się po swoim śladzie: jeszcze raz z innego punktu startu (do trzech powtórek), zostaje najlepszy z układów */
      else{m.cz=czubki(zapis(m.R,J.w)).length;m.zl=m.R.info.ovl+3*m.cz;if(J.raz&&J.raz.zl<=m.zl)m=J.raz;if(m.zl>+(OPT.powtorz??2)&&(J.p=(J.p||0)+1)<4){J.raz=m;licz({...J.w.D,seed:J.p});return}
-      const o=dodaj(zapis(m.R,J.w),J.w,I,J.k.endsWith('-o')),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}${m.R.info.ovl?`, na sobie ${m.R.info.ovl}`:''}${m.cz?`, cofki ${m.cz}`:''}${J.raz?` (powtórki: ${Math.min(3,J.p)})`:''}`);J.raz=null}next()});
+      const o=dodaj(zapis(m.R,J.w),J.w,I,J.k.endsWith('-o')),t=JSON.stringify(o);fs.writeFileSync(path.join(OUT,J.k+'.json'),t);OD[J.k]={h:J.hs,r:RD,...(J.w.sk.length?{sk:J.w.sk}:{})};spisz();zr++;console.log(`schemat ${J.k}: ${o.L.length} przebiegów, ${o.S.length} przystanków, ${Math.round(m.ms/1000)} s, ${Math.round(t.length/1024)} kB, nazwy ${m.R.info.bad.toFixed(1)}${m.R.info.ovl?`, na sobie ${m.R.info.ovl}`:''}${m.cz?`, cofki ${m.cz}`:''}${J.raz?` (powtórki: ${Math.min(3,J.p)})`:''}`);J.raz=null}next()});
     W.on('error',e=>{clearTimeout(tm);bl++;console.log(`schemat ${cur&&cur.k}: ${e}`);start();next()})};
   const next=()=>{if(i>=JOB.length||lim&&Date.now()-t0>lim){if(W)W.terminate();done();return}cur=JOB[i++];licz(OPT.start?{...cur.w.D,seed:+OPT.start}:cur.w.D)};
   const licz=D=>{tm=setTimeout(()=>{bl++;console.log(`schemat ${cur.k}: przerwany po 10 min`);W.removeAllListeners();W.terminate();start();next()},600000);W.postMessage({i:cur.k,D})};

@@ -61,13 +61,21 @@ object Sections {
     private val LETTER = Regex("^[A-Z]$"); private val XN = Regex("^X\\d+$"); private val WEXP = Regex("^(E-?\\d+|[45]\\d\\d)$"); private val EN = Regex("^E\\d+$")
     private val WORD = Regex("^\\p{Lu}\\p{Ll}{3,}$"); private val CN = Regex("^C\\d+$"); private val LN = Regex("^L-?\\d+$")
     private val GM = Regex("^(M\\d+|AP\\d*)$"); private val G8 = Regex("^(8[0-7]\\d|880)$"); private val SZ = Regex("^Sz\\d+$")
-    private val SEAS = Regex("^(C\\d+|3\\d\\d|6\\d|6\\d\\d)$"); private val N9 = Regex("^9\\d\\d?$"); private val N7 = Regex("^7\\d\\d$"); private val SN = Regex("^S\\d.*")
+    private val SEAS = Regex("^(C\\d+|3\\d\\d|6\\d|6\\d\\d)$"); private val N9 = Regex("^9\\d\\d?$"); private val N7 = Regex("^7\\d\\d$"); private val SN = Regex("^S\\d.*"); private val SLOWO = Regex("^\\p{Lu}\\p{Ll}{3,}")
     private val TRI = setOf("gda", "sop", "gdy", "all")
 
     fun express(r: Route, c: String) = r.t in setOf("bus", "repl") && (c in TRI + "wro" && LETTER.matches(r.n) || c in setOf("ham", "ber") && XN.matches(r.n) || c == "waw" && WEXP.matches(r.n) || c == "brn" && EN.matches(r.n))
 
     /** nazwa symbolu rodzaju pojazdu */
     fun icon(r: Route, c: String): String = when { r.cat == "ferry" || r.cat == "metro" || r.cat == "cable" -> r.cat; r.nt -> "nighttram"; express(r, c) -> "exp"; r.t in setOf("tram", "trol", "bus", "night", "rail", "repl") -> r.t; else -> "bus" }
+
+    /** kolejność znaków linii przy krańcach: jak na liście linii – rodzaje po kolei, SKM i S-Bahn przed innymi pociągami, numery rosnąco. W Krynicy i Nowym Sączu sekcje są według przewoźników, czego przy krańcu nie widać –
+     *  autobusy razem, po numerach (na stronie lineOrd). Linie, których nie ma na liście – na końcu, po numerach. */
+    fun kolejnosc(ix: Index, city: String): Comparator<Route> { val l = of(ix, city).flatMap { it.lines }
+        fun gr(r: Route) = if (r.t == "rail") 2 else if (r.g == "n") 1 else 0
+        fun slowo(r: Route) = if (SLOWO.containsMatchIn(r.n)) 1 else 0
+        val k = if (city != "km" && city != "ns") l else l.withIndex().sortedWith { a, b -> val x = a.value; val y = b.value; (gr(x) - gr(y)).takeIf { it != 0 } ?: (if (gr(x) < 2) (slowo(x) - slowo(y)).takeIf { it != 0 } ?: Natural.compare(x.n, y.n) else 0).takeIf { it != 0 } ?: (a.index - b.index) }.map { it.value }
+        val m = HashMap<String, Int>(); k.forEachIndexed { i, r -> m.putIfAbsent(r.id, i) }; return Comparator { a, b -> ((m[a.id] ?: 1000000) - (m[b.id] ?: 1000000)).takeIf { it != 0 } ?: Natural.compare(a.n, b.n) } }
 
     fun of(ix: Index, city: String): List<Section> {
         val rs = ix.routes.filter { inCity(it, city) }

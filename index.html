@@ -5544,7 +5544,7 @@ function smStops(D,sel){const G=new Map(),CE=800;for(const s of D.S){if(s.d||s.o
   return [...G.values()].sort((a,b)=>a.on-b.on)}
 /* podpisy: nazwa (ze znakami linii krańca) i numery na liniach. Z bliska w wielkości ze schematu, dalej w stałej, najmniejszej czytelnej (u – od niej), powiększane względem punktu (ax, ay);
    o – prostokąt względem tego punktu (jednostki schematu), km – skala, do której podpis widać */
-function smItem(D,s,C,W){const [an,x,y,rot,fs,tl]=s.t,f=`${s.T?700:400} 20px ${C.fb}`,w=Math.max(...tl.map(t=>smTx(W,t,f,SM.wd)))*fs/20,h=tl.length*fs*1.16;let a=an===0?0:an===2?-w:-w/2,b=0,c=a+w,d=h;(s.g||[]).forEach(g=>{a=Math.min(a,g[2]);c=Math.max(c,g[2]+g[1]);d=Math.max(d,g[3]+SM.BH)});
+function smItem(D,s,C,W){const [an,x,y,rot,fs,tl]=s.t,f=`${s.T?700:400} 20px ${C.fb}`,w=Math.max(...tl.map(t=>smTx(W,t,f,SM.wd)))*fs/20,h=tl.length*fs*1.16;let a=an===0?0:an===2?-w:-w/2,b=0,c=a+w,d=h;[...(s.g||[]),...(s.gs||[])].forEach(g=>{a=Math.min(a,g[2]);c=Math.max(c,g[2]+g[1]);d=Math.max(d,g[3]+SM.BH)});
   const cr=Math.cos(rot*Math.PI/180),sr=Math.sin(rot*Math.PI/180),P=[[a,b],[c,b],[c,d],[a,d]].map(p=>[x-s.ax+p[0]*cr-p[1]*sr,y-s.ay+p[0]*sr+p[1]*cr]),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);
   return {s,ax:s.ax,ay:s.ay,u:SM.FPX/fs,pd:s.T||s.d?5:9,cr,sr,o:[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)],km:1e9,al:-1}}
 /* mapa zajętości linii (sumy narastające): jaka część prostokąta (jednostki schematu) leży na liniach – odpowiedź od razu, niezależnie od liczby linii */
@@ -5620,11 +5620,12 @@ function smDraw(cv){const D=SM.D,v=MAP.vb;if(!D||!v)return;const C=smCss(),[vw,v
   if(cur&&!cur.d){const R=Math.max(rad(cur.r,true),2.4);belka(cur,R,Math.max(2.5,R*.5))}   /* (dotknięty przystanek: wyraźniejsza ramka) */
   x.textBaseline='alphabetic';let F='',TA='';const font=n=>{if(n!==F)x.font=F=n},ali=a=>{if(a!==TA)x.textAlign=TA=a};
   /* znak linii (w jednostkach bieżącego układu): przy krańcu tramwaj i kolej w kółku, autobus w kwadracie z lekko zaokrąglonymi rogami – jak w całej stronie; na linii – prostokąt z obwódką */
-  const badge=(li,cx,cy,w,h,end,al)=>{const l=D.L[li],R0=l&&MAP.byId[l.id];if(!R0)return;const n=String(R0.n),bc=badgeColor(R0);x.globalAlpha=(!sel||sel.has(l.id)?1:.25)*al;x.fillStyle=C.of(bc===lineColor(R0)?smCol(D,R0):bc);x.beginPath();if(end&&(R0.t==='tram'||R0.t==='rail'||R0.nt)&&x.roundRect)x.roundRect(cx-w/2,cy-h/2,w,h,h/2);else if(x.roundRect)x.roundRect(cx-w/2,cy-h/2,w,h,h*ZN_ROG);else x.rect(cx-w/2,cy-h/2,w,h);
-    if(!end){x.strokeStyle=C.bg;x.lineWidth=1.2;x.stroke()}x.fill();x.fillStyle=txtOf(R0);let fs=end?(n.length<=2?12.5:n.length===3?10.5:10):n.length<=2?14.5:12.5;const tw=smTx(x,n,`600 20px ${C.fl}`,SM.wd)*fs/20;F='';if(tw>w-3)fs*=(w-3)/tw;font(`600 ${fs.toFixed(2)}px ${C.fl}`);ali('center');x.fillText(n,cx,cy+fs*.355)};
+  /* odw – linia, której część kursów tu kończy (kursy skrócone): znak odwrócony, biały z ramką i numerem w kolorze linii – jak przy krańcach wariantów na mapie */
+  const badge=(li,cx,cy,w,h,end,al,odw)=>{const l=D.L[li],R0=l&&MAP.byId[l.id];if(!R0)return;const n=String(R0.n),bc=badgeColor(R0),kl=C.of(bc===lineColor(R0)?smCol(D,R0):bc),cw=w;x.globalAlpha=(!sel||sel.has(l.id)?1:.25)*al;x.fillStyle=odw?'#fff':kl;if(odw){w-=1.8;h-=1.8}x.beginPath();if(end&&(R0.t==='tram'||R0.t==='rail'||R0.nt)&&x.roundRect)x.roundRect(cx-w/2,cy-h/2,w,h,h/2);else if(x.roundRect)x.roundRect(cx-w/2,cy-h/2,w,h,h*ZN_ROG);else x.rect(cx-w/2,cy-h/2,w,h);
+    if(!end){x.strokeStyle=C.bg;x.lineWidth=1.2;x.stroke()}x.fill();if(odw){x.strokeStyle=kl;x.lineWidth=1.8;x.stroke()}w=cw;x.fillStyle=odw?kl:txtOf(R0);let fs=end?(n.length<=2?12.5:n.length===3?10.5:10):n.length<=2?14.5:12.5;const tw=smTx(x,n,`600 20px ${C.fl}`,SM.wd)*fs/20;F='';{const m=w-(odw?5:3);if(tw>m)fs*=m/tw}font(`600 ${fs.toFixed(2)}px ${C.fl}`);ali('center');x.fillText(n,cx,cy+fs*.355)};
   for(const q of Z)if(!q.s){x.setTransform(dpr*q.z,0,0,dpr*q.z,q.X*dpr,q.Y*dpr);q.it.e.forEach(b=>badge(b[0],b[2]-q.it.ax,b[3]-q.it.ay,b[1],22,false,q.it.al))}
   const name=(s,X,Y,z,cr,sr,al,c)=>{const [an,lx,ly,,fs,tl]=s.t,dx=(lx-s.ax)*z,dy=(ly-s.ay)*z,q=dpr*z;x.setTransform(q*cr,q*sr,-q*sr,q*cr,(X+dx)*dpr,(Y+dy)*dpr);x.globalAlpha=al;font(`${s.T?700:400} ${fs}px ${C.fb}`);ali(an===0?'left':an===2?'right':'center');x.strokeStyle=C.bg;x.lineWidth=Math.max(2/z,3.5);x.fillStyle=c;
-    tl.forEach((t,i)=>{const y=fs*(.92+i*1.16);x.strokeText(t,0,y);x.fillText(t,0,y)});if(s.g)s.g.forEach(b=>badge(b[0],b[2]+b[1]/2,b[3]+SM.BH/2,b[1],SM.BH,true,al))};
+    tl.forEach((t,i)=>{const y=fs*(.92+i*1.16);x.strokeText(t,0,y);x.fillText(t,0,y)});for(const [a,o] of [[s.g,false],[s.gs,true]])if(a)a.forEach(b=>badge(b[0],b[2]+b[1]/2,b[3]+SM.BH/2,b[1],SM.BH,true,al,o))};
   /* (nazwy przystanków poza zaznaczonymi liniami – blado, tylko z bliska) */
   const bl=sel?1-smCl(k,1.3,1.65):0;if(bl>0){const c=C.mix(C.fg,.22);for(const s of D.S){if(s.ids.some(i=>sel.has(i)))continue;const X=(s.ax-ox)*m,Y=(s.ay-oy)*m;if(X<-260||Y<-160||X>vw+260||Y>vh+160)continue;const a=s.t[3]*Math.PI/180;name(s,X,Y,m,Math.cos(a),Math.sin(a),bl,c)}}
   for(const q of Z)if(q.s)name(q.s,q.X,q.Y,q.z,q.it.cr,q.it.sr,q.it.al,C.fg);
@@ -5763,7 +5764,7 @@ function buildLabels0(){
     const vadd=sid=>{const S=IDX.stops[sid];if(!S||(hideDepot&&M.dpS&&M.dpS.has(sid)))return null;const o=cl(S);if(!o.lines.has(r.id))o.vlines.add(r.id);if(!o.snap[r.id]&&M.sn[sid])o.snap[r.id]=M.sn[sid];return o};
     (M.vs||[]).forEach(vadd);
     M.ve.forEach(sid=>{const o=vadd(sid);if(o)o.vterm.add(r)})});
-  const srt=a=>[...a].sort((a,b)=>a.n.length-b.n.length||NUM_COL.compare(a.n,b.n));
+  const srt=a=>[...a].sort(lineOrd());
   MAP.labels=Object.entries(st).flatMap(([name,list])=>list.filter(o=>o.lines.size||o.vlines.size).map(o=>{
     // default position: the busiest line's point on its own drawing
     const ids=[...(o.lines.size?o.lines:o.vlines)].filter(id=>o.snap[id]);const best=ids.sort((a,b)=>lineWidth(MAP.byId[b])-lineWidth(MAP.byId[a]))[0];
@@ -5993,6 +5994,11 @@ function renderStopSyms(g,k,v){SC.g=g;SC.on=true;if(g.firstChild)g.replaceChildr
       pos=cand.slice(0,4).reduce((p,c)=>ov(bx(c))<ov(bx(p))?c:p,cand[0])}
     PC.set(pk,cand.indexOf(pos));add(bx(pos));out.push({n:u.name,p:pl?String(pl):'',x:u.x,y:u.y,X:pos[0]+u.ox,Y:pos[1]+13,w:tw,sp:split})})}
 // a long name (Rafatex, Krynica-Bardejov) gets a wider rectangle, as on the page
+/* znaki linii przy krańcach w kolejności sekcji Rozkłady (rodzaje po kolei, SKM/S-Bahn przed innymi pociągami, numery rosnąco); Krynica i Nowy Sącz mają sekcje według przewoźników, czego przy krańcu nie widać – autobusy razem,
+   po numerach. Tak samo na schematach (kolejnosc w schematy.mjs) */
+function lineOrd(f=x=>x){const L=MAP.routes||[];if(!LO||LO.L!==L){let R=L;if(city==='km'||city==='ns'){const g=r=>r.t==='rail'?2:r.g==='n'?1:0,w=r=>/^\p{Lu}\p{Ll}{3,}/u.test(r.n)?1:0;R=[...L].map((r,i)=>[r,i]).sort(([a,i],[b,j])=>g(a)-g(b)||(g(a)<2?w(a)-w(b)||NUM_COL.compare(a.n,b.n):0)||i-j).map(q=>q[0])}LO={L,m:new Map(R.map((r,i)=>[r.id,i]))}}
+  const m=LO.m,i=r=>m.get(r.id)??1e6;return (a,b)=>{const x=f(a),y=f(b);return i(x)-i(y)||NUM_COL.compare(x.n,y.n)}}
+var LO=null;
 function badgeW(r){const round=r.t==='tram'||r.t==='rail'&&r.n.length<=5||r.nt;return (round||r.n.length<=3)?25:Math.max(25,TWL(r.n)/16*12.5+(r.t==='rail'?14:8))}
 function badge(r,x,y,outline){
   const col=badgeColor(r);const round=r.t==='tram'||r.t==='rail'&&r.n.length<=5||r.nt;const W=badgeW(r);   /* (Beliansky Expres: wydłużony znak kolei) */
@@ -6264,7 +6270,7 @@ function renderLabels(){if(!MAP.vb)return;
     if(typeof VEH!=='undefined'&&VEH.on&&!isT){out.push(`<g transform="translate(${it.X.toFixed(4)} ${it.Y.toFixed(4)}) scale(${k.toFixed(6)})"><title>${esc(L.name)}</title><circle r="3.2" style="fill:${col};stroke:#fff;stroke-width:1.2"/></g>`);return}
     // label block: name, plus a row of line symbols at termini; try right, left, above, below
     /* (wiele linii kończących na jednym przystanku: znaki w kilku rzędach, najwyżej ~8 w rzędzie – jeden rząd 20 znaków ciągnął się przez pół mapy) */
-    const BR=[[]],bws=[0];if(isT)[...term.map(r=>[r,false]),...vterm.map(r=>[r,true])].forEach(q=>{const z=badgeW(q[0])+4;let i=BR.length-1;if(BR[i].length&&bws[i]+z>268){BR.push([]);bws.push(0);i++}BR[i].push(q);bws[i]+=z});
+    const BR=[[]],bws=[0];if(isT)[...term.map(r=>[r,false]),...vterm.map(r=>[r,true])].sort(lineOrd(q=>q[0])).forEach(q=>{const z=badgeW(q[0])+4;let i=BR.length-1;if(BR[i].length&&bws[i]+z>268){BR.push([]);bws.push(0);i++}BR[i].push(q);bws[i]+=z});
     const tw=TW(L.name,isT),bw=Math.max(...bws)-4,w=Math.max(tw,isT?bw:0),hgt=isT?46+(BR.length-1)*28:17,gap=isT?11:9;
     /* (dotknięty przystanek: nazwa obok prostokąta – na prawo/lewo od jego końca, nad nim albo pod nim, nigdy na nim) */
     /* (…na przedłużeniu prostokąta, za krawędzią wiązki – przy wiązce poziomej nad/pod prostokątem, przy pionowej z prawej/lewej; nie na liniach) */

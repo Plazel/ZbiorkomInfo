@@ -261,7 +261,7 @@ private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?
     // linie obok siebie z przystankami na nich (LinieNaMapie.kt); zwykłe przystanki tylko wtedy, gdy nic nie jest zaznaczone
     val dotkniety = if (sm.linie.isEmpty()) sm.przystanek else null
     val lm by produceState<LinieMapy?>(null, ge, linie, trasa, dotkniety, s.bezWariantow, s.bezZajezdni, s.nerdy, dark, m) { val g = ge; value = if (g == null || linie.isEmpty()) null else withContext(Dispatchers.Default) { val st = { id: String -> m.ix.stops[id] }
-        LinieMapy(linie.filter { it.id in g.lines }.map { r -> g.linia(r, kolorTrasy(r, m.pal, dark), trasa, s.bezWariantow, s.bezZajezdni, s.nerdy, st) }, Rzut(m.srodek[0]), st, dotkniety?.let { m.slupki(it) }.orEmpty()) } }
+        LinieMapy(linie.filter { it.id in g.lines }.map { r -> g.linia(r, kolorTrasy(r, m.pal, dark), trasa, s.bezWariantow, s.bezZajezdni, s.nerdy, st) }, Rzut(m.srodek[0]), st, dotkniety?.let { m.slupki(it) }.orEmpty(), m.kolejnosc) } }
     var narysowane by remember(z) { mutableStateOf(false) }
     LinieZaznaczone(z, lm.takeIf { linie.isNotEmpty() }, m.pal, dark, s.widacPojazdy, kurs != null) { narysowane = it }   // (zwykłe przystanki zostają, dopóki linie nie są gotowe)
     // przystanek dotknięty w miejscu, które zasłonił panel: mapa odsuwa się tak, by było go widać
