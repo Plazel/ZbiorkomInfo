@@ -1374,6 +1374,22 @@ ROWS = [
     ('Wygeneruj hasło', 'Generate password', 'Passwort generieren', 'Vygenerovať heslo', 'Vygenerovat heslo'),
     ('Kopiuj hasło', 'Copy password', 'Passwort kopieren', 'Kopírovať heslo', 'Kopírovat heslo'),
     ('w oknie logowania wybierz „Użyj kodu dostępu” i wpisz kod', 'in the login window choose “Use an access code” and enter the code', 'im Anmeldefenster „Zugangscode verwenden“ wählen und den Code eingeben', 'v okne prihlásenia zvoľte „Použiť prístupový kód“ a zadajte kód', 'v okně přihlášení zvolte „Použít přístupový kód“ a zadejte kód'),
+    ('Trwa zapisywanie…', 'Saving…', 'Wird gespeichert…', 'Prebieha ukladanie…', 'Probíhá ukládání…'),
+    ('Trwa wysyłanie…', 'Sending…', 'Wird gesendet…', 'Prebieha odosielanie…', 'Probíhá odesílání…'),
+    ('Wysłano', 'Sent', 'Gesendet', 'Odoslané', 'Odesláno'),
+    ('Trwa logowanie…', 'Signing in…', 'Anmeldung läuft…', 'Prebieha prihlasovanie…', 'Probíhá přihlašování…'),
+    ('Trwa sprawdzanie kodu…', 'Checking the code…', 'Code wird geprüft…', 'Prebieha kontrola kódu…', 'Probíhá kontrola kódu…'),
+    ('Trwa tłumaczenie…', 'Translating…', 'Wird übersetzt…', 'Prebieha preklad…', 'Probíhá překlad…'),
+    ('Przetłumaczono', 'Translated', 'Übersetzt', 'Preložené', 'Přeloženo'),
+    ('Przywrócono domyślne', 'Defaults restored', 'Standard wiederhergestellt', 'Obnovené predvolené', 'Obnoveno výchozí'),
+    ('Trwa przygotowywanie pliku…', 'Preparing the file…', 'Datei wird vorbereitet…', 'Prebieha príprava súboru…', 'Probíhá příprava souboru…'),
+    ('Trwa przekazywanie kont…', 'Transferring the accounts…', 'Konten werden übergeben…', 'Prebieha odovzdávanie účtov…', 'Probíhá předávání účtů…'),
+    ('Trwa usuwanie…', 'Deleting…', 'Wird gelöscht…', 'Prebieha odstraňovanie…', 'Probíhá odstraňování…'),
+    ('Trwa wyznaczanie trasy…', 'Finding the route…', 'Strecke wird ermittelt…', 'Prebieha určovanie trasy…', 'Probíhá určování trasy…'),
+    ('Dodano', 'Added', 'Hinzugefügt', 'Pridané', 'Přidáno'),
+    ('Wszystkie są już zapisane', 'All are already saved', 'Alle sind bereits gespeichert', 'Všetky sú už uložené', 'Všechny jsou již uloženy'),
+    ('Wpisz treść wiadomości.', 'Enter the message text.', 'Geben Sie den Nachrichtentext ein.', 'Zadajte text správy.', 'Zadejte text zprávy.'),
+    ('Nie znaleziono linii', 'Line not found', 'Linie nicht gefunden', 'Linka sa nenašla', 'Linka nenalezena'),
 ]
 
 WEEKDAYS = {

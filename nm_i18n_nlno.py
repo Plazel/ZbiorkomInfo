@@ -238,4 +238,6 @@ NLNO = {
     'Przelicza tę przesiadkę (razem z koordynacją, która ma wspólne linie) i przesuwa odjazdy.': ('Berekent deze overstap opnieuw (samen met afstemmingen met gemeenschappelijke lijnen) en verschuift de vertrektijden.', 'Beregner denne overgangen på nytt (sammen med koordinering med felles linjer) og flytter avgangene.'),
     'Usuwa koordynację tej przesiadki; rozkłady linii zostają, jakie są.': ('Verwijdert de afstemming van deze overstap; de dienstregelingen blijven zoals ze zijn.', 'Fjerner koordineringen av denne overgangen; rutetidene forblir som de er.'),
     'Linie o tym samym kolorze biegnące razem rysowane jako jedna linia z ich numerami – aż do miejsca, w którym się rozchodzą': ('Lijnen van dezelfde kleur die samen rijden worden als één lijn met hun nummers getekend – tot ze uiteengaan', 'Linjer med samme farge som kjører sammen tegnes som én linje med numrene sine – til de skilles'),
+    'Trwa logowanie…': ('Bezig met inloggen…', 'Logger inn…'),
+    'Trwa sprawdzanie kodu…': ('Code wordt gecontroleerd…', 'Kontrollerer koden…'),
 }

@@ -1365,6 +1365,22 @@ NLNO = {
     'Wygeneruj hasło': ('Wachtwoord genereren', 'Generer passord'),
     'Kopiuj hasło': ('Wachtwoord kopiëren', 'Kopier passord'),
     'w oknie logowania wybierz „Użyj kodu dostępu” i wpisz kod': ('kies in het inlogvenster ‘Een toegangscode gebruiken’ en voer de code in', 'velg «Bruk en tilgangskode» i innloggingsvinduet og skriv inn koden'),
+    'Trwa zapisywanie…': ('Bezig met opslaan…', 'Lagrer…'),
+    'Trwa wysyłanie…': ('Bezig met verzenden…', 'Sender…'),
+    'Wysłano': ('Verzonden', 'Sendt'),
+    'Trwa logowanie…': ('Bezig met inloggen…', 'Logger inn…'),
+    'Trwa sprawdzanie kodu…': ('Code wordt gecontroleerd…', 'Kontrollerer koden…'),
+    'Trwa tłumaczenie…': ('Bezig met vertalen…', 'Oversetter…'),
+    'Przetłumaczono': ('Vertaald', 'Oversatt'),
+    'Przywrócono domyślne': ('Standaard hersteld', 'Standard gjenopprettet'),
+    'Trwa przygotowywanie pliku…': ('Bestand wordt voorbereid…', 'Klargjør filen…'),
+    'Trwa przekazywanie kont…': ('Accounts worden overgedragen…', 'Overfører kontoene…'),
+    'Trwa usuwanie…': ('Bezig met verwijderen…', 'Sletter…'),
+    'Trwa wyznaczanie trasy…': ('Route wordt bepaald…', 'Finner traseen…'),
+    'Dodano': ('Toegevoegd', 'Lagt til'),
+    'Wszystkie są już zapisane': ('Alles is al opgeslagen', 'Alle er allerede lagret'),
+    'Wpisz treść wiadomości.': ('Voer de berichttekst in.', 'Skriv inn meldingsteksten.'),
+    'Nie znaleziono linii': ('Lijn niet gevonden', 'Fant ikke linjen'),
 }
 
 WEEKDAYS_NLNO = {

@@ -96,6 +96,8 @@
   - opis, w którym jest kierunek podróży, zgodny z kierunkiem oglądanym na ekranie (w rozkładzie do Gdyni „z Gdańska do Gdyni”, w przeciwnym „z Gdyni do Gdańska”);
   - ton urzędowo-rzeczowy, bezosobowo, słownictwo kolejowe i komunikacyjne („odcinek”, „skład”, „stacja”, „konieczna jest”), bez potocznych skrótów; nadal bez dopisków-instrukcji obsługi strony. Teksty podane przez użytkownika wstawiać dosłownie (poza literówkami).
 - Podpisy przycisków: nie pytać w trakcie pracy – dobrać zgodnie z dotychczasowymi zasadami i wypisać wybrane podpisy na końcu raportu.
+- Komunikat o czynności NIGDY obok przycisku drobnym szarym napisem (wymaganie 30.12.2026; strona i aplikacja). Na stronie tylko wspólnymi funkcjami: `btnSt` – stan w samym przycisku (kółko „Trwa wysyłanie…” → ✓ „Wysłano” → dawny napis; w przycisku z ikoną sama ikona),
+  `msgErr` – błąd zwykłą wielkością ze znakiem ostrzeżenia (`.accMsg`), pole w czerwonej ramce, `errAt` – błąd pod wierszem ustawienia, które zapisuje się samo, `okTick` – ✓ przy tym ustawieniu, `cntT` – liczba w napisie przycisku („Usuń 12 kont”). Jedyny przycisk formularza – na całą szerokość (`bFull`).
 - Okienka postępu (ładowanie, tworzenie) w ZbiorkomInfo i NetworkMakerze: kręcące się kółko w osobnej kolumnie z lewej, na środku
   wysokości całej treści okienka (tytuł, pasek, liczby), nie obok tytułu – dotyczy też przyszłych okienek.
 - Po każdym wdrożeniu przetestować zmienione działanie (nie tylko składnię) i zapisać przyczyny znalezionych błędów (sekcja niżej).
@@ -1520,3 +1522,6 @@
 - **„Widok domyślny” (wymaganie użytkownika 29.12.2026; strona i aplikacja)**: Home, Rozkłady, Tablica (= Odjazdy), Mapa. Strona: `ztm.start` (`startSeg`, w panelu ustawień każdej sekcji i w ustawieniach tablicy; wspólne dla konta), sekcja otwierana przez `START_V` ustalane w skrypcie migawki
   (musi być tam, bo migawka pierwszego otwarcia pyta, co się otworzy). Działa tylko przy otwarciu strony bez adresu sekcji lub linii – odświeżenie zostawia otwartą sekcję; bez wyboru jak dotąd (telefon z kontem – Home, inaczej ostatnia sekcja z 12 godzin). Kierowca zaczyna od mKomputera, więc ustawienia nie ma.
   W aplikacji osobne ustawienie telefonu (domyślnie Home), niezależne od strony. Test: t/start.js.
+- **Komunikaty przy przyciskach na stronie (30.12.2026; `btnSt`, `msgErr`, `errAt`, `okTick`)** – ok. 25 miejsc miało własny `<span class="accMsg">` obok przycisku; zasada w „Wymagania użytkownika”. `put(zmiana, element, bez ✓)` w Zarządzaniu sam pokazuje wynik przy elemencie (`put.e` = treść błędu).
+  PUŁAPKI: `order:-1` tylko w wierszu przycisków (`.accRow>.accMsg`) – w tabelach i kolumnach flex błąd lądował na samej górze; ramka błędu musi wygrać z ramką zaznaczonego pola (`:not(#_)`); widok rysowany od nowa po zapisie gubi stan przycisku – `btnSt` wołać na NOWYM przycisku;
+  logowanie rysowało okno od nowa i kasowało wpisany login – `accRender` przenosi wpisane wartości, a po zalogowaniu czyści okno (hasło nie zostaje w dokumencie). Test: t/stany.js (VP=390x844 TH=dark LG=de).

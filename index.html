@@ -631,8 +631,8 @@ html .vehPick button{display:flex;align-items:center;gap:10px;width:100%;min-hei
 .cuList{flex:1;min-height:0;overflow:auto}.cuRow{display:grid;grid-template-columns:28px minmax(160px,240px) 1fr;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}.cuWho{display:flex;flex-direction:column;min-width:0}.cuWho small{color:var(--muted)}
 .cuG{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cuChip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 9px;background:var(--stripe);border:1px solid var(--line);font-size:.85rem}.cuChip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;padding:0 4px}.cuChip button:hover{color:var(--fg)}
 .cuRow{cursor:pointer}.cuRow.on{background:var(--stripe)}.cuRow:hover{background:var(--hover,rgba(127,127,127,.08))}.cuTools .accBtn.icoBtn{display:inline-flex;align-items:center;justify-content:center}
-.cuO{display:none}.compUDlg .depBox.cuOpt>.cuTools,.compUDlg .depBox.cuOpt>.cuList,.compUDlg .depBox.cuOpt>.cuFoot{display:none}.compUDlg .depBox.cuOpt>.cuO{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;padding:6px 20px 16px}.cuOH{font-size:1rem}.cuOL{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 24px;align-content:start}.cuOG{display:flex;flex-direction:column;gap:2px}.cuOG>b{font-size:.85rem;margin-bottom:4px}.cuOI{display:flex;align-items:center;gap:10px;padding:6px 2px;cursor:pointer}.cuOI input{width:18px;height:18px;margin:0;flex:none}.cuOF{justify-content:flex-end;margin:0}
-.cuFoot{padding-top:8px;min-height:22px}
+.cuO{display:none}.compUDlg .depBox.cuOpt>.cuTools,.compUDlg .depBox.cuOpt>.cuList{display:none}.compUDlg .depBox.cuOpt>.cuO{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;padding:6px 20px 16px}.cuOH{font-size:1rem}.cuOL{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 24px;align-content:start}.cuOG{display:flex;flex-direction:column;gap:2px}.cuOG>b{font-size:.85rem;margin-bottom:4px}.cuOI{display:flex;align-items:center;gap:10px;padding:6px 2px;cursor:pointer}.cuOI input{width:18px;height:18px;margin:0;flex:none}.cuOF{justify-content:flex-end;margin:0}
+
 @media (max-width:640px){.cuRow{grid-template-columns:28px 1fr}.cuG{grid-column:2}}
 .newsH{margin:0 0 14px}.newsBox{display:flex;flex-direction:column;gap:14px}.newsBox details.aItem{border:1px solid var(--line);background:var(--bg);padding:14px 18px 6px}.newsBox .aItem+.aItem{margin-top:0;padding-top:14px;border-top:1px solid var(--line)}.newsBox details.aItem:not([open]){padding-bottom:14px}.newsBox details.aItem>summary h3{color:var(--fg);margin:0}.newsBox details.aItem[open]>summary{margin-bottom:12px}
 .newsNone .bgWarn{color:var(--muted);margin-bottom:6px}
@@ -1111,7 +1111,7 @@ nav.rail .navMore button{flex-direction:column!important;justify-content:center!
 /* (przyciski z napisem: główny – ciemny, pozostałe – jasne z ramką w kolorze tekstu; w html.flat ramki przycisków są zerowane, więc tu wyższa
     specyficzność; same ikony (icoBtn, dbdIco, dbdPl) bez ramki. Usuwanie nie jest czerwone – czerwone dopiero potwierdzenie (.arm)) */
 html.flat button.accBtn:not(.pri):not(.icoBtn):not(.dbdIco):not(.dbdPl):not(.arm):not(.x_),html button.accBtn:not(.pri):not(.icoBtn):not(.dbdIco):not(.dbdPl):not(.arm):not(.x_),html a.accBtn:not(.pri):not(.icoBtn):not(.dbdIco):not(.dbdPl):not(.arm):not(.x_){border:1px solid var(--fg)!important}
-html.flat button.accBtn:not(.pri):not(.icoBtn):not(.dbdIco):not(.dbdPl):not(.arm):not(.x_):disabled,html button.accBtn:not(.pri):not(.icoBtn):not(.dbdIco):not(.dbdPl):not(.arm):not(.x_):disabled{border-color:var(--line)!important}   /* (specyficzność wyższa niż html.flat button:not(…)×6 – inaczej ramka zerowana) */.accBtn.warn.arm{background:#c62828;color:#fff;border-color:#c62828}.accDlg .depBody{display:flex;flex-direction:column;gap:12px;padding:16px}.accTxt{margin:0;line-height:1.5}.accRow{display:flex;gap:8px;flex-wrap:wrap}.accBtn.dbdIco{width:42px;height:42px;min-width:0;padding:0;display:inline-flex;align-items:center;justify-content:center}.accRow .tdIn{flex:1 1 200px}.accMsg{margin:0;color:var(--muted);font-size:.9rem;min-height:1.2em}.accMsg.accSusp{color:#c62828;font-weight:500}.admHB{display:inline-flex;gap:8px}tr.admSusp td{opacity:.6}tr.admSusp td.admAct{opacity:1}.admAct .accBtn.on{background:var(--fg);color:var(--bg)}.adxTo{display:flex;flex-wrap:wrap;margin:6px 0 10px}.accBtn:disabled{opacity:.6;cursor:default}.accRow .tdIn{height:40px;box-sizing:border-box}@keyframes mkLive{50%{opacity:.6}}#admMk{margin-top:4px;display:flex;flex-direction:column;gap:12px}#admMk h3{margin:10px 0 0;font-size:1.1rem}.admSeg{display:flex!important;flex-wrap:wrap}.admSeg button{height:38px;padding:0 12px}.admMsg{width:100%;height:auto!important;resize:vertical;font:inherit}.sw-depot[hidden]{display:none!important}.hubBoards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}.hubBoard{min-width:0}.hubDep{font-family:Roboto,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--d-fg);--rowh:38px;--c-badge:44px;--c-time:84px;--c-code:42px;--d-bg:#1d2126;--d-bar:#000;--d-head:#15181c;--d-row:#1d2126;--d-row2:#1d2126;--d-sep:#30363d;--d-fg:#f2f4f6;--d-dim:#9aa3ad;--d-acc:#ffcc00;background:var(--d-sep);overflow:hidden}.hubDep.light{--d-bg:#e9ecee;--d-bar:#fff;--d-head:#d5dade;--d-row:#fff;--d-row2:#f4f6f7;--d-sep:#d0d5d9;--d-fg:#14181b;--d-dim:#5c656c;--d-acc:#0a62c9;border:1px solid var(--d-sep)}.hubDep .dTitle{min-height:44px}.hubDep .dHead{height:34px}.hubDep .dCode{font-size:.85rem}.hubDep .dRows{grid-template-rows:none;grid-auto-rows:var(--rowh)}.hubDep .dEmpty{padding:14px;color:var(--d-dim)}
+html.flat button.accBtn:not(.pri):not(.icoBtn):not(.dbdIco):not(.dbdPl):not(.arm):not(.x_):disabled,html button.accBtn:not(.pri):not(.icoBtn):not(.dbdIco):not(.dbdPl):not(.arm):not(.x_):disabled{border-color:var(--line)!important}   /* (specyficzność wyższa niż html.flat button:not(…)×6 – inaczej ramka zerowana) */.accBtn.warn.arm{background:#c62828;color:#fff;border-color:#c62828}.accDlg .depBody{display:flex;flex-direction:column;gap:12px;padding:16px}.accTxt{margin:0;line-height:1.5}.accRow{display:flex;gap:8px;flex-wrap:wrap}.accBtn.dbdIco{width:42px;height:42px;min-width:0;padding:0;display:inline-flex;align-items:center;justify-content:center}.accRow .tdIn{flex:1 1 200px}.admHB{display:inline-flex;gap:8px}tr.admSusp td{opacity:.6}tr.admSusp td.admAct{opacity:1}.admAct .accBtn.on{background:var(--fg);color:var(--bg)}.adxTo{display:flex;flex-wrap:wrap;margin:6px 0 10px}.accBtn:disabled{opacity:.6;cursor:default}.accRow .tdIn{height:40px;box-sizing:border-box}@keyframes mkLive{50%{opacity:.6}}#admMk{margin-top:4px;display:flex;flex-direction:column;gap:12px}#admMk h3{margin:10px 0 0;font-size:1.1rem}.admSeg{display:flex!important;flex-wrap:wrap}.admSeg button{height:38px;padding:0 12px}.admMsg{width:100%;height:auto!important;resize:vertical;font:inherit}.sw-depot[hidden]{display:none!important}.hubBoards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}.hubBoard{min-width:0}.hubDep{font-family:Roboto,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--d-fg);--rowh:38px;--c-badge:44px;--c-time:84px;--c-code:42px;--d-bg:#1d2126;--d-bar:#000;--d-head:#15181c;--d-row:#1d2126;--d-row2:#1d2126;--d-sep:#30363d;--d-fg:#f2f4f6;--d-dim:#9aa3ad;--d-acc:#ffcc00;background:var(--d-sep);overflow:hidden}.hubDep.light{--d-bg:#e9ecee;--d-bar:#fff;--d-head:#d5dade;--d-row:#fff;--d-row2:#f4f6f7;--d-sep:#d0d5d9;--d-fg:#14181b;--d-dim:#5c656c;--d-acc:#0a62c9;border:1px solid var(--d-sep)}.hubDep .dTitle{min-height:44px}.hubDep .dHead{height:34px}.hubDep .dCode{font-size:.85rem}.hubDep .dRows{grid-template-rows:none;grid-auto-rows:var(--rowh)}.hubDep .dEmpty{padding:14px;color:var(--d-dim)}
 /* (tablica bez przystanku: komunikat na środku tablicy, mniejszym krojem; bez nagłówka kolumn) */
 .hubBoard.hubNoSt .hubDep{display:flex;flex-direction:column}.hubBoard.hubNoSt .dP{flex:1;display:flex;flex-direction:column;min-height:0}.hubBoard.hubNoSt .dHead{display:none}
 .hubBoard.hubNoSt .dRows{flex:1;display:flex}.hubDep .dEmpty.hubPickE{flex:1;font-size:max(.85rem,calc(.95rem*var(--hk,1)));padding:12px}.hubDep .hubX{color:var(--d-fg);margin-left:0;flex:none}.hubDep .dRow.tap{cursor:pointer}.hubBoard .hubPoles{margin-top:6px}.hubFind{margin-bottom:10px}.hubFind .tdIn{width:100%}.hubRes{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);max-height:260px;overflow:auto}.hubRes:empty{display:none}.hubRes button{display:block;width:100%;text-align:left;font:inherit;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}.hubBoards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.hubX{margin-left:auto;font:inherit;font-size:1.3rem;line-height:1;width:30px;height:30px;border:0;background:none;color:var(--muted);cursor:pointer}.hubPoles{display:flex;gap:4px;flex-wrap:wrap}.hubPole{font:inherit;font-size:.8rem;padding:2px 7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}.hubPole[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}.hubAl{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.hubAlI{display:block;width:100%;text-align:left;font:inherit;padding:9px 12px;border:1px solid var(--line);border-left:4px solid #f2b300;background:var(--bg);color:var(--fg);cursor:pointer}.hubAlI b{display:block;font-weight:600}.hubAlI small{color:var(--muted)}.hubStar[aria-pressed=true]{color:#f2b300}
@@ -1243,7 +1243,7 @@ html.flat button.plus.hubTop[aria-pressed=true] svg,html.flat button.plus.hubTop
 .hubOne .hubDep .dTitle b,.hubOne .hubDep .dTitle .dClock{font-size:calc(22px*var(--hk))}
 @media (max-width:760px){.hubS-a,.hubS-b,.hubS-c{grid-template-columns:minmax(0,1fr);grid-template-areas:"hi" "main" "wide" "side";grid-template-rows:none}.hubS-b .hubSide{align-self:auto}.hubBgG{grid-template-columns:repeat(2,minmax(0,1fr))}.hubOne .hubDep{--rowh:calc(42px*var(--hk));--c-badge:calc(46px*var(--hk));--c-time:calc(74px*var(--hk));--c-code:calc(92px*var(--hk))}.hubOne .hubDep .dCode{font-size:calc(14px*var(--hk))}.hubOne .hubDep .dTitle b,.hubOne .hubDep .dTitle .dClock{font-size:calc(18px*var(--hk))}}
 .tdBody>h2{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}.tdBody>h2.newsH{margin-bottom:14px}
-.admMsgs{display:flex;flex-direction:column;gap:6px;margin:6px 0}#admMk>:not(.admTiles):not(.admH){max-width:780px;width:100%;margin-left:0;margin-right:0;box-sizing:border-box}#admMk>h3:first-child{margin-top:0}#admMk .admHRow h3{margin:0;line-height:1.25}#admMk .accRow{align-items:center}#admMk .admLB{display:inline-flex;align-items:center;gap:8px}#admMk .admLB svg{flex:none}.admOk:empty{display:none}.admHRow .admOk{margin-left:auto;font-size:.85rem}.admOk.ok{background:#e4f5e8;border:1px solid #a9dbb4;color:#1d5a2b;padding:4px 12px}:root[data-theme=dark] .admOk.ok{background:#1f3a26;border-color:#3d7a4c;color:#cdebd4}.awList{display:flex;flex-direction:column;border:1px solid var(--line)}.awList:empty{display:none}.awI{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}.awI:first-child{border-top:0}.awHd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admMsgs{display:flex;flex-direction:column;gap:6px;margin:6px 0}#admMk>:not(.admTiles):not(.admH){max-width:780px;width:100%;margin-left:0;margin-right:0;box-sizing:border-box}#admMk>h3:first-child{margin-top:0}#admMk .admHRow h3{margin:0;line-height:1.25}#admMk .accRow{align-items:center}#admMk .admLB{display:inline-flex;align-items:center;gap:8px}#admMk .admLB svg{flex:none}.awList{display:flex;flex-direction:column;border:1px solid var(--line)}.awList:empty{display:none}.awI{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}.awI:first-child{border-top:0}.awHd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .awStops{list-style:none;margin:0;padding:0;border:1px solid var(--line)}.awS{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;border-top:1px solid var(--line)}.awS:first-child{border-top:0}.awN{flex:1;min-width:0}.awS.off .awN{text-decoration:line-through;color:var(--muted)}.awS.ins{box-shadow:inset 4px 0 0 #f0a400}.awS.ins .awN{font-weight:600}.awS .awN{cursor:pointer}.awS.anc{box-shadow:inset 4px 0 0 var(--brand)}.awS.anc .awN{font-weight:700}
 .awTx{position:relative;flex:1 1 auto;min-width:0;display:block;width:100%;max-width:560px;margin-left:16px}.awTx input{position:relative;width:100%;box-sizing:border-box;background:transparent;font:inherit}.awGh{position:absolute;inset:0;padding:inherit;display:flex;align-items:center;color:var(--muted);white-space:pre;overflow:hidden;pointer-events:none;font:inherit}.awFoot{justify-content:center}
 .awPL{display:flex;flex-direction:column;max-height:55vh;overflow:auto;margin-top:8px}.awPI{display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}.awPI:hover{background:var(--hover,rgba(127,127,127,.1))}.awPI b{flex:1;font-weight:500}.awPole{min-width:2em;text-align:center;font-size:.85rem;border:1px solid var(--line);padding:1px 6px}#admMk .accBtn.icoBtn{display:inline-flex;align-items:center;justify-content:center}.compUBtn svg{flex:none}.compUBtn{font-weight:500!important;border:1px solid var(--line)!important}.admHRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}.admHRow h3{margin:0}
@@ -1268,7 +1268,7 @@ html.flat button.plus.hubTop[aria-pressed=true] svg,html.flat button.plus.hubTop
 .tkPoles{margin:0 0 12px}.tkPoles>span{display:block;margin-bottom:6px}.tkPl{display:flex;flex-wrap:wrap;gap:6px}
 .tkPole{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-weight:600;cursor:pointer;border-radius:0}
 #tdTakt .tkPole{border-color:var(--line)!important}#tdTakt .tkPole[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)!important}.tkPole svg{width:12px;height:16px}
-.tkStBox{display:block}.tkStBox input{width:100%;box-sizing:border-box}.tkStBox .lnAc li{padding:8px 12px;cursor:pointer}.tkStBox .lnAc li.cur,.tkStBox .lnAc li:hover{background:var(--hover,rgba(0,0,0,.06))}.tdTag.tkTag:hover{opacity:.75}.mpBox{width:min(720px,calc(100vw - 32px))!important;max-width:none!important}.accBtn.icoBtn{min-width:36px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center}.accBtn.icoBtn.on{background:var(--fg);color:var(--bg)}.btMode{display:flex;justify-content:center}#admMk .btDirs:empty{display:none}.btExp{display:inline-flex!important;align-items:center;gap:8px;padding:8px 18px!important}.btPick.btEmpty,.btPick:disabled{color:var(--muted)}.btPick:disabled{cursor:default;opacity:.6}.mpPf{white-space:nowrap}.btGo{display:flex;justify-content:flex-end;margin-top:4px}#admMk .btSt{text-align:right}.btPick{flex:1;min-width:0;max-width:440px;margin-left:auto;min-height:38px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:5px 9px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;cursor:pointer;text-align:left}.btPick:hover{border-color:var(--fg)}.btLn{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.btLn:last-child{border-bottom:0}.btLnH{flex:0 0 100%}.progDlg{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}.progBox{display:flex;align-items:center;gap:14px;width:min(420px,calc(100vw - 48px));box-sizing:border-box;padding:14px 16px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);text-align:left}
+.tkStBox{display:block}.tkStBox input{width:100%;box-sizing:border-box}.tkStBox .lnAc li{padding:8px 12px;cursor:pointer}.tkStBox .lnAc li.cur,.tkStBox .lnAc li:hover{background:var(--hover,rgba(0,0,0,.06))}.tdTag.tkTag:hover{opacity:.75}.mpBox{width:min(720px,calc(100vw - 32px))!important;max-width:none!important}.accBtn.icoBtn{min-width:36px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center}.accBtn.icoBtn.on{background:var(--fg);color:var(--bg)}.btMode{display:flex;justify-content:center}#admMk .btDirs:empty{display:none}.btExp{display:inline-flex!important;align-items:center;gap:8px;padding:8px 18px!important}.btPick.btEmpty,.btPick:disabled{color:var(--muted)}.btPick:disabled{cursor:default;opacity:.6}.mpPf{white-space:nowrap}.btGo{display:flex;justify-content:flex-end;margin-top:4px}.btPick{flex:1;min-width:0;max-width:440px;margin-left:auto;min-height:38px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:5px 9px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;cursor:pointer;text-align:left}.btPick:hover{border-color:var(--fg)}.btLn{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.btLn:last-child{border-bottom:0}.btLnH{flex:0 0 100%}.progDlg{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}.progBox{display:flex;align-items:center;gap:14px;width:min(420px,calc(100vw - 48px));box-sizing:border-box;padding:14px 16px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);text-align:left}
 .progC{flex:1;min-width:0}.progT{display:block;font-weight:600}
 .progSpin{width:26px;height:26px;box-sizing:border-box;border:3px solid var(--line);border-top-color:var(--fg);border-radius:50%;animation:mtSp .8s linear infinite;flex:none}
 @media (prefers-reduced-motion:reduce){.progSpin{animation-duration:2.4s}}
@@ -1278,7 +1278,7 @@ html.flat button.plus.hubTop[aria-pressed=true] svg,html.flat button.plus.hubTop
 .mpW{max-height:min(56vh,520px);overflow:auto;border:1px solid var(--line)}.mpT{width:100%;border-collapse:collapse;font-size:.9rem}.mpT th{position:sticky;top:0;z-index:3;background:var(--bg);text-align:left;font-weight:600;font-size:.8rem;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
 .mpT td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.mpT tr:last-child td{border-bottom:0}.mpT tbody tr{cursor:pointer}.mpT tbody tr.on{background:color-mix(in srgb,var(--brand) 10%,transparent)}
 .mpT .mpC{width:28px}.mpT .mpNr{width:4.5em;font-variant-numeric:tabular-nums;color:var(--muted)}.mpT b{display:block;font-weight:600}.mpT .admSub{display:block;font-size:.78rem;color:var(--muted)}
-.mpFoot{margin-top:10px;justify-content:flex-end}.mpFoot .accMsg{flex:1}
+.mpFoot{margin-top:10px;justify-content:flex-end}
 .mpT .admSub{display:block!important}.mpT .mpEmp{display:none}@media(max-width:560px){.mpT .mpNr,.mpT th:nth-child(2){display:none}.mpT .mpEmp{display:inline}.mpTop{flex-wrap:wrap}.mpTop input{flex-basis:100%}}
 
 
@@ -1980,10 +1980,10 @@ html.tmFsOn nav.rail{display:none!important}html.tmFsOn .toolsDr{left:0!importan
 .admPerm .depBox{width:min(520px,100%)}.admPerm .depBody{display:flex;flex-direction:column;gap:10px}.admPerm .accRow{justify-content:flex-end;gap:8px}.admPermT{align-self:flex-start}.admPermL{margin:0;padding:8px 12px 8px 28px;max-height:30vh;overflow:auto;border:1px solid var(--line);font-size:.9rem}
 .admBkTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}.admBulkT{resize:vertical;min-height:9em;font:inherit;font-size:1rem;line-height:1.45}
 .admBulkW{flex:1 1 auto;min-height:6em;overflow:auto}.admBulkL{table-layout:auto}.admBulkL th{padding:10px 12px}.admBulkL td{padding:6px 12px}.admBulkN{width:100%;box-sizing:border-box;height:34px;font-size:.95rem}.admBulkN.admBad{border-color:var(--brand)!important;box-shadow:inset 0 0 0 1px var(--brand)}
-.admBulkB{justify-content:flex-end}.admBulkB .accMsg{margin-right:auto}.admBulkB #admBkImp{margin-right:auto}.admWhy{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:6px;vertical-align:middle;border:0;background:none;color:var(--muted);cursor:help;padding:0}.admWhy:hover,.admWhy:focus-visible{color:var(--fg)}.admBkTop{flex-wrap:wrap;gap:8px 16px}.admBkTop .admBkMode{margin-left:auto}.admBkTab .admBkLf,.admBkTab #admBkLbl{display:none}.admBulk .admBkF{width:100%;box-sizing:border-box}.admBkTab .admBulkW{height:clamp(220px,46vh,480px)}.admBulkB #admBkImp+.accMsg{margin-left:8px}.admBulk .admBulkW{flex:none!important;height:clamp(150px,34vh,360px);min-height:0}.admBulk .admBulkL thead th{position:sticky;top:0;z-index:1}   /* (tabela od początku, stała wysokość – okno nie rośnie przy wpisywaniu) */.admBulkC{font-family:inherit;font-size:1.05rem;letter-spacing:.06em;font-weight:700}.admBulkE{color:var(--brand)}
+.admBulkB{justify-content:flex-end}.admBulkB #admBkImp{margin-right:auto}.admWhy{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:6px;vertical-align:middle;border:0;background:none;color:var(--muted);cursor:help;padding:0}.admWhy:hover,.admWhy:focus-visible{color:var(--fg)}.admBkTop{flex-wrap:wrap;gap:8px 16px}.admBkTop .admBkMode{margin-left:auto}.admBkTab .admBkLf,.admBkTab #admBkLbl{display:none}.admBulk .admBkF{width:100%;box-sizing:border-box}.admBkTab .admBulkW{height:clamp(220px,46vh,480px)}.admBulk .admBulkW{flex:none!important;height:clamp(150px,34vh,360px);min-height:0}.admBulk .admBulkL thead th{position:sticky;top:0;z-index:1}   /* (tabela od początku, stała wysokość – okno nie rośnie przy wpisywaniu) */.admBulkC{font-family:inherit;font-size:1.05rem;letter-spacing:.06em;font-weight:700}.admBulkE{color:var(--brand)}
 .ps.accPs{display:flex;flex-direction:column;gap:4mm;padding:9mm 10mm}.accPsH{display:flex;justify-content:space-between;align-items:baseline;font-size:10pt;color:#444}.accPsH b{font-size:12pt;color:#111}
 .accPsG{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}.accPsC{border:.3mm dashed #999;margin:-.15mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:1.6mm;min-width:0;overflow:hidden}
-.accPsN{font-size:12pt}.accPsF{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;font-size:9pt}.accPsF span{color:#555}.accPsF b{font-size:12pt}.accPsK{letter-spacing:.08em}.accPsC small{margin-top:auto;font-size:7pt;color:#666}.uiAsk{z-index:10001}.uiAsk .depBox{width:min(440px,100%)}.uiAsk .depBody{padding-top:4px}.uiAsk .depBody>.accRow{justify-content:flex-end}.admDlg .depBody{display:flex;flex-direction:column;gap:14px}.admDlg .depBody>*{margin:0}.admDlg .accRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.admDlg .depBody>h3{margin:8px 0 -8px}.admTok code.admNone{color:var(--muted);font-size:1rem;letter-spacing:0;font-family:inherit}.admDlg .admAuth{display:flex;align-items:center;gap:12px}.admDlg .accRow .accBtn{margin:0}.admDlg .accMsg:empty{display:none}.admForm{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}.admForm label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}.admForm label .tdIn{color:var(--fg);font-size:1rem}.admRole{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:.85rem;color:var(--muted)}.admBkTop .admRole{flex-direction:row;align-items:center;gap:10px}   /* (wybór roli pod nagłówkiem; kolejność w okienku masowym – obok, w wierszu nagłówka) */.admRO{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:4px 0;border-bottom:1px solid var(--line)}.admRO span{color:var(--muted)}.admWho{display:flex;gap:18px;align-items:flex-start}.admAva{width:140px;height:140px;flex:none;display:block}.admDel{margin-left:auto}.admTok{display:flex;flex-direction:column;gap:6px}.admTok span{font-size:.85rem;color:var(--muted)}.admTok code{font-size:1.35rem;letter-spacing:.06em;padding:10px 12px;border:1px solid var(--line);background:var(--panel,rgba(127,127,127,.08));word-break:break-all}.admDlg h3{font-size:1rem}.admRun{display:flex;flex-direction:column;gap:12px}.admRunH{display:flex;gap:14px;align-items:center}.admDlg .depBody:has(>.admRun){padding-top:4px}.admRunH .admAva{width:72px;height:72px}.admRunH div{display:flex;flex-direction:column;gap:2px}.admRunH small{color:var(--muted)}.admRunL{display:flex;align-items:center;gap:8px;font-weight:700;margin-top:4px}.admChipT{color:#fff;padding:2px 8px;font-weight:700}.admMap{position:relative;height:240px;border:1px solid var(--line)}.admMap canvas{width:100%;height:100%;display:block}.admMap .hint{padding:12px}.admRunG{display:grid;grid-template-columns:1fr 1fr;gap:16px}.admRunG h3{margin:0 0 6px;font-size:1rem}.admStops,.admTrips{list-style:none;margin:0;padding:0;font-size:.9rem}.admStops li{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}.admStops li span{font-variant-numeric:tabular-nums;color:var(--muted);flex:none}.admStops li.cur{font-weight:700}.admStops li.prev{color:var(--muted)}.admTrips{max-height:220px;overflow:auto}.admTrips li{padding:3px 0;border-bottom:1px solid var(--line)}.mkVeh{font:inherit;font-size:max(1rem,calc(var(--u)*1.2));padding:6px 10px;width:9em;border:1px solid var(--line);background:var(--bg);color:var(--fg)}/* a phone: still a table – Nr, the person (the account under the name), the status (a dot; the line when on a trip) and the
+.accPsN{font-size:12pt}.accPsF{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;font-size:9pt}.accPsF span{color:#555}.accPsF b{font-size:12pt}.accPsK{letter-spacing:.08em}.accPsC small{margin-top:auto;font-size:7pt;color:#666}.uiAsk{z-index:10001}.uiAsk .depBox{width:min(440px,100%)}.uiAsk .depBody{padding-top:4px}.uiAsk .depBody>.accRow{justify-content:flex-end}.admDlg .depBody{display:flex;flex-direction:column;gap:14px}.admDlg .depBody>*{margin:0}.admDlg .accRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.admDlg .depBody>h3{margin:8px 0 -8px}.admTok code.admNone{color:var(--muted);font-size:1rem;letter-spacing:0;font-family:inherit}.admDlg .admAuth{display:flex;align-items:center;gap:12px}.admDlg .accRow .accBtn{margin:0}.admForm{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}.admForm label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}.admForm label .tdIn{color:var(--fg);font-size:1rem}.admRole{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:.85rem;color:var(--muted)}.admBkTop .admRole{flex-direction:row;align-items:center;gap:10px}   /* (wybór roli pod nagłówkiem; kolejność w okienku masowym – obok, w wierszu nagłówka) */.admRO{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:4px 0;border-bottom:1px solid var(--line)}.admRO span{color:var(--muted)}.admWho{display:flex;gap:18px;align-items:flex-start}.admAva{width:140px;height:140px;flex:none;display:block}.admDel{margin-left:auto}.admTok{display:flex;flex-direction:column;gap:6px}.admTok span{font-size:.85rem;color:var(--muted)}.admTok code{font-size:1.35rem;letter-spacing:.06em;padding:10px 12px;border:1px solid var(--line);background:var(--panel,rgba(127,127,127,.08));word-break:break-all}.admDlg h3{font-size:1rem}.admRun{display:flex;flex-direction:column;gap:12px}.admRunH{display:flex;gap:14px;align-items:center}.admDlg .depBody:has(>.admRun){padding-top:4px}.admRunH .admAva{width:72px;height:72px}.admRunH div{display:flex;flex-direction:column;gap:2px}.admRunH small{color:var(--muted)}.admRunL{display:flex;align-items:center;gap:8px;font-weight:700;margin-top:4px}.admChipT{color:#fff;padding:2px 8px;font-weight:700}.admMap{position:relative;height:240px;border:1px solid var(--line)}.admMap canvas{width:100%;height:100%;display:block}.admMap .hint{padding:12px}.admRunG{display:grid;grid-template-columns:1fr 1fr;gap:16px}.admRunG h3{margin:0 0 6px;font-size:1rem}.admStops,.admTrips{list-style:none;margin:0;padding:0;font-size:.9rem}.admStops li{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}.admStops li span{font-variant-numeric:tabular-nums;color:var(--muted);flex:none}.admStops li.cur{font-weight:700}.admStops li.prev{color:var(--muted)}.admTrips{max-height:220px;overflow:auto}.admTrips li{padding:3px 0;border-bottom:1px solid var(--line)}.mkVeh{font:inherit;font-size:max(1rem,calc(var(--u)*1.2));padding:6px 10px;width:9em;border:1px solid var(--line);background:var(--bg);color:var(--fg)}/* a phone: still a table – Nr, the person (the account under the name), the status (a dot; the line when on a trip) and the
    actions; the account and role columns folded in */
 .admSub{display:none}.admSh{display:none}
 @media (max-width:760px){#tdAdm{padding:14px 10px 40px}.admT{font-size:.88rem}.admT .cAcc,.admT .cRole{width:0}.admT .cLa{width:0}#tdAdm .admT th:nth-child(7),#tdAdm .admT td:nth-child(7){display:none}#tdAdm .admT th:nth-child(3),#tdAdm .admT th:nth-child(5),#tdAdm .admT td:nth-child(3),#tdAdm .admT td:nth-child(5){padding:0!important;font-size:0;overflow:hidden;visibility:hidden}#tdAdm .admT th:nth-child(3) button,#tdAdm .admT th:nth-child(5) button{padding:0}
@@ -2368,7 +2368,7 @@ header.top,nav.rail{will-change:opacity}
 /* odstęp numeru słupka od nazwy */
 .jpSide .spPole{margin-left:4px}
 /* okno konta: bez pustego pasa pod przyciskami, awatar w linii z tytułem */
-.accDlg .accMsg:empty{display:none}
+
 /* lista odjazdów dnia w porcjach (content-visibility: poza ekranem nie jest układana) */
 .spPart{content-visibility:auto;contain-intrinsic-size:auto calc(var(--n)*61px)}.spV2 .spPart .spTable td:nth-child(2){width:var(--spCw,46px);min-width:var(--spCw,46px)}
 /* przegląd 23.12.2026, cz. 2: pusty wybór przystanków w języku strony; pogoda bez danych jak inne puste karty; tytuły podstron Zarządzania jednej wielkości i w jednym miejscu */
@@ -2478,7 +2478,7 @@ html.shW #depDlg.depDlg{top:var(--top-h,56px)}
 .pwRows .pwRow>span:first-child{flex:1;min-width:0}
 .pwRows .pwSub>.pwRow{border-top:1px solid var(--line)}
 .pwRows .pwRow .tdIn{flex:none;width:72px;height:34px;text-align:center;font-variant-numeric:tabular-nums}
-.depDlg .depBody>.accRow.pwB,.admDlg .depBody>.accRow:last-child:has(>.accBtn.pri){position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 0;padding:10px 0 18px;background:var(--d-panel)}.depDlg .depBody:has(>.accRow.pwB),.admDlg .depBody:has(>.accRow:last-child>.accBtn.pri){padding-bottom:0}   /* (dolny odstęp w wierszu przycisków – przyklejony element zatrzymuje się NAD odstępem przewijanego okna i zasłaniałby treść) */.depDlg .depBody>.pwB{justify-content:flex-end}.depDlg .depBody>.pwB>.accMsg{flex:1 0 100%;margin:0}.depDlg .depBody>.pwB>.accMsg:empty{display:none}   /* (przyciski okna zawsze widoczne – na niskim ekranie przewija się tylko treść nad nimi) */
+.depDlg .depBody>.accRow.pwB,.admDlg .depBody>.accRow:last-child:has(>.accBtn.pri){position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 0;padding:10px 0 18px;background:var(--d-panel)}.depDlg .depBody:has(>.accRow.pwB),.admDlg .depBody:has(>.accRow:last-child>.accBtn.pri){padding-bottom:0}   /* (dolny odstęp w wierszu przycisków – przyklejony element zatrzymuje się NAD odstępem przewijanego okna i zasłaniałby treść) */.depDlg .depBody>.pwB{justify-content:flex-end}   /* (przyciski okna zawsze widoczne – na niskim ekranie przewija się tylko treść nad nimi) */
 .depDlg.accDlg.accDlg>.depBox>.depBody{padding-left:20px;padding-right:20px}@media (max-width:760px){.depDlg.accDlg.accDlg>.depBox>.depBody{padding-left:16px;padding-right:16px}}@media (max-width:350px){.admDlg .admAuth.admAuth>.seg button{padding-left:4px;padding-right:4px;font-size:.78rem}}   /* (treść od tej samej krawędzi co tytuł okna) */
 #accPwDlg .accBtn[hidden]{display:none}
 .pwReq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.92rem;color:var(--muted)}
@@ -2529,6 +2529,16 @@ html.co-combo #combo>.comboOpt{display:none}
 @media (max-width:374px){html.secMap header.top{gap:3px;padding-left:6px}html.secMap header.top .cityPick{margin-left:-5px}html.secMap header.top #cityBtn{font-size:.95rem}}   /* (mapa na wąskim telefonie: z nazwy miasta zostawało „G…”) */
 /* Widok domyślny – w panelu ustawień i w ustawieniach tablicy; w panelu pod ustawieniami sekcji, na wąskim panelu wybór w drugim wierszu */
 .startB{flex-wrap:wrap;row-gap:6px}.startB[hidden],.startB [data-startv][hidden]{display:none}.startB .seg{flex:none;margin-left:auto}#setPanel .startB{margin-top:18px}#setPanel:not(:has(>[data-ctx]:not([hidden])))>.startB{margin-top:0}
+/* KOMUNIKATY PRZY PRZYCISKACH – patrz btnSt/msgErr/okTick: bez szarych, mniejszych napisów obok przycisku */
+.accRow>.accMsg{flex:1 0 100%;order:-1}.accMsg{display:flex;align-items:flex-start;gap:10px;margin:0;color:var(--fg);font-size:1rem;font-weight:500;line-height:1.4;text-align:left}.accMsg:empty{display:none}.accMsg>svg{flex:none;color:#c4161c;margin-top:.1em}.accMsg>span{min-width:0}
+:root[data-theme=dark] .accMsg>svg{color:#ff6b6b}.accRow+.accMsg,.errAt{margin-top:2px}.errAt{padding:8px 0 10px}#coDlg .accMsg{margin:8px 0 0}.compTbl .errAt{border-bottom:1px solid var(--line)}.awList .errAt{padding:0 10px 10px}
+html .inErr:not(#_):not(#_),html .admBad:not(#_):not(#_):focus{border-color:#c4161c!important;outline-color:#c4161c!important}:root[data-theme=dark] .inErr:not(#_):not(#_):not(#_){border-color:#ff6b6b!important;outline-color:#ff6b6b!important}
+button.bRun,button.bOk{box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;gap:10px;pointer-events:none}button.bRun:disabled{opacity:1!important;cursor:progress}
+.bSp{flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 35%,transparent);border-top-color:currentColor;animation:ldSpin 2.4s linear infinite}@media (prefers-reduced-motion:reduce){.bSp{animation:none}}
+.bTk,.okTk{display:inline-flex}html.flat button.bOk.accBtn:not(.x_):not(.y_):not(.z_):not(.v_):not(.w_):not(.u_):not(.t_),html button.bOk.accBtn:not(.x_):not(.y_):not(.z_):not(.v_):not(.w_):not(.u_):not(.t_),html.flat button.bOk.btn,html button.bOk.btn{background:var(--bg)!important;color:var(--fg)!important;border:1px solid var(--line)!important}
+.accRow>.bFull{flex:1 1 100%;margin:0}
+.okTk{position:absolute;z-index:3;color:var(--fg);pointer-events:none;animation:okIn .16s ease-out}.okTk.off{opacity:0;transition:opacity .2s}@keyframes okIn{from{opacity:0;transform:scale(.6)}}
+#sayL{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3114,7 +3124,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798599706;
+const APP_BUILD=1798609013;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -3325,7 +3335,7 @@ function openComboDlg(){let d=document.getElementById('coDlg');if(d)d.remove();
    <div class="depBody">
     <h3>Dodaj łączenie linii</h3>
     <div class="frow"><span class="acwrap" style="flex:1;min-width:0;display:flex"><input type="text" id="coIn" placeholder="np. ${esc(comboEx())}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"></span><button class="btn" type="button" id="coAdd">Dodaj</button></div>
-    <p class="hint" id="coMsg">Wpisz co najmniej dwie linie oddzielone plusem.</p>
+    <p class="accMsg" id="coMsg"></p>
     <h3>Łączenie na trasie z A do B</h3>
     <p class="hint">Wszystkie linie, których kursy jadą z przystanku A do przystanku B, połączone w jedno łączenie.</p>
     <div class="coAB"><label><span>A</span><input type="text" id="coA" placeholder="Przystanek początkowy" autocomplete="off" role="combobox" aria-expanded="false"></label>
@@ -3339,13 +3349,13 @@ function openComboDlg(){let d=document.getElementById('coDlg');if(d)d.remove();
   document.addEventListener('keydown',esc_);d.onclick=e=>{if(e.target===d)close()};d.querySelector('#coX').onclick=close;
   const mine=()=>{const box=d.querySelector('#coMine');box.innerHTML='';const m=custom.map((g,i)=>[cuL(g),i,g]).filter(([l,i,g])=>cuHere(g)&&l.some(n=>BYNAME[n]&&inCity(BYNAME[n])));
     if(!m.length)box.innerHTML='<p class="hint">Nie masz jeszcze własnych łączeń.</p>';m.forEach(([g,i])=>{const el=groupEl(g,i);el.querySelector('.x').addEventListener('click',()=>setTimeout(mine,0));box.appendChild(el)})};
-  const save=(ok,msgEl)=>{const key=[...ok].sort().join('+');if(custom.some(g=>cuHere(g)&&[...cuL(g)].sort().join('+')===key)){msgEl.textContent='To łączenie już jest na liście.';return}
-    custom.push(comboOff(ok)?{c:comboScope(),l:ok,u:1}:{c:comboScope(),l:ok});store.set('ztm.custom',custom);renderGroups();mine();msgEl.textContent='Zapisano łączenie '+ok.sort(lineAsc).join(' + ')+'.'};
+  const save=(ok,msgEl,btn)=>{const key=[...ok].sort().join('+');if(custom.some(g=>cuHere(g)&&[...cuL(g)].sort().join('+')===key)){msgErr(msgEl,trS('To łączenie już jest na liście.'));return false}
+    custom.push(comboOff(ok)?{c:comboScope(),l:ok,u:1}:{c:comboScope(),l:ok});store.set('ztm.custom',custom);renderGroups();mine();msgErr(msgEl,'');btnSt(btn,'ok',trS('Dodano'));return true};
   const inp=d.querySelector('#coIn'),msg=d.querySelector('#coMsg');
   const add=()=>{const {ok,bad}=parseLines(inp.value);
-    if(bad.length){msg.textContent='';return}
-    if(ok.length<2){msg.textContent='Podaj co najmniej dwie linie';return}
-    save(ok,msg);inp.value=''};
+    if(bad.length){msgErr(msg,trS('Nie znaleziono linii')+': '+bad.join(', '),inp);return}
+    if(ok.length<2){msgErr(msg,trS('Podaj co najmniej dwie linie'),inp);return}
+    if(save(ok,msg,d.querySelector('#coAdd')))inp.value=''};
   d.querySelector('#coAdd').onclick=add;setupAC(inp,lines=>{inp.value=lines.join('+')},add);
   // stops of this city for A and B
   const names=[...new Set(Object.values(IDX.stops).filter(S=>city==='all'?['gda','sop','gdy'].includes(S[4]):gdCityAreas(city).has(S[4])).map(S=>S[0]))].sort(NUM_COL.compare);
@@ -3362,18 +3372,18 @@ function openComboDlg(){let d=document.getElementById('coDlg');if(d)d.remove();
     inp.addEventListener('keydown',e=>{const it=[...ul.children];if(ul.hidden||!it.length)return;
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=(cur+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,i)=>x.classList.toggle('cur',i===cur));it[cur].scrollIntoView({block:'nearest'})}
       else if(e.key==='Enter'&&cur>=0){e.preventDefault();inp.value=it[cur].textContent;hide()}else if(e.key==='Escape'){e.stopPropagation();hide()}})});
-  d.querySelector('#coFind').onclick=async()=>{const A=d.querySelector('#coA').value.trim(),B=d.querySelector('#coB').value.trim(),res=d.querySelector('#coRes');
-    if(!names.includes(A)||!names.includes(B)){res.innerHTML='<p class="hint">Wybierz oba przystanki z listy.</p>';return}
-    if(A===B){res.innerHTML='<p class="hint">Przystanki A i B muszą być różne.</p>';return}
-    res.innerHTML='<p class="hint">Szukanie linii…</p>';const rs=IDX.routes.filter(inCity);
-    await Promise.all(rs.map(r=>loadRoute(r.id).catch(()=>null)));
+  d.querySelector('#coFind').onclick=async()=>{const A=d.querySelector('#coA').value.trim(),B=d.querySelector('#coB').value.trim(),res=d.querySelector('#coRes'),fb=d.querySelector('#coFind'),no=t=>{const p=document.createElement('p');p.className='accMsg';res.replaceChildren(p);msgErr(p,trS(t))};
+    if(!names.includes(A)||!names.includes(B)){no('Wybierz oba przystanki z listy.');return}
+    if(A===B){no('Przystanki A i B muszą być różne.');return}
+    res.innerHTML='';btnSt(fb,'run',trS('Szukanie linii…'));const rs=IDX.routes.filter(inCity);
+    await Promise.all(rs.map(r=>loadRoute(r.id).catch(()=>null)));btnSt(fb);
     const hit=rs.filter(r=>{const L=CACHE[r.id];return L&&L.dirs.some(dd=>(dd.pats||[]).some(pt=>{const nm=pt.map(i=>(IDX.stops[dd.stops[i][0]]||[])[0]);const a=nm.indexOf(A);return a>=0&&nm.indexOf(B,a+1)>a}))}).map(r=>r.n).sort(lineAsc);
     const uniq=[...new Set(hit)];
-    if(uniq.length<2){res.innerHTML=`<p class="hint">${uniq.length?'Z '+esc(A)+' do '+esc(B)+' jeździ tylko linia '+esc(uniq[0])+' – łączenie wymaga co najmniej dwóch linii.':'Żadna linia nie jedzie z '+esc(A)+' do '+esc(B)+'.'}</p>`;return}
+    if(uniq.length<2){no(uniq.length?'Z '+A+' do '+B+' jeździ tylko linia '+uniq[0]+' – łączenie wymaga co najmniej dwóch linii.':'Żadna linia nie jedzie z '+A+' do '+B+'.');return}
     res.innerHTML='';const p0=document.createElement('p');p0.className='hint';p0.textContent='Z '+A+' do '+B+' jeżdżą linie:';res.appendChild(p0);
     const row=document.createElement('div');row.className='frow';uniq.forEach(n=>row.appendChild(chip(n,'small',true)));
-    const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Dodaj jako łączenie';const m2=document.createElement('p');m2.className='hint';
-    b.onclick=()=>save(uniq,m2);row.appendChild(b);res.append(row,m2)};
+    const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Dodaj jako łączenie';const m2=document.createElement('p');m2.className='accMsg';
+    b.onclick=()=>save(uniq,m2,b);row.appendChild(b);res.append(row,m2)};
   mine();inp.focus()}
 const base=n=>{const m=n.match(/^(\d)(\d\d)$/);return m?m[2]:null};
 // an automatic combination only of lines with at least 5 stops in common (none, or two to four, is no common route); the
@@ -10156,22 +10166,47 @@ function accShow(){setTimeout(()=>{if(TOOL_PEND&&ACC.user){const v=TOOL_PEND;TOO
   document.querySelectorAll('.hubStar').forEach(b=>b.hidden=!on)}
 function accOpen(){document.getElementById('setPanel').hidden=true;document.getElementById('accDlg').hidden=false;accRender();setTimeout(()=>{const i=document.getElementById('accTok');if(i)i.focus()},50)}
 function accClose(){document.getElementById('accDlg').hidden=true}
+/* KOMUNIKATY PRZY PRZYCISKACH (wymaganie użytkownika 30.12.2026) – nigdy szary, mniejszy napis obok przycisku:
+   btnSt(b,'run','Trwa wysyłanie…') / btnSt(b,'ok','Wysłano') / btnSt(b) – stan czynności w samym przycisku (kółko, potem znak ✓, po chwili dawny napis);
+   msgErr(m,tekst,pole) – błąd zwykłą wielkością ze znakiem ostrzeżenia nad przyciskami, pole w czerwonej ramce do pierwszej zmiany;
+   errAt(el,tekst) – to samo pod wierszem ustawienia, które zapisuje się samo; okTick(el) – ✓ przy ustawieniu po zapisaniu;
+   cntT – liczba zaznaczonych w napisie przycisku („Usuń 12 kont”) */
+const OK_SVG='<svg class="btOk" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
+function sayLive(t){let l=document.getElementById('sayL');if(!l){l=document.createElement('div');l.id='sayL';l.setAttribute('role','status');document.body.append(l)}l.textContent='';setTimeout(()=>{l.textContent=t},40)}
+function btnSt(b,st,t){if(!b)return;clearTimeout(b._bt);
+  if(!st){const o=b._b0;if(!o)return;b._b0=null;b.replaceChildren(...o.n);b.disabled=o.d;b.style.minWidth=o.w;b.classList.remove('bRun','bOk');b.removeAttribute('aria-busy');return}
+  if(!b._b0){const w=b.getBoundingClientRect().width;b._b0={n:[...b.childNodes],d:b.disabled,w:b.style.minWidth};if(w)b.style.minWidth=w+'px'}
+  const run=st==='run',ic=b.matches('.icoBtn,.dbdIco'),x=document.createElement('span');x.className=run?'bSp':'bTk';if(!run)x.innerHTML=OK_SVG;b.replaceChildren(x);
+  if(t&&!ic){const y=document.createElement('span');y.textContent=t;b.append(y)}
+  b.classList.toggle('bRun',run);b.classList.toggle('bOk',!run);b.disabled=run;if(run)b.setAttribute('aria-busy','true');else{b.removeAttribute('aria-busy');b._bt=setTimeout(()=>btnSt(b),1800)}if(t)sayLive(t)}
+function msgErr(m,t,f){if(!m)return;const o=m._f;if(o&&o!==f){o.classList.remove('inErr');o.removeAttribute('aria-invalid')}m._f=f||null;
+  if(!t){if(o){o.classList.remove('inErr');o.removeAttribute('aria-invalid')}m._f=null;m.textContent='';return}
+  m.setAttribute('role','alert');m.innerHTML=WARN_ICO+'<span></span>';m.lastChild.textContent=t;
+  if(f){f.classList.add('inErr');f.setAttribute('aria-invalid','true');f.addEventListener('input',()=>{if(m._f===f)msgErr(m,'')},{once:true})}}
+function errAt(el,t){const w=el&&(el.closest('.compRow,.awI,.admRow,.cuRow,.admMsgI,.propI,.accRow')||el);if(!w||!w.isConnected)return;const inn=w.matches('.propI'),o=inn?w.querySelector(':scope>.errAt'):w.nextElementSibling;
+  if(o&&o.classList.contains('errAt'))o.remove();if(!t)return;const m=document.createElement('p');m.className='accMsg errAt';if(inn)w.append(m);else w.after(m);msgErr(m,t)}
+function okTick(el){if(!el||!el.isConnected)return;let h=el.closest('.compSw,.sw-depot')||el;if(h.matches('select')){const x=h.parentElement.querySelector('.ssel');if(x)h=x}const fld=h.matches('textarea,input:not([type=checkbox]),[contenteditable],.ssel,select'),rt=h.matches('.ssel,select,[type=datetime-local]')?54:28;
+  let q=h.parentElement;while(q&&q!==document.body&&getComputedStyle(q).position==='static')q=q.parentElement;if(!q)return;const a=q.getBoundingClientRect(),c=h.getBoundingClientRect();if(!c.width)return;
+  if(q._tk)q._tk.remove();const x=document.createElement('span');x.className='okTk';x.innerHTML=OK_SVG;x.style.left=(fld?c.right-rt:c.left-28)-a.left+q.scrollLeft-q.clientLeft+'px';x.style.top=(fld?c.top+Math.min(c.height/2,20):c.top+c.height/2)-9-a.top+q.scrollTop-q.clientTop+'px';
+  q.append(x);q._tk=x;sayLive(trS('Zapisano'));setTimeout(()=>{x.classList.add('off');setTimeout(()=>x.remove(),220)},1500)}
+const cntT=(base,n,v,f)=>!n?trS(base):LANG==='pl'?v+' '+n+' '+(n===1?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]):trS(base)+' ('+n+')';
 const ROLE_N={guest:'Gość',user:'Użytkownik',driver:'Kierowca',admin:'Administrator'};
 // the login window (logged out only)
 function accRender(){const B=document.getElementById('accBody');if(!B||document.getElementById('accDlg').hidden)return;
-  if(ACC.user){accClose();return}
-  B.innerHTML=accLoginHTML();accLoginWire(B,()=>{})}
+  if(ACC.user){B.innerHTML='';accClose();return}
+  /* (wpisane dane zostają w polach, także po nieudanej próbie – poprawia się tylko to, co błędne) */
+  const V={};B.querySelectorAll('input').forEach(i=>V[i.id]=i.value);B.innerHTML=accLoginHTML();B.querySelectorAll('input').forEach(i=>{if(V[i.id])i.value=V[i.id]});accLoginWire(B,()=>{})}
 // okno logowania (w ZbiorkomInfo i na samodzielnej stronie NetworkMakera): login i hasło, albo – po „Użyj kodu dostępu” – kod
 function accLoginHTML(){const code=!!ACC.useCode;
-  const msg={wait:code?'Sprawdzanie kodu…':'Logowanie…',bad:code?'Nieprawidłowy kod.':'Nieprawidłowy login lub hasło.',many:'Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut.',net:'Brak połączenia z serwerem kont. Spróbuj ponownie.',nosrv:'Konta nie są jeszcze włączone na serwerze.',susp:'Dostęp do tego konta został zawieszony. Skontaktuj się z administratorem.'}[ACC.state]||'';
-  return `<div class="accLog">${AVATAR}<div class="accLogF">${code?`<input type="text" class="tdIn" id="accTok" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="${esc(trS('Kod dostępu'))}" aria-label="${esc(trS('Kod dostępu'))}">`
-    :`<input type="text" class="tdIn" id="accLg" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="${esc(trS('Nazwa użytkownika'))}" aria-label="${esc(trS('Nazwa użytkownika'))}"><input type="password" class="tdIn" id="accPw" autocomplete="current-password" maxlength="200" placeholder="${esc(trS('Hasło'))}" aria-label="${esc(trS('Hasło'))}">`}</div></div>
-    <div class="accRow accLogB"><button type="button" class="accBtn" id="accMode">${esc(trS(code?'Login i hasło':'Użyj kodu dostępu'))}</button><button type="button" class="accBtn pri" id="accIn"${ACC.state==='wait'?' disabled':''}>${esc(trS('Zaloguj się'))}</button></div>
-    <p class="accMsg${ACC.state==='susp'||ACC.state==='bad'||ACC.state==='many'?' accSusp':''}" role="status">${esc(trS(msg))}</p>`}
+  const wait=ACC.state==='wait',bad=ACC.state==='bad',msg={bad:code?'Nieprawidłowy kod.':'Nieprawidłowy login lub hasło.',many:'Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut.',net:'Brak połączenia z serwerem kont. Spróbuj ponownie.',nosrv:'Konta nie są jeszcze włączone na serwerze.',susp:'Dostęp do tego konta został zawieszony. Skontaktuj się z administratorem.'}[ACC.state]||'';
+  return `<div class="accLog">${AVATAR}<div class="accLogF">${code?`<input type="text" class="tdIn${bad?' inErr':''}" id="accTok" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="${esc(trS('Kod dostępu'))}" aria-label="${esc(trS('Kod dostępu'))}">`
+    :`<input type="text" class="tdIn" id="accLg" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="${esc(trS('Nazwa użytkownika'))}" aria-label="${esc(trS('Nazwa użytkownika'))}"><input type="password" class="tdIn${bad?' inErr':''}" id="accPw" autocomplete="current-password" maxlength="200" placeholder="${esc(trS('Hasło'))}" aria-label="${esc(trS('Hasło'))}">`}${msg?`<p class="accMsg" role="alert">${WARN_ICO}<span>${esc(trS(msg))}</span></p>`:''}</div></div>
+    <div class="accRow accLogB"><button type="button" class="accBtn pri bFull${wait?' bRun':''}" id="accIn"${wait?' disabled aria-busy="true"':''}>${wait?`<span class="bSp"></span><span>${esc(trS(code?'Trwa sprawdzanie kodu…':'Trwa logowanie…'))}</span>`:esc(trS('Zaloguj się'))}</button><button type="button" class="accBtn bFull" id="accMode"${wait?' disabled':''}>${esc(trS(code?'Login i hasło':'Użyj kodu dostępu'))}</button></div>`}
 function accLoginWire(B,done){const go=async()=>{let ok;if(ACC.useCode)ok=await accLogin(document.getElementById('accTok').value);else ok=await accLoginPw(document.getElementById('accLg').value,document.getElementById('accPw').value);if(ok)done()};
   B.querySelector('#accIn').onclick=go;B.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
   B.querySelector('#accMode').onclick=()=>{ACC.useCode=!ACC.useCode;if(ACC.state==='bad')ACC.state='out';B.innerHTML=accLoginHTML();accLoginWire(B,done);const i=B.querySelector('input');if(i)i.focus()};
-  const i=B.querySelector('input');if(i)setTimeout(()=>i.focus(),30)}
+  B.querySelectorAll('.inErr').forEach(i=>i.addEventListener('input',()=>{i.classList.remove('inErr');const m=B.querySelector('.accMsg');if(m)m.remove()},{once:true}));
+  const i=B.querySelector('.inErr')||B.querySelector('input');if(i)setTimeout(()=>{i.focus();if(i.value&&i.matches('.inErr'))i.select()},30)}
 async function accLoginPw(login,pw){login=(login||'').trim();if(!login||!pw)return false;ACC.state='wait';accRender();
   let r;try{r=await fetch(RT_PROXY+'konto/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,password:pw}),cache:'no-store'})}catch(e){ACC.state='net';accRender();return false}
   if(r.status===429){ACC.state='many';accRender();return false}if(!r.ok){ACC.state='bad';accRender();return false}
@@ -10191,18 +10226,18 @@ function accPwChange(){let d=document.getElementById('accPwDlg');if(!d){d=docume
   d.innerHTML=`<div class="depBox alertBox"><div class="depHead"><h2>${esc(trS('Zmień hasło'))}</h2></div><div class="depBody"><p class="accTxt">${esc(trS('Twoje hasło jest tymczasowe. Ustaw nowe hasło.'))}</p>
     <div class="accLogF"><input type="password" class="tdIn" id="accPw1" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="200" aria-describedby="accPwR" placeholder="${esc(trS('Nowe hasło'))}" aria-label="${esc(trS('Nowe hasło'))}"><input type="password" class="tdIn" id="accPw2" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="${esc(trS('Powtórz hasło'))}" aria-label="${esc(trS('Powtórz hasło'))}"></div>
     <ul class="pwReq" id="accPwR"></ul>
-    <div class="accRow accLogB pwB"><p class="accMsg accSusp" id="accPwM" role="status"></p><button type="button" class="accBtn icoBtn" id="accPwCp" hidden title="${esc(trS('Kopiuj hasło'))}" aria-label="${esc(trS('Kopiuj hasło'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12"/><path d="M5 15H3V3h12v2"/></svg></button><button type="button" class="accBtn" id="accPwGen">${esc(trS('Wygeneruj hasło'))}</button><button type="button" class="accBtn pri" id="accPwGo">${esc(trS('Zapisz'))}</button></div></div></div>`;d.hidden=false;d.style.zIndex=300;
+    <div class="accRow accLogB pwB"><p class="accMsg" id="accPwM"></p><button type="button" class="accBtn icoBtn" id="accPwCp" hidden title="${esc(trS('Kopiuj hasło'))}" aria-label="${esc(trS('Kopiuj hasło'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12"/><path d="M5 15H3V3h12v2"/></svg></button><button type="button" class="accBtn" id="accPwGen">${esc(trS('Wygeneruj hasło'))}</button><button type="button" class="accBtn pri" id="accPwGo">${esc(trS('Zapisz'))}</button></div></div></div>`;d.hidden=false;d.style.zIndex=300;
   const m=d.querySelector('#accPwM'),A=d.querySelector('#accPw1'),B=d.querySelector('#accPw2'),U=d.querySelector('#accPwR'),cp=d.querySelector('#accPwCp');
   const list=()=>{U.innerHTML=pwRules(R).map(([k,t])=>`<li data-k="${k}"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ok" d="M4 10.5l4 4 8-9"/><path class="no" d="M6 10h8"/></svg>${esc(t(R))}</li>`).join('');U.hidden=!R.on;mark()};
   const mark=()=>pwRules(R).filter(([k,,f])=>{const ok=f(A.value,R),l=U.querySelector(`[data-k="${k}"]`);if(l)l.classList.toggle('on',ok);return !ok}).length;
   const show=v=>{A.type=B.type=v?'text':'password';cp.hidden=!v};
-  const go=async()=>{const a=A.value;if(!a||mark()){m.textContent=trS(a?'Hasło nie spełnia wymagań.':'Wpisz nowe hasło.');A.focus();return}if(a!==B.value){m.textContent=trS('Hasła nie są takie same.');B.focus();return}
-    const G=d.querySelector('#accPwGo');if(G.disabled)return;G.disabled=true;
+  const go=async()=>{const a=A.value;if(!a||mark()){msgErr(m,trS(a?'Hasło nie spełnia wymagań.':'Wpisz nowe hasło.'),A);A.focus();return}if(a!==B.value){msgErr(m,trS('Hasła nie są takie same.'),B);B.focus();return}
+    const G=d.querySelector('#accPwGo');if(G.disabled)return;msgErr(m,'');btnSt(G,'run',trS('Trwa zapisywanie…'));
     try{await accApi('konto/haslo',{method:'POST',body:{new:a}});ACC.user.pwTmp=false;d.hidden=true;d.innerHTML=''}
-    catch(e){G.disabled=false;if(e.ec==='weak'&&e.j&&e.j.pw){R=pwPol(e.j.pw);list()}m.textContent=trS(e.ec==='weak'||e.ec==='format'?'Hasło nie spełnia wymagań.':'Nie udało się zapisać.')}};
-  d.querySelectorAll('input').forEach(i=>{i.oninput=()=>{m.textContent='';if(A.type==='text')show(false);mark()};i.onkeydown=e=>{if(e.key==='Enter')go()}});
-  d.querySelector('#accPwGen').onclick=()=>{A.value=B.value=pwGen(R);m.textContent='';show(true);mark()};
-  cp.onclick=async()=>{try{await navigator.clipboard.writeText(A.value);m.textContent=trS('Skopiowano')}catch(e){A.focus();A.select()}};
+    catch(e){btnSt(G);if(e.ec==='weak'&&e.j&&e.j.pw){R=pwPol(e.j.pw);list()}const w=e.ec==='weak'||e.ec==='format';msgErr(m,trS(w?'Hasło nie spełnia wymagań.':'Nie udało się zapisać.'),w?A:null)}};
+  d.querySelectorAll('input').forEach(i=>{i.oninput=()=>{msgErr(m,'');if(A.type==='text')show(false);mark()};i.onkeydown=e=>{if(e.key==='Enter')go()}});
+  d.querySelector('#accPwGen').onclick=()=>{A.value=B.value=pwGen(R);msgErr(m,'');show(true);mark()};
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(A.value);btnSt(cp,'ok',trS('Skopiowano'))}catch(e){A.focus();A.select()}};
   d.querySelector('#accPwGo').onclick=go;list();setTimeout(()=>A.focus(),30)}
 // the menu under the account's sign
 function accMenu(open){const m=document.getElementById('accMenu'),b=document.getElementById('accTop');if(!m)return;
@@ -10282,7 +10317,7 @@ function cannAdmRender(A,put){const c=(ACC.user&&ACC.user.mk)||{};
   const cities=Object.keys(CITIES).filter(k=>document.querySelector('#cityMenu [data-city="'+k+'"]')).sort((a,b)=>CITIES[a][0].localeCompare(CITIES[b][0],'pl'));
   const loc=x=>{if(!x)return '';const d=new Date(x);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())};
   const LG=LANGS.map(x=>x[0]);const cn=k=>CITIES[k]?CITIES[k][0]:k;
-  A.innerHTML=`<div class="admHRow"><h3>${esc(CANN_L())}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div>
+  A.innerHTML=`<div class="admHRow"><h3>${esc(CANN_L())}</h3></div>
    <div class="admMsgs">${L.map((a,i)=>{const op=MKA.co.has(a.id),past=a.to&&Date.parse(a.to)<=Date.now();return `<div class="admMsgI${op?' open':''}${past?' annPast':''}" data-ai="${i}"><div class="admMsgN" data-ax="${i}" role="button" tabindex="0" aria-expanded="${op}"><b>${esc(cn(a.c))}</b><span class="admMsgP">${esc(a.title||'')}</span>${admIcB(`data-atr="${i}"`,'tr','Przetłumacz')}${admIcB(`data-adel="${i}"`,'trash','Usuń')}</div>
      <div class="admMsgB">
       <label><span>${esc(trS('Miasto'))}</span><select data-af="c" aria-label="${esc(trS('Miasto'))}">${optsH(cities.map(k=>[k,cn(k)]),a.c)}</select></label>
@@ -10292,28 +10327,28 @@ function cannAdmRender(A,put){const c=(ACC.user&&ACC.user.mk)||{};
       ${LG.map(l=>{const t=l===(a.lang||'pl')?a:((a.tr||{})[l]||{});return `<label><span>${esc(langNm(l))}</span><div class="annTwo"><textarea class="tdIn" rows="1" maxlength="200" data-al="${l}" data-ak="title" placeholder="${esc(trS('Tytuł'))}">${esc(t.title||'')}</textarea><div class="annRtW"><div class="annFmtB" role="toolbar" aria-label="${esc(trS('Formatowanie'))}">${ANN_FMT.map(([c,k])=>`<button type="button" class="annFb annFb-${c}" data-fmt="${c}" aria-pressed="false" title="${esc(trS(k))}" aria-label="${esc(trS(k))}">${annFmtL(c)}</button>`).join('')}</div><div class="tdIn annRt" contenteditable="true" role="textbox" aria-multiline="true" data-al="${l}" data-ak="text" data-ph="${esc(trS('Treść'))}" aria-label="${esc(trS('Treść'))}">${annRtHtml(t.text||'')}</div></div></div></label>`}).join('')}
      </div></div>`}).join('')}</div>
    <div class="accRow admMFoot">${admLbB('id="annAdd"','plus','Dodaj komunikat')}</div>`;
-  const st=()=>document.getElementById('admSt');
-  const save=async()=>{const S=st();if(S)S.textContent=trS('Zapisywanie…');const ok=await put({ann:L.filter(a=>(a.title||'').trim()).map(({id,c,title,text,from,to,lang,tr,box})=>({id,c,title,text,from,to,lang,tr,box:!!box}))});
-    if(ok){const T=st();if(T)T.textContent=trS('Zapisano.');self.ANN_LIST=CFG.ann=((ACC.user.mk||{}).ann)||L;annRefresh()}return ok};
-  const autoSave=now=>{clearTimeout(MKA.annT);MKA.annT=setTimeout(save,now?0:900)};
+  const save=async()=>{const el=MKA.annE;MKA.annE=null;const ok=await put({ann:L.filter(a=>(a.title||'').trim()).map(({id,c,title,text,from,to,lang,tr,box})=>({id,c,title,text,from,to,lang,tr,box:!!box}))},el&&el.isConnected?el:null);
+    if(!ok&&!(el&&el.isConnected))errAt(document.getElementById('annAdd'),put.e);
+    if(ok){self.ANN_LIST=CFG.ann=((ACC.user.mk||{}).ann)||L;annRefresh()}return ok};
+  const autoSave=(now,el)=>{if(el)MKA.annE=el;clearTimeout(MKA.annT);MKA.annT=setTimeout(save,now?0:900)};
   const grow=t=>{if(t.isContentEditable)return;t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};A.querySelectorAll('.admMsgI.open textarea').forEach(grow);
   const val=t=>t.isContentEditable?annRtVal(t):t.value;
   // (tłumaczenie przeglądarką: z tekstu źródłowego na pozostałe języki; puste pola – albo wszystkie, gdy zmieniono źródło)
-  const trOne=async(i,all)=>{const a=L[i],src=a.lang||'pl';if(!('Translator' in self)){const S=st();if(S)S.textContent=trS('Ta przeglądarka nie tłumaczy – wpisz tłumaczenia ręcznie.');return}
-    const S=st();if(S)S.textContent=trS('Tłumaczenie…');a.tr=a.tr||{};let n=0;
+  const trOne=async(i,all,man)=>{const a=L[i],src=a.lang||'pl',tb=()=>A.querySelector(`[data-atr="${i}"]`);if(!('Translator' in self)){if(man)errAt(tb(),trS('Ta przeglądarka nie tłumaczy – wpisz tłumaczenia ręcznie.'));return}
+    errAt(tb(),'');btnSt(tb(),'run',trS('Trwa tłumaczenie…'));a.tr=a.tr||{};let n=0;
     for(const l of LG){if(l===src)continue;const o=a.tr[l]=a.tr[l]||{};if(!all&&o.title&&(o.text||!a.text))continue;const tt=await annTranslate(a.title,src,l),tx=a.text?await annTranslate(a.text,src,l):'';if(tt==null)continue;o.title=tt;o.text=tx||'';n++;
       const it=A.querySelector(`.admMsgI[data-ai="${i}"]`);if(it){const f1=it.querySelector(`[data-al="${l}"][data-ak="title"]`),f2=it.querySelector(`[data-al="${l}"][data-ak="text"]`);if(f1){f1.value=o.title;grow(f1)}if(f2){f2.innerHTML=annRtHtml(o.text)}}}
-    const T=st();if(T)T.textContent=n?trS('Przetłumaczono.'):'';if(n)autoSave(true)};
+    btnSt(tb(),n?'ok':'',trS('Przetłumaczono'));if(n)autoSave(true)};
   A.querySelectorAll('[data-ax]').forEach(h=>{const tg=e=>{if(e.target.closest('[data-adel],[data-atr]'))return;const a=L[+h.dataset.ax],it=h.parentElement;if(MKA.co.has(a.id))MKA.co.delete(a.id);else MKA.co.add(a.id);it.classList.toggle('open');h.setAttribute('aria-expanded',it.classList.contains('open'));it.querySelectorAll('textarea').forEach(grow)};
     h.onclick=tg;h.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===h){e.preventDefault();tg(e)}}});
   A.querySelectorAll('.admMsgI').forEach(it=>{const i=+it.dataset.ai,a=L[i];
-    it.querySelectorAll('[data-af]').forEach(f=>f.onchange=()=>{const k=f.dataset.af;if(k==='c'){a.c=f.value;it.querySelector('.admMsgN>b').textContent=cn(a.c)}else if(k==='box')a.box=f.value==='1';else a[k]=f.value?new Date(f.value).toISOString():null;autoSave(true)});
-    it.querySelectorAll('[data-al]').forEach(t=>{t.oninput=()=>{const l=t.dataset.al,k=t.dataset.ak,v=val(t);if(t.isContentEditable&&v.length>4000)return;if(l===(a.lang||'pl')){a[k]=v;if(k==='title')it.querySelector('.admMsgP').textContent=v;a._chg=true}else{a.tr=a.tr||{};(a.tr[l]=a.tr[l]||{})[k]=v}grow(t);autoSave()};
+    it.querySelectorAll('[data-af]').forEach(f=>f.onchange=()=>{const k=f.dataset.af;if(k==='c'){a.c=f.value;it.querySelector('.admMsgN>b').textContent=cn(a.c)}else if(k==='box')a.box=f.value==='1';else a[k]=f.value?new Date(f.value).toISOString():null;autoSave(true,f)});
+    it.querySelectorAll('[data-al]').forEach(t=>{t.oninput=()=>{const l=t.dataset.al,k=t.dataset.ak,v=val(t);if(t.isContentEditable&&v.length>4000)return;if(l===(a.lang||'pl')){a[k]=v;if(k==='title')it.querySelector('.admMsgP').textContent=v;a._chg=true}else{a.tr=a.tr||{};(a.tr[l]=a.tr[l]||{})[k]=v}grow(t);autoSave(false,t)};
       if(t.isContentEditable){t.onclick=e=>e.preventDefault();   /* (w etykiecie: klik nie przenosi do pola tytułu) */
         t.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||self.clipboardData).getData('text/plain'))};   /* (wklejanie bez obcego formatowania) */
         t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.execCommand('insertLineBreak')}}}
       t.onblur=()=>{if(a._chg&&t.dataset.al===(a.lang||'pl')){a._chg=false;trOne(i,true)}}})});   // (po zmianie tekstu źródłowego – tłumaczenia od nowa)
-  A.querySelectorAll('[data-atr]').forEach(b=>b.onclick=e=>{e.stopPropagation();trOne(+b.dataset.atr,true)});
+  A.querySelectorAll('[data-atr]').forEach(b=>b.onclick=e=>{e.stopPropagation();trOne(+b.dataset.atr,true,true)});
   A.querySelectorAll('[data-fmt]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.preventDefault();const ed=b.closest('.annRtW').querySelector('.annRt');if(document.activeElement!==ed)ed.focus();
     try{document.execCommand('styleWithCSS',false,false)}catch(x){}document.execCommand(b.dataset.fmt);annFmtSync();ed.dispatchEvent(new Event('input'))}});
   const annFmtSync=()=>{const ed=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.annRt');A.querySelectorAll('.annRtW').forEach(w=>{const on=w.contains(ed);w.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',on&&document.queryCommandState(b.dataset.fmt)?'true':'false'))})};
@@ -10323,7 +10358,9 @@ function cannAdmRender(A,put){const c=(ACC.user&&ACC.user.mk)||{};
     const t=A.querySelector(`.admMsgI[data-ai="${L.length-1}"] [data-al="pl"][data-ak="title"]`);if(t)t.focus()}}
 function admMkRender(){const A=document.getElementById('admMk');if(!A)return;if(admMkRender.v!==MKA.view){admMkRender.v=MKA.view;const T=document.getElementById('toolsDr');if(T)T.scrollTop=0}   /* (nowa podstrona od góry, nie w miejscu przewinięcia kafelków) */
   const c=(ACC.user&&ACC.user.mk)||{},P=mkPerm(),v=MKA.view;
-  const put=async(n,st)=>{try{const r=await accApi('admin/ustawienia',{method:'PUT',body:n});ACC.user.mk=r;if(Object.keys(n).some(k=>!(k in (r||{})))){const s=document.getElementById(st||'admSt');if(s)s.textContent=trS('Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js.');return false}return true}catch(e){const s=document.getElementById(st||'admSt');if(s)s.textContent=trS('Nie udało się zapisać.');return false}};
+  /* (zapis ustawienia: ✓ przy elemencie el, a błąd pod jego wierszem; quiet – bez ✓, gdy widok i tak rysuje się od nowa) */
+  const put=async(n,el,quiet)=>{put.e='';errAt(el,'');try{const r=await accApi('admin/ustawienia',{method:'PUT',body:n});ACC.user.mk=r;if(Object.keys(n).some(k=>!(k in (r||{}))))put.e=trS('Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js.')}catch(e){console.error(e);put.e=trS('Nie udało się zapisać.')}
+    if(put.e)errAt(el,put.e);else if(!quiet)okTick(el);return !put.e};
   // (bez przycisku powrotu – powrót do kafelków przyciskiem wstecz przeglądarki, systemu albo myszy)
   const back='';
   const row=(k,lab,opts,cur)=>`<label class="admRow"><span>${esc(trS(lab))}</span><select data-mkk="${k}" aria-label="${esc(trS(lab))}">${optsH(opts,cur)}</select></label>`;
@@ -10342,40 +10379,38 @@ function admMkRender(){const A=document.getElementById('admMk');if(!A)return;if(
   else if(v==='prop'){propAdmRender(A,back,put);return}
   else if(v==='cann'){cannAdmRender(A,put);return}
   else if(v==='ann'){const O=mkAnnOpts();
-    A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Zapowiedzi'))}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div><div class="admRows">`+
+    A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Zapowiedzi'))}</h3></div><div class="admRows">`+
       row('voice',MK_ANN_L.voice,O.voice,c.voice||'f')+row('lang',MK_ANN_L.lang,O.lang,c.lang||'auto')+row('gong',MK_ANN_L.gong,O.gong,c.gong||'poz')+row('en',MK_ANN_L.en,O.en,c.en?'1':'0')+row('l2','Drugi język',MK_L.map(l=>[l,langNm(l)]),c.l2||'en')+`</div>`;
-    A.querySelectorAll('[data-mkk]').forEach(s=>s.onchange=async()=>{const k=s.dataset.mkk;const ok=await put(k==='en'?{en:s.value==='1'}:{[k]:s.value});if(ok)document.getElementById('admSt').textContent=trS('Zapisano.')})}
+    A.querySelectorAll('[data-mkk]').forEach(s=>s.onchange=async()=>{const k=s.dataset.mkk;await put(k==='en'?{en:s.value==='1'}:{[k]:s.value},s)})}
   else if(v==='perm'){const R=[['voice','Kierowca może włączać i wyłączać zapowiedzi'],['ann','Kierowca może sam zmieniać ustawienia zapowiedzi'],['spec','Kierowca może odtwarzać komunikaty specjalne'],['mic','Kierowca może używać mikrofonu'],['free','Kierowca może wybierać kursy bez brygady'],['city','Kierowca może zmieniać miasto']];
     // (switches, as in "Dostępne komponenty": on – the drivers may)
-    A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Uprawnienia'))}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div><div class="compTbl permTbl" role="table"><div class="compRow compHd" role="row"><span role="columnheader"></span><span role="columnheader">${esc(trS('Kierowca'))}</span></div>`+
+    A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Uprawnienia'))}</h3></div><div class="compTbl permTbl" role="table"><div class="compRow compHd" role="row"><span role="columnheader"></span><span role="columnheader">${esc(trS('Kierowca'))}</span></div>`+
       R.map(([k,l])=>`<div class="compRow" role="row"><span role="rowheader">${esc(trS(l))}</span><label class="compSw"><input type="checkbox" role="switch" data-pk="${k}"${P[k]?' checked':''} aria-label="${esc(trS(l))}"><span class="track" aria-hidden="true"></span></label></div>`).join('')+`</div>`+
       `<div class="admRows" id="permCityW"${P.city?' hidden':''}><div class="admRow"><span>${esc(trS('Miasto kierowców'))}</span><button type="button" class="btPick" id="permCity" aria-haspopup="dialog">${esc(P.cityId&&CITIES[P.cityId]?CITIES[P.cityId][0]:CITIES[city][0])}</button></div></div>`;
-    A.querySelectorAll('[data-pk]').forEach(x=>x.onchange=async()=>{const st=document.getElementById('admSt');st.textContent=trS('Zapisywanie…');const o={[x.dataset.pk]:x.checked};if(x.dataset.pk==='city'&&!x.checked&&!P.cityId)o.cityId=city;const ok=await put({perm:o});if(ok){st.textContent=trS('Zapisano.');if(x.dataset.pk==='city'){document.getElementById('permCityW').hidden=x.checked;if(o.cityId)P.cityId=o.cityId}}else x.checked=!x.checked});
+    A.querySelectorAll('[data-pk]').forEach(x=>x.onchange=async()=>{const o={[x.dataset.pk]:x.checked};if(x.dataset.pk==='city'&&!x.checked&&!P.cityId)o.cityId=city;const ok=await put({perm:o},x);if(ok){if(x.dataset.pk==='city'){document.getElementById('permCityW').hidden=x.checked;if(o.cityId)P.cityId=o.cityId}}else x.checked=!x.checked});
     // (wybór miasta przypisanego kierowcom – lista miast jak w oknie wyboru)
     {const b=document.getElementById('permCity');if(b)b.onclick=()=>{const L=Object.keys(CITIES).filter(k=>!/^nm/.test(k)&&document.querySelector('#cityMenu [data-city="'+k+'"]'));const m=document.createElement('div');m.className='alertDlg';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
       m.innerHTML=`<div class="alertBox depBox"><div class="depHead"><h2>${esc(trS('Miasto kierowców'))}</h2><button type="button" class="depX" aria-label="${esc(trS('Zamknij'))}">×</button></div><div class="depBody permCityL">${L.map(k=>`<button type="button" class="accBtn" data-c="${k}">${esc(CITIES[k][0])}</button>`).join('')}</div></div>`;
       document.body.appendChild(m);const cl=()=>m.remove();m.querySelector('.depX').onclick=cl;m.onclick=e=>{if(e.target===m)cl()};
-      m.querySelectorAll('[data-c]').forEach(x=>x.onclick=async()=>{const st=document.getElementById('admSt');st.textContent=trS('Zapisywanie…');if(await put({perm:{cityId:x.dataset.c}})){P.cityId=x.dataset.c;b.textContent=CITIES[x.dataset.c][0];st.textContent=trS('Zapisano.')}cl()})}}}
+      m.querySelectorAll('[data-c]').forEach(x=>x.onclick=async()=>{cl();const t0=b.textContent;b.textContent=CITIES[x.dataset.c][0];if(await put({perm:{cityId:x.dataset.c}},b))P.cityId=x.dataset.c;else b.textContent=t0})}}}
   else if(v==='spec'){   // (teksty we wszystkich pięciu językach; drugi język wybiera się w Zapowiedziach)
     if(!MKA.msgs)MKA.msgs=(Array.isArray(c.msgs)&&c.msgs.length?c.msgs:MK_MSG).map(m=>[...m]);const D=MKA.msgs;
-    A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Komunikaty specjalne'))}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div>
+    A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Komunikaty specjalne'))}</h3></div>
       <div class="admMsgs">${D.map((m,i)=>{const op=MKA.mo&&MKA.mo.has(i);return `<div class="admMsgI${op?' open':''}"><div class="admMsgN" data-mx="${i}" role="button" tabindex="0" aria-expanded="${!!op}"><b>${i+1}</b><span class="admMsgP">${esc(m[0]||'')}</span>${admIcB(`data-mdel="${i}"`,'trash','Usuń')}</div><div class="admMsgB">${MK_L.map((_,j)=>j).map(j=>`<label><span>${esc(langNm(MK_L[j]))}</span><textarea class="tdIn" rows="1" maxlength="300" data-mi="${i}" data-ml="${j}">${esc(m[j]||'')}</textarea></label>`).join('')}</div></div>`}).join('')}</div>
       <div class="accRow admMFoot">${admLbB('id="admMAdd"','plus','Dodaj komunikat')}${admLbB('id="admMDef"','reset','Przywróć domyślne')}</div>`;
     // (zapis automatyczny: chwilę po ostatniej zmianie, bez przerysowania – kursor zostaje w polu)
-    const st=()=>document.getElementById('admSt'),autoSave=(now)=>{clearTimeout(MKA.msgT);MKA.msgT=setTimeout(async()=>{const S=st();if(S)S.textContent=trS('Zapisywanie…');
-      if(await put({msgs:D.filter(m=>m.some(x=>x.trim()))},'admSt')){const T=st();if(T)T.textContent=trS('Zapisano.')}},now?0:900)};
+    const autoSave=(now,el)=>{clearTimeout(MKA.msgT);MKA.msgT=setTimeout(()=>put({msgs:D.filter(m=>m.some(x=>x.trim()))},el&&el.isConnected?el:null).then(ok=>{if(!ok&&!(el&&el.isConnected))errAt(document.getElementById('admMAdd'),put.e)}),now?0:900)};
     // (komunikat zwinięty do treści po polsku – kliknięcie rozwija pola wszystkich języków; pola rosną z tekstem)
     MKA.mo=MKA.mo||new Set();const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
     A.querySelectorAll('.admMsgI.open textarea').forEach(grow);
     A.querySelectorAll('[data-mx]').forEach(h=>{const tg=e=>{if(e.target.closest('[data-mdel]'))return;const i=+h.dataset.mx,it=h.parentElement;if(MKA.mo.has(i))MKA.mo.delete(i);else MKA.mo.add(i);it.classList.toggle('open');h.setAttribute('aria-expanded',it.classList.contains('open'));it.querySelectorAll('textarea').forEach(grow)};
       h.onclick=tg;h.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===h){e.preventDefault();tg(e)}}});
-    A.querySelectorAll('[data-mi]').forEach(t=>t.oninput=()=>{D[+t.dataset.mi][+t.dataset.ml]=t.value;grow(t);autoSave();if(t.dataset.ml==='0'){const pv=t.closest('.admMsgI').querySelector('.admMsgP');if(pv)pv.textContent=t.value}});
+    A.querySelectorAll('[data-mi]').forEach(t=>t.oninput=()=>{D[+t.dataset.mi][+t.dataset.ml]=t.value;grow(t);autoSave(false,t);if(t.dataset.ml==='0'){const pv=t.closest('.admMsgI').querySelector('.admMsgP');if(pv)pv.textContent=t.value}});
     A.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.mdel;D.splice(i,1);MKA.mo=new Set([...MKA.mo].filter(x=>x!==i).map(x=>x>i?x-1:x));admMkRender();autoSave(true)});
     document.getElementById('admMAdd').onclick=()=>{if(D.length>=30)return;D.push(['','','','','']);MKA.mo.add(D.length-1);admMkRender();const t=A.querySelectorAll(`.admMsgI textarea[data-ml="0"]`);t[t.length-1]&&t[t.length-1].focus()};
-    document.getElementById('admMDef').onclick=async()=>{clearTimeout(MKA.msgT);if(await put({msgs:null})){MKA.msgs=null;admMkRender();document.getElementById('admSt').textContent=trS('Zapisano.')}}}
+    document.getElementById('admMDef').onclick=async e=>{const b=e.currentTarget;clearTimeout(MKA.msgT);btnSt(b,'run',trS('Trwa zapisywanie…'));if(await put({msgs:null},b,true)){MKA.msgs=null;admMkRender();btnSt(document.getElementById('admMDef'),'ok',trS('Przywrócono domyślne'))}else btnSt(b)}}
   A.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{if(b.dataset.mka==='acc'){navLink();openTool('adm');return}if(b.dataset.mka==='msg'){navLink();openTool('msgadm');return}   /* (Wiadomości – dawna sekcja paska – jako funkcja Zarządzania) */MKA.view=b.dataset.mka||null;try{sessionStorage.setItem('ztm.mka',MKA.view||'')}catch(e){}MKA.msgs=null;MKA.awE=null;if(MKA.view)mkaPush(MKA.view);admMkRender();})}
 // (status zapisu: „Zapisano.” w pastelowozielonej ramce przy nagłówku, inne komunikaty zwykłym tekstem)
-new MutationObserver(()=>document.querySelectorAll('.admOk').forEach(x=>{const ok=x.textContent.trim()===trS('Zapisano.');if(x.classList.contains('ok')!==ok)x.classList.toggle('ok',ok)})).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 // (podstrona Zarządzania jako wpis w historii przeglądarki: przycisk wstecz – przeglądarki, systemu albo myszy – wraca do kafelków)
 function mkaPush(v){try{history.pushState(Object.assign({},history.state||{},{ov:'mkadm',mka:v,md:navMd()}),'')}catch(e){}}
 window.addEventListener('popstate',e=>{const A=document.getElementById('admMk');if(!A||!A.isConnected||TD.view!=='mkadm')return;const v=(e.state&&e.state.mka)||null;
@@ -10384,22 +10419,22 @@ window.addEventListener('popstate',e=>{const A=document.getElementById('admMk');
 // kierowcy wybrać w mKomputerze „Zmianę trasy ze zmianą zapowiedzi”. Zapis: mk.awr = [{id, c, r, d, ps, on}]
 const awrList=()=>((ACC.user&&ACC.user.mk&&ACC.user.mk.awr)||[]).filter(x=>x&&Array.isArray(x.ps));
 function awrAdmRender(A,put){const all=awrList(),L=all.filter(x=>x.c===city),R=IDX.routes.filter(r=>inCity(r)&&r.t!=='rail').sort((a,b)=>lineAsc(a.n,b.n));
-  const save=async(list,st)=>{const ok=await put({awr:list},st);return ok};
+  const save=(list,el,quiet)=>put({awr:list},el,quiet);
   const E=MKA.awE;
-  if(!E){A.innerHTML=`<div class="admHRow"><h3>${esc(trS('Zmiany tras'))}</h3>${admIcB('id="awNew"','plus','Nowa zmiana')}<span class="accMsg admOk" id="admSt" role="status"></span></div>
+  if(!E){A.innerHTML=`<div class="admHRow"><h3>${esc(trS('Zmiany tras'))}</h3>${admIcB('id="awNew"','plus','Nowa zmiana')}</div>
       <div class="awList">${L.map(x=>{const r=IDX.routes.find(q=>q.id===x.r);return `<div class="awI" data-aw="${esc(x.id)}"><span class="awLn">${r?chip(r,'small inl',true).outerHTML:esc(x.r)}</span><span class="awHd">${esc(x.h||'')}</span>
         <label class="compSw"><input type="checkbox" role="switch" data-awon="${esc(x.id)}"${x.on!==false?' checked':''} aria-label="${esc(trS('Zmiana trasy'))}"><span class="track" aria-hidden="true"></span></label>${admIcB(`data-awed="${esc(x.id)}"`,'edit','Edytuj')}${admIcB(`data-awdel="${esc(x.id)}"`,'trash','Usuń')}</div>`}).join('')}</div>${L.length?'':`<p class="hint">${esc(trS('Brak zmian tras.'))}</p>`}`;
     const open=x=>{MKA.awE=x?JSON.parse(JSON.stringify(x)):{r:(R[0]||{}).id,d:0,on:true};try{history.pushState(Object.assign({},history.state||{},{awe:1}),'')}catch(e){}admMkRender()};
     A.querySelector('#awNew').onclick=()=>open(null);
     A.querySelectorAll('[data-awed]').forEach(b=>b.onclick=()=>open(all.find(x=>x.id===b.dataset.awed)));
-    A.querySelectorAll('[data-awdel]').forEach(b=>b.onclick=async()=>{if(await save(all.filter(x=>x.id!==b.dataset.awdel)))admMkRender()});
-    A.querySelectorAll('[data-awon]').forEach(c=>c.onchange=async()=>{const st=document.getElementById('admSt');if(!await save(all.map(x=>x.id===c.dataset.awon?Object.assign({},x,{on:c.checked}):x)))c.checked=!c.checked;else if(st)st.textContent=trS('Zapisano.')});
+    A.querySelectorAll('[data-awdel]').forEach(b=>b.onclick=async()=>{if(await save(all.filter(x=>x.id!==b.dataset.awdel),b,true))admMkRender()});
+    A.querySelectorAll('[data-awon]').forEach(c=>c.onchange=async()=>{if(!await save(all.map(x=>x.id===c.dataset.awon?Object.assign({},x,{on:c.checked}):x),c))c.checked=!c.checked});
     return}
   // edycja: linia, kierunek, lista przystanków kierunku z przełącznikami i wstawionymi przystankami
   A.innerHTML=`<h3>${esc(trS('Zmiany tras'))}</h3><div class="admRows"><div class="admRow"><span>${esc(trS('Linia'))}</span><button type="button" class="btPick" id="awL" aria-haspopup="dialog"></button></div>
     <label class="admRow"><span>${esc(trS('Kierunek'))}</span><select id="awD"></select></label>
     <label class="admRow awTxR"><span>${esc(trS('Trasa objazdu'))}</span><span class="awTx"><span class="awGh" aria-hidden="true"></span><input id="awTxt" autocomplete="off" spellcheck="false"></span></label></div><ol class="awStops"></ol>
-    <div class="accRow awFoot">${admIcB('id="awSave"','save','Zapisz','pri')}${admIcB('id="awCancel"','no','Anuluj')}<span class="accMsg" id="admSt"></span></div>`;
+    <div class="accRow awFoot">${admIcB('id="awSave"','save','Zapisz','pri')}${admIcB('id="awCancel"','no','Anuluj')}</div>`;
   const sL=A.querySelector('#awL'),sD=A.querySelector('#awD'),OL=A.querySelector('.awStops');let D=null;
   const nm=id=>{const x=IDX.stops[id];return x?x[0]+(x[1]?' '+x[1]:''):String(id)};
   const items=()=>{if(E.items)return E.items;const orig=D.dirs[E.d].stops.map(x=>x[0]);if(!E.ps)return E.items=orig.map(id=>({id,on:true}));
@@ -10441,7 +10476,7 @@ function awrAdmRender(A,put){const all=awrList(),L=all.filter(x=>x.c===city),R=I
   A.querySelector('#awCancel').onclick=leave;
   A.querySelector('#awSave').onclick=async()=>{if(!D)return;const ps=items().filter(x=>x.on).map(x=>x.id);if(ps.length<2)return;
     const X={id:E.id||('aw'+Date.now().toString(36)),c:city,r:E.r,d:E.d,h:D.dirs[E.d].head,ps,on:E.on!==false};
-    const list=awrList().filter(x=>x.id!==X.id).concat([X]);if(await save(list))leave()}}
+    const list=awrList().filter(x=>x.id!==X.id).concat([X]),b=A.querySelector('#awSave');btnSt(b,'run',trS('Trwa zapisywanie…'));if(await save(list,b,true))leave();else btnSt(b)}}
 // wybór przystanku do wstawienia: wyszukiwarka i lista przystanków w okolicy (nazwa i numer słupka)
 function awrPick(near,done){const c=IDX.stops[near]||[0,0,0,0],ids=[];for(const [i,x] of Object.entries(IDX.stops)){if(x&&x[0]&&String(i)!==String(near)&&Math.abs(x[2]-c[2])<.25&&Math.abs(x[3]-c[3])<.4)ids.push(typeof near==='number'?+i:i)}
   const B=admDlg(trS('Wstaw przystanek'),`<div class="mpTop"><input type="search" class="tdIn" id="awQ" aria-label="${esc(trS('Szukaj'))}" placeholder="${esc(trS('Szukaj'))}"></div><div class="awPL"></div>`,'awp');
@@ -10688,11 +10723,11 @@ function progDlg(title){const D=document.createElement('div');D.className='progD
 function batchPickDlg(R,done,key,single,H){key=key||'rids';H=H||BATCH;const sel=new Set(H[key]);let f='';
   const B=admDlg(trS('Wybierz linię'),`<div class="mpTop"><input type="search" class="tdIn" id="bpQ" placeholder="${esc(trS('Szukaj'))}" aria-label="${esc(trS('Szukaj'))}"><button type="button" class="accBtn" id="bpAll"></button></div>
     <div class="mpW"><table class="mpT"><thead><tr><th scope="col" aria-label="${esc(trS('Wybór'))}"></th><th scope="col">${esc(trS('Linia'))}</th><th scope="col">${esc(trS('Kierunki'))}</th></tr></thead><tbody></tbody></table></div>
-    <div class="accRow mpFoot"><span class="accMsg" id="bpN"></span><button type="button" class="accBtn" id="bpCancel">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="bpOk">${esc(trS('Gotowe'))}</button></div>`,'bp');
+    <div class="accRow mpFoot"><button type="button" class="accBtn" id="bpCancel">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="bpOk">${esc(trS('Gotowe'))}</button></div>`,'bp');
   B.closest('.depBox').classList.add('mpBox','mpLines');
-  const T=B.querySelector('tbody'),Q=B.querySelector('#bpQ'),All=B.querySelector('#bpAll'),N=B.querySelector('#bpN');
+  const T=B.querySelector('tbody'),Q=B.querySelector('#bpQ'),All=B.querySelector('#bpAll'),OK=B.querySelector('#bpOk');
   const vis=()=>{const q=f.trim().toLowerCase();return R.filter(r=>!q||String(r.n).toLowerCase().includes(q)||(r.ends||[]).some(e=>String(e).toLowerCase().includes(q)))};
-  const foot=()=>{const V=vis();selAllSet(All,V.length&&V.every(r=>sel.has(r.id)));All.disabled=!V.length;All.hidden=!!single;N.textContent=single?'':trS('Zaznaczone:')+' '+sel.size+' / '+R.length};
+  const foot=()=>{const V=vis();selAllSet(All,V.length&&V.every(r=>sel.has(r.id)));All.disabled=!V.length;All.hidden=!!single;if(!single)OK.textContent=cntT('Gotowe',sel.size,'Wybierz',['linię','linie','linii'])};
   const draw=()=>{const V=vis();T.innerHTML='';V.forEach(r=>{const tr=document.createElement('tr');tr.className=sel.has(r.id)?'on':'';
       tr.innerHTML=`<td class="mpC"><input type="checkbox"></td><td class="mpNr"></td><td></td>`;const cb=tr.querySelector('input');cb.checked=sel.has(r.id);cb.setAttribute('aria-label',r.n);
       tr.querySelector('.mpNr').appendChild(chip(r,'small inl',true));tr.children[2].textContent=(r.ends||[]).join(' – ');
@@ -10704,11 +10739,11 @@ function batchPickDlg(R,done,key,single,H){key=key||'rids';H=H||BATCH;const sel=
 function batchStopDlg(S,done){const sel=new Set(BATCH.poles||[]);let f='';
   const B=admDlg(trS('Przystanek'),`<div class="mpTop"><input type="search" class="tdIn" id="bsQ" placeholder="${esc(trS('Szukaj'))}" aria-label="${esc(trS('Szukaj'))}"><button type="button" class="accBtn" id="bsAll"></button></div>
     <div class="mpW"><table class="mpT"><thead><tr><th scope="col" aria-label="${esc(trS('Wybór'))}"></th><th scope="col">${esc(trS('Przystanek'))}</th><th scope="col">${esc(trS('Peron'))}</th><th scope="col">${esc(trS('Linie'))}</th></tr></thead><tbody></tbody></table></div>
-    <div class="accRow mpFoot"><span class="accMsg" id="bsN"></span><button type="button" class="accBtn" id="bsCancel">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="bsOk">${esc(trS('Gotowe'))}</button></div>`,'bs');
+    <div class="accRow mpFoot"><button type="button" class="accBtn" id="bsCancel">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="bsOk">${esc(trS('Gotowe'))}</button></div>`,'bs');
   B.closest('.depBox').classList.add('mpBox');
-  const T=B.querySelector('tbody'),Q=B.querySelector('#bsQ'),All=B.querySelector('#bsAll'),N=B.querySelector('#bsN');
+  const T=B.querySelector('tbody'),Q=B.querySelector('#bsQ'),All=B.querySelector('#bsAll'),OK=B.querySelector('#bsOk');
   const vis=()=>{const q=fold(f.trim());return S.filter(x=>!q||fold(x.name).includes(q))};
-  const foot=()=>{const V=vis();selAllSet(All,V.length&&V.every(x=>sel.has(x.key)));All.disabled=!V.length;N.textContent=trS('Zaznaczone:')+' '+sel.size+' / '+S.length};
+  const foot=()=>{const V=vis();selAllSet(All,V.length&&V.every(x=>sel.has(x.key)));All.disabled=!V.length;OK.textContent=cntT('Gotowe',sel.size,'Wybierz',['przystanek','przystanki','przystanków'])};
   const draw=()=>{const V=vis();T.innerHTML='';V.forEach(x=>{const tr=document.createElement('tr');tr.className=sel.has(x.key)?'on':'';
       tr.innerHTML=`<td class="mpC"><input type="checkbox"></td><td></td><td class="mpPf"></td><td class="mpNr"></td>`;const cb=tr.querySelector('input');cb.checked=sel.has(x.key);cb.setAttribute('aria-label',x.name+(x.pole?' '+x.pole:''));
       tr.children[1].textContent=x.name;tr.children[2].textContent=x.pole||'–';x.lines.forEach(r=>tr.children[3].appendChild(chip(r,'small inl',true)));
@@ -10729,7 +10764,7 @@ function batchAdmRender(A,back){if(!IDX){A.innerHTML=back;return}
     ${md==='kor'?`<div class="btEach"><label class="sw-depot" for="btStr"><input type="checkbox" id="btStr" role="switch"${store.get('ztm.korVer','c')!=='n'?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Pokazuj nazwy ulic'))}</span></label><label class="sw-depot" for="btVars"><input type="checkbox" id="btVars" role="switch"${store.get('ztm.korVars',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Odgałęzienia wariantów'))}</span></label><label class="sw-depot" for="btTown"><input type="checkbox" id="btTown" role="switch"${store.get('ztm.korTown',true)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Pasek z nazwami miast'))}</span></label></div>`:''}
     ${md!=='kor'?`<div class="btEach"><label class="sw-depot" for="btScale"><input type="checkbox" id="btScale" role="switch"${store.get('ztm.prScale',false)?' checked':''}><span class="track" aria-hidden="true"></span><span>${esc(trS('Skaluj wydruki'))}</span></label></div>`:''}
     <div class="admRows">${md==='kor'?'':`<div class="admRow"><span>${esc(trS('Format'))}</span>${seg('fmt',[['a4','A4'],['a5','A5']],fm)}</div>`}<div class="admRow"><span>${esc(trS('Plik'))}</span>${seg('file',[['pdf','PDF'],['zip','ZIP']],ff)}</div></div>
-    <div class="btGo"><button type="button" class="accBtn pri btExp" id="btGo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC.zip}</svg>${esc(trS('Eksportuj'))}</button></div><span class="accMsg btSt" id="btSt" role="status"></span>`;
+    <p class="accMsg" id="btSt"></p><div class="btGo"><button type="button" class="accBtn pri btExp" id="btGo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC.zip}</svg>${esc(trS('Eksportuj'))}</button></div>`;
   const go=A.querySelector('#btGo'),dirs=A.querySelector('#btDirs'),st=A.querySelector('#btSt'),pick=A.querySelector('#btPick'),key=md==='stop'?'srids':'rids';
   {const e=A.querySelector('#btStr');if(e)e.onchange=()=>store.set('ztm.korVer',e.checked?'c':'n');const v=A.querySelector('#btVars');if(v)v.onchange=()=>store.set('ztm.korVars',v.checked);const t=A.querySelector('#btTown');if(t)t.onchange=()=>store.set('ztm.korTown',t.checked);const sc=A.querySelector('#btScale');if(sc)sc.onchange=()=>{store.set('ztm.prScale',sc.checked);const g=document.getElementById('prScaleSw');if(g)g.checked=sc.checked}}
   A.querySelectorAll('[data-sg]').forEach(g=>g.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const k=g.dataset.sg,v=b.dataset.sv;
@@ -10740,14 +10775,14 @@ function batchAdmRender(A,back){if(!IDX){A.innerHTML=back;return}
       if(file==='zip'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js').catch(()=>{});if(!window.JSZip)throw new Error('JSZip');
         const z=new JSZip();o.files.forEach(f=>z.file(f.path,f.blob));await fileSave(o.base+'.zip',await z.generateAsync({type:'blob'}))}
       else pdfPreview(o.all,o.base+'.pdf',o.pages)}
-    catch(e){console.error(e);if(BATCH.run===rn)st.textContent=trS(file==='zip'?'Nie udało się zapisać pliku.':'Nie udało się utworzyć pliku PDF.')}
+    catch(e){console.error(e);if(BATCH.run===rn)msgErr(st,trS(file==='zip'?'Nie udało się zapisać pliku.':'Nie udało się utworzyć pliku PDF.'))}
     finally{pg.close();if(BATCH.run===rn)go.disabled=false}};
   const sel=()=>BATCH[key].map(id=>R.find(r=>r.id===id)).filter(Boolean).sort((a,b)=>lineAsc(a.n,b.n));
   const fillPick=rs=>{pick.innerHTML='';if(rs.length)rs.forEach(r=>pick.appendChild(chip(r,'small inl',true)));else pick.textContent=trS('Wybierz linię');pick.setAttribute('aria-label',trS('Linie')+': '+(rs.map(r=>r.n).join(', ')||'–'))};
   if(md==='stop'){const sb=A.querySelector('#btStop');let S=[];
     // (perony wybranych linii: każdy słupek, z którego odjeżdża któraś z nich – z liniami, kierunkami i miejscem na trasie)
     const fillStop=()=>{const P=S.filter(x=>(BATCH.poles||[]).includes(x.key));sb.textContent=P.length?P.map(x=>x.name+(x.pole?' '+x.pole:'')).join(', '):trS('Przystanek');sb.classList.toggle('btEmpty',!P.length);go.disabled=!P.length};
-    const show=async()=>{const rs=sel();fillPick(rs);st.textContent='';sb.disabled=true;go.disabled=true;S=[];if(!rs.length){BATCH.poles=[];fillStop();return}const tok=BATCH[key].join(',');
+    const show=async()=>{const rs=sel();fillPick(rs);msgErr(st,'');sb.disabled=true;go.disabled=true;S=[];if(!rs.length){BATCH.poles=[];fillStop();return}const tok=BATCH[key].join(',');
       const Ls=await Promise.all(rs.map(r=>loadRoute(r.id)));if(BATCH[key].join(',')!==tok)return;const M=new Map();
       rs.forEach((r,i)=>Ls[i].dirs.forEach((d,di)=>batchStops(Ls[i],di).forEach(si=>{const id=d.stops[si][0],x=IDX.stops[id];if(!x)return;const k=String(id);
         const e=M.get(k)||{key:k,name:x[0],pole:String(x[1]||'').trim(),lines:[],use:[]};if(!e.lines.includes(r))e.lines.push(r);e.use.push([r,di,si]);M.set(k,e)})));
@@ -10756,7 +10791,7 @@ function batchAdmRender(A,back){if(!IDX){A.innerHTML=back;return}
     go.onclick=()=>{const P=S.filter(x=>(BATCH.poles||[]).includes(x.key));if(!P.length)return;const by=new Map();
       P.forEach(x=>x.use.forEach(([r,di,si])=>{const k=r.id+'|'+di;const e=by.get(k)||[r,[di],[]];if(!e[2].includes(si))e[2].push(si);by.set(k,e)}));
       run([...by.values()].sort((a,b)=>lineAsc(a[0].n,b[0].n)),store.get('ztm.expFile','pdf')==='zip'?'zip':'pdf')};return}
-  const showDirs=async()=>{const rs=sel();st.textContent='';dirs.innerHTML='';go.disabled=!rs.length;fillPick(rs);if(!rs.length)return;const tok=BATCH.rids.join(',');
+  const showDirs=async()=>{const rs=sel();msgErr(st,'');dirs.innerHTML='';go.disabled=!rs.length;fillPick(rs);if(!rs.length)return;const tok=BATCH.rids.join(',');
     const Ls=await Promise.all(rs.map(r=>loadRoute(r.id)));if(BATCH.rids.join(',')!==tok)return;
     // (kierunki każdej linii osobno, domyślnie wszystkie)
     dirs.innerHTML=rs.map((r,i)=>`<div class="btLn"><span class="btLnH">${chip(r,'small inl',true).outerHTML}</span>`+Ls[i].dirs.map((d,di)=>{const on=!BATCH.dirs[r.id]||BATCH.dirs[r.id].includes(di);
@@ -10765,7 +10800,7 @@ function batchAdmRender(A,back){if(!IDX){A.innerHTML=back;return}
   pick.onclick=()=>batchPickDlg(R,showDirs,key);showDirs();
   go.onclick=()=>{const rs=sel();if(!rs.length)return;
     const J=rs.map(r=>[r,[...dirs.querySelectorAll(`[data-br="${CSS.escape(r.id)}"]:checked`)].map(x=>+x.dataset.bd)]).filter(([,D])=>D.length);
-    if(!J.length){st.textContent=trS('Wybierz co najmniej jeden kierunek.');return}
+    if(!J.length){msgErr(st,trS('Wybierz co najmniej jeden kierunek.'));return}
     run(J,store.get('ztm.expFile','pdf')==='zip'?'zip':'pdf')}}
 // the stops of a direction with a timetable of their own: every stop the line leaves from (not its last, nor a stop no run departs from)
 function batchStops(L,di){const d=L.dirs[di],W0=WEEK;let days=[];try{const P=wkSpan(L.dirs);(P?P.L:[]).forEach((m,i)=>{WEEK=i;days.push(...DK(L.dirs))})}finally{WEEK=W0}return d.stops.map((s,si)=>si).filter(si=>days.some(day=>departures(d,si,day).length))}
@@ -10823,10 +10858,10 @@ function compUDlg(U,accs,allK,put,done){const D=document.createElement('div');D.
     <div class="cuTools"><input type="search" class="cuQ" placeholder="${esc(trS('Szukaj konta (imię, nazwisko, numer)'))}" aria-label="${esc(trS('Szukaj konta'))}">
       <select class="cuF" aria-label="${esc(trS('Pokaż'))}"><option value="">${esc(trS('Wszystkie konta'))}</option><option value="has">${esc(trS('Z przydziałami'))}</option><option value="none">${esc(trS('Bez przydziałów'))}</option><option value="user">${esc(trS('Użytkownicy'))}</option><option value="driver">${esc(trS('Kierowcy'))}</option><optgroup label="${esc(trS('Mające przydział'))}">${allK.map(([k,n])=>`<option value="k:${k}">${esc(trS(n))}</option>`).join('')}</optgroup></select>
       <button type="button" class="accBtn icoBtn cuAllB"></button>${admIcB('id="cuGive" disabled','grant','Przydziel zaznaczonym','pri')}</div>
-    <div class="cuList" role="list"></div><div class="cuFoot"><span class="accMsg cuSt" role="status"></span></div>
+    <div class="cuList" role="list"></div>
     <div class="cuO" role="group"></div></div>`;
-  const box=D.querySelector('.depBox'),L=D.querySelector('.cuList'),q=D.querySelector('.cuQ'),f=D.querySelector('.cuF'),st=D.querySelector('.cuSt'),P=D.querySelector('.cuO'),allB=D.querySelector('.cuAllB'),give=D.querySelector('#cuGive'),sel=new Set();
-  const save=async()=>{st.textContent=trS('Zapisywanie…');if(await put({ucomp:U},null)){compApply();st.textContent=trS('Zapisano.')}else st.textContent=trS('Nie udało się zapisać.')};
+  const box=D.querySelector('.depBox'),L=D.querySelector('.cuList'),q=D.querySelector('.cuQ'),f=D.querySelector('.cuF'),P=D.querySelector('.cuO'),allB=D.querySelector('.cuAllB'),give=D.querySelector('#cuGive'),sel=new Set();
+  const save=async ids=>{const ok=await put({ucomp:U},null),R=ids.map(id=>L.querySelector('[data-id="'+CSS.escape(id)+'"] .cuG')).filter(Boolean);if(ok)compApply();R.forEach(x=>ok?okTick(x):errAt(x,put.e))};
   const vis=()=>{const t=fold(q.value.trim()),fv=f.value;return accs.filter(a=>{const g=U[a.id]||[];if(fv==='has'&&!g.length)return false;if(fv==='none'&&g.length)return false;if((fv==='user'||fv==='driver')&&a.role!==fv)return false;if(fv.startsWith('k:')&&!g.includes(fv.slice(2)))return false;
     return !t||fold(accN(a)+' '+(a.name||'')+' '+(a.emp||'')).includes(t)})};
   const draw=()=>{const V=vis();L.innerHTML=V.length?V.map(a=>{const g=(U[a.id]||[]).filter(k=>allK.some(x=>x[0]===k));
@@ -10843,9 +10878,9 @@ function compUDlg(U,accs,allK,put,done){const D=document.createElement('div');D.
     box.classList.add('cuOpt');const first=P.querySelector('[data-ok]');first&&first.focus();
     P.querySelector('[data-oc]').onclick=()=>box.classList.remove('cuOpt');
     P.querySelector('[data-oy]').onclick=()=>{P.querySelectorAll('[data-ok]').forEach(c=>{if(!c.dataset.t)return;const k=c.dataset.ok;A.forEach(a=>{const g=U[a.id]=U[a.id]||[],i=g.indexOf(k);if(c.checked&&i<0)g.push(k);else if(!c.checked&&i>=0)g.splice(i,1);if(!g.length)delete U[a.id]})});
-      box.classList.remove('cuOpt');draw();save()}};
+      box.classList.remove('cuOpt');draw();save(ids)}};
   L.addEventListener('click',e=>{const row=e.target.closest('.cuRow');if(!row)return;const id=row.dataset.id,b=e.target.closest('[data-rm]');
-    if(b){U[id]=(U[id]||[]).filter(x=>x!==b.dataset.rm);if(!U[id].length)delete U[id];draw();save();return}
+    if(b){U[id]=(U[id]||[]).filter(x=>x!==b.dataset.rm);if(!U[id].length)delete U[id];draw();save([id]);return}
     if(e.target.closest('.cuC'))return;optOpen([id])});
   L.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-sel]')){if(t.checked)sel.add(t.dataset.sel);else sel.delete(t.dataset.sel);draw()}});
   allB.onclick=()=>{const V=vis(),on=V.every(a=>sel.has(a.id));V.forEach(a=>on?sel.delete(a.id):sel.add(a.id));draw()};
@@ -10859,13 +10894,12 @@ function compAdmRender(A,back,put){const C=JSON.parse(JSON.stringify(compCfg()))
   if(!Array.isArray(ACC.admin)&&!compAdmRender.ld){compAdmRender.ld=1;accApi('admin/konta').then(x=>{ACC.admin=x;if(MKA.view==='comp')admMkRender()}).catch(()=>{})}
   const accs=Array.isArray(ACC.admin)?ACC.admin.filter(a=>a.role!=='admin'):[],accN=a=>(admFull(a)||a.name)+(a.emp?' ('+a.emp+')':''),allK=COMP.flatMap(([,L])=>L);
   const grants=Object.entries(U).flatMap(([id,L])=>(L||[]).map(k=>[id,k])).filter(([id,k])=>allK.some(x=>x[0]===k));
-  A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Dostępne komponenty'))}</h3><span class="accMsg admOk" id="admSt" role="status"></span></div>
+  A.innerHTML=back+`<div class="admHRow"><h3>${esc(trS('Dostępne komponenty'))}</h3></div>
     <div class="compTbl" role="table"><div class="compRow compHd" role="row"><span role="columnheader"></span>${COMP_R.map(([,n])=>`<span role="columnheader">${esc(trS(n))}</span>`).join('')}</div>
     ${COMP.map(([g,L])=>`<div class="compG" role="row"><b role="rowheader">${esc(trS(g))}</b></div>`+[...L].sort((a,b)=>trS(a[1]).localeCompare(trS(b[1]),LANG,{sensitivity:'base'})).map(([k,n])=>`<div class="compRow" role="row"><span role="rowheader">${esc(trS(n))}</span>${COMP_R.map(([r,rn])=>`<label class="compSw"><input type="checkbox" role="switch" data-ck="${k}" data-cr="${r}"${on(r,k)?' checked':''} aria-label="${esc(trS(n)+' – '+trS(rn))}"><span class="track" aria-hidden="true"></span></label>`).join('')}</div>`).join('')).join('')}</div>
-    <div class="accRow"><button type="button" class="accBtn compUBtn" id="compUOpen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC.users}</svg>${esc(trS('Dostęp dla wybranych kont'))}</button><span class="accMsg admOk" id="admSt2" role="status"></span></div>`;
-  const save=async()=>{const st=document.getElementById('admSt');st.textContent=trS('Zapisywanie…');if(await put({comp:C})){st.textContent=trS('Zapisano.');CFG.comp=C;compApply()}};
-  const saveU=async()=>{const st=document.getElementById('admSt2');st.textContent=trS('Zapisywanie…');if(await put({ucomp:U},'admSt2')){compApply();compAdmRender(A,back,put);const m=document.getElementById('admSt2');if(m)m.textContent=trS('Zapisano.')}};
-  A.querySelectorAll('[data-ck]').forEach(x=>x.onchange=()=>{const L=C[x.dataset.cr],k=x.dataset.ck,i=L.indexOf(k),inL=x.checked!==compDefOn(x.dataset.cr,k);if(inL&&i<0)L.push(k);else if(!inL&&i>=0)L.splice(i,1);save()});
+    <div class="accRow"><button type="button" class="accBtn compUBtn" id="compUOpen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADM_IC.users}</svg>${esc(trS('Dostęp dla wybranych kont'))}</button></div>`;
+  const save=async x=>{if(await put({comp:C},x)){CFG.comp=C;compApply()}};
+  A.querySelectorAll('[data-ck]').forEach(x=>x.onchange=()=>{const L=C[x.dataset.cr],k=x.dataset.ck,i=L.indexOf(k),inL=x.checked!==compDefOn(x.dataset.cr,k);if(inL&&i<0)L.push(k);else if(!inL&&i>=0)L.splice(i,1);save(x)});
   document.getElementById('compUOpen').onclick=()=>compUDlg(U,accs,allK,put,()=>compAdmRender(A,back,put));
   A.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{MKA.view=b.dataset.mka;admMkRender()})}
 // ---- proposals (the administrator's "Do zatwierdzenia"): found on their own in the timetables. Now: replacement lines – a
@@ -10894,14 +10928,13 @@ function propAdmRender(A,back,put){const P=propPending(),OK=propOk();const rn=id
   A.innerHTML=back+`<h3>${esc(trS('Do zatwierdzenia'))}</h3>
     <ul class="propList">${P.length?P.map((p,i)=>`<li class="propI"><p>${desc(p.d)}</p><label class="admRow"><span>${esc(trS('W rozkładzie po ostatnim przystanku: przesiadka w kierunku'))}</span><input type="text" class="tdIn" data-pt="${i}" value="${esc(p.d.toward)}" maxlength="120"></label>
       <div class="accRow">${admIcB(`data-pok="${i}"`,'ok','Zatwierdź','pri')}${admIcB(`data-pno="${i}"`,'no','Odrzuć')}</div></li>`).join(''):`<li class="hint">${esc(trS('Brak propozycji do zatwierdzenia.'))}</li>`}</ul>
-    ${OK.length?`<h3>${esc(trS('Zatwierdzone'))}</h3><ul class="propList">${OK.map((o,i)=>`<li class="propI">${o.d?`<p>${desc(o.d)} → ${esc(o.d.toward||'')}</p>`:`<p>${esc(o.id)}</p>`}<div class="accRow">${admIcB(`data-pun="${i}"`,'undo','Wycofaj')}</div></li>`).join('')}</ul>`:''}
-    <span class="accMsg" id="admSt"></span>`;
+    ${OK.length?`<h3>${esc(trS('Zatwierdzone'))}</h3><ul class="propList">${OK.map((o,i)=>`<li class="propI">${o.d?`<p>${desc(o.d)} → ${esc(o.d.toward||'')}</p>`:`<p>${esc(o.id)}</p>`}<div class="accRow">${admIcB(`data-pun="${i}"`,'undo','Wycofaj')}</div></li>`).join('')}</ul>`:''}`;
   const mk=(ACC.user&&ACC.user.mk)||{};
-  const after=r=>{if(r){CFG.ok=propOk();propApplyAll()}propAdmRender(A,back,put)};
+  const go=async(b,x)=>{btnSt(b,'run',trS('Trwa zapisywanie…'));if(await put(x,b,true)){CFG.ok=propOk();propApplyAll();propAdmRender(A,back,put)}else btnSt(b)};
   A.querySelectorAll('[data-pok]').forEach(b=>b.onclick=async()=>{const p=P[+b.dataset.pok],t=A.querySelector(`[data-pt="${b.dataset.pok}"]`);p.d.toward=(t&&t.value.trim())||p.d.toward;
-    after(await put({ok:[...propOk(),{id:p.id,at:new Date().toISOString(),d:p.d}]}))});
-  A.querySelectorAll('[data-pno]').forEach(b=>b.onclick=async()=>{const p=P[+b.dataset.pno];after(await put({no:[...(mk.no||[]),p.id]}))});
-  A.querySelectorAll('[data-pun]').forEach(b=>b.onclick=async()=>{const L=propOk().slice();L.splice(+b.dataset.pun,1);after(await put({ok:L}))});
+    go(b,{ok:[...propOk(),{id:p.id,at:new Date().toISOString(),d:p.d}]})});
+  A.querySelectorAll('[data-pno]').forEach(b=>b.onclick=async()=>{const p=P[+b.dataset.pno];go(b,{no:[...(mk.no||[]),p.id]})});
+  A.querySelectorAll('[data-pun]').forEach(b=>b.onclick=async()=>{const L=propOk().slice();L.splice(+b.dataset.pun,1);go(b,{ok:L})});
   A.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{MKA.view=b.dataset.mka;admMkRender()})}
 // an approved proposal drawn anew where it shows (the line's timetable open now)
 function propApplyAll(){if(/^#l/.test(location.hash)&&typeof route==='function'&&typeof IDX!=='undefined'&&IDX&&IDX.routes){   /* (konfiguracja przed indeksem – rozkład narysuje się sam po wczytaniu) */PG_LAST=location.hash;route()}}
@@ -10934,7 +10967,7 @@ function msgAdmRender(){const A=document.getElementById('tdMsgAdm');if(!A||TD.vi
     <div class="admRows"><div class="admRow"><span>${esc(trS('Odbiorcy'))}</span><span class="seg admSeg">${[['*',trS('Wszyscy kierowcy')],['sel',trS('Wybrani')]].map(([v,t])=>`<button type="button" data-mto="${v}" aria-pressed="${MSA.to===v}">${esc(t)}</button>`).join('')}</span></div>
     ${MSA.to==='sel'?`<div class="msgPick"><button type="button" class="accBtn" id="msgPickB">${esc(trS('Wybierz kierowców'))}</button><span class="msgPickS">${MSA.sel.length?esc(trS('Wybrani kierowcy:'))+' '+MSA.sel.length+' – '+esc(MSA.sel.map(id=>{const a=acc.find(x=>x.id===id);return a?admFull(a)||a.name:nm(id)}).join(', ')):esc(trS('Nie wybrano odbiorców.'))}</span></div>`:''}
     <div class="admRow"><span>${esc(trS('Prośba o potwierdzenie'))}</span><span class="seg admSeg">${[[false,trS('Nie')],[true,trS('Tak')]].map(([v,t])=>`<button type="button" data-mack="${v}" aria-pressed="${MSA.ack===v}">${esc(t)}</button>`).join('')}</span></div></div>
-    <div class="accRow"><button type="button" class="accBtn pri" id="msgSend">${esc(trS('Wyślij'))}</button><span class="accMsg" id="msgSt"></span></div></div>
+    <div class="accRow"><p class="accMsg" id="msgSt"></p><button type="button" class="accBtn pri bFull" id="msgSend">${esc(trS('Wyślij'))}</button></div></div>
     <div class="msgHH"><h3>${esc(trS('Historia'))}</h3><button type="button" class="accBtn" id="msgRef">${esc(trS('Odśwież'))}</button></div>
     <ul class="msgList">${!L?(MSA.list&&MSA.list.err?`<li class="hint">${esc(trS('Nie udało się wczytać.'))}</li>`:`<li class="ldSm">${esc(trS('Wczytywanie…'))}</li>`):!L.length?`<li class="hint">${esc(trS('Brak wiadomości.'))}</li>`:L.map(m=>{
       const ids=m.to==='*'?[...new Set([...drv.map(a=>a.id),...Object.keys(m.st||{})])]:m.to,cnt={s:0,d:0,r:0,c:0};ids.forEach(id=>{const k=msgSt((m.st||{})[id]);cnt[k]++});
@@ -10948,18 +10981,18 @@ function msgAdmRender(){const A=document.getElementById('tdMsgAdm');if(!A||TD.vi
   A.querySelectorAll('[data-mack]').forEach(b=>b.onclick=()=>{MSA.ack=b.dataset.mack==='true';msgAdmRender()});
   A.querySelectorAll('[data-mop]').forEach(b=>b.onclick=()=>{MSA.open[b.dataset.mop]=!MSA.open[b.dataset.mop];msgAdmRender()});
   A.querySelectorAll('[data-mdl]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{MSA.list=await accApi('admin/komunikat/'+b.dataset.mdl,{method:'DELETE'})}catch(e){}msgAdmRender()});
-  document.getElementById('msgRef').onclick=msgAdmLoad;
-  document.getElementById('msgSend').onclick=async()=>{const st=document.getElementById('msgSt'),x=MSA.draft.trim();if(!x)return;const to=MSA.to==='*'?'*':MSA.sel;if(to!=='*'&&!to.length){st.textContent=trS('Wybierz odbiorców.');return}
-    try{MSA.list=await accApi('admin/komunikat',{method:'POST',body:{text:x,to,ack:MSA.ack}});MSA.draft='';msgAdmRender();document.getElementById('msgSt').textContent=trS('Wysłano.')}catch(e){st.textContent=trS('Nie udało się wysłać.')}}}
+  document.getElementById('msgRef').onclick=msgAdmLoad;if(MSA.busy)btnSt(document.getElementById('msgSend'),'run',trS('Trwa wysyłanie…'));   /* (lista odświeżona w trakcie wysyłania) */
+  document.getElementById('msgSend').onclick=async()=>{const st=()=>document.getElementById('msgSt'),sb=()=>document.getElementById('msgSend'),x=MSA.draft.trim();if(!x){msgErr(st(),trS('Wpisz treść wiadomości.'),t);t.focus();return}const to=MSA.to==='*'?'*':MSA.sel;if(to!=='*'&&!to.length){msgErr(st(),trS('Wybierz odbiorców.'));return}
+    msgErr(st(),'');btnSt(sb(),'run',trS('Trwa wysyłanie…'));MSA.busy=true;try{MSA.list=await accApi('admin/komunikat',{method:'POST',body:{text:x,to,ack:MSA.ack}});MSA.busy=false;MSA.draft='';msgAdmRender();btnSt(sb(),'ok',trS('Wysłano'))}catch(e){MSA.busy=false;btnSt(sb());msgErr(st(),trS('Nie udało się wysłać.'))}}}
 // wybór odbiorców wiadomości: okno z listą wszystkich kierowców – pole wyboru po lewej, numer służbowy, imię i nazwisko (z nazwą
 // konta) i bieżąca aktywność (kurs z linią i brygadą, przerwa, nie pracuje); wyszukiwarka po nazwie, imieniu, nazwisku i numerze;
 // „Zaznacz widocznych” obejmuje wyniki wyszukiwania. Wybór trafia do MSA.sel dopiero po „Gotowe”.
 function msgPickDlg(){const acc=Array.isArray(ACC.admin)?ACC.admin:[],drv=acc.filter(a=>a.role==='driver'),sel=new Set(MSA.sel.filter(id=>drv.some(a=>a.id===id)));let f='';
   const B=admDlg(trS('Wybierz kierowców'),`<div class="mpTop"><input type="search" class="tdIn" id="mpQ" placeholder="${esc(trS('Szukaj: nazwa, imię, nazwisko, numer'))}" aria-label="${esc(trS('Szukaj: nazwa, imię, nazwisko, numer'))}"><button type="button" class="accBtn" id="mpAll"></button></div>
     <div class="mpW"><table class="mpT"><thead><tr><th scope="col" aria-label="${esc(trS('Wybór'))}"></th><th scope="col">${esc(trS('Nr'))}</th><th scope="col">${esc(trS('Imię i nazwisko'))}</th><th scope="col">${esc(trS('Aktywność'))}</th></tr></thead><tbody></tbody></table></div>
-    <div class="accRow mpFoot"><span class="accMsg" id="mpN"></span><button type="button" class="accBtn" id="mpCancel">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="mpOk">${esc(trS('Gotowe'))}</button></div>`,'mp');
+    <div class="accRow mpFoot"><button type="button" class="accBtn" id="mpCancel">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="mpOk">${esc(trS('Gotowe'))}</button></div>`,'mp');
   B.closest('.depBox').classList.add('mpBox');
-  const T=B.querySelector('tbody'),Q=B.querySelector('#mpQ'),All=B.querySelector('#mpAll'),N=B.querySelector('#mpN');
+  const T=B.querySelector('tbody'),Q=B.querySelector('#mpQ'),All=B.querySelector('#mpAll'),OK=B.querySelector('#mpOk');
   const ord={run:0,break:1,off:2},stTxt=s=>s.s==='run'?trS('Kurs')+(s.l?' · '+trS('linia')+' '+s.l:'')+(s.duty?' · '+trS('brygada')+' '+s.duty:'')+(s.veh?' · '+trS('pojazd')+' '+s.veh:''):trS(ADM_ST[s.s]||s.s)+(s.s==='break'&&s.duty?' · '+trS('brygada')+' '+s.duty:'');
   const vis=()=>{const q=f.trim().toLowerCase();return drv.filter(a=>!q||[a.name,a.fn,a.ln,admFull(a),String(a.emp||'')].some(x=>String(x||'').toLowerCase().includes(q)))
     .sort((a,b)=>ord[admSt(a.id).s]-ord[admSt(b.id).s]||(+a.emp||0)-(+b.emp||0)||String(a.name).localeCompare(String(b.name)))};
@@ -10970,7 +11003,7 @@ function msgPickDlg(){const acc=Array.isArray(ACC.admin)?ACC.admin:[],drv=acc.fi
       tr.querySelector('.mpNr').textContent=a.emp||'–';tr.querySelector('b').textContent=admFull(a)||a.name;tr.querySelector('.admSub').textContent=a.name;if(a.emp){const e=document.createElement('span');e.className='mpEmp';e.textContent=' · '+trS('Nr')+' '+a.emp;tr.querySelector('.admSub').append(e)}tr.querySelector('.admSt span').textContent=a.susp?trS('Zawieszone'):stTxt(s);
       const set=v=>{if(v)sel.add(a.id);else sel.delete(a.id);cb.checked=v;tr.className=v?'on':'';foot()};
       cb.onchange=()=>set(cb.checked);tr.onclick=e=>{if(e.target!==cb)set(!sel.has(a.id))};T.append(tr)});foot()};
-  const foot=()=>{const R=vis(),allOn=R.length&&R.every(a=>sel.has(a.id));selAllSet(All,allOn);All.disabled=!R.length;N.textContent=trS('Zaznaczeni:')+' '+sel.size+' / '+drv.length};
+  const foot=()=>{const R=vis(),allOn=R.length&&R.every(a=>sel.has(a.id));selAllSet(All,allOn);All.disabled=!R.length;OK.textContent=cntT('Gotowe',sel.size,'Wybierz',['kierowcę','kierowców','kierowców'])};
   All.onclick=()=>{const R=vis(),allOn=R.every(a=>sel.has(a.id));R.forEach(a=>allOn?sel.delete(a.id):sel.add(a.id));draw()};
   Q.oninput=()=>{f=Q.value;draw()};
   B.querySelector('#mpCancel').onclick=admDlgClose;
@@ -11079,7 +11112,7 @@ function admBulkDlg(){const st={txt:'',man:{},role:'driver',lf:false,mode:store.
       <textarea class="tdIn admBulkT" rows="7" spellcheck="false" aria-labelledby="admBkLbl" placeholder="Jan Kowalski&#10;Anna Nowak"></textarea>
       <div class="admRole"><span>${esc(trS('Rola'))}</span><span class="seg">${['user','driver','admin'].map(x=>`<button type="button" data-ar="${x}" aria-pressed="${x===st.role}">${esc(trS(ROLE_N[x]))}</button>`).join('')}</span></div></div>
     <div class="admTW admBulkW"><table class="admT admBulkL"><thead><tr><th>${esc(trS('Imię'))}</th><th>${esc(trS('Nazwisko'))}</th><th>${esc(trS('Nazwa konta'))}</th></tr></thead><tbody></tbody></table></div></div>
-    <div class="accRow admBulkB"><button type="button" class="accBtn" id="admBkImp">${esc(trS('Wczytaj konta'))}</button><span class="accMsg" id="admBkM"></span><button type="button" class="accBtn pri" id="admBkGo" disabled>${esc(trS('Utwórz konta'))}</button></div>`,'bulk');
+    <div class="accRow admBulkB"><p class="accMsg" id="admBkM"></p><button type="button" class="accBtn" id="admBkImp">${esc(trS('Wczytaj konta'))}</button><button type="button" class="accBtn pri" id="admBkGo" disabled>${esc(trS('Utwórz konta'))}</button></div>`,'bulk');
   B.closest('.depBox').classList.add('admBulkBox');
   // (kliknięcie obok okna nic nie robi; krzyżyk i Esc – dwa potwierdzenia, gdy coś wpisano)
   admBulkGuard(async()=>!P.length||await admAsk2('Czy na pewno chcesz zamknąć okno? Wszystkie wpisane dane zostaną utracone.'));
@@ -11096,7 +11129,7 @@ function admBulkDlg(){const st={txt:'',man:{},role:'driver',lf:false,mode:store.
   const check=()=>{const taken=new Set((Array.isArray(ACC.admin)?ACC.admin:[]).map(a=>String(a.name||'').toLowerCase())),seen={};let bad=0;
     N.forEach(n=>{const k=n.toLowerCase();seen[k]=(seen[k]||0)+1});
     TB.querySelectorAll('.admBulkN[data-p]').forEach(i=>{const k=+i.dataset.p,v=i.value.trim().toLowerCase(),e=!v||seen[v]>1||taken.has(v)||!P[k].fn;i.classList.toggle('admBad',e);i.title=!v?trS('Brak nazwy konta'):seen[v]>1?trS('Ta nazwa powtarza się na liście'):taken.has(v)?trS('Konto o tej nazwie już istnieje'):'';if(e)bad++});
-    go.disabled=!P.length||bad>0;go.textContent=trS('Utwórz konta')+(P.length?' ('+P.length+')':'');M.textContent=bad?trS('Popraw zaznaczone nazwy kont.'):''};
+    go.disabled=!P.length||bad>0;go.textContent=cntT('Utwórz konta',P.length,'Utwórz',['konto','konta','kont']);const be=bad?trS('Popraw zaznaczone nazwy kont.'):'';if(M.textContent!==be)msgErr(M,be)};
   const nameIn=k=>{const i=document.createElement('input');i.className='tdIn admBulkN';i.maxLength=60;i.spellcheck=false;i.autocomplete='off';
     if(k==null){i.disabled=true;return i}i.dataset.p=k;i.value=N[k]||'';i.setAttribute('aria-label',trS('Nazwa konta'));
     i.oninput=()=>{const v=i.value.toLowerCase().replace(/\s+/g,'');if(v!==i.value){const c=i.selectionStart;i.value=v;try{i.setSelectionRange(c,c)}catch(e){}}st.man[k]=v;N[k]=v;check()};return i};
@@ -11167,8 +11200,8 @@ function admBulkDone(R,ttl,retry,au){const perm=au==='code';const ok=R.filter(r=
 // usunięcie zaznaczonych kont: dwa potwierdzenia; konta administratorów (ich konta i dane – osobne okno) i własne konto pomijane
 async function admDelGo(){const L=(Array.isArray(ACC.admin)?ACC.admin:[]).filter(a=>ADM.sel&&ADM.sel.has(a.id));const adm=L.filter(a=>a.role==='admin'||a.id===(ACC.user&&ACC.user.id)),use=L.filter(a=>!adm.includes(a));
   if(!use.length){await uiAsk(trS('Usuń konta'),trS('Konta administratorów usuwa się pojedynczo (Dane osoby → Usuń konto).'),'OK');return}
-  const msg=trS('Usunąć zaznaczone konta i wszystkie ich dane?')+' ('+use.length+')'+(adm.length?' '+trS('Konta administratorów zostaną pominięte:')+' '+adm.length+'.':'');
-  if(!await uiAsk(trS('Usuń konta'),msg,trS('Usuń')))return;if(!await uiAsk(trS('Czy na pewno?'),trS('Tej operacji nie można cofnąć.'),trS('Usuń konta')))return;
+  const msg=trS('Usunąć zaznaczone konta i wszystkie ich dane?')+(adm.length?' '+trS('Konta administratorów zostaną pominięte:')+' '+adm.length+'.':'');
+  const dl=cntT('Usuń konta',use.length,'Usuń',['konto','konta','kont']);if(!await uiAsk(trS('Usuń konta'),msg,dl))return;if(!await uiAsk(trS('Czy na pewno?'),trS('Tej operacji nie można cofnąć.'),dl))return;
   let bad=0,k=0;const pg=progDlg(trS('Trwa usuwanie wybranych kont, proszę czekać…'));pg.set(0,use.length);
   for(const a of use){try{await accApi('admin/konta/'+a.id,{method:'DELETE'});ACC.admin=ACC.admin.filter(x=>x.id!==a.id);ADM.sel.delete(a.id)}catch(e){bad++}pg.set(++k,use.length)}pg.close();
   if(bad)await uiAsk(trS('Usuń konta'),trS('Nie udało się usunąć części kont:')+' '+bad,'OK');ADM.sel=new Set();accAdminRender()}
@@ -11184,15 +11217,15 @@ async function admCodesGo(){const L=(Array.isArray(ACC.admin)?ACC.admin:[]).filt
 function admPwDlg(){const R=pwPol(),sw=(k,t)=>`<label class="pwRow sw-depot"><span>${esc(trS(t))}</span><input type="checkbox" data-pw="${k}"${R[k]?' checked':''}><span class="track"></span></label>`;
   const B=admDlg(trS('Hasła'),`<div class="admRole admAuth"><span>${esc(trS('Domyślny sposób logowania nowych kont'))}</span><span class="seg">${[['code','Kod dostępu'],['pw','Login i hasło']].map(([k,t])=>`<button type="button" data-pa="${k}" aria-pressed="${R.auth===k}">${esc(trS(t))}</button>`).join('')}</span></div>
     <div class="pwRows">${sw('on','Wymagania dotyczące haseł użytkowników')}<div class="pwSub"${R.on?'':' hidden'}><label class="pwRow"><span>${esc(trS('Minimalna liczba znaków'))}</span><input type="number" class="tdIn" id="admPwMin" min="4" max="64" step="1" inputmode="numeric" value="${R.min}"></label>${sw('mix','Wielkie i małe litery')}${sw('dig','Cyfry')}${sw('spec','Znaki specjalne')}</div></div>
-    <div class="accRow pwB"><span class="accMsg" id="admPwM" role="status"></span><button type="button" class="accBtn" id="admPwNo">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="admPwOk">${esc(trS('Zapisz'))}</button></div>`,'pwset');
+    <div class="accRow pwB"><p class="accMsg" id="admPwM"></p><button type="button" class="accBtn" id="admPwNo">${esc(trS('Anuluj'))}</button><button type="button" class="accBtn pri" id="admPwOk">${esc(trS('Zapisz'))}</button></div>`,'pwset');
   const M=B.querySelector('#admPwM'),N=B.querySelector('#admPwMin'),ok=B.querySelector('#admPwOk');
-  B.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{R.auth=b.dataset.pa;B.querySelectorAll('[data-pa]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));M.textContent=''});
-  B.querySelectorAll('[data-pw]').forEach(c=>c.onchange=()=>{R[c.dataset.pw]=c.checked;if(c.dataset.pw==='on')B.querySelector('.pwSub').hidden=!c.checked;M.textContent=''});
-  N.oninput=()=>{M.textContent=''};B.querySelector('#admPwNo').onclick=admDlgClose;
-  ok.onclick=async()=>{const n=+N.value;if(R.on&&!(Number.isInteger(n)&&n>=4&&n<=64)){M.textContent=trS('Liczba znaków: od 4 do 64.');N.focus();return}if(R.on)R.min=n;
-    ok.disabled=true;M.textContent=trS('Zapisywanie…');
-    try{const r=await accApi('admin/ustawienia',{method:'PUT',body:{pw:R}});if(ACC.user)ACC.user.mk=r;if(!r||!r.pw){M.textContent=trS('Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js.');ok.disabled=false;return}admDlgClose()}
-    catch(e){M.textContent=trS('Nie udało się zapisać.');ok.disabled=false}}}
+  B.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{R.auth=b.dataset.pa;B.querySelectorAll('[data-pa]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));msgErr(M,'')});
+  B.querySelectorAll('[data-pw]').forEach(c=>c.onchange=()=>{R[c.dataset.pw]=c.checked;if(c.dataset.pw==='on')B.querySelector('.pwSub').hidden=!c.checked;msgErr(M,'')});
+  B.querySelector('#admPwNo').onclick=admDlgClose;
+  ok.onclick=async()=>{const n=+N.value;if(R.on&&!(Number.isInteger(n)&&n>=4&&n<=64)){msgErr(M,trS('Liczba znaków: od 4 do 64.'),N);N.focus();return}if(R.on)R.min=n;
+    msgErr(M,'');btnSt(ok,'run',trS('Trwa zapisywanie…'));
+    try{const r=await accApi('admin/ustawienia',{method:'PUT',body:{pw:R}});if(ACC.user)ACC.user.mk=r;if(!r||!r.pw){btnSt(ok);msgErr(M,trS('Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js.'));return}admDlgClose()}
+    catch(e){btnSt(ok);msgErr(M,trS('Nie udało się zapisać.'))}}}
 function admPermAsk(perm){return new Promise(res=>{const D=document.createElement('div');D.className='alertDlg depDlg admDlg uiAsk admPerm';D.setAttribute('role','alertdialog');D.setAttribute('aria-modal','true');
   D.innerHTML=`<div class="depBox alertBox"><div class="depHead"><h2>${esc(trS('Kody jednorazowe'))}</h2></div><div class="depBody"><p>${esc(trS('Niektóre z wybranych kont mają już stałe hasło, czy na pewno chcesz je zresetować?'))}</p>
     <button type="button" class="accLink admPermT" aria-expanded="false">${esc(trS('Pokaż konta'))} (${perm.length})</button><ul class="admPermL" hidden></ul>
@@ -11220,37 +11253,37 @@ function admWhoDlg(a){const F=[['name','Nazwa konta',60],['fn','Imię',80],['ln'
     ${F.map(([k,t,m])=>`<label>${esc(trS(t))}<input class="tdIn" data-f="${k}" maxlength="${m}" autocomplete="off"${k==='email'?' type="email"':k==='phone'?' type="tel"':''}></label>`).join('')}
     <div class="admRole"><span>${esc(trS('Rola'))}</span><span class="seg">${['user','driver','admin'].map(x=>`<button type="button" data-ar="${x}" aria-pressed="${a.role===x}">${esc(trS(ROLE_N[x]))}</button>`).join('')}</span></div>
     <label>${esc(trS('Uwagi'))}<textarea class="tdIn" data-f="note" rows="3" maxlength="500"></textarea></label></div></div>
-    <div class="accRow"><button type="button" class="accBtn pri" id="admSv">${esc(trS('Zapisz'))}</button><span class="accMsg" id="admSvM"></span><button type="button" class="accBtn warn admDel" id="admDel">${esc(trS('Usuń konto'))}</button></div>`,'who',a);
+    <div class="accRow"><p class="accMsg" id="admSvM"></p><button type="button" class="accBtn pri" id="admSv">${esc(trS('Zapisz'))}</button><button type="button" class="accBtn warn admDel" id="admDel">${esc(trS('Usuń konto'))}</button></div>`,'who',a);
   B.querySelectorAll('[data-f]').forEach(i=>i.value=a[i.dataset.f]||'');
   B.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>B.querySelectorAll('[data-ar]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))));
   document.getElementById('admSv').onclick=async()=>{const body={role:B.querySelector('[data-ar][aria-pressed=true]').dataset.ar},m=document.getElementById('admSvM');B.querySelectorAll('[data-f]').forEach(i=>body[i.dataset.f]=i.value.trim());
-    if(!body.name){B.querySelector('[data-f=name]').focus();return}
+    if(!body.name){const f=B.querySelector('[data-f=name]');msgErr(m,trS('Brak nazwy konta'),f);f.focus();return}msgErr(m,'');const sv=document.getElementById('admSv');
     if(body.role!==a.role){const who=admFull(a)||a.name,f=trS(ROLE_N[a.role]||a.role),t=trS(ROLE_N[body.role]||body.role);
       if(!await uiAsk(trS('Zmiana roli'),trS('Zmienić rolę konta')+' '+who+': '+f+' → '+t+'?',trS('Zmień rolę')))return;
       if(!await uiAsk(trS('Potwierdź zmianę roli'),trS('Na pewno? Konto')+' '+who+' '+trS('otrzyma uprawnienia roli')+' „'+t+'”.',trS('Tak, zmień rolę')))return}
-    try{const r=await accApi('admin/konta/'+a.id,{method:'PUT',body});Object.assign(a,r);m.textContent=trS('Zapisano.');ADM.dlg.D.querySelector('h2').textContent=admFull(a)||a.name;admTable()}
-    catch(e){m.textContent=trS(e.st===404||e.st===405?'Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js':'Nie udało się zapisać.')}};
+    btnSt(sv,'run',trS('Trwa zapisywanie…'));try{const r=await accApi('admin/konta/'+a.id,{method:'PUT',body});Object.assign(a,r);btnSt(sv,'ok',trS('Zapisano'));ADM.dlg.D.querySelector('h2').textContent=admFull(a)||a.name;admTable()}
+    catch(e){btnSt(sv);msgErr(m,trS(e.st===404||e.st===405?'Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js':'Nie udało się zapisać.'))}};
   const del=document.getElementById('admDel');del.onclick=async()=>{if(a.role==='admin'){admDelAdminDlg(a);return}if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent=trS('Na pewno usunąć?');return}
-    del.disabled=true;try{await accApi('admin/konta/'+a.id,{method:'DELETE'});ACC.admin=ACC.admin.filter(x=>x.id!==a.id);admDlgClose();admTable()}catch(e){del.disabled=false;if(e.st===409&&!del.parentNode.querySelector('.admErr'))del.insertAdjacentHTML('beforebegin','<p class="admErr" style="color:#c62828;font-size:13px;margin:0 0 8px;flex-basis:100%">'+esc(trS('Ten administrator ma własne konta użytkowników – najpierw trzeba je usunąć z jego panelu.'))+'</p>')}}}
+    del.disabled=true;try{await accApi('admin/konta/'+a.id,{method:'DELETE'});ACC.admin=ACC.admin.filter(x=>x.id!==a.id);admDlgClose();admTable()}catch(e){del.disabled=false;msgErr(document.getElementById('admSvM'),trS(e.st===409?'Ten administrator ma własne konta użytkowników – najpierw trzeba je usunąć z jego panelu.':'Nie udało się usunąć.'))}}}
 // --- usunięcie innego administratora: jego konta i dane – wyeksportowane (do ponownego wczytania), przekazane innemu administratorowi albo usunięte
 function admDelAdminDlg(a){const who=admFull(a)||a.name,others=(Array.isArray(ACC.admin)?ACC.admin:[]).filter(x=>x.role==='admin'&&x.id!==a.id);
   const B=admDlg(trS('Usuń administratora')+' – '+who,`<p class="hint">${esc(trS('Konta utworzone przez tego administratora i wszystkie ich dane:'))}</p>
-    <h3>${esc(trS('Eksport'))}</h3><p class="hint">${esc(trS('Plik z kontami i danymi, który można później wczytać z powrotem („Wczytaj konta” w panelu).'))}</p><div class="accRow"><button type="button" class="accBtn" id="adxExp">${esc(trS('Wyeksportuj dane'))}</button><span class="accMsg" id="adxExpM"></span></div>
+    <h3>${esc(trS('Eksport'))}</h3><p class="hint">${esc(trS('Plik z kontami i danymi, który można później wczytać z powrotem („Wczytaj konta” w panelu).'))}</p><div class="accRow"><button type="button" class="accBtn bFull" id="adxExp">${esc(trS('Wyeksportuj dane'))}</button></div><p class="accMsg" id="adxExpM"></p>
     <h3>${esc(trS('Przekaż innemu administratorowi'))}</h3><div class="seg adxTo">${[{id:ACC.user.id,name:trS('Moje konto')},...others].map((x,i)=>`<button type="button" data-to="${esc(x.id)}" aria-pressed="${i===0}">${esc(x.id===ACC.user.id?x.name:(admFull(x)||x.name))}</button>`).join('')}</div>
-    <div class="accRow"><button type="button" class="accBtn pri" id="adxMv">${esc(trS('Przekaż konta i dane, potem usuń administratora'))}</button></div>
-    <h3>${esc(trS('Usuń wszystko'))}</h3><div class="accRow"><button type="button" class="accBtn warn" id="adxAll">${esc(trS('Usuń administratora razem z jego kontami i danymi'))}</button></div><p class="accMsg" id="adxM"></p>`,'deladm',a);
+    <div class="accRow"><button type="button" class="accBtn pri bFull" id="adxMv">${esc(trS('Przekaż konta i dane, potem usuń administratora'))}</button></div><p class="accMsg" id="adxMvM"></p>
+    <h3>${esc(trS('Usuń wszystko'))}</h3><div class="accRow"><button type="button" class="accBtn warn bFull" id="adxAll">${esc(trS('Usuń administratora razem z jego kontami i danymi'))}</button></div><p class="accMsg" id="adxM"></p>`,'deladm',a);
   const M=document.getElementById('adxM'),done=()=>{ACC.admin=null;admDlgClose();accAdminLoad()};
   B.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>B.querySelectorAll('[data-to]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))));
-  document.getElementById('adxExp').onclick=async()=>{const m=document.getElementById('adxExpM');m.textContent=trS('Przygotowywanie…');
-    try{const X=await accApi('admin/konta/'+a.id+'/eksport');const bl=new Blob([JSON.stringify(X)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='konta-'+(a.name||a.id).replace(/[^\p{L}\d]+/gu,'-')+'-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);m.textContent=trS('Pobrano plik')+' ('+X.accounts.length+')'}
-    catch(e){m.textContent=trS(e.st===404?'Serwer nie obsługuje eksportu – wdróż najnowszy worker.js':'Nie udało się wyeksportować.')}};
+  document.getElementById('adxExp').onclick=async()=>{const m=document.getElementById('adxExpM'),b=document.getElementById('adxExp');msgErr(m,'');btnSt(b,'run',trS('Trwa przygotowywanie pliku…'));
+    try{const X=await accApi('admin/konta/'+a.id+'/eksport');const bl=new Blob([JSON.stringify(X)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='konta-'+(a.name||a.id).replace(/[^\p{L}\d]+/gu,'-')+'-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);btnSt(b,'ok',trS('Pobrano plik')+' ('+X.accounts.length+')')}
+    catch(e){btnSt(b);msgErr(m,trS(e.st===404?'Serwer nie obsługuje eksportu – wdróż najnowszy worker.js':'Nie udało się wyeksportować.'))}};
   document.getElementById('adxMv').onclick=async()=>{const to=B.querySelector('[data-to][aria-pressed=true]').dataset.to;
     if(!await uiAsk(trS('Przekaż i usuń'),trS('Przekazać konta i dane administratora')+' '+who+' '+trS('i usunąć jego konto?'),trS('Przekaż i usuń')))return;
-    try{await accApi('admin/konta/'+a.id+'/przenies',{method:'POST',body:{to}});await accApi('admin/konta/'+a.id,{method:'DELETE'});done()}catch(e){M.textContent=trS('Nie udało się przekazać kont.')}};
+    const mb=document.getElementById('adxMv'),mm=document.getElementById('adxMvM');msgErr(mm,'');btnSt(mb,'run',trS('Trwa przekazywanie kont…'));try{await accApi('admin/konta/'+a.id+'/przenies',{method:'POST',body:{to}});await accApi('admin/konta/'+a.id,{method:'DELETE'});done()}catch(e){btnSt(mb);msgErr(mm,trS('Nie udało się przekazać kont.'))}};
   document.getElementById('adxAll').onclick=async()=>{
     if(!await uiAsk(trS('Usuń wszystko'),trS('Usunąć administratora')+' '+who+' '+trS('razem ze wszystkimi jego kontami i ich danymi? Tego nie można cofnąć.'),trS('Usuń')))return;
     if(!await uiAsk(trS('Potwierdź usunięcie'),trS('Na pewno? Dane da się odzyskać tylko z wcześniej wyeksportowanego pliku.'),trS('Tak, usuń wszystko')))return;
-    try{await accApi('admin/konta/'+a.id+'?wszystko=1',{method:'DELETE'});done()}catch(e){M.textContent=trS('Nie udało się usunąć.')}}}
+    const ab=document.getElementById('adxAll');msgErr(M,'');btnSt(ab,'run',trS('Trwa usuwanie…'));try{await accApi('admin/konta/'+a.id+'?wszystko=1',{method:'DELETE'});done()}catch(e){btnSt(ab);msgErr(M,trS('Nie udało się usunąć.'))}}}
 // wczytanie kont z pliku eksportu (wracają pod tego administratora)
 function admImport(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;let X;try{X=JSON.parse(await f.text())}catch(e){uiAsk(trS('Wczytaj konta'),trS('To nie jest plik eksportu kont.'),'OK');return}
   try{const r=await fetch(RT_PROXY+'admin/import',{method:'POST',headers:{Authorization:'Bearer '+ACC.token,'Content-Type':'application/json'},body:JSON.stringify(X)});const j=await r.json();if(!r.ok)throw 0;
@@ -11276,24 +11309,24 @@ function admAuthDlg(a,view,fresh){const auth=a.auth||'code',isPw=view==='pw';
       <div class="accRow">${auth==='code'?ib('admCpT','Kopiuj kod',IC_COPY,'data-cp="t"')+ib('admCpL','Kopiuj link logowania',IC_LINK,'data-cp="l"'):''}${ib('admRnd',auth==='code'?'Wygeneruj nowy kod':'Wygeneruj kod dostępu',IC_NEW)}</div><p class="accMsg" id="admTkM"></p>`;
   const B=admDlg(trS('Dane logowania')+' – '+a.name,seg+body,'key',a);const M=B.querySelector('#admTkM');
   B.querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{if(b.dataset.au!==view)admAuthDlg(a,b.dataset.au,null)});
-  const err=e=>{M.textContent=trS(e.st===409?'Inne konto ma już taki login – zmień nazwę konta.':e.st===404||e.st===405?'Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js':'Nie udało się zapisać.')};
+  const err=(e,b)=>{btnSt(b);msgErr(M,trS(e.st===409?'Inne konto ma już taki login – zmień nazwę konta.':e.st===404||e.st===405?'Serwer nie zapisał tego ustawienia – wdróż najnowszy worker.js':'Nie udało się zapisać.'))};
   if(isPw){document.getElementById('admPwR').onclick=async()=>{
       if(!await uiAsk(trS(auth==='pw'?'Resetuj hasło':'Nadaj hasło'),trS(auth==='pw'?'Nadać nowe hasło tymczasowe? Obecne hasło przestanie działać.':'Nadać hasło tymczasowe? Konto będzie logować się loginem i hasłem, a kod dostępu przestanie działać.'),trS(auth==='pw'?'Resetuj hasło':'Nadaj hasło')))return;
-      try{const r=await accApi('admin/konta/'+a.id+'/haslo',{method:'POST'});a.auth='pw';a.pwTmp=true;admTable();admAuthDlg(a,'pw',{pw:r.password})}catch(e){err(e)}};return}
+      const b=document.getElementById('admPwR');msgErr(M,'');btnSt(b,'run',trS('Trwa zapisywanie…'));try{const r=await accApi('admin/konta/'+a.id+'/haslo',{method:'POST'});a.auth='pw';a.pwTmp=true;admTable();admAuthDlg(a,'pw',{pw:r.password})}catch(e){err(e,b)}};return}
   let tok=fresh&&fresh.tok||null;const T=document.getElementById('admTk');
   if(auth==='code'&&!tok)accApi('admin/konta/'+a.id+'/token').then(r=>{tok=r&&r.token;T.textContent=tok||trS('Nie ustawiono');T.classList.toggle('admNone',!tok)}).catch(e=>T.textContent=trS(e.st===404?'Serwer nie ma podglądu tokenów – wdróż najnowszy worker.js':'Nie udało się wczytać.'));
-  B.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{if(!tok)return;const t=b.dataset.cp==='t'?tok:accLink(tok);try{await navigator.clipboard.writeText(t);M.textContent=trS('Skopiowano')}catch(e){const s=getSelection(),rg=document.createRange();rg.selectNodeContents(T);s.removeAllRanges();s.addRange(rg)}});
+  B.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{if(!tok)return;const t=b.dataset.cp==='t'?tok:accLink(tok);try{await navigator.clipboard.writeText(t);btnSt(b,'ok',trS('Skopiowano'))}catch(e){const s=getSelection(),rg=document.createRange();rg.selectNodeContents(T);s.removeAllRanges();s.addRange(rg)}});
   document.getElementById('admRnd').onclick=async()=>{
     if(!await uiAsk(trS(auth==='code'?'Wygeneruj nowy kod':'Wygeneruj kod dostępu'),trS(auth==='code'?'Wygenerować nowy kod dostępu? Obecny kod przestanie działać.':'Wygenerować kod dostępu? Konto będzie logować się kodem, a login i hasło przestaną działać.'),trS('Wygeneruj')))return;
-    try{if(auth==='pw'){const r=await accApi('admin/konta/'+a.id,{method:'PUT',body:{auth:'code'}});Object.assign(a,r)}
-      const t=await accApi('admin/konta/'+a.id+'/token',{method:'POST',body:{}});a.auth='code';a.pwTmp=false;admTable();admAuthDlg(a,'code',{tok:t.token})}catch(e){err(e)}}}
+    const nb=document.getElementById('admRnd');msgErr(M,'');btnSt(nb,'run',trS('Trwa zapisywanie…'));try{if(auth==='pw'){const r=await accApi('admin/konta/'+a.id,{method:'PUT',body:{auth:'code'}});Object.assign(a,r)}
+      const t=await accApi('admin/konta/'+a.id+'/token',{method:'POST',body:{}});a.auth='code';a.pwTmp=false;admTable();admAuthDlg(a,'code',{tok:t.token})}catch(e){err(e,nb)}}}
 // --- a message to this person (with a request for confirmation, if wanted)
 function admMsgDlg(a){const B=admDlg(trS('Wiadomość do')+' '+(admFull(a)||a.name),`<textarea class="tdIn admMsg" id="admMx" rows="4" maxlength="500" placeholder="${esc(trS('Treść wiadomości'))}"></textarea>
     <label class="sw-depot" for="admAck"><input type="checkbox" id="admAck" role="switch"><span class="track" aria-hidden="true"></span><span class="swt">${esc(trS('Prośba o potwierdzenie'))}</span></label>
-    <div class="accRow"><button type="button" class="accBtn pri" id="admMs">${esc(trS('Wyślij'))}</button><span class="accMsg" id="admMsM"></span></div>`,'msg',a);
+    <div class="accRow"><p class="accMsg" id="admMsM"></p><button type="button" class="accBtn pri bFull" id="admMs">${esc(trS('Wyślij'))}</button></div>`,'msg',a);
   const t=document.getElementById('admMx');t.focus();
-  document.getElementById('admMs').onclick=async()=>{const x=t.value.trim(),m=document.getElementById('admMsM');if(!x)return;
-    try{MSA.list=await accApi('admin/komunikat',{method:'POST',body:{text:x,to:[a.id],ack:document.getElementById('admAck').checked}});t.value='';m.textContent=trS('Wysłano.')}catch(e){m.textContent=trS('Nie udało się wysłać.')}}}
+  document.getElementById('admMs').onclick=async()=>{const x=t.value.trim(),m=document.getElementById('admMsM'),b=document.getElementById('admMs');if(!x){msgErr(m,trS('Wpisz treść wiadomości.'),t);t.focus();return}
+    msgErr(m,'');btnSt(b,'run',trS('Trwa wysyłanie…'));try{MSA.list=await accApi('admin/komunikat',{method:'POST',body:{text:x,to:[a.id],ack:document.getElementById('admAck').checked}});t.value='';btnSt(b,'ok',trS('Wysłano'))}catch(e){btnSt(b);msgErr(m,trS('Nie udało się wysłać.'))}}}
 // --- a trip under way: where the vehicle is (a small map), with whom, the next stops, the duty's trips, the vehicle; renewed with the statuses
 function admStatusDlg(a,again){const s=admSt(a.id);if(s.s!=='run'){if(again&&ADM.dlg)ADM.dlg.D.querySelector('.depBody').innerHTML=`<p class="hint">${esc(trS(ADM_ST[s.s]))}</p>`;else if(!again)admDlg(trS('Szczegółowe informacje'),`<p class="hint">${esc(trS(ADM_ST[s.s]))}</p>`,'st',a);return}
   const age=Math.max(0,Math.round((Date.now()-Date.parse(s.at))/1000)),R=s.rid&&IDX?IDX.routes.find(r=>r.id===s.rid):null;
@@ -11726,7 +11759,7 @@ async function mkRcSt(mode){const B=document.getElementById('tdMk'),P=B&&B.query
   const takeSt=()=>{const v=F.q.trim();if(F.f==='st'&&v){const m=SN.find(n=>fold(n)===fold(v))||SN.find(n=>fold(n).startsWith(fold(v)))||v;if(!F.st.includes(m))F.st.push(m);F.q=''}};   // (ulica wpisana, a nie wybrana z listy: przyjęta przy przejściu do innego pola i przy zatwierdzaniu)
   P.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{takeSt();F.f=b.dataset.rf;F.q='';draw()});
   mkKbBind(P,k=>{if(k==='bs'){if(!F.q&&F.f==='st')F.st.pop();else F.q=F.q.slice(0,-1)}else F.q=(F.q+k).replace(/^\s+/,'');draw()});
-  GO.onclick=async()=>{takeSt();draw();GO.disabled=true;E.textContent=trS('Wyznaczanie trasy…');await net();
+  GO.onclick=async()=>{takeSt();draw();E.textContent='';btnSt(GO,'run',trS('Trwa wyznaczanie trasy…'));await net();btnSt(GO);GO.disabled=true;
     if(!G2){E.textContent=trS('Brak sieci połączeń dla tego miasta');GO.disabled=false;return}
     const a=String(R.ps[F.a]),onSt=id=>F.st.some(v=>dtOnSt(id,ST,v));let path=null;
     if(mode===4){const avoid=new Set();   // (nowy kraniec: dojazd może częściowo biec dotychczasową trasą – ulice wskazują drogę)
@@ -13480,7 +13513,7 @@ function dbdRender(){const A=document.getElementById('tdDbd');if(!A||TD.view!=='
       ${DBD.kb?`<div class="dbdF dbdFw">${dbdKbHtml(S)}</div>`:''}
       <div class="dbdF dbdFw"><span>${esc(trS('Piktogram'))}</span><div class="dbdPics dbdPicS">${DBD_PIC.map(([k,t])=>`<button type="button" data-dp="${k}" aria-pressed="${(S.picto||'none')===k}" title="${esc(trS(t))}" aria-label="${esc(trS(t))}">${k==='none'?'<span class="dbdNo">—</span>':'<canvas></canvas>'}</button>`).join('')}</div></div>
     </div></div>
-    <aside class="dbdSide"><div class="dbdLH"><h3>${esc(trS('Zapisane tablice'))}</h3><button type="button" class="accBtn" id="dbdNM" hidden>${esc(trS('Generuj tablice z NetworkMakera'))}</button><span class="accMsg" id="dbdNMst"></span></div><ul class="dbdList persList">${L.length?'':`<li class="hint">${esc(trS('Nie masz jeszcze zapisanych tablic.'))}</li>`}</ul></aside></div>`;
+    <aside class="dbdSide"><div class="dbdLH"><h3>${esc(trS('Zapisane tablice'))}</h3><button type="button" class="accBtn" id="dbdNM" hidden>${esc(trS('Generuj tablice z NetworkMakera'))}</button></div><ul class="dbdList persList">${L.length?'':`<li class="hint">${esc(trS('Nie masz jeszcze zapisanych tablic.'))}</li>`}</ul></aside></div>`;
   // the controls
   A.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{S[b.dataset.ds]=b.dataset.v;dbdKeep();dbdRender()});
   A.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.dm;if(S.mode==='color'||S.digits!=='contrast')S.digits='auto';dbdKeep();dbdRender()});
@@ -13544,7 +13577,7 @@ function dbdRender(){const A=document.getElementById('tdDbd');if(!A||TD.view!=='
   // (NetworkMaker: miasto „(NM)” – tablice z linii narysowanych w NetworkMakerze, po jednej na każdy kraniec)
   {const nmR=IDX.routes.filter(r=>r.op==='NM'&&inCity(r));const gb=document.getElementById('dbdNM');if(gb){gb.hidden=!nmR.length;gb.onclick=()=>{let n=0;nmR.forEach(r=>(r.ends||[]).forEach(e=>{if(!e||L.some(b=>b.line===r.n&&String(b.top).toUpperCase()===String(e).toUpperCase()))return;
       L.push(Object.assign({},DBD_BASE,{line:r.n,color:/^#[0-9a-f]{6}$/i.test(r.k||'')?r.k:'#0063b5',mode:'color',top:e,xt:[],xb:[],id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),fd:'NetworkMaker'}));n++}));
-      if(n){accSave();dbdRender()}const st=document.getElementById('dbdNMst');if(st)st.textContent=n?trS('Dodano tablice:')+' '+n:trS('Wszystkie tablice z NetworkMakera są już zapisane.')}}}
+      if(n){accSave();dbdRender()}btnSt(document.getElementById('dbdNM'),'ok',n?trS('Dodano tablice:')+' '+n:trS('Wszystkie są już zapisane'))}}}
   holdDrag(ul,'li[data-k]',()=>{const ids=[...ul.children].map(x=>x.dataset.k);L.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));accSave();dbdRender()});
   // tryb wpisywania „Tablica”: bez pól numeru i wierszy – kliknięcie w numer, górny albo dolny wiersz na tablicy i pisanie tam;
   // Enter w górnym wierszu (gdy nie ma dolnego) – dopisanie dolnego
