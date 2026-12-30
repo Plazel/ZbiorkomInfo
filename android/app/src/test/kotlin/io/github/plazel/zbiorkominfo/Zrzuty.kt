@@ -30,6 +30,7 @@ class Zrzuty {
     @Test fun ekrany() {
         val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers(p("okno", "w390dp-h844dp-xhdpi")); BEZ_MAPY = true; Feeds.RELAY = false; ADRES_KAFELKOW = "http://127.0.0.1:8770"   // t/android/serwer.py
         val app = androidx.compose.ui.platform.LocalContext.let { org.robolectric.RuntimeEnvironment.getApplication()!! }; val kod = p("miasto", "gda"); app.getSharedPreferences("zi", 0).edit().putString("miasto", kod).putString("motyw", p("motyw", "jasny")).commit()
+        System.getProperty("zi.teraz")?.let { g -> val st0 = System.currentTimeMillis(); val od = java.time.LocalDateTime.parse(g).atZone(java.time.ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli(); ZEGAR = { Clock(ms = { od + System.currentTimeMillis() - st0 }) } }
         val s = Stan(app, Baza(File(p("dane", "/tmp/zi-dane")), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) }); val m0 = System.currentTimeMillis(); val ek = p("ekrany", "home,lista,linia,przystanek,stop,odjazdy,polaczenia,aktualnosci,mapa,miasta,ustawienia,szukaj").split(',')
         c.setContent { Styl(s.motyw == "ciemny", s.konta.akcent) { Box(Modifier.fillMaxSize().background(Zi.k.bg)) { Skala { Powloka(s) } } } }
         fun czekaj(ms: Long = 1500) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(25) } }
@@ -68,10 +69,14 @@ class Zrzuty {
             "kurs" -> m.bo.around(st, m.clock.nowM(), m.clock.nowM() + 600).firstOrNull()?.let { s.otworzKurs(it) }
             "miasta" -> s.nav.okno = Ekran.Miasta
             "ustawienia" -> s.nav.okno = Ekran.Ustawienia
+            "powiadomienia" -> { m.bo.around(st, m.clock.nowM() + 30, m.clock.nowM() + 600).take(2).forEach { s.przypomnienia.dodaj(m, it, null, 10) }; s.nav.okno = Ekran.Powiadomienia }
+            "przypomnij" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY); czekaj(1500); s.przypomnij = m.bo.around(st, m.clock.nowM() + 25, m.clock.nowM() + 600).first() to null }
+            "msipwybor" -> { s.jazda.koniec(); s.msipPrzystanek = st; s.nav.wybierz(Sekcja.MSIP); czekaj(2500) }
+            "msip", "msipkoniec", "msipcel" -> { val t = m.clock.nowM(); val x = m.bo.around(st, t - 1, t + 600).first { it.r.id == r.id && it.run != null }.run!!; val i = if (e == "msipkoniec") x.off.size - 3 else x.off.size / 2; s.msip(m, m.bo.around(st, t - 200, t + 200).filter { it.r.id == r.id && it.run != null }.map { it.run!! }.distinctBy { it.key }.minBy { Math.abs(it.t0 + it.off[minOf(i, it.off.size - 2)] - t) }); czekaj(3500); if (e == "msipcel") s.jazda.wysiadam(s.jazda.hd + 2); czekaj(1500) }
             "szukaj" -> { s.szuflada.szukaj(); s.szuflada.q = androidx.compose.ui.text.input.TextFieldValue("dw") }
             "menu" -> s.szuflada.otwarta = true
             "menumiasta" -> { s.szuflada.otwarta = true; s.szuflada.miasta = true }
-        }; zdj(e); s.szuflada.zamknij(); s.wiecej = false; s.konta.okno = false; if (e == "haslo") s.konta.wyloguj() }
+        }; zdj(e); s.szuflada.zamknij(); s.wiecej = false; s.konta.okno = false; s.przypomnij = null; if (e == "haslo") s.konta.wyloguj() }
     }
 }
 

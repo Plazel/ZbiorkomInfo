@@ -53,7 +53,7 @@ android {
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     lint { abortOnError = true; checkReleaseBuilds = false; disable += setOf("MissingTranslation", "IconLauncherShape"); error += "NewApi" }
     testOptions { unitTests { isIncludeAndroidResources = true; isReturnDefaultValues = true
-        all { t -> t.maxHeapSize = "3g"; t.systemProperty("robolectric.pixelCopyRenderMode", "hardware"); t.systemProperty("roborazzi.test.record", "true"); listOf("zrzuty", "ekrany", "motyw", "miasto", "okno", "linia", "nazwa", "dane", "konta").forEach { k -> providers.gradleProperty(k).orNull?.let { t.systemProperty("zi.$k", it) } }
+        all { t -> t.maxHeapSize = "3g"; t.systemProperty("robolectric.pixelCopyRenderMode", "hardware"); t.systemProperty("roborazzi.test.record", "true"); listOf("zrzuty", "ekrany", "motyw", "miasto", "okno", "linia", "nazwa", "dane", "konta", "teraz").forEach { k -> providers.gradleProperty(k).orNull?.let { t.systemProperty("zi.$k", it) } }
             listOf("https.proxyHost", "https.proxyPort", "javax.net.ssl.trustStore", "javax.net.ssl.trustStorePassword").forEach { k -> System.getProperty(k)?.let { t.systemProperty(k, it) } } } } }
 }
 

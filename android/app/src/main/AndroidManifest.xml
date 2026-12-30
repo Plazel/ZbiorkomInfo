@@ -7,10 +7,23 @@
     <!-- aktualizacja aplikacji z jej wnętrza -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- jazda z zapowiedziami (mSIP) przy zgaszonym ekranie, przypomnienia o odjazdach -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
 
     <application android:name=".Aplikacja" android:label="@string/nazwa" android:icon="@mipmap/ikona" android:roundIcon="@mipmap/ikona" android:theme="@style/Zi" android:allowBackup="true"
         android:fullBackupContent="@xml/kopia" android:dataExtractionRules="@xml/kopia12" android:networkSecurityConfig="@xml/siec" android:supportsRtl="false" android:enableOnBackInvokedCallback="true" android:localeConfig="@xml/jezyki">
@@ -21,5 +34,16 @@
             </intent-filter>
         </activity>
         <receiver android:name=".Instalacja" android:exported="false" />
+        <service android:name=".JazdaWTle" android:exported="false" android:foregroundServiceType="location|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Zapowiedzi przystanków i przypomnienie o wysiadaniu w czasie jazdy rozpoczętej przez użytkownika" />
+        </service>
+        <receiver android:name=".Budzik" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

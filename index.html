@@ -6924,7 +6924,7 @@ function gdChoose(run){GUIDE.runStack=[];if(run.tst)gdTSave(run);else store.set(
 // the areas of the stops that belong to a city (the Tricity's cities and their suburbs together; Krynica with the stops of its
 // lines outside it; Nowy Sącz with those of RX1)
 const gdCityAreas=c=>new Set(['gda','sop','gdy','wej','all'].includes(c)?['gda','sop','gdy','wej','oth']:c==='km'?['km','kmx']:c==='ns'?['ns','kmx','km']:c==='krk'?['krk','krkx']:c==='prg'?['prg','prgx']:[c]);
-async function gdTick(){if(!(GUIDE.open||GUIDE.bg)||GUIDE.busy)return;if(GUIDE.run&&!GUIDE.run.req)gdReqLoad(GUIDE.run);GUIDE.lastTick=Date.now();gdBackBtn();const st=document.getElementById('gdStat'),sip=document.getElementById('gdSip'),pk=document.getElementById('gdPick');const h=gdHere();
+async function gdTick(){if(!(GUIDE.open||GUIDE.bg)||GUIDE.busy)return;runDay();if(GUIDE.run&&!GUIDE.run.req)gdReqLoad(GUIDE.run);GUIDE.lastTick=Date.now();gdBackBtn();const st=document.getElementById('gdStat'),sip=document.getElementById('gdSip'),pk=document.getElementById('gdPick');const h=gdHere();
   if(GUIDE.run&&GUIDE.run.tst){gdTstDraw();return}
   // (lista kursów linii wybranej w trybie testowym zostaje – odświeżanie jej nie zastępuje)
   if(GUIDE.tmode&&!GUIDE.run){if(!GUIDE.stopSel&&!GUIDE.lineSel)gdInfo('Tryb testowy mSIP','Wyszukaj przystanek w polu wyszukiwania.');return}
@@ -7694,7 +7694,7 @@ async function runTickNR(d){let v=null;try{const V=await gdVehicles();v=V&&V.fin
 /* (na wolnym łączu jedno pobieranie naraz – odpowiedzi w innej kolejności cofały pojazd) */
 async function runTick(){const d=RUN.d;if(!d||!MAP.open){clearInterval(RUN.tm);return}if(RUN.bz===d&&performance.now()-RUN.bt<15000)return;RUN.bz=d;const t=RUN.bt=performance.now();
   try{await(d.noRoute?runTickNR(d):runTick0(d))}finally{if(RUN.bt===t)RUN.bz=null}}
-async function runTick0(d){
+async function runTick0(d){runDay();
   const base=mid0();const nowM=d.noVeh?-1e6:(Date.now()-base)/60000;let dl=(d.delay||0)/60,gps=null;   /* (noVeh: kurs z rozkładu brygad innego dnia – sama trasa i godziny, bez pojazdu) */
   // ZTM Gdańsk: the vehicle's own position (a run from the guide's board: its vehicle found by line, start time and headsign)
   if(!d.noVeh&&!d.trip&&['gda','sop','gdy','all'].includes(city)){try{const V=await gpsVehicles();if(RUN.d!==d)return;const b0=mid0();
@@ -11600,7 +11600,7 @@ function mkMapDraw(){const S=MKM.st;if(!S||!S.C.isConnected)return;const C=S.C,w
 }
 // what changes every second (and after each step)
 // (a route's stop sign as a picture for the map, made once)
-function mkUpd(){if(!MK.stD)MK.stD=setTimeout(()=>{MK.stD=0;mkStatusTick()},1500);const B=document.getElementById('tdMk'),R=MK.run;if(!B||!R||!B.querySelector('.mkRun'))return;
+function mkUpd(){if(!MK.stD)MK.stD=setTimeout(()=>{MK.stD=0;mkStatusTick()},1500);const B=document.getElementById('tdMk'),R=MK.run;if(!B||!R||!B.querySelector('.mkRun'))return;runDay();
   const P=R.ps.map(id=>IDX.stops[id]),last=P.length-1,T=R.off.map(o=>R.t0+o),p=R.p,k=p>>1,at=p%2===0,j=at?k:Math.min(k+1,last);
   const hm=t=>{const m=Math.round(t)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
   const d=new Date(),nowM=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,late=nowM-T[j];
@@ -11633,7 +11633,7 @@ async function mkMic(on){if(!on){if(MK.mic){try{MK.mic.st.getTracks().forEach(t=
     const ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(st),g=ac.createGain();g.gain.value=1.4;src.connect(g);g.connect(ac.destination);
     MK.mic={st,ac}}catch(e){MK.mic=null;const g=document.querySelector('#tdMk .mkGps span');if(g)g.textContent=trS('Brak dostępu do mikrofonu')}mkSideMark()}
 function mkSideMark(){const b=document.querySelector('#tdMk .mkMicOn');if(b)b.hidden=!MK.mic}
-function mkSaveRun(){const R=MK.run&&MK.run._orig?mkRemap(MK.run,MK.run._orig):MK.run;store.set('ztm.mkRun',R?{c:city,id:R.r.id,ps:R.ps,off:R.off,t0:R.t0,head:R.head,p:R.p,duty:R.duty||null}:null)}
+function mkSaveRun(){const R=MK.run&&MK.run._orig?mkRemap(MK.run,MK.run._orig):MK.run;store.set('ztm.mkRun',R?{c:city,id:R.r.id,ps:R.ps,off:R.off,t0:R.t0,head:R.head,p:R.p,duty:R.duty||null,dz:+mid0()}:null)}
 function mkAct(a){const R=MK.run,B=document.getElementById('tdMk');if(!R)return;
   if(a==='mic'){mkMic(!MK.mic);return}
   if(a==='lann'){const l=gdLang(),nl=gdNameLang(),W={pl:['Linia','kierunek'],en:['Line','destination'],de:['Linie','Richtung'],cs:['Linka','směr'],sk:['Linka','smer'],nl:['Lijn','richting'],no:['Linje','retning']}[l]||['Linia','kierunek'];
@@ -11858,7 +11858,11 @@ function mkPickRender(B){const wm=trS('mKomputer'),FS=on=>on?'<path d="M9 4v5H4M
   draw();lines('');if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>q.focus(),50);
   // (back from a run – "Zmień kurs": the line's duties or trips again)
   const P=MK.pick;if(MK.dutyQ){q.value=MK.dutyQ;q.oninput()}else if(P&&inCity(P))duties(P)}
-{const k=store.get('ztm.mkRun',null);MK.restore=k}
+// minęła północ w trakcie jazdy (mSIP, mKomputer, kurs na mapie): minuty kursu liczone od północy nowego dnia – bez tego trwający kurs był „1440 min” później
+function runDay(){const m0=+mid0(),n=runDay.m?Math.round((m0-runDay.m)/864e5):0;if(!runDay.m||n)runDay.m=m0;if(!n)return;
+  const L=new Set([GUIDE.run,...(GUIDE.runStack||[]),MK.run,MK.run&&MK.run._orig,RUN.d]);L.forEach(R=>{if(R&&!R.tst)['t0','t','sch','st'].forEach(k=>{if(typeof R[k]==='number')R[k]-=n*1440})});if(MK.run)mkSaveRun()}
+runDay();setInterval(runDay,1000);
+{const k=store.get('ztm.mkRun',null);if(k&&k.dz)k.t0-=Math.round((mid0()-k.dz)/864e5)*1440;MK.restore=k}
 new MutationObserver(()=>{if(TD.view==='mk'&&MK.run)mkUpd()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function mkOpen(){mkOvr(true);mkInboxLoad();clearInterval(MK.ibT);MK.ibT=setInterval(()=>{if(TD.view==='mk')mkInboxLoad();else clearInterval(MK.ibT)},60000);if(!MK.run&&MK.restore&&MK.restore.c===city){const r=IDX.routes.find(x=>x.id===MK.restore.id);if(r)MK.run={...MK.restore,r}}MK.restore=null;{const rc=store.get('ztm.mkRc',null);if(rc&&MK.run&&!MK.rc){mkRcSet(rc,true);return}}mkRender()}
 // ---- NetworkMaker (the administrator's section "NetworkMaker"): the network drawn there shown as a city of its own –

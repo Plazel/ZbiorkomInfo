@@ -13,7 +13,7 @@ import java.util.concurrent.Executors
 
 /** Pojazd na mapie. t0 – minuta początku kursu od dzisiejszej północy (gdy znana), delay – sekundy, est – położenie z rozkładu. */
 class Vehicle(val id: String, val label: String, val line: String, val head: String, val lat: Double, val lon: Double, val bearing: Double?, val ts: Long, val delay: Int? = null, val t0: Double? = null,
-    val brigade: String = "", val model: String = "", val est: Boolean = false, val run: Run? = null, val route: Route? = null, val up: List<Triple<String, Double, Int?>> = emptyList(), val tid: String = "") {
+    val brigade: String = "", val model: String = "", val est: Boolean = false, val run: Run? = null, val route: Route? = null, val up: List<Triple<String, Double, Int?>> = emptyList(), val tid: String = "", /** numer przystanku, przy którym jest (at) albo do którego jedzie, podany przez przewoźnika */ val si: Int? = null, val at: Boolean = false) {
     /** sam numer brygady („6/3” → „3”) */ val brNr get() = brigade.substringAfterLast('/').trimStart('0')
 }
 
@@ -290,7 +290,7 @@ class Live(val bo: Boards, val feeds: Feeds, private val przebiegi: (String) -> 
             return if (a.all { it == null }) null else a.filterNotNull().flatten() }
         Feeds.ZB[city]?.let { return zb(it, null) }
         Feeds.POS[city]?.let { fs -> val idx = feeds.rtIndex(city); return fs.mapNotNull { (fk, url) -> feeds.vehicles(url)?.let { fk to it } }.takeIf { it.isNotEmpty() }?.flatMap { (fk, l) -> val x = idx?.get(fk).orEmpty()
-            l.mapNotNull { e -> val q = x[e.tid]; if (q == null || e.lat == null || e.lon == null) null else Vehicle(fk + e.vid, if (city == "gzm") gzm(e.label.ifEmpty { e.vid }) else e.label.ifEmpty { e.vid }, q.line, "", e.lat, e.lon, e.brg, e.ts?.times(1000) ?: clock.ms(), null, q.t0?.toDouble(), tid = e.tid) } } }
+            l.mapNotNull { e -> val q = x[e.tid]; if (q == null || e.lat == null || e.lon == null) null else Vehicle(fk + e.vid, if (city == "gzm") gzm(e.label.ifEmpty { e.vid }) else e.label.ifEmpty { e.vid }, q.line, "", e.lat, e.lon, e.brg, e.ts?.times(1000) ?: clock.ms(), null, q.t0?.toDouble(), tid = e.tid, si = if (e.seq != null && q.seq0 != null) e.seq - q.seq0 else null, at = e.stopped) } } }
         return if (city in Feeds.EST) estimated() else null
     }
     private fun zb(c: String, ag: String?): List<Vehicle>? {

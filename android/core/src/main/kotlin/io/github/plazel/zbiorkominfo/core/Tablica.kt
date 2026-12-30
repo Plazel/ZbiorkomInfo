@@ -11,6 +11,7 @@ val TRI_CITIES = setOf("gda", "sop", "gdy", "all")
 class Run(val r: Route, val line: Line, val di: Int, val pi: Int, val t0: Int) {
     val d: Dir get() = line.dirs[di]; val off: IntArray get() = d.prof[pi].off; val ps: IntArray get() = d.pats[d.prof[pi].pat]
     val key: String get() = "${r.id}|$di|$t0"
+    /** ten sam kurs liczony od północy innego dnia (minęła północ: dni = −1) */ fun przesun(dni: Int) = Run(r, line, di, pi, t0 + dni * 1440)
 }
 
 /** Odjazd na tablicy; minuty od dzisiejszej północy. */

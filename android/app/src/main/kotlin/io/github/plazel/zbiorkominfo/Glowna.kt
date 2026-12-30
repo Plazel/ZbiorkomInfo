@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import android.graphics.Color as AColor
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -52,16 +53,21 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.rememberLifecycleOwner
+import io.github.plazel.zbiorkominfo.core.StopSel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class Glowna : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        super.onCreate(savedInstanceState); if (savedInstanceState == null) otworz(intent)
         setContent { val s = stan; val dark = when (s.motyw) { "ciemny" -> true; "jasny" -> false; else -> isSystemInDarkTheme() }
             LaunchedEffect(dark) { enableEdgeToEdge(if (dark) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT), SystemBarStyle.dark(AColor.TRANSPARENT)) }
             Styl(dark, s.konta.akcent) { Skala { Powloka(s) } } }
     }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); otworz(i) }
+    /** wejście z powiadomienia */
+    private fun otworz(i: Intent?) { val co = i?.getStringExtra("co") ?: return; i.removeExtra("co"); val s = stan; val m = i.getStringExtra("m"); if (m != null && m != s.kod) s.wybierz(m)
+        when (co) { "msip" -> if (s.jazda.k != null) { s.nav.okno = null; if (s.nav.sekcja != Sekcja.MSIP) s.nav.wybierz(Sekcja.MSIP) }; "przystanek" -> s.nav.idzW(Sekcja.ROZKLADY, Ekran.Przystanek(StopSel(i.getStringExtra("s") ?: return, m ?: return, town = i.getStringExtra("c")?.ifEmpty { null }))); "linia" -> s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(i.getStringExtra("l") ?: return)) } }
     override fun onStart() { super.onStart(); stan.widac.value = true }
     override fun onStop() { stan.widac.value = false; super.onStop() }
     override fun onResume() { super.onResume(); stan.aktualizator.poZgodzie(); stan.aktualizator.poOknie(); stan.powrot() }
@@ -80,7 +86,7 @@ fun Powloka(s: Stan) { val nav = s.nav; val cofa = remember { Animatable(0f) }; 
         val srodek: @Composable (Modifier) -> Unit = { m -> Box(m.graphicsLayer { val c = cofa.value; if (c > 0 && !(nav.okno == null && nav.sekcja == Sekcja.MAPA)) { translationX = c * 40.dp.toPx(); alpha = 1f - c * .35f } }) { Sekcje(s) } }
         if (szeroki) Row(Modifier.fillMaxSize()) { if (s.kod != null) PasekSekcji(s, true); srodek(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))) }
         else Column(Modifier.fillMaxSize()) { srodek(Modifier.weight(1f).fillMaxWidth().then(if (ime) Modifier.imePadding() else Modifier)); if (!ime && s.kod != null) PasekSekcji(s, false) } } }
-    if (s.wiecej) OknoWiecej(s); OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) OknoAktualizacji(s); CoCzas(60000, s) { s.konta.odswiez() }
+    s.przypomnij?.let { (b, t) -> s.miasto?.let { m -> OknoPrzypomnienia(s, m, b, t) { s.przypomnij = null } } }; if (s.wiecej) OknoWiecej(s); OknaKonta(s); if (s.konta.konto?.tymczasowe != true && !s.konta.okno) OknoAktualizacji(s); CoCzas(60000, s) { s.konta.odswiez() }
 }
 
 @Composable
@@ -94,10 +100,10 @@ private fun Sekcje(s: Stan) { val nav = s.nav; val holder = rememberSaveableStat
 
 @Composable
 private fun Tresc(s: Stan, okno: Ekran?, sek: Sekcja, e: Ekran?) {
-    if (okno == Ekran.Miasta || s.kod == null) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno == Ekran.Ustawienia) { Ustawienia(s); return }; if (okno == Ekran.Pamiec) { Pamiec(s); return }
+    if (okno == Ekran.Miasta || s.kod == null) { WyborMiasta(s); return }; if (okno == Ekran.Wiadomosci) { Wiadomosci(s); return }; if (okno == Ekran.Ustawienia) { Ustawienia(s); return }; if (okno == Ekran.Pamiec) { Pamiec(s); return }; if (okno == Ekran.Powiadomienia) { PowiadomieniaEkran(s); return }
     val m = s.miasto; if (m == null) { if (s.brak) { val ponow = { s.kod?.let { s.wczytaj(it) }; Unit }; PoPowrocieSieci(ponow); Pusto("Brak połączenia z internetem", "Rozkłady tego miasta nie są jeszcze zapisane w telefonie.", "uwaga") { PrzyciskT("Spróbuj ponownie", onClick = ponow) } } else Wczytywanie(); return }
     when (e) { is Ekran.Linia -> StronaLinii(s, m, e); is Ekran.Rozklad -> RozkladPrzystanku(s, m, e); is Ekran.Przystanek -> StronaPrzystanku(s, m, e.st); is Ekran.Kurs -> {}
-        else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.TAKTY -> TaktyEkran(s, m); Sekcja.TABLICA -> TablicaKierunkowa(s); Sekcja.MAPA -> {} } }
+        else -> when (sek) { Sekcja.HOME -> Home(s, m); Sekcja.ROZKLADY -> ListaLinii(s, m); Sekcja.ODJAZDY -> Odjazdy(s, m); Sekcja.MSIP -> MsipEkran(s, m); Sekcja.POLACZENIA -> Polaczenia(s, m); Sekcja.AKTUALNOSCI -> Aktualnosci(s, m); Sekcja.TAKTY -> TaktyEkran(s, m); Sekcja.TABLICA -> TablicaKierunkowa(s); Sekcja.MAPA -> {} } }
 }
 
 @Composable
