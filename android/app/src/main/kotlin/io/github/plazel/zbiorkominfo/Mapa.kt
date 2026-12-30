@@ -129,7 +129,7 @@ class MapaZi(val view: MapView, val map: MapLibreMap, val style: Style, val ob: 
         /* linie ułożone obok siebie: szerokość zapisana dla powiększenia układu, w trakcie gestu rośnie razem z mapą (do 2×); gdy nowy układ nie nadąża za przybliżaniem o kilka poziomów, dawny blednie. Wartości w całych poziomach – w takich liczy je silnik mapy. */
         val poziomy = 3..22; fun razy(z: Int) = product(get("w"), literal(2f.pow(z)))
         fun sk(k: Float) = interpolate(exponential(2f), zoom(), *Array(poziomy.count()) { val z = poziomy.first + it; stop(z, product(literal(k), max(literal(2.5f), min(literal(10f), razy(z))))) })
-        fun kryje(k: Float) = interpolate(linear(), zoom(), *Array(poziomy.count()) { val z = poziomy.first + it; stop(z, product(literal(k), max(literal(0f), min(literal(1f), division(subtract(literal(40f), razy(z)), literal(30f)))))) })
+        fun kryje(k: Float) = interpolate(linear(), zoom(), *Array(poziomy.count()) { val z = poziomy.first + it; stop(z, product(literal(k), max(literal(0f), min(literal(1f), division(subtract(literal(20f), razy(z)), literal(11f)))))) })
         fun linia(n: String, s: String, vararg p: org.maplibre.android.style.layers.PropertyValue<*>) = style.addLayer(LineLayer(n, s).withProperties(lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), *p))
         linia("blade", "blade", lineColor(toColor(get("c"))), lineWidth(sk(1f)), lineOpacity(kryje(.38f)))
         // pod wiązką te same linie odrobinę szersze: na styku dwóch linii nie prześwituje tło
