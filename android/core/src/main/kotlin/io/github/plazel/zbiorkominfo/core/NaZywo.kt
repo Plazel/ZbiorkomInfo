@@ -344,7 +344,10 @@ class Live(val bo: Boards, val feeds: Feeds, private val przebiegi: (String) -> 
     private fun timeNear(run: Run, v: Vehicle): Double { val (_, j, u) = near(run, v); return run.t0 + run.off[j] + (run.off[minOf(j + 1, run.off.size - 1)] - run.off[j]) * u }
 
     /** godziny kursu na kolejnych przystankach (minuty od północy) z opóźnieniem i pojazd, gdy go widać */
-    class Track(val run: Run, val times: DoubleArray, val next: Int, val veh: Vehicle?, val lat: Double, val lon: Double, val bearing: Double?, val delay: Int?, val live: Boolean)
+    class Track(val run: Run, val times: DoubleArray, val next: Int, val veh: Vehicle?, val lat: Double, val lon: Double, val bearing: Double?, val delay: Int?, val live: Boolean) {
+        /** przystanek, na którym pojazd stoi (true), albo do którego jedzie (false); [st] – przystanki kursu */
+        fun miejsce(st: List<Stop>): Pair<Int, Boolean> { val si = veh?.si?.takeIf { it in st.indices }; if (si != null) return si to veh.at; val n = next.coerceIn(st.indices); val r = if (veh != null) 60.0 else 40.0; fun tu(i: Int) = i in st.indices && st[i].lat != 0.0 && distM(lat, lon, st[i].lat, st[i].lon) < r
+            return if (tu(n - 1)) n - 1 to true else n to tu(n) } }
     fun track(run: Run, vid: String?, all: List<Vehicle>?): Track {
         val nowM = clock.nowM(); val off = run.off; val head = bo.tt.name(run.d, run.ps.last())
         val v = all?.filter { !it.est }?.let { l -> l.firstOrNull { it.id == vid } ?: l.filter { it.line == run.r.n && (it.head.isEmpty() || sameHead(it.head, head)) && (if (it.up.isNotEmpty()) onRun(run, it) else it.t0 != null && Math.abs(it.t0 - run.t0) <= 2) }.minByOrNull { offRoute(run, it) } }

@@ -51,6 +51,9 @@
   (6393 próby i 213 przebiegów, 0 różnic). Ekrany: `Objazdy.kt`, test `*TestObjazdow*` (próbny komunikat na prawdziwym rozkładzie).
 - mSIP (`Msip.kt`, `Prowadzenie.kt`, `Glos.kt`, `core/Mowa.kt`): zapowiedzi czyta głos telefonu (TTS), teksty jak na stronie. Powiadomienia (`Powiadomienia.kt`, `Przypomnienia.kt`): przebieg jazdy, przypomnienie o odjeździe (budzik) i – tylko gdy użytkownik sam włączy – utrudnienia
   na ulubionych liniach raz na godzinę; poza tym nic nie działa w tle.
+- mSIP, lista przesiadek (wymaganie użytkownika 30.12.2026): dotknięcie kursu NIC nie robi (nie zastępuje wybranego kursu – nie przywracać), przytrzymanie pokazuje mały podgląd (`PodgladKursu.kt`: mapka z pojazdem, obecny i dwa następne przystanki), który znika po puszczeniu palca.
+  Gest (`przytrzymaj`) jest na CAŁEJ liście, a nie na wierszu: lista odświeża się co 20 s i wiersz zabrałby gest razem z podglądem; okienko stoi nad listą (na szerokim ekranie obok), nigdy pod palcem, w tej samej kompozycji (nie `Popup`). Test: `*TestPodgladu*`.
+  mKomputer: linia trasy bez białej obwódki przy obecnym przystanku; wskaźnik na mapce mały, obwódka niedokładności GPS najwyżej 26 dp (metry są przy ikonie satelity).
 - mKomputer (`core/Komputer.kt`, `Komputer.kt`, `EkranKomputera.kt`, `MapkaKomputera.kt`): tylko dla konta kierowcy, które od niego zaczyna (pierwszy na pasku); funkcje i uprawnienia od administratora jak na stronie. `*TestKomputera*` – cała zmiana kierowcy na atrapie serwera kont
   (zegar przyspieszony; także z `-Pokno=w1280dp-h800dp-mdpi`). Atrapa `konta.mjs` pamięta ustawienia administratora między testami – przed `TestKont` uruchomić ją od nowa.
 - Konta wspólne ze stroną (`core/Konta.kt`, `app/Konta.kt`): sesja zaszyfrowana kluczem telefonu, zmiany zapisywane jako operacje na dokumencie konta (działają bez internetu i nie nadpisują zmian ze strony). Klucze ustawień te same co na stronie (`ztm.theme`, `ztm.hideVar`, `ztm.hideDepot`, `ztm.tools`).

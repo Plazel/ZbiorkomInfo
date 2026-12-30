@@ -25,7 +25,6 @@ class Prowadzenie(private val s: Stan) {
     /** przystanek, na którym pasażer wysiada */ var cel by mutableStateOf<Int?>(null); private set
     val mowa = Glos(s.app)
     var przewodnik: Przewodnik? = null; private set
-    /** kursy, z których użytkownik się przesiadał: cofnięcie wraca do poprzedniego */ private val przed = ArrayList<Jazda>()
     private var postep = Postep(); private var praca: Job? = null; private var gps: Job? = null; private var tel: Polozenie? = null; private var ost: Vehicle? = null; private var ostMs = 0L; private var pow = -1; private var dzien = 0
 
     /** przystanek, przy którym jest albo do którego jedzie */
@@ -33,18 +32,16 @@ class Prowadzenie(private val s: Stan) {
     /** o ile minut kurs jest później niż w rozkładzie na najbliższym przystanku */
     fun spoznienie(j: Jazda, teraz: Double) = maxOf(0.0, teraz - j.t(hd))
 
-    fun zacznij(m: Miasto, run: Run, przesiadka: Boolean = false) { val j = Jazda.z(run, m.tt); val p = k; if (przesiadka && p != null) przed.add(p) else przed.clear(); start(m, j); if (s.msipAuto && !glos) przelaczGlos() }
+    fun zacznij(m: Miasto, run: Run) { start(m, Jazda.z(run, m.tt)); if (s.msipAuto && !glos) przelaczGlos() }
     private fun start(m: Miasto, j: Jazda) { if (this.m !== m || przewodnik == null) przewodnik = Przewodnik(m.live); this.m = m; k = j; dzien = m.clock.today(); postep = Postep(); miejsce = null; poj = null; ost = null; cel = null; pow = -1; mowa.cisza(); JazdaWTle.sprawdz(s); petla(j, m) }
-    /** cofnięcie: poprzedni kurs (sprzed przesiadki), a bez niego – wybór kursu */
-    fun cofnij() { val p = przed.removeLastOrNull(); val x = m; if (p != null && x != null) start(x, p) else koniec() }
-    fun koniec() { praca?.cancel(); gps?.cancel(); gps = null; tel = null; przed.clear(); k = null; miejsce = null; poj = null; cel = null; mowa.zwolnij(); glos = false; JazdaWTle.sprawdz(s) }
+    fun koniec() { praca?.cancel(); gps?.cancel(); gps = null; tel = null; k = null; miejsce = null; poj = null; cel = null; mowa.zwolnij(); glos = false; JazdaWTle.sprawdz(s) }
 
     fun przelaczGlos() { if (glos) { glos = false; mowa.cisza(); JazdaWTle.sprawdz(s); return }
         mowa.przygotuj("pl") { ok -> if (k == null) return@przygotuj; if (!ok) { bezGlosu = true; return@przygotuj }; glos = true; postep.odNowa(); JazdaWTle.sprawdz(s); val j = k; val x = m; if (j != null && x != null) s.zakres.launch { krok(j, x) } } }
     fun wysiadam(j: Int?) { cel = j; pow = -1; JazdaWTle.sprawdz(s) }
     /** źródło położenia zmienione w ustawieniach */ fun zrodlo() { postep.szukaj(); tel = null; gps?.cancel(); gps = null }
 
-    private fun petla(j: Jazda, m: Miasto) { praca?.cancel(); praca = s.zakres.launch { while (k === j) { val d = dzien - m.clock.today(); if (d != 0) { dzien -= d; przed.replaceAll { it.przesun(d) }; k = j.przesun(d); petla(k!!, m); break }; if (s.widac.value || JazdaWTle.dziala) krok(j, m) else mowa.cisza(); if (JazdaWTle.dziala && !s.widac.value && skonczony(j, m)) { koniec(); break }; delay(4000) } } }
+    private fun petla(j: Jazda, m: Miasto) { praca?.cancel(); praca = s.zakres.launch { while (k === j) { val d = dzien - m.clock.today(); if (d != 0) { dzien -= d; k = j.przesun(d); petla(k!!, m); break }; if (s.widac.value || JazdaWTle.dziala) krok(j, m) else mowa.cisza(); if (JazdaWTle.dziala && !s.widac.value && skonczony(j, m)) { koniec(); break }; delay(4000) } } }
     /** pojazd dojechał do ostatniego przystanku: powiadomienie samo znika */
     private fun skonczony(j: Jazda, m: Miasto) = m.clock.nowM().let { t -> miejsce?.cur == j.last && t > j.t(j.last) + 1 || t > j.t(j.last) + 45 }
     private fun sluchajGps() { if (!s.msipTelefon || !maZgode(s.app)) return; if (gps?.isActive != true) gps = s.zakres.launch { polozenia(s.app, 2000).collect { tel = it } } }
