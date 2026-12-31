@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
@@ -75,10 +77,11 @@ class Rysunek(val w: Float, val h: Float, val k: List<Ksztalt>) {
     }
 }
 
+/** Kolor półprzezroczysty (nieaktywny przycisk) działa na gotowy rysunek: kreski rysowane osobno prześwitywałyby na sobie w miejscach styku. */
 @Composable
 fun Ikona(n: String, size: Dp, color: Color = Zi.k.fg, modifier: Modifier = Modifier, opis: String? = null, bg: Color = Zi.k.bg, grubosc: Float = 1f) {
     val c = LocalContext.current; val r = remember(n) { Rysunek.of(c, n) }
-    Canvas(modifier.size(if (r.w < r.h) size * (r.w / r.h) else size, size).then(if (opis != null) Modifier.semantics { contentDescription = opis } else Modifier)) { with(r) { val s = this@Canvas.size.maxDimension; rysuj(color, bg, (this@Canvas.size.width - s) / 2, 0f, s, grubosc) } }
+    Canvas(modifier.size(if (r.w < r.h) size * (r.w / r.h) else size, size).then(if (color.alpha < 1f) Modifier.graphicsLayer(alpha = color.alpha, compositingStrategy = CompositingStrategy.Offscreen) else Modifier).then(if (opis != null) Modifier.semantics { contentDescription = opis } else Modifier)) { with(r) { val s = this@Canvas.size.maxDimension; rysuj(color.copy(alpha = 1f), bg, (this@Canvas.size.width - s) / 2, 0f, s, grubosc) } }
 }
 
 /** Kółko wczytywania strony: pierścień z ciemnym łukiem, obrót 2,4 s. */

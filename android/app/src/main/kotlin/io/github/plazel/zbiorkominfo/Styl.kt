@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -91,8 +92,8 @@ fun Styl(dark: Boolean, akcent: Color? = null, content: @Composable () -> Unit) 
 /** Tekst w kroju strony. */
 @Composable
 fun T(
-    t: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, waski: Boolean = false, max: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lh: Float = 1.35f, soft: Boolean = true, styl: androidx.compose.ui.text.font.FontStyle? = null, /** przekreślony */ skresl: Boolean = false,
-) = BasicText(tr(t), modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = if (waski) RobotoWaski else Roboto, textAlign = align, lineHeight = size * lh, fontStyle = styl, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, softWrap = soft)
+    t: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, waski: Boolean = false, max: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lh: Float = 1.35f, soft: Boolean = true, styl: androidx.compose.ui.text.font.FontStyle? = null, /** przekreślony */ skresl: Boolean = false, /** wiersze dokładnie wysokości [lh], także niższe niż krój */ zwarte: Boolean = false,
+) = BasicText(tr(t), modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = if (waski) RobotoWaski else Roboto, textAlign = align, lineHeight = size * lh, lineHeightStyle = if (zwarte) LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None) else null, fontStyle = styl, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, softWrap = soft)
 
 @Composable
 fun T(t: AnnotatedString, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, max: Int = Int.MAX_VALUE, lh: Float = 1.4f, /** przekreślony */ skresl: Boolean = false, inline: Map<String, androidx.compose.foundation.text.InlineTextContent> = emptyMap()) =

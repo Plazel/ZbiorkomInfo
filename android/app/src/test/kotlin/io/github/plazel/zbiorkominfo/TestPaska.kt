@@ -2,7 +2,12 @@ package io.github.plazel.zbiorkominfo
 
 import android.app.Application
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.plazel.zbiorkominfo.core.*
@@ -46,6 +51,13 @@ class TestPaska {
         val o = widok().wiecej.last(); ciagnij(o, 44f); assertEquals("do ukrytych", listOf(o), widok().ukryte); ciagnij(o, -44f); assertEquals("i z powrotem", o, widok().wiecej.last())
         // następne przeciągnięcie zaraz po puszczeniu, zanim wiersz dojedzie na miejsce
         ciagnij(a, 50f); assertEquals(listOf(w, a), widok().pasek); val zap = s.uklad.zapis(); assertEquals("zapisane", UkladPaska.z(RuntimeEnvironment.getApplication()!!.getSharedPreferences("zi", 0).getString("pasek", "")!!).zapis(), zap); assertEquals(Sekcja.entries.toSet(), s.uklad.grupy.flatten().toSet()) }
+
+    /** nazwa w dwóch wierszach mieści się nad kolorową kreską (2,5 dp od dołu, 3 dp wysoka), także przy powiększonej czcionce telefonu i w innych językach */
+    @Test fun dwaWiersze() { RuntimeEnvironment.setQualifiers("w390dp-h844dp-xhdpi"); val skala = mutableFloatStateOf(1f); val szer = mutableIntStateOf(390)
+        c.setContent { val g = androidx.compose.ui.platform.LocalDensity.current; androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(g.density, skala.floatValue)) { Styl(true) { val kaf = kolumnyWiecej(szer.intValue.dp).second; PozycjaPaska("nav_dbd", "Tablica Kierunkowa", true, Modifier.size(kaf, PASEK), podpis = podpisDla(listOf("Tablica Kierunkowa", "Aktualności", "Ustawienia"), kaf)) {} } } }
+        for (w in listOf(320, 360, 390, 430)) for (sk in listOf(1f, 1.15f, 1.3f, 2f)) { szer.intValue = w; skala.floatValue = sk; c.waitForIdle(); val n = c.onNode(hasText("Tablica Kierunkowa"), useUnmergedTree = true).fetchSemanticsNode(); val l = ArrayList<androidx.compose.ui.text.TextLayoutResult>(); n.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!(l); val g = c.activity.resources.displayMetrics.density
+            val r = l[0]; val dol = (n.positionInRoot.y + r.getLineBaseline(r.lineCount - 1) + r.layoutInput.style.fontSize.value * sk * g * .22f) / g; println("$w $sk: ${r.layoutInput.style.fontSize} dół $dol"); assertEquals("$w $sk", 2, r.lineCount); assertTrue("$w $sk ucięte", !r.isLineEllipsized(0) && !r.isLineEllipsized(1) && !r.didOverflowWidth); assertTrue("$w $sk: tekst do $dol dp, kreska od 52.5", dol <= 52f) }
+        System.getProperty("zi.zrzuty")?.let { k -> skala.floatValue = 1f; szer.intValue = 390; c.waitForIdle(); val v = c.activity.window.decorView; val b = android.graphics.Bitmap.createBitmap(160, 130, android.graphics.Bitmap.Config.ARGB_8888); c.runOnUiThread { v.draw(android.graphics.Canvas(b)) }; java.io.File(k, "dwa.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } } }
 
     @Test fun przewijanie() { start("w390dp-h420dp-xhdpi"); val a = widok().pasek[0]
         ciagnij(a, 250f, trzymaj = 4000); assertEquals("przytrzymanie przy dolnej krawędzi dowozi do ukrytych", listOf(a), widok().ukryte)

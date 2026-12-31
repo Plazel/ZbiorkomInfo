@@ -2,6 +2,10 @@ package io.github.plazel.zbiorkominfo
 
 import android.graphics.Bitmap
 import android.graphics.Paint
+import android.provider.DocumentsContract
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -22,10 +26,12 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -38,8 +44,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -72,12 +80,15 @@ private fun poswiata(g: IntArray, kol: Int, wys: Int): Bitmap { val k = FloatArr
     for (a in c) { val t = FloatArray(n); for (y in 0 until wys) for (x in 0 until kol) { var s = 0f; for (d in -3..3) if (x + d in 0 until kol) s += a[y * kol + x + d] * k[d + 3]; t[y * kol + x] = s }; for (y in 0 until wys) for (x in 0 until kol) { var s = 0f; for (d in -3..3) if (y + d in 0 until wys) s += t[(y + d) * kol + x] * k[d + 3]; a[y * kol + x] = s } }
     val px = IntArray(n) { i -> val a = c[0][i]; val q = { j: Int -> (c[j][i] / a * 255).toInt().coerceIn(0, 255) }; if (a < .004f) 0 else ((a * .32f * 255).toInt().coerceIn(0, 255) shl 24) or (q(1) shl 16) or (q(2) shl 8) or q(3) }; return Bitmap.createBitmap(px, kol, wys, Bitmap.Config.ARGB_8888) }
 
-/** Tablica z diod: zgaszone ledwo widoczne, zapalone z lekką poświatą. */
+/** Rysunek tablicy z diod w rozmiarze [size]: zgaszone ledwo widoczne, zapalone z lekką poświatą. Ten sam na ekranie i w pliku JPG. */
+private fun diodowa(g: IntArray?, kol: Int, wys: Int, swiatlo: ImageBitmap?, size: Size): DrawScope.() -> Unit { val p = size.width / kol; val zgaszone = srodki(kol, wys, p) { true }
+    val warstwy = if (g == null) emptyList() else g.toHashSet().filter { it != 0 }.map { c -> (if (c == -1) 0xFFF3F6FF.toInt() else c) to srodki(kol, wys, p) { g[it] == c } }; val blask = if (g == null) FloatArray(0) else srodki(kol, wys, p) { g[it] != 0 }
+    return { drawRect(Color(0xFF060707)); punkty(zgaszone, 0x0FFFFFFF, p * .68f); if (swiatlo != null) drawImage(swiatlo, IntOffset.Zero, IntSize(kol, wys), IntOffset.Zero, IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Low); warstwy.forEach { (c, a) -> punkty(a, c, p * .86f) }; if (p > 3f) punkty(blask, 0x52FFFFFF, p * .34f) } }
+
+/** Tablica z diod. */
 @Composable
 fun Diodowa(g: IntArray?, kol: Int, wys: Int, opis: String, modifier: Modifier = Modifier, swieci: Boolean = true) { val swiatlo = remember(g) { if (swieci && g != null) poswiata(g, kol, wys).asImageBitmap() else null }
-    Spacer(modifier.aspectRatio(kol.toFloat() / wys).semantics { contentDescription = opis }.drawWithCache { val p = size.width / kol; val zgaszone = srodki(kol, wys, p) { true }
-        val warstwy = if (g == null) emptyList() else g.toHashSet().filter { it != 0 }.map { c -> (if (c == -1) 0xFFF3F6FF.toInt() else c) to srodki(kol, wys, p) { g[it] == c } }; val blask = if (g == null) FloatArray(0) else srodki(kol, wys, p) { g[it] != 0 }
-        onDrawBehind { drawRect(Color(0xFF060707)); punkty(zgaszone, 0x0FFFFFFF, p * .68f); if (swiatlo != null) drawImage(swiatlo, IntOffset.Zero, IntSize(kol, wys), IntOffset.Zero, IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Low); warstwy.forEach { (c, a) -> punkty(a, c, p * .86f) }; if (p > 3f) punkty(blask, 0x52FFFFFF, p * .34f) } }) }
+    Spacer(modifier.aspectRatio(kol.toFloat() / wys).semantics { contentDescription = opis }.drawWithCache { val rys = diodowa(g, kol, wys, swiatlo, size); onDrawBehind { rys() } }) }
 
 /** FlipDot: obracane krążki; [faza] – ms od zmiany tekstu, krążki przewracają się falą od lewej. */
 @Composable
@@ -90,14 +101,40 @@ private const val OBROT = 260f; private const val FALA = 520f
 
 /** Tablica w działaniu: kolejne plansze co 6 s (albo tylko [jedna]), za długi wiersz przewijany. */
 @Composable
-fun TablicaNaZywo(t: Tablica, modifier: Modifier = Modifier, jedna: Int? = null, pominiete: (List<String>) -> Unit = {}) { val w = t.wersje; var i by remember(w.size) { mutableIntStateOf(0) }; if (jedna != null) i = jedna; var sx by remember(t) { mutableIntStateOf(0) }; var plynie by remember { mutableStateOf(false) }; val cur = w[i % w.size]; val flap = t.mode == "flap"
+fun TablicaNaZywo(t: Tablica, modifier: Modifier = Modifier, jedna: Int? = null, pokazana: (Int) -> Unit = {}, pominiete: (List<String>) -> Unit = {}) { val w = t.wersje; var i by remember(w.size) { mutableIntStateOf(0) }; if (jedna != null) i = jedna; var sx by remember(t) { mutableIntStateOf(0) }; var plynie by remember { mutableStateOf(false) }; val cur = w[i % w.size]; val flap = t.mode == "flap"
     if (w.size > 1 && jedna == null) CoCzas(1000L * Tablica.CO_ILE_S, w.size) { delay(1000L * Tablica.CO_ILE_S); i = (i + 1) % w.size }
+    LaunchedEffect(i, w.size) { pokazana(i % w.size) }
     if (plynie) CoCzas(40, t) { sx++ }
     if (!flap) { var o by remember { mutableStateOf<Diody.Obraz?>(null) }; LaunchedEffect(cur, sx) { withContext(Dispatchers.Default) { Diody.obraz(cur, sx) }.let { o = it; plynie = it.plynie; pominiete(it.pominiete) } }; Diodowa(o?.siatka, Diody.W, Diody.H, cur.tytul, modifier) }
     else { var on by remember { mutableStateOf<BooleanArray?>(null) }; var przed by remember { mutableStateOf<BooleanArray?>(null) }; val faza = remember { mutableFloatStateOf(0f) }; var nr by remember { mutableIntStateOf(0) }
         LaunchedEffect(cur, sx) { val (n, pl) = withContext(Dispatchers.Default) { Diody.krazki(cur, sx) }; plynie = pl; pominiete(emptyList()); val obrot = nr != i && !pl && on != null; nr = i; faza.floatValue = 0f; przed = if (obrot) on else null; on = n
             if (obrot) { val t0 = withFrameNanos { it }; while (faza.floatValue < FALA + OBROT) faza.floatValue = withFrameNanos { it - t0 } / 1e6f; przed = null } }
         Krazkowa(on, przed, { faza.floatValue }, cur.tytul, modifier) } }
+
+// ---- plik JPG
+
+private fun krazkowa(on: BooleanArray, kol: Int, wys: Int, p: Float): DrawScope.() -> Unit { val r = p * .44f; val zolte = srodki(kol, wys, p) { on[it] }; val czarne = srodki(kol, wys, p) { !on[it] }; val swiatla = FloatArray(zolte.size) { zolte[it] - r * .3f }
+    return { drawRect(Color(0xFF121413)); punkty(czarne, 0xFF24272A.toInt(), 2 * r); punkty(zolte, 0xFFF2E22A.toInt(), 2 * r); punkty(swiatla, 0x38FFFFFF, r * .56f) } }
+
+/** Plansza [i] jako obraz (jak na stronie: 1600 px i wąska ramka obudowy); każda dioda ma pełną liczbę pikseli. */
+internal fun obrazTablicy(t: Tablica, i: Int): Bitmap { val w = t.wersje; val x = w[i.coerceIn(0, w.size - 1)]; val flap = t.mode == "flap"; /* na nieruchomym obrazie przewijany tekst byłby ucięty – zmieszczony jak przy „Zmniejszany” */ val cur = if (if (flap) Diody.krazki(x, 0).second else Diody.obraz(x, 0).plynie) x.copy(long = "fit") else x; val kol = Diody.W; val wys = Diody.H; val p = 8; val ramka = 3 * p; val rozm = Size(kol * p.toFloat(), wys * p.toFloat())
+    val rys = if (flap) krazkowa(Diody.krazki(cur, 0).first, kol, wys, p.toFloat())
+    else { val g = Diody.obraz(cur, 0).siatka; diodowa(g, kol, wys, poswiata(g, kol, wys).asImageBitmap(), rozm) }
+    val b = Bitmap.createBitmap(kol * p + 2 * ramka, wys * p + 2 * ramka, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); c.drawColor(0xFF121417.toInt()); c.translate(ramka.toFloat(), ramka.toFloat())
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(c), rozm, rys); return b }
+
+/** nazwa pliku z numeru linii i tekstów, bez znaków diakrytycznych */
+internal fun nazwaTablicy(t: Tablica, i: Int): String { val cur = t.wersje.let { it[i.coerceIn(0, it.size - 1)] }; val x = listOf("tablica", cur.line, cur.top, cur.bottom).joinToString(" ").replace('ł', 'l').replace('Ł', 'L')
+    return java.text.Normalizer.normalize(x, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").replace(Regex("[^A-Za-z0-9]+"), "-").trim('-').lowercase().take(80).trim('-') + ".jpg" }
+
+/** Zapis widocznej planszy do pliku: miejsce i nazwę wybiera się w systemowym oknie zapisu (bez zgody na dostęp do plików). */
+@Composable
+private fun PrzyciskJpg(t: Tablica, nr: Int) { val c = LocalContext.current; val z = rememberCoroutineScope(); var ok by remember { mutableStateOf(false) }; var ktora by rememberSaveable { mutableIntStateOf(0) }; var trwa by remember { mutableStateOf(false) }; val akt by rememberUpdatedState(t)
+    fun blad() = Toast.makeText(c, tr("Nie udało się zapisać pliku."), Toast.LENGTH_LONG).show()
+    val okno = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { u -> if (u != null) z.launch { trwa = true; val x = akt
+        val dobrze = withContext(Dispatchers.IO) { runCatching { val b = obrazTablicy(x, ktora); c.contentResolver.openOutputStream(u)!!.use { o -> check(b.compress(Bitmap.CompressFormat.JPEG, 92, o)) } }.isSuccess.also { if (!it) runCatching { DocumentsContract.deleteDocument(c.contentResolver, u) } } }
+        trwa = false; if (dobrze) { ok = true; delay(1800); ok = false } else blad() } }
+    Przycisk(if (ok) "zaznacz" else "pobierz", if (ok) "Zapisano" else "Pobierz jako JPG", enabled = !t.pusta && !trwa) { ktora = nr; runCatching { okno.launch(nazwaTablicy(t, nr)) }.onFailure { blad() } } }
 
 // ---- edytor
 
@@ -130,12 +167,12 @@ private const val PLANSZE = 8
 
 /** Tablica stoi u góry cały czas, a pod nią są trzy zakładki; na szerokim ekranie zapisane tablice są zawsze widoczne z prawej. */
 @Composable
-fun TablicaKierunkowa(s: Stan) { val e = remember { StanTablicyK(s) }; val t = e.t; val k = Zi.k; var brak by remember { mutableStateOf(emptyList<String>()) }; var zak by rememberSaveable { mutableStateOf(Zakladka.TEKST) }; var pl by rememberSaveable { mutableIntStateOf(0) }; val nr = pl.coerceAtMost(e.ile - 1); var pelna by rememberSaveable { mutableStateOf(false) }
+fun TablicaKierunkowa(s: Stan) { val e = remember { StanTablicyK(s) }; val t = e.t; val k = Zi.k; var brak by remember { mutableStateOf(emptyList<String>()) }; var zak by rememberSaveable { mutableStateOf(Zakladka.TEKST) }; var pl by rememberSaveable { mutableIntStateOf(0) }; val nr = pl.coerceAtMost(e.ile - 1); var widac by remember { mutableIntStateOf(0) }; var pelna by rememberSaveable { mutableStateOf(false) }
     if (s.tablicaAuto && t.id != null && e.zapisana != null) LaunchedEffect(t) { delay(900); if (e.zmieniona) e.zapisz() }
     BoxWithConstraints(Modifier.fillMaxSize()) { val szer = maxWidth; val dwie = szer >= SZEROKO; val niski = maxHeight < 420.dp; val z = if (dwie && zak == Zakladka.ZAPISANE) Zakladka.TEKST else zak
-        val ikony: @Composable () -> Unit = { Przycisk("zapisz", if (e.zapisana != null) "Zapisz zmiany" else "Zapisz", enabled = !t.pusta && e.zmieniona) { e.zapisz() }; Przycisk("pelny", "Pełny ekran", enabled = !t.pusta) { pelna = true } }
+        val ikony: @Composable () -> Unit = { Przycisk("zapisz", if (e.zapisana != null) "Zapisz zmiany" else "Zapisz", enabled = !t.pusta && e.zmieniona) { e.zapisz() }; PrzyciskJpg(t, widac); Przycisk("pelny", "Pełny ekran", enabled = !t.pusta) { pelna = true } }
         Column(Modifier.fillMaxSize()) { if (!niski) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) { Tytul("Tablica Kierunkowa", Modifier.weight(1f)); ikony() }
-            Box(Modifier.fillMaxWidth().padding(horizontal = if (szer < 600.dp) 0.dp else 16.dp), Alignment.Center) { Box(Modifier.widthIn(max = 1200.dp).then(if (szer < 600.dp) Modifier else Modifier.rog()).background(Color(0xFF121417)).padding(6.dp)) { TablicaNaZywo(t, Modifier.fillMaxWidth(), if (z == Zakladka.TEKST && e.ile > 1) nr else null) { brak = it } } }
+            Box(Modifier.fillMaxWidth().padding(horizontal = if (szer < 600.dp) 0.dp else 16.dp), Alignment.Center) { Box(Modifier.widthIn(max = 1200.dp).then(if (szer < 600.dp) Modifier else Modifier.rog()).background(Color(0xFF121417)).padding(6.dp)) { TablicaNaZywo(t, Modifier.fillMaxWidth(), if (z == Zakladka.TEKST && e.ile > 1) nr else null, { widac = it }) { brak = it } } }
             Row(Modifier.fillMaxWidth().then(if (szer < 600.dp) Modifier else Modifier.padding(horizontal = 16.dp)), verticalAlignment = Alignment.CenterVertically) { Row(Modifier.weight(if (dwie) 1.5f else 1f).drawBehind { drawRect(k.line, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }) { Zakladka.entries.filter { !dwie || it != Zakladka.ZAPISANE }.forEach { x -> val on = x == z; Box(Modifier.weight(1f).semantics { selected = on }.drawBehind { if (on) drawRect(k.fg, Offset(0f, size.height - 2.5.dp.toPx()), Size(size.width, 2.5.dp.toPx())) }.dotyk(role = Role.Tab) { zak = x }.heightIn(min = 46.dp), Alignment.Center) { T(x.t, size = 15.sp, w = FontWeight.Medium, color = if (on) k.fg else k.muted) } } }
                 if (dwie) { Spacer(Modifier.width(28.dp)); T("Zapisane", Modifier.weight(1f).semantics { heading() }, 15.sp, FontWeight.Medium) }; if (niski) ikony() }
             if (brak.isNotEmpty()) T("Pominięto nieobsługiwane znaki: " + brak.joinToString(" "), Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp), 14.5.sp)
