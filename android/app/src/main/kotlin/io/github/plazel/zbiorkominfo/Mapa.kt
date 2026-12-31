@@ -219,8 +219,9 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { Srodek { 
         // pod zegarem i ikonami systemu mapa przygaszona, żeby były czytelne
         Spacer(Modifier.fillMaxWidth().height(gora).background(k.bg.copy(alpha = .72f)))
         // przyciski
-        val zak = rememberCoroutineScope(); val zgoda = zgodaNaPolozenie { if (it) z?.let { q -> zak.launch { q.doMnie(c, with(dn) { panelH.roundToPx() }) } } }
-        if (z != null) LaunchedEffect(z) { if (maZgode(c)) z.moje(c) }
+        val zak = rememberCoroutineScope(); var doMnie by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }; val zgoda = zgodaNaPolozenie { if (it) z?.let { q -> doMnie = zak.launch { q.doMnie(c, with(dn) { panelH.roundToPx() }) } } }
+        // śledzony kurs: bez położenia użytkownika (wraca po zamknięciu kursu), a rozpoczęte szukanie położenia nie odciąga mapy od pojazdu
+        if (z != null) LaunchedEffect(z, kurs != null) { if (kurs != null) { doMnie?.cancel(); z.bezMnie() } else if (maZgode(c)) z.moje(c) }
         if (kurs == null) Column(Modifier.align(Alignment.TopEnd).padding(top = gora).padding(10.dp).rog().background(k.bg).ramka(k.line)) {
             val okolica = { sm.okolica = sch?.sch?.let { x -> sm.schemat.okolica(x, m, (if (bok) this@BoxWithConstraints.maxWidth - szer else this@BoxWithConstraints.maxWidth).value, this@BoxWithConstraints.maxHeight.value, panelH.value, gora.value) } }
             // mapa albo schemat – to samo miejsce na jednym i na drugim
@@ -247,6 +248,8 @@ fun Miasto.liczSrodek(): DoubleArray { val a = if (kod == "all") setOf("gda", "s
 
 @android.annotation.SuppressLint("MissingPermission")
 private fun MapaZi.moje(c: android.content.Context) { runCatching { val l = map.locationComponent; if (!l.isLocationComponentActivated) l.activateLocationComponent(LocationComponentActivationOptions.builder(c, style).useDefaultLocationEngine(true).build()); l.isLocationComponentEnabled = true; l.renderMode = RenderMode.COMPASS } }
+@android.annotation.SuppressLint("MissingPermission")
+private fun MapaZi.bezMnie() { runCatching { val l = map.locationComponent; if (l.isLocationComponentActivated) l.isLocationComponentEnabled = false } }
 /** pokazuje położenie; tuż po zgodzie jeszcze go nie ma – czeka na pierwszy odczyt */
 @android.annotation.SuppressLint("MissingPermission")
 private suspend fun MapaZi.doMnie(c: android.content.Context, dol: Int) { moje(c); val p = runCatching { map.locationComponent.lastKnownLocation }.getOrNull()?.let { LatLng(it.latitude, it.longitude) } ?: withTimeoutOrNull(15000) { polozenia(c, 1000).first() }?.let { LatLng(it.lat, it.lon) } ?: return; najedz(p, maxOf(15.0, map.cameraPosition.zoom), dol, 700) }
