@@ -1,5 +1,5 @@
 {
- "data": "2026-12-31 01:46",
+ "data": "2026-12-31 04:34",
  "uwagi": [
   [
    "ham",
@@ -15,11 +15,7 @@
   ],
   [
    "MPGK Krynica-Zdrój",
-   "strona z rozkładami nie została sprawdzona (<urlopen error [Errno 113] No route to host>)"
-  ],
-  [
-   "RAFATEX",
-   "strona z rozkładami nie została sprawdzona (<urlopen error [Errno 113] No route to host>)"
+   "strona z rozkładami nie została sprawdzona (HTTP Error 403: Forbidden)"
   ],
   [
    "MPK Nowy Sącz",
@@ -36,9 +32,9 @@
     "20261231",
     "20270131"
    ],
-   "w pliku": 905855,
-   "na stronie": 905855,
-   "zgodne": 905855,
+   "w pliku": 906091,
+   "na stronie": 906091,
+   "zgodne": 906091,
    "tydzien": {
     "w pliku": 186240
    },
@@ -153,16 +149,16 @@
    "przyklady": []
   },
   "ZTP Kraków": {
-   "linie": 188,
+   "linie": 191,
    "dni": [
     "20261231",
     "20270207"
    ],
-   "w pliku": 431737,
-   "na stronie": 431737,
-   "zgodne": 431737,
+   "w pliku": 426273,
+   "na stronie": 426273,
+   "zgodne": 426273,
    "tydzien": {
-    "w pliku": 68897
+    "w pliku": 67813
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
@@ -583,14 +579,14 @@
     "20261231",
     "20270117"
    ],
-   "w pliku": 82940,
-   "na stronie": 82940,
-   "zgodne": 82940,
+   "w pliku": 90019,
+   "na stronie": 90019,
+   "zgodne": 90019,
    "tydzien": {
     "w pliku": 38633
    },
    "przewidywane": [
-    "20270114",
+    "20270115",
     "20270117"
    ],
    "tylko_na_stronie": [],
