@@ -224,13 +224,13 @@ private class Pedzel(private val f: Czcionki) { private val p = Paint(Paint.ANTI
 /** Schemat do pokazania; [sch] = null – jeszcze się wczytuje. */
 class PokazanySchemat(val sch: Schemat?, /** wczytuje się inny zestaw */ val zmiana: Boolean, private val spis: SpisSchematow, private val miasto: String) { /** czy linia jest na którymś schemacie miasta (w największych miastach nie ma na nich rzadkich autobusów) */ fun jest(r: Route) = spis.zestawDla(miasto, listOf(r)) != null }
 
-/** Schemat wybrany w ustawieniach (Mapa → Podkład); null – mapa: nie wybrano go, miasto nie ma schematu albo nie dało się go pobrać. Zestaw linii wybiera zaznaczenie: najprostszy z zaznaczonymi liniami, bez zaznaczenia – pierwszy zestaw miasta. */
+/** Schemat wybrany przyciskiem na mapie; null – mapa: nie wybrano go, miasto nie ma schematu albo nie dało się go pobrać. Zestaw linii wybiera zaznaczenie: najprostszy z zaznaczonymi liniami, bez zaznaczenia – pierwszy zestaw miasta. */
 @Composable
 fun wybranySchemat(s: Stan, m: Miasto): PokazanySchemat? { if (s.podklad != "schemat") return null; val sm = s.mapa; val st = sm.schemat
     val spis by produceState<Pair<Miasto, SpisSchematow?>?>(null, m) { value = m to withContext(Dispatchers.IO) { m.spisSchematow } }; val sp = spis?.takeIf { it.first === m } ?: return if (sm.zamiast) null else PokazanySchemat(null, true, SpisSchematow.PUSTY, m.kod); val sc = sp.second?.takeIf { it.zestawy(m.kod).isNotEmpty() } ?: return null
     val zest = sc.zestawDla(m.kod, sm.linie.mapNotNull { m.ix.byId[it] }) ?: st.zestaw?.takeIf { it in sc.zestawy(m.kod) } ?: sc.zestawy(m.kod).first(); val klucz = sc.klucz(m.kod, zest, s.scalaj)
-    var sch by remember(m) { mutableStateOf(m.schematy[klucz]) }; var brak by remember(m) { mutableStateOf<String?>(null) }
-    LaunchedEffect(m, klucz) { if (sch?.klucz != klucz) withContext(Dispatchers.IO) { m.schemat(klucz, zest) }.let { if (it != null) sch = it else brak = klucz } }
+    var sch by remember(m) { mutableStateOf(m.schematy[klucz]) }; var brak by remember(m, sm.proba) { mutableStateOf<String?>(null) }
+    LaunchedEffect(m, klucz, sm.proba) { if (sch?.klucz != klucz) withContext(Dispatchers.IO) { m.schemat(klucz, zest) }.let { if (it != null) sch = it else brak = klucz } }
     // „Pokaż na mapie” i wyszukiwarka: przystanek na pierwszym zestawie, który go ma; czego nie ma na żadnym schemacie – na zwykłej mapie
     LaunchedEffect(m, sm.pokaz, sm.zamiast) { if (sm.zamiast || sm.pokaz == 0 || sm.pokazane == sm.pokaz) return@LaunchedEffect; val p = sm.doPrzystanku; if (p != null) { val ids = m.slupki(p); val z = (listOf(zest) + sc.zestawy(m.kod)).distinct().firstOrNull { q -> withContext(Dispatchers.IO) { m.schemat(sc.klucz(m.kod, q, s.scalaj), q) }?.let { x -> x.znak(ids, p.name) != null } == true }; if (z == null) s.podklad = "mapa" else st.zestaw = z } else if (sm.linie.isNotEmpty() && sc.zestawDla(m.kod, sm.linie.mapNotNull { m.ix.byId[it] }) == null) s.podklad = "mapa"; st.wybrana = sm.pokaz }
     return if (brak == klucz || sm.zamiast) null else PokazanySchemat(sch, sch?.klucz != klucz, sc, m.kod) }

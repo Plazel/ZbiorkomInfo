@@ -1,3 +1,10 @@
+# 1.21
+Mapa: przycisk zmiany mapy na schemat i z powrotem jest teraz na samej mapie, nad przyciskiem pojazdów. Wybór podkładu zniknął z ustawień.
+Połączenia: początkiem podróży jest od razu obecne położenie telefonu. Można je skasować albo zastąpić przystankiem lub adresem.
+Połączenia: skasowanie punktu początkowego albo docelowego usuwa też wyniki i trasę z mapy.
+Połączenia: cofnięcie z wyników i z mapy wraca do wyboru punktów, a nie do innej sekcji.
+Odjazdy: podgląd przytrzymanego kursu otwiera się zawsze w tym samym miejscu ekranu.
+Schemat: w okienku węzła nazwa stacji kolejowej jest obok nazwy przystanku, po przecinku.
 # 1.20
 Ustawienia → Mapa: „Scalaj kierunki” – na schemacie linie tego samego koloru są jedną linią z odgałęzieniami, a na mapie jedną linią są oba kierunki trasy.
 Schemat i mapa: numery linii przy krańcach są w tej samej kolejności co w Rozkładach.

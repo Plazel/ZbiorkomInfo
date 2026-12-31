@@ -12,16 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -49,27 +45,22 @@ fun Modifier.przytrzymaj(kurs: (Offset) -> Run?, pokaz: (Run?) -> Unit): Modifie
 /** Numer wiersza listy pod palcem; odstęp nad pierwszym wierszem (contentPadding) nie wchodzi do położeń wierszy. */
 fun LazyListState.wiersz(p: Offset): Int? { val y = p.y + layoutInfo.viewportStartOffset; return layoutInfo.visibleItemsInfo.firstOrNull { y >= it.offset && y < it.offset + it.size }?.index }
 
-/** Kurs przytrzymany na tablicy odjazdów; [palec] – miejsce na ekranie (nieokreślone – podgląd otwarty czytnikiem ekranu). */
-class Podgladany(val run: Run, val palec: Offset)
 /** podgląd z czytnika ekranu: drugi raz albo cofnięcie zamyka */
-fun Stan.podejrzyj(r: Run) { podglad = if (podglad?.run?.key == r.key) null else Podgladany(r, Offset.Unspecified) }
+fun Stan.podejrzyj(r: Run) { podglad = if (podglad?.key == r.key) null else r }
 
 /** Przytrzymanie odjazdu na tablicy: podgląd kursu do puszczenia palca, jak na liście przesiadek w mSIP. [kurs] – odjazd w danym miejscu tablicy. */
 @Composable
-fun Modifier.podgladTablicy(s: Stan, kurs: (Offset) -> Run?): Modifier { val gdzie = remember { arrayOfNulls<LayoutCoordinates>(1) }; val palec = remember { arrayOf(Offset.Unspecified) }
-    return onGloballyPositioned { gdzie[0] = it }.przytrzymaj({ p -> kurs(p)?.also { palec[0] = gdzie[0]?.takeIf { it.isAttached }?.localToRoot(p) ?: Offset.Unspecified } }) { s.podglad = it?.let { r -> Podgladany(r, palec[0]) } } }
+fun Modifier.podgladTablicy(s: Stan, kurs: (Offset) -> Run?): Modifier = przytrzymaj(kurs) { s.podglad = it }
 
-/** Podgląd nad całym ekranem, w wolnej części po stronie, której palec nie zasłania: nad nim albo pod nim, a na ekranie poziomym obok. */
+/**
+ * Podgląd nad całym ekranem, zawsze w tym samym miejscu – niezależnie od przytrzymanego wiersza (wymaganie użytkownika). Tablice zaczynają się u góry, więc podgląd stoi na dole i nie zasłania
+ * pierwszych odjazdów; okienko przystanku na mapie jest na dole, więc tam – u góry. Na ekranie poziomym – na środku prawej połowy.
+ */
 @Composable
-fun PodgladNadTablica(s: Stan) { val x = s.podglad ?: return; val m = s.miasto ?: return; val zamknij = { s.podglad = null }; androidx.activity.compose.BackHandler(onBack = zamknij); var rog by remember { mutableStateOf(Offset.Zero) }
+fun PodgladNadTablica(s: Stan) { val x = s.podglad ?: return; val m = s.miasto ?: return; val zamknij = { s.podglad = null }; androidx.activity.compose.BackHandler(onBack = zamknij); val mapa = s.nav.okno == null && s.nav.sekcja == Sekcja.MAPA && s.nav.ekran == null
     Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .42f)).dotyk("Zamknij", tlo = Color.Transparent, onClick = zamknij))
-    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(10.dp).onGloballyPositioned { rog = it.positionInRoot() }) { val d = LocalDensity.current; val W = maxWidth; val H = maxHeight
-        if (!x.palec.isSpecified) Box(Modifier.fillMaxSize(), Alignment.Center) { PodgladKursu(s, m, x.run, H) }
-        else { val px = with(d) { (x.palec.x - rog.x).toDp() }; val py = with(d) { (x.palec.y - rog.y).toDp() }
-            if (W > H) { val lewo = px > W / 2; Box(Modifier.align(if (lewo) Alignment.CenterStart else Alignment.CenterEnd).width((if (lewo) px else W - px) - ODSTEP).fillMaxHeight(), Alignment.Center) { PodgladKursu(s, m, x.run, H) } }
-            else { val nad = py - ODSTEP; val pod = H - py - ODSTEP; val gora = nad >= PELNY || nad >= pod; val h = if (gora) nad else pod; Box(Modifier.align(if (gora) Alignment.TopCenter else Alignment.BottomCenter).fillMaxWidth().height(h), Alignment.Center) { PodgladKursu(s, m, x.run, h) } } } } }
-/** wolne miejsce między palcem a podglądem */ private val ODSTEP = 34.dp
-/** wysokość podglądu z całą mapką – gdy tyle jest nad palcem, podgląd staje nad nim (dłoń zasłania to, co niżej) */ private val PELNY = 374.dp
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(10.dp)) { val szer = maxWidth > maxHeight
+        Box(Modifier.align(if (szer) Alignment.CenterEnd else if (mapa) Alignment.TopCenter else Alignment.BottomCenter).fillMaxWidth(if (szer) .5f else 1f), Alignment.Center) { PodgladKursu(s, m, x, this@BoxWithConstraints.maxHeight) } } }
 
 /** Mały podgląd kursu: gdzie jest teraz pojazd, obecny (albo najbliższy) przystanek i dwa następne. [h] – najwięcej miejsca. */
 @Composable

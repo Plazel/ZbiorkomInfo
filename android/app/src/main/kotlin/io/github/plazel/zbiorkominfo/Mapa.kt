@@ -81,7 +81,7 @@ class StanMapy { private var l by mutableStateOf<List<String>>(emptyList()); /**
     /** prośba o pokazanie: linie albo przystanek w całości na ekranie */
     var pokaz by mutableIntStateOf(0); var doPrzystanku by mutableStateOf<StopSel?>(null); /** miejsce do pokazania z bliska */ var miejsce: LatLng? = null; var caly by mutableStateOf(false)
     /** schemat w miejscu podkładu: jego położenie; spełniona prośba o pokazanie; „Pokaż całość” */ val schemat = StanSchematu(); var pokazane = 0; var calosc by mutableIntStateOf(0); var caloscZ = 0
-    /** podkład „Schemat”, ale włączone pojazdy: chwilowo mapa z pojazdami, po ich wyłączeniu znów schemat (samego ustawienia podkładu to nie zmienia) */ var zamiast by mutableStateOf(false); /** okolica, którą było widać na schemacie – do pokazania na mapie; widok mapy tuż po tym (nieprzesunięta mapa = schemat wraca dokładnie tam, gdzie był) */ var okolica by mutableStateOf<List<LatLng>?>(null); var poSchemacie: CameraPosition? = null }
+    /** podkład „Schemat”, ale włączone pojazdy: chwilowo mapa z pojazdami, po ich wyłączeniu znów schemat (samego ustawienia podkładu to nie zmienia) */ var zamiast by mutableStateOf(false); /** okolica, którą było widać na schemacie – do pokazania na mapie; widok mapy tuż po tym (nieprzesunięta mapa = schemat wraca dokładnie tam, gdzie był) */ var okolica by mutableStateOf<List<LatLng>?>(null); var poSchemacie: CameraPosition? = null; /** kolejna próba wczytania schematu (po braku internetu) */ var proba by mutableIntStateOf(0) }
 /** czy na mapie widać pojazdy */ val Stan.widacPojazdy: Boolean get() = if (podklad == "schemat" && mapa.zamiast) true else pojazdy
 val Stan.mapa: StanMapy get() = MAPY.getOrPut(this) { StanMapy() }
 private val MAPY = java.util.WeakHashMap<Stan, StanMapy>()
@@ -206,7 +206,7 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { Srodek { 
     val dn = LocalDensity.current
     val gora = WindowInsets.statusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding(); BackHandler(widac && kurs == null && sm.przystanek != null && !s.nav.zTresci) { sm.przystanek = null }
     BoxWithConstraints(Modifier.fillMaxSize()) { val h = maxHeight - gora; var panelH by remember { mutableStateOf(56.dp) }; val bok = maxWidth >= SZEROKO; val szer = minOf(maxWidth * .38f, 390.dp)
-      val sch = if (kurs == null) wybranySchemat(s, m) else null
+      val sch = if (kurs == null) wybranySchemat(s, m) else null; val maSchemat by produceState(false, m) { value = withContext(Dispatchers.IO) { m.spisSchematow }?.zestawy(m.kod)?.isNotEmpty() == true }
       Box(Modifier.fillMaxSize().padding(start = if (bok) szer else 0.dp)) {
         val srodek = m.srodek
         var mapaByla by remember { mutableStateOf(false) }; if (sch == null) mapaByla = true   // (mapa pod schematem zostaje, jeśli już była – powrót do niej od razu)
@@ -222,7 +222,10 @@ fun Mapa(s: Stan, widac: Boolean) { val m = s.miasto; if (m == null) { Srodek { 
         val zak = rememberCoroutineScope(); val zgoda = zgodaNaPolozenie { if (it) z?.let { q -> zak.launch { q.doMnie(c, with(dn) { panelH.roundToPx() }) } } }
         if (z != null) LaunchedEffect(z) { if (maZgode(c)) z.moje(c) }
         if (kurs == null) Column(Modifier.align(Alignment.TopEnd).padding(top = gora).padding(10.dp).rog().background(k.bg).ramka(k.line)) {
-            if (m.live.vehiclesAny) Przycisk("bus", "Pojazdy", on = s.widacPojazdy && sch == null) { if (sch != null) { sm.okolica = sch.sch?.let { x -> sm.schemat.okolica(x, m, (if (bok) this@BoxWithConstraints.maxWidth - szer else this@BoxWithConstraints.maxWidth).value, this@BoxWithConstraints.maxHeight.value, panelH.value, gora.value) }; sm.zamiast = true } else if (sm.zamiast && s.podklad == "schemat") sm.zamiast = false else s.pojazdy = !s.pojazdy }
+            val okolica = { sm.okolica = sch?.sch?.let { x -> sm.schemat.okolica(x, m, (if (bok) this@BoxWithConstraints.maxWidth - szer else this@BoxWithConstraints.maxWidth).value, this@BoxWithConstraints.maxHeight.value, panelH.value, gora.value) } }
+            // mapa albo schemat – to samo miejsce na jednym i na drugim
+            if (maSchemat) Przycisk("schemat", "Schemat", on = sch != null) { if (sch != null) { okolica(); s.podklad = "mapa" } else { sm.proba++; /* „Pokaż na mapie” już spełnione – inaczej linia, której nie ma na schematach, od razu przywracałaby mapę */ sm.pokazane = sm.pokaz; s.podklad = "schemat" }; sm.zamiast = false }
+            if (m.live.vehiclesAny) Przycisk("bus", "Pojazdy", on = s.widacPojazdy && sch == null) { if (sch != null) { okolica(); sm.zamiast = true } else if (sm.zamiast && s.podklad == "schemat") sm.zamiast = false else s.pojazdy = !s.pojazdy }
             Przycisk("calosc", "Pokaż całość") { if (sch != null) sm.calosc++ else z?.let { q -> val p = if (sm.linie.isNotEmpty() && ge != null) sm.linie.flatMap { id -> ge!!.lines[id]?.shapes.orEmpty().flatMap { g -> List(g.size) { LatLng(g.lat(it), g.lon(it)) } } } else m.zasieg; q.pokaz(p, with(dn) { panelH.roundToPx() }, gora = with(dn) { gora.roundToPx() }) } }
             if (sch == null) Przycisk("namierz", "Moje położenie", on = false) { zgoda() } }
         val zb = if (kurs == null && this@BoxWithConstraints.maxHeight - gora - panelH < 200.dp) 64.dp else 10.dp
@@ -306,7 +309,7 @@ internal val WAGA = listOf("M", "R", "T", "F", "A")
 fun Miasto.rodzajeSlupka(x: io.github.plazel.zbiorkominfo.core.Stop): List<String> { val l = bo.routesAt(x.name); val tu = (if (mapaJest) mapa else null)?.let { g -> l.filter { r -> g.lines[r.id]?.stopIds?.contains(x.id) == true } }.orEmpty().ifEmpty { l }; return tu.map(::rodzaj).distinct().sortedBy { WAGA.indexOf(it) }.ifEmpty { listOf("A") } }
 fun Miasto.rodzajSlupka(x: io.github.plazel.zbiorkominfo.core.Stop): String { val l = bo.routesAt(x.name); if (!mapaJest) return l.map(::rodzaj).distinct().singleOrNull() ?: "?"; val g = mapa; val tu = g?.let { l.filter { r -> it.lines[r.id]?.stopIds?.contains(x.id) == true } }.orEmpty().ifEmpty { l }; return tu.map(::rodzaj).minByOrNull { WAGA.indexOf(it) } ?: "A" }
 /** wszystkie przystanki węzła, którym przystanek [p] jest na schemacie (on pierwszy); na mapie i dla zwykłego przystanku – tylko on */
-fun Miasto.wezel(sch: Schemat?, p: StopSel): List<StopSel> { val l = sch?.znak(slupki(p), p.name)?.wezel.orEmpty().mapNotNull { ix.stops[it] }.distinctBy { it.name }; return if (l.size < 2) listOf(p) else listOf(p) + l.filter { it.name != p.name }.map { q -> StopSel(q.name, kod, town = q.area.takeIf { it in StopSel.TRI3 && kod == "all" }) } }
+fun Miasto.wezel(sch: Schemat?, p: StopSel): List<StopSel> { val l = sch?.znak(slupki(p), p.name)?.wezel.orEmpty().mapNotNull { ix.stops[it] }.distinctBy { it.name }; return if (l.size < 2) listOf(p) else (listOf(p) + l.filter { it.name != p.name }.map { q -> StopSel(q.name, kod, town = q.area.takeIf { it in StopSel.TRI3 && kod == "all" }) }).sortedBy { rodzajePrzystanku(it.name) == listOf("R") /* stacja kolejowa po przystankach miejskich */ } }
 fun Miasto.slupki(p: StopSel): Set<String> = bo.stopsNamed(p.name).filter { bo.accepts(p, it) }.map { it.id }.toHashSet()
 
 /** rodzaje pojazdów z przystanku o tej nazwie (wszystkie słupki), od najważniejszego */

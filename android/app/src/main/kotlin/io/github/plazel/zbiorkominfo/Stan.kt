@@ -122,7 +122,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     var wybranyDoOdjazdow by mutableStateOf<StopSel?>(null); /** … i dla mSIP (null – najbliższy) */ var msipPrzystanek by mutableStateOf<StopSel?>(null)
     /** telefon w innym mieście niż wybrane: pytać, zmieniać zawsze albo nic nie robić */ var miastoAuto by Zapis("miastoAuto", InneMiasto.PYTAJ); val inneMiasto = InneMiasto(this)
     /** otwarte okno „Przypomnij o odjeździe”: odjazd i miejscowość przystanku */ var przypomnij by mutableStateOf<Pair<Board, String?>?>(null)
-    /** kurs pokazany w podglądzie, dopóki trwa przytrzymanie odjazdu */ var podglad by mutableStateOf<Podgladany?>(null)
+    /** kurs pokazany w podglądzie, dopóki trwa przytrzymanie odjazdu */ var podglad by mutableStateOf<Run?>(null)
     val okolica = Okolica(); /** otwarty panel „Więcej” */ var wiecej by mutableStateOf(false)
     val szukanie = Szukanie(); val ostatnie = Ostatnie(prefs); val aktualizator = Aktualizator(app, zakres) { jazda.k == null }
 

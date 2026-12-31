@@ -3167,7 +3167,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798674411;
+const APP_BUILD=1798726310;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -5641,7 +5641,7 @@ function smLinesAt(e){const D=SM.D,[X,Y,k]=smAt(e),T=8*k;let best=T,o=new Map();
 function smStopGi(s){if(!MAP.stopG)buildLabels('g');const G=MAP.stopG||[],nn=new Set(s.n.split(' / '));let i=G.findIndex(g=>g.ps.some(p=>p.id===s.id));if(i<0)i=G.findIndex(g=>g.ps.some(p=>nn.has(p.name)));return i}
 /* węzeł przesiadkowy (Brętowo PKM i Gdańsk Brętowo – jeden znak na schemacie): wszystkie jego przystanki, `w` = po jednym słupku każdego */
 function smNode(s,nm){const G=MAP.stopG||[],o=[];(s.w||[]).forEach(id=>{const S=IDX.stops[id];if(!S||o.some(u=>u.n===S[0]))return;let gi=G.findIndex(g=>g.ps.some(p=>p.id===id));if(gi<0)gi=G.findIndex(g=>g.ps.some(p=>p.name===S[0]));if(gi>=0)o.push({n:S[0],gi})});
-  return o.length>1?o.sort((a,b)=>(b.n===nm)-(a.n===nm)):null}
+  /* (stacja kolejowa po przystankach miejskich) */const kol=u=>{const L=G[u.gi].ps.filter(p=>p.name===u.n).flatMap(p=>p.rs);return L.length>0&&L.every(r=>r.t==='rail'&&r.cat!=='metro')};return o.length>1?o.sort((a,b)=>kol(a)-kol(b)||(b.n===nm)-(a.n===nm)):null}
 function smOpenStop(s,e){SM.cur=s;SM.keep=SM.D.z;   /* (po zamknięciu okienka – ten sam zestaw) */
   const gi=smStopGi(s),G=MAP.stopG[gi],nm=G?(G.ps.find(p=>p.id===s.id)||G.ps[0]).name:s.n;openStopPop(nm,'',e,gi,!!(G&&G.subs&&G.subs.length>1),smNode(s,nm))}
 /* położenie: przystanek najbliżej środka widoku i skala – ten sam przy przejściu mapa → schemat i między zestawami */
@@ -6368,8 +6368,8 @@ async function openStopPop(name,pole,e,gi,merged,uz,sel){/* uz – przystanki w�
   if(G){const ids=new Set();if(WZ)(on<0?WZ:[WZ[on]]).forEach(k=>k.ids.forEach(i=>ids.add(i)));else G.ps.filter(p=>(merged||p.name===name||(G.subs.find(x=>x.ps.includes(p))||{}).name===name)&&(!pole||p.pole===pole)).forEach(p=>p.rs.forEach(r=>ids.add(r.id)));
     if(ids.size){MAP.stopHL=name;MAP.hl=ids;applyHL()}}const A=document.querySelector('.mapArea');const ar=A.getBoundingClientRect();
   const el=document.createElement('div');el.className='mapPop';el.id='mapPop';el.setAttribute('role','dialog');el.setAttribute('aria-label',name);const goB=n=>`<button type="button" class="mpGo mpGoI" data-n="${esc(n)}" title="Przejdź do przystanku" aria-label="${trS('Przejdź do przystanku')}${uz?': '+esc(n):''}">${POLE}</button>`,X='<button type="button" class="mpX" aria-label="Zamknij">×</button>';
-  /* (węzeł: nazwa wybranego przystanku i przejście do niego; „Wszystkie” – nazwa ze schematu, pod nią pozostałe) */
-  const hdW=()=>on<0?`<div class="mpNz" translate="no"><b>${esc(name)}</b><small>${esc(uz.filter(u=>u.n!==name).map(u=>u.n).join(', '))}</small></div>${X}`:`<div class="mpNz" translate="no"><b>${esc(WZ[on].n)}</b></div>${goB(WZ[on].n)}${X}`;
+  /* (węzeł: nazwa wybranego przystanku i przejście do niego; „Wszystkie” – nazwy wszystkich po przecinku) */
+  const hdW=()=>on<0?`<div class="mpNz" translate="no"><b>${esc(uz.map(u=>u.n).join(', '))}</b></div>${X}`:`<div class="mpNz" translate="no"><b>${esc(WZ[on].n)}</b></div>${goB(WZ[on].n)}${X}`;
   el.innerHTML=(uz?`<div class="mpH mpWz"><div class="mpHr">${hdW()}</div><div class="mpSeg${WZ.length>3?' wr':''}" role="group" aria-label="Odjazdy z przystanku"><button type="button" data-u="-1" aria-pressed="${on<0}">${trS('Wszystkie')}</button>${WZ.map((k,i)=>`<button type="button" data-u="${i}" aria-pressed="${on===i}" title="${esc(k.n)}" aria-label="${esc(k.n)}"${k.tx?' class="tx"':''}>${k.ic.map(c=>ICONS[c]).join('')}${k.tx?`<b translate="no">${esc(k.tx)}</b>`:''}</button>`).join('')}</div></div>`:`<div class="mpH"><span>${esc(name)}${pole?'<span class="spPole">'+POLE+esc(pole)+'</span>':''}</span>${goB(name)}${X}</div>`)+`
     <div class="miniBoard"><div class="mpB"><p class="ldSm">Wczytywanie…</p></div></div>`;   /* (przejście do przystanku: ikona słupka w nagłówku, w miejscu X – na telefonie X nie ma) */
   if(oh!==null){el.classList.add('mpSame');el.style.height=oh}A.appendChild(el);document.getElementById('mapModal').classList.add('popOn');
@@ -14839,7 +14839,7 @@ function jpNameArea(){if(JP._na&&JP._naC===city)return JP._na;const m=new Map();
   for(const X of Object.values(IDX.stops)){if(!A.includes(X[4])&&!(A.includes('gda')&&X[4]==='oth'))continue;if(!m.has(X[0]))m.set(X[0],{a:X[4],town:(CITIES[X[4]]||[''])[0],X})}
   JP._na=m;JP._naC=city;return m}
 ['from','to'].forEach(w=>{const inp=document.getElementById(w==='from'?'jpFrom':'jpTo');
-  inp.addEventListener('input',()=>{JP[w]=null;jpAcInput(w)});inp.addEventListener('focus',()=>{clearTimeout(JPAC.tm);JPAC.which=w;jpPick(w);if(inp.value&&!JP[w])jpAcInput(w)});
+  inp.addEventListener('input',()=>{if(JP[w]){JP[w]=null;/* (wyniki i trasa na mapie znikają razem ze skasowanym punktem) */JP.res=[];JP.sel=-1;document.getElementById('jpRes').replaceChildren();document.getElementById('jpMsg').textContent='';jpDraw()}jpAcInput(w)});inp.addEventListener('focus',()=>{clearTimeout(JPAC.tm);JPAC.which=w;jpPick(w);if(inp.value&&!JP[w])jpAcInput(w)});
   inp.addEventListener('blur',()=>setTimeout(()=>{if(JPAC.which===w)jpAcShow([])},150));
   inp.addEventListener('keydown',e=>{const ul=document.getElementById('jpAc');
     if((e.key==='ArrowDown'||e.key==='ArrowUp')&&JPAC.items.length){e.preventDefault();JPAC.cur=(JPAC.cur+(e.key==='ArrowDown'?1:-1)+JPAC.items.length)%JPAC.items.length;[...ul.children].forEach((li,i)=>li.setAttribute('aria-selected',String(i===JPAC.cur)))}
