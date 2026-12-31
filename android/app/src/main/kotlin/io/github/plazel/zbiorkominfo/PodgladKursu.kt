@@ -12,12 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -32,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * Przytrzymanie wiersza listy: [pokaz] dostaje kurs spod palca, a po puszczeniu – null. Gest jest na całej liście, a nie na wierszu, bo lista odświeża się w trakcie
@@ -45,22 +51,26 @@ fun Modifier.przytrzymaj(kurs: (Offset) -> Run?, pokaz: (Run?) -> Unit): Modifie
 /** Numer wiersza listy pod palcem; odstęp nad pierwszym wierszem (contentPadding) nie wchodzi do położeń wierszy. */
 fun LazyListState.wiersz(p: Offset): Int? { val y = p.y + layoutInfo.viewportStartOffset; return layoutInfo.visibleItemsInfo.firstOrNull { y >= it.offset && y < it.offset + it.size }?.index }
 
+/** Środek wiersza listy pod palcem, w pionie, względem góry listy. */
+fun LazyListState.srodekWiersza(p: Offset): Float? { val y = p.y + layoutInfo.viewportStartOffset; return layoutInfo.visibleItemsInfo.firstOrNull { y >= it.offset && y < it.offset + it.size }?.let { it.offset - layoutInfo.viewportStartOffset + it.size / 2f } }
+
+/** Kurs przytrzymany na tablicy odjazdów; [srodek] – środek jego wiersza na ekranie (nieokreślony – podgląd otwarty czytnikiem ekranu). */
+class Podgladany(val run: Run, val srodek: Offset)
 /** podgląd z czytnika ekranu: drugi raz albo cofnięcie zamyka */
-fun Stan.podejrzyj(r: Run) { podglad = if (podglad?.key == r.key) null else r }
+fun Stan.podejrzyj(r: Run) { podglad = if (podglad?.run?.key == r.key) null else Podgladany(r, Offset.Unspecified) }
 
-/** Przytrzymanie odjazdu na tablicy: podgląd kursu do puszczenia palca, jak na liście przesiadek w mSIP. [kurs] – odjazd w danym miejscu tablicy. */
+/** Przytrzymanie odjazdu na tablicy: podgląd kursu do puszczenia palca, jak na liście przesiadek w mSIP. [kurs] – odjazd w danym miejscu tablicy, [srodek] – środek jego wiersza w pionie. */
 @Composable
-fun Modifier.podgladTablicy(s: Stan, kurs: (Offset) -> Run?): Modifier = przytrzymaj(kurs) { s.podglad = it }
+fun Modifier.podgladTablicy(s: Stan, srodek: (Offset) -> Float?, kurs: (Offset) -> Run?): Modifier { val gdzie = remember { arrayOfNulls<LayoutCoordinates>(1) }; val sr = remember { arrayOf(Offset.Unspecified) }; val wiersz by rememberUpdatedState(srodek)
+    return onGloballyPositioned { gdzie[0] = it }.przytrzymaj({ p -> kurs(p)?.also { sr[0] = gdzie[0]?.takeIf { it.isAttached }?.let { g -> g.localToRoot(Offset(g.size.width / 2f, wiersz(p) ?: p.y)) } ?: Offset.Unspecified } }) { s.podglad = it?.let { r -> Podgladany(r, sr[0]) } } }
 
-/**
- * Podgląd nad całym ekranem, zawsze w tym samym miejscu – niezależnie od przytrzymanego wiersza (wymaganie użytkownika). Tablice zaczynają się u góry, więc podgląd stoi na dole i nie zasłania
- * pierwszych odjazdów; okienko przystanku na mapie jest na dole, więc tam – u góry. Na ekranie poziomym – na środku prawej połowy.
- */
+/** Podgląd nad całym ekranem, w miejscu przytrzymanego odjazdu: środek okienka na środku wiersza (wymaganie użytkownika), a przy brzegu ekranu – odsunięty tylko tyle, żeby zmieścił się w całości. */
 @Composable
-fun PodgladNadTablica(s: Stan) { val x = s.podglad ?: return; val m = s.miasto ?: return; val zamknij = { s.podglad = null }; androidx.activity.compose.BackHandler(onBack = zamknij); val mapa = s.nav.okno == null && s.nav.sekcja == Sekcja.MAPA && s.nav.ekran == null
+fun PodgladNadTablica(s: Stan) { val x = s.podglad ?: return; val m = s.miasto ?: return; val zamknij = { s.podglad = null }; androidx.activity.compose.BackHandler(onBack = zamknij)
     Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .42f)).dotyk("Zamknij", tlo = Color.Transparent, onClick = zamknij))
-    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(10.dp)) { val szer = maxWidth > maxHeight
-        Box(Modifier.align(if (szer) Alignment.CenterEnd else if (mapa) Alignment.TopCenter else Alignment.BottomCenter).fillMaxWidth(if (szer) .5f else 1f), Alignment.Center) { PodgladKursu(s, m, x, this@BoxWithConstraints.maxHeight) } } }
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(10.dp)) { val h = maxHeight
+        PodgladKursu(s, m, x.run, h, Modifier.layout { co, w -> val p = co.measure(w.copy(minWidth = 0, minHeight = 0)); layout(w.maxWidth, w.maxHeight) { val o = coordinates?.positionInRoot() ?: Offset.Zero; val wx = w.maxWidth - p.width; val wy = w.maxHeight - p.height
+            if (x.srodek.isSpecified) p.place((x.srodek.x - o.x - p.width / 2f).roundToInt().coerceIn(0, maxOf(0, wx)), (x.srodek.y - o.y - p.height / 2f).roundToInt().coerceIn(0, maxOf(0, wy))) else p.place(wx / 2, wy / 2) } }) } }
 
 /** Mały podgląd kursu: gdzie jest teraz pojazd, obecny (albo najbliższy) przystanek i dwa następne. [h] – najwięcej miejsca. */
 @Composable

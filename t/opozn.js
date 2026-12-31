@@ -1,0 +1,14 @@
+// „Pokazuj opóźnienie” w ustawieniach mapy: przełącznik, napis obok koła pojazdu (pojazdy na żywo i śledzony kurs), brak napisu przy pojeździe punktualnym. V=tel|kom TH=dark; serwer :8765, zrzuty /tmp/t/op_*.png
+const {open}=require('./zoom/common.js');const V=process.env.V||'tel',tel=V==='tel';
+(async()=>{const {b,p,errs}=await open({q:'?miasto=gda',tileDelay:0,...(tel?{vp:{width:390,height:844},dpr:2,touch:true}:{})});let bad=0;const T=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'OK  ':'BŁĄD',n,x===undefined?'':JSON.stringify(x))},W=ms=>p.waitForTimeout(ms);
+ if(process.env.TH)await p.evaluate(t=>document.documentElement.dataset.theme=t,process.env.TH);
+ T('napisy',await p.evaluate(()=>[vehDm(59),vehDm(60),vehDm(239),vehDm(-300),vehDm(null),vehObok('3','+4'),vehObok('3',''),vehObok('','+4'),vehObok('','')].join('|')==='|+1|+3|||3 · +4|3|+4|'));
+ await p.evaluate(()=>{window.vehTick=async()=>{};window.NAP=[];const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){NAP.push(String(t));return f.call(this,t,...a)};
+  const G=MAP.stopG.find(g=>g.name==='Brama Wyżynna'),R=n=>MAP.routes.find(r=>r.n===n),ve=(id,n,dx,dy,ang,dl)=>({v:{id,rid:R(n).id,line:n,lat:0,lon:0,label:id,head:'Test'},r:R(n),ang,dl,an:null,X:G.x+dx,Y:G.y+dy});
+  const [w,h]=mapSvgWH(),k=.012;MAP.vb={x:G.x-w*k/2,y:G.y-h*k/2,w:w*k,h:h*k};applyVB();vehMode(true);VEH.list=[ve('a','6',-1.2,-1,0,185),ve('b','112',.8,-1,180,725),ve('c','2',-1.2,1,90,20),ve('d','3',.8,1,null,-120),ve('e','7',0,0,90,null)];drawVehs()});await W(900);
+ const nap=async()=>{await p.evaluate(()=>{NAP.length=0;drawVehs()});await W(300);return (await p.evaluate(()=>NAP.filter(x=>x.includes('+')).sort().join()))};
+ T('domyślnie wyłączone',await nap()==='');
+ await p.click('#topMore');await W(300);await p.click('#setBtn');await W(400);await p.click('label[for=mapDmSw]');await W(300);await p.screenshot({path:`/tmp/t/op_${V}_ust.png`});T('zapis',await p.evaluate(()=>store.get('ztm.vehDm')===true));
+ const c=await nap();T('tylko opóźnione',c==='+12,+3',c);await p.evaluate(()=>{const s=document.getElementById('setPanel');s.hidden=true;const m=document.getElementById('topMoreMenu');if(m)m.hidden=true});await W(500);await p.screenshot({path:`/tmp/t/op_${V}_mapa.png`});
+ const s=await p.evaluate(()=>{const G=MAP.stopG.find(g=>g.name==='Brama Wyżynna'),r=MAP.routes.find(r=>r.n==='6'),w=x=>{RUN.d={r};RUN.pos={xy:[G.x,G.y],ang:0,dl:x};drawVeh();const t=[...document.querySelectorAll('#mapVeh text')].map(e=>e.textContent).join();return t};const o=[w(4.5),w(0),w(-3)];RUN.d=null;RUN.pos=null;drawVeh();return o});T('śledzony kurs',s.join('|')==='+4,6|6|6',s);
+ await p.evaluate(()=>{const e=document.getElementById('mapDmSw');e.checked=false;e.onchange()});T('wyłączenie',await nap()==='');T('bez błędów',!errs.length,errs);console.log('niezaliczone:',bad);await b.close()})();

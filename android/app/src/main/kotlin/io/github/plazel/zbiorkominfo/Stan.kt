@@ -122,7 +122,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     var wybranyDoOdjazdow by mutableStateOf<StopSel?>(null); /** … i dla mSIP (null – najbliższy) */ var msipPrzystanek by mutableStateOf<StopSel?>(null)
     /** telefon w innym mieście niż wybrane: pytać, zmieniać zawsze albo nic nie robić */ var miastoAuto by Zapis("miastoAuto", InneMiasto.PYTAJ); val inneMiasto = InneMiasto(this)
     /** otwarte okno „Przypomnij o odjeździe”: odjazd i miejscowość przystanku */ var przypomnij by mutableStateOf<Pair<Board, String?>?>(null)
-    /** kurs pokazany w podglądzie, dopóki trwa przytrzymanie odjazdu */ var podglad by mutableStateOf<Run?>(null)
+    /** kurs pokazany w podglądzie, dopóki trwa przytrzymanie odjazdu */ var podglad by mutableStateOf<Podgladany?>(null)
     val okolica = Okolica(); /** otwarty panel „Więcej” */ var wiecej by mutableStateOf(false)
     val szukanie = Szukanie(); val ostatnie = Ostatnie(prefs); val aktualizator = Aktualizator(app, zakres) { jazda.k == null }
 
@@ -135,7 +135,7 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     /** język telefonu zmieniony w trakcie działania aplikacji */ fun jezykTelefonu(l: android.os.LocaleList) { val p = jezyk; jezykT = Slowa.telefonu(l); nowyJezyk(p) }
     private fun nowyJezyk(byl: String) { if (jezyk == byl) return; Slowa.wczytaj(app, jezyk); Powiadomienia.kanaly(app) }
     init { Slowa.wczytaj(app, jezyk) }
-    var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); /** objazdy z komunikatów (BETA) */ var objazdy by ZapisB("objazdy"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); /** zapamiętany wybór, także przy wyłączonym „Dla nerdów” */ var brygadyZ by ZapisB("brygady")
+    var bezWariantow by ZapisB("bezWariantow", "ztm.hideVar"); var bezZajezdni by ZapisB("bezZajezdni", "ztm.hideDepot"); /** objazdy z komunikatów (BETA) */ var objazdy by ZapisB("objazdy"); var pojazdy by ZapisB("pojazdy"); var opoznieniaKolor by ZapisB("opoznieniaKolor"); /** „+3” obok numeru linii opóźnionego pojazdu na mapie */ var opoznieniaMin by ZapisB("opoznieniaMin"); /** zapamiętany wybór, także przy wyłączonym „Dla nerdów” */ var brygadyZ by ZapisB("brygady")
     /** numer brygady obok numeru linii na mapie – tylko przy „Dla nerdów” */ var brygady: Boolean get() = nerdy && konta.konto != null && brygadyZ; set(x) { brygadyZ = x }
     /** Takty i Tablica Kierunkowa – jak na stronie tylko po zalogowaniu (wybór zostaje do następnego logowania) */ var nerdy by ZapisB("nerdy", "ztm.tools"); var tablicaAuto by ZapisB("tablicaAuto")
     var podklad by Zapis("podklad", "mapa"); /** „Scalaj kierunki”: na schemacie linie jednego koloru wspólnym pasem, na mapie oba kierunki zaznaczonej linii razem (na stronie ztm.mapMgDir – też tylko na urządzeniu) */ var scalaj by ZapisB("scalaj"); var przeszle by ZapisB("przeszle")
