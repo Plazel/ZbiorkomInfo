@@ -1,13 +1,9 @@
 {
- "data": "2026-12-31 11:43",
+ "data": "2026-12-31 20:44",
  "uwagi": [
   [
    "ham",
    "ValueError: plik nieaktualny – rozkład tylko do 20261212"
-  ],
-  [
-   "ost",
-   "niedostępne (HTTPError: HTTP Error 403: rate limit exceeded) – użyta ostatnia pobrana kopia z 31.12.2026 03:43"
   ],
   [
    "vrs",
@@ -15,24 +11,22 @@
   ],
   [
    "MPK Nowy Sącz",
-   "od 20270101 linie 19, 33, 39, 49 zlikwidowane, a 24, 34, 42, 46 z rozkładem przewidywanym – przewoźnik nie uruchomił jeszcze nowego rozkładu"
+   "nowy rozkład od 20270101 już działa – wpis w reczne/ns_zmiany.json można usunąć"
   ],
   [
    "ZTP Kraków",
    "ZTP Kraków: 184 linii, kursy zgodne 192069 z 192125 – BRAKUJE 56, NADMIAR 56 (linie: 202)"
   ],
   [
-   "MPK Nowy Sącz",
-   "przygotowany nowy rozkład (nr 87, od 2026-12-29) – strona weźmie go, gdy przewoźnik go uruchomi"
+   "Gmina Podegrodzie",
+   "przewoźnik zmienił rozkłady, dane są przepisywane ręcznie – sprawdzić (nowe pliki: rozkladjazdy_2027-01-01.pdf; usunięte: rozklad_P1_od260926.pdf, rozklad_P2_od260926.pdf, rozklad_P3_od260926.pdf, rozklad_P4_od260926.pdf, rozklad_P5_od260926.pdf, rozklad_P6_od260926.pdf)"
   ]
  ],
  "zmiany": [
-  "ZTP Kraków: nie ma linii, które były w poprzednich danych: 662, 669",
-  "ZTP Kraków: 04.01 – 2753 kursów, w poprzednich danych było 12165",
-  "ZTP Kraków: 05.01 – 2753 kursów, w poprzednich danych było 12165"
+  "MPK Nowy Sącz: nie ma linii, które były w poprzednich danych: 19, 33, 39, 49"
  ],
  "z_poprzednich": {},
- "ns": "86 2026-09-11 16:29:25",
+ "ns": "87 2026-12-29 07:46:55",
  "kontrola": {
   "ZTM Warszawa": {
    "linie": 317,
@@ -73,6 +67,29 @@
    "rozne": {},
    "przyklady": []
   },
+  "ZTM Poznań": {
+   "linie": 214,
+   "dni": [
+    "20261231",
+    "20270110"
+   ],
+   "w pliku": 50423,
+   "na stronie": 50423,
+   "zgodne": 50423,
+   "tydzien": {
+    "w pliku": 50423
+   },
+   "przewidywane": [
+    "20270106",
+    "20270110"
+   ],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {
+    "PKS": 1
+   },
+   "rozne": {},
+   "przyklady": []
+  },
   "Skyss Bergen": {
    "linie": 73,
    "dni": [
@@ -88,71 +105,6 @@
    "przewidywane": [],
    "tylko_na_stronie": [],
    "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
-  "ZTM Poznań": {
-   "linie": 219,
-   "dni": [
-    "20261231",
-    "20270110"
-   ],
-   "w pliku": 20098,
-   "na stronie": 20098,
-   "zgodne": 20098,
-   "tydzien": {
-    "w pliku": 20098
-   },
-   "przewidywane": [
-    "20270103",
-    "20270110"
-   ],
-   "tylko_na_stronie": [
-    "122",
-    "123",
-    "124",
-    "125",
-    "188",
-    "381",
-    "382",
-    "383",
-    "384",
-    "390",
-    "391",
-    "393",
-    "395",
-    "399",
-    "406",
-    "490",
-    "495",
-    "497",
-    "513",
-    "582",
-    "591",
-    "593",
-    "594",
-    "595",
-    "596",
-    "598",
-    "599",
-    "691",
-    "694",
-    "698",
-    "728",
-    "790",
-    "796",
-    "798",
-    "805",
-    "806",
-    "822",
-    "825",
-    "886",
-    "890",
-    "202"
-   ],
-   "pominiete_linie": {
-    "PKS": 1
-   },
    "rozne": {},
    "przyklady": []
   },
@@ -732,6 +684,30 @@
    "rozne": {},
    "przyklady": []
   },
+  "MPK Łódź": {
+   "linie": 125,
+   "dni": [
+    "20261231",
+    "20270207"
+   ],
+   "w pliku": 340012,
+   "na stronie": 340012,
+   "zgodne": 340012,
+   "tydzien": {
+    "w pliku": 51516
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {
+    "P1": 340,
+    "P2": 390,
+    "P4": 296,
+    "P7": 176,
+    "oP6": 296
+   },
+   "rozne": {},
+   "przyklady": []
+  },
   "MVG München": {
    "linie": 131,
    "dni": [
@@ -807,29 +783,6 @@
    ],
    "tylko_na_stronie": [],
    "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
-  "MPK Łódź": {
-   "linie": 125,
-   "dni": [
-    "20261231",
-    "20270207"
-   ],
-   "w pliku": 343476,
-   "na stronie": 343476,
-   "zgodne": 343476,
-   "tydzien": {
-    "w pliku": 52453
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {
-    "P1": 340,
-    "P2": 390,
-    "P4": 296,
-    "oP6": 296
-   },
    "rozne": {},
    "przyklady": []
   },
