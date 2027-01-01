@@ -51,6 +51,16 @@ class TestPodgladu {
     @Test fun ciemny() = proba("w360dp-h640dp-xhdpi", true, "ciemny_maly")
     @Test fun tablet() = proba("w1280dp-h800dp-mdpi", true, "tablet")
 
+    /** między odczytami położenia pojazd na mapce podglądu sunie: obraz zmienia się w wielu kolejnych klatkach po trochu, a nie raz */
+    @Test fun plynnie() { RuntimeEnvironment.setQualifiers("w390dp-h844dp-mdpi"); BEZ_MAPY = true; Slowa.telefon = "pl"; ADRES_KAFELKOW = "http://127.0.0.1:1"; Feeds.RELAY = false
+        od = java.time.LocalDate.now(ZoneId.of("Europe/Warsaw")).atTime(14, 20, 10).atZone(ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli(); ZEGAR = { Clock(ms = { od }) }
+        val app: Application = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().clear().putString("miasto", "gda").putBoolean("pytanoPow", true).commit(); s = Stan(app, Baza(File("/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) })
+        c.setContent { Styl(false) { Powloka(s) } }; c.mainClock.autoAdvance = false; assertTrue("miasto", az { s.miasto != null }); val m = s.miasto!!; val t = m.clock.nowM()
+        s.podejrzyj(m.bo.around(StopSel("Brama Wyżynna", "gda"), t - 1, t + 60).first { it.r.n == "6" && it.run != null && it.k > 2 && it.run!!.t0 < t - 5 }.run!!); assertTrue(az { widac() }); czekaj(4000); val g = c.onNode(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription, listOf("Położenie pojazdu na mapie"))).fetchSemanticsNode().boundsInRoot
+        val w = c.activity.window.decorView; val bm = android.graphics.Bitmap.createBitmap(w.width, w.height, android.graphics.Bitmap.Config.ARGB_8888); fun obraz(): IntArray { c.runOnUiThread { w.draw(android.graphics.Canvas(bm)) }; return IntArray(g.width.toInt() * g.height.toInt()).also { bm.getPixels(it, 0, g.width.toInt(), g.left.toInt(), g.top.toInt(), g.width.toInt(), g.height.toInt()) } }
+        var ost = obraz(); val zmiany = ArrayList<Int>(); od += 20000; repeat(260) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(32); Thread.sleep(3); val o = obraz(); zmiany += o.indices.count { o[it] != ost[it] }; ost = o }
+        println("PLYNNIE " + zmiany.filter { it > 0 }); assertTrue("klatek z ruchem: $zmiany", zmiany.count { it > 0 } >= 15) }
+
     /** gdzie jest pojazd: na przystanku (do 60 m), między przystankami, według numeru przystanku od przewoźnika */
     @Test fun miejsce() { fun st(i: Int) = Stop("$i", "P$i", "", 54.35 + i * .005, 18.6, "gda", false)
         val l = (0..4).map(::st)

@@ -1,3 +1,7 @@
+# 1.25
+Mapa: pojazdy przesuwają się płynnie, a śledzony pojazd porusza się razem z mapą. Tak samo w podglądzie kursu.
+Odjazdy: osobne tablice dla każdego kierunku, np. Chałubińskiego 01, 03 i Chałubińskiego 02, 04. Można to wyłączyć w ustawieniach rozkładów.
+Położenie według rozkładu jest wyróżnione na czerwono.
 # 1.24
 Mapa: podczas śledzenia pojazdu nie jest pokazywane położenie użytkownika. Po zamknięciu kursu znów je widać.
 # 1.23

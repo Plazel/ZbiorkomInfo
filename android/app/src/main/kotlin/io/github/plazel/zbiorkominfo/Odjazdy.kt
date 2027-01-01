@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -34,7 +35,7 @@ fun tablica(m: Miasto, st: StopSel): StanTablicy { val t = remember(m, st) { Sta
 /** najwyżej tyle najbliższych odjazdów na tablicy (cały dzień – na stronie przystanku, po wybraniu dnia) */
 const val NAJBLIZSZE = 20
 /** najbliższe odjazdy; [przeszle] – razem z tymi, które już były, [tylko] – jednej linii */
-fun StanTablicy.nastepne(przeszle: Boolean = false, tylko: String = ""): List<Board> { val od = { b: Board -> b.t >= Math.floor(teraz) - (if (b.live) .5 else 0.0) }; val w = l.orEmpty().filter { tylko.isEmpty() || it.r.id == tylko }; return (if (przeszle) w.filterNot(od) else emptyList()) + w.filter(od).take(NAJBLIZSZE) }
+fun StanTablicy.nastepne(przeszle: Boolean = false, tylko: String = "", ktore: (Board) -> Boolean = { true }): List<Board> { val od = { b: Board -> b.t >= Math.floor(teraz) - (if (b.live) .5 else 0.0) }; val w = l.orEmpty().filter { (tylko.isEmpty() || it.r.id == tylko) && ktore(it) }; return (if (przeszle) w.filterNot(od) else emptyList()) + w.filter(od).take(NAJBLIZSZE) }
 
 @Composable
 fun WierszOdjazdu(b: Board, m: Miasto, teraz: Double, pas: Boolean, slupek: Boolean = true, data: Boolean = false, /** stała wysokość wiersza */ wys: androidx.compose.ui.unit.Dp? = null, /** podgląd kursu dla czytnika ekranu; samo przytrzymanie obsługuje lista ([podgladTablicy]) */ podglad: ((Run) -> Unit)? = null, dzwonek: Boolean = false, onClick: (() -> Unit)?) { val k = Zi.k; val c = BoardTime.text(b, teraz, m.kod)
@@ -92,6 +93,21 @@ fun Odjazdy(s: Stan, m: Miasto) { val c = LocalContext.current; val k = Zi.k
         Row(Modifier.fillMaxWidth().padding(16.dp, 10.dp, 6.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Tytul(st.name, Modifier.weight(1f)); blisko.firstOrNull { it.first == st }?.let { T("${it.second} m", size = 13.5.sp, color = k.muted) }; Gwiazda(s.lubi(st)) { s.przelacz(st) }; Przycisk("namierz", "Odjazdy z najbliższego przystanku", on = !reczny && blisko.isNotEmpty()) { prosba() } }
         val inneP = (blisko.map { it.first } + s.lubianePrzystanki).distinct().filter { it != st }.take(8)
         if (inneP.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(Modifier.padding(bottom = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(inneP.size) { i -> Box(Modifier.rog().ramka(k.line).dotyk { wybor(inneP[i], true) }.padding(12.dp, 9.dp)) { T(inneP[i].name, size = 13.5.sp, max = 1) } } }
-        Powieksz(Modifier.weight(1f)) { val lista = rememberLazyListState(); LazyColumn(Modifier.fillMaxSize().podgladTablicy(s, lista::srodekWiersza) { p -> lista.wiersz(p)?.let { l?.getOrNull(it)?.run } }, lista, contentPadding = PaddingValues(bottom = 20.dp)) { when { l == null && t.brak -> item { Srodek(Modifier.fillParentMaxSize()) { BrakPolaczenia { s.wczytaj(m.kod) } } }; l == null -> item { Srodek(Modifier.fillParentMaxSize()) { Wczytywanie() } }; l.isEmpty() -> item { Srodek(Modifier.fillParentMaxSize()) { Pusto("Brak odjazdów", ikona = "nav_dep") } }; else -> itemsIndexed(l) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0, podglad = s::podejrzyj, dzwonek = s.przypomnienia.dla(b, m.kod) != null) { s.otworzKurs(b, st.town) } } } } }
+        // słupki jednego kierunku na jednej tablicy, drugiego na drugiej: na telefonie jedna pod drugą, na szerokim ekranie obok siebie – obie widać naraz
+        val podzial = if (s.kierunki) liczone(m, st) { m.bo.sides(st) }.value else Result.success(null); val dwie = podzial?.getOrNull()
+        Powieksz(Modifier.weight(1f)) { when { l == null && t.brak -> Srodek { BrakPolaczenia { s.wczytaj(m.kod) } }; l == null || podzial == null -> Srodek { Wczytywanie() }; l.isEmpty() -> Srodek { Pusto("Brak odjazdów", ikona = "nav_dep") }
+            dwie == null -> ListaOdjazdow(s, m, st, t, l, Modifier.fillMaxSize())
+            else -> BoxWithConstraints(Modifier.fillMaxSize()) { val a = @Composable { q: Modifier -> TablicaKierunku(s, m, st, t, dwie.a, dwie::first, q) }; val b = @Composable { q: Modifier -> TablicaKierunku(s, m, st, t, dwie.b, { !dwie.first(it) }, q) }
+                if (maxWidth >= SZEROKO) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp)) { a(Modifier.weight(1f).fillMaxHeight()); b(Modifier.weight(1f).fillMaxHeight()) } else Column(Modifier.fillMaxSize()) { a(Modifier.weight(1f).fillMaxWidth()); b(Modifier.weight(1f).fillMaxWidth()) } } } }
     }
 }
+
+@Composable
+private fun ListaOdjazdow(s: Stan, m: Miasto, st: StopSel, t: StanTablicy, l: List<Board>, modifier: Modifier) { val lista = rememberLazyListState()
+    LazyColumn(modifier.podgladTablicy(s, lista::srodekWiersza) { p -> lista.wiersz(p)?.let { l.getOrNull(it)?.run } }, lista, contentPadding = PaddingValues(bottom = 20.dp)) { itemsIndexed(l) { i, b -> WierszOdjazdu(b, m, t.teraz, i % 2 == 0, podglad = s::podejrzyj, dzwonek = s.przypomnienia.dla(b, m.kod) != null) { s.otworzKurs(b, st.town) } } } }
+
+/** Odjazdy w jednym kierunku: nagłówek z nazwą i słupkami („Chałubińskiego 01, 03”), pod nim przewijana lista. */
+@Composable
+private fun TablicaKierunku(s: Stan, m: Miasto, st: StopSel, t: StanTablicy, slupki: List<String>, ktore: (Board) -> Boolean, modifier: Modifier) { val k = Zi.k; val l = t.nastepne(ktore = ktore)
+    Column(modifier) { Box(Modifier.fillMaxWidth().background(k.boardHead).padding(16.dp, 8.dp)) { T(st.name + " " + slupki.joinToString(", "), Modifier.semantics { heading() }, 14.5.sp, FontWeight.Medium, max = 2) }
+        if (l.isEmpty()) T("Brak odjazdów", Modifier.padding(16.dp, 14.dp), color = k.muted) else ListaOdjazdow(s, m, st, t, l, Modifier.fillMaxSize()) } }

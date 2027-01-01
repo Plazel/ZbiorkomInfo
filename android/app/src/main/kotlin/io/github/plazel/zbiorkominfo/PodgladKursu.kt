@@ -1,5 +1,8 @@
 package io.github.plazel.zbiorkominfo
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -27,7 +30,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,6 +78,13 @@ fun PodgladNadTablica(s: Stan) { val x = s.podglad ?: return; val m = s.miasto ?
         PodgladKursu(s, m, x.run, h, Modifier.layout { co, w -> val p = co.measure(w.copy(minWidth = 0, minHeight = 0)); layout(w.maxWidth, w.maxHeight) { val o = coordinates?.positionInRoot() ?: Offset.Zero; val wx = w.maxWidth - p.width; val wy = w.maxHeight - p.height
             if (x.srodek.isSpecified) p.place((x.srodek.x - o.x - p.width / 2f).roundToInt().coerceIn(0, maxOf(0, wx)), (x.srodek.y - o.y - p.height / 2f).roundToInt().coerceIn(0, maxOf(0, wy))) else p.place(wx / 2, wy / 2) } }) } }
 
+const val WG_ROZKLADU = "według rozkładu"
+/** Drobny wiersz pod kierunkiem kursu: punktualność, pojazd. Położenie z rozkładu, a nie z pojazdu – czerwone (wymaganie użytkownika 31.12.2026). */
+@Composable
+fun OpisKursu(op: String?, reszta: List<String>, max: Int) { val k = Zi.k; val t = listOfNotNull(op) + reszta; if (t.isEmpty()) return
+    if (op != WG_ROZKLADU) T(t.joinToString(" · "), size = 13.sp, color = k.muted, max = max, lh = 1.25f)
+    else T(buildAnnotatedString { withStyle(SpanStyle(k.alert, fontWeight = FontWeight.Medium)) { append(tr(op)) }; if (reszta.isNotEmpty()) append(" · " + tr(reszta.joinToString(" · "))) }, size = 13.sp, color = k.muted, max = max, lh = 1.25f) }
+
 /** Mały podgląd kursu: gdzie jest teraz pojazd, obecny (albo najbliższy) przystanek i dwa następne. [h] – najwięcej miejsca. */
 @Composable
 fun PodgladKursu(s: Stan, m: Miasto, run: Run, h: Dp, modifier: Modifier = Modifier) { val k = Zi.k; val j = remember(run) { Jazda.z(run, m.tt) }; var t by remember(run) { mutableStateOf<Live.Track?>(null) }
@@ -80,8 +93,8 @@ fun PodgladKursu(s: Stan, m: Miasto, run: Run, h: Dp, modifier: Modifier = Modif
     Column(modifier.widthIn(max = 440.dp).fillMaxWidth().rog(Rog.okno).background(k.bg).ramka(k.line, r = Rog.okno).semantics { paneTitle = "Podgląd kursu"; liveRegion = LiveRegionMode.Polite }) {
         Row(Modifier.fillMaxWidth().heightIn(min = hN).padding(14.dp, 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Znak(j.r, m.pal, 36.dp, stale = j.r.n.length <= 4)
             Column(Modifier.weight(1f)) { T(j.head, size = 16.sp, w = FontWeight.Bold, max = 1, lh = 1.25f); val d = x?.delay
-                val op = when { x == null -> null; d == null -> if (x.live) null else "według rozkładu"; abs(d) < 60 -> "na czas"; d > 0 -> "${d / 60} min opóźnienia"; else -> "${-d / 60} min przed czasem" }
-                listOfNotNull(op, x?.veh?.label?.takeIf { it.isNotEmpty() }?.let { "pojazd $it" }).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { T(it, size = 13.sp, color = k.muted, max = 1, lh = 1.25f) } } }
+                val op = when { x == null -> null; d == null -> if (x.live) null else WG_ROZKLADU; abs(d) < 60 -> "na czas"; d > 0 -> "${d / 60} min opóźnienia"; else -> "${-d / 60} min przed czasem" }
+                OpisKursu(op, listOfNotNull(x?.veh?.label?.takeIf { it.isNotEmpty() }?.let { "pojazd $it" }), 1) } }
         if (hM >= 70.dp) MapkaKursu(m, j, x, hd, Modifier.fillMaxWidth().height(hM))
         Box(Modifier.fillMaxWidth().height(hP).padding(vertical = 6.dp), Alignment.Center) { if (x == null) Kolko() else Column(Modifier.fillMaxSize()) { for (i in hd..minOf(j.last, hd + 2)) { val ten = i == hd
             Row(Modifier.fillMaxWidth().height(hR).drawBehind { val cx = 32.dp.toPx(); val cy = size.height / 2; val w = 4.dp.toPx(); val g = if (ten) cy else -1f; val dol = if (i == j.last) cy else size.height + 1; if (g < dol) drawLine(k.fg, Offset(cx, g), Offset(cx, dol), w); val r = (if (ten) 7 else 5).dp.toPx(); drawCircle(if (ten && stoi) k.fg else k.bg, r, Offset(cx, cy)); drawCircle(k.fg, r, Offset(cx, cy), style = Stroke(2.5.dp.toPx())) }.padding(start = 62.dp, end = 14.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
@@ -94,17 +107,29 @@ private fun MapkaKursu(m: Miasto, j: Jazda, t: Live.Track?, hd: Int, modifier: M
     var g by remember(run, w, h, k.dark) { mutableStateOf<Migawka?>(null) }; var obraz by remember(run, w, h, k.dark) { mutableStateOf<Migawka?>(null) }; val v = t?.takeIf { it.lat != 0.0 }; val pkt = remember(hd, j) { (hd..minOf(j.last, hd + 2)).map { j.st[it] }.filter { it.lat != 0.0 } }
     if (v != null) { val o = g; if (o == null || pozaKadrem(o, v.lat, v.lon)) SideEffect { g = kadrKursu(v.lat, v.lon, pkt, w, h, k.dark) } }
     LaunchedEffect(g) { val o = g ?: return@LaunchedEffect; var ile = 0; while (true) { val b = podklad(c, k.dark, o, dn, listOf(floatArrayOf(w / 2 - 20, h / 2 - 20, w / 2 + 20, h / 2 + 20))); if (b != null) { obraz = Migawka(b.b, o.lat, o.lon, o.z, o.w, o.h, o.dark); if (b.caly) break }; delay(minOf(10000L, 1500L * ++ile)) } }
+    // pojazd sunie do nowego położenia, a przy zmianie kadru razem z nim sunie mapka (jak na stronie) – bez przeskoków; położenia czytane tylko przy rysowaniu
+    val ruch = remember(run) { Ruch() }; val ta = remember(run) { Animatable(1f) }; val kad = remember(run, w, h, k.dark) { arrayOfNulls<Migawka>(2) }; val tk = remember(run, w, h, k.dark) { Animatable(1f) }
+    LaunchedEffect(ruch, v?.lat, v?.lon) { if (v != null && ruch.cel(v.lat, v.lon, ta.value)) { ta.snapTo(0f); ta.animateTo(1f, tween(1400, easing = FastOutSlowInEasing)) } }
+    LaunchedEffect(g) { val n = g ?: return@LaunchedEffect; val a = miedzy(kad[0], kad[1], tk.value); tk.snapTo(if (a == null) 1f else 0f); kad[0] = a; kad[1] = n; if (a != null) tk.animateTo(1f, tween(1400, easing = FastOutSlowInEasing)) }
     val kol = kolorHex(kolorNaMapie(j.r, m.pal)); val ob = remember(dn) { Obrazki(c, dn) }; val znak = remember(j.r, kol) { ob.pojazd(j.r.n, kol.toArgb(), if (j.r.f || j.r.t == "rail") kolorHex(m.pal.text(j.r)).toArgb() else -1) }; val strz = remember(kol) { ob.strzalka(kol.toArgb()) }; val f = remember { android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG) }
-    Spacer(Modifier.fillMaxSize().drawBehind { val o = g ?: return@drawBehind; val q = drawContext.canvas.nativeCanvas; /* poprzedni obraz zostaje na swoim miejscu, aż będzie gotowy nowy */ obraz?.let { b -> val e = 2.0.pow(o.z - b.z).toFloat() * dn; val x = o.x(b.lon) * dn; val y = o.y(b.lat) * dn; q.drawBitmap(b.b!!, null, android.graphics.RectF(x - b.w / 2 * e, y - b.h / 2 * e, x + b.w / 2 * e, y + b.h / 2 * e), f) }
+    Spacer(Modifier.fillMaxSize().drawBehind { val o = miedzy(kad[0], kad[1], tk.value) ?: g ?: return@drawBehind; val q = drawContext.canvas.nativeCanvas; /* poprzedni obraz zostaje na swoim miejscu, aż będzie gotowy nowy */ obraz?.let { b -> val e = 2.0.pow(o.z - b.z).toFloat() * dn; val x = o.x(b.lon) * dn; val y = o.y(b.lat) * dn; q.drawBitmap(b.b!!, null, android.graphics.RectF(x - b.w / 2 * e, y - b.h / 2 * e, x + b.w / 2 * e, y + b.h / 2 * e), f) }
         fun p(la: Double, lo: Double) = Offset(o.x(lo) * dn, o.y(la) * dn)
         trasa?.let { z -> val s = Path(); var ost: Offset? = null; var rys = false; for (i in z.lat.indices) { val a = p(z.lat[i], z.lon[i]); val b = ost; if (b != null && maxOf(a.x, b.x) > -40 && minOf(a.x, b.x) < size.width + 40 && maxOf(a.y, b.y) > -40 && minOf(a.y, b.y) < size.height + 40) { if (!rys) s.moveTo(b.x, b.y); s.lineTo(a.x, a.y); rys = true } else rys = false; ost = a }
             drawPath(s, if (k.dark) Color.Black.copy(alpha = .6f) else Color.White.copy(alpha = .9f), style = Stroke(7.5f * dn, cap = StrokeCap.Round, join = StrokeJoin.Round)); drawPath(s, kol, style = Stroke(4.5f * dn, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
         pkt.forEach { a -> val x = p(a.lat, a.lon); drawCircle(Color.White, 5f * dn, x); drawCircle(Color(0xFF14171A), 5f * dn, x, style = Stroke(2.2f * dn)) }
-        if (v != null) { val x = p(v.lat, v.lon); v.bearing?.let { b -> withTransform({ rotate(b.toFloat(), x) }) { q.drawBitmap(strz, x.x - strz.width / 2f, x.y - strz.height / 2f, f) } }; q.drawBitmap(znak, x.x - znak.width / 2f, x.y - znak.height / 2f, f) } })
+        if (v != null) { val (la, lo) = ruch.teraz(ta.value) ?: (v.lat to v.lon); val x = p(la, lo); v.bearing?.let { b -> withTransform({ rotate(b.toFloat(), x) }) { q.drawBitmap(strz, x.x - strz.width / 2f, x.y - strz.height / 2f, f) } }; q.drawBitmap(znak, x.x - znak.width / 2f, x.y - znak.height / 2f, f) } })
     if (g == null) Box(Modifier.fillMaxSize(), Alignment.Center) { if (v == null && t != null) Ikona("info", 30.dp, k.muted) }
     ZrodlaMapy(0.dp) }
 
-/** Kadr z pojazdem i najbliższymi przystankami; gdy są daleko (pociąg, linia pozamiejska) – sama okolica pojazdu. */
+/** Położenie sunące od poprzedniego odczytu do nowego; dalej niż 1,5 km (inny pojazd, pierwszy odczyt) – od razu. */
+internal class Ruch { private val od = DoubleArray(2); private val do_ = DoubleArray(2); private var jest = false
+    fun teraz(f: Float): Pair<Double, Double>? = if (!jest) null else od[0] + (do_[0] - od[0]) * f to od[1] + (do_[1] - od[1]) * f
+    /** nowy cel, gdy poprzedni ruch jest w miejscu [f]; true – jest co przesuwać */
+    fun cel(la: Double, lo: Double, f: Float): Boolean { val a = teraz(f); val d = a?.let { distM(it.first, it.second, la, lo) } ?: 1e9; val sunie = d in .5..1500.0; od[0] = if (sunie) a!!.first else la; od[1] = if (sunie) a!!.second else lo; do_[0] = la; do_[1] = lo; jest = true; return sunie } }
+/** kadr w drodze od [a] do [b] */
+internal fun miedzy(a: Migawka?, b: Migawka?, f: Float): Migawka? = if (b == null || a == null || f >= 1f) b else Migawka(null, a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f, a.z + (b.z - a.z) * f, b.w, b.h, b.dark)
+
+/** Kadr z pojazdem i najbliższym przystankami; gdy są daleko (pociąg, linia pozamiejska) – sama okolica pojazdu. */
 internal fun kadrKursu(la: Double, lo: Double, l: List<Stop>, w: Float, h: Float, dark: Boolean): Migawka { val min = 13.2; val max = 15.6
     for (n in l.size downTo 1) { val g = kadr(l.take(n).map { it.lat to it.lon } + (la to lo), w, h, dark, 34f, 24f, max); if (g.z >= min) return g }
     return Migawka(null, la, lo, min, w, h, dark) }

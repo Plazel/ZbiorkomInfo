@@ -38,6 +38,21 @@ class Boards(val ix: Index, val src: Source, val clock: Clock, val city: String)
     fun poles(st: StopSel): List<String> = stopsNamed(st.name).filter { accepts(st.copy(poles = emptyList()), it) && it.pole.isNotEmpty() }.map { it.pole }.distinct().sortedWith(Natural)
 
     /**
+     * Słupki rozdzielone na dwa kierunki jazdy (depStopBoard na stronie): dla każdego słupka uśredniony kierunek do następnych przystanków wszystkich linii, dwa najbardziej różne słupki
+     * zaczynają grupy, reszta trafia do bliższej. null – odjazdy ze wszystkich słupków są w podobną stronę albo słupków nie da się rozróżnić.
+     */
+    fun sides(st: StopSel): Sides? { val vec = java.util.TreeMap<String, DoubleArray>()
+        routesAt(st.name).forEach { r -> runCatching { src.line(r) }.getOrNull()?.dirs?.forEach { d -> for (k in 0 until d.stops.size - 1) { if (tt.name(d, k) != st.name) continue; val x = tt.stop(d, k); if (x.pole.isEmpty() || !accepts(st, x)) continue
+            val (a, b) = kier(x, tt.stop(d, k + 1)); val v = vec.getOrPut(x.pole) { DoubleArray(2) }; v[0] += a; v[1] += b } } }
+        val u = vec.mapValues { (_, v) -> val l = Math.hypot(v[0], v[1]).takeIf { it > 0 } ?: 1.0; v[0] / l to v[1] / l }; val p = u.keys.toList(); fun il(a: Pair<Double, Double>, b: Pair<Double, Double>) = a.first * b.first + a.second * b.second
+        var md = 2.0; var s1 = ""; var s2 = ""; for (a in p) for (b in p) { val q = il(u.getValue(a), u.getValue(b)); if (q < md) { md = q; s1 = a; s2 = b } }; if (p.size < 2 || md >= .3) return null
+        val k1 = u.getValue(s1); val k2 = u.getValue(s2); val (a, b) = p.partition { il(u.getValue(it), k1) >= il(u.getValue(it), k2) }
+        return Sides(a.sortedWith(Natural), b.sortedWith(Natural)) { q -> val run = q.run; if (run == null || q.k + 1 >= run.ps.size) true else kier(tt.stop(run.d, run.ps[q.k]), tt.stop(run.d, run.ps[q.k + 1])).let { il(it, k1) >= il(it, k2) } } }
+    private fun kier(a: Stop, b: Stop): Pair<Double, Double> { val x = (b.lon - a.lon) * Math.cos(a.lat * Math.PI / 180); val y = b.lat - a.lat; val l = Math.hypot(x, y).takeIf { it > 0 } ?: 1.0; return x / l to y / l }
+    /** [a], [b] – słupki obu kierunków; odjazd ze słupka spoza nich (peron podany dopiero na żywo) – według kierunku samego kursu */
+    class Sides(val a: List<String>, val b: List<String>, private val inny: (Board) -> Boolean) { fun first(q: Board) = if (q.pole in a) true else if (q.pole in b) false else inny(q) }
+
+    /**
      * miejsca w przebiegu, z których kurs odjeżdża z przystanku: dwa słupki pod rząd to jeden odjazd, postój na końcu kursu – żaden,
      * a linia okrężna wracająca na ten sam przystanek odjeżdża z niego przy każdym przejeździe
      */

@@ -127,7 +127,7 @@ class MapaZi(val view: MapView, val map: MapLibreMap, val style: Style, val ob: 
     private val src = HashMap<String, GeoJsonSource>(); private val obr = HashSet<String>()
     fun set(n: String, l: List<Feature>) { src[n]?.setGeoJson(if (l.isEmpty()) PUSTE else FeatureCollection.fromFeatures(l)) }
     fun obrazek(n: String, f: () -> Bitmap) { if (obr.add(n)) style.addImage(n, f()) }
-    init { listOf("linie", "blade", "belka", "bloki", "kurs", "przyst", "przystL", "poj", "wyb", "punkty", "trasa", "objazd", "objazdX").forEach { val s = GeoJsonSource(it, PUSTE, GeoJsonOptions().withTolerance(if (it in DOKLADNE) 0f else .375f)); style.addSource(s); src[it] = s }; KOL.keys.forEach { k -> obrazek("s$k") { ob.przystanek(k) } }
+    init { listOf("linie", "blade", "belka", "bloki", "kurs", "przyst", "przystL", "poj", "wyb", "punkty", "trasa", "objazd", "objazdX").forEach { val s = GeoJsonSource(it, PUSTE, GeoJsonOptions().withTolerance(if (it in DOKLADNE) 0f else .375f).withSynchronousUpdate(it == "poj")); style.addSource(s); src[it] = s }; KOL.keys.forEach { k -> obrazek("s$k") { ob.przystanek(k) } }
         val napis = if (dark) "#e7ebf0" else "#1f2a37"; val tlo = if (dark) "#14181d" else "#ffffff"
         fun w(k: Float) = interpolate(linear(), zoom(), stop(9, literal(1.6f * k)), stop(12, literal(3.6f * k)), stop(15, literal(5f * k)))
         /* linie ułożone obok siebie: szerokość zapisana dla powiększenia układu, w trakcie gestu rośnie razem z mapą (do 2×); gdy nowy układ nie nadąża za przybliżaniem o kilka poziomów, dawny blednie. Wartości w całych poziomach – w takich liczy je silnik mapy. */
@@ -167,7 +167,8 @@ class MapaZi(val view: MapView, val map: MapLibreMap, val style: Style, val ob: 
         val b = LatLngBounds.Builder().includes(pts).build(); val q = map.getCameraForLatLngBounds(b, intArrayOf(m, m + gora, m, m + dol)) ?: return; if (q.zoom > maxZ) return najedz(b.center, maxZ, dol, if (animuj) 550 else 0); val u = CameraUpdateFactory.newCameraPosition(q)
         if (animuj) map.animateCamera(u, 550) else map.moveCamera(u) }
     /** punkt na środku widocznej części mapy: nad panelem o wysokości [dol] pikseli */
-    fun najedz(p: LatLng, zoom: Double, dol: Int, ms: Int) { val y = Kafelek.my(p.latitude) + dol / 2.0 / d / (512 * 2.0.pow(zoom)); val u = CameraUpdateFactory.newLatLngZoom(LatLng(Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(Math.PI * (1 - 2 * y)))), p.longitude), zoom); if (ms > 0) map.animateCamera(u, ms) else map.moveCamera(u) }
+    /** środek widoku, przy którym punkt [p] stoi na środku części mapy nad panelem */ fun srodek(p: LatLng, zoom: Double, dol: Int): LatLng { val y = Kafelek.my(p.latitude) + dol / 2.0 / d / (512 * 2.0.pow(zoom)); return LatLng(Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(Math.PI * (1 - 2 * y)))), p.longitude) }
+    fun najedz(p: LatLng, zoom: Double, dol: Int, ms: Int) { val u = CameraUpdateFactory.newLatLngZoom(srodek(p, zoom, dol), zoom); if (ms > 0) map.animateCamera(u, ms) else map.moveCamera(u) }
     /** zachód, południe, wschód, północ widocznej części mapy (bez panelu) */
     fun widok(dol: Int): DoubleArray { val r = map.projection; val a = listOf(PointF(0f, 0f), PointF(view.width.toFloat(), 0f), PointF(0f, (view.height - dol).toFloat()), PointF(view.width.toFloat(), (view.height - dol).toFloat())).map { r.fromScreenLocation(it) }; return doubleArrayOf(a.minOf { it.longitude }, a.minOf { it.latitude }, a.maxOf { it.longitude }, a.maxOf { it.latitude }) }
     fun trafione(p: PointF, r: Float, vararg w: String): List<Feature> = map.queryRenderedFeatures(RectF(p.x - r * d, p.y - r * d, p.x + r * d, p.y + r * d), *w)
@@ -294,7 +295,8 @@ private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?
     // pojazdy
     var poj by remember { mutableStateOf<List<Vehicle>>(emptyList()) }; val pokazPoj = s.widacPojazdy && kurs == null
     if (pokazPoj) CoCzas(if (m.live.vehiclesLive) 8000 else 5000, z, m) { withContext(Dispatchers.IO) { runCatching { m.live.vehicles() }.getOrNull() }?.let { poj = it } } else LaunchedEffect(z) { poj = emptyList() }
-    LaunchedEffect(z, poj, linie, s.opoznieniaKolor, s.opoznieniaMin, s.brygady, pokazPoj) { val ids = linie.map { it.id }.toHashSet(); val l = withContext(Dispatchers.Default) { if (!pokazPoj) emptyList() else poj.mapNotNull { v -> val r = m.live.routeOf(v); if (ids.isNotEmpty() && r?.id !in ids) null else Triple(v, r, r?.let { kolorHex(kolorNaMapie(it, m.pal)).toArgb() } ?: 0xFF7D858E.toInt()) } }; z.pojazdy(l, m, s.opoznieniaKolor, s.brygady, s.opoznieniaMin) }
+    LaunchedEffect(z, pokazPoj) { if (!pokazPoj) { z.polozenia.clear(); z.set("poj", emptyList()) } }
+    LaunchedEffect(z, poj, linie, s.opoznieniaKolor, s.opoznieniaMin, s.brygady, pokazPoj) { if (!pokazPoj) return@LaunchedEffect; val ids = linie.map { it.id }.toHashSet(); val l = withContext(Dispatchers.Default) { poj.mapNotNull { v -> val r = m.live.routeOf(v); if (ids.isNotEmpty() && r?.id !in ids) null else Triple(v, r, r?.let { kolorHex(kolorNaMapie(it, m.pal)).toArgb() } ?: 0xFF7D858E.toInt()) } }; z.pojazdy(l, m, s.opoznieniaKolor, s.brygady, s.opoznieniaMin) }
     if (kurs != null) SledzKurs(s, m, z, kurs, dol) else LaunchedEffect(z) { z.set("kurs", emptyList()); z.set("trasa", emptyList()) }
     // dotknięcia
     DisposableEffect(z, m, kurs, poj) { val f = MapLibreMap.OnMapClickListener { ll -> val p = z.map.projection.toScreenLocation(ll); if (kurs != null) return@OnMapClickListener false
@@ -326,18 +328,22 @@ private val io.github.plazel.zbiorkominfo.core.Stop.zNumerem get() = if (rail ||
 /** Napis obok koła pojazdu: numer brygady i opóźnienie w minutach („3”, „+4”, „3 · +4”); null – nic. Pełne minuty, jak w widoku kursu; pojazd punktualny albo przed czasem – bez napisu. */
 internal fun obokNumeru(v: Vehicle, bryg: Boolean, min: Boolean): String? = listOfNotNull(v.brNr.takeIf { bryg && it.isNotEmpty() }, v.delay?.takeIf { min && it >= 60 }?.let { "+${it / 60}" }).joinToString(" · ").ifEmpty { null }
 
-/** Pojazdy na mapie. Między kolejnymi położeniami suną, zamiast przeskakiwać: w każdej klatce zmienia się tylko punkt, bez rysowania symboli od nowa. */
-private suspend fun MapaZi.pojazdy(l: List<Triple<Vehicle, Route?, Int>>, m: Miasto, op: Boolean, bryg: Boolean, min: Boolean) { val obrot = map.cameraPosition.bearing
+/**
+ * Pojazdy na mapie. Między kolejnymi położeniami suną, zamiast przeskakiwać: w każdej klatce zmienia się tylko punkt, bez rysowania symboli od nowa. Źródło „poj” musi być odświeżane od razu
+ * (withSynchronousUpdate): układane w tle nie nadąża za zmianami co klatkę i za ruchem mapy. [sledz] – środek widoku, do którego mapa sunie razem z pojazdem.
+ * Wynik: czy było co przesuwać.
+ */
+internal suspend fun MapaZi.pojazdy(l: List<Triple<Vehicle, Route?, Int>>, m: Miasto, op: Boolean, bryg: Boolean, min: Boolean, sledz: LatLng? = null): Boolean { val obrot = map.cameraPosition.bearing
     val opisy = l.map { (v, r, kol0) -> val kol = if (op) kolorOp(v.delay) else kol0; val n = r?.n ?: v.line; val i = "p$n|$kol|$op"; obrazek(i) { ob.pojazd(n, kol, if (r != null && !op && (r.f || r.t == "rail")) kolorHex(m.pal.text(r)).toArgb() else -1) }; val a = "a$kol"; obrazek(a) { ob.strzalka(kol) }
         props("v" to v.id, "i" to i, "a" to a).also { p -> v.bearing?.let { p.addProperty("b", it) }
             // numer brygady i opóźnienie po przeciwnej stronie niż strzałka, gdy pojazd jedzie na ekranie w prawo
             obokNumeru(v, bryg, min)?.let { nr -> val prawo = v.bearing?.let { Math.sin(Math.toRadians(it - obrot)) < .3 } ?: true; val g = "g$nr|$kol|$prawo"; obrazek(g) { ob.brygada(nr, kol, prawo) }; p.addProperty("g", g) } } }
-    val od = l.map { (v) -> polozenia[v.id]?.takeIf { LatLng(it[0], it[1]).distanceTo(LatLng(v.lat, v.lon)) in 3.0..1500.0 } }; val gdzie = l.map { (v) -> doubleArrayOf(v.lat, v.lon) }; polozenia.clear(); l.forEachIndexed { i, (v) -> polozenia[v.id] = od[i]?.copyOf() ?: gdzie[i] }
+    val od = l.map { (v) -> polozenia[v.id]?.takeIf { LatLng(it[0], it[1]).distanceTo(LatLng(v.lat, v.lon)) in .5..1500.0 } }; val gdzie = l.map { (v) -> doubleArrayOf(v.lat, v.lon) }; polozenia.clear(); l.forEachIndexed { i, (v) -> polozenia[v.id] = od[i]?.copyOf() ?: gdzie[i] }
     fun rysuj() = set("poj", l.mapIndexed { i, (v) -> val q = polozenia[v.id]!!; Feature.fromGeometry(point(q[0], q[1]), opisy[i]) })
     val ruch = od.count { it != null }; val skala = kotlin.coroutines.coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor ?: 1f
-    if (ruch > 0 && skala > 0f) { val t0 = withFrameNanos { it }; val krok = if (ruch > 120) 66_000_000L else if (ruch > 30) 32_000_000L else 0L; var ost = 0L; var f = 0f
-        while (f < 1f) { val t = withFrameNanos { it }; f = ((t - t0) / 1.1e9f).coerceAtMost(1f); if (t - ost < krok && f < 1f) continue; ost = t; val e = f * f * (3 - 2 * f); l.forEachIndexed { i, (v) -> od[i]?.let { o -> val q = polozenia[v.id]!!; q[0] = o[0] + (gdzie[i][0] - o[0]) * e; q[1] = o[1] + (gdzie[i][1] - o[1]) * e } }; rysuj() } }
-    else { l.forEachIndexed { i, (v) -> polozenia[v.id] = gdzie[i] }; rysuj() } }
+    if (ruch > 0 && skala > 0f) { val k0 = map.cameraPosition.target; val t0 = withFrameNanos { it }; val krok = if (ruch > 120) 66_000_000L else if (ruch > 30) 32_000_000L else 0L; var ost = 0L; var f = 0f
+        while (f < 1f) { val t = withFrameNanos { it }; f = ((t - t0) / 1.4e9f).coerceAtMost(1f); if (t - ost < krok && f < 1f) continue; ost = t; val e = f * f * (3 - 2 * f); l.forEachIndexed { i, (v) -> od[i]?.let { o -> val q = polozenia[v.id]!!; q[0] = o[0] + (gdzie[i][0] - o[0]) * e; q[1] = o[1] + (gdzie[i][1] - o[1]) * e } }; rysuj(); if (sledz != null && k0 != null) map.moveCamera(CameraUpdateFactory.newLatLng(LatLng(k0.latitude + (sledz.latitude - k0.latitude) * e, k0.longitude + (sledz.longitude - k0.longitude) * e))) }; return true }
+    l.forEachIndexed { i, (v) -> polozenia[v.id] = gdzie[i] }; rysuj(); return false }
 
 /** Śledzony kurs: przebieg, przystanki i pojazd; mapa jedzie razem z nim, dopóki nikt jej nie przesunie. */
 class StanKursu { /** dzień, od którego północy liczone są minuty kursu */ var dz: Int? = null; var run by mutableStateOf<Run?>(null); var t by mutableStateOf<Live.Track?>(null); var brak by mutableStateOf(false); var sledz by mutableStateOf(true); var veh by mutableStateOf<Vehicle?>(null) }
@@ -354,10 +360,12 @@ private fun DaneKursu(m: Miasto, e: Ekran.Kurs) { val q = e.stan(); val run = q.
         withContext(Dispatchers.IO) { runCatching { m.live.track(run, v0?.id ?: q.t?.veh?.id, if (m.live.vehiclesLive) m.live.vehicles() else null) }.getOrNull() }?.let { q.t = it } } }
 
 @Composable
-private fun SledzKurs(s: Stan, m: Miasto, z: MapaZi, e: Ekran.Kurs, dol: Int) { val q = e.stan(); var pierwszy by remember(e, z) { mutableStateOf(true) }; val run = q.run; val t = q.t; val v = q.veh; val dark = Zi.k.dark
+private fun SledzKurs(s: Stan, m: Miasto, z: MapaZi, e: Ekran.Kurs, dol: Int) { val q = e.stan(); var pierwszy by remember(e, z) { mutableStateOf(true) }; val run = q.run; val t = q.t; val v = q.veh; val dark = Zi.k.dark; val dolT by rememberUpdatedState(dol)
     LaunchedEffect(z, run) { if (run == null) { z.set("kurs", emptyList()); return@LaunchedEffect }; val (l, p) = withContext(Dispatchers.Default) { val c = Course.of(run, m.ix, m.przebiegi(run.r.id)); val kol = kolorNaMapie(run.r, m.pal); listOf(Feature.fromGeometry(LineString.fromLngLats(List(c.lat.size) { Point.fromLngLat(c.lon[it], c.lat[it]) }), props("c" to kol))) to run.ps.indices.mapNotNull { j -> m.ix.stops[m.tt.stopOf(run.d, run.pi, j)]?.let { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.name, "id" to it.id, "i" to nazwaKropki(kol, false, false))) } } }; val kk = kolorNaMapie(run.r, m.pal); z.obrazek(nazwaKropki(kk, false, false)) { ZnakiLinii(z.view.context, z.view.resources.displayMetrics.density, dark, m.pal).znak(kk, false, false) }; z.set("kurs", l); z.set("przystL", p)
         if (pierwszy && e.bezPojazdu(m)) { pierwszy = false; q.sledz = false; z.pokaz(run.ps.indices.mapNotNull { j -> m.ix.stops[m.tt.stopOf(run.d, run.pi, j)]?.let { LatLng(it.lat, it.lon) } }, dol) } }
     LaunchedEffect(z, t, v, run, q.sledz, s.brygady, s.opoznieniaMin) { val r = run?.r ?: v?.let { m.live.routeOf(it) }; val x = if (run != null) t?.takeIf { it.lat != 0.0 }?.let { Vehicle("s", "", run.r.n, "", it.lat, it.lon, it.bearing, 0, it.delay, brigade = (it.veh ?: v)?.brigade ?: "", route = run.r) } else v; if (x == null) return@LaunchedEffect
-        z.pojazdy(listOf(Triple(x, r, r?.let { kolorHex(kolorNaMapie(it, m.pal)).toArgb() } ?: 0xFF7D858E.toInt())), m, false, s.brygady, s.opoznieniaMin)
-        if (pierwszy || q.sledz) { z.najedz(LatLng(x.lat, x.lon), if (pierwszy) maxOf(z.map.cameraPosition.zoom, 14.2) else z.map.cameraPosition.zoom, dol, if (pierwszy) 700 else 1200); pierwszy = false } }
+        // pojazd i mapa ruszają w tej samej klatce, tym samym ruchem – śledzony pojazd stoi na środku, a mapa sunie pod nim
+        val gdzie = LatLng(x.lat, x.lon); val razem = if (q.sledz && !pierwszy) z.srodek(gdzie, z.map.cameraPosition.zoom, dolT) else null
+        if (z.pojazdy(listOf(Triple(x, r, r?.let { kolorHex(kolorNaMapie(it, m.pal)).toArgb() } ?: 0xFF7D858E.toInt())), m, false, s.brygady, s.opoznieniaMin, razem) && razem != null) return@LaunchedEffect
+        if (pierwszy || q.sledz) { z.najedz(gdzie, if (pierwszy) maxOf(z.map.cameraPosition.zoom, 14.2) else z.map.cameraPosition.zoom, dolT, if (pierwszy) 700 else 1200); pierwszy = false } }
     DisposableEffect(z, e) { val l = MapLibreMap.OnCameraMoveStartedListener { r -> if (r == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) q.sledz = false }; z.map.addOnCameraMoveStartedListener(l); onDispose { z.map.removeOnCameraMoveStartedListener(l); z.set("poj", emptyList()) } } }
