@@ -7,7 +7,7 @@ const ACCS=[{id:'1',name:'jkowalski',fn:'Jan',ln:'Kowalski',role:'admin',la:Date
 const V=[['home','?miasto=gda'],['mapa','?miasto=gda#mapa'],['odj','?miasto=gda#odjazdy'],['pol','?miasto=gda#polaczenia'],['linia','?miasto=gda#t2-0-0'],['linia127','?miasto=gda#t127-0-0'],['brygady','?miasto=gda#l6-b'],
  ['przyst','?miasto=gda#sBrama%20Wy%C5%BCynna'],['msip','?miasto=gda#msip'],['dboard','?miasto=gda#dboard'],['takty','?miasto=gda#takty'],['hub','?miasto=gda#hub'],['akt','?miasto=gda#aktualnosci'],
  ['gdy','?miasto=gdy'],['km','?miasto=km'],['ns','?miasto=ns'],['waw','?miasto=waw'],['krk','?miasto=krk#mapa'],['prg','?miasto=prg#odjazdy'],['ber','?miasto=ber'],['osl','?miasto=osl'],['bts','?miasto=bts'],
- ...(process.env.ADM?[['konta','?miasto=gda#konta'],['mkadm','?miasto=gda#zarzadzanie'],...(process.env.MK?[['mk','?miasto=gda#mkomputer']]:[]),['wiad','?miasto=gda#wiadomosci'],['nm','?miasto=gda#networkmaker']]:[])];
+ ...(process.env.ADM?[['konta','?miasto=gda#konta'],['mkadm','?miasto=gda#zarzadzanie'],...(process.env.MK?[['mk','?miasto=gda#mkomputer']]:[]),['nm','?miasto=gda#networkmaker']]:[])];
 const CHECK=()=>{const R=[];const W=innerWidth,H=innerHeight;const sel=e=>{let s=e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.classList.length?'.'+[...e.classList].slice(0,3).join('.'):'');const p=e.parentElement;if(p&&!e.id)s=(p.id?'#'+p.id:'.'+[...p.classList].slice(0,2).join('.'))+'>'+s;return s};
  const vis=e=>{if(!e.getClientRects().length)return false;if(e.closest('[inert]'))return false;const c=getComputedStyle(e);if(c.visibility!=='visible'||+c.opacity===0)return false;for(let q=e;q;q=q.parentElement)if(+getComputedStyle(q).opacity<.05)return false;return true};
  const add=(k,e,x)=>R.push([k,typeof e==='string'?e:sel(e),x||'']);

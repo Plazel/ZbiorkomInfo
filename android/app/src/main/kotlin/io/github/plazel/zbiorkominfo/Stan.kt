@@ -54,6 +54,8 @@ class Miasto(val kod: String, val z: Source, val clock: Clock = ZEGAR()) {
 /** [klucz] – nazwa w „Dostępnych komponentach” strony; bez klucza sekcja jest zawsze. [pasek] – na dolnym pasku telefonu (pozostałe w oknie „Więcej”) */
 /** mKomputer wyłączony w aplikacji i na stronie (decyzja użytkownika 1.01.2027), kod zostaje. Przywrócenie: true tutaj, MK_ON=true w index.html i RECORD_AUDIO w AndroidManifest.xml. (var – testy włączają go na czas próby) */
 var MKOMPUTER_JEST = false
+/** wiadomości od administratora wyłączone w aplikacji i na stronie (decyzja użytkownika 1.01.2027), kod zostaje. Przywrócenie: true tutaj i MSG_ON=true w index.html. (var – jak wyżej) */
+var WIADOMOSCI_SA = false
 
 enum class Sekcja(val tytul: String, val ikona: String, val klucz: String? = null, val pasek: Boolean = true, /** tylko z „Dla nerdów” */ val nerd: Boolean = false) { HOME("Home", "nav_home"), ROZKLADY("Rozkłady", "nav_tt"), MAPA("Mapa", "nav_map", "map"), ODJAZDY("Odjazdy", "nav_dep", "dep"), POLACZENIA("Połączenia", "nav_jp", "jp"), MSIP("mSIP", "nav_guide", "guide", false), /** komputer pokładowy – kierowca i administrator */ MKOMPUTER("mKomputer", "nav_mk", "mk", false), AKTUALNOSCI("Aktualności", "nav_news", "news", false), TAKTY("Takty", "nav_takt", "takt", false, true), TABLICA("Tablica Kierunkowa", "nav_dbd", "dbd", false, true) }
 

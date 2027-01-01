@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 class Funkcja(val ikona: String, val tytul: String, val on: Boolean, val kropka: Boolean = false, val f: () -> Unit)
 fun funkcja(s: Stan, q: Sekcja) = s.nav.let { nav -> Funkcja(q.ikona, q.tytul, nav.sekcja == q && nav.okno == null) { nav.wybierz(q) } }
 /** poza sekcjami: wiadomości (gdy są) i ustawienia */
-fun dodatkowe(s: Stan) = s.nav.let { nav -> (if (s.konta.wiadomosci.isNotEmpty()) listOf(Funkcja("wiadomosci", "Wiadomości", nav.okno == Ekran.Wiadomosci, s.konta.nowe > 0) { nav.okno = Ekran.Wiadomosci }) else emptyList()) + Funkcja("ustawienia", "Ustawienia", false, s.aktualizator.nowa != null) { nav.ustawienia() } }
+fun dodatkowe(s: Stan) = s.nav.let { nav -> (if (WIADOMOSCI_SA && s.konta.wiadomosci.isNotEmpty()) listOf(Funkcja("wiadomosci", "Wiadomości", nav.okno == Ekran.Wiadomosci, s.konta.nowe > 0) { nav.okno = Ekran.Wiadomosci }) else emptyList()) + Funkcja("ustawienia", "Ustawienia", false, s.aktualizator.nowa != null) { nav.ustawienia() } }
 
 /** „Więcej” z paska z boku (tablet): ciemny panel wysuwany zza paska przy jego dole, z tym, co się na pasku nie mieści ([l]); przyciski takie same jak na pasku. Chowa go ponowne dotknięcie „Więcej”, dotknięcie obok i cofnięcie. */
 @Composable

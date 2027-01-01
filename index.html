@@ -18,6 +18,8 @@
 <script>/* mKomputer WYŁĄCZONY w całej stronie (decyzja użytkownika 1.01.2027), kod zostaje: MK_ON=true przywraca sekcję i dawny tryb kierowcy (mKomputer zamiast
    mSIP, bez Odjazdów i Połączeń). MK_ADM=true przywraca ustawienia mKomputera w Zarządzaniu i uprawnienia kierowców; bez niego kierowca zmienia wszystko sam. */
 window.MK_ON=false;window.MK_ADM=false;
+/* Wiadomości administratora do kierowców WYŁĄCZONE (decyzja użytkownika 1.01.2027), kod zostaje: MSG_ON=true przywraca wysyłanie (Zarządzanie, tabela kont) i skrzynkę w mKomputerze. */
+window.MSG_ON=false;
 /* a driver logged in: until the account is read and its section open, no glimpse of the passengers' page */
 (()=>{try{const t=JSON.parse(localStorage.getItem('ztm.token')||'""'),m=JSON.parse(localStorage.getItem('ztm.lastMode')||'null');
   if(t&&m==='driver'&&MK_ON){const h=document.documentElement;h.dataset.mode=m;h.classList.add('accBoot');setTimeout(()=>h.classList.remove('accBoot'),8000)}
@@ -27,7 +29,7 @@ window.MK_ON=false;window.MK_ADM=false;
 (()=>{try{const q=new URLSearchParams(location.search);if(q.has('pop'))document.documentElement.classList.add('popMode');if(q.has('hubonly'))document.documentElement.classList.add('hubFs','hubOnly')}catch(e){}})();</script>
 <script>/* Start strony: cała strona ukryta (tło zostaje), aż będzie w stanie docelowym – otwarta sekcja z adresu albo rozkłady,
    pasek i nagłówek po sprawdzeniu konta; wcześniej przez ułamek sekundy widać było pasek bez konta i rozkłady pod sekcją */
-(()=>{const d=document.documentElement;d.classList.add('booting');try{if(location.hash==='#hub')history.replaceState(history.state,'','#home');if(location.hash==='#mkomputer-ustawienia')history.replaceState(history.state,'','#zarzadzanie');if(!MK_ON&&/^#mkomputer(-test)?$/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}   /* (dawne adresy: Home, Zarządzanie, wyłączony mKomputer) */
+(()=>{const d=document.documentElement;d.classList.add('booting');try{if(location.hash==='#hub')history.replaceState(history.state,'','#home');if(location.hash==='#mkomputer-ustawienia')history.replaceState(history.state,'','#zarzadzanie');if(!MSG_ON&&location.hash==='#wiadomosci')history.replaceState(history.state,'','#zarzadzanie');if(!MK_ON&&/^#mkomputer(-test)?$/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}   /* (dawne adresy: Home, Zarządzanie, wyłączony mKomputer) */
   let tk='';try{tk=JSON.parse(localStorage.getItem('ztm.token')||'""')||''}catch(e){}
   window.BOOT_ACC_WAIT=!!tk;window.BOOT_END_PEND=false;
   window.bootEnd=function(force){if(!d.classList.contains('booting')){d.classList.remove('navBoot');return}
@@ -3171,7 +3173,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.
 // ---- the page's own version: on opening (and on coming back after an hour) "version.json" beside the page says the newest; an
 // older page shows that it is updating, empties the stored copies (the service worker's, the browser's) and loads again.
 // Tried once per newest version: should the server still give the old page, it is used, not loaded over and over
-const APP_BUILD=1798822083;
+const APP_BUILD=1798823574;
 /* (force – odświeżenie gestem: aktualizacja także, gdy ten numer był już próbowany; wynik: 'upd' – trwa aktualizacja, 'ok' – najnowsza, 'off' – brak połączenia) */
 async function appVerCheck(force){if(!/^https?:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.hostname)||!APP_BUILD)return'ok';appVerCheck.t=Date.now();
   let j=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok)j=await r.json()}catch(e){}
@@ -9070,7 +9072,7 @@ function navBadges(){try{const g=typeof alertGrp==='function'?alertGrp(city):nul
   if(MK_ON)navBadge('mk',(typeof MK!=='undefined'&&ACC.token)?(MK.inbox||[]).filter(m=>!m.r||(m.ack&&!m.c)).length:0)}catch(e){}}
 setInterval(navBadges,4000);
 // wiadomości od administratora sprawdzane co 2 minuty także przy zamkniętym mKomputerze (dla zalogowanych)
-if(MK_ON)setInterval(visTick(()=>{if(typeof ACC!=='undefined'&&ACC.token&&ACC.state!=='bad'&&typeof mkInboxLoad==='function'&&TD.view!=='mk')mkInboxLoad()}),120000);if(MK_ON)setTimeout(()=>{if(typeof ACC!=='undefined'&&ACC.token&&typeof mkInboxLoad==='function')mkInboxLoad()},5000);
+if(MK_ON&&MSG_ON)setInterval(visTick(()=>{if(typeof ACC!=='undefined'&&ACC.token&&ACC.state!=='bad'&&typeof mkInboxLoad==='function'&&TD.view!=='mk')mkInboxLoad()}),120000);if(MK_ON&&MSG_ON)setTimeout(()=>{if(typeof ACC!=='undefined'&&ACC.token&&typeof mkInboxLoad==='function')mkInboxLoad()},5000);
 function newsRender(){const A=document.getElementById('tdNews');if(!A||TD.view!=='news')return;const g=alertGrp(city);if(g&&!ALERT_BY[g])ztmAlerts(g);
   if(g&&ALERT_BY[g]){try{const S=newsSeen(g);alertsOf(g).forEach(a=>{if(alertInfo(a))S.add(newsKey(a))});newsSeenSave(g,S)}catch(e){}navBadges()}
   const L=g?alertsOf(g):[],pg=g&&ALERT_PAGE[g],ks=L.map((_,k)=>k).filter(k=>alertInfo(L[k])),was=[...A.querySelectorAll('details.aItem')].map(x=>x.open);
@@ -9988,7 +9990,7 @@ window.addEventListener('popstate',e=>{if(OVL.skip){OVL.skip--;if(OVL.fix&&locat
 window.addEventListener('popstate',e=>{if(RUNV.skip){RUNV.skip--;e.stopImmediatePropagation();return}if(runVehBack()&&!(e.state&&e.state.runV)){e.stopImmediatePropagation();runExit(true)}});
 window.addEventListener('popstate',async e=>{const st=e.state||{};const want=st.ov||'tt';
   // (wpis z innego trybu konta albo sekcja niedostępna teraz: pomijany – cofanie idzie dalej; po wielu takich – rozkłady)
-  {const md=navMd(),bad=(st.md!=null&&st.md!==md)||(!MK_ON&&(want==='mk'||want==='mkt'))||(want==='mk'&&md!=='admin'&&compOff('mk'))||((want==='mkt'||want==='gdt')&&!window.ACC_ADMIN)||(['adm','mkadm','msgadm','tm'].includes(want)&&!window.ACC_ADMIN);
+  {const md=navMd(),bad=(st.md!=null&&st.md!==md)||(!MK_ON&&(want==='mk'||want==='mkt'))||(!MSG_ON&&want==='msgadm')||(want==='mk'&&md!=='admin'&&compOff('mk'))||((want==='mkt'||want==='gdt')&&!window.ACC_ADMIN)||(['adm','mkadm','msgadm','tm'].includes(want)&&!window.ACC_ADMIN);
     if(bad){e.stopImmediatePropagation();if(++NAV_SKIP<40){history.back();return}NAV_SKIP=0;try{history.replaceState({ov:'tt',md},'',navUrl('tt'))}catch(_){}NAV_POP=true;try{if(GUIDE.open)closeGuide();if(MAP.open)closeMap();if(DEP.open)closeDep();if(JP.open)closeJP();closeTool()}finally{NAV_POP=false;NAV_LAST=NAV_CUR='tt'}return}NAV_SKIP=0}
   NAV_POP=true;const pn=NAV_PN=(NAV_PN||0)+1,left=()=>pn!==NAV_PN||want==='map'&&!MAP.open||want==='dep'&&!DEP.open||want==='jp'&&!JP.open;   /* (sekcja, do której wracamy, wczytuje się, a użytkownik jest już w innej: nie wraca mapa ani kurs, a adres i zaznaczony przycisk zostają zgodne z tym, co widać) */
   try{const cur=NAV_LAST;
@@ -10148,7 +10150,7 @@ function tdRail(on){store.set('ztm.tools',on);if(typeof MAP!=='undefined'&&MAP.o
   // (the accounts' panel: only the administrator's)
   const drv=!!window.ACC_DRV;document.querySelectorAll('nav.rail .railTool').forEach(b=>b.hidden=!on&&!(drv&&b.dataset.nav==='bryg'));if(!on&&['takt','bryg','dbd'].filter(v=>!(drv&&v==='bryg')).includes(TD.view))closeTool();if(typeof gdTBtn==='function')gdTBtn()}
 // (sekcje administratora i NetworkMaker tylko dla konta z dostępem – adres strony ani historia ich nie otwierają innym)
-function toolAllowed(v){if(v==='bryg')return false;   /* (sekcja Brygady usunięta – rozkład brygad w widoku linii) */if(['adm','mkadm','msgadm'].includes(v))return !!window.ACC_ADMIN;if(v==='tm')return !!window.ACC_ADMIN||(typeof compOff==='function'&&ACC.user&&!compOff('a.tm'));if(v==='mk')return !!(MK_ON&&ACC.user&&(ACC.mode==='driver'||window.ACC_ADMIN));return true}
+function toolAllowed(v){if(v==='bryg')return false;   /* (sekcja Brygady usunięta – rozkład brygad w widoku linii) */if(v==='msgadm'&&!MSG_ON)return false;if(['adm','mkadm','msgadm'].includes(v))return !!window.ACC_ADMIN;if(v==='tm')return !!window.ACC_ADMIN||(typeof compOff==='function'&&ACC.user&&!compOff('a.tm'));if(v==='mk')return !!(MK_ON&&ACC.user&&(ACC.mode==='driver'||window.ACC_ADMIN));return true}
 let TOOL_PEND=null;   // (sekcja otwierana, zanim konto się wczytało – otwarta po zalogowaniu)
 function openTool(v){if(!IDX)return;if(!toolAllowed(v)){if(ACC.token&&!ACC.user&&ACC.state!=='bad'){TOOL_PEND=v;return}if(TD.view)closeTool();return}if(MAP.open)closeMap();if(DEP.open)closeDep();if(JP.open)closeJP();
   TD.view=v;document.getElementById('toolsDr').hidden=false;document.getElementById('tdTakt').hidden=v!=='takt';document.getElementById('tdBryg').hidden=v!=='bryg';document.getElementById('tdHub').hidden=v!=='hub';document.getElementById('tdAdm').hidden=v!=='adm';document.getElementById('tdMkAdm').hidden=v!=='mkadm';document.getElementById('tdMsgAdm').hidden=v!=='msgadm';document.getElementById('tdTm').hidden=v!=='tm';document.getElementById('tdDbd').hidden=v!=='dbd';document.getElementById('tdMk').hidden=v!=='mk';document.getElementById('tdNews').hidden=v!=='news';document.getElementById('toolsDr').classList.toggle('mkOn',v==='mk');
@@ -10343,7 +10345,7 @@ async function accAdminLoad(){try{ACC.admin=await accApi('admin/konta')}catch(e)
 // the administrator's settings for every driver's mKomputer, in tiles: Zapowiedzi (voice, language, gong, English names –
 // "not set": the driver's choice, if the driver may), Komunikaty specjalne (in the city's language and a second one),
 // Uprawnienia (what the drivers may do)
-const MKA_MK=['ann','spec','awr','perm'],mkaOk=v=>MK_ADM||!MKA_MK.includes(v);   /* (ustawienia mKomputera w Zarządzaniu – tylko przy MK_ADM) */
+const MKA_MK=['ann','spec','awr','perm'],mkaOk=v=>v==='msg'?MSG_ON:MK_ADM||!MKA_MK.includes(v);   /* (ustawienia mKomputera w Zarządzaniu – tylko przy MK_ADM) */
 const MKA={view:(()=>{try{return sessionStorage.getItem('ztm.mka')||null}catch(e){return null}})(),msgs:null};
 // the look of mKomputer, on each device: the theme (as the page, light, dark), the accent (the mode's colour, the line's, or one
 // chosen) and the size of the text
@@ -10449,7 +10451,7 @@ function admMkRender(){const A=document.getElementById('admMk');if(!A)return;if(
       ['prop','Do zatwierdzenia','Propozycje zmian wykryte automatycznie',`<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>`]];
     const tile=([k,t,d,ic])=>`<button type="button" class="admTile" data-mka="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><b>${esc(trS(t))}${k==='prop'&&propPending().length?` <span class="admCnt">${propPending().length}</span>`:''}</b>${d?`<small>${esc(trS(d))}</small>`:''}</button>`;
     const T3=[['batch','Eksport rozkładów','Rozkłady linii i przystanków w PDF lub ZIP','<path d="M14 3H6v18h12V8z"/><path d="M14 3v5h5"/><path d="M12 11v7M9 15l3 3 3-3"/>'],['cann',CANN_L(),'Komunikaty dla pasażerów w wybranym mieście','<path d="M4 10v4l12 5V5z"/><path d="M16 9a3 3 0 0 1 0 6M7 15l1.5 5h3L10 16"/>']];
-    A.innerHTML=`<h2 class="admT0">${esc(trS('Zarządzanie'))}</h2>${MK_ADM?`<h3 class="admH">mKomputer</h3><div class="admTiles">${T.map(tile).join('')}</div>`:''}<h3 class="admH">${esc(trS('Dostępy i personalizacja'))}</h3><div class="admTiles">${T2.map(tile).join('')}</div><h3 class="admH">${esc(trS('Rozkłady'))}</h3><div class="admTiles">${T3.map(tile).join('')}</div>`}
+    A.innerHTML=`<h2 class="admT0">${esc(trS('Zarządzanie'))}</h2>${MK_ADM?`<h3 class="admH">mKomputer</h3><div class="admTiles">${T.map(tile).join('')}</div>`:''}<h3 class="admH">${esc(trS('Dostępy i personalizacja'))}</h3><div class="admTiles">${T2.filter(x=>mkaOk(x[0])).map(tile).join('')}</div><h3 class="admH">${esc(trS('Rozkłady'))}</h3><div class="admTiles">${T3.map(tile).join('')}</div>`}
   else if(v==='comp'){compAdmRender(A,back,put);return}
   else if(v==='awr'){awrAdmRender(A,put);return}
   else if(v==='batch'){batchAdmRender(A,back);A.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{MKA.view=null;try{sessionStorage.setItem('ztm.mka','')}catch(e){}admMkRender()});return}
@@ -11151,11 +11153,11 @@ function admTable(){setTimeout(admSelUpd,0);const A=document.getElementById('tdA
     const stTxt=s.s==='run'?trS('Kurs')+(s.l?' · '+trS('linia')+' '+s.l:'')+(s.duty?' · '+trS('brygada')+' '+s.duty:'')+(s.veh?' · '+trS('pojazd')+' '+s.veh:''):trS(ADM_ST[s.s]||s.s)+(s.s==='break'&&s.duty?' · '+trS('brygada')+' '+s.duty:'');
     tr.innerHTML=`<td class="admCkC"></td><td class="admNr" data-l="${esc(trS('Nr służbowy'))}"></td><td data-l="${esc(trS('Konto'))}"><b></b></td><td data-l="${esc(trS('Imię i nazwisko'))}"></td><td data-l="${esc(trS('Rola'))}">${esc(trS(ROLE_N[a.role]||a.role))}</td>
       <td data-l="${esc(trS('Status'))}">${s.s==='run'?`<button type="button" class="admSt run" data-a="st">`:`<span class="admSt ${s.s}">`}<i aria-hidden="true"></i><span></span>${s.s==='run'?'</button>':'</span>'}</td><td class="admLa" data-l="${esc(trS('Ostatnia aktywność'))}">${esc(admLa(a.la))}</td>
-      <td class="admAct"><button type="button" class="accBtn" data-a="msg" title="${esc(trS('Wyślij wiadomość'))}" aria-label="${esc(trS('Wyślij wiadomość'))}">${admIc('msg')}</button><button type="button" class="accBtn" data-a="who" title="${esc(trS('Dane osoby'))}" aria-label="${esc(trS('Dane osoby'))}">${admIc('who')}</button><button type="button" class="accBtn" data-a="key" title="${esc(trS('Dane logowania'))}" aria-label="${esc(trS('Dane logowania'))}">${admIc('key')}</button><button type="button" class="accBtn${a.susp?' on':''}" data-a="susp" aria-pressed="${!!a.susp}" title="${esc(trS(a.susp?'Przywróć dostęp do konta':'Zawieś dostęp do konta'))}" aria-label="${esc(trS(a.susp?'Przywróć dostęp do konta':'Zawieś dostęp do konta'))}">${admIc(a.susp?'play':'pause')}</button></td>`;
+      <td class="admAct">${!MSG_ON?'':`<button type="button" class="accBtn" data-a="msg" title="${esc(trS('Wyślij wiadomość'))}" aria-label="${esc(trS('Wyślij wiadomość'))}">${admIc('msg')}</button>`}<button type="button" class="accBtn" data-a="who" title="${esc(trS('Dane osoby'))}" aria-label="${esc(trS('Dane osoby'))}">${admIc('who')}</button><button type="button" class="accBtn" data-a="key" title="${esc(trS('Dane logowania'))}" aria-label="${esc(trS('Dane logowania'))}">${admIc('key')}</button><button type="button" class="accBtn${a.susp?' on':''}" data-a="susp" aria-pressed="${!!a.susp}" title="${esc(trS(a.susp?'Przywróć dostęp do konta':'Zawieś dostęp do konta'))}" aria-label="${esc(trS(a.susp?'Przywróć dostęp do konta':'Zawieś dostęp do konta'))}">${admIc(a.susp?'play':'pause')}</button></td>`;
     if(a.susp)tr.classList.add('admSusp');
     tr.querySelector('.admNr').textContent=a.emp||'–';{const l=document.createElement('label');l.className='admCk';l.innerHTML='<input type="checkbox">';const c=l.firstChild;c.checked=ADM.sel.has(a.id);c.setAttribute('aria-label',trS('Zaznacz')+' '+(admFull(a)||a.name));c.onchange=()=>{if(c.checked)ADM.sel.add(a.id);else ADM.sel.delete(a.id);admSelUpd()};tr.querySelector('.admCkC').append(l);if(ADM.sel.has(a.id))tr.classList.add('admSel')}tr.querySelector('b').textContent=a.name;tr.children[3].textContent=admFull(a)||'–';{const u=document.createElement('span');u.className='admSub';u.textContent=a.name+' · '+trS(ROLE_N[a.role]||a.role);tr.children[3].append(u)}tr.querySelector('.admSt span').textContent=a.susp?trS('Zawieszone'):stTxt;
     const sb=tr.querySelector('[data-a=st]');if(sb)sb.onclick=()=>admStatusDlg(a);
-    tr.querySelector('[data-a=msg]').onclick=()=>admMsgDlg(a);tr.querySelector('[data-a=who]').onclick=()=>admWhoDlg(a);tr.querySelector('[data-a=key]').onclick=()=>admKeyDlg(a);
+    if(MSG_ON)tr.querySelector('[data-a=msg]').onclick=()=>admMsgDlg(a);tr.querySelector('[data-a=who]').onclick=()=>admWhoDlg(a);tr.querySelector('[data-a=key]').onclick=()=>admKeyDlg(a);
     tr.querySelector('[data-a=susp]').onclick=async e=>{const b=e.currentTarget,v=!a.susp,who=admFull(a)||a.name;
       if(v&&!await uiAsk(trS('Zawieś dostęp'),trS('Czy na pewno chcesz zawiesić konto użytkownika')+' '+who+'?',trS('Zawieś')))return;
       b.disabled=true;try{const r=await accApi('admin/konta/'+a.id,{method:'PUT',body:{susp:v}});Object.assign(a,r,{susp:v})}catch(x){}admTable()};
@@ -11567,7 +11569,7 @@ function mkMenu(lv){const P=document.querySelector('#tdMk [data-pane=menu]');if(
     P.querySelectorAll(`button[data-set="${b.dataset.set}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     if(b.dataset.set==='gong'&&GD_GONGS[b.dataset.v]){try{GD_GONG.currentTime=0;GD_GONG.play().catch(()=>{})}catch(e){}}})}
 // the administrator's messages: fetched every minute while the computer is open; the unread ones counted on the envelope
-async function mkInboxLoad(){try{const L=await accApi('konto/komunikaty');if(Array.isArray(L))MK.inbox=L}catch(e){}mkBadge();if(TD.view==='mk'){const P=document.querySelector('#tdMk [data-pane=inbox]');if(P&&!P.hidden)mkInbox()}}
+async function mkInboxLoad(){if(!MSG_ON)return;try{const L=await accApi('konto/komunikaty');if(Array.isArray(L))MK.inbox=L}catch(e){}mkBadge();if(TD.view==='mk'){const P=document.querySelector('#tdMk [data-pane=inbox]');if(P&&!P.hidden)mkInbox()}}
 function mkBadge(){if(typeof navBadges==='function')navBadges();const b=document.querySelector('#tdMk .mkBadge');if(!b)return;const n=(MK.inbox||[]).filter(m=>!m.r||(m.ack&&!m.c)).length;b.hidden=!n;b.textContent=n}
 // the messages opened: each unread one marked read; one asking for it confirmed with its button
 async function mkMailMark(m,c){try{const r=await accApi('konto/komunikaty/'+m.id,{method:'POST',body:c?{c:true}:{}});Object.assign(m,r)}catch(e){}}
@@ -11615,7 +11617,7 @@ function mkRender(){if(!MK.stD)MK.stD=setTimeout(()=>{MK.stD=0;mkStatusTick()},1
     </div>
     <div class="mkBar">
       <button type="button" data-mk="menu" class="mkMenuB">${I('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h7"/>')}<span>MENU</span></button>
-      <button type="button" data-mk="inbox" class="mkInbox" title="${esc(trS('Wiadomości od administratora'))}" aria-label="${esc(trS('Wiadomości od administratora'))}">${I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')}<b class="mkBadge" hidden></b></button>
+      ${!MSG_ON?'':`<button type="button" data-mk="inbox" class="mkInbox" title="${esc(trS('Wiadomości od administratora'))}" aria-label="${esc(trS('Wiadomości od administratora'))}">${I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')}<b class="mkBadge" hidden></b></button>`}
       <button type="button" data-mk="lann" class="mkLAnn" title="${esc(trS('Zapowiedź linii i kierunku'))}" aria-label="${esc(trS('Zapowiedź linii i kierunku'))}">${I('<path d="M2 9.5v4a1 1 0 0 0 1 1h2l5.5 4V5L5 8.5H3a1 1 0 0 0-1 1z"/><path d="M13 9a3.6 3.6 0 0 1 0 5"/>'+mkLnBadge(R.r))}</button><button type="button" data-mk="spec"${mkPerm().spec?'':' disabled aria-disabled="true"'} title="${esc(trS('Komunikaty specjalne'))}" aria-label="${esc(trS('Komunikaty specjalne'))}">${I('<path d="M3 11v3a1 1 0 0 0 1 1h2l6 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M17 8v5M17 16v.5"/>')}</button>
       
       <button type="button" data-mk="mic" class="mkMicOn" hidden>${I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}<span>${esc(trS('Mikrofon'))}</span></button>
