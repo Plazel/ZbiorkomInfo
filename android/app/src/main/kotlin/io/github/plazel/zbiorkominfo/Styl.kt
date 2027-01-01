@@ -95,9 +95,13 @@ fun T(
     t: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, waski: Boolean = false, max: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lh: Float = 1.35f, soft: Boolean = true, styl: androidx.compose.ui.text.font.FontStyle? = null, /** przekreślony */ skresl: Boolean = false, /** wiersze dokładnie wysokości [lh], także niższe niż krój */ zwarte: Boolean = false,
 ) = BasicText(tr(t), modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = if (waski) RobotoWaski else Roboto, textAlign = align, lineHeight = size * lh, lineHeightStyle = if (zwarte) LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None) else null, fontStyle = styl, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, softWrap = soft)
 
+/** Wysokość znaku linii w tekście i najmniejsza wysokość wiersza z takimi znakami (w wielkościach pisma): wiersz zawsze wyższy od znaku i nieprzycinany, inaczej znaki w ostatnim wierszu są ucięte, a kolejne rzędy zachodzą na siebie. */
+const val ZNAK_W_TEKSCIE = 1.55f
+private const val WIERSZ_ZNAKOW = 1.75f
+
 @Composable
 fun T(t: AnnotatedString, modifier: Modifier = Modifier, size: TextUnit = 15.sp, w: FontWeight = FontWeight.Normal, color: Color = Color.Unspecified, max: Int = Int.MAX_VALUE, lh: Float = 1.4f, /** przekreślony */ skresl: Boolean = false, inline: Map<String, androidx.compose.foundation.text.InlineTextContent> = emptyMap()) =
-    BasicText(if (inline.isEmpty() && t.spanStyles.isEmpty()) AnnotatedString(tr(t.text)) else t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = Roboto, lineHeight = size * lh, textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, inlineContent = inline)
+    BasicText(if (inline.isEmpty() && t.spanStyles.isEmpty()) AnnotatedString(tr(t.text)) else t, modifier, TextStyle(if (color == Color.Unspecified) Zi.k.fg else color, size, w, fontFamily = Roboto, lineHeight = size * (if (inline.isEmpty()) lh else maxOf(lh, WIERSZ_ZNAKOW)), lineHeightStyle = if (inline.isEmpty()) null else LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None), textDecoration = if (skresl) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), overflow = TextOverflow.Ellipsis, maxLines = max, inlineContent = inline)
 
 /** Tytuł ekranu (jak .boardH na stronie). */
 @Composable fun Tytul(t: String, modifier: Modifier = Modifier) = T(t, modifier.semantics { heading() }, 20.sp, FontWeight.Bold)

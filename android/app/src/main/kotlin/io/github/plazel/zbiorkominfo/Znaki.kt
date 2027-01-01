@@ -66,8 +66,8 @@ fun Slupek(nr: String, rail: Boolean = false, color: Color = Zi.k.muted, size: F
 fun zeZnakami(t: String, m: Miasto?, lines: List<String>, bold: Boolean = false): Pair<AnnotatedString, Map<String, InlineTextContent>> {
     val inl = HashMap<String, InlineTextContent>(); val a = buildAnnotatedString { fun put(s: String) { if (bold) withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(s) } else append(s) }
         var i = 0; if (m != null) Miejsca.linii(t, lines) { m.poNumerze(it) != null }.forEach { (x, y) -> put(t.substring(i, x)); val n = t.substring(x, y); val r = m.poNumerze(n)!!; appendInlineContent("l$n", n); i = y
-            val w = if (r.n.length > 3 && !okragly(r)) 1.7f + (r.n.length - 3) * .4f else 1.7f
-            inl["l$n"] = InlineTextContent(Placeholder(w.em, 1.7.em, PlaceholderVerticalAlign.TextCenter)) { Znak(r, m.pal, with(LocalDensity.current) { 24.sp.toDp() }, stale = r.n.length <= 3) } }
+            val w = if (r.n.length > 3 && !okragly(r)) ZNAK_W_TEKSCIE + (r.n.length - 3) * .4f else ZNAK_W_TEKSCIE
+            inl["l$n"] = InlineTextContent(Placeholder(w.em, ZNAK_W_TEKSCIE.em, PlaceholderVerticalAlign.TextCenter)) { Znak(r, m.pal, with(LocalDensity.current) { 24.sp.toDp() }, stale = r.n.length <= 3) } }
         put(t.substring(i)) }
     return a to inl
 }
