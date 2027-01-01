@@ -21,9 +21,13 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TestObjazdow {
     @get:Rule val c = createAndroidComposeRule<ComponentActivity>()
+    private val zegar0 = ZEGAR; @org.junit.After fun przywroc() { ZEGAR = zegar0 }
 
     @OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class) @Test fun objazdy() {
         val kat = System.getProperty("zi.zrzuty") ?: return; RuntimeEnvironment.setQualifiers(System.getProperty("zi.okno")?.ifEmpty { null } ?: "w390dp-h844dp-xhdpi"); BEZ_MAPY = true; Slowa.telefon = "pl"; ADRES_KAFELKOW = "http://127.0.0.1:9"; Feeds.RELAY = false
+        // dzień roboczy, 10:00 – test liczy na kursy w ciągu najbliższych godzin, a uruchamiany bywa w nocy i w święta
+        val str = java.time.ZoneId.of("Europe/Warsaw"); var dz = java.time.LocalDate.now(str); while (dz.dayOfWeek.value > 5 || dz.dayOfYear == 1 || dz.monthValue == 1 && dz.dayOfMonth == 6 || dz.monthValue == 12 && dz.dayOfMonth in 24..26) dz = dz.plusDays(1)
+        val przes = dz.atTime(10, 0).atZone(str).toInstant().toEpochMilli() - System.currentTimeMillis(); ZEGAR = { Clock(ms = { System.currentTimeMillis() + przes }) }
         val app = RuntimeEnvironment.getApplication()!!; app.getSharedPreferences("zi", 0).edit().putString("miasto", "gda").putBoolean("pytanoPow", true).commit(); val s = Stan(app, Baza(File(System.getProperty("zi.dane")?.ifEmpty { null } ?: "/tmp/zi-dane"), "http://localhost:8765/data/"), konta0 = { kontaTestowe(it) })
         c.setContent { Styl(System.getProperty("zi.motyw") == "ciemny") { Powloka(s) } }; c.mainClock.autoAdvance = false
         fun czekaj(ms: Long = 700) { val k = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < k) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); c.mainClock.advanceTimeBy(100); Thread.sleep(15) } }

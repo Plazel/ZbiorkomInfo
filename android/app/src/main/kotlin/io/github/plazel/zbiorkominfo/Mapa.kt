@@ -75,9 +75,13 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import kotlin.math.pow
 
+/** wybrana trasa zaznaczonej linii: wariant i kierunek (null – oba) */
+data class WybranaTrasa(val wariant: Int = MapChoice.MAIN, val kierunek: Int? = null)
 /** Widok mapy zapamiętany między przejściami: zaznaczone linie, przystanek, położenie widoku. */
-class StanMapy { private var l by mutableStateOf<List<String>>(emptyList()); /** zaznaczone linie; inny wybór = znów trasa podstawowa w obu kierunkach */ var linie: List<String> get() = l; set(v) { if (v != l) { l = v; wariant = MapChoice.MAIN; kierunek = null } }
-    /** trasa jednej zaznaczonej linii: wariant i kierunek (null – oba) */ var wariant by mutableIntStateOf(MapChoice.MAIN); var kierunek by mutableStateOf<Int?>(null); private var p by mutableStateOf<StopSel?>(null); var przystanek: StopSel? get() = p; set(v) { if (v != p) { p = v; zWezla = null } }; /** przystanek węzła ze schematu, z którego są odjazdy w okienku (null – ze wszystkich) */ var zWezla by mutableStateOf<String?>(null); var kamera: CameraPosition? = null; var miasto: String? = null
+class StanMapy { private var l by mutableStateOf<List<String>>(emptyList()); /** zaznaczone linie; odznaczona traci wybraną trasę */ var linie: List<String> get() = l; set(v) { if (v != l) { l = v; trasy = trasy.filterKeys { it in v }; if (otwarta !in v) otwarta = null } }
+    /** trasy zaznaczonych linii inne niż podstawowa w obu kierunkach */ var trasy by mutableStateOf<Map<String, WybranaTrasa>>(emptyMap()); private set
+    fun trasa(id: String) = trasy[id] ?: WybranaTrasa(); fun wybierz(id: String, t: WybranaTrasa) { trasy = if (t == WybranaTrasa()) trasy - id else trasy + (id to t) }
+    /** linia, której ustawienia trasy są rozwinięte w panelu „Linie” */ var otwarta by mutableStateOf<String?>(null); private var p by mutableStateOf<StopSel?>(null); var przystanek: StopSel? get() = p; set(v) { if (v != p) { p = v; zWezla = null } }; /** przystanek węzła ze schematu, z którego są odjazdy w okienku (null – ze wszystkich) */ var zWezla by mutableStateOf<String?>(null); var kamera: CameraPosition? = null; var miasto: String? = null
     /** prośba o pokazanie: linie albo przystanek w całości na ekranie */
     var pokaz by mutableIntStateOf(0); var doPrzystanku by mutableStateOf<StopSel?>(null); /** miejsce do pokazania z bliska */ var miejsce: LatLng? = null; var caly by mutableStateOf(false)
     /** schemat w miejscu podkładu: jego położenie; spełniona prośba o pokazanie; „Pokaż całość” */ val schemat = StanSchematu(); var pokazane = 0; var calosc by mutableIntStateOf(0); var caloscZ = 0
@@ -264,18 +268,18 @@ internal fun przecina(o: DoubleArray, x1: Double, y1: Double, x2: Double, y2: Do
 private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?, dol: Int) { val sm = s.mapa; val dark = Zi.k.dark
     // linie zaznaczone albo przejeżdżające przez dotknięty przystanek
     val linie = remember(sm.linie, sm.przystanek, m, kurs, ge) { if (kurs != null) emptyList() else if (sm.linie.isNotEmpty()) sm.linie.mapNotNull { m.ix.byId[it] } else sm.przystanek?.let { p -> val ids = m.slupki(p); m.bo.routesAt(p.name).filter { r -> ge?.lines?.get(r.id)?.stopIds?.any { it in ids } == true } }.orEmpty() }
-    val trasa = remember(ge, linie, sm.wariant, sm.kierunek, s.nerdy, s.bezZajezdni) { linie.singleOrNull()?.takeIf { sm.linie.isNotEmpty() }?.let { r -> wyborTrasy(s, m, ge, r.id)?.let { if (it.kierunki.size < 2 && it.poczatki.isEmpty() && it.warianty.isEmpty()) null else it.trasa(sm.wariant, sm.kierunek) } } }
+    val trasy = remember(ge, linie, sm.trasy, s.nerdy, s.bezZajezdni) { if (sm.linie.isEmpty()) emptyMap() else linie.filter { linie.size == 1 || it.id in sm.trasy }.mapNotNull { r -> wyborTrasy(s, m, ge, r.id)?.takeIf { it.jest }?.let { w -> val t = sm.trasa(r.id); r.id to w.trasa(t.wariant, t.kierunek) } }.toMap() }
     // linie obok siebie z przystankami na nich (LinieNaMapie.kt); zwykłe przystanki tylko wtedy, gdy nic nie jest zaznaczone
     val dotkniety = if (sm.linie.isEmpty()) sm.przystanek else null
-    val lm by produceState<LinieMapy?>(null, ge, linie, trasa, dotkniety, s.bezWariantow, s.bezZajezdni, s.nerdy, s.scalaj, dark, m) { val g = ge; value = if (g == null || linie.isEmpty()) null else withContext(Dispatchers.Default) { val st = { id: String -> m.ix.stops[id] }
-        val rz = Rzut(m.srodek[0]); LinieMapy(linie.filter { it.id in g.lines }.map { r -> g.linia(r, kolorTrasy(r, m.pal, dark), trasa, s.bezWariantow, s.bezZajezdni, s.nerdy, rz.takeIf { s.scalaj && linie.size == 1 && dotkniety == null }, st) }, rz, st, dotkniety?.let { m.slupki(it) }.orEmpty(), m.kolejnosc) } }
+    val lm by produceState<LinieMapy?>(null, ge, linie, trasy, dotkniety, s.bezWariantow, s.bezZajezdni, s.nerdy, s.scalaj, dark, m) { val g = ge; value = if (g == null || linie.isEmpty()) null else withContext(Dispatchers.Default) { val st = { id: String -> m.ix.stops[id] }
+        val rz = Rzut(m.srodek[0]); LinieMapy(linie.filter { it.id in g.lines }.map { r -> g.linia(r, kolorTrasy(r, m.pal, dark), trasy[r.id], s.bezWariantow, s.bezZajezdni, s.nerdy, rz.takeIf { s.scalaj && linie.size == 1 && dotkniety == null }, st) }, rz, st, dotkniety?.let { m.slupki(it) }.orEmpty(), m.kolejnosc) } }
     var narysowane by remember(z) { mutableStateOf(false) }
     LinieZaznaczone(z, lm.takeIf { linie.isNotEmpty() }, m.pal, dark, s.widacPojazdy, kurs != null) { narysowane = it }   // (zwykłe przystanki zostają, dopóki linie nie są gotowe)
     // przystanek dotknięty w miejscu, które zasłonił panel: mapa odsuwa się tak, by było go widać
     val dolT by rememberUpdatedState(dol)
     LaunchedEffect(z, sm.przystanek, kurs) { val p = sm.przystanek ?: return@LaunchedEffect; if (kurs != null || sm.pokaz != z.pokazano) return@LaunchedEffect; kotlinx.coroutines.delay(380); val l = m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }; if (l.isEmpty()) return@LaunchedEffect; val o = z.widok(dolT + z.dp(26)); val la = l.map { it.lat }.average(); val lo = l.map { it.lon }.average()
         if (la < o[1] || la > o[3] || lo < o[0] || lo > o[2]) z.najedz(LatLng(la, lo), z.map.cameraPosition.zoom, dolT, 450) }
-    ObjazdNaMapie(s, m, z, ge, if (kurs != null) listOfNotNull(kurs.stan().run?.r) else if (sm.linie.isEmpty()) emptyList() else linie, if (kurs != null) kurs.stan().run?.di else sm.kierunek)
+    ObjazdNaMapie(s, m, z, ge, if (kurs != null) listOfNotNull(kurs.stan().run?.r) else if (sm.linie.isEmpty()) emptyList() else linie, if (kurs != null) kurs.stan().run?.let { mapOf(it.r.id to it.di) }.orEmpty() else sm.trasy.mapValues { it.value.kierunek })
     LaunchedEffect(z, narysowane, m, kurs, ge) { z.set("przyst", withContext(Dispatchers.Default) { if (kurs != null || narysowane) emptyList() else m.przystankiMapy(ge) }) }
     LaunchedEffect(z, sm.przystanek, kurs, linie.isEmpty()) { z.set("wyb", if (kurs != null || linie.isNotEmpty()) emptyList() else sm.przystanek?.let { p -> m.bo.stopsNamed(p.name).filter { m.bo.accepts(p, it) && it.lat != 0.0 }.map { Feature.fromGeometry(point(it.lat, it.lon), props("n" to it.pole)) } }.orEmpty()) }
     // linie zaznaczone na liście: mapa rusza tylko wtedy, gdy żadnej z nich nie widać (jak mapFitIfOut na stronie)
@@ -284,8 +288,8 @@ private fun Tresc(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, kurs: Ekran.Kurs?
         val q = nowe.flatMap { g.lines[it]?.shapes.orEmpty() }; val o = z.widok(dol); if (withContext(Dispatchers.Default) { q.any { w -> (1 until w.size).any { i -> przecina(o, w.lon(i - 1), w.lat(i - 1), w.lon(i), w.lat(i)) } } }) return@LaunchedEffect
         z.pokaz(q.flatMap { w -> List(w.size) { LatLng(w.lat(it), w.lon(it)) } }, dol) }
     // wybrany wariant albo kierunek poza widokiem: mapa pokazuje go w całości
-    var bylaTrasa by remember(z) { mutableStateOf(trasa) }
-    LaunchedEffect(z, trasa) { val t = trasa; val p = bylaTrasa; bylaTrasa = t; if (t == null || p == null || t === p || sm.wariant == MapChoice.MAIN && sm.kierunek == null) return@LaunchedEffect; val o = z.widok(dol)
+    var bylyTrasy by remember(z) { mutableStateOf(sm.trasy) }
+    LaunchedEffect(z, sm.trasy) { val p = bylyTrasy; bylyTrasy = sm.trasy; val t = sm.trasy.entries.firstOrNull { p[it.key] != it.value }?.let { trasy[it.key] } ?: return@LaunchedEffect; val o = z.widok(dol)
         if (t.shapes.none { w -> (1 until w.size).any { i -> przecina(o, w.lon(i - 1), w.lat(i - 1), w.lon(i), w.lat(i)) } }) z.pokaz(t.shapes.flatMap { w -> List(w.size) { LatLng(w.lat(it), w.lon(it)) } }, dol) }
     // pojazdy włączone na schemacie: mapa pokazuje to samo miejsce
     LaunchedEffect(z, sm.okolica) { val p = sm.okolica ?: return@LaunchedEffect; sm.okolica = null; if (sm.pokazane == sm.pokaz) z.pokazano = sm.pokaz; z.pokaz(p, dol, animuj = false, maxZ = 15.0); sm.kamera = z.map.cameraPosition; sm.poSchemacie = sm.kamera }

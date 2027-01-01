@@ -76,9 +76,9 @@ fun NieobslugiwanyObjazd() = Column(Modifier.fillMaxWidth().padding(vertical = 2
 
 /** Objazdy zaznaczonych linii (najwyżej czterech) albo śledzonego kursu: droga objazdu w kolorze linii z czerwoną obwódką, odcinek bez kursów szary, pominięte przystanki przekreślone. */
 @Composable
-fun ObjazdNaMapie(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, linie: List<Route>, di: Int?) { val ok = s.objazdy && ge != null && linie.size in 1..4; val k = s.alerty; val dark = Zi.k.dark
+fun ObjazdNaMapie(s: Stan, m: Miasto, z: MapaZi, ge: MapData?, linie: List<Route>, /** wybrany kierunek linii (bez wpisu – oba) */ di: Map<String, Int?>) { val ok = s.objazdy && ge != null && linie.size in 1..4; val k = s.alerty; val dark = Zi.k.dark
     LaunchedEffect(z, ge, linie.map { it.id }, di, k, ok) { val l = ArrayList<Feature>(); val x = ArrayList<Feature>(); fun p(q: DoubleArray) = Point.fromLngLat(RysunekObjazdu.lon(q), RysunekObjazdu.lat(q))
-        if (ok) withContext(Dispatchers.IO) { linie.forEach { r -> runCatching { val q = m.z.line(r); m.objazdy.dla(r, q, m.komunikatyOd, k, m.clock.ms())?.values?.forEach { o -> if (di != null && o.di != di) return@forEach; val g = m.rysunekObjazdu(r, q, o) ?: return@forEach
+        if (ok) withContext(Dispatchers.IO) { linie.forEach { r -> runCatching { val q = m.z.line(r); m.objazdy.dla(r, q, m.komunikatyOd, k, m.clock.ms())?.values?.forEach { o -> if (di[r.id] != null && o.di != di[r.id]) return@forEach; val g = m.rysunekObjazdu(r, q, o) ?: return@forEach
             if (g.poza.size > 1) l.add(Feature.fromGeometry(LineString.fromLngLats(g.poza.map(::p)), props("t" to 0))); g.objazd.forEach { c -> l.add(Feature.fromGeometry(LineString.fromLngLats(c.map(::p)), props("t" to 1, "c" to kolorTrasy(r, m.pal, dark)))) }
             g.pominiete.forEach { id -> m.ix.stops[id]?.let { x.add(Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat), props("id" to id))) } } } } } }
         z.set("objazd", l); z.set("objazdX", x) } }

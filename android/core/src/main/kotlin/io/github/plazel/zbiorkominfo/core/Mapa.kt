@@ -28,6 +28,7 @@ class MapChoice(val l: MapLine, private val name: (String) -> String, private va
     val poczatki: List<FanGroup> = if (!Timetable.fan.matches(l.id) || vr.map { it.d }.distinct().size != 1) emptyList() else fanGroups(vr.mapIndexed { i, v -> Triple(i, v.stops.map(name), if (v.main) 1 else 0) })
     /** numery wariantów do wyboru; przejazdy techniczne (tylko pierwszy i ostatni przystanek) – z „Dla nerdów” */
     val warianty: List<Int> = if (poczatki.isNotEmpty()) emptyList() else vr.filter { it.note >= 0 && !(bezZajezdni && it.depot) && (techniczne || it.main || it.stops.size > 2) }.map { it.note }.distinct().sorted()
+    /** jest w czym wybierać */ val jest get() = kierunki.size > 1 || warianty.isNotEmpty() || poczatki.isNotEmpty()
     fun krance(d: Int?): Pair<String, String>? = (glowne.firstOrNull { it.d == (d ?: kierunki.firstOrNull()) })?.let { name(it.stops.first()) to name(it.stops.last()) }
     /** kierunek, w którym wariant jeździ: wybrany, a gdy tam nie jeździ – jego własny */
     fun kierunekWariantu(v: Int, d: Int?): Int? = if (d == null || v < 0 || poczatki.isNotEmpty()) d else vr.filter { it.note == v }.map { it.d }.let { if (d in it) d else it.firstOrNull() ?: d }

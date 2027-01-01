@@ -4,9 +4,15 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -17,6 +23,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -59,25 +66,35 @@ fun BoxScope.Panel(h: Dp, klucz: Any?, srednio: Float, zwin: Dp? = null, zamknij
 
 /** Kierunek i wariant zaznaczonej linii – mapa zmienia się od razu nad panelem. */
 @Composable
-private fun WyborTrasy(sm: StanMapy, w: MapChoice) { val k = Zi.k
-    @Composable fun wiersz(znak: String, t: String, on: Boolean, wybierz: () -> Unit) = Row(Modifier.fillMaxWidth().background(if (on) k.panel else k.bg).dotyk(role = Role.RadioButton, onClick = wybierz).semantics { selected = on }.heightIn(min = 44.dp).padding(horizontal = 10.dp, vertical = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Box(Modifier.size(24.dp).rog(Rog.maly).background(if (on) k.fg else k.bg).ramka(if (on) k.fg else k.grey, r = Rog.maly), Alignment.Center) { if (znak.isNotEmpty()) T(znak, size = 14.sp, w = FontWeight.Medium, color = if (on) k.bg else k.fg, max = 1) else if (on) Ikona("zaznacz", 13.dp, k.bg) }; T(t, Modifier.weight(1f), 15.sp, if (on) FontWeight.Medium else FontWeight.Normal, max = 2) }
+private fun WyborTrasy(sm: StanMapy, id: String, w: MapChoice) { val k = Zi.k; val t = sm.trasa(id); fun ust(v: Int, d: Int?) = sm.wybierz(id, WybranaTrasa(v, d))
+    @Composable fun wiersz(znak: String, tx: String, on: Boolean, wybierz: () -> Unit) = Row(Modifier.fillMaxWidth().background(if (on) k.panel else k.bg).dotyk(role = Role.RadioButton, onClick = wybierz).semantics { selected = on }.heightIn(min = 44.dp).padding(horizontal = 10.dp, vertical = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Box(Modifier.size(24.dp).rog(Rog.maly).background(if (on) k.fg else k.bg).ramka(if (on) k.fg else k.grey, r = Rog.maly), Alignment.Center) { if (znak.isNotEmpty()) T(znak, size = 14.sp, w = FontWeight.Medium, color = if (on) k.bg else k.fg, max = 1) else if (on) Ikona("zaznacz", 13.dp, k.bg) }; T(tx, Modifier.weight(1f), 15.sp, if (on) FontWeight.Medium else FontWeight.Normal, max = 2) }
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp), Arrangement.spacedBy(8.dp)) {
-        if (w.poczatki.isNotEmpty()) { T("Początek trasy", size = 15.sp, w = FontWeight.Medium); Column(Modifier.rog().ramka(k.line).padding(1.dp)) { wiersz("", "Wszystkie trasy", sm.wariant !in w.poczatki.indices) { sm.wariant = MapChoice.MAIN }; w.poczatki.forEachIndexed { i, g -> wiersz("", g.name, sm.wariant == i) { sm.wariant = i } } }; return@Column }
-        if (w.kierunki.size > 1) { T("Kierunek", size = 15.sp, w = FontWeight.Medium); Column(Modifier.rog().ramka(k.line).padding(1.dp)) { wiersz("", "Oba kierunki", sm.kierunek == null) { sm.kierunek = null }; w.kierunki.forEach { d -> wiersz("", w.krance(d)?.second ?: "", sm.kierunek == d) { sm.kierunek = d; if (w.kierunekWariantu(sm.wariant, d) != d) sm.wariant = MapChoice.MAIN } } } }
-        if (w.warianty.isNotEmpty()) { T("Wariant", Modifier.padding(top = 4.dp), 15.sp, FontWeight.Medium); Column(Modifier.rog().ramka(k.line).padding(1.dp)) { wiersz("", "Trasa podstawowa", sm.wariant == MapChoice.MAIN) { sm.wariant = MapChoice.MAIN }; w.warianty.forEach { v -> wiersz(LITERY.getOrNull(v)?.toString() ?: "*", w.opis(v), sm.wariant == v) { sm.wariant = v; sm.kierunek = w.kierunekWariantu(v, sm.kierunek) } }; if (w.warianty.size > 1) wiersz("", "Wszystkie warianty", sm.wariant == MapChoice.ALL) { sm.wariant = MapChoice.ALL } } } } }
+        if (w.poczatki.isNotEmpty()) { T("Początek trasy", size = 15.sp, w = FontWeight.Medium); Column(Modifier.rog().ramka(k.line).padding(1.dp)) { wiersz("", "Wszystkie trasy", t.wariant !in w.poczatki.indices) { ust(MapChoice.MAIN, null) }; w.poczatki.forEachIndexed { i, g -> wiersz("", g.name, t.wariant == i) { ust(i, null) } } }; return@Column }
+        if (w.kierunki.size > 1) { T("Kierunek", size = 15.sp, w = FontWeight.Medium); Column(Modifier.rog().ramka(k.line).padding(1.dp)) { wiersz("", "Oba kierunki", t.kierunek == null) { ust(t.wariant, null) }; w.kierunki.forEach { d -> wiersz("", w.krance(d)?.second ?: "", t.kierunek == d) { ust(if (w.kierunekWariantu(t.wariant, d) != d) MapChoice.MAIN else t.wariant, d) } } } }
+        if (w.warianty.isNotEmpty()) { T("Wariant", Modifier.padding(top = 4.dp), 15.sp, FontWeight.Medium); Column(Modifier.rog().ramka(k.line).padding(1.dp)) { wiersz("", "Trasa podstawowa", t.wariant == MapChoice.MAIN) { ust(MapChoice.MAIN, t.kierunek) }; w.warianty.forEach { v -> wiersz(LITERY.getOrNull(v)?.toString() ?: "*", w.opis(v), t.wariant == v) { ust(v, w.kierunekWariantu(v, t.kierunek)) } }; if (w.warianty.size > 1) wiersz("", "Wszystkie warianty", t.wariant == MapChoice.ALL) { ust(MapChoice.ALL, t.kierunek) } } } } }
 private const val LITERY = "abcdefghijklmnoprstuwxyz"
 /** opis wybranej trasy w nagłówku panelu */
 private fun MapChoice.podpis(v: Int, d: Int?): Pair<String, String> = if (poczatki.isNotEmpty()) (poczatki.getOrNull(v)?.name ?: "Wszystkie trasy") to "Kierunek: ${krance(null)?.second ?: ""}" else (if (v == MapChoice.MAIN) "Trasa podstawowa" else if (v == MapChoice.ALL) "Wszystkie warianty" else opis(v)) to (if (d == null) krance(null)?.let { "${it.first} – ${it.second}" } ?: "" else "Kierunek: ${krance(d)?.second ?: ""}")
 
-/** Lista linii pod mapą: dotknięcie zaznacza linię, zaznaczone są na mapie; przy jednej – wybór kierunku i wariantu trasy. */
+/** Lista linii pod mapą: dotknięcie zaznacza linię, zaznaczone są na mapie i w nagłówku; dotknięcie numeru w nagłówku pokazuje i chowa wybór kierunku i wariantu tej linii, a sam panel zostaje taki, jaki był. */
 @Composable
-fun BoxScope.PanelLinii(s: Stan, m: Miasto, h: Dp, ge: MapData?, /** linie, których nie ma na schemacie – przygaszone */ poza: (Route) -> Boolean = { false }, wys: (Dp) -> Unit) { val sm = s.mapa; val k = Zi.k; val stan = remember(m.kod) { StanPanelu(0) }; val lista = rememberLazyListState(); val zak = rememberCoroutineScope(); val jedna = sm.linie.singleOrNull(); val trasa = remember(ge, jedna, s.nerdy, s.bezZajezdni) { jedna?.let { wyborTrasy(s, m, ge, it) }?.takeIf { it.kierunki.size > 1 || it.warianty.isNotEmpty() || it.poczatki.isNotEmpty() } }
-    Panel(h, m.kod, .5f, if (trasa != null) 56.dp else 48.dp, wysokosc = wys, stan = stan, naglowek = { Row(Modifier.fillMaxWidth().height(if (sm.linie.isEmpty()) 28.dp else if (trasa != null) 40.dp else 36.dp).padding(start = 16.dp, end = 6.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (sm.linie.isEmpty()) T("Linie", Modifier.weight(1f), 15.5.sp, FontWeight.Medium) else { if (jedna != null && trasa != null) { val r = m.ix.byId[jedna]; if (r != null) Znak(r, m.pal, 28.dp); val (a, b) = trasa.podpis(sm.wariant, sm.kierunek)
-        Row(Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "Wybierz trasę: $a, $b" }.dotyk { zak.launch { lista.scrollToItem(0) }; stan.ustaw(if (stan.stopien == 0) 1 else 0) }.padding(horizontal = 5.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Column(Modifier.weight(1f)) { T(a, size = 14.5.sp, w = FontWeight.Medium, max = 1, lh = 1.15f); T(b, size = 13.sp, color = k.muted, max = 1, lh = 1.15f) }; Ikona(if (stan.stopien == 0) "gora" else "dol", 14.dp, k.muted) } } else Row(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) { sm.linie.take(7).mapNotNull { m.ix.byId[it] }.forEach { r -> Znak(r, m.pal, 28.dp) }; if (sm.linie.size > 7) T("+${sm.linie.size - 7}", Modifier.align(Alignment.CenterVertically), 14.sp, color = k.muted) }
-        sm.linie.singleOrNull()?.let { id -> Przycisk("nav_tt", "Rozkład linii", size = 36.dp, ic = 20.dp) { s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(id)) } }; Przycisk("zamknij", "Odznacz linie", size = 36.dp, ic = 17.dp) { sm.linie = emptyList() } } } }) {
+fun BoxScope.PanelLinii(s: Stan, m: Miasto, h: Dp, ge: MapData?, /** linie, których nie ma na schemacie – przygaszone */ poza: (Route) -> Boolean = { false }, wys: (Dp) -> Unit) { val sm = s.mapa; val k = Zi.k; val stan = remember(m.kod) { StanPanelu(0) }; val lista = rememberLazyListState(); val zak = rememberCoroutineScope(); val bok = LocalBok.current
+    @Composable fun wybor(id: String) = remember(ge, id, s.nerdy, s.bezZajezdni) { wyborTrasy(s, m, ge, id)?.takeIf { it.jest } }
+    /* zwinięty panel trzeba podnieść, a listę przewinąć na górę – inaczej wyboru nie byłoby widać */
+    fun przelacz(id: String) { if (sm.otwarta == id && (bok || stan.stopien > 0) && lista.firstVisibleItemIndex == 0) { sm.otwarta = null; return }; sm.otwarta = id; if (!bok && stan.stopien == 0) stan.ustaw(1); zak.launch { lista.scrollToItem(0) } }
+    @Composable
+    fun Modifier.trasaLinii(id: String, t: MapChoice?, opis: String) = if (t == null) this else semantics { contentDescription = opis; stateDescription = if (sm.otwarta == id) "Rozwinięte" else "Zwinięte" }.dotyk { przelacz(id) }
+    val jedna = sm.linie.singleOrNull()?.let { m.ix.byId[it] }; val wys0 = if (sm.linie.isEmpty()) 28.dp else if (ge != null) 40.dp else 36.dp
+    Panel(h, m.kod, .5f, if (ge != null && sm.linie.isNotEmpty()) 56.dp else 48.dp, wysokosc = wys, stan = stan, naglowek = { Row(Modifier.fillMaxWidth().height(wys0).padding(end = 6.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
+        if (sm.linie.isEmpty()) T("Linie", Modifier.weight(1f).padding(start = 16.dp), 15.5.sp, FontWeight.Medium) else { val w1 = jedna?.let { wybor(it.id) }
+            if (jedna != null) { val (a, b) = w1?.let { val t = sm.trasa(jedna.id); it.podpis(t.wariant, t.kierunek) } ?: (null to null)
+                Row(Modifier.weight(1f).fillMaxHeight().trasaLinii(jedna.id, w1, "Wybierz trasę: $a, $b").padding(start = 16.dp, end = 5.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Znak(jedna, m.pal, 28.dp); if (a != null && b != null) Column(Modifier.weight(1f)) { T(a, size = 14.5.sp, w = FontWeight.Medium, max = 1, lh = 1.15f); T(b, size = 13.sp, color = k.muted, max = 1, lh = 1.15f) } } }
+            else LazyRow(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(start = 13.dp, end = 5.dp)) { items(sm.linie.mapNotNull { m.ix.byId[it] }, { it.id }) { r -> val w = wybor(r.id)
+                Box(Modifier.fillMaxHeight().trasaLinii(r.id, w, "Wybierz trasę: ${r.n}").padding(horizontal = 3.dp), Alignment.Center) { Znak(r, m.pal, 28.dp, przygas = sm.otwarta != null && sm.otwarta != r.id) } } }
+            if (jedna != null) Przycisk("nav_tt", "Rozkład linii", size = 36.dp, ic = 20.dp) { s.nav.idzW(Sekcja.ROZKLADY, Ekran.Linia(jedna.id)) }; Przycisk("zamknij", "Odznacz linie", size = 36.dp, ic = 17.dp) { sm.linie = emptyList() } } } }) {
         BoxWithConstraints { val w = maxWidth.value - 32; val rows = remember(m, w) { m.sekcje.map { it to wiersze(it.lines, w) } }
-            LazyColumn(state = lista, contentPadding = PaddingValues(8.dp, 10.dp, 8.dp, 20.dp)) { item("trasa") { if (trasa != null) Box(Modifier.padding(horizontal = 8.dp)) { WyborTrasy(sm, trasa) } }; rows.forEach { (sec, l) -> item(sec.name) { val ids = sec.lines.map { it.id }; val on = ids.all { it in sm.linie }; /* cały nagłówek zaznacza i odznacza linie kategorii */ Box(Modifier.fillMaxWidth().padding(vertical = 3.dp).rog().dotyk(if (on) "Odznacz wszystkie" else "Zaznacz wszystkie") { sm.linie = if (on) sm.linie - ids.toSet() else (sm.linie + ids).distinct() }.semantics { heading(); selected = on }.heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 6.dp), Alignment.CenterStart) { T(sec.name, size = 15.sp, w = FontWeight.Medium) } }
+            LazyColumn(state = lista, contentPadding = PaddingValues(8.dp, 10.dp, 8.dp, 20.dp)) { item("trasa") { val id = sm.otwarta; /* chowa się jeszcze ta, która była rozwinięta */ val ost = remember { arrayOf(id) }; if (id != null) ost[0] = id; androidx.compose.animation.AnimatedVisibility(id != null, enter = expandVertically(tween(180)) + fadeIn(tween(180)), exit = shrinkVertically(tween(130)) + fadeOut(tween(110))) { ost[0]?.let { q -> wybor(q)?.let { Box(Modifier.padding(horizontal = 8.dp)) { WyborTrasy(sm, q, it) } } } } }; rows.forEach { (sec, l) -> item(sec.name) { val ids = sec.lines.map { it.id }; val on = ids.all { it in sm.linie }; /* cały nagłówek zaznacza i odznacza linie kategorii */ Box(Modifier.fillMaxWidth().padding(vertical = 3.dp).rog().dotyk(if (on) "Odznacz wszystkie" else "Zaznacz wszystkie") { sm.linie = if (on) sm.linie - ids.toSet() else (sm.linie + ids).distinct() }.semantics { heading(); selected = on }.heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 6.dp), Alignment.CenterStart) { T(sec.name, size = 15.sp, w = FontWeight.Medium) } }
                 items(l) { row -> Row(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 9.dp), Arrangement.spacedBy(9.dp)) { row.forEach { r -> val on = r.id in sm.linie; Znak(r, m.pal, przygas = sm.linie.isNotEmpty() && !on || poza(r)) { if (on) sm.linie = sm.linie - r.id else { sm.linie = sm.linie + r.id } } } } } } } } } }
 
 /** Tablica przystanku dotkniętego na mapie; węzeł ze schematu ([w] – kilka przystanków): odjazdy wszystkich albo jednego z nich, wybór pod nazwą. */
