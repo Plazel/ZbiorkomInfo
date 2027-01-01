@@ -1,0 +1,28 @@
+// mKomputer wyłączony na stronie (MK_ON=false) – strona razem z prawdziwym proxy/worker.js (atrapa KV). Administrator: Zarządzanie bez ustawień mKomputera, konta bez „statusu pracy”;
+// kierowca: zwykłe sekcje (mSIP, Odjazdy, Połączenia), bez mKomputera; dawne adresy. WL=1 – próba przywrócenia (MK_ON=true): mKomputer działa, wszystkie ustawienia odblokowane.
+// NODE_PATH=$(npm root -g) node t/mkwyl.js [VP=390x844] [TH=dark] [WL=1]   („bad 0”)
+const {chromium}=require('playwright');const {ctxOf}=require('./audyt/audyt.js');const fs=require('fs'),O='/tmp/t/mkwyl';fs.mkdirSync(O,{recursive:true});const WL=!!process.env.WL,VP=process.env.VP||'1280x800';
+(async()=>{fs.writeFileSync(O+'/worker.mjs',fs.readFileSync(__dirname+'/../proxy/worker.js'));const W=(await import(O+'/worker.mjs')).default;
+ const M=new Map(),KV={async get(k,t){const v=M.get(k);return v==null?null:t==='json'?JSON.parse(v):v},async put(k,v){M.set(k,String(v))},async delete(k){M.delete(k)},async list({prefix}){return {keys:[...M.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true}}};
+ const env={KONTA:KV,ADMIN_TOKEN:'administrator1'};let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'ok ':'ŹLE',n,x===undefined||c?'':JSON.stringify(x))};
+ const b=await chromium.launch();const page=async()=>{const c=await ctxOf(b,VP,process.env.TH||'light','pl',false);
+  if(WL)await c.route(u=>u.port==='8765'&&u.pathname==='/',async r=>{const a=await r.fetch();await r.fulfill({response:a,body:(await a.text()).replace('window.MK_ON=false','window.MK_ON=true')})});
+  await c.route(u=>/workers\.dev/.test(u.host)&&/^\/(konto|admin)/.test(u.pathname),async r=>{const q=r.request(),u=new URL(q.url());
+   const a=await W.fetch(new Request('https://w.dev'+u.pathname+u.search,{method:q.method(),headers:q.headers(),body:/GET|HEAD|OPTIONS/.test(q.method())?undefined:q.postData()}),env,{waitUntil(){}});await r.fulfill({status:a.status,headers:Object.fromEntries(a.headers),body:a.status===204?'':await a.text()}).catch(()=>{})});
+  const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>{bad++;console.log('PE',e.message)});return p};
+ const open=async(p,h)=>{await p.goto('about:blank');await p.goto('http://localhost:8765/?miasto=gda'+h);await p.waitForFunction(()=>!document.documentElement.classList.contains('booting'));await p.waitForTimeout(1200)};
+ const txt=p=>p.evaluate(()=>document.body.innerText);const bar=p=>p.evaluate(()=>[...document.querySelectorAll('nav.rail button,nav.rail a')].filter(x=>x.offsetWidth).map(x=>x.textContent.trim()));const sc=(p,n)=>p.screenshot({path:`${O}/${WL?'wl_':''}${VP}_${n}.png`});
+ const a=await page();await open(a,'');ok('gość: bez mKomputera',!/mKomputer/.test(await txt(a)));ok('logowanie administratora',await a.evaluate(()=>accLogin('administrator1')));
+ const mk=await a.evaluate(async()=>{const r=await accApi('admin/konta',{method:'POST',body:{name:'kier1',fn:'Jan',ln:'Testowy',role:'driver'}}).catch(e=>String(e));return r});const kod=mk.token;
+ if(!WL){for(const h of ['#mkomputer','#mkomputer-test']){await open(a,h);ok('adres '+h,!/mkomputer/.test(await a.evaluate(()=>location.hash))&&!/mKomputer/.test(await txt(a)),await a.evaluate(()=>location.hash))}
+  await open(a,'#mkomputer-ustawienia');ok('dawny adres Zarządzania',await a.evaluate(()=>location.hash==='#zarzadzanie'&&TD.view==='mkadm'),await a.evaluate(()=>location.hash+' '+TD.view));const t=await txt(a);ok('Zarządzanie bez mKomputera',!/mKomputer|Zapowiedzi|Zmiany tras|Uprawnienia/.test(t)&&/Dostępne komponenty|Komponenty/.test(t),t.slice(0,600));await sc(a,'zarz');
+  const kaf=await a.evaluate(()=>[...document.querySelectorAll('#tdAdm [data-mka],[data-mka]')].filter(x=>x.offsetWidth).map(x=>x.dataset.mka));console.log('kafelki:',kaf.join());
+  for(const k of [...new Set(kaf)]){await open(a,'#zarzadzanie');await a.click(`[data-mka="${k}"]:visible`);await a.waitForTimeout(700);ok('widok '+k+' bez mKomputera',!/mKomputer/.test(await txt(a)));await sc(a,'zarz_'+k)}
+  ok('wyszukiwarka ustawień',await a.evaluate(()=>!mkaIdx().some(x=>['ann','spec','awr','perm'].includes(x.v)||/mKomputer/.test(JSON.stringify(x)))));
+  await open(a,'#konta');await a.waitForSelector('#admPwSet');ok('tabela kont',/Aktywne/.test(await a.evaluate(()=>document.querySelector('.admT').textContent)));await sc(a,'konta')}
+ const k=await page();await open(k,'');ok('logowanie kierowcy',await k.evaluate(c=>accLogin(c),kod));await open(k,'');const B=await bar(k);ok('pasek kierowcy',WL?B.includes('mKomputer'):!B.includes('mKomputer')&&(VP[0]==='3'||B.includes('mSIP')&&B.includes('Odjazdy')&&B.includes('Połączenia')),B);await sc(k,'kier');
+ for(const [h,v] of [['#msip','guide'],['#odjazdy','dep'],['#polaczenia','jp']]){if(WL)break;await open(k,h);ok('kierowca '+h,await k.evaluate(()=>location.hash)===h&&!/mKomputer/.test(await txt(k)),await k.evaluate(()=>location.hash));await sc(k,'kier'+h.slice(1))}
+ if(!WL){await open(k,'#mkomputer');ok('kierowca #mkomputer',await k.evaluate(()=>!/mkomputer/.test(location.hash)&&TD.view!=='mk'))}
+ else{await k.click('nav.rail .railMk:visible');await k.waitForTimeout(1500);ok('mKomputer się otwiera',await k.evaluate(()=>TD.view==='mk'&&!!document.querySelector('.mkEnter')));await sc(k,'mk');ok('wszystko dozwolone',await k.evaluate(()=>{const p=mkPerm();return p.ann&&p.spec&&p.mic&&p.free&&p.voice&&p.city&&!p.cityId}));
+  const o=await k.evaluate(()=>{store.set('ztm.mkSet',{en:{v:'1'},l2:{v:'de'}});return [MK_OVR_GET(),mkL2()]});console.log(JSON.stringify(o))}
+ console.log('bad',bad);await b.close()})().catch(e=>{console.log('BŁĄD',e.message);process.exit(1)});

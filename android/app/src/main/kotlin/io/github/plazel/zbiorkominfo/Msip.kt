@@ -85,7 +85,7 @@ private fun WyborKursu(s: Stan, m: Miasto) { val c = LocalContext.current; val k
             g == null -> Srodek(Modifier.weight(1f)) { Trwa(if (wybrany == null && tu == null) "Trwa ustalanie położenia" else "Trwa wczytywanie odjazdów") }
             g.isEmpty() -> Srodek(Modifier.weight(1f)) { Pusto("Nie znaleziono przystanku w pobliżu", ikona = "uwaga") { PrzyciskT("Wyszukaj", glowny = false) { s.szukanie.otworz() } } }
             pelne.isNullOrEmpty() -> Srodek(Modifier.weight(1f)) { Pusto("Brak odjazdów", g.first().st.name, "nav_guide") }
-            else -> Powieksz(Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) { pelne.forEach { x -> item { Row(Modifier.fillMaxWidth().padding(16.dp, 14.dp, 16.dp, 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T(x.st.name + (x.st.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f, false).semantics { heading() }, 17.sp, FontWeight.Bold, max = 2); x.m?.let { T("$it m", size = 13.5.sp, color = k.muted) } } }
+            else -> Box(Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) { pelne.forEach { x -> item { Row(Modifier.fillMaxWidth().padding(16.dp, 14.dp, 16.dp, 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { T(x.st.name + (x.st.town?.let { " (" + Cities.name(it) + ")" } ?: ""), Modifier.weight(1f, false).semantics { heading() }, 17.sp, FontWeight.Bold, max = 2); x.m?.let { T("$it m", size = 13.5.sp, color = k.muted) } } }
                 itemsIndexed(x.l) { i, w -> WierszWyboru(w, m, i % 2 == 0) { w.b.run?.let { s.jazda.zacznij(m, it) } } } } } } } }
     if (ust) UstawieniaMsipOkno(s) { ust = false } }
 

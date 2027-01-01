@@ -917,6 +917,7 @@ ROWS = [
     ('Po zalogowaniu zobaczy tylko komunikat o zawieszeniu.', 'After logging in they will only see a message about the suspension.', 'Nach der Anmeldung wird nur eine Sperrmeldung angezeigt.', 'Po prihlásení uvidí iba správu o pozastavení.', 'Po přihlášení uvidí jen zprávu o pozastavení.'),
     ('Zawieś', 'Suspend', 'Sperren', 'Pozastaviť', 'Pozastavit'),
     ('Zawieszone', 'Suspended', 'Gesperrt', 'Pozastavené', 'Pozastaveno'),
+    ('Aktywne', 'Active', 'Aktiv', 'Aktívne', 'Aktivní'),
     ('Usuń administratora', 'Delete administrator', 'Administrator löschen', 'Odstrániť administrátora', 'Smazat administrátora'),
     ('Konta utworzone przez tego administratora i wszystkie ich dane:', 'The accounts this administrator created and all their data:', 'Die von diesem Administrator angelegten Konten und alle ihre Daten:', 'Účty vytvorené týmto administrátorom a všetky ich údaje:', 'Účty vytvořené tímto administrátorem a všechna jejich data:'),
     ('Eksport', 'Export', 'Export', 'Export', 'Export'),

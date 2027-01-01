@@ -8,21 +8,25 @@ import java.util.PriorityQueue
 
 // mKomputer – komputer pokładowy dla kierowcy. Zasady jak na stronie (funkcje mk* w index.html).
 
-/** Ustawienia mKomputera nadane kierowcom przez administratora (pole mk konta). */
-class MkUstawienia(val o: JsonObject?) {
+/** true – administrator znów ustawia mKomputer i uprawnienia kierowców w Zarządzaniu; false (jak MK_ADM na stronie, decyzja użytkownika 1.01.2027) – kierowca zmienia wszystko sam. */
+var MK_ADM = false
+
+/** Ustawienia mKomputera: nadane kierowcom przez administratora (pole mk konta) i [wlasne] kierowcy. */
+class MkUstawienia(val o: JsonObject?, wlasne: JsonObject? = null) {
     private fun b(x: JsonObject?, k: String) = x?.get(k)?.takeIf { it.isJsonPrimitive }?.asString != "false"
-    private val p = o?.get("perm")?.takeIf { it.isJsonObject }?.asJsonObject
+    private val p = o?.takeIf { MK_ADM }?.get("perm")?.takeIf { it.isJsonObject }?.asJsonObject
     /** własne ustawienia zapowiedzi */ val ann = b(p, "ann"); /** komunikaty specjalne */ val spec = b(p, "spec"); val mic = b(p, "mic"); /** kursy bez brygady */ val free = b(p, "free"); /** wyłączanie zapowiedzi */ val voice = b(p, "voice")
     /** zmiana miasta; bez niej – miasto przypisane */ val city = b(p, "city"); val cityId = p?.s("cityId")
-    val l2 = o?.s("l2"); val en = o?.get("en")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
+    private val w = wlasne?.takeIf { !MK_ADM }; private fun w(k: String) = w?.get(k)?.takeIf { it.isJsonObject }?.asJsonObject?.s("v")
+    val l2 = w("l2") ?: o?.s("l2"); val en = w("en")?.let { it == "true" } ?: (o?.get("en")?.takeIf { it.isJsonPrimitive }?.asBoolean == true)
     /** wartość administratora: voice, lang, gong */ fun od(k: String) = o?.s(k)?.takeIf { it.isNotEmpty() }
     /** komunikaty specjalne: własne administratora albo wbudowane; każdy w językach [JEZYKI] */
     val komunikaty: List<List<String>> = o?.arr("msgs")?.mapNotNull { x -> x.takeIf { it.isJsonArray }?.asJsonArray?.map { it.takeIf { q -> q.isJsonPrimitive }?.asString.orEmpty() } }?.takeIf { it.isNotEmpty() } ?: KOMUNIKATY
     /** trasy zmienione przez administratora */
-    val trasy: List<ZmianaAdm> = o?.arr("awr")?.mapNotNull { x -> val q = x.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null; if (q["on"]?.takeIf { it.isJsonPrimitive }?.asString == "false" || q["ps"]?.isJsonArray != true) null else ZmianaAdm(q.s("c") ?: "", q.s("r") ?: "", q.arr("ps").map { it.asString }) }.orEmpty()
+    val trasy: List<ZmianaAdm> = o?.takeIf { MK_ADM }?.arr("awr")?.mapNotNull { x -> val q = x.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null; if (q["on"]?.takeIf { it.isJsonPrimitive }?.asString == "false" || q["ps"]?.isJsonArray != true) null else ZmianaAdm(q.s("c") ?: "", q.s("r") ?: "", q.arr("ps").map { it.asString }) }.orEmpty()
 
     /** własny wybór kierowcy obowiązuje, dopóki administrator nie zmieni swojego ustawienia; [wlasne]: {k: {v, base}} */
-    fun wybor(k: String, wlasne: JsonObject?, domyslne: String): String { val a = od(k); if (ann) wlasne?.get(k)?.takeIf { it.isJsonObject }?.asJsonObject?.let { if (it.s("base") == a) it.s("v")?.let { v -> return v } }; return a ?: domyslne }
+    fun wybor(k: String, wlasne: JsonObject?, domyslne: String): String { val a = od(k); if (ann) wlasne?.get(k)?.takeIf { it.isJsonObject }?.asJsonObject?.let { if (!MK_ADM || it.s("base") == a) it.s("v")?.let { v -> return v } }; return a ?: domyslne }
 
     companion object { val JEZYKI = listOf("pl", "en", "de", "sk", "cs", "nl", "no")
         val KOMUNIKATY: List<List<String>> by lazy { JsonParser.parseString(MkUstawienia::class.java.getResourceAsStream("/komunikaty.json")!!.use { String(it.readBytes(), Charsets.UTF_8) }).asJsonArray.map { x -> x.asJsonArray.map { it.asString } } }

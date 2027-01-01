@@ -859,6 +859,7 @@ NLNO = {
     'Po zalogowaniu zobaczy tylko komunikat o zawieszeniu.': ('Na het inloggen zien ze alleen een melding over de opschorting.', 'Etter innlogging ser de bare en melding om suspensjonen.'),
     'Zawieś': ('Opschorten', 'Suspender'),
     'Zawieszone': ('Opgeschort', 'Suspendert'),
+    'Aktywne': ('Actief', 'Aktiv'),
     'Usuń administratora': ('Beheerder verwijderen', 'Slett administrator'),
     'Konta utworzone przez tego administratora i wszystkie ich dane:': ('De accounts die deze beheerder heeft aangemaakt en al hun gegevens:', 'Kontoene denne administratoren har opprettet, og alle dataene deres:'),
     'Plik z kontami i danymi, który można później wczytać z powrotem („Wczytaj konta” w panelu).': ('Een bestand met de accounts en gegevens dat later weer kan worden geladen („Accounts laden” in het paneel).', 'En fil med kontoene og dataene som kan lastes inn igjen senere («Last inn kontoer» i panelet).'),

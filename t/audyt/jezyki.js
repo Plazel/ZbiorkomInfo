@@ -1,6 +1,6 @@
 // Teksty niedotłumaczone: w każdym języku widoczne napisy z polskimi znakami/słowami (bez nazw przystanków i linii) – porównanie z wersją polską
 const {chromium}=require('playwright');const {ctxOf}=require('./audyt.js');
-const H=['','#mapa','#odjazdy','#polaczenia','#t2-0-0','#l6-b','#sBrama%20Wy%C5%BCynna','#msip','#dboard','#takty','#hub','#aktualnosci',...(process.env.ADM?['#konta','#mkomputer-ustawienia','#mkomputer','#wiadomosci']:[])];
+const H=['','#mapa','#odjazdy','#polaczenia','#t2-0-0','#l6-b','#sBrama%20Wy%C5%BCynna','#msip','#dboard','#takty','#hub','#aktualnosci',...(process.env.ADM?['#konta','#zarzadzanie','#wiadomosci']:[])];
 const LG=(process.env.LG||'pl,en,de,sk,cs,nl,no').split(',');
 (async()=>{const b=await chromium.launch();const R={};const jobs=[];for(const l of LG)for(const h of H)jobs.push([l,h]);
  await Promise.all([1,2,3,4].map(async()=>{while(jobs.length){const [l,h]=jobs.shift();const ctx=await ctxOf(b,'1440x900','light',l,!!process.env.ADM);const p=await ctx.newPage();try{await p.goto('http://localhost:8765/?miasto=gda'+h);await p.waitForFunction(()=>!document.documentElement.classList.contains('booting'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(1800);

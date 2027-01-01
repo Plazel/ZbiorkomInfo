@@ -1,7 +1,7 @@
 // Praca strony, gdy nikt jej nie dotyka: ile czasu procesora na sekundę, przeliczeń stylu i układu, żądań sieci – każda sekcja, karta widoczna i schowana.
 // NODE_PATH=$(npm root -g) node t/audyt/bezczynnosc.js [H=wzorzec sekcji] [VP=390x844] [MS=6000] [CPU=4] [ADM=1] [M=gda] – mierzyć osobno, nie obok innych testów
 const {chromium}=require('playwright');const {ctxOf}=require('./audyt.js');
-const S=['','#mapa','#mapa+poj','#odjazdy','#polaczenia','#t2-0-0','#l6-b','#sBrama%20Wy%C5%BCynna','#msip','#dboard','#takty','#hub','#aktualnosci',...(process.env.ADM?['#konta','#mkomputer','#mkomputer-ustawienia','#wiadomosci','#networkmaker']:[])];
+const S=['','#mapa','#mapa+poj','#odjazdy','#polaczenia','#t2-0-0','#l6-b','#sBrama%20Wy%C5%BCynna','#msip','#dboard','#takty','#hub','#aktualnosci',...(process.env.ADM?['#konta','#zarzadzanie','#wiadomosci','#networkmaker']:[])];
 (async()=>{const b=await chromium.launch(),MS=+(process.env.MS||6000),re=new RegExp(process.env.H||'.*');
  for(const h of S.filter(x=>re.test(x||'start'))){const c=await ctxOf(b,process.env.VP||'390x844','light','pl',!!process.env.ADM);const p=await c.newPage();const net=[];p.on('request',r=>net.push(r.url().replace(/^https?:\/\//,'').replace(/\?.*/,'').slice(0,60)));
   await p.addInitScript(()=>{let hid=false;Object.defineProperty(document,'hidden',{get:()=>hid,configurable:true});Object.defineProperty(document,'visibilityState',{get:()=>hid?'hidden':'visible',configurable:true});window.__hide=v=>{hid=v;document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))}});

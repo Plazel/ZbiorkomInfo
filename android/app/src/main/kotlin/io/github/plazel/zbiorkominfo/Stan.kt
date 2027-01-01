@@ -52,6 +52,9 @@ class Miasto(val kod: String, val z: Source, val clock: Clock = ZEGAR()) {
 }
 
 /** [klucz] – nazwa w „Dostępnych komponentach” strony; bez klucza sekcja jest zawsze. [pasek] – na dolnym pasku telefonu (pozostałe w oknie „Więcej”) */
+/** mKomputer wyłączony w aplikacji i na stronie (decyzja użytkownika 1.01.2027), kod zostaje. Przywrócenie: true tutaj, MK_ON=true w index.html i RECORD_AUDIO w AndroidManifest.xml. (var – testy włączają go na czas próby) */
+var MKOMPUTER_JEST = false
+
 enum class Sekcja(val tytul: String, val ikona: String, val klucz: String? = null, val pasek: Boolean = true, /** tylko z „Dla nerdów” */ val nerd: Boolean = false) { HOME("Home", "nav_home"), ROZKLADY("Rozkłady", "nav_tt"), MAPA("Mapa", "nav_map", "map"), ODJAZDY("Odjazdy", "nav_dep", "dep"), POLACZENIA("Połączenia", "nav_jp", "jp"), MSIP("mSIP", "nav_guide", "guide", false), /** komputer pokładowy – kierowca i administrator */ MKOMPUTER("mKomputer", "nav_mk", "mk", false), AKTUALNOSCI("Aktualności", "nav_news", "news", false), TAKTY("Takty", "nav_takt", "takt", false, true), TABLICA("Tablica Kierunkowa", "nav_dbd", "dbd", false, true) }
 
 sealed interface Ekran {
@@ -149,9 +152,9 @@ class Stan(val app: Application, val baza: Baza = Baza(File(app.filesDir, "dane"
     val poczatek: Sekcja get() { if (kierowca && jest(Sekcja.MKOMPUTER)) return Sekcja.MKOMPUTER; val u = uklad.tylko(::jest); return (u.pasek + u.wiecej).let { w -> w.firstOrNull { it.name == start } ?: w.firstOrNull() } ?: Sekcja.ROZKLADY }
     private var ukladZ by Zapis("pasek", ""); /** które sekcje są na dolnym pasku, w oknie „Więcej” i ukryte (tylko w tym telefonie – pasek strony jest inny) */ val uklad: UkladPaska get() = UkladPaska.z(ukladZ, kierowca)
     fun ustawUklad(u: UkladPaska) { ukladZ = if (u.zapis() == UkladPaska.domyslny(kierowca).zapis()) "" else u.zapis() }
-    /** zalogowany kierowca: mKomputer zamiast mSIP, bez Odjazdów i Połączeń – jak na stronie */ val kierowca: Boolean get() = konta.konto != null && konta.rola == Rola.KIEROWCA
+    /** zalogowany kierowca: mKomputer zamiast mSIP, bez Odjazdów i Połączeń – jak na stronie */ val kierowca: Boolean get() = MKOMPUTER_JEST && konta.konto != null && konta.rola == Rola.KIEROWCA
     /** miasto przypisane kierowcy bez prawa zmiany miasta */ val miastoStale: String? get() = if (kierowca) MkUstawienia(konta.konto?.mk).let { u -> u.cityId?.takeIf { !u.city && it in Cities.names } } else null
-    fun jest(x: Sekcja) = (x != Sekcja.MKOMPUTER || konta.konto != null) && !(kierowca && (x == Sekcja.MSIP || x == Sekcja.ODJAZDY || x == Sekcja.POLACZENIA)) && (!x.nerd || nerdy && konta.konto != null) && (x.klucz == null || !konta.wylaczone(x.klucz))
+    fun jest(x: Sekcja) = (x != Sekcja.MKOMPUTER || MKOMPUTER_JEST && konta.konto != null) && !(kierowca && (x == Sekcja.MSIP || x == Sekcja.ODJAZDY || x == Sekcja.POLACZENIA)) && (!x.nerd || nerdy && konta.konto != null) && (x.klucz == null || !konta.wylaczone(x.klucz))
 
     inner class Zapis(private val k: String, d: String, private val konto: String? = null) { private var v by mutableStateOf(prefs.getString(k, d) ?: d); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: String) { if (v == x) return; v = x; prefs.edit().putString(k, x).apply(); if (konto != null) konta.ustawiono(konto, if (konto == "ztm.theme") MOTYW.getValue(x) else x) } }
     inner class ZapisB(private val k: String, private val konto: String? = null, d: Boolean = false) { private var v by mutableStateOf(prefs.getBoolean(k, d)); operator fun getValue(t: Any?, p: Any?) = v; operator fun setValue(t: Any?, p: Any?, x: Boolean) { if (v == x) return; v = x; prefs.edit().putBoolean(k, x).apply(); if (konto != null) konta.ustawiono(konto, x) } }

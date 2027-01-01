@@ -27,7 +27,8 @@ class TestKomputera {
     @get:Rule val c = createAndroidComposeRule<ComponentActivity>()
     private var zle = 0; private fun ok(n: String, v: Boolean, x: Any? = "") { if (!v) zle++; println((if (v) "  ok  " else "ŹLE   ") + n + if (v) "" else " – $x") }
 
-    /* zegar jest wspólny dla klas testów z tego samego procesu */ private val zegar0 = ZEGAR; @org.junit.After fun przywroc() { ZEGAR = zegar0 }
+    /* zegar jest wspólny dla klas testów z tego samego procesu */ private val zegar0 = ZEGAR; @org.junit.After fun przywroc() { ZEGAR = zegar0; MKOMPUTER_JEST = false; MK_ADM = false }
+    /* mKomputer jest wyłączony w aplikacji; tu – jak po przywróceniu, razem z ustawieniami administratora */ @org.junit.Before fun wlacz() { MKOMPUTER_JEST = true; MK_ADM = true }
 
     @Test fun zmiana() {
         val kat = System.getProperty("zi.zrzuty") ?: return; val okno = System.getProperty("zi.okno")?.ifEmpty { null } ?: "w390dp-h844dp-xhdpi"; RuntimeEnvironment.setQualifiers(okno); BEZ_MAPY = true; Slowa.telefon = "pl"; ADRES_KAFELKOW = "http://127.0.0.1:8770"; Feeds.RELAY = false; val poziom = okno.substringAfter("w").substringBefore("dp").toInt() > 640

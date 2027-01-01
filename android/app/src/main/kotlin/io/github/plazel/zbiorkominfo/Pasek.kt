@@ -88,14 +88,23 @@ private fun RzadPaska(l: List<Sekcja>, modifier: Modifier, lupa: @Composable () 
         strona(x.take(pol)); Box(Modifier.width(LUPA), Alignment.Center) { lupa() }; strona(x.drop(pol)) } }
 private val LUPA = 56.dp; /** wysokość dolnego paska */ val PASEK = 58.dp
 
+/** szerokość paska z boku */ val PASEK_BOKU = 92.dp
+/** wszystko, co ma być na pasku z boku, po kolei: sekcje, wiadomości i na końcu ustawienia */
+fun naBoku(s: Stan): List<Funkcja> = s.uklad.tylko(s::jest).let { it.pasek + it.wiecej }.map { funkcja(s, it) } + dodatkowe(s)
+/** Ile pozycji mieści się na pasku z boku o wysokości [wys] (bez miejsca na lupę i „Więcej”); pasek nigdy się nie przewija. Gdy mieszczą się wszystkie, „Więcej” nie ma. */
+@Composable
+fun ileNaBoku(s: Stan, wys: Dp): Int { val l = naBoku(s); val tm = rememberTextMeasurer(); val g = LocalDensity.current
+    val w = (l.map { it.tytul } + "Więcej").map(::tr).let { n -> remember(n, g) { n.map { t -> with(g) { 50.dp + tm.measure(t, TextStyle(fontSize = 11.2f.sp, lineHeight = 11.2f.sp * 1.2f, fontWeight = FontWeight.Medium, fontFamily = Roboto), maxLines = 2, constraints = androidx.compose.ui.unit.Constraints(maxWidth = (PASEK_BOKU - 2.dp).roundToPx())).size.height.toDp() + .5.dp } } } }
+    var wolne = wys - 76.dp; if (w.dropLast(1).fold(0.dp) { a, b -> a + b } <= wolne) return l.size; wolne -= w.last(); var n = 0; while (n < l.size && w[n] <= wolne) { wolne -= w[n]; n++ }; return n.coerceAtMost(l.size - 1) }
+
 /** Sekcje na dole ekranu, a na szerokim ekranie z lewej. */
 @Composable
-fun PasekSekcji(s: Stan, bok: Boolean) { val k = Zi.k; val nav = s.nav; val u = s.uklad.tylko(s::jest); val ust = { nav.ustawienia() }; val nowa = s.aktualizator.nowa != null
-    if (bok) Column(Modifier.fillMaxHeight().background(k.rail).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)).width(92.dp)) {
+fun PasekSekcji(s: Stan, bok: Boolean, /** na pasku z boku: ile pozycji się mieści, reszta jest pod „Więcej” ([ileNaBoku]) */ ile: Int = 0) { val k = Zi.k; val nav = s.nav; val u = s.uklad.tylko(s::jest); val ust = { nav.ustawienia() }; val nowa = s.aktualizator.nowa != null
+    if (bok) Column(Modifier.fillMaxHeight().background(k.rail).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)).width(PASEK_BOKU)) {
         PrzyciskSzukania(s, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { (u.pasek + u.wiecej).forEach { x -> PozycjaPaska(x.ikona, x.tytul, nav.sekcja == x && nav.okno == null, Modifier.fillMaxWidth(), true) { nav.wybierz(x) } }
-            if (s.konta.wiadomosci.isNotEmpty()) PozycjaPaska("wiadomosci", "Wiadomości", nav.okno == Ekran.Wiadomosci, Modifier.fillMaxWidth(), true, s.konta.nowe > 0) { nav.okno = Ekran.Wiadomosci } }
-        PozycjaPaska("ustawienia", "Ustawienia", nav.okno is Ekran.Ustawienia, Modifier.fillMaxWidth(), true, nowa, f = ust) }
+        val l = naBoku(s); val reszta = l.drop(ile); (if (reszta.isEmpty()) l.dropLast(1) else l.take(ile)).forEach { p -> PozycjaPaska(p.ikona, p.tytul, p.on && !s.wiecej, Modifier.fillMaxWidth(), true, p.kropka) { s.wiecej = false; p.f() } }; Spacer(Modifier.weight(1f))
+        if (reszta.isEmpty()) PozycjaPaska("ustawienia", "Ustawienia", nav.okno is Ekran.Ustawienia, Modifier.fillMaxWidth(), true, nowa, f = ust)
+        else PozycjaPaska("wiecej", "Więcej", s.wiecej || reszta.any { it.on }, Modifier.fillMaxWidth(), true, reszta.any { it.kropka }) { s.wiecej = !s.wiecej } }
     else { val p = u.pasek; val c = LocalContext.current; val z = rememberCoroutineScope(); val g = LocalDensity.current; var szer by remember { mutableIntStateOf(0) }; val sr = remember(p.size, szer, g) { srodkiPaska(p.size + 1, szer.toFloat(), with(g) { LUPA.toPx() }) }
         // zaznaczenie jedzie razem z palcem, a po puszczeniu i po dotknięciu przycisku samo sunie na jego miejsce
         val akt = if (s.wiecej || nav.okno == Ekran.Wiadomosci || nav.okno == null && nav.sekcja !in p) p.size else if (nav.okno == null) p.indexOf(nav.sekcja) else -1; val x = remember { Animatable(-1f) }; var ciagnie by remember { mutableStateOf(false) }
@@ -115,7 +124,7 @@ private class GestPaska { var od = 0f; var dx = 0f; var i = 0; var i0 = 0 }
 private val GRUPA = 44.dp; private val WIERSZ_P = 50.dp
 private sealed interface Element { val klucz: String; class Grupa(val nr: Int, val t: String) : Element { override val klucz get() = "g$nr" }; class Pozycja(val x: Sekcja) : Element { override val klucz get() = x.name } }
 
-/** Dolny pasek po swojemu: sekcje przeciągane uchwytem między paskiem, oknem „Więcej” i ukrytymi. Na szerokim ekranie pasek jest z boku i mieści wszystko, więc grupy są dwie. */
+/** Dolny pasek po swojemu: sekcje przeciągane uchwytem między paskiem, oknem „Więcej” i ukrytymi. Na szerokim ekranie pasek jest z boku: grupy są dwie, a to, co się na nim nie mieści, samo przechodzi do „Więcej”. */
 @Composable
 fun UstawieniaPaska(s: Stan, bok: Boolean, naglowek: @Composable () -> Unit) { val k = Zi.k; val z = rememberCoroutineScope(); val st = rememberLazyListState(); val dr = LocalHapticFeedback.current; val u = s.uklad.tylko(s::jest); val granica = remember { u.pasek.size }
     fun lista(u: UkladPaska): List<Element> { val g = if (bok) listOf("Na pasku" to u.pasek + u.wiecej, "Ukryte" to u.ukryte) else listOf("Na pasku" to u.pasek, "W menu „Więcej”" to u.wiecej, "Ukryte" to u.ukryte); return g.flatMapIndexed { i, (t, l) -> listOf(Element.Grupa(i, t)) + l.map { Element.Pozycja(it) } } }

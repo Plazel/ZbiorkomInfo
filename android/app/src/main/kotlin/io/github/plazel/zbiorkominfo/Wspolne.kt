@@ -154,6 +154,3 @@ fun zgodaNaPolozenie(f: (Boolean) -> Unit): () -> Unit { val c = LocalContext.cu
 val SZEROKO = 700.dp
 val LocalBok = staticCompositionLocalOf { false }
 
-/** Treść powiększana razem z miejscem: tablica odjazdów na tablecie jest czytelna z daleka. */
-@Composable
-fun Powieksz(modifier: Modifier, tresc: @Composable () -> Unit) = BoxWithConstraints(modifier) { val d = LocalDensity.current; val f = (maxWidth.value / 760f).coerceIn(1f, 1.55f); CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density * f, d.fontScale), content = tresc) }

@@ -55,7 +55,7 @@ object Powiadomienia {
     fun kanaly(c: Context) { val nm = c.getSystemService(NotificationManager::class.java) ?: return
         fun k(id: String, n: String, w: Int, f: NotificationChannel.() -> Unit = {}) = nm.createNotificationChannel(NotificationChannel(id, tr(n), w).apply(f))
         k(JAZDA, "Przebieg jazdy (mSIP)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
-        k(KURS, "Kurs kierowcy (mKomputer)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
+        if (!MKOMPUTER_JEST) nm.deleteNotificationChannel(KURS) else k(KURS, "Kurs kierowcy (mKomputer)", NotificationManager.IMPORTANCE_LOW) { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(WYSIADKA, "Przypomnienia o wysiadaniu", NotificationManager.IMPORTANCE_HIGH) { enableVibration(true); vibrationPattern = longArrayOf(0, 400, 200, 400); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         if (!PRZYPOMNIENIA_ODJAZDU) nm.deleteNotificationChannel(ODJAZD) else k(ODJAZD, "Przypomnienia o odjazdach", NotificationManager.IMPORTANCE_HIGH) { enableVibration(true); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
         k(UTRUDNIENIA, "Utrudnienia na ulubionych liniach", NotificationManager.IMPORTANCE_DEFAULT) }

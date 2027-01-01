@@ -50,7 +50,7 @@ class Komputer(private val s: Stan) {
 
     // ustawienia
     private var glosZ by s.ZapisB("mkVoice", "ztm.mkVoice", true); private var wygladZ by mutableStateOf(WygladMk(json(s.prefs.getString("mkLook", null)) ?: JsonObject())); private var wlasne by mutableStateOf(json(s.prefs.getString("mkSet", null)) ?: JsonObject()); private var pojazdZ by s.Zapis("mkVeh", "")
-    val ust: MkUstawienia get() = MkUstawienia(s.konta.konto?.mk?.takeIf { s.kierowca || s.konta.rola == Rola.ADMIN })
+    val ust: MkUstawienia get() = MkUstawienia(s.konta.konto?.mk?.takeIf { s.kierowca || s.konta.rola == Rola.ADMIN }, wlasne)
     val glos: Boolean get() = glosZ || !ust.voice
     var wyglad: WygladMk get() = wygladZ; set(x) { wygladZ = x; s.prefs.edit().putString("mkLook", x.o.toString()).apply(); s.konta.ustawiono("ztm.mkLook", x.o) }
     var pojazd: String get() = pojazdZ; set(x) { pojazdZ = x.trim().take(12); melduj(1500) }

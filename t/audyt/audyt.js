@@ -7,7 +7,7 @@ const ACCS=[{id:'1',name:'jkowalski',fn:'Jan',ln:'Kowalski',role:'admin',la:Date
 const V=[['home','?miasto=gda'],['mapa','?miasto=gda#mapa'],['odj','?miasto=gda#odjazdy'],['pol','?miasto=gda#polaczenia'],['linia','?miasto=gda#t2-0-0'],['linia127','?miasto=gda#t127-0-0'],['brygady','?miasto=gda#l6-b'],
  ['przyst','?miasto=gda#sBrama%20Wy%C5%BCynna'],['msip','?miasto=gda#msip'],['dboard','?miasto=gda#dboard'],['takty','?miasto=gda#takty'],['hub','?miasto=gda#hub'],['akt','?miasto=gda#aktualnosci'],
  ['gdy','?miasto=gdy'],['km','?miasto=km'],['ns','?miasto=ns'],['waw','?miasto=waw'],['krk','?miasto=krk#mapa'],['prg','?miasto=prg#odjazdy'],['ber','?miasto=ber'],['osl','?miasto=osl'],['bts','?miasto=bts'],
- ...(process.env.ADM?[['konta','?miasto=gda#konta'],['mkadm','?miasto=gda#mkomputer-ustawienia'],['mk','?miasto=gda#mkomputer'],['wiad','?miasto=gda#wiadomosci'],['nm','?miasto=gda#networkmaker']]:[])];
+ ...(process.env.ADM?[['konta','?miasto=gda#konta'],['mkadm','?miasto=gda#zarzadzanie'],...(process.env.MK?[['mk','?miasto=gda#mkomputer']]:[]),['wiad','?miasto=gda#wiadomosci'],['nm','?miasto=gda#networkmaker']]:[])];
 const CHECK=()=>{const R=[];const W=innerWidth,H=innerHeight;const sel=e=>{let s=e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.classList.length?'.'+[...e.classList].slice(0,3).join('.'):'');const p=e.parentElement;if(p&&!e.id)s=(p.id?'#'+p.id:'.'+[...p.classList].slice(0,2).join('.'))+'>'+s;return s};
  const vis=e=>{if(!e.getClientRects().length)return false;if(e.closest('[inert]'))return false;const c=getComputedStyle(e);if(c.visibility!=='visible'||+c.opacity===0)return false;for(let q=e;q;q=q.parentElement)if(+getComputedStyle(q).opacity<.05)return false;return true};
  const add=(k,e,x)=>R.push([k,typeof e==='string'?e:sel(e),x||'']);
@@ -36,6 +36,7 @@ const CHECK=()=>{const R=[];const W=innerWidth,H=innerHeight;const sel=e=>{let s
  return R};
 module.exports={CHECK,ACCS};
 async function ctxOf(b,vp,th,lang,adm){const [w,h]=vp.split('x').map(Number),m=w<700;const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:m,hasTouch:m,timezoneId:'Europe/Warsaw',locale:'pl-PL',serviceWorkers:'block'});
+ if(process.env.MK)await ctx.route(/localhost:8765\/(\?.*)?$/,async r=>{const a=await r.fetch();await r.fulfill({response:a,body:(await a.text()).replace('window.MK_ON=false','window.MK_ON=true')})});   /* MK=1 – strona z włączonym mKomputerem (na stronie jest wyłączony, MK_ON) */
  if(process.env.PG)await ctx.route(/localhost:8765\/(\?.*)?$/,r=>r.fulfill({body:require('fs').readFileSync(process.env.PG),contentType:'text/html'}));   /* PG=plik – inna wersja strony (porównanie) */
  await ctx.route(u=>!/localhost/.test(u.host),async r=>{const u=r.request().url();
   if(/cartocdn|tile\.openstreetmap|geoportal|arcgisonline/.test(u))return r.fulfill({status:200,contentType:'image/png',body:TILE,headers:{'access-control-allow-origin':'*'}});
