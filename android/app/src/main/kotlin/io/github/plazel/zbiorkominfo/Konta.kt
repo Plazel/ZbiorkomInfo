@@ -135,7 +135,7 @@ class Konta(private val s: Stan, val srv: SerwerKont = SerwerKont(BuildConfig.KO
     /** meldunek mKomputera; false – nie udało się wysłać */
     suspend fun melduj(o: JsonObject): Boolean { val t = ses ?: return true; return io { srv.status(t, o) }.let { it.ok || it.st in 400..499 } }
 
-    private fun poczta() { val t = ses ?: return; s.zakres.launch { val r = io { srv.komunikaty(t) }; if (r.ok && ses == t) wiadomosci = r.j?.takeIf { it.isJsonArray }?.asJsonArray?.map { KomunikatKonta(it.asJsonObject) }.orEmpty() } }
+    private fun poczta() { if (!WIADOMOSCI_SA) return; val t = ses ?: return; s.zakres.launch { val r = io { srv.komunikaty(t) }; if (r.ok && ses == t) wiadomosci = r.j?.takeIf { it.isJsonArray }?.asJsonArray?.map { KomunikatKonta(it.asJsonObject) }.orEmpty() } }
     fun odczytano(w: KomunikatKonta, c: Boolean) { val t = ses ?: return; s.zakres.launch { val r = io { srv.odczytany(t, w.id, c) }; r.o?.takeIf { r.ok }?.let { o -> wiadomosci = wiadomosci.map { if (it.id == w.id) KomunikatKonta(o) else it } } } }
 
     /** null – zapisano, inaczej opis błędu (i ewentualnie nowsze zasady) */
