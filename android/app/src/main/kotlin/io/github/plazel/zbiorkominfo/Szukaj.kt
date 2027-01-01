@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
@@ -21,7 +19,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -29,7 +30,7 @@ import io.github.plazel.zbiorkominfo.core.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Wyszukiwarka linii i przystanków: okrągły przycisk na środku paska sekcji otwiera pole nad klawiaturą, a wyniki rosną od niego w górę. */
+/** Wyszukiwarka linii i przystanków: lupa na środku paska sekcji otwiera pole nad klawiaturą, a wyniki rosną od niego w górę. */
 class Szukanie { var otwarte by mutableStateOf(false); private set; var q by mutableStateOf(TextFieldValue(""))
     fun otworz() { q = TextFieldValue(""); otwarte = true }; fun zamknij() { otwarte = false } }
 
@@ -46,13 +47,12 @@ class Ostatnie(private val p: android.content.SharedPreferences) { private var n
 private val SZUKANE = setOf(Sekcja.HOME, Sekcja.ROZKLADY, Sekcja.MAPA, Sekcja.ODJAZDY, Sekcja.MSIP); private val TYLKO_PRZYSTANKI = setOf(Sekcja.ODJAZDY, Sekcja.MSIP)
 val Stan.mozeSzukac: Boolean get() = miasto != null && nav.okno == null && nav.sekcja in SZUKANE
 
-/** Okrągła lupa na pasku sekcji. */
+/** Lupa na pasku: taka sama pozycja jak sekcje, w kolorze akcentu; wyszarzona tam, gdzie wyszukiwarka nie działa. Nie jest sekcją – przeciąganie po pasku jej nie włącza. */
 @Composable
-fun PrzyciskSzukania(s: Stan, m: Modifier = Modifier) { val on = s.mozeSzukac
-    Lupa(on, m, Modifier.dotyk("Wyszukaj", enabled = on, tlo = Color.Black.copy(alpha = .14f)) { s.szukanie.otworz() }) }
-/** sam znak: jasne koło z lupą, wyszarzone tam, gdzie wyszukiwarka nie działa */
+fun PrzyciskSzukania(s: Stan, m: Modifier = Modifier, bok: Boolean = false, podpis: Podpis = Podpis(false, 11.2f)) = Lupa(s.mozeSzukac, m, bok, podpis) { s.szukanie.otworz() }
+/** sam wygląd (także w podglądzie układu paska – bez [f]) */
 @Composable
-fun Lupa(on: Boolean, m: Modifier = Modifier, dotyk: Modifier = Modifier) { val k = Zi.k; Box(m.size(40.dp).clip(CircleShape).background(if (on) Color.White else k.railOn).then(dotyk), Alignment.Center) { Ikona("szukaj", 18.dp, if (on) k.rail else k.railFg.copy(alpha = .4f), bg = Color.Transparent) } }
+fun Lupa(on: Boolean, m: Modifier = Modifier, bok: Boolean = false, podpis: Podpis = Podpis(false, 11.2f), f: (() -> Unit)? = null) = PozycjaPaska("szukaj", "Szukaj", false, if (on) m else m.semantics(mergeDescendants = true) { role = Role.Button; disabled() }, bok, podpis = podpis, tlo = false, barwa = if (on) Zi.k.accent else Zi.k.railFg.copy(alpha = .4f), f = f.takeIf { on })
 
 /** Pole wyszukiwarki z wynikami nad treścią ekranu. */
 @Composable

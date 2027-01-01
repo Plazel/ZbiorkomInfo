@@ -15,7 +15,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Wyszukiwarka (okrągła lupa na pasku), gesty i droga cofania między sekcjami. Serwer jak w Zrzuty.kt; -Pzrzuty musi być podane (inaczej test nic nie robi). */
+/** Wyszukiwarka (lupa na pasku), gesty i droga cofania między sekcjami. Serwer jak w Zrzuty.kt; -Pzrzuty musi być podane (inaczej test nic nie robi). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TestPowloki {
@@ -29,9 +29,9 @@ class TestPowloki {
         fun wstecz() { c.activity.runOnUiThread { c.activity.onBackPressedDispatcher.onBackPressed() }; czekaj() }
         val t0 = System.currentTimeMillis(); while (s.miasto == null && System.currentTimeMillis() - t0 < 30000) czekaj(100); val m = s.miasto!!; czekaj()
         fun ruch(x0: Float, x1: Float, y: Float = .3f) { c.onRoot().performTouchInput { swipe(Offset(width * x0, height * y), Offset(width * x1, height * y), 180) }; czekaj() }
-        // wyszukiwarka: okrągła lupa na środku paska
-        val lupa = SemanticsMatcher("lupa") { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnClick) { null }?.label == "Wyszukaj" }; val pole = hasSetTextAction(); val lb = c.onNode(lupa).fetchSemanticsNode().boundsInRoot
-        assertEquals("lupa na środku ekranu", c.onRoot().fetchSemanticsNode().boundsInRoot.center.x, lb.center.x, 2f); assertEquals("i okrągła", lb.width, lb.height, .5f)
+        // wyszukiwarka: lupa na środku paska, taka jak sekcje
+        val lupa = hasText("Szukaj") and SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Button); val pole = hasSetTextAction(); val lb = c.onNode(lupa).fetchSemanticsNode().boundsInRoot
+        assertEquals("lupa na środku ekranu", c.onRoot().fetchSemanticsNode().boundsInRoot.center.x, lb.center.x, 2f); assertEquals("wysokość jak u sekcji", c.onNode(hasText("Rozkłady") and hasClickAction()).fetchSemanticsNode().boundsInRoot.height, lb.height, .5f)
         c.onNode(lupa).performClick(); czekaj(); assertTrue("otwarta", sz.otwarte); c.onNode(pole).assertIsFocused(); wstecz(); assertTrue("cofnięcie zamyka", !sz.otwarte); c.onAllNodes(pole).assertCountEquals(0)
         c.onNode(lupa).performClick(); czekaj(); c.onRoot().performTouchInput { click(Offset(width * .5f, height * .2f)) }; czekaj(); assertTrue("dotknięcie obok zamyka", !sz.otwarte); assertEquals(null, s.nav.ekran)
         c.onNode(lupa).performClick(); czekaj(); c.onNode(pole).performTextInput("127"); czekaj(1200); val wyn = c.onNode(hasContentDescription("Linia 127:", true) and hasClickAction()); assertTrue("wynik nad polem", wyn.fetchSemanticsNode().boundsInRoot.bottom <= c.onNode(pole).fetchSemanticsNode().boundsInRoot.top + 1); wyn.performClick(); czekaj(); assertEquals("linia z wyszukiwarki", Ekran.Linia(m.poNumerze("127")!!.id), s.nav.ekran); assertEquals(Sekcja.ROZKLADY, s.nav.sekcja); wstecz(); assertEquals(Sekcja.HOME, s.nav.sekcja)

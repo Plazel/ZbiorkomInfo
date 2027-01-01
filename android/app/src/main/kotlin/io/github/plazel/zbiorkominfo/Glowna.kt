@@ -83,7 +83,7 @@ class Glowna : ComponentActivity() {
 @Composable
 fun Skala(tresc: @Composable () -> Unit) = BoxWithConstraints { val d = LocalDensity.current; val f = if (minOf(maxWidth, maxHeight) >= 700.dp) (maxOf(maxWidth, maxHeight).value / 1100f).coerceIn(1.05f, 1.3f) else 1f; CompositionLocalProvider(LocalDensity provides Density(d.density * f, d.fontScale), content = tresc) }
 
-/** Treść sekcji i pasek sekcji – na dole, a na szerokim ekranie z lewej; w ustawieniach paska nie ma. Bez paska górnego: cofanie jest systemowe, a wyszukiwarkę otwiera okrągła lupa na środku paska (Szukaj.kt). */
+/** Treść sekcji i pasek sekcji – na dole, a na szerokim ekranie z lewej; w ustawieniach paska nie ma. Bez paska górnego: cofanie jest systemowe, a wyszukiwarkę otwiera lupa na środku paska (Szukaj.kt). */
 @Composable
 fun Powloka(s: Stan) { val jt = androidx.compose.ui.platform.LocalConfiguration.current.locales; LaunchedEffect(jt) { s.jezykTelefonu(jt) }; val nav = s.nav; val cofa = remember { Animatable(0f) }; val z = rememberCoroutineScope()
     // klawiatura wyszukiwarki przykrywa ekran, ale go nie ściska – układ pod nią się nie zmienia
