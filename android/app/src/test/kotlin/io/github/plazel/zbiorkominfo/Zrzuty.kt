@@ -80,6 +80,7 @@ class Zrzuty {
             "ustpasek" -> { nerd(); s.ustawUklad(UkladPaska.z("HOME,ROZKLADY,ODJAZDY,MSIP|MAPA,POLACZENIA,AKTUALNOSCI,TAKTY|TABLICA")); s.nav.ustawienia(Dzial.PASEK) }
             "ustmiasto", "ustkonto", "ustwyglad", "ustrozklady", "ustmapa", "ustmsip", "ustogolne", "ustnerdy" -> s.nav.ustawienia(Dzial.valueOf(e.drop(3).uppercase()))
             "nowawersja" -> s.aktualizator.s = Aktualizator.S.Jest(Wydanie(99, "1.6", "", "", 8_600_000, listOf("x")))
+            "bladinstalacji" -> s.aktualizator.s = Aktualizator.S.Blad("Instalację zablokowały zabezpieczenia systemu (np. Play Protect).", Wydanie(99, "1.6", "x.apk", "", 8_600_000, listOf("x")), "INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl1234.tmp", true)
             "powiadomienia" -> { m.bo.around(st, m.clock.nowM() + 30, m.clock.nowM() + 600).take(2).forEach { s.przypomnienia.dodaj(m, it, null, 10) }; s.nav.ustawienia(Dzial.POWIADOMIENIA) }
             "przypomnij" -> { s.wybranyDoOdjazdow = st; s.nav.wybierz(Sekcja.ODJAZDY); czekaj(1500); s.przypomnij = m.bo.around(st, m.clock.nowM() + 25, m.clock.nowM() + 600).first() to null }
             "msipwybor" -> { s.jazda.koniec(); s.msipPrzystanek = st; s.nav.wybierz(Sekcja.MSIP); czekaj(2500) }

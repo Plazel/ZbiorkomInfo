@@ -35,7 +35,7 @@ class Wydanie(val kod: Int, val nazwa: String, val plik: String, val sha256: Str
  * Android i tak odrzuci plik podpisany innym kluczem – kontrola tutaj daje zrozumiały komunikat, zanim pojawi się okno systemu.
  */
 class Aktualizator(private val app: Application, private val zakres: CoroutineScope, private val adres: String = BuildConfig.AKTUALIZACJE, /** czy można teraz otworzyć okno (nie w trakcie prowadzenia przejazdu) */ private val wolnoPokazac: () -> Boolean = { true }) {
-    sealed interface S { data object Nic : S; data object Sprawdzam : S; data object Aktualna : S; class Jest(val w: Wydanie) : S; class Pobieram(val w: Wydanie, val ile: Long, val z: Long) : S; class Zgoda(val w: Wydanie) : S; class Instaluje(val w: Wydanie) : S; class Blad(val t: String, val w: Wydanie? = null) : S }
+    sealed interface S { data object Nic : S; data object Sprawdzam : S; data object Aktualna : S; class Jest(val w: Wydanie) : S; class Pobieram(val w: Wydanie, val ile: Long, val z: Long) : S; class Zgoda(val w: Wydanie) : S; class Instaluje(val w: Wydanie) : S; class Blad(val t: String, val w: Wydanie? = null, /** odpowiedź systemu, dosłownie */ val kod: String? = null, /** zawiodła instalacja, nie pobieranie – plik można zainstalować samemu */ val reczna: Boolean = false) : S }
 
     private val prefs = app.getSharedPreferences("aktualizacja", Context.MODE_PRIVATE)
     var s by mutableStateOf<S>(S.Nic)
@@ -61,11 +61,24 @@ class Aktualizator(private val app: Application, private val zakres: CoroutineSc
     fun ustawieniaZgody() = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + app.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     fun aktualizuj(w: Wydanie) { if (zajety) return; if (!wolno()) { s = S.Zgoda(w); return }; s = S.Pobieram(w, 0, w.rozmiar)
-        praca = zakres.launch { try { val f = withContext(Dispatchers.IO) { pobierz(w) }; s = S.Instaluje(w); withContext(Dispatchers.IO) { instaluj(f, w) } } catch (e: kotlinx.coroutines.CancellationException) { s = S.Jest(w); throw e } catch (e: Zly) { s = S.Blad(e.message!!, w) } catch (e: Exception) { s = S.Blad("Nie udało się pobrać aktualizacji. Sprawdź połączenie z internetem.", w) } } }
+        praca = zakres.launch { try { val f = withContext(Dispatchers.IO) { pobierz(w) }; oknoSystemu = false; mozna = false; s = S.Instaluje(w); try { withContext(Dispatchers.IO) { instaluj(f, w) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { s = S.Blad(NIEUDANA, w, e.message, true) } } catch (e: kotlinx.coroutines.CancellationException) { s = S.Jest(w); throw e } catch (e: Zly) { s = S.Blad(e.message!!, w) } catch (e: Exception) { s = S.Blad("Nie udało się pobrać aktualizacji. Sprawdź połączenie z internetem.", w) } } }
     fun przerwij() { praca?.cancel() }
-    /** okno systemowego instalatora jest otwarte: porzucone (powrót do aplikacji bez wyniku) nie może zostawić „Trwa instalowanie…” */
+    /** okno systemowego instalatora zostało otwarte */
     var oknoSystemu = false
-    fun poOknie() { val x = s; if (x is S.Instaluje && oknoSystemu) zakres.launch { kotlinx.coroutines.delay(2500); if (s === x) { oknoSystemu = false; s = S.Jest(x.w) } } }
+    /** bieżąca sesja instalatora; wynik innej (porzuconej przy ponownej próbie) nie dotyczy tego, co widać */
+    private var sesja = -1
+    /** długo nie ma wyniku – w oknie pojawia się „Anuluj” */
+    var mozna by mutableStateOf(false); private set
+    /**
+     * Powrót z okna systemu. Po zgodzie okno znika, a instalacja trwa dalej w tle, nawet minutę i dłużej (słabsze urządzenie, sprawdzanie przez Play Protect) – nie wolno uznać jej za porzuconą po chwili,
+     * bo następna próba skasowałaby trwającą. Po [ANULUJ_PO] można ją przerwać samemu (okno systemu porzucone bez odpowiedzi), a gdy sesji już nie ma i nie było wyniku – błąd.
+     */
+    fun poOknie() { val x = s; if (x !is S.Instaluje || !oknoSystemu) return; oknoSystemu = false; val id = sesja
+        zakres.launch { var t = 0L; var brak = 0; while (s === x) { kotlinx.coroutines.delay(1000); t += 1000; if (s !== x) break; if (t >= ANULUJ_PO) mozna = true
+            brak = if (runCatching { app.packageManager.packageInstaller.getSessionInfo(id) }.getOrNull() == null) brak + 1 else 0; if (brak >= 5) s = S.Blad("System nie dokończył instalacji.", x.w, null, true) } } }
+    fun anulujInstalacje() { val x = s as? S.Instaluje ?: return; val id = sesja; sesja = BEZ; s = S.Jest(x.w); runCatching { app.packageManager.packageInstaller.abandonSession(id) } }
+    /** plik APK w przeglądarce – gdy instalacja z wnętrza aplikacji jest na tym urządzeniu niemożliwa */
+    fun wPrzegladarce(w: Wydanie) = Intent(Intent.ACTION_VIEW, Uri.parse(if (w.plik.startsWith("http")) w.plik else adres + w.plik)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     fun poZgodzie() { (s as? S.Zgoda)?.let { if (wolno()) { s = S.Jest(it.w); aktualizuj(it.w) } } }
 
     private class Zly(t: String) : Exception(t)
@@ -87,18 +100,23 @@ class Aktualizator(private val app: Application, private val zakres: CoroutineSc
         val n = pm.getPackageArchiveInfo(f.path, fl) ?: throw Zly("Pobrany plik nie jest aplikacją."); if (n.packageName != app.packageName) throw Zly("Pobrany plik to inna aplikacja."); val kod = if (Build.VERSION.SDK_INT >= 28) n.longVersionCode.toInt() else n.versionCode
         if (kod != w.kod || kod <= BuildConfig.VERSION_CODE) throw Zly("Pobrany plik nie jest nowszą wersją aplikacji."); val a = podpisy(n); val b = podpisy(pm.getPackageInfo(app.packageName, fl)); if (a.isNotEmpty() && b.isNotEmpty() && a.intersect(b).isEmpty()) throw Zly("Pobrany plik ma inny podpis niż zainstalowana aplikacja.") }
 
-    private fun instaluj(f: File, w: Wydanie) { val pi = app.packageManager.packageInstaller; pi.mySessions.forEach { runCatching { pi.abandonSession(it.sessionId) } }
+    private fun instaluj(f: File, w: Wydanie) { sesja = BEZ; val pi = app.packageManager.packageInstaller; pi.mySessions.forEach { runCatching { pi.abandonSession(it.sessionId) } }
         val p = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply { setAppPackageName(app.packageName); setSize(f.length()); if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED) }
-        val id = pi.createSession(p); pi.openSession(id).use { q -> q.openWrite("ZbiorkomInfo.apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o, 65536) }; q.fsync(o) }
+        val id = pi.createSession(p); sesja = id; pi.openSession(id).use { q -> q.openWrite("ZbiorkomInfo.apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o, 65536) }; q.fsync(o) }
             val i = Intent(app, Instalacja::class.java).setPackage(app.packageName).putExtra("kod", w.kod); q.commit(PendingIntent.getBroadcast(app, id, i, PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)).intentSender) } }
 
-    fun wynik(st: Int, opis: String?) { oknoSystemu = false; val w = (s as? S.Instaluje)?.w ?: nowa; when (st) { PackageInstaller.STATUS_SUCCESS -> { s = S.Aktualna; nowa = null }; PackageInstaller.STATUS_FAILURE_ABORTED -> s = w?.let { S.Jest(it) } ?: S.Nic
-        PackageInstaller.STATUS_FAILURE_STORAGE -> s = S.Blad("Brak miejsca w pamięci telefonu.", w); PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> s = S.Blad("Tej wersji nie można zainstalować na tym telefonie.", w); else -> s = S.Blad("Instalacja się nie udała" + (opis?.let { " ($it)" } ?: "") + ".", w) } }
+    /** czy odpowiedź dotyczy bieżącej instalacji (po ponownym uruchomieniu aplikacji nie wiadomo której – przyjmowana) */
+    fun moja(id: Int) = sesja == -1 || sesja == id
+    /** STATUS_FAILURE_ABORTED oznacza i anulowanie, i blokadę przez zabezpieczenia systemu (INSTALL_FAILED_VERIFICATION_…) – rozróżnia je tylko opis. Żadna odmowa nie może zniknąć bez słowa. */
+    fun wynik(id: Int, st: Int, opis: String?) { if (!moja(id)) return; oknoSystemu = false; val w = (s as? S.Instaluje)?.w ?: nowa; fun blad(t: String) { s = S.Blad(t, w, opis, true) }; val blokada = opis?.contains("VERIFICATION") == true
+        when (st) { PackageInstaller.STATUS_SUCCESS -> { s = S.Aktualna; nowa = null }; PackageInstaller.STATUS_FAILURE_ABORTED -> blad(if (blokada) ZABLOKOWANA else "Instalacja została przerwana.")
+            PackageInstaller.STATUS_FAILURE_BLOCKED -> blad(ZABLOKOWANA); PackageInstaller.STATUS_FAILURE_STORAGE -> s = S.Blad("Brak miejsca w pamięci urządzenia.", w, opis); PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> blad("Tej wersji nie można zainstalować na tym urządzeniu."); else -> blad(NIEUDANA) } }
+    companion object { /** żadna sesja: odpowiedzi poprzednich są pomijane */ private const val BEZ = -2; const val ANULUJ_PO = 20000L; private const val NIEUDANA = "Instalacja się nie udała."; private const val ZABLOKOWANA = "Instalację zablokowały zabezpieczenia systemu (np. Play Protect)." }
 }
 
 /** Odpowiedź systemowego instalatora: okno potwierdzenia albo wynik. */
 class Instalacja : BroadcastReceiver() {
-    @Suppress("DEPRECATION") override fun onReceive(c: Context, i: Intent) { val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+    @Suppress("DEPRECATION") override fun onReceive(c: Context, i: Intent) { val id = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1); if (!c.stan.aktualizator.moja(id)) return; val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) { val q = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java) else i.getParcelableExtra(Intent.EXTRA_INTENT); if (q != null) { c.stan.aktualizator.oknoSystemu = true; c.startActivity(q.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-        else c.stan.aktualizator.wynik(st, i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)) }
+        else c.stan.aktualizator.wynik(id, st, i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)) }
 }
