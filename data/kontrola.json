@@ -1,5 +1,5 @@
 {
- "data": "2027-01-02 05:12",
+ "data": "2027-01-02 11:23",
  "uwagi": [
   [
    "ham",
@@ -759,6 +759,24 @@
    "rozne": {},
    "przyklady": []
   },
+  "ZDMiKP Bydgoszcz": {
+   "linie": 63,
+   "dni": [
+    "20270102",
+    "20270207"
+   ],
+   "w pliku": 146198,
+   "na stronie": 146198,
+   "zgodne": 146198,
+   "tydzien": {
+    "w pliku": 26638
+   },
+   "przewidywane": [],
+   "tylko_na_stronie": [],
+   "pominiete_linie": {},
+   "rozne": {},
+   "przyklady": []
+  },
   "ZTM Lublin": {
    "linie": 76,
    "dni": [
@@ -770,24 +788,6 @@
    "zgodne": 131768,
    "tydzien": {
     "w pliku": 22614
-   },
-   "przewidywane": [],
-   "tylko_na_stronie": [],
-   "pominiete_linie": {},
-   "rozne": {},
-   "przyklady": []
-  },
-  "ZDMiKP Bydgoszcz": {
-   "linie": 62,
-   "dni": [
-    "20270102",
-    "20270207"
-   ],
-   "w pliku": 145546,
-   "na stronie": 145546,
-   "zgodne": 145546,
-   "tydzien": {
-    "w pliku": 26556
    },
    "przewidywane": [],
    "tylko_na_stronie": [],
